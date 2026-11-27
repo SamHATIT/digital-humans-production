@@ -144,6 +144,34 @@ def _classer_objets(references, objets: list) -> dict:
     return classer_references(references, objets)
 
 
+# 27/11/2026 (atelier, execution 1 LogiFleet) : le score d'automatisation
+# valait 0 alors que la conception comptait 18 flows, 3 triggers et 7 jobs.
+# Deux defauts : (1) les flows de Marcus portent leur nom dans `api_name`
+# (format impose par son prompt), seul `name` etait lu ; (2) Olivia remplit
+# `sf_automation` avec un TYPE (« Record-Triggered Flow | Apex Trigger |
+# Validation Rule », valeurs dictees par son prompt ; Inkling ecrit aussi
+# « flow (scheduled) »), que la liste figee des types generiques ne
+# reconnaissait pas : le type etait compare a des noms et jamais trouve.
+# Un libelle est un type quand tous ses mots appartiennent a ce vocabulaire.
+_MOTS_TYPE_AUTOMATISATION = {
+    'flow', 'flows', 'record', 'triggered', 'screen', 'scheduled', 'schedule',
+    'schedulable', 'autolaunched', 'auto', 'launched', 'platform', 'event',
+    'events', 'apex', 'trigger', 'triggers', 'class', 'batch', 'queueable',
+    'invocable', 'validation', 'rule', 'rules', 'process', 'builder',
+    'workflow', 'approval', 'before', 'after', 'save', 'insert', 'update',
+    'job', 'jobs', 'and', 'or',
+}
+
+
+def _est_type_automatisation(libelle: str) -> bool:
+    mots = re.sub(r"[()\[\],;/|+&\-]", " ", libelle.lower()).split()
+    return bool(mots) and all(m in _MOTS_TYPE_AUTOMATISATION for m in mots)
+
+
+def _nom_automatisation(element: dict) -> str:
+    return (element.get('name') or element.get('api_name') or element.get('label') or '').lower()
+
+
 def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
     """
     Programmatic coverage calculation (no LLM needed).
@@ -183,17 +211,17 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
     sd_automations = set()
     for flow in automation.get('flows', []):
         if isinstance(flow, dict):
-            sd_automations.add(flow.get('name', '').lower())
+            sd_automations.add(_nom_automatisation(flow))
         elif isinstance(flow, str):
             sd_automations.add(flow.lower())
     for trigger in automation.get('apex_triggers', automation.get('triggers', [])):
         if isinstance(trigger, dict):
-            sd_automations.add(trigger.get('name', '').lower())
+            sd_automations.add(_nom_automatisation(trigger))
         elif isinstance(trigger, str):
             sd_automations.add(trigger.lower())
     for job in automation.get('scheduled_jobs', []):
         if isinstance(job, dict):
-            sd_automations.add(job.get('name', '').lower())
+            sd_automations.add(_nom_automatisation(job))
 
     ui = solution_design.get('ui_components', {})
     sd_ui = set()
@@ -287,12 +315,14 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
     uc_automations.discard('')
     sd_automations.discard('')
     GENERIC_AUTO_TYPES = {'flow', 'apex', 'validation rule', 'process builder', 'workflow', 'trigger', 'batch', 'scheduled'}
-    uc_automations_specific = uc_automations - GENERIC_AUTO_TYPES
+    uc_automations_specific = {
+        a for a in uc_automations - GENERIC_AUTO_TYPES if not _est_type_automatisation(a)
+    }
     # If UCs only list generic types, check that SD has SOME automations of those types
+    has_flows = bool(automation.get('flows', []))
+    has_triggers = bool(automation.get('apex_triggers', automation.get('triggers', [])))
     if not uc_automations_specific and uc_automations:
         # UCs say "needs Flow/Apex" — check if SD has any flows/triggers
-        has_flows = bool(solution_design.get('automation_design', {}).get('flows', []))
-        has_triggers = bool(solution_design.get('automation_design', {}).get('apex_triggers', []))
         auto_coverage = 100.0 if (has_flows or has_triggers) else 0.0
     else:
         auto_coverage = len(uc_automations_specific & sd_automations) / max(len(uc_automations_specific), 1) * 100 if uc_automations_specific else 100
@@ -322,7 +352,13 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
                 "score": round(auto_coverage, 1),
                 "sd_automations": list(sd_automations),
                 "uc_automations": list(uc_automations),
-                "missing": list(uc_automations - sd_automations)
+                # Un type (« Record-Triggered Flow ») n'est un manque que si
+                # la conception n'a aucune automatisation ; un nom, s'il est absent.
+                "missing": sorted(
+                    (uc_automations_specific - sd_automations)
+                    | (set() if (has_flows or has_triggers)
+                       else (uc_automations - uc_automations_specific))
+                ),
             },
             "ui_components": {
                 "score": round(ui_coverage, 1),
