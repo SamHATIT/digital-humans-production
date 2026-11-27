@@ -820,6 +820,17 @@ class SolutionArchitectAgent(BaseAgent):
                 temperature=temperature,
                 execution_id=execution_id
             )
+            # 27/11/2026 (atelier, execution 1, WBS) : un appel LLM en echec
+            # (delai de 600 s depasse) revenait avec content="" et success=False ;
+            # Marcus l'ignorait et rendait success=True avec un JSON vide. Le
+            # WBS etait enregistre vide sans qu'aucun journal ne dise pourquoi.
+            # On fait remonter l'erreur : run() la convertit en success=False
+            # et l'orchestrateur journalise la vraie cause.
+            if response.get("success") is False:
+                raise RuntimeError(
+                    f"LLM call failed ({response.get('provider')}/{response.get('model')}): "
+                    f"{response.get('error') or 'unknown error'}"
+                )
             content = response["content"]
             tokens_used = response["tokens_used"]
             input_tokens = response.get("input_tokens", 0)
