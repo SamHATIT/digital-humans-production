@@ -377,7 +377,12 @@ providers:
     # Definir GPU_LOCAL_BASE_URL dans .env le temps de la location.
     base_url_env: "GPU_LOCAL_BASE_URL"
     api_key: "aucune"
-    timeout_seconds: 600
+    # 27/11/2026 (atelier) : 600 s ne suffisent pas a Inkling 2 Mini sous la
+    # charge de 3 parcours simultanes sur un seul Spark. Marcus (conception,
+    # ~30 000 jetons avec reflexion) a depasse le delai deux fois de suite sur
+    # l'execution 4 (ReadTimeout a 600 s) alors qu'il avait abouti en 456 s
+    # sur l'execution 5. Delai de transport, pas un seuil de validation.
+    timeout_seconds: 1800
     models:
       # ── NEMOTRON 3.5 LIGHTNING — 19/08, identifiant corrige le 03/09 ──────
       # Melange d experts : 3 milliards lus par jeton. Le goulot du Spark est
