@@ -5,6 +5,16 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-11-22 — Nemotron 3.5 Bolt remplace Lightning sur le Spark (Free et plateforme locale)
+
+Comparatif du comité du 22/11 (`claude/COMPARATIF_MODELES_COMITE_2026-11-22.md` dans le projet) : Lightning n'a pas tenu une séance de comité (contexte débordé), Bolt 74B-A9B oui. Accord Sam le 22/11.
+
+- **Spark** : `~/lancer-bolt.sh` sert `nemotron-bolt` sur le port 8001 (tunnel VPS 18084) ; 8 requêtes, contexte 131 072, 60 % de la mémoire, `--enforce-eager` (plantage au rejeu des graphes CUDA avec l'image `cf5cea2`). Lightning arrêté, fichiers conservés.
+- **Routage** (non commité) : `backend/config/llm_routing.yaml`, `gpu_nemotron.models.nemotron.model_id` → `nemotron-bolt` (clé `nemotron` inchangée, `reasoning: false` conservé). Sauvegarde : `llm_routing.yaml.pre-bolt`.
+- **Tarif** (non commité) : migration `027_pricing_nemotron_bolt` — `nemotron-bolt` reprend le tarif et les paliers de `nemotron-lightning` (0,2 / 1,0 crédit pour 1 000 jetons, free,pro,team). Sans elle, la réservation de crédits aurait refusé le modèle. Appliquée ; la ligne Lightning reste active (retour arrière par le seul YAML).
+- **Incident levé** : le Free était indisponible depuis le 22/11 10:33 UTC (modèle `nemotron-lightning` absent du Spark pendant les tests de modèles). Backend et worker redémarrés (aucune exécution en cours).
+- **À faire** : test du Free sur Bolt (qualité Sophie/Olivia, 8 à 16 utilisateurs) ; repli distant si le modèle local tombe ; nouvelle tentative sans `--enforce-eager`.
+
 ## 2026-11-15 (soir) — Smoke de bout en bout SDS + BUILD réel sur `sandbox-build` (exécutions 184 à 186)
 
 Rapport complet : `docs/smoke/SMOKE_20261115_SDS_BUILD.md`.

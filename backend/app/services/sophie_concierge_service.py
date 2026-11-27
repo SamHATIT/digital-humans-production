@@ -130,25 +130,95 @@ def _render_history(turns: List[ChatLog], max_turns: int = HISTORY_TURNS_MAX) ->
 
 
 # Sophie appends [META]{...json...} on its own line. Capture and strip.
-_META_RE = re.compile(r"\[META\]\s*(\{.*?\})\s*$", re.DOTALL)
+#
+# 25/11 (retour de Sam) : le plafond de 500 jetons coupait les reponses en
+# plein milieu ; le bloc META, ecrit en dernier, etait alors tronque, la regex
+# ne le reconnaissait plus et le visiteur voyait « [META]{"intent":... » brut
+# dans la fenetre. Desormais TOUT ce qui suit « [META] » est retire du texte,
+# meme tronque, et on recupere ce qui peut l'etre (email, intent).
+_META_MARQUEUR = "[META]"
+_META_PARTIEL_FIN_RE = re.compile(r"\[(?:M(?:E(?:T(?:A\]?)?)?)?)?\s*$")
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_CHAMP_META_RE = r'"{cle}"\s*:\s*"([^"]*)"'
 
 
 def _split_message_and_meta(raw: str) -> tuple[str, dict]:
     """Pull the trailing [META]{...} block off Sophie's reply.
 
-    Returns (clean_text_for_user, meta_dict). If the META block is missing
-    or malformed we return ({} dict and the full text — the user still sees
-    a usable reply, the analytics just won't have a classification."""
-    m = _META_RE.search(raw)
-    if not m:
-        return raw.strip(), {}
-    try:
-        meta = json.loads(m.group(1))
-    except json.JSONDecodeError:
-        logger.warning("Sophie META block was not valid JSON, ignoring")
-        meta = {}
-    clean = _META_RE.sub("", raw).strip()
+    Returns (clean_text_for_user, meta_dict). The visitor never sees anything
+    from the META marker onwards, even when the block was cut by the token cap.
+    A truncated block still yields the fields that were written in full."""
+    idx = raw.find(_META_MARQUEUR)
+    if idx == -1:
+        # Marqueur lui-meme coupe en fin de reponse (« [MET »).
+        clean = _META_PARTIEL_FIN_RE.sub("", raw).strip()
+        if clean != raw.strip():
+            logger.warning("Sophie : marqueur META tronque en fin de reponse")
+        else:
+            logger.warning("Sophie : reponse sans bloc META")
+        return clean, {}
+    clean = raw[:idx].strip()
+    queue = raw[idx + len(_META_MARQUEUR):].strip()
+    meta: dict = {}
+    m = re.match(r"(\{.*\})", queue, re.DOTALL)
+    if m:
+        try:
+            meta = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            meta = {}
+    if not meta:
+        logger.warning("Sophie : bloc META tronque ou invalide, champs recuperes un par un")
+        for cle in ("intent", "email", "next_action"):
+            c = re.search(_CHAMP_META_RE.format(cle=cle), queue)
+            if c:
+                meta[cle] = c.group(1)
     return clean, meta
+
+
+def _email_du_message(message: str) -> Optional[str]:
+    """Email tape par le visiteur lui-meme : filet de securite si le bloc META
+    ne l'a pas rapporte (reponse coupee, oubli du modele)."""
+    m = _EMAIL_RE.search(message or "")
+    return m.group(0) if m else None
+
+
+# 25/11 (Sam) : Sophie s'appuie sur le RAG pour proposer des pistes concretes
+# (Agentforce, Data Cloud...). Corpus PUBLIC seulement (project_id=None).
+# Un RAG lent ou en panne ne doit jamais bloquer le chat : delai borne, et
+# Sophie repond sans contexte.
+RAG_DELAI_S = 8
+RAG_CONTEXTE_MAX = 6000
+
+
+def _recherche_rag(requete: str) -> str:
+    """Deux collections, sans reranking : mesure du 25/11, 0,4 a 0,8 s a chaud
+    contre 48 s avec le reranker (trop lent pour une conversation)."""
+    from app.services.rag_service import query_collection
+    vus, extraits = set(), []
+    for cle in ("business", "technical"):
+        docs, _metas = query_collection(cle, requete, 3, project_id=None)
+        for d in docs or []:
+            empreinte = (d or "").strip()[:200]
+            if empreinte and empreinte not in vus:   # le corpus contient des doublons
+                vus.add(empreinte)
+                extraits.append(d.strip())
+    return "\n\n---\n\n".join(extraits)
+
+
+async def _contexte_salesforce(user_message: str, history: list) -> str:
+    if len((user_message or "").strip()) < 12:
+        return "(none)"
+    precedent = [t.message for t in history if t.role == "user"][-1:]
+    requete = " ".join(precedent + [user_message])[:800]
+    try:
+        ctx = await asyncio.wait_for(asyncio.to_thread(_recherche_rag, requete), timeout=RAG_DELAI_S)
+    except asyncio.TimeoutError:
+        logger.warning("Sophie : RAG au-dela de %s s, reponse sans contexte", RAG_DELAI_S)
+        return "(unavailable)"
+    except Exception:
+        logger.exception("Sophie : RAG indisponible, reponse sans contexte")
+        return "(unavailable)"
+    return (ctx or "").strip()[:RAG_CONTEXTE_MAX] or "(none)"
 
 
 class BudgetConciergeDepasse(RuntimeError):
@@ -329,8 +399,8 @@ async def converse(
                 "We've had a great chat! To go further, leave your email "
                 "and Sam will follow up with the next steps."
                 if visitor_language == "en"
-                else "On a bien échangé ! Pour continuer, laisse ton email "
-                "et Sam te recontacte avec la suite."
+                else "On a bien échangé ! Pour continuer, laissez votre email "
+                "et Sam vous recontactera avec la suite."
             ),
             next_action="end",
             ended=True,
@@ -362,6 +432,8 @@ async def converse(
     # cette fonction, poussee sur un thread pour ne pas bloquer la boucle.
     tier_summary = await asyncio.to_thread(get_tier_summary_text, db, visitor_language)
     rendered_prompt = rendered_prompt.replace("{{tier_summary}}", tier_summary)
+    salesforce_context = await _contexte_salesforce(user_message, history)
+    rendered_prompt = rendered_prompt.replace("{{salesforce_context}}", salesforce_context)
 
     # 5. Call the LLM.
     router = get_llm_router()
@@ -398,6 +470,9 @@ async def converse(
 
     raw_text = response.content if hasattr(response, "content") else str(response)
     clean_text, meta = _split_message_and_meta(raw_text)
+    email_visiteur = (meta.get("email") or "").strip() or _email_du_message(user_message)
+    if email_visiteur:
+        meta["email"] = email_visiteur
 
     # 6. Persist the assistant turn with metadata + cost.
     cost_micro = int((response.cost_usd or 0) * 1_000_000) if hasattr(response, "cost_usd") else 0

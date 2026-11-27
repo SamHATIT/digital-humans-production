@@ -356,8 +356,8 @@ providers:
     # lance, et un timeout de 600 s avant l erreur.
     #
     # Ce qui est REELLEMENT servi par le Spark (ssh, 03/09) :
-    #   port 8001 -> VPS 18084 : vLLM, modele "nemotron-lightning"
-    #                (Nemotron 3.5 Lightning NVFP4, comite + plateforme)
+    #   port 8001 -> VPS 18084 : vLLM, modele "nemotron-bolt" depuis le 22/11
+    #                (Nemotron 3.5 Bolt 74B-A9B ; avant : Lightning NVFP4)
     #   port 8090 -> VPS 18090 : llama.cpp, Gemma 4 12B Q8 — pont linguistique
     #                UNIQUEMENT, hors routeur plateforme
     # Sur disque, NON demarres : gpt-oss-120b, qwen38-nvfp4. Ils reviennent
@@ -388,9 +388,16 @@ providers:
       # POURQUOI IL EST BRANCHE ICI : le Delivery a besoin de VOLUME pour
       # valider la chaine SDS -> BUILD -> sandbox. Le tour de qualite se fera
       # ensuite, sur API.
+      # ── NEMOTRON 3.5 BOLT — 22/11 (accord Sam) : remplace Lightning ──────
+      # Comparatif du 22/11 (claude/COMPARATIF_MODELES_COMITE_2026-11-22.md) :
+      # Lightning n a pas tenu une seance de comite (contexte deborde), Bolt
+      # oui. Bolt 74B-A9B, compresse de Super VL, experts en 2 bits (24 Go).
+      # Servi par ~/lancer-bolt.sh sur le Spark (8 requetes, 131k, --enforce-eager).
+      # La cle reste "nemotron" pour ne toucher ni aux profils ni aux tarifs.
+      # reasoning: false conserve : le Free repond sans bloc de reflexion.
       nemotron:
-        model_id: "nemotron-lightning"      # id EXACT retourne par /v1/models
-        display_name: "Nemotron 3.5 Lightning NVFP4 (Spark, local)"
+        model_id: "nemotron-bolt"           # id EXACT retourne par /v1/models
+        display_name: "Nemotron 3.5 Bolt 74B-A9B (Spark, local)"
         context_length: 131072
         supports_temperature: true
         port: 18084
