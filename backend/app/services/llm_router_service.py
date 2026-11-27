@@ -994,10 +994,17 @@ class LLMRouterService:
                 stop_reason=(d.get("choices") or [{}])[0].get("finish_reason"),
             )
         except Exception as e:
+            # 27/11/2026 (atelier, execution 4, Marcus 3.2a) : httpx.ReadTimeout
+            # a un str() VIDE. L'erreur remontait en "unknown error" et rien ne
+            # disait que le delai de lecture (timeout_seconds) etait depasse.
+            # On garde toujours le type de l'exception et la latence mesuree.
+            latence_ms = int((time.time() - debut) * 1000)
+            detail = f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
             return LLMResponse(content="", provider=provider_name, model_id=modele_servi,
                                tokens_in=0, tokens_out=0, cost_usd=0.0,
-                               latency_ms=int((time.time() - debut) * 1000),
-                               success=False, error=str(e)[:200])
+                               latency_ms=latence_ms,
+                               success=False,
+                               error=f"{detail} (apres {latence_ms // 1000} s)"[:200])
 
     async def _call_anthropic(self, request: LLMRequest, model_id: str, provider_str: str) -> LLMResponse:
         """Call Anthropic Claude API with automatic continuation on max_tokens (CRIT-02 port)."""
