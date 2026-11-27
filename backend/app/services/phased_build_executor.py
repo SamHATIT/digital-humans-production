@@ -303,13 +303,28 @@ class PhasedBuildExecutor:
         
         retry_count = 0
         retry_feedback = ""
-        
+        # Lots précédents (indexés comme dans l'output précédent) :
+        previous_batches: List[Dict] = []
+        previous_task_batches: List[List[Dict]] = []
+        previous_issues: List[Dict] = []
+
         while retry_count < self.MAX_RETRIES:
             try:
                 # Step 1: Generate batches
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.GENERATING)
                 
-                batches = await self.generate_phase_batches(agent, tasks, phase_num, retry_feedback)
+                if retry_count == 0:
+                    batches, task_batches_records = await self._generate_phase_batches_records(
+                        agent, tasks, phase_num, retry_feedback
+                    )
+                else:
+                    # RELANCE CIBLEE (D3) : ne regenerer que les lots dont un
+                    # fichier est cite dans les issues Elena ; les autres lots
+                    # conservent leur output tel quel.
+                    batches, task_batches_records = await self._generate_retry_batches(
+                        agent, tasks, phase_num, retry_feedback,
+                        previous_batches, previous_task_batches, previous_issues,
+                    )
                 result["batches"] = batches
                 result["total_batches"] = len(batches)
                 
@@ -340,11 +355,15 @@ class PhasedBuildExecutor:
                     logger.warning(f"[PhasedBuild] Phase {phase_num} review FAIL, retry {retry_count}/{self.MAX_RETRIES}")
                     retry_feedback = review_result.get("feedback_for_developer", "") or ""
                     result["retry_feedback"] = retry_feedback
-                    
+                    result["retry_issues"] = review_result.get("issues", []) or []
+                    previous_batches = batches
+                    previous_task_batches = task_batches_records
+                    previous_issues = review_result.get("issues", []) or []
+
                     if retry_count >= self.MAX_RETRIES:
                         result["error"] = f"Review failed after {self.MAX_RETRIES} retries"
                         return result
-                    
+
                     # Retry with feedback
                     continue
                 
@@ -429,16 +448,28 @@ class PhasedBuildExecutor:
     ) -> List[Dict]:
         """
         Génère les sous-lots pour une phase.
-        
-        Args:
-            agent: Agent à utiliser (raj, diego, zara, aisha)
-            tasks: Tâches de la phase
-            phase: Numéro de phase
-            
+
+        Compat facade : renvoie uniquement les outputs des lots produits.
+        """
+        batches, _ = await self._generate_phase_batches_records(agent, tasks, phase, retry_feedback)
+        return batches
+
+    async def _generate_phase_batches_records(
+        self,
+        agent: str,
+        tasks: List[Dict],
+        phase: int,
+        retry_feedback: str = ""
+    ):
+        """
+        Similaire a generate_phase_batches, mais renvoie aussi la tache de chaque lot.
+
         Returns:
-            Liste des outputs de lots
+            (batches, task_batches) — lots produits et leur tache(s) correepondante(s),
+            indexés pareil (les lots qui échouent dans la premiere tentative sont absents).
         """
         batches = []
+        task_batches_records: List[List[Dict]] = []
         
         # Get context for this phase
         context = self.context_registry.get_context_for_batch(phase)
@@ -453,25 +484,125 @@ class PhasedBuildExecutor:
         
         for i, batch_tasks in enumerate(task_batches):
             logger.debug(f"[PhasedBuild] Generating batch {i+1}/{len(task_batches)}")
-            
+
             try:
                 batch_result = await self._generate_single_batch(
                     agent, batch_tasks, phase, context, retry_feedback
                 )
-                
+
                 if batch_result:
                     batches.append(batch_result)
+                    task_batches_records.append(batch_tasks)
                     self._publish_batch_progress(phase, len(batches), len(task_batches))
-                    
+
                     # Update context with this batch's output
                     self.context_registry.register_batch_output(phase, batch_result)
                     context = self.context_registry.get_context_for_batch(phase)
-                    
+
             except Exception as e:
                 logger.error(f"[PhasedBuild] Batch {i+1} failed: {e}")
                 # Continue with other batches
-        
-        return batches
+
+        return batches, task_batches_records
+
+    # ═══════════════════════════════════════════════════════════════
+    # RELANCE CIBLEE (D3)
+    # ═══════════════════════════════════════════════════════════════
+
+    @staticmethod
+    def _issues_files(issues) -> set:
+        """Extrait les chemins de fichiers cites dans les issues Elena."""
+        cibles = set()
+        for issue in issues or []:
+            if isinstance(issue, dict):
+                f = issue.get("file")
+                if isinstance(f, str) and f.strip():
+                    cibles.add(f.strip())
+        return cibles
+
+    @staticmethod
+    def _normaliser_chemin_cible(path: str) -> str:
+        """Normalise un chemin pour le comparaison sans casse."""
+        p = path.strip().replace("\\", "/").lstrip("/")
+        prefix = "force-app/main/default/"
+        if p.startswith(prefix):
+            p = p[len(prefix):]
+        return p.lower()
+
+    @staticmethod
+    def _chemin_cible_matche(path_produit: str, path_cible: str) -> bool:
+        """Compare deux chemins : égalité, suffixe, ou basename identique."""
+        import os
+        a = path_produit
+        b = path_cible
+        if not a or not b:
+            return False
+        if a == b:
+            return True
+        if a.endswith("/" + b) or b.endswith("/" + a):
+            return True
+        return os.path.basename(a) == os.path.basename(b)
+
+    async def _generate_retry_batches(
+        self,
+        agent: str,
+        tasks: List[Dict],
+        phase: int,
+        retry_feedback: str,
+        previous_batches: List[Dict],
+        previous_task_batches: List[List[Dict]],
+        previous_issues: List[Dict],
+    ):
+        """
+        Refait uniquement les lots dont un fichier est cite dans les issues Elena.
+
+        Les autres lots conservent leur output tel quel (byte-identiques).
+        Fallback : issues sans fichier, ou fichier produit par aucun lot —
+        on régénère tout (comportement actuel).
+        """
+        cibles = self._issues_files(previous_issues)
+        if not cibles:
+            logger.info(f"[PhasedBuild] Phase {phase}: issues sans fichier — regéneration de tous les lots")
+            return await self._generate_phase_batches_records(agent, tasks, phase, retry_feedback)
+
+        cibles_norm = {self._normaliser_chemin_cible(c) for c in cibles}
+
+        # Identifie les indices de lots precedents a régénerer
+        indices_cibles = set()
+        for i, batch in enumerate(previous_batches):
+            files = batch.get("files", {}) if isinstance(batch, dict) else {}
+            for path in (files or {}):
+                normalized = self._normaliser_chemin_cible(str(path))
+                for cible in cibles_norm:
+                    if self._chemin_cible_matche(normalized, cible):
+                        indices_cibles.add(i)
+                        break
+
+        if not indices_cibles:
+            logger.info(f"[PhasedBuild] Phase {phase}: aucun fichier cite n'a ete produit — regéneration de tous les lots")
+            return await self._generate_phase_batches_records(agent, tasks, phase, retry_feedback)
+
+        logger.info(f"[PhasedBuild] Phase {phase}: relance ciblée — {len(indices_cibles)}/{len(previous_batches)} lots à régénerer")
+        context = self.context_registry.get_context_for_batch(phase)
+        new_batches: List[Dict] = []
+        new_tasks_records: List[List[Dict]] = []
+        for i, previous_batch in enumerate(previous_batches):
+            batch_tasks = previous_task_batches[i] if i < len(previous_task_batches) else []
+            if i in indices_cibles:
+                new_batch = await self._generate_single_batch(
+                    agent, batch_tasks, phase, context, retry_feedback,
+                )
+                if new_batch is None:
+                    # Le lot cible a echoue : on conserve l'output precedent tel quel
+                    logger.warning(f"[PhasedBuild] Phase {phase}: lot cible {i} régénere en echec — output précédent conservé")
+                    new_batch = previous_batch
+                new_batches.append(new_batch)
+                new_tasks_records.append(batch_tasks)
+            else:
+                # Lot deja tourne : conserve tel quel (byte-identiques)
+                new_batches.append(previous_batch)
+                new_tasks_records.append(batch_tasks)
+        return new_batches, new_tasks_records
     
     def _create_task_batches(self, tasks: List[Dict], phase: int) -> List[List[Dict]]:
         """
@@ -594,23 +725,25 @@ class PhasedBuildExecutor:
                 
             elif agent == "diego":
                 from agents.roles.salesforce_developer_apex import generate_build
-                
+
                 task = tasks[0]  # Primary task
                 result = generate_build(
                     task=task,
                     architecture_context=context,
-                    execution_id=str(self.execution_id)
+                    execution_id=str(self.execution_id),
+                    previous_feedback=retry_feedback
                 )
                 return {"files": result.get("content", {}).get("files", {})} if result.get("success") else None
                 
             elif agent == "zara":
                 from agents.roles.salesforce_developer_lwc import generate_build
-                
+
                 task = tasks[0]
                 result = generate_build(
                     task=task,
                     architecture_context=context,
-                    execution_id=str(self.execution_id)
+                    execution_id=str(self.execution_id),
+                    previous_feedback=retry_feedback
                 )
                 return {"files": result.get("content", {}).get("files", {})} if result.get("success") else None
                 
