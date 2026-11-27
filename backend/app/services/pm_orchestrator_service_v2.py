@@ -3911,17 +3911,37 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         # ========================================
         from app.services.validation_gate_service import ValidationGateService
         gate_service = ValidationGateService(self.db)
-        expert_summary = {
-            "completed_experts": [
-                item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
-                if item.get("result", {}).get("success")
-            ],
-            "failed_experts": [
-                item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
-                if not item.get("result", {}).get("success")
-            ],
-            "phase": "Phase 4 — Expert Specifications",
-        }
+        if skip_phase4:
+            # Reprise en phase5 : les experts ne sont pas rejoues, leurs
+            # livrables viennent d'etre relus en base. Le resume soumis a la
+            # porte doit decrire ces livrables-la ; construit sur une liste
+            # vide, il changeait d'empreinte, la porte deja approuvee se
+            # reposait aussitot et l'execution tournait en boucle sur
+            # `after_expert_specs` sans jamais ecrire le SDS.
+            experts_relus = list(selection.get("selected") or [])
+            expert_summary = {
+                "completed_experts": [
+                    a for a in experts_relus
+                    if f"{a.upper()}_SPECS" in results["artifacts"]
+                ],
+                "failed_experts": [
+                    a for a in experts_relus
+                    if f"{a.upper()}_SPECS" not in results["artifacts"]
+                ],
+                "phase": "Phase 4 — Expert Specifications",
+            }
+        else:
+            expert_summary = {
+                "completed_experts": [
+                    item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
+                    if item.get("result", {}).get("success")
+                ],
+                "failed_experts": [
+                    item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
+                    if not item.get("result", {}).get("success")
+                ],
+                "phase": "Phase 4 — Expert Specifications",
+            }
         # PROD-06 : le livrable est passe a `should_pause`, qui refuse de
         # reposer une porte deja approuvee pour ce meme contenu.
         if gate_service.should_pause(execution_id, "after_expert_specs", expert_summary):
