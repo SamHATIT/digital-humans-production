@@ -164,12 +164,27 @@ def create_business_requirement(
         )
     
     # Get next BR ID
-    max_br = db.query(func.max(BusinessRequirement.order_index)).filter(
-        BusinessRequirement.project_id == project_id
-    ).scalar() or 0
-    
-    next_index = max_br + 1
-    br_id = f"BR-{next_index:03d}"
+    # 27/11/2026 (atelier, executions 1-3) : l'identifiant etait derive de
+    # max(order_index) + 1, or les exigences extraites par Sophie ont un
+    # order_index qui commence a 0 (BR-001 -> 0). L'exigence ajoutee a la main
+    # recevait donc le numero de la derniere extraite (BR-012 en double) ;
+    # Olivia produisait des UC-012-xx deja en base, rejetes par la contrainte
+    # d'unicite : l'exigence manuelle restait sans aucun cas d'usage.
+    # On numerote desormais d'apres le plus grand numero BR-NNN du jeu courant.
+    existantes = db.query(
+        BusinessRequirement.br_id, BusinessRequirement.order_index
+    ).filter(_filtre_derniere_execution(db, project_id)).all()
+    max_numero = 0
+    for code, _ in existantes:
+        try:
+            max_numero = max(max_numero, int(str(code).split("-", 1)[1]))
+        except (IndexError, ValueError):
+            continue
+    max_ordre = max(
+        (o for _, o in existantes if o is not None), default=-1
+    )
+    next_index = max_ordre + 1
+    br_id = f"BR-{max_numero + 1:03d}"
     
     # Create BR
     br = BusinessRequirement(
