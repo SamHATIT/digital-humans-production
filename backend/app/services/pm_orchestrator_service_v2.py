@@ -5582,20 +5582,37 @@ class BuildPhaseService:
         if not project:
             return {"success": False, "error": "Project not found", "code": 404}
         
-        if project.status != ProjectStatus.SDS_APPROVED:
+        # D2 : un projet BUILD_IN_PROGRESS est admis si la derniere execution
+        # (le BUILD qui l'a bloque) est terminale (FAILED / CANCELLED / COMPLETED) —
+        # c'est le cas d'un BUILD interrompu ou echoue. Un projet jamais approuve
+        # reste refuse (DRAFT, READY, active...), tout comme une BUILD qui tourne.
+        if project.status != ProjectStatus.SDS_APPROVED and project.status != ProjectStatus.BUILD_IN_PROGRESS:
             return {
-                "success": False, 
+                "success": False,
                 "error": f"Project must be in SDS_APPROVED status. Current: {project.status.value}",
                 "code": 400
             }
-        
+
         # 2. Récupérer la dernière exécution
         execution = self.db.query(Execution).filter(
             Execution.project_id == project_id
         ).order_by(Execution.id.desc()).first()
-        
+
         if not execution:
             return {"success": False, "error": "No execution found for this project", "code": 400}
+
+        if project.status == ProjectStatus.BUILD_IN_PROGRESS:
+            terminal_statuses = (
+                ExecutionStatus.COMPLETED,
+                ExecutionStatus.FAILED,
+                ExecutionStatus.CANCELLED,
+            )
+            if execution.status not in terminal_statuses:
+                return {
+                    "success": False,
+                    "error": f"Project already has a BUILD in progress. Current: {execution.status.value}",
+                    "code": 400,
+                }
         
         # 3. Récupérer le WBS de Marcus
         # F1.3 : le WBS en vigueur (le dernier), plus `.first()` sans ordre.
