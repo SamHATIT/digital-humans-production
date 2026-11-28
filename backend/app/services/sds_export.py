@@ -33,6 +33,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -62,6 +64,22 @@ AVERTISSEMENT_EDITABLE = (
 
 class ExportSDSError(RuntimeError):
     """L'export du SDS n'a pas pu etre produit."""
+
+
+#: Atelier 28/11 (exec. 22-24) : trois exports simultanes ont porte le worker a
+#: 6,2 coeurs et le VPS a 81 % (14 processus Chrome, mmdc, pandoc). Les exports
+#: d'un meme worker passent desormais par une file : DH_EXPORTS_SIMULTANES au
+#: plus (2 par defaut). Limite par processus : avec plusieurs workers, il faudra
+#: un verrou partage (Redis) ou le delestage prevu sur le Spark.
+def _exports_simultanes() -> int:
+    try:
+        return max(1, int(os.environ.get("DH_EXPORTS_SIMULTANES", "2")))
+    except ValueError:
+        logger.warning("[SDS export] DH_EXPORTS_SIMULTANES illisible : 2 retenu")
+        return 2
+
+
+_FILE_EXPORTS = threading.BoundedSemaphore(_exports_simultanes())
 
 
 def est_html(contenu: Optional[str]) -> bool:
@@ -268,7 +286,11 @@ def exporter_sds_html(contenu: str, chemin_pdf: str) -> Tuple[str, Optional[str]
     """
     html_doc = composer_html(contenu)
     editable: Optional[str] = None
-    with tempfile.TemporaryDirectory(prefix="sds_export_") as dossier:
+    attente = time.time()
+    with _FILE_EXPORTS, tempfile.TemporaryDirectory(prefix="sds_export_") as dossier:
+        attente = time.time() - attente
+        if attente >= 1:
+            logger.info("[SDS export] Attente dans la file d'export : %.0f s", attente)
         html_svg, rendus, echecs = diagrammes_en_images(html_doc, dossier, "svg")
         if rendus or echecs:
             logger.info("[SDS export] Diagrammes Mermaid : %s rendus, %s laisses en code", rendus, echecs)
