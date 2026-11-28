@@ -922,7 +922,7 @@ class SolutionArchitectAgent(BaseAgent):
                 previous_feedback=None,
                 parsed_files=None,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider=provider_used,
                 execution_time_seconds=execution_time,

@@ -535,7 +535,7 @@ def generate_test(input_data: dict, execution_id: str) -> dict:
                 previous_feedback=None,
                 parsed_files={"files": list(code_files.keys()), "count": len(code_files), "total_chars": total_code_chars},
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider="anthropic" if "claude" in model_used else "openai",
                 execution_time_seconds=execution_time,
@@ -842,7 +842,7 @@ class QATesterAgent(BaseAgent):
                 previous_feedback=None,
                 parsed_files=None,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider=provider_used,
                 execution_time_seconds=round(execution_time, 2),

@@ -270,7 +270,7 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
                 agent_mode="spec",
                 rag_context=rag_context if rag_context else None,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider="anthropic" if "claude" in model_used else "openai",
                 execution_time_seconds=execution_time,
@@ -500,7 +500,7 @@ YOU MUST FIX THESE ISSUES IN THIS ATTEMPT.
                 previous_feedback=previous_feedback if previous_feedback else None,
                 parsed_files={"files": list(files.keys()), "count": len(files)},
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider="anthropic" if "claude" in model_used else "openai",
                 execution_time_seconds=execution_time,

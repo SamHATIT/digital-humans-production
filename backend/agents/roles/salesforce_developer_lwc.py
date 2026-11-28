@@ -451,7 +451,7 @@ FIX THESE ISSUES.
                 previous_feedback=previous_feedback if previous_feedback else None,
                 parsed_files={"files": list(files.keys()), "count": len(files)},
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider="anthropic" if "claude" in model_used else "openai",
                 execution_time_seconds=execution_time,
@@ -747,7 +747,7 @@ class LWCDeveloperAgent(BaseAgent):
                 previous_feedback=previous_feedback if previous_feedback else None,
                 parsed_files=parsed_files,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_output=max(0, (tokens_used or 0) - (input_tokens or 0)),  # tokens_used = entree + sortie (llm_router)
                 model=model_used,
                 provider=provider_used,
                 execution_time_seconds=round(execution_time, 2),
