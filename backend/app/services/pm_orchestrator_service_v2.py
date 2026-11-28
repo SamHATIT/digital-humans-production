@@ -3063,6 +3063,20 @@ class PMOrchestratorServiceV2:
         output_dir = str(settings.OUTPUT_DIR)
         os.makedirs(output_dir, exist_ok=True)
 
+        # Depuis l'iteration 8, Emma rend le SDS en HTML (build_sds) : il ne doit
+        # plus passer par le convertisseur Markdown, qui ecrivait le code source
+        # HTML ligne a ligne dans le .docx (~480 pages illisibles, vu par Sam le
+        # 28/11). Livrable client : le PDF imprime depuis le rendu Studio ; la
+        # version editable (.docx, avec avertissement) est rangee a cote.
+        # Un echec du PDF remonte a l'appelant (phase 6), qui le journalise.
+        if sds_markdown:
+            from app.services.sds_export import est_html, exporter_sds_html
+            if est_html(sds_markdown):
+                chemin_pdf = f"{output_dir}/SDS_Exec{execution_id}.pdf"
+                pdf, editable = await asyncio.to_thread(exporter_sds_html, sds_markdown, chemin_pdf)
+                logger.info(f"✅ SDS exporte en PDF : {pdf} (version editable : {editable or 'non produite'})")
+                return pdf
+
         # If Emma provided markdown, convert to DOCX
         if sds_markdown:
             try:

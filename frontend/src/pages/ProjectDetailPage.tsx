@@ -307,13 +307,48 @@ export default function ProjectDetailPage() {
 
   // LOT-F / kim:SEC-07 — le JWT ne transite plus par l'URL : il part dans
   // l'en-tête Authorization (les deux routes acceptent déjà l'en-tête).
+  // Le livrable SDS est un PDF depuis le 28/11 (les versions anterieures sont
+  // des .docx) : le nom de fichier suit celui enregistre par le serveur.
   const downloadSDS = (versionNumber: number) => {
+    const v = sdsVersions.find((sv) => sv.version_number === versionNumber);
     void files
       .downloadAuthenticated(
         `/api/projects/${projectId}/sds-versions/${versionNumber}/download`,
-        `SDS_v${versionNumber}.docx`,
+        v?.file_name || `SDS_v${versionNumber}.pdf`,
       )
       .catch(() => window.alert(t('Download failed.', 'Téléchargement impossible.')));
+  };
+
+  // Version editable (.docx) : conversion automatique du rendu en ligne. Le
+  // client est prevenu avant le telechargement, en toute transparence.
+  const exportEditableSDS = () => {
+    if (!latestExecutionId) return;
+    const ok = window.confirm(
+      t(
+        'Editable version (Word), generated automatically from the online version.\n\n' +
+          'The conversion does not faithfully reproduce the layout: tables, cover page, ' +
+          'table of contents and numbering may contain formatting errors that you should check.\n\n' +
+          'The reference document is the PDF.',
+        'Version éditable (Word), générée automatiquement à partir de la version en ligne.\n\n' +
+          'La conversion ne reproduit pas fidèlement la mise en page : tableaux, page de garde, ' +
+          'sommaire et numérotation peuvent contenir des erreurs de mise en forme à vérifier.\n\n' +
+          'Le document de référence est le PDF.',
+      ),
+    );
+    if (!ok) return;
+    void files
+      .downloadAuthenticated(
+        `/api/pm-orchestrator/execute/${latestExecutionId}/sds-editable`,
+        `SDS_${latestExecutionId}_editable.docx`,
+      )
+      .catch(() =>
+        window.alert(
+          t(
+            'Editable version unavailable for this SDS.',
+            'Version éditable indisponible pour ce SDS.',
+          ),
+        ),
+      );
   };
 
   const previewSDSHtml = () => {
@@ -556,9 +591,14 @@ export default function ProjectDetailPage() {
                     ? previewSDSHtml
                     : undefined
                 }
+                downloadLabel={
+                  d.id === 'sds-html-preview'
+                    ? t('Export (editable)', 'Exporter (éditable)')
+                    : undefined
+                }
                 onDownload={
                   d.id === 'sds-html-preview'
-                    ? undefined
+                    ? exportEditableSDS
                     : () => {
                         const v = sdsVersions.find((sv) => `sds-${sv.id}` === d.id);
                         if (v) downloadSDS(v.version_number);

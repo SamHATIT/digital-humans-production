@@ -20,6 +20,8 @@ interface DeliverableCardProps {
   item: DeliverableItem;
   onView?: () => void;
   onDownload?: () => void;
+  /** Libelle du bouton de telechargement (defaut : « Télécharger »). */
+  downloadLabel?: string;
 }
 
 const ICONS: Record<DeliverableKind, ReactNode> = {
@@ -29,7 +31,7 @@ const ICONS: Record<DeliverableKind, ReactNode> = {
   preview: <Eye className="w-4 h-4" />,
 };
 
-export default function DeliverableCard({ item, onView, onDownload }: DeliverableCardProps) {
+export default function DeliverableCard({ item, onView, onDownload, downloadLabel }: DeliverableCardProps) {
   const { t } = useLang();
 
   return (
@@ -70,7 +72,7 @@ export default function DeliverableCard({ item, onView, onDownload }: Deliverabl
             className="inline-flex items-center gap-2 px-3 py-2 font-mono text-[10px] tracking-eyebrow uppercase text-brass hover:text-bone transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            {t('Download', 'Télécharger')}
+            {downloadLabel ?? t('Download', 'Télécharger')}
           </button>
         )}
       </div>
