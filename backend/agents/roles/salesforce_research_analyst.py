@@ -163,6 +163,19 @@ _MOTS_TYPE_AUTOMATISATION = {
 }
 
 
+#: Separateurs entre le type et sa description dans les libelles d'UC :
+#: « apex — batch apex (...) », « none - configuration declarative »,
+#: « flow : ecran de saisie ». Un tiret colle (« record-triggered ») n'en est pas un.
+_SEPARATEUR_DESCRIPTION = re.compile(r"\s[—–-]\s|\s?:\s|\(")
+
+
+def _tete_automatisation(libelle: str) -> str:
+    """Partie du libelle avant sa description (atelier 28/11, exec. 22-23,
+    Sonnet 5.5 : « apex — batch apex (...) » etait pris pour un NOM)."""
+    libelle = (libelle or "").lower().strip()
+    return _SEPARATEUR_DESCRIPTION.split(libelle, maxsplit=1)[0].strip() or libelle
+
+
 def _est_type_automatisation(libelle: str) -> bool:
     """Vrai si le libelle d'un UC designe un TYPE d'automatisation, pas un nom.
 
@@ -177,7 +190,7 @@ def _est_type_automatisation(libelle: str) -> bool:
     Un nom d'API (« flow_escalate_case », « CaseTrigger ») ne contient pas de mot
     de type isole et reste un nom precis.
     """
-    libelle = libelle.lower()
+    libelle = _tete_automatisation(libelle)
     sans_qualificatif = re.sub(r"\([^)]*\)", " ", libelle)
     mots = re.sub(r"[()\[\],;/|+&\-]", " ", sans_qualificatif).split()
     if not mots:
@@ -318,6 +331,8 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
         'pendingservicerouting', 'agentwork', 'servicechannel',
         'externalserviceregistration', 'datacategoryselection',
         'personaccount', 'individual', 'slaprocess', 'milestone', 'milestonetype',
+        # Atelier 28/11 (exec. 24) : fichiers de la plateforme, comme 'attachment'.
+        'contentversion', 'contentdocument', 'contentdocumentlink',
     }
     # Reprise D2 (revue passe 2) : Order, Contract, Campaign, CampaignMember
     # sont des objets METIER, pas de l'infrastructure : les exclure masquait un
@@ -339,7 +354,7 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
     # sans automatisation. Ce n'est pas une automatisation demandee : on ne la cherche pas.
     uc_automations = {
         a for a in uc_automations
-        if re.sub(r"\([^)]*\)", " ", a).strip() not in ('none', 'aucune', 'aucun', 'n/a', 'na', '-')
+        if _tete_automatisation(a) not in ('none', 'aucune', 'aucun', 'n/a', 'na', '-', '')
     }
     GENERIC_AUTO_TYPES = {'flow', 'apex', 'validation rule', 'process builder', 'workflow', 'trigger', 'batch', 'scheduled'}
     uc_automations_specific = {
