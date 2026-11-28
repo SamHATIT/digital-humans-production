@@ -198,10 +198,33 @@ def get_openai_client():
             logger.error(f"Erreur init OpenAI: {e}")
     return _openai_client
 
+#: Atelier 28/11 (exec. 22-24) : « Cannot copy out of meta tensor » au chargement
+#: de nomic dans le worker, alors que le modele se charge en 25 s dans un processus
+#: isole. Plusieurs executions le chargeaient en meme temps depuis leurs threads :
+#: les chargements de modeles sont desormais serialises (un seul a la fois).
+_chargement_modeles_lock = threading.Lock()
+
+
+def precharger_modeles_rag() -> None:
+    """Charge nomic et le reranker une fois, au demarrage du worker (hors requete)."""
+    debut = time.time()
+    nomic = get_nomic_model()
+    reranker = get_reranker()
+    logger.info(
+        "[RAG] Prechargement : nomic=%s, reranker=%s (%.0f s)",
+        "ok" if nomic is not None else "ECHEC",
+        "ok" if reranker is not None else "absent", time.time() - debut,
+    )
+
+
 def get_nomic_model():
     """Lazy loading du modèle nomic (lent au premier chargement)"""
     global _nomic_model
-    if _nomic_model is None:
+    if _nomic_model is not None:
+        return _nomic_model
+    with _chargement_modeles_lock:
+        if _nomic_model is not None:
+            return _nomic_model
         try:
             from sentence_transformers import SentenceTransformer
             logger.info("Chargement nomic-embed-text-v1.5 (peut prendre 30-60s)...")
@@ -213,7 +236,11 @@ def get_nomic_model():
 
 def get_reranker():
     global _reranker
-    if _reranker is None:
+    if _reranker is not None:
+        return _reranker if _reranker is not False else None
+    with _chargement_modeles_lock:
+        if _reranker is not None:
+            return _reranker if _reranker is not False else None
         try:
             from sentence_transformers import CrossEncoder
             _reranker = CrossEncoder("BAAI/bge-reranker-v2-m3", max_length=512)
