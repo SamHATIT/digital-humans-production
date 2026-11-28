@@ -164,8 +164,29 @@ _MOTS_TYPE_AUTOMATISATION = {
 
 
 def _est_type_automatisation(libelle: str) -> bool:
-    mots = re.sub(r"[()\[\],;/|+&\-]", " ", libelle.lower()).split()
-    return bool(mots) and all(m in _MOTS_TYPE_AUTOMATISATION for m in mots)
+    """Vrai si le libelle d'un UC designe un TYPE d'automatisation, pas un nom.
+
+    Les UC d'Olivia decrivent les automatisations par type (« flow », « apex »,
+    « flow (screen flow) »). Atelier 28/11, exec. 17 et 18 : « flow (third-party
+    connector) » et « marketing trigger / flow » etaient pris pour des NOMS,
+    introuvables litteralement dans la conception → automatisation a 0, score
+    global 85,0 et 84,2 alors que la conception contenait ces flux. Desormais :
+    - un qualificatif entre parentheses ne change pas la nature du libelle ;
+    - un type precede d'un seul qualificatif metier (« marketing trigger ») reste
+      un type.
+    Un nom d'API (« flow_escalate_case », « CaseTrigger ») ne contient pas de mot
+    de type isole et reste un nom precis.
+    """
+    libelle = libelle.lower()
+    sans_qualificatif = re.sub(r"\([^)]*\)", " ", libelle)
+    mots = re.sub(r"[()\[\],;/|+&\-]", " ", sans_qualificatif).split()
+    if not mots:
+        return False
+    if all(m in _MOTS_TYPE_AUTOMATISATION for m in mots):
+        return True
+    autres = [m for m in mots if m not in _MOTS_TYPE_AUTOMATISATION]
+    return (len(autres) < len(mots) and len(autres) == 1
+            and re.fullmatch(r"[a-zà-ÿ]+", autres[0]) is not None)
 
 
 def _nom_automatisation(element: dict) -> str:
