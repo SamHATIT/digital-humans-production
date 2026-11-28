@@ -48,6 +48,10 @@ _METADONNEES = (
     "escalation rule", "auto response rule", "omni channel routing",
     "routing configuration", "service channel", "presence status",
     "named credential", "custom metadata type", "custom setting", "platform event",
+    # Un dossier de rapports, tableaux de bord, modèles ou documents est un
+    # conteneur de plateforme, pas un objet du modèle de données à concevoir.
+    "folder", "folders", "report folder", "dashboard folder",
+    "email template folder", "document folder",
 )
 #: Suffixes qui font d'un nom propre une métadonnée (``Case_Escalation_Flow``,
 #: ``Sales Report``, ``Support Queue``, ``Lead Assignment Rule``). Comparés en
