@@ -1334,9 +1334,8 @@ class PMOrchestratorServiceV2:
             
             # --- Call 1: Core architecture (data model, security, queues, reporting) ---
             logger.info("[Phase 3.2a] Marcus designing CORE architecture (data model + security)...")
-            core_result = await self._run_agent(
-                agent_id="architect",
-                mode="design",
+            core_result = await self._run_design_until_parsed(
+                "3.2a",
                 input_data={**design_input_base, "design_focus": "core"},
                 execution_id=execution_id,
                 project_id=project_id
@@ -1368,9 +1367,8 @@ class PMOrchestratorServiceV2:
                 self._update_progress(execution, "architect", "running", 60, "Designing automation, integrations & UI...")
                 logger.info("[Phase 3.2b] Marcus designing TECHNICAL architecture (automation + UI)...")
                 
-                tech_result = await self._run_agent(
-                    agent_id="architect",
-                    mode="design",
+                tech_result = await self._run_design_until_parsed(
+                    "3.2b",
                     input_data={
                         **design_input_base,
                         "design_focus": "technical",
@@ -2218,6 +2216,38 @@ class PMOrchestratorServiceV2:
         }
         
         return summary
+
+    async def _run_design_until_parsed(self, phase: str, input_data: dict,
+                                       execution_id: int, project_id: int,
+                                       attempts: int = 2) -> dict:
+        """Appel de conception de Marcus (3.2a / 3.2b) dont la réponse doit être lisible.
+
+        Un JSON illisible revient de l'agent en succès avec un contenu
+        `{"raw", "parse_error"}` ; la fusion core + tech le prenait alors pour une
+        conception technique vide (exécution 8 : automation_design perdu, score 85,0).
+        On refait l'appel une fois ; si la réponse reste illisible, l'appel est
+        rendu en échec pour que les replis existants (single-shot, core seul)
+        s'appliquent au lieu d'une fusion silencieuse.
+        """
+        result = {"success": False, "error": "not run"}
+        for attempt in range(1, attempts + 1):
+            result = await self._run_agent(
+                agent_id="architect",
+                mode="design",
+                input_data=input_data,
+                execution_id=execution_id,
+                project_id=project_id
+            )
+            if not result.get("success"):
+                return result
+            content = (result.get("output") or {}).get("content")
+            if not (isinstance(content, dict) and "parse_error" in content and "raw" in content):
+                return result
+            logger.warning(
+                f"[Phase {phase}] ⚠️ Design response unparseable (attempt {attempt}/{attempts}): "
+                f"{str(content.get('parse_error'))[:200]}"
+            )
+        return {"success": False, "error": f"Phase {phase}: design response unparseable after {attempts} attempts"}
 
     async def _run_agent(
         self,
