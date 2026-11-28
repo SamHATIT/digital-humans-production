@@ -1808,16 +1808,18 @@ class PMOrchestratorServiceV2:
                 # ========================================
                 self._update_progress(execution, "architect", "running", 74, "Creating work breakdown...")
                 
-                wbs_result = await self._run_agent(
-                    agent_id="architect",
-                    mode="wbs",
-                    input_data={
+                # Decision de Sam du 28/11 : WBS exhaustif en passes par destinataire,
+                # dans l'ordre du BUILD (app/services/wbs_par_destinataire.py).
+                from app.services.wbs_par_destinataire import generer_wbs_par_destinataire
+                wbs_result = await generer_wbs_par_destinataire(
+                    self._run_agent,
+                    {
                         "gaps": results["artifacts"].get("GAP", {}).get("content", {}),
                         "architecture": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
                         "constraints": project.compliance_requirements or project.architecture_notes or ""
                     },
-                    execution_id=execution_id,
-                    project_id=project_id
+                    execution_id,
+                    project_id,
                 )
                 
                 if wbs_result.get("success"):
@@ -2316,7 +2318,9 @@ class PMOrchestratorServiceV2:
         if agent_id == "research_analyst":
             timeout_seconds = 3600  # 60 min for all Emma modes (large projects)
         elif agent_id == "architect":
-            timeout_seconds = 900  # 15 min for architecture
+            # Atelier 28/11 (exec. 25, Opus 5.5) : un appel de 128 000 jetons a dure 913 s et a ete
+            # abandonne a 900 s. Les appels « design » durent 10-11 min : marge portee a 30 min.
+            timeout_seconds = 1800  # 30 min for architecture
         elif agent_id in ("qa", "data", "trainer", "devops"):
             # ELENA-TIMEOUT-001 : Phase 4 SDS experts (Elena/Aisha/Lucas/Jordan)
             # produisent de grosses sections avec un large contexte. STREAM-001 a
@@ -4645,16 +4649,17 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
 
         # Phase 3.5: WBS
         self._update_progress(execution, "architect", "running", 74, "Creating work breakdown...")
-        wbs_result = await self._run_agent(
-            agent_id="architect",
-            mode="wbs",
-            input_data={
+        # Decision de Sam du 28/11 : WBS exhaustif en passes par destinataire.
+        from app.services.wbs_par_destinataire import generer_wbs_par_destinataire
+        wbs_result = await generer_wbs_par_destinataire(
+            self._run_agent,
+            {
                 "gaps": results["artifacts"].get("GAP", {}).get("content", {}),
                 "architecture": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
                 "constraints": project.compliance_requirements or project.architecture_notes or ""
             },
-            execution_id=execution_id,
-            project_id=project_id
+            execution_id,
+            project_id,
         )
 
         if wbs_result.get("success"):

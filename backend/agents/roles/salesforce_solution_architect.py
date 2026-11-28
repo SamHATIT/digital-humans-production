@@ -407,6 +407,41 @@ def get_wbs_prompt(gap_analysis: str, project_constraints: str = "", architectur
     })
 
 
+# WBS en passes par destinataire (decision de Sam du 28/11/2026).
+WBS_SQUELETTE_ADDENDUM = """
+
+## PASS MODE — SKELETON ONLY (overrides the OUTPUT FORMAT above)
+This WBS is produced in several passes: this first pass, then one pass per recipient in BUILD order.
+In THIS pass output ONLY the plan skeleton, as strict JSON:
+{"artifact_id": "WBS-001", "title": "...", "phases": [{"id": "PHASE-01", "name": "...", "duration_weeks": 2,
+"entry_criteria": "...", "exit_criteria": "...", "tasks": []}], "milestones": [...], "risks_and_mitigations": [...]}
+Phases follow the BUILD order: environments and delivery pipeline, data model, Apex business logic, UI components,
+automation, security and sharing, data migration, testing and acceptance, training and go-live (merge or split
+phases as the project requires). Every phase has "tasks": []. Do NOT write any task, resource_allocation or
+critical_path: they are computed after all passes.
+"""
+
+WBS_LOT_ADDENDUM = """
+
+## PASS MODE — TASKS FOR {destinataire} ONLY (overrides the OUTPUT FORMAT above)
+Pass {numero}/{total}. Recipient: {destinataire}. Scope of this pass: {perimetre}.
+Expected task_type values: {types}.
+
+Plan skeleton — assign every task to one of these phase ids:
+{phases}
+
+Tasks already produced by previous passes (id | recipient | type | phase | name). Do NOT repeat them;
+reference their ids in "dependencies" when your tasks depend on them:
+{deja}
+
+This list is the team's actual work plan in the Team edition: be EXHAUSTIVE for {destinataire} within this
+scope — one task per real unit of work, nothing summarized or merged. Output ONLY strict JSON:
+{{"tasks": [ {{ ...same task fields as the schema above..., "phase_id": "PHASE-0x" }} ]}}
+with ids "{prefixe}-001", "{prefixe}-002", ... and "assigned_agent": "{destinataire}".
+If {destinataire} has no task in this scope, output {{"tasks": []}}.
+"""
+
+
 # ============================================================================
 # MODE FIX_GAPS - Revision de solution pour corriger les gaps de couverture
 # ============================================================================
@@ -561,7 +596,7 @@ class SolutionArchitectAgent(BaseAgent):
     agent_type = 'architect'
     display_name = 'Marcus (Solution Architect)'
 
-    VALID_MODES = ("design", "as_is", "gap", "wbs", "fix_gaps", "patch")
+    VALID_MODES = ("design", "as_is", "gap", "wbs", "wbs_squelette", "wbs_lot", "fix_gaps", "patch")
 
     def run(self, task_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -627,7 +662,9 @@ class SolutionArchitectAgent(BaseAgent):
         # Atelier 28/11 (exec. 19, Opus 5.5) : les 2 appels « design » etaient coupes a 64 000 jetons
         # (STREAM-001), conception tronquee → couverture Emma 77,1. Opus / Sonnet 5.5 acceptent
         # 128 000 jetons de sortie (GET /v1/models) ; le streaming evite le delai non-streaming.
-        max_out = 128000 if mode in ('design', 'wbs', 'fix_gaps', 'gap', 'patch') else 16000
+        max_out = 128000 if mode in ('design', 'wbs', 'wbs_lot', 'fix_gaps', 'gap', 'patch') else 16000
+        if mode == 'wbs_squelette':
+            max_out = 32000
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
             prompt, system_prompt, max_tokens=max_out, temperature=0.4,
             execution_id=execution_id
@@ -729,6 +766,26 @@ class SolutionArchitectAgent(BaseAgent):
             architecture = input_data.get('architecture', {})
             architecture_str = json.dumps(architecture, indent=2) if architecture else ""
             prompt = get_wbs_prompt(gap_analysis, constraints, architecture_context=architecture_str)
+            return prompt, "work_breakdown_structure", "WBS"
+
+        elif mode in ('wbs_squelette', 'wbs_lot'):
+            # Decision de Sam du 28/11 : WBS exhaustif produit en passes par destinataire
+            # (app/services/wbs_par_destinataire.py). Le prompt WBS complet reste la base
+            # (schema des taches, types, regles d'affectation) ; un ajout final restreint la passe.
+            gap_analysis = json.dumps(input_data.get('gaps', {}), indent=2)
+            architecture = input_data.get('architecture', {})
+            architecture_str = json.dumps(architecture, indent=2) if architecture else ""
+            prompt = get_wbs_prompt(gap_analysis, input_data.get('constraints', ''),
+                                    architecture_context=architecture_str)
+            if mode == 'wbs_squelette':
+                prompt += WBS_SQUELETTE_ADDENDUM
+            else:
+                p = input_data.get('wbs_passe', {})
+                types = ", ".join(p.get('types') or []) or "any type from the TASK TYPES table that fits the scope"
+                prompt += WBS_LOT_ADDENDUM.format(
+                    numero=p.get('numero'), total=p.get('total'), destinataire=p.get('destinataire'),
+                    prefixe=p.get('prefixe'), perimetre=p.get('perimetre'), types=types,
+                    phases=p.get('phases') or "(no skeleton)", deja=p.get('deja_produites') or "(none)")
             return prompt, "work_breakdown_structure", "WBS"
 
         elif mode == 'fix_gaps':
