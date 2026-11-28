@@ -2296,6 +2296,21 @@ class PMOrchestratorServiceV2:
             # toujours a 600s. On l'aligne sur les autres agents a gros contexte.
             timeout_seconds = 1200  # 20 min for SDS expert sections
 
+        # AGENT-TIMEOUT-002 (28/11/2026, atelier) : l'enveloppe ne doit jamais
+        # couper avant le delai de lecture du fournisseur. Sur Inkling (gpu_local,
+        # 1 800 s), l'architecte etait coupe a 900 s alors que l'appel aboutissait :
+        # conception 3.2a et WBS 3.5 perdues sur les executions 7, 8 et 9, et le
+        # fil continuait de charger le Spark. Marge de 120 s pour la preparation
+        # du prompt et l'analyse du JSON. Inchange quand le transport ne depasse pas
+        # l'enveloppe (cas Anthropic, 600 s).
+        try:
+            from app.services.llm_router_service import get_llm_router
+            transport_s = get_llm_router().get_transport_timeout_for_agent(agent_id)
+            if transport_s > timeout_seconds:
+                timeout_seconds = transport_s + 120
+        except Exception as e:
+            logger.warning(f"[AGENT-TIMEOUT-002] transport timeout lookup failed: {e}")
+
         try:
             from app.services.agent_executor import MIGRATED_AGENTS
 

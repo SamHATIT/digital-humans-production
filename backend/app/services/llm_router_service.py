@@ -706,6 +706,24 @@ class LLMRouterService:
 
         return provider
 
+    def get_transport_timeout_for_agent(self, agent_type: str) -> int:
+        """Delai de lecture (s) du fournisseur sur lequel l'agent est route.
+
+        28/11/2026 (atelier) : l'orchestrateur enveloppe chaque agent dans un
+        asyncio.wait_for (900 s pour l'architecte). Quand le delai de lecture du
+        fournisseur est plus long (gpu_local a 1 800 s pour Inkling), l'enveloppe
+        coupe un appel encore legitime et le fil d'execution continue de charger
+        le GPU. L'orchestrateur lit donc ici le delai de transport pour ne jamais
+        couper avant lui. Profil actif, sans surcharge d'abonnement. 0 si
+        inconnu.
+        """
+        try:
+            provider_str = self._select_provider(LLMRequest(prompt="", agent_type=agent_type))
+            provider_name = provider_str.split("/", 1)[0]
+            return int(self.providers.get(provider_name, {}).get("timeout", 0) or 0)
+        except Exception:
+            return 0
+
     def _fallback_for(self, provider_str: str) -> Optional[str]:
         """Get the fallback provider for a given provider, scoped to the active profile."""
         chain = self.config["profiles"][self.profile].get("fallback_chain", {}) or {}
