@@ -10,6 +10,7 @@ Keys are indexed both by provider/alias (e.g. "anthropic/claude-opus") and by
 resolved model_id (e.g. "claude-opus-4-6") so callers can pass either form.
 """
 import logging
+import os
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -105,7 +106,18 @@ def reload_pricing():
 
 
 # Default limits
-DEFAULT_EXECUTION_LIMIT_USD = 30.0  # mod37 : abaissé pour le test 4-projets
+def _limite_execution_usd() -> float:
+    """Plafond de cout LLM par execution. Atelier 28/11 (exec. 27, omnichannel sur Anthropic avec
+    Opus sans plafond) : 32,08 $ > 30 $ → passe WBS de Marcus et trois experts refuses. Le plafond
+    reste 30 $ par defaut ; DH_BUDGET_EXECUTION_USD le surcharge (tests « sans limite », Sam 28/11)."""
+    try:
+        return float(os.environ.get("DH_BUDGET_EXECUTION_USD", "30"))
+    except ValueError:
+        logger.warning("DH_BUDGET_EXECUTION_USD illisible : 30 $ retenu")
+        return 30.0
+
+
+DEFAULT_EXECUTION_LIMIT_USD = _limite_execution_usd()  # mod37 : 30 $ par defaut
 DEFAULT_PROJECT_LIMIT_USD = 200.0
 DEFAULT_MONTHLY_LIMIT_USD = 500.0
 
