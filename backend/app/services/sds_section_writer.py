@@ -143,7 +143,8 @@ Use Cases for this batch:
                 prompt=batch_prompt,
                 agent_type="research",
                 system_prompt=section_system_prompt,
-                max_tokens=32000,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
+                # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 32 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
+                max_tokens=64000,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
             )
 
             if response.get("success") is not False and response.get("content"):

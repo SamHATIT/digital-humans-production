@@ -239,7 +239,8 @@ class DevOpsAgent(BaseAgent):
 
         # Call LLM
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-            prompt, max_tokens=16000, temperature=0.3, execution_id=execution_id
+            # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 16 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
+            prompt, max_tokens=64000, temperature=0.3, execution_id=execution_id
         )
 
         execution_time = time.time() - start_time

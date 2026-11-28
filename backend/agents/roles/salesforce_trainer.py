@@ -267,7 +267,8 @@ class TrainerAgent(BaseAgent):
         """
         if LLM_SERVICE_AVAILABLE:
             logger.debug("Calling LLM via llm_service")
-            response = generate_llm_response(prompt, agent_type="trainer", max_tokens=16000, temperature=0.3, execution_id=execution_id)
+            # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 16 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
+            response = generate_llm_response(prompt, agent_type="trainer", max_tokens=64000, temperature=0.3, execution_id=execution_id)
             self._total_cost += response.get('cost_usd', 0.0)
             return (
                 response.get('content', ''),

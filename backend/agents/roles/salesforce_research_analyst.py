@@ -641,7 +641,8 @@ class ResearchAnalystAgent(BaseAgent):
 
         # Call LLM
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
-            prompt, system_prompt, max_tokens=32000, temperature=0.3,
+            # Atelier 28/11 : marge, la synthese d'Emma frolait 32 000 (JSON repare a 100 %, exec. 19).
+            prompt, system_prompt, max_tokens=64000, temperature=0.3,
             execution_id=execution_id
         )
 
@@ -730,7 +731,8 @@ class ResearchAnalystAgent(BaseAgent):
             logger.info(f"[Coverage] Score {score}% < 95% — calling LLM for fix_instructions")
 
             content, llm_tokens, input_tokens, llm_model, llm_provider, llm_cost_usd = self._call_llm(
-                prompt, system_prompt, max_tokens=32000, temperature=0.3,
+                # Atelier 28/11 : marge, la synthese d'Emma frolait 32 000 (JSON repare a 100 %, exec. 19).
+                prompt, system_prompt, max_tokens=64000, temperature=0.3,
                 execution_id=execution_id
             )
 
