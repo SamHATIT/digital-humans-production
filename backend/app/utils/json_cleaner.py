@@ -243,6 +243,75 @@ def _close_truncated_json_lifo(s):
     return None, 0
 
 
+def _merge_string_concatenations(s: str) -> str:
+    """Fusionne en une seule string les concaténations hors string (`"a" + $X.Y`).
+
+    Certains modèles écrivent une formule à la place d'une valeur JSON, par exemple
+    `"value": "Suivi - " + $Record.Subject`. Le `+` hors string n'est jamais du JSON
+    valide après une string fermée ; on remplace alors `"a" + expr` par la string JSON
+    contenant le texte source tel quel (`"\\"a\\" + expr"`), sans rien inventer.
+    Le scan est string-aware et s'arrête au premier `,` `}` `]` ou saut de ligne de
+    niveau 0 de l'expression.
+    """
+    out = []
+    i, n = 0, len(s)
+    in_str = esc = False
+    str_start_in = str_start_out = -1   # dernière string fermée (index entrée / sortie)
+    last_closed = False                  # seul du blanc depuis la fin de cette string
+    while i < n:
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if esc:
+                esc = False
+            elif c == '\\':
+                esc = True
+            elif c == '"':
+                in_str = False
+                last_closed = True
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            str_start_in, str_start_out = i, len(out)
+            last_closed = False
+            out.append(c); i += 1
+            continue
+        if c == '+' and last_closed:
+            j, depth, q, e = i + 1, 0, False, False
+            while j < n:
+                d = s[j]
+                if q:
+                    if e:
+                        e = False
+                    elif d == '\\':
+                        e = True
+                    elif d == '"':
+                        q = False
+                elif d == '"':
+                    q = True
+                elif d in '([{':
+                    depth += 1
+                elif d in ')]}':
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif d in ',\n' and depth == 0 and (d == ',' or s[i + 1:j].strip()):
+                    break
+                j += 1
+            source = s[str_start_in:j].rstrip()
+            del out[str_start_out:]
+            out.append(json.dumps(source, ensure_ascii=False))
+            out.append(s[str_start_in + len(source):j])
+            i = j
+            last_closed = False
+            continue
+        if not c.isspace():
+            last_closed = False
+        out.append(c); i += 1
+    return ''.join(out)
+
+
 def clean_llm_json_response(raw_response: str) -> Tuple[Optional[Any], Optional[str]]:
     """
     Nettoie une réponse LLM contenant du JSON.
@@ -292,6 +361,17 @@ def clean_llm_json_response(raw_response: str) -> Tuple[Optional[Any], Optional[
         return json.loads(text), None
     except json.JSONDecodeError:
         pass
+
+    # Étape 4b: concaténations de type formule hors string (`"a" + $Record.X`)
+    merged = _merge_string_concatenations(text)
+    if merged != text:
+        text = merged
+        try:
+            parsed = json.loads(text)
+            logger.warning("JSON parsed after merging out-of-string concatenations")
+            return parsed, None
+        except json.JSONDecodeError:
+            pass
     
     # Étape 5: Retirer trailing commas
     text_clean = re.sub(r',(\s*[}\]])', r'\1', text)
