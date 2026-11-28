@@ -624,7 +624,10 @@ class SolutionArchitectAgent(BaseAgent):
 
         # Call LLM
         # V4: design/wbs/fix_gaps need more tokens for enriched output
-        max_out = 64000 if mode in ('design', 'wbs', 'fix_gaps', 'gap', 'patch') else 16000
+        # Atelier 28/11 (exec. 19, Opus 5.5) : les 2 appels « design » etaient coupes a 64 000 jetons
+        # (STREAM-001), conception tronquee → couverture Emma 77,1. Opus / Sonnet 5.5 acceptent
+        # 128 000 jetons de sortie (GET /v1/models) ; le streaming evite le delai non-streaming.
+        max_out = 128000 if mode in ('design', 'wbs', 'fix_gaps', 'gap', 'patch') else 16000
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
             prompt, system_prompt, max_tokens=max_out, temperature=0.4,
             execution_id=execution_id

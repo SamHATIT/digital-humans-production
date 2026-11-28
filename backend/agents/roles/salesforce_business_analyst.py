@@ -451,7 +451,8 @@ class BusinessAnalystAgent(BaseAgent):
                 prompt=prompt,
                 agent_type="ba",
                 system_prompt=system_prompt,
-                max_tokens=8000,
+                # Atelier 28/11 (exec. 19, Sonnet 5.5) : 3 lots d'UC sur 15 coupes a 8 000 jetons.
+                max_tokens=16000,
                 temperature=0.4,
                 execution_id=execution_id,
             )

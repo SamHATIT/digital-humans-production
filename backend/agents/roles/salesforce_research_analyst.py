@@ -335,6 +335,12 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
     # Also ignore empty strings and generic type names (flow, apex, etc.)
     uc_automations.discard('')
     sd_automations.discard('')
+    # Atelier 28/11 (exec. 19) : Olivia ecrit « none (configuration declarative : ...) » pour un UC
+    # sans automatisation. Ce n'est pas une automatisation demandee : on ne la cherche pas.
+    uc_automations = {
+        a for a in uc_automations
+        if re.sub(r"\([^)]*\)", " ", a).strip() not in ('none', 'aucune', 'aucun', 'n/a', 'na', '-')
+    }
     GENERIC_AUTO_TYPES = {'flow', 'apex', 'validation rule', 'process builder', 'workflow', 'trigger', 'batch', 'scheduled'}
     uc_automations_specific = {
         a for a in uc_automations - GENERIC_AUTO_TYPES if not _est_type_automatisation(a)
