@@ -79,8 +79,28 @@ def _text_escape(s):
     textuel hors-attribut). Reproduit le comportement du rendu de reference.
     """
     if not isinstance(s, str):
-        s = str(s)
+        s = _valeur_lisible(s)
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _valeur_lisible(v):
+    """Texte lisible pour une valeur structuree venue d'un livrable JSON.
+
+    `str()` d'un dict ou d'une liste affichait la syntaxe Python dans le SDS
+    (`{'check': ..., 'query': ...}`, vu en 9.6 sur l'execution 15 de l'atelier).
+    Un dict devient « Cle : valeur · Cle : valeur », une liste « a ; b ».
+    """
+    if isinstance(v, dict):
+        parts = []
+        for k, x in v.items():
+            if x in (None, "", [], {}):
+                continue
+            cle = humanize(str(k))
+            parts.append(f"{cle[:1].upper()}{cle[1:]} : {_valeur_lisible(x)}")
+        return " · ".join(parts)
+    if isinstance(v, (list, tuple)):
+        return " ; ".join(_valeur_lisible(x) for x in v if x not in (None, "", [], {}))
+    return str(v)
 
 
 def etext(s):
