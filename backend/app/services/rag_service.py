@@ -533,15 +533,30 @@ def get_salesforce_context(query: str, n_results: int = 10, agent_type: str = "d
     Args:
         project_id: If set, filter RAG results to this project's documents.
     """
+    # 29/11/2026 (Sam) : coffre de fiches comme source principale (DH_CONNAISSANCE=coffre ou coffre+rag) ;
+    # « rag » (défaut) garde le comportement historique. En mode mixte, le RAG ne fournit plus qu'un
+    # complément réduit (patterns communautaires que le coffre n'a pas).
+    mode = os.getenv("DH_CONNAISSANCE", "rag").strip().lower()
+    bloc_coffre = ""
+    if mode in ("coffre", "coffre+rag"):
+        try:
+            from app.services.coffre_service import get_coffre_context
+            bloc_coffre = get_coffre_context(query, n_results=6)
+        except Exception as e:
+            logger.error(f"Erreur coffre (repli sur le RAG seul) : {e}")
+        if mode == "coffre" and bloc_coffre:
+            return bloc_coffre
+        if bloc_coffre:
+            n_results = min(n_results, 4)
     try:
         result = query_rag(query, n_results=n_results, agent_type=agent_type, project_id=project_id)
         
         if result["count"] == 0:
-            return ""
+            return bloc_coffre
         
         collections_info = ", ".join(result.get("collections_used", []))
         
-        return f"""
+        return bloc_coffre + f"""
 === CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===
 Collections: {collections_info}
 Documents: {result['count']}
@@ -552,7 +567,7 @@ Documents: {result['count']}
 """
     except Exception as e:
         logger.error(f"Erreur get_salesforce_context: {e}")
-        return ""
+        return bloc_coffre
 
 # Alias compatibilité
 get_salesforce_context_v2 = get_salesforce_context
