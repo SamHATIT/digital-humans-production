@@ -70,6 +70,7 @@ async def generate_uc_section_batched(
         Dict with keys: content (str), tokens_used (int), batch_count (int)
     """
     from app.services.llm_service import generate_llm_response_async
+    from app.services.llm_router_service import MARQUEUR_CACHE
 
     total_ucs = len(all_ucs)
     total_batches = (total_ucs + UC_BATCH_SIZE - 1) // UC_BATCH_SIZE
@@ -118,7 +119,9 @@ async def generate_uc_section_batched(
                 "Maintain consistent formatting and numbering with previous batches."
             )
 
-        batch_prompt = f"""{context_block}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
+        # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
+        prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
+        batch_prompt = f"""{context_block}{prefixe_cache}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
 {f"Project: {project_name}" if project_name else ""}
 
 This batch covers Use Cases {batch_idx + 1} to {batch_idx + len(batch)} out of {total_ucs} total.

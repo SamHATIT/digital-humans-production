@@ -21,6 +21,7 @@ import logging
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Dict, Any, List
+import dataclasses
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -128,6 +129,7 @@ class LLMRequest:
     max_tokens: int = 4096
     temperature: float = 0.3
     force_provider: Optional[str] = None            # e.g., "anthropic/claude-sonnet"
+    force_tier: Optional[str] = None                # 29/11/2026 : "worker"/"orchestrator", remplace le tier de l'agent pour cet appel
     agent_type: Optional[str] = None                # Preferred : routing via agent_tier_map
     project_id: Optional[int] = None
     execution_id: Optional[int] = None
@@ -155,6 +157,13 @@ class LLMResponse:
     cache_creation_input_tokens: int = 0           # Phase 3.5 : tokens cache WRITE (+25%, first call)
     metadata: Dict[str, Any] = field(default_factory=dict)
     avis_repli: Optional[str] = None                # GL-22 : repli annonce (modele a opt-in non consenti)
+
+
+#: 29/11/2026 (cache de prompts, accord de Sam) : un appelant qui envoie plusieurs requetes partageant un
+#: long debut identique (ex. les passes du WBS par destinataire) place ce marqueur entre la partie commune
+#: et la partie variable. Anthropic : la partie commune devient un bloc mis en cache 1 h ; autres
+#: fournisseurs : le marqueur est simplement retire.
+MARQUEUR_CACHE = "\n<<<DH_CACHE_BREAK>>>\n"
 
 
 def _should_cache_system(
@@ -655,7 +664,11 @@ class LLMRouterService:
             return request.force_provider
 
         tier = AgentTier.WORKER
-        if request.agent_type:
+        if request.force_tier:
+            # 29/11/2026 (Sam) : le WBS par destinataire passe sur le modele « worker » (Sonnet en
+            # profil cloud) sans changer le reste de l'architecte ; independant du profil actif.
+            tier = AgentTier(request.force_tier)
+        elif request.agent_type:
             tier = self.get_tier_for_agent(request.agent_type)
         elif request.task_type is not None:
             # Legacy TaskComplexity fallback
@@ -811,10 +824,12 @@ class LLMRouterService:
 
     #: Multiplicateurs Anthropic du prix d'entree : ecriture cache 5 min, lecture.
     CACHE_ECRITURE_X = 1.25
+    CACHE_ECRITURE_1H_X = 2.0   # 29/11/2026 : ecriture cache 1 h (bloc commun marque par MARQUEUR_CACHE)
     CACHE_LECTURE_X = 0.10
 
     def _calculate_cost(self, provider_str: str, tokens_in: int, tokens_out: int,
-                        cache_read: int = 0, cache_create: int = 0) -> float:
+                        cache_read: int = 0, cache_create: int = 0,
+                        cache_create_1h: int = 0) -> float:
         """Cout en USD d'un appel. Leve si le tarif est inconnu (BILL-09).
 
         15/11/2026 : les jetons ecrits (x1,25) et lus (x0,10) dans le cache sont
@@ -822,14 +837,16 @@ class LLMRouterService:
         """
         pricing = self._resoudre_tarif(provider_str)
         prix_in = pricing.get("input", 0)
-        cost_in = ((tokens_in + cache_create * self.CACHE_ECRITURE_X
+        cache_5m = max(0, cache_create - cache_create_1h)
+        cost_in = ((tokens_in + cache_5m * self.CACHE_ECRITURE_X
+                    + cache_create_1h * self.CACHE_ECRITURE_1H_X
                     + cache_read * self.CACHE_LECTURE_X) / 1_000_000) * prix_in
         cost_out = (tokens_out / 1_000_000) * pricing.get("output", 0)
         return round(cost_in + cost_out, 6)
 
     def _cout_ou_zero_journalise(self, provider_str: str, tokens_in: int,
                                  tokens_out: int, cache_read: int = 0,
-                                 cache_create: int = 0) -> float:
+                                 cache_create: int = 0, cache_create_1h: int = 0) -> float:
         """Cout de l'appel pour les chemins qui ne peuvent pas echouer ici.
 
         Un appel deja parti et deja facture par le fournisseur ne doit pas se
@@ -839,7 +856,8 @@ class LLMRouterService:
         """
         try:
             return self._calculate_cost(provider_str, tokens_in, tokens_out,
-                                        cache_read=cache_read, cache_create=cache_create)
+                                        cache_read=cache_read, cache_create=cache_create,
+                                        cache_create_1h=cache_create_1h)
         except UnknownProviderPricingError:
             logger.critical(
                 "[LLM] TARIF INCONNU pour %s : le cout de cet appel est compte 0 "
@@ -1084,7 +1102,14 @@ class LLMRouterService:
             return kw
 
         try:
-            messages = [{"role": "user", "content": request.prompt}]
+            if MARQUEUR_CACHE in (request.prompt or ""):
+                commun, _, variable = request.prompt.partition(MARQUEUR_CACHE)
+                messages = [{"role": "user", "content": [
+                    {"type": "text", "text": commun, "cache_control": {"type": "ephemeral", "ttl": "1h"}},
+                    {"type": "text", "text": variable or "."},
+                ]}]
+            else:
+                messages = [{"role": "user", "content": request.prompt}]
             # STREAM-001 : appel streaming unique (remplace create() + boucle de
             # continuation). Le streaming supprime le timeout non-streaming Anthropic
             # (~10 min), ce qui autorise un max_tokens eleve et une production en UN
@@ -1116,6 +1141,11 @@ class LLMRouterService:
             stop_reason = final.stop_reason
             cache_read = getattr(final.usage, "cache_read_input_tokens", 0) or 0
             cache_create = getattr(final.usage, "cache_creation_input_tokens", 0) or 0
+            _detail = getattr(final.usage, "cache_creation", None)
+            cache_create_1h = (getattr(_detail, "ephemeral_1h_input_tokens", 0) or 0) if _detail else 0
+            if cache_read or cache_create:
+                logger.info("[LLMRouter] cache Anthropic : lu %d, ecrit %d (dont 1 h : %d) — %s",
+                            cache_read, cache_create, cache_create_1h, request.agent_type)
 
             # Filet de securite : la continuation par stitching est volontairement
             # supprimee (source de corruption). Si la reponse est encore tronquee
@@ -1130,7 +1160,8 @@ class LLMRouterService:
 
             latency_ms = int((time.time() - start_time) * 1000)
             cost_usd = self._cout_ou_zero_journalise(provider_str, tokens_in, tokens_out,
-                                                     cache_read=cache_read, cache_create=cache_create)
+                                                     cache_read=cache_read, cache_create=cache_create,
+                                                     cache_create_1h=cache_create_1h)
 
             return LLMResponse(
                 content=content, provider=provider_str, model_id=model_id,
@@ -1452,6 +1483,8 @@ class LLMRouterService:
     async def _call_provider(self, request: LLMRequest, provider_str: str) -> LLMResponse:
         provider_name, model_name = provider_str.split("/", 1)
         model_id = self._get_model_id(provider_str)
+        if provider_name != "anthropic" and MARQUEUR_CACHE in (request.prompt or ""):
+            request = dataclasses.replace(request, prompt=request.prompt.replace(MARQUEUR_CACHE, "\n"))
 
         if provider_name == "local":
             return await self._call_ollama(request, model_name)
@@ -1556,6 +1589,7 @@ class LLMRouterService:
             sans_compte=bool(kwargs.get("sans_compte", False)),
             subscription_tier=sub_tier,
             cache_system=bool(cache_system),
+            force_tier=kwargs.get("force_tier"),
         )
         response = self.complete_sync(request)
         return _response_to_dict(response)

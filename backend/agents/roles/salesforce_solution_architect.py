@@ -32,9 +32,11 @@ logger = logging.getLogger(__name__)
 # LLM imports
 try:
     from app.services.llm_service import generate_llm_response, LLMProvider
+    from app.services.llm_router_service import MARQUEUR_CACHE
     LLM_SERVICE_AVAILABLE = True
 except ImportError:
     LLM_SERVICE_AVAILABLE = False
+    MARQUEUR_CACHE = ""  # sans le routeur, pas de cache : rien a marquer
 # P10 — héritage BaseAgent (factorisation init/cost/logging)
 try:
     from agents.base import BaseAgent
@@ -665,9 +667,11 @@ class SolutionArchitectAgent(BaseAgent):
         max_out = 128000 if mode in ('design', 'wbs', 'wbs_lot', 'fix_gaps', 'gap', 'patch') else 16000
         if mode == 'wbs_squelette':
             max_out = 32000
+        # 29/11/2026 (Sam) : WBS par destinataire sur le modele « worker » (Sonnet en profil cloud).
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
             prompt, system_prompt, max_tokens=max_out, temperature=0.4,
-            execution_id=execution_id
+            execution_id=execution_id,
+            force_tier="worker" if mode in ('wbs_squelette', 'wbs_lot') else None,
         )
 
         execution_time = time.time() - start_time
@@ -777,6 +781,9 @@ class SolutionArchitectAgent(BaseAgent):
             architecture_str = json.dumps(architecture, indent=2) if architecture else ""
             prompt = get_wbs_prompt(gap_analysis, input_data.get('constraints', ''),
                                     architecture_context=architecture_str)
+            # 29/11/2026 : partie commune a toutes les passes (squelette + lots) mise en cache 1 h
+            # chez Anthropic ; seul l'ajout de la passe varie (MARQUEUR_CACHE, llm_router_service).
+            prompt += MARQUEUR_CACHE
             if mode == 'wbs_squelette':
                 prompt += WBS_SQUELETTE_ADDENDUM
             else:
@@ -863,6 +870,7 @@ class SolutionArchitectAgent(BaseAgent):
         max_tokens: int = 16000,
         temperature: float = 0.4,
         execution_id: int = 0,
+        force_tier: Optional[str] = None,
     ) -> tuple:
         """
         Call LLM service with fallback to direct Anthropic API.
@@ -878,7 +886,8 @@ class SolutionArchitectAgent(BaseAgent):
                 system_prompt=system_prompt,
                 max_tokens=max_tokens,
                 temperature=temperature,
-                execution_id=execution_id
+                execution_id=execution_id,
+                **({"force_tier": force_tier} if force_tier else {}),
             )
             # 27/11/2026 (atelier, execution 1, WBS) : un appel LLM en echec
             # (delai de 600 s depasse) revenait avec content="" et success=False ;
