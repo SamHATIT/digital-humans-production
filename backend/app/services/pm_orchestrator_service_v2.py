@@ -4239,6 +4239,29 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             "has_annexe": annexe_presente,
             "phase": "Phase 5 — SDS Document Generation",
         }
+
+        # Porte de qualite par juge expert (decision de Sam du 29/11) : le SDS tel que presente a
+        # l'approbation est evalue sur la grille de Sam ; le resultat accompagne la porte. Elle
+        # informe, ne bloque pas, et sa panne n'empeche jamais la presentation du SDS.
+        from app.services import porte_qualite_sds
+        if porte_qualite_sds.active():
+            self._update_progress(execution, "research_analyst", "running", 93, "Revue qualité du SDS...")
+            try:
+                revue = await asyncio.to_thread(porte_qualite_sds.evaluer_sds, sds_markdown)
+                self._save_deliverable(execution_id, "research_analyst", "quality_review",
+                                       {"success": True, "content": revue})
+                sds_summary["porte_qualite"] = {
+                    "verdict": revue["verdict"], "moyenne": revue["moyenne"],
+                    "erreurs_bloquantes": revue["erreurs_bloquantes"],
+                    "erreurs": len(revue.get("erreurs", [])), "modele": revue["modele"],
+                    "cout_usd": revue["cout_usd"],
+                }
+                logger.info(f"[Phase 5] Porte qualite : {revue['verdict']} ({revue['moyenne']}/10, "
+                            f"{revue['erreurs_bloquantes']} bloquante(s), {revue['cout_usd']} $)")
+            except Exception as e:
+                sds_summary["porte_qualite"] = {"erreur": f"{type(e).__name__}: {str(e)[:200]}"}
+                logger.warning(f"[Phase 5] Porte qualite indisponible (SDS presente quand meme) : {e}")
+
         if gate_service.should_pause(execution_id, "after_sds_generation", sds_summary):
             gate_service.pause_for_validation(
                 execution_id=execution_id,
