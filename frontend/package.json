@@ -8,9 +8,12 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "deploy": "npm run build && rm -rf /var/www/app-studio/* && cp -r dist/* /var/www/app-studio/ && chown -R www-data:www-data /var/www/app-studio/ && echo '✅ Studio deployed to /var/www/app-studio/'"
+    "deploy": "npm run build && rm -rf /var/www/app-studio/* && cp -r dist/* /var/www/app-studio/ && chown -R www-data:www-data /var/www/app-studio/ && echo '✅ Studio deployed to /var/www/app-studio/'",
+    "openui:prompt": "DO_NOT_TRACK=1 OPENUI_TELEMETRY_DISABLED=1 openui --no-telemetry generate src/openui/gen-entry.ts --export dhLibrary --prompt-options dhPromptOptions --out ../backend/app/prompts/openui/dh_chat_prompt.txt --no-interactive"
   },
   "dependencies": {
+    "@openuidev/lang-core": "1.2.0",
+    "@openuidev/react-lang": "1.2.0",
     "axios": "^1.13.2",
     "framer-motion": "^11.18.2",
     "frappe-gantt": "^1.0.4",
@@ -19,10 +22,12 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.6",
-    "recharts": "^3.7.0"
+    "recharts": "^3.7.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@openuidev/cli": "0.6.3",
     "@tailwindcss/postcss": "^4.1.17",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",

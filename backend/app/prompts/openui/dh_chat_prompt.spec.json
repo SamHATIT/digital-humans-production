@@ -1,0 +1,358 @@
+{
+  "root": "Panel",
+  "components": {
+    "Panel": {
+      "signature": "Panel(children: (DecisionCard | QuestionForm | StatusBoard)[])",
+      "description": "Root container. Stacks the blocks vertically. Always use it as root."
+    },
+    "DecisionCard": {
+      "signature": "DecisionCard(title: string, options: Option[], context?: string, recommendation?: string)",
+      "description": "An architecture or product decision the client must make. Compare 2 to 4 options; the client clicks one option to choose it, and the choice is sent back to you."
+    },
+    "Option": {
+      "signature": "Option(id: string, label: string, description: string, pros: string[], cons: string[], recommended?: boolean)",
+      "description": "One option of a DecisionCard: what it is, its advantages (pros) and drawbacks (cons). Set recommended=true on at most one option."
+    },
+    "QuestionForm": {
+      "signature": "QuestionForm(title: string, questions: Question[], intro?: string, submitLabel?: string)",
+      "description": "Questions the client must answer. The client fills them in and submits; the structured answers are sent back to you."
+    },
+    "Question": {
+      "signature": "Question(id: string, label: string, kind: \"single\" | \"multiple\" | \"yesno\" | \"number\" | \"text\", options?: string[], required?: boolean, help?: string)",
+      "description": "One question. kind: single = one choice among options; multiple = several choices among options; yesno = yes or no; number = a number; text = free text. options is required for single and multiple."
+    },
+    "StatusBoard": {
+      "signature": "StatusBoard(title: string, indicators?: Indicator[], steps?: Step[], alerts?: Alert[], summary?: string)",
+      "description": "A progress report: key indicators, steps with their status, and alerts."
+    },
+    "Indicator": {
+      "signature": "Indicator(label: string, value: string | number, unit?: string, status?: \"ok\" | \"warning\" | \"critical\")",
+      "description": "A key figure. status colours it: ok, warning, critical."
+    },
+    "Step": {
+      "signature": "Step(label: string, status: \"done\" | \"in_progress\" | \"todo\" | \"blocked\", detail?: string)",
+      "description": "A step of the project with its status."
+    },
+    "Alert": {
+      "signature": "Alert(level: \"info\" | \"warning\" | \"critical\", message: string)",
+      "description": "Something the client must know: info, warning or critical."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Panel": {
+        "$ref": "#/$defs/Panel"
+      },
+      "DecisionCard": {
+        "$ref": "#/$defs/DecisionCard"
+      },
+      "Option": {
+        "$ref": "#/$defs/Option"
+      },
+      "QuestionForm": {
+        "$ref": "#/$defs/QuestionForm"
+      },
+      "Question": {
+        "$ref": "#/$defs/Question"
+      },
+      "StatusBoard": {
+        "$ref": "#/$defs/StatusBoard"
+      },
+      "Indicator": {
+        "$ref": "#/$defs/Indicator"
+      },
+      "Step": {
+        "$ref": "#/$defs/Step"
+      },
+      "Alert": {
+        "$ref": "#/$defs/Alert"
+      }
+    },
+    "required": [
+      "Panel",
+      "DecisionCard",
+      "Option",
+      "QuestionForm",
+      "Question",
+      "StatusBoard",
+      "Indicator",
+      "Step",
+      "Alert"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Panel": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DecisionCard"
+                },
+                {
+                  "$ref": "#/$defs/QuestionForm"
+                },
+                {
+                  "$ref": "#/$defs/StatusBoard"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Root container. Stacks the blocks vertically. Always use it as root."
+      },
+      "DecisionCard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Option"
+            }
+          },
+          "context": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "An architecture or product decision the client must make. Compare 2 to 4 options; the client clicks one option to choose it, and the choice is sent back to you."
+      },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pros": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description",
+          "pros",
+          "cons"
+        ],
+        "additionalProperties": false,
+        "description": "One option of a DecisionCard: what it is, its advantages (pros) and drawbacks (cons). Set recommended=true on at most one option."
+      },
+      "QuestionForm": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Question"
+            }
+          },
+          "intro": {
+            "type": "string"
+          },
+          "submitLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "questions"
+        ],
+        "additionalProperties": false,
+        "description": "Questions the client must answer. The client fills them in and submits; the structured answers are sent back to you."
+      },
+      "Question": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "single",
+              "multiple",
+              "yesno",
+              "number",
+              "text"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "help": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "One question. kind: single = one choice among options; multiple = several choices among options; yesno = yes or no; number = a number; text = free text. options is required for single and multiple."
+      },
+      "StatusBoard": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Indicator"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Step"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Alert"
+            }
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "A progress report: key indicators, steps with their status, and alerts."
+      },
+      "Indicator": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warning",
+              "critical"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A key figure. status colours it: ok, warning, critical."
+      },
+      "Step": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "in_progress",
+              "todo",
+              "blocked"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "status"
+        ],
+        "additionalProperties": false,
+        "description": "A step of the project with its status."
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "message"
+        ],
+        "additionalProperties": false,
+        "description": "Something the client must know: info, warning or critical."
+      }
+    }
+  },
+  "id": "digital-humans"
+}
