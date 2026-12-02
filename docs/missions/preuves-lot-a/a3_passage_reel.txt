@@ -1,0 +1,149 @@
+# Passage réel A3 — dh_ui_db, environnement de test (Bolt / Spark), 2026-12-02T17:13:31Z
+
+## 1. Architecture — copie 188 de l'exécution 186, rejet commenté depuis l'interface (Playwright)
+### Requête envoyée par le frontend
+[
+  {
+    "url": "http://127.0.0.1:3022/api/pm-orchestrator/execute/188/resume",
+    "body": "{\"action\":\"revise_architecture\",\"annotations\":[{\"element_id\":\"security_model\",\"type_livrable\":\"architecture\",\"statut\":\"a_modifier\",\"commentaire\":\"Ajouter un permission set dedie aux superviseurs du support, distinct des agents. REJET-LOT-A-7f3\"},{\"element_id\":\"data_model\",\"type_livrable\":\"architecture\",\"statut\":\"ok\",\"commentaire\":null},{\"element_id\":\"architecture\",\"type_livrable\":\"architecture\",\"statut\":\"a_modifier\",\"commentaire\":\"Privilegier le declaratif (Flow) a Apex quand les deux conviennent. GLOBAL-LOT-A-7f3\"}]}"
+  },
+  {
+    "status": 202,
+    "body": "{\"execution_id\":188,\"status\":\"resumed\",\"message\":\"Architecture validation: revise_architecture. Use the progress endpoint to track status.\"}"
+  }
+]
+### validation_history (exécution 188)
+[
+    {
+        "gate": "after_architecture",
+        "approved": false,
+        "decided_at": "2026-12-02T16:56:51.881378+00:00",
+        "gate_label": "Architecture Coverage Validation",
+        "annotations": [
+            {
+                "statut": "a_modifier",
+                "element_id": "security_model",
+                "commentaire": "Ajouter un permission set dedie aux superviseurs du support, distinct des agents. REJET-LOT-A-7f3",
+                "type_livrable": "architecture"
+            },
+            {
+                "statut": "ok",
+                "element_id": "data_model",
+                "commentaire": null,
+                "type_livrable": "architecture"
+            },
+            {
+                "statut": "a_modifier",
+                "element_id": "architecture",
+                "commentaire": "Privilegier le declaratif (Flow) a Apex quand les deux conviennent. GLOBAL-LOT-A-7f3",
+                "type_livrable": "architecture"
+            }
+        ]
+    },
+    {
+        "gate": "after_architecture",
+        "approved": false,
+        "decided_at": "2026-12-02T16:57:46.329100+00:00",
+        "gate_label": "Architecture Coverage Validation",
+        "annotations": [
+            {
+                "statut": "a_modifier",
+                "element_id": "security_model",
+                "commentaire": "Ajouter un permission set dedie aux superviseurs du support, distinct des agents. REJET-LOT-A-7f3",
+                "type_livrable": "architecture"
+            },
+            {
+                "statut": "ok",
+                "element_id": "data_model",
+                "commentaire": null,
+                "type_livrable": "architecture"
+            },
+            {
+                "statut": "a_modifier",
+                "element_id": "architecture",
+                "commentaire": "Privilegier le declaratif (Flow) a Apex quand les deux conviennent. GLOBAL-LOT-A-7f3",
+                "type_livrable": "architecture"
+            }
+        ]
+    }
+]
+
+### Écarts d'Emma par catégorie (aucun en sécurité)
+automation|3
+data_model|17
+
+### Prompts de relance de Marcus (llm_interactions) : id | mode | modèle | en-tête | commentaire section sécurité | commentaire général | section
+2301|patch|nemotron-bolt|t|f|t|# ARCHITECTURE PATCH — data_model
+2302|patch|nemotron-bolt|t|f|t|# ARCHITECTURE PATCH — automation_design
+2303|patch|nemotron-bolt|t|t|t|# ARCHITECTURE PATCH — security_model
+
+### Bloc injecté, interaction 2303 (patch security_model)
+## RETOUR DU CLIENT — A PRENDRE EN COMPTE
+Le client a relu le livrable precedent (validation « Architecture Coverage Validation »). Ses demandes ci-dessous priment sur tes choix precedents : traite chacune explicitement dans ta reponse, sans changer le format de sortie attendu.
+
+### Elements a modifier
+- [security_model] Ajouter un permission set dedie aux superviseurs du support, distinct des agents. REJET-LOT-A-7f3
+- [architecture] Privilegier le declaratif (Flow) a Apex quand les deux conviennent. GLOBAL-LOT-A-7f3
+
+
+### Bloc injecté, interaction 2301 (patch data_model)
+## RETOUR DU CLIENT — A PRENDRE EN COMPTE
+Le client a relu le livrable precedent (validation « Architecture Coverage Validation »). Ses demandes ci-dessous priment sur tes choix precedents : traite chacune explicitement dans ta reponse, sans changer le format de sortie attendu.
+
+### Elements a modifier
+- [architecture] Privilegier le declaratif (Flow) a Apex quand les deux conviennent. GLOBAL-LOT-A-7f3
+
+### Elements valides tels quels (ne pas les modifier sans necessite) : data_model
+
+
+### Effet sur le livrable : permission sets avant / après
+avant : ['DH_Support_Agent', 'DH_Support_Manager', 'DH_Sales_Case_Read', 'DH_Agentforce_Runtime', 'DH_Project_Automation', 'DH_Admin_Overrides']
+après : ['DH_Support_Agent', 'DH_Support_Manager', 'DH_Sales_Case_Read', 'DH_Agentforce_Runtime', 'DH_Project_Automation', 'DH_Admin_Overrides', 'DH_Support_Supervisor']
+Permission set dédié aux superviseurs du support, distinct des agents. Il octroie les droits de supervision et de validation des propositions IA, ainsi que la gestion des escalades et des journaux d'audit, sans les droits d'édition des données clients des agents.
+
+## 2. BR — copie 190, validation des BR commentée depuis l'interface
+[
+  {
+    "url": "http://127.0.0.1:3022/api/pm-orchestrator/execute/190/resume",
+    "body": "{\"annotations\":[{\"element_id\":\"BR-001\",\"type_livrable\":\"business_requirement\",\"statut\":\"a_modifier\",\"commentaire\":\"Traiter aussi les emails recus sur facturation@ avec une file dediee. BR-LOT-A-7f3\"},{\"element_id\":\"BR-002\",\"type_livrable\":\"business_requirement\",\"statut\":\"ok\",\"commentaire\":null}]}"
+  },
+  {
+    "status": 202,
+    "body": "{\"execution_id\":190,\"status\":\"resumed\",\"message\":\"Execution resumed from phase2. Use the progress endpoint to track status.\"}"
+  }
+]
+### Prompts d'Olivia : id | modèle | en-tête | commentaire | BR mentionnées
+2304|nemotron-bolt|t|t|BR-001,BR-002
+2305|nemotron-bolt|f|f|BR-001,BR-002,BR-003,BR-004
+
+### Bloc injecté, interaction 2304
+## RETOUR DU CLIENT — A PRENDRE EN COMPTE
+Le client a relu le livrable precedent (validation « Business Requirements Validation »). Ses demandes ci-dessous priment sur tes choix precedents : traite chacune explicitement dans ta reponse, sans changer le format de sortie attendu.
+
+### Elements a modifier
+- [BR-001] Traiter aussi les emails recus sur facturation@ avec une file dediee. BR-LOT-A-7f3
+
+### Elements valides tels quels (ne pas les modifier sans necessite) : BR-002
+
+
+## Fin : exécutions 188 et 190 annulées après la preuve (POST /cancel) pour libérer le Spark.
+188|FAILED|failed
+190|FAILED|failed
+
+## Après annulation (constaté 17:16:41 UTC)
+Toutes les interactions LLM des deux exécutions (id | exéc | agent | mode | horodatage) :
+2301|188|marcus|patch|2026-12-02 17:02:03.259797+00
+2302|188|marcus|patch|2026-12-02 17:06:31.676549+00
+2303|188|marcus|patch|2026-12-02 17:08:53.180428+00
+2304|190|olivia|generate_uc|2026-12-02 17:11:58.998693+00
+2305|190|olivia|generate_uc|2026-12-02 17:13:13.855969+00
+2306|188|marcus|gap|2026-12-02 17:13:34.924961+00
+2307|190|olivia|generate_uc|2026-12-02 17:14:21.174339+00
+Journal du worker dh-ui :
+17:09:31: [ARQ] Architecture resume 188 annule (timeout ou arret du worker)
+17:09:31: 704.48s ⊘ exec188-3ba579c722ac:resume_architecture_task aborted
+17:13:16: [ARQ] Execution 190 annulee (timeout ou arret du worker)
+17:13:16: 204.91s ⊘ exec190-f871710cfe7d:execute_sds_task aborted
+Constat : 2306 (188) et 2307 (190) sont postérieurs à l'abandon du job ARQ — appels déjà en vol, terminés après l'abandon.
+Aucun appel ultérieur ; file arq:queue:dh-ui vide. Le statut final est FAILED et non CANCELLED (comportement préexistant de l'annulation).
+Les erreurs UniqueViolation deliverable_items sur 190 viennent de la copie : copie_186.py a recopié les UC de 186 (artefact de l'environnement de test).

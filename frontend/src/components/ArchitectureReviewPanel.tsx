@@ -16,6 +16,7 @@ import { api } from '../services/api';
 import MermaidRenderer from './MermaidRenderer';
 import GanttChart from './GanttChart';
 import { SolutionDesignView } from './deliverables/ArchitectureView';
+import { erdDepuisJson } from './deliverables/erd';
 import { ReviewProvider } from './deliverables/review';
 import { annotationsAEnvoyer, compter, useReviewState, type Annotation } from './deliverables/reviewState';
 
@@ -99,36 +100,6 @@ interface WBSTask {
 }
 
 // --- Mermaid generators ---
-
-function generateERDMermaid(dm: DataModel): string {
-  const lines: string[] = ['erDiagram'];
-  const allObjects = [...(dm.custom_objects || []), ...(dm.standard_objects || []).slice(0, 8)];
-
-  for (const obj of allObjects) {
-    const safeName = obj.api_name.replace(/__c$/, '').replace(/_/g, '-');
-    const fields = obj.fields || obj.custom_fields || [];
-    if (fields.length > 0) {
-      lines.push(`  ${safeName} {`);
-      for (const f of fields.slice(0, 8)) {
-        const fType = (f.type || 'Text').split('(')[0].replace(/[^a-zA-Z]/g, '');
-        const fName = f.api_name.replace(/__c$/, '').replace(/_/g, '-');
-        lines.push(`    ${fType} ${fName}`);
-      }
-      if (fields.length > 8) lines.push(`    string plus-${fields.length - 8}-more`);
-      lines.push('  }');
-    }
-  }
-
-  for (const rel of (dm.relationships || []).slice(0, 40)) {
-    const from = rel.from.replace(/__c$/, '').replace(/_/g, '-');
-    const to = rel.to.replace(/__c$/, '').replace(/_/g, '-');
-    const card = rel.type === 'MasterDetail' ? '||--o{' : '}o--o|';
-    const label = rel.field?.replace(/__c$/, '') || rel.type;
-    lines.push(`  ${to} ${card} ${from} : "${label}"`);
-  }
-
-  return lines.join('\n');
-}
 
 function generateFlowMermaid(flow: SFFlow): string {
   const lines: string[] = ['flowchart TD'];
@@ -297,7 +268,9 @@ export default function ArchitectureReviewPanel({
         const customObjs = dm.custom_objects || [];
         const stdObjs = dm.standard_objects || [];
         const rels = dm.relationships || [];
-        const erd = generateERDMermaid(dm);
+        // UI lot A : l'ancien générateur écrivait « Case / EmailMessage » tel
+        // quel (lien polymorphe) et Mermaid refusait tout le diagramme.
+        const erd = erdDepuisJson(dm as unknown as Record<string, unknown>) || '';
 
         return (
           <div className="space-y-4">
