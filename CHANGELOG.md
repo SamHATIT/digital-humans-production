@@ -5,6 +5,14 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-02 — Portes de validation configurables : les trois statuts manquent en base (migration préparée, non appliquée)
+
+Constat du lot A (interface adaptative), vérifié en lecture sur `digital_humans_db` le 02/12 : l'enum PostgreSQL `executionstatus` ne contient ni `WAITING_EXPERT_VALIDATION`, ni `WAITING_SDS_VALIDATION`, ni `WAITING_BUILD_VALIDATION`. Ces membres existent dans `ExecutionStatus` depuis les portes configurables (P2-Full), mais aucune migration ne les a ajoutés. Une porte `after_expert_specs`, `after_sds_generation` ou `after_build_code` activée ne peut pas mettre l'exécution en pause : PostgreSQL refuse le statut. Défaut latent : aucun des 92 projets de production n'active ces portes au 02/12.
+
+- **Migration `029_statuts_portes_validation`** : `ALTER TYPE executionstatus ADD VALUE IF NOT EXISTS` pour les trois noms (SQLAlchemy stocke le nom du membre), dans un bloc autocommit. Descente volontairement vide (PostgreSQL ne retire pas une valeur d'enum).
+- **Preuve** (base jetable `dh_enum_essai`, schéma de `dh_ui_db`, copie de la production ; script `/tmp/essai_enum/essai.sh`) : avant migration, les trois statuts sont refusés (`InvalidTextRepresentation`) ; `alembic upgrade head` passe 028 → 029 ; après, les trois sont acceptés ; rejouée depuis 028, la migration repasse sans erreur (12 valeurs, pas de doublon) ; la descente revient à 028. Base jetable supprimée.
+- Le type appartient au rôle de l'application (`digital_humans`) : `alembic upgrade head` depuis le backend de production suffit. **Non appliquée en production** : décision de Sam.
+
 ## 2026-11-25 — Chat du site : Sophie ne montre plus son bloc META, s'appuie sur le RAG, et ses prospects vont dans Salesforce
 
 Modifications du 25/11, en production depuis le redémarrage du backend (25/11 15:58 UTC), commitées le 02/12/2026.
