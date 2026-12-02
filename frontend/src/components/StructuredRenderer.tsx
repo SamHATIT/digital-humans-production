@@ -4,10 +4,62 @@
  */
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
+import { BaUseCasesView, UcDigestView } from './deliverables/UseCasesView';
+import { AsIsView, SolutionDesignView, WbsView } from './deliverables/ArchitectureView';
+import ReadableValue from './deliverables/ReadableValue';
+import { unwrap } from './deliverables/json';
 
 interface StructuredRendererProps {
   deliverableType: string;
   content: string;
+  /** Exécution du livrable : nécessaire pour lire les UC stockés en base. */
+  executionId?: number;
+}
+
+/**
+ * UI adaptative, lot A — rendus dédiés aux use cases d'Olivia (A1) et à
+ * l'architecture de Marcus (A2). Rend `null` pour un type qu'ils ne couvrent
+ * pas ; le reste de StructuredRenderer prend alors la main.
+ */
+function LotARenderer({ type, content, executionId }: { type: string; content: string; executionId?: number }) {
+  const estUc = type === 'ba_use_cases';
+  const estDigest = type === 'research_analyst_uc_digest';
+  const estConception = type.startsWith('architect_solution_design');
+  const estAsIs = type === 'architect_as_is';
+  const estWbs = type === 'architect_wbs';
+  if (!(estUc || estDigest || estConception || estAsIs || estWbs)) return null;
+
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    parsed = null;
+  }
+  const { data, parseError, raw } = unwrap(parsed);
+  if (!data || parseError) {
+    // Repli lisible : l'agent a rendu un texte que personne n'a pu structurer.
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-ochre flex items-center gap-1">
+          <AlertTriangle className="w-3.5 h-3.5" />
+          Livrable non structuré{parseError ? ` (erreur de parsing : ${parseError})` : ''} — texte brut ci-dessous.
+        </p>
+        <pre className="text-xs text-bone-3 whitespace-pre-wrap break-words max-h-96 overflow-y-auto font-mono bg-ink rounded-lg p-3">
+          {raw || content}
+        </pre>
+      </div>
+    );
+  }
+  if (estUc) return <BaUseCasesView data={data} executionId={executionId} />;
+  if (estDigest) return <UcDigestView data={data} />;
+  if (estAsIs) return <AsIsView data={data} />;
+  if (estWbs) return <WbsView data={data} />;
+  // Conception, révisions et patchs de section : un patch porte une seule
+  // section ; s'il n'en porte aucune connue, le repli lisible l'affiche.
+  const sections = ['data_model', 'automation_design', 'security_model', 'integration_points', 'ui_components',
+    'technical_considerations', 'risks', 'reporting', 'queues', 'uc_traceability'];
+  if (sections.some((k) => k in data)) return <SolutionDesignView data={data} />;
+  return <ReadableValue value={data} />;
 }
 
 function tryParseJSON(text: string): any | null {
@@ -287,7 +339,9 @@ function FallbackJSON({ data }: { data: any }) {
 }
 
 // --- Main router ---
-export default function StructuredRenderer({ deliverableType, content }: StructuredRendererProps) {
+export default function StructuredRenderer({ deliverableType, content, executionId }: StructuredRendererProps) {
+  const lotA = LotARenderer({ type: deliverableType.toLowerCase(), content, executionId });
+  if (lotA) return lotA;
   const data = tryParseJSON(content);
   if (!data) {
     return (

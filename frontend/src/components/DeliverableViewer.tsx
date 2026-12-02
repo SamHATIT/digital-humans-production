@@ -25,6 +25,7 @@ const PHASE_DELIVERABLE_MAP: Record<number, string[]> = {
   2: ['ba_use_cases', 'research_analyst_uc_digest'],
   3: [
     'architect_solution_design',
+    'architect_solution_design_revised',
     'architect_as_is',
     'architect_gap_analysis',
     'research_analyst_coverage_report',
@@ -241,7 +242,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
                       if (isJSON) {
                         return (
                           <div className="max-h-[600px] overflow-y-auto">
-                            <StructuredRenderer deliverableType={d.deliverable_type} content={text} />
+                            <StructuredRenderer deliverableType={d.deliverable_type} content={text} executionId={executionId} />
                           </div>
                         );
                       }
