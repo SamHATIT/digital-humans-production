@@ -15,11 +15,16 @@ import {
 import { api } from '../services/api';
 import MermaidRenderer from './MermaidRenderer';
 import GanttChart from './GanttChart';
+import { SolutionDesignView } from './deliverables/ArchitectureView';
+import { ReviewProvider } from './deliverables/review';
+import { annotationsAEnvoyer, compter, useReviewState, type Annotation } from './deliverables/reviewState';
 
 interface ArchitectureReviewPanelProps {
   executionId: number;
-  onApprove: () => void;
-  onRevise: () => void;
+  /** UI lot A / A3 — les annotations « OK » éventuelles accompagnent l'approbation. */
+  onApprove: (annotations?: Annotation[]) => void;
+  /** Annotations structurées relues par Marcus à la révision. */
+  onRevise: (annotations: Annotation[]) => void;
   isActioning?: boolean;
   coverageScore?: number | null;
   criticalGaps?: Array<{ gap?: string; what_is_missing?: string; id?: string; severity: string; [key: string]: any }>;
@@ -197,6 +202,45 @@ export default function ArchitectureReviewPanel({
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [expandedFlows, setExpandedFlows] = useState<Set<number>>(new Set([0]));
+  const review = useReviewState();
+  const [reviewError, setReviewError] = useState('');
+
+  // UI lot A / A3. Avant : `feedback` était saisi puis jamais envoyé
+  // (`onRevise()` sans argument). Il devient une annotation sur
+  // l'architecture entière, relue par Marcus comme les autres.
+  const preparer = (): Annotation[] | null => {
+    const { annotations, incompletes } = annotationsAEnvoyer(review);
+    if (incompletes.length) {
+      setReviewError(`Commentaire manquant pour : ${incompletes.join(', ')}`);
+      return null;
+    }
+    const general = feedback.trim();
+    const sansGlobal = annotations.filter((a) => !(general && a.element_id === 'architecture'));
+    if (general) {
+      sansGlobal.push({ element_id: 'architecture', type_livrable: 'architecture', statut: 'a_modifier', commentaire: general });
+    }
+    setReviewError('');
+    return sansGlobal;
+  };
+  const approuver = () => {
+    const a = preparer();
+    if (!a) return;
+    if (a.some((x) => x.statut === 'a_modifier')) {
+      setReviewError("Des éléments sont marqués « à modifier » : demandez une révision, ou retirez ces marques pour approuver.");
+      return;
+    }
+    onApprove(a.length ? a : undefined);
+  };
+  const reviser = () => {
+    const a = preparer();
+    if (!a) return;
+    if (!a.some((x) => x.statut === 'a_modifier')) {
+      setReviewError("Indiquez au moins un élément à modifier (ou un commentaire général) : c'est ce que Marcus relira.");
+      return;
+    }
+    onRevise(a);
+  };
+  const nb = compter(review);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -579,10 +623,26 @@ export default function ArchitectureReviewPanel({
 
       {/* Feedback area */}
       {showFeedback && (
-        <div className="px-5 pb-3">
+        <div className="px-5 pb-3 space-y-3" data-revue-architecture>
+          <div>
+            <p className="text-sm text-bone-3 mb-1">
+              Relisez section par section : « OK » ou « À modifier » avec un commentaire.
+              Marcus relira chaque commentaire et révisera les sections concernées.
+            </p>
+            <p className="text-xs text-bone-4">{nb.ok} OK · {nb.aModifier} à modifier</p>
+          </div>
+          {archContent ? (
+            <div className="max-h-[520px] overflow-y-auto border border-bone/10 rounded-lg p-3">
+              <ReviewProvider state={review}>
+                <SolutionDesignView data={archContent as unknown as Record<string, unknown>} />
+              </ReviewProvider>
+            </div>
+          ) : (
+            <p className="text-xs text-bone-4 italic">Conception introuvable : seul le commentaire général est possible.</p>
+          )}
           <label className="block text-sm text-bone-4 mb-2">
             <MessageSquare className="w-4 h-4 inline mr-1" />
-            Revision feedback (optional)
+            Commentaire général sur l'architecture (relu par Marcus)
           </label>
           <textarea
             value={feedback}
@@ -593,10 +653,12 @@ export default function ArchitectureReviewPanel({
         </div>
       )}
 
+      {reviewError && <div className="px-5 pb-2 text-sm text-error">{reviewError}</div>}
+
       {/* Action buttons */}
       <div className="px-5 py-4 border-t border-bone/10 flex items-center gap-3">
         <button
-          onClick={onApprove}
+          onClick={approuver}
           disabled={isActioning}
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-sage text-bone font-medium rounded-xl hover:bg-sage/80 transition-all shadow-lg shadow-sage/25 disabled:opacity-50"
         >
@@ -605,7 +667,7 @@ export default function ArchitectureReviewPanel({
         </button>
         <button
           onClick={() => {
-            if (showFeedback) { onRevise(); } else { setShowFeedback(true); }
+            if (showFeedback) { reviser(); } else { setShowFeedback(true); }
           }}
           disabled={isActioning}
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo text-bone font-medium rounded-xl hover:bg-indigo/80 transition-all shadow-lg shadow-indigo/25 disabled:opacity-50"
@@ -615,7 +677,7 @@ export default function ArchitectureReviewPanel({
         </button>
         {showFeedback && (
           <button
-            onClick={() => { setShowFeedback(false); setFeedback(''); }}
+            onClick={() => { setShowFeedback(false); setFeedback(''); setReviewError(''); }}
             className="text-sm text-bone-4 hover:text-bone transition-colors"
           >
             Cancel

@@ -9,9 +9,68 @@
  * - "Approve & Continue" button
  * - "Request Changes" button with annotation textarea
  */
-import { useState } from 'react';
-import { CheckCircle, RotateCcw, MessageSquare, Loader2, FileText } from 'lucide-react';
-import { executions } from '../services/api';
+import { useEffect, useState } from 'react';
+import { CheckCircle, RotateCcw, MessageSquare, Loader2, FileText, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { api, executions } from '../services/api';
+import StructuredRenderer from './StructuredRenderer';
+import { ElementReview, ReviewProvider } from './deliverables/review';
+import { annotationsAEnvoyer, compter, useReviewState } from './deliverables/reviewState';
+
+/**
+ * UI lot A / A3 — qui relit un rejet commenté, porte par porte (même table
+ * que `app/services/retour_client.py`, PORTES). Afficher la vérité au client :
+ * sur les portes sans lecteur, le commentaire est conservé mais aucun agent
+ * ne le relira.
+ */
+const LECTEURS: Record<string, string | null> = {
+  after_expert_specs: 'Elena, Jordan, Aisha et Lucas relisent chaque commentaire à la relance.',
+  after_sds_generation: null,
+  after_build_code: null,
+};
+const SANS_LECTEUR: Record<string, string> = {
+  after_sds_generation:
+    "Le SDS est rendu depuis la base, sans agent rédacteur : votre commentaire sera conservé, mais aucun agent ne le relira à la relance.",
+  after_build_code:
+    "Les agents BUILD ne relisent pas les commentaires de validation : votre commentaire sera conservé, mais pas relu à la relance.",
+};
+const EXPERTS: { id: string; nom: string }[] = [
+  { id: 'qa', nom: 'Elena — tests (QA)' },
+  { id: 'devops', nom: 'Jordan — déploiement (DevOps)' },
+  { id: 'data', nom: 'Aisha — migration de données' },
+  { id: 'trainer', nom: 'Lucas — formation' },
+];
+
+interface Apercu { id: number; deliverable_type: string }
+
+function SpecExpert({ expert, livrable }: { expert: { id: string; nom: string }; livrable?: Apercu }) {
+  const [open, setOpen] = useState(false);
+  const [contenu, setContenu] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open || contenu !== null || !livrable) return;
+    api.get(`/api/deliverables/${livrable.id}`)
+      .then((d: { content?: string }) => setContenu(typeof d === 'string' ? d : d?.content || ''))
+      .catch((e: unknown) => setContenu(`Lecture impossible : ${e instanceof Error ? e.message : String(e)}`));
+  }, [open, contenu, livrable]);
+  return (
+    <div className="bg-ink border border-bone/15 rounded-lg p-3" data-expert={expert.id}>
+      <div className="flex items-start justify-between gap-3">
+        <button type="button" disabled={!livrable} onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 text-sm text-bone disabled:text-bone-4">
+          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+          {expert.nom}
+          {!livrable && <span className="text-xs text-bone-4 ml-2">(aucune spécification produite)</span>}
+        </button>
+        {livrable && <ElementReview elementId={expert.id} type="expert_spec" compact />}
+      </div>
+      {open && livrable && (
+        <div className="mt-3 max-h-[420px] overflow-y-auto">
+          {contenu === null ? <Loader2 className="w-4 h-4 animate-spin text-bone-4" /> : (
+            <StructuredRenderer deliverableType={livrable.deliverable_type} content={contenu} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface ValidationGatePanelProps {
   executionId: number;
@@ -32,12 +91,29 @@ export default function ValidationGatePanel({
   const [mode, setMode] = useState<string>('idle');
   const [annotations, setAnnotations] = useState('');
   const [error, setError] = useState('');
+  const review = useReviewState();
+  const nb = compter(review);
+  const parElement = pending.gate === 'after_expert_specs';
+  const [specs, setSpecs] = useState<Apercu[]>([]);
+  useEffect(() => {
+    if (!parElement) return;
+    api.get(`/api/deliverables/executions/${executionId}/previews`)
+      .then((d: Apercu[] | { deliverables?: Apercu[] }) => setSpecs(Array.isArray(d) ? d : d?.deliverables || []))
+      .catch(() => setSpecs([]));
+  }, [parElement, executionId]);
+  const livrableDe = (expert: string) =>
+    [...specs].reverse().find((d) => d.deliverable_type.startsWith(`${expert}_`));
 
   const handleApprove = async () => {
+    if (nb.aModifier > 0) {
+      setError("Des spécifications sont marquées « à modifier » : demandez des changements, ou retirez ces marques.");
+      return;
+    }
     setMode('submitting');
     setError('');
     try {
-      await executions.submitValidationGate(executionId, true);
+      const { annotations: oks } = annotationsAEnvoyer(review);
+      await executions.submitValidationGate(executionId, true, oks.length ? oks : undefined);
       onResume();
     } catch (err: any) {
       setError(err.message || 'Failed to approve');
@@ -46,14 +122,27 @@ export default function ValidationGatePanel({
   };
 
   const handleReject = async () => {
-    if (!annotations.trim()) {
-      setError('Please provide feedback for the agent before requesting changes.');
+    // Revue élément par élément si des éléments sont marqués, sinon texte libre.
+    const { annotations: structurees, incompletes } = annotationsAEnvoyer(review);
+    if (incompletes.length) {
+      setError(`Commentaire manquant pour : ${incompletes.join(', ')}`);
+      return;
+    }
+    const parElements = structurees.some((a) => a.statut === 'a_modifier');
+    if (!parElements && !annotations.trim()) {
+      setError(parElement
+        ? 'Marquez au moins une spécification « à modifier » avec un commentaire, ou écrivez un commentaire général.'
+        : 'Please provide feedback for the agent before requesting changes.');
+      return;
+    }
+    if (parElements && annotations.trim()) {
+      setError("Commentaire général et commentaires par spécification ne peuvent pas partir ensemble : reportez le commentaire général sur les spécifications concernées.");
       return;
     }
     setMode('submitting');
     setError('');
     try {
-      await executions.submitValidationGate(executionId, false, annotations);
+      await executions.submitValidationGate(executionId, false, parElements ? structurees : annotations);
       onResume();
     } catch (err: any) {
       setError(err.message || 'Failed to submit feedback');
@@ -111,6 +200,24 @@ export default function ValidationGatePanel({
             </div>
           )}
 
+          {parElement && (
+            <div className="mb-4 space-y-2" data-revue-experts>
+              <p className="text-sm text-bone-3">
+                Relisez chaque spécification : « OK » ou « À modifier » avec un commentaire. {LECTEURS[pending.gate]}
+              </p>
+              <p className="text-xs text-bone-4">{nb.ok} OK · {nb.aModifier} à modifier</p>
+              <ReviewProvider state={review}>
+                {EXPERTS.map((e) => <SpecExpert key={e.id} expert={e} livrable={livrableDe(e.id)} />)}
+              </ReviewProvider>
+            </div>
+          )}
+
+          {SANS_LECTEUR[pending.gate] && (
+            <p className="mb-4 text-xs text-ochre flex items-start gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" /> {SANS_LECTEUR[pending.gate]}
+            </p>
+          )}
+
           {/* Annotation area (shown when requesting changes) */}
           {mode === 'annotating' && (
             <div className="mb-4">
@@ -121,7 +228,7 @@ export default function ValidationGatePanel({
               <textarea
                 value={annotations}
                 onChange={(e) => setAnnotations(e.target.value)}
-                placeholder="Describe what needs to be changed. The agent will receive this feedback and re-run the phase..."
+                placeholder={SANS_LECTEUR[pending.gate] ? 'Commentaire conservé dans l’historique (non relu par un agent).' : 'Décrivez ce qui doit changer : les agents relancés reliront ce commentaire.'}
                 className="w-full h-32 bg-ink-2 border border-bone/15 rounded-lg p-3 text-bone-2 placeholder-bone-4 focus:border-plum focus:ring-1 focus:ring-plum outline-none resize-y"
               />
             </div>

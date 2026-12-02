@@ -13,7 +13,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { api, files } from '../services/api';
+import { api, executions, files } from '../services/api';
+import { ElementReview, ReviewProvider } from '../components/deliverables/review';
+import { annotationsAEnvoyer, compter, useReviewState } from '../components/deliverables/reviewState';
 import { useLang } from '../contexts/LangContext';
 import StudioInput from '../components/studio/StudioInput';
 import StudioTextarea from '../components/studio/StudioTextarea';
@@ -79,6 +81,8 @@ const STATUS_GLYPH: Record<BRStatus, string> = {
 };
 
 export default function BRValidationPage() {
+  const review = useReviewState();
+  const nbRevue = compter(review);
   const { projectId } = useParams<{ projectId: string }>();
   const [searchParams] = useSearchParams();
   const executionId = searchParams.get('executionId');
@@ -197,11 +201,21 @@ export default function BRValidationPage() {
   };
 
   const handleValidateAll = async () => {
+    // UI lot A / A3 — commentaires par BR, relus par Olivia quand elle
+    // génère les use cases (`retour_client.py`, porte after_br_extraction).
+    const { annotations: retour, incompletes } = annotationsAEnvoyer(review);
+    if (incompletes.length) {
+      setError(t(
+        `Missing comment for: ${incompletes.join(', ')}`,
+        `Commentaire manquant pour : ${incompletes.join(', ')}`,
+      ));
+      return;
+    }
     setValidating(true);
     try {
       await api.post(`/api/br/${projectId}/validate-all`);
       if (executionId) {
-        await api.post(`/api/pm-orchestrator/execute/${executionId}/resume`);
+        await executions.resume(Number(executionId), undefined, retour);
         navigate(`/execution/${executionId}/monitor`);
       } else {
         navigate(`/execution/${projectId}`);
@@ -389,7 +403,18 @@ export default function BRValidationPage() {
         </div>
       </div>
 
+      {executionId && (
+        <p className="mb-4 font-mono text-[11px] text-bone-4" data-revue-br>
+          {t(
+            'Mark a requirement "To change" and comment: Olivia will read each comment when writing its use cases.',
+            'Marquez une exigence « À modifier » et commentez : Olivia relira chaque commentaire en rédigeant ses use cases.',
+          )}{' '}
+          ({nbRevue.ok} OK · {nbRevue.aModifier} {t('to change', 'à modifier')})
+        </p>
+      )}
+
       {/* BR list */}
+      <ReviewProvider state={review}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-12">
         {filteredBRs.map((br, idx) => {
           const isEditing = inlineEditId === br.id;
@@ -543,6 +568,14 @@ export default function BRValidationPage() {
                 </div>
               )}
 
+              {executionId && !isEditing && (
+                <ElementReview
+                  elementId={br.br_id}
+                  type="business_requirement"
+                  label={t('For Olivia:', 'Pour Olivia :')}
+                />
+              )}
+
               {br.source === 'extracted' && (
                 <p className="mt-auto pt-3 border-t border-bone/5 font-mono text-[10px] tracking-eyebrow uppercase text-bone-4">
                   {t('Extracted by Sophie', 'Extrait par Sophie')}
@@ -552,6 +585,7 @@ export default function BRValidationPage() {
           );
         })}
       </div>
+      </ReviewProvider>
 
       {filteredBRs.length === 0 && (
         <div className="border border-bone/10 bg-ink-2 px-6 py-12 mb-8 text-center">

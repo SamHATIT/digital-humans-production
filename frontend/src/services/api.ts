@@ -2,6 +2,7 @@
  * API Service - Centralized API calls using native fetch
  */
 import { parseApiError } from '../lib/apiContracts';
+import type { Annotation as ReviewAnnotation } from '../components/deliverables/reviewState';
 import { buildStartBody, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
@@ -452,10 +453,15 @@ export const executions = {
     openAuthenticated(`/api/pm-orchestrator/execute/${executionId}/sds-html`),
 
   // H12: Resume execution with optional action (architecture validation)
-  resume: async (executionId: number, action?: string) => {
+  // UI lot A / A3 : `annotations` = retour élément par élément, relu par
+  // l'agent relancé (Olivia après les BR, Marcus après l'architecture).
+  resume: async (executionId: number, action?: string, annotations?: ReviewAnnotation[]) => {
+    const body: Record<string, unknown> = {};
+    if (action) body.action = action;
+    if (annotations && annotations.length) body.annotations = annotations;
     return apiCall(`/api/pm-orchestrator/execute/${executionId}/resume`, {
       method: 'POST',
-      body: action ? JSON.stringify({ action }) : '{}',
+      body: JSON.stringify(body),
     });
   },
 
@@ -494,7 +500,7 @@ export const executions = {
     });
   },
 
-  submitValidationGate: async (executionId: number, approved: boolean, annotations?: string) => {
+  submitValidationGate: async (executionId: number, approved: boolean, annotations?: string | ReviewAnnotation[]) => {
     return apiCall(`/api/pm-orchestrator/execute/${executionId}/validation-gate/submit`, {
       method: 'POST',
       body: JSON.stringify({ approved, annotations }),

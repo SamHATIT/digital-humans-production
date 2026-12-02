@@ -35,6 +35,7 @@ import CurtainOverlay from '../components/studio/CurtainOverlay';
 import DeliverableViewer from '../components/DeliverableViewer';
 import ArchitectureReviewPanel from '../components/ArchitectureReviewPanel';
 import ValidationGatePanel from '../components/ValidationGatePanel';
+import type { Annotation as ReviewAnnotation } from '../components/deliverables/reviewState';
 import ExecutionMetrics from '../components/ExecutionMetrics';
 
 /** Forme servie par `GET /api/pm-orchestrator/executions/{id}/metrics` (GL-18). */
@@ -323,11 +324,14 @@ export default function ExecutionMonitoringPage() {
     }
   }, [status, id]);
 
-  const handleArchitectureAction = async (action: 'approve_architecture' | 'revise_architecture') => {
+  const handleArchitectureAction = async (
+    action: 'approve_architecture' | 'revise_architecture',
+    annotations?: ReviewAnnotation[],
+  ) => {
     if (!id) return;
     setIsArchAction(true);
     try {
-      await executions.resume(id, action);
+      await executions.resume(id, action, annotations);
       await refresh();
     } catch (err: any) {
       setActionError(err?.message || `Failed to ${action}`);
@@ -543,8 +547,8 @@ export default function ExecutionMonitoringPage() {
             <section className="mb-8">
               <ArchitectureReviewPanel
                 executionId={progress.execution_id}
-                onApprove={() => handleArchitectureAction('approve_architecture')}
-                onRevise={() => handleArchitectureAction('revise_architecture')}
+                onApprove={(a) => handleArchitectureAction('approve_architecture', a)}
+                onRevise={(a) => handleArchitectureAction('revise_architecture', a)}
                 isActioning={isArchAction}
                 coverageScore={extra?.coverage_score ?? null}
                 criticalGaps={extra?.critical_gaps || []}
