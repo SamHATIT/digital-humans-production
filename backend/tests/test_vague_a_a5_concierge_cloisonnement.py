@@ -180,11 +180,33 @@ def test_un_tour_concierge_ne_fait_sortir_aucun_chunk_du_projet_999(
     assert SENTINELLE not in reponse.text, (
         "un chunk tague project_id=999 est ressorti dans la reponse au visiteur"
     )
-    assert espions_rag == [], (
-        f"le concierge public a appele le RAG : {[a[0] for a in espions_rag]}. "
-        "Si c'est voulu, l'appel doit passer un project_id explicite et le "
-        "cloisonnement doit etre teste ici."
-    )
+    # 25/11 (accord Sam) : le concierge interroge le RAG pour proposer des pistes
+    # Salesforce. C'est voulu, donc le cloisonnement est teste ici : chaque appel
+    # passe par `query_collection` avec `project_id` EXPLICITE et nul, c'est-a-dire
+    # le corpus public seul (`filtre_visibilite(None)`). Toute autre porte, ou un
+    # project_id renseigne, ferait echouer le test. La sentinelle privee du projet
+    # 999 est dans la collection reelle : les deux assertions ci-dessus prouvent
+    # qu'elle ne sort pas ; le controle negatif plus bas prouve qu'elle sortirait
+    # si un project_id etait passe.
+    for nom, _args, kwargs in espions_rag:
+        assert nom == "query_collection", (
+            f"le concierge public a appele la porte RAG {nom!r} ; seule "
+            "query_collection(project_id=None) est autorisee et testee ici"
+        )
+        assert "project_id" in kwargs and kwargs["project_id"] is None, (
+            f"appel RAG du concierge sans project_id explicite nul : {kwargs!r}"
+        )
+
+
+def test_controle_negatif_la_sentinelle_sortirait_avec_un_project_id(
+    collection_chroma_999,
+):
+    """Le test principal ne vaut que si la fixture peut fuir : avec project_id=999
+    la sentinelle remonte, avec project_id=None (ce que fait le concierge) non."""
+    docs_projet, _ = rag_service.query_collection("business", "projet 999", 3, project_id=999)
+    docs_public, _ = rag_service.query_collection("business", "projet 999", 3, project_id=None)
+    assert any(SENTINELLE in d for d in docs_projet), "la fixture ne contient pas la sentinelle"
+    assert not any(SENTINELLE in d for d in docs_public)
 
 
 def test_le_tour_concierge_persiste_les_deux_tours_sans_contexte_rag(

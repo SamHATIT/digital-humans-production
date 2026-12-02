@@ -213,9 +213,12 @@ _BARE_NUMBER = re.compile(r"\b\d{3,}\b")
 #     "8000"/"16000"/"500" -> `max_tokens` de configuration LLM (Olivia,
 #               Marcus/consolidator, concierge) — un budget de jetons, pas
 #               un credit utilisateur ni un prix.
+#     "120"/"1200" -> 25/11 (retour de Sam) : longueur visee d'une reponse du
+#               concierge (« about 120 words ») et son `max_tokens` (500 coupait
+#               les reponses et le bloc META) — jamais un credit ni un prix.
 _ALLOWED_BARE_NUMBERS = {
     PRICING_TSX: {"100", "400", "001"},
-    SOPHIE_PM_YAML: {"001", "002", "003", "2024", "2026", "8000", "16000", "500"},
+    SOPHIE_PM_YAML: {"001", "002", "003", "2024", "2026", "8000", "16000", "500", "120", "1200"},
 }
 
 
