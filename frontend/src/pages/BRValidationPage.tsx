@@ -15,7 +15,12 @@ import {
 } from 'lucide-react';
 import { api, executions, files } from '../services/api';
 import { ElementReview, ReviewProvider } from '../components/deliverables/review';
-import { annotationsAEnvoyer, compter, useReviewState } from '../components/deliverables/reviewState';
+import {
+  annotationsAEnvoyer,
+  compterRevue,
+  restreindre,
+  useReviewState,
+} from '../components/deliverables/reviewState';
 import { useLang } from '../contexts/LangContext';
 import StudioInput from '../components/studio/StudioInput';
 import StudioTextarea from '../components/studio/StudioTextarea';
@@ -82,7 +87,6 @@ const STATUS_GLYPH: Record<BRStatus, string> = {
 
 export default function BRValidationPage() {
   const review = useReviewState();
-  const nbRevue = compter(review);
   const { projectId } = useParams<{ projectId: string }>();
   const [searchParams] = useSearchParams();
   const executionId = searchParams.get('executionId');
@@ -114,6 +118,13 @@ export default function BRValidationPage() {
 
   const [filterCategory, setFilterCategory] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+
+  // Correctifs du lot A, D1 — la revue ne porte que sur les BR présentes
+  // (la liste exclut les BR supprimées) : une BR annotée puis supprimée ne
+  // compte plus et son annotation ne part pas.
+  const idsPresents = useMemo(() => brs.map((br) => br.br_id), [brs]);
+  const revuePresente = useMemo(() => restreindre(review, idsPresents), [review, idsPresents]);
+  const nbRevue = compterRevue(review, idsPresents);
 
   useEffect(() => {
     if (projectId) fetchBRs();
@@ -203,7 +214,7 @@ export default function BRValidationPage() {
   const handleValidateAll = async () => {
     // UI lot A / A3 — commentaires par BR, relus par Olivia quand elle
     // génère les use cases (`retour_client.py`, porte after_br_extraction).
-    const { annotations: retour, incompletes } = annotationsAEnvoyer(review);
+    const { annotations: retour, incompletes } = annotationsAEnvoyer(revuePresente);
     if (incompletes.length) {
       setError(t(
         `Missing comment for: ${incompletes.join(', ')}`,
@@ -390,17 +401,35 @@ export default function BRValidationPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 font-mono text-[11px]">
-          <span className="text-success">
-            {stats.validated} {t('validated', 'validé(s)')}
-          </span>
-          <span className="text-ochre">
-            {stats.modified} {t('modified', 'modifié(s)')}
-          </span>
-          <span className="text-bone-4">
-            {stats.pending} {t('pending', 'en attente')}
-          </span>
-        </div>
+        {executionId ? (
+          // D1 — en mode revue, les compteurs disent la revue en cours ; les
+          // éditions du client (statut serveur « modified ») gardent leur
+          // compteur, sous leur vrai nom.
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]" data-compteurs-revue>
+            <span className="text-success">{nbRevue.ok} OK</span>
+            <span className="text-error">
+              {nbRevue.aModifier} {t('to change', 'à modifier')}
+            </span>
+            <span className="text-bone-4">
+              {nbRevue.sansAvis} {t('not reviewed', 'sans avis')}
+            </span>
+            <span className="text-ochre" title={t('Requirements you edited on this page', 'Exigences que vous avez modifiées sur cette page')}>
+              {stats.modified} {t('edited', 'éditée(s)')}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-4 font-mono text-[11px]">
+            <span className="text-success">
+              {stats.validated} {t('validated', 'validé(s)')}
+            </span>
+            <span className="text-ochre">
+              {stats.modified} {t('modified', 'modifié(s)')}
+            </span>
+            <span className="text-bone-4">
+              {stats.pending} {t('pending', 'en attente')}
+            </span>
+          </div>
+        )}
       </div>
 
       {executionId && (
@@ -408,8 +437,7 @@ export default function BRValidationPage() {
           {t(
             'Mark a requirement "To change" and comment: Olivia will read each comment when writing its use cases.',
             'Marquez une exigence « À modifier » et commentez : Olivia relira chaque commentaire en rédigeant ses use cases.',
-          )}{' '}
-          ({nbRevue.ok} OK · {nbRevue.aModifier} {t('to change', 'à modifier')})
+          )}
         </p>
       )}
 
