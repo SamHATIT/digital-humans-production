@@ -1,0 +1,11 @@
+== mutation 1 (prompt ajouté interrupteur coupé)
+FAILED tests/test_ui_lot_b_openui_chat.py::test_interrupteur_coupe_prompt_identique_a_l_octet_a_la_reference
+FAILED tests/test_ui_lot_b_openui_chat.py::test_valeurs_explicites_de_coupure_donnent_la_reference[0]
+FAILED tests/test_ui_lot_b_openui_chat.py::test_valeurs_explicites_de_coupure_donnent_la_reference[false]
+FAILED tests/test_ui_lot_b_openui_chat.py::test_valeurs_explicites_de_coupure_donnent_la_reference[off]
+FAILED tests/test_ui_lot_b_openui_chat.py::test_valeurs_explicites_de_coupure_donnent_la_reference[]
+5 failed, 18 passed, 24 warnings in 60.83s (0:01:00)
+== mutation 2 (aucun renvoi)
+FAILED tests/test_ui_lot_b_openui_chat.py::test_programme_invalide_un_seul_renvoi_de_l_erreur_puis_succes
+FAILED tests/test_ui_lot_b_openui_chat.py::test_programme_encore_invalide_repli_texte_avec_mention_et_journal
+2 failed, 21 passed, 24 warnings in 59.68s

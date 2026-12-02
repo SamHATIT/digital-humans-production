@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func as sa_func
 
@@ -56,6 +56,18 @@ class ChatResponse(BaseModel):
     change_request: Optional[ChangeRequestResponse] = None
     # GL-22 / reprise R4 : repli Opus -> Sonnet dit au client, pas tu.
     avis_repli: Optional[str] = None
+    # Lot B UI adaptative : « openui » si la réponse porte une interface (programme
+    # OpenUI dans `response`), « text » sinon ; identifiant du message stocké.
+    format: str = "text"
+    message_id: Optional[int] = None
+
+
+class ChatActionRequest(BaseModel):
+    """Lot B UI adaptative : un clic ou un envoi de formulaire dans une interface OpenUI."""
+    agent_id: str
+    message_id: int = Field(..., description="Message de l'agent qui portait l'interface")
+    message: str = Field(..., min_length=1, max_length=500)
+    context: dict
 
 
 class AgentMetrics(BaseModel):
@@ -139,6 +151,150 @@ AGENT_CHAT_PROFILES = {
 
 
 # ---------------------------------------------------------------------------
+# Tour d'agent commun au chat et aux événements OpenUI (lot B UI adaptative)
+# ---------------------------------------------------------------------------
+
+def _historique_pour_le_modele(history, agent_label: str) -> str:
+    """Historique rendu au modèle. Un message texte se relit à l'identique ; un
+    message OpenUI se relit sans ses marqueurs (spec OpenUI prompt.md §7.5)."""
+    from app.services.openui_chat import pour_le_modele
+
+    history_text = ""
+    for msg in reversed(history):
+        role_label = "Client" if msg.role == "user" else agent_label
+        history_text += f"\n{role_label}: {pour_le_modele(msg.message)}\n"
+    return history_text
+
+
+def _refus_openui(exc: Exception) -> HTTPException:
+    logger.error("[OpenUI] %s", exc)
+    return HTTPException(
+        status_code=503,
+        detail="Interfaces OpenUI indisponibles : la réponse ne peut pas être contrôlée. Réessayez plus tard.",
+    )
+
+
+def _tour_agent(
+    db: Session,
+    current_user: User,
+    project: Project,
+    execution_id: int,
+    agent_id: str,
+    profile: dict,
+    *,
+    full_prompt: str,
+    system_prompt: str,
+    message_client: str,
+    message_client_stocke: Optional[str] = None,
+) -> dict:
+    """Appelle l'agent, contrôle une éventuelle interface OpenUI, stocke les deux tours.
+
+    Interrupteur coupé (ou agent hors Sophie/Marcus) : mêmes prompt, paramètres et
+    stockage qu'avant le lot B (test de référence à l'octet).
+    """
+    from app.services import openui_chat
+    from app.services.llm_service import generate_llm_response
+
+    try:
+        openui = openui_chat.agent_openui(agent_id)
+    except ValueError as exc:  # valeur inconnue de DH_OPENUI_CHAT : refusée, pas devinée
+        raise _refus_openui(exc)
+    system_prompt = openui_chat.prompt_systeme(system_prompt, agent_id)
+    if openui:
+        # Avant l'appel LLM : une réponse qu'on ne pourrait pas contrôler ne se facture pas.
+        try:
+            openui_chat.verifier_validateur()
+        except openui_chat.ValidateurIndisponible as exc:
+            raise _refus_openui(exc)
+
+    def appeler(prompt: str) -> dict:
+        # Call LLM via router (C-0: no more LLMService bypass)
+        try:
+            return generate_llm_response(
+                prompt=prompt,
+                agent_type=profile["agent_type"],
+                system_prompt=system_prompt,
+                max_tokens=openui_chat.MAX_TOKENS_OPENUI if openui else 1500,
+                temperature=0.7,
+                # B1-bis : proprietaire des credits de cet appel LLM (D10). Le
+                # projet de l'execution a deja ete verifie possede par l'appelant.
+                user_id=current_user.id,
+            )
+        except Exception as e:
+            logger.error(f"[HITL Chat] LLM call failed: {e}")
+            raise HTTPException(status_code=500, detail="LLM call failed")
+
+    response = appeler(full_prompt)
+    tokens_used = response.get("tokens_used", 0)
+    if openui:
+        premiere = response
+
+        def relancer(correction: str) -> dict:
+            # Un seul renvoi : le modèle relit sa réponse fautive et la liste d'erreurs.
+            return appeler(
+                f"{full_prompt} {premiere.get('content') or ''}\n\n{correction}\n\n{profile['name']}:"
+            )
+
+        try:
+            assistant_message, format_reponse, response = openui_chat.finaliser(
+                premiere, relancer, agent_id, execution_id
+            )
+        except openui_chat.ValidateurIndisponible as exc:
+            raise _refus_openui(exc)
+        if response is not premiere:
+            tokens_used = (tokens_used or 0) + (response.get("tokens_used", 0) or 0)
+    else:
+        assistant_message, format_reponse = response["content"], "text"
+    model_used = response.get("model", "unknown")
+
+    # Save user message + assistant response with agent_id (N92 fix).
+    stockes = []
+    for role, text, tokens in [
+        ("user", message_client_stocke or message_client, 0),
+        ("assistant", assistant_message, tokens_used),
+    ]:
+        ligne = ProjectConversation(
+            project_id=project.id,
+            execution_id=execution_id,
+            agent_id=agent_id,
+            role=role,
+            message=text,
+            tokens_used=tokens,
+            model_used=model_used,
+        )
+        db.add(ligne)
+        stockes.append(ligne)
+    db.commit()
+
+    return {
+        "reponse": response,
+        "format": format_reponse,
+        "message_id": stockes[1].id,
+        "affiche": openui_chat.lire(assistant_message)["content"],
+    }
+
+
+def _reponses_aux_interfaces(db: Session, project_id: int, execution_id: int, agent_id: str) -> dict:
+    """{id du message d'interface: événement OpenUI qui y a répondu}."""
+    from app.services.openui_chat import lire
+
+    reponses = {}
+    for m in db.query(ProjectConversation).filter(
+        ProjectConversation.project_id == project_id,
+        ProjectConversation.execution_id == execution_id,
+        ProjectConversation.agent_id == agent_id,
+        ProjectConversation.role == "user",
+    ).all():
+        lu = lire(m.message)
+        if lu["format"] == "openui_action":
+            try:
+                reponses[int(lu["attributs"]["reply_to"])] = lu
+            except (KeyError, ValueError):
+                continue
+    return reponses
+
+
+# ---------------------------------------------------------------------------
 # 1. Contextual Chat
 # ---------------------------------------------------------------------------
 
@@ -200,10 +356,7 @@ def chat_with_sophie_contextual(
     ).order_by(ProjectConversation.created_at.desc()).limit(10).all()
 
     agent_label = profile["name"]
-    history_text = ""
-    for msg in reversed(history):
-        role_label = "Client" if msg.role == "user" else agent_label
-        history_text += f"\n{role_label}: {msg.message}\n"
+    history_text = _historique_pour_le_modele(history, agent_label)
 
     # Build prompt with context
     phase_label = f" (Phase {body.phase})" if body.phase else ""
@@ -219,43 +372,11 @@ def chat_with_sophie_contextual(
     from app.services.langue_reponse import avec_consigne_langue
     system_prompt = avec_consigne_langue(system_prompt, body.message)
 
-    # Call LLM via router (C-0: no more LLMService bypass)
-    from app.services.llm_service import generate_llm_response
-
-    try:
-        response = generate_llm_response(
-            prompt=full_prompt,
-            agent_type=profile["agent_type"],
-            system_prompt=system_prompt,
-            max_tokens=1500,
-            temperature=0.7,
-            # B1-bis : proprietaire des credits de cet appel LLM (D10). Le
-            # projet de l'execution a deja ete verifie possede par l'appelant.
-            user_id=current_user.id,
-        )
-    except Exception as e:
-        logger.error(f"[HITL Chat] LLM call failed: {e}")
-        raise HTTPException(status_code=500, detail="LLM call failed")
-
-    assistant_message = response["content"]
-    tokens_used = response.get("tokens_used", 0)
-    model_used = response.get("model", "unknown")
-
-    # Save user message + assistant response with agent_id (N92 fix).
-    for role, text, tokens in [
-        ("user", body.message, 0),
-        ("assistant", assistant_message, tokens_used),
-    ]:
-        db.add(ProjectConversation(
-            project_id=project.id,
-            execution_id=execution_id,
-            agent_id=canonical_agent_id,
-            role=role,
-            message=text,
-            tokens_used=tokens,
-            model_used=model_used,
-        ))
-    db.commit()
+    tour = _tour_agent(
+        db, current_user, project, execution_id, canonical_agent_id, profile,
+        full_prompt=full_prompt, system_prompt=system_prompt,
+        message_client=body.message,
+    )
 
     # Detect if a CR should be created
     cr_response = None
@@ -270,11 +391,105 @@ def chat_with_sophie_contextual(
         cr_response = ChangeRequestResponse.model_validate(cr)
 
     return ChatResponse(
-        response=assistant_message,
+        response=tour["affiche"],
         agent_id=canonical_agent_id,
         agent_name=profile["name"],
         change_request=cr_response,
-        avis_repli=response.get("avis_repli"),
+        avis_repli=tour["reponse"].get("avis_repli"),
+        format=tour["format"],
+        message_id=tour["message_id"],
+    )
+
+
+@router.post("/executions/{execution_id}/chat/action", response_model=ChatResponse)
+def chat_action_openui(
+    execution_id: int,
+    body: ChatActionRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Lot B UI adaptative : un clic ou un envoi de formulaire dans une interface OpenUI.
+
+    Mêmes contrôles qu'un message de chat (cloisonnement, facturation), plus la matrice
+    d'accès des agents (`AGENTS_DE_BASE` du dialogue hors projet) et la cohérence de
+    l'événement : il répond à une interface de CET agent, sur CETTE exécution, une seule fois.
+    L'agent reçoit la décision (ou les réponses) dans son tour, au format de référence
+    OpenUI : « message\ncontext and form values = [...] ».
+    """
+    from app.api.routes.studio_chat import AGENTS_DE_BASE
+    from app.services import openui_chat
+
+    try:
+        canonical_agent_id = resolve_agent_id(body.agent_id)
+    except AgentNotFoundError:
+        raise HTTPException(status_code=400, detail=f"Unknown agent_id: {body.agent_id}")
+    profile = get_chat_profile(canonical_agent_id)
+
+    execution = db.query(Execution).filter(Execution.id == execution_id).first()
+    if not execution:
+        raise HTTPException(status_code=404, detail="Execution not found")
+    project = db.query(Project).filter(
+        Project.id == execution.project_id,
+        Project.user_id == current_user.id,
+    ).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found or access denied")
+
+    try:
+        actif = openui_chat.agent_openui(canonical_agent_id)
+    except ValueError as exc:
+        raise _refus_openui(exc)
+    if not actif:
+        raise HTTPException(status_code=409, detail="Les interfaces OpenUI ne sont pas activées pour cet agent.")
+
+    # Matrice d'accès, AVANT tout appel LLM : un refus ne se paie pas.
+    ensure_feature(current_user, AGENTS_DE_BASE.get(canonical_agent_id, "chat_full_team"))
+
+    try:
+        openui_chat.controler_contexte(body.context)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    interface = db.query(ProjectConversation).filter(
+        ProjectConversation.id == body.message_id,
+        ProjectConversation.project_id == project.id,
+        ProjectConversation.execution_id == execution_id,
+        ProjectConversation.agent_id == canonical_agent_id,
+        ProjectConversation.role == "assistant",
+    ).first()
+    if not interface or openui_chat.lire(interface.message)["format"] != "openui":
+        raise HTTPException(status_code=404, detail="Interface introuvable pour cet agent et cette exécution")
+    if interface.id in _reponses_aux_interfaces(db, project.id, execution_id, canonical_agent_id):
+        raise HTTPException(status_code=409, detail="Cette interface a déjà reçu une réponse.")
+
+    history = db.query(ProjectConversation).filter(
+        ProjectConversation.project_id == project.id,
+        ProjectConversation.execution_id == execution_id,
+        ProjectConversation.agent_id == canonical_agent_id,
+    ).order_by(ProjectConversation.created_at.desc()).limit(10).all()
+    agent_label = profile["name"]
+    stocke = openui_chat.envelopper_action(body.message, body.context, interface.id)
+    full_prompt = (
+        f"{_historique_pour_le_modele(history, agent_label)}\n"
+        f"Client: {openui_chat.pour_le_modele(stocke)}\n\n{agent_label}:"
+    )
+
+    system_prompt = profile["system_prompt"].format(project_name=project.name)
+    from app.services.langue_reponse import avec_consigne_langue
+    system_prompt = avec_consigne_langue(system_prompt, body.message)
+
+    tour = _tour_agent(
+        db, current_user, project, execution_id, canonical_agent_id, profile,
+        full_prompt=full_prompt, system_prompt=system_prompt,
+        message_client=body.message, message_client_stocke=stocke,
+    )
+    return ChatResponse(
+        response=tour["affiche"],
+        agent_id=canonical_agent_id,
+        agent_name=profile["name"],
+        avis_repli=tour["reponse"].get("avis_repli"),
+        format=tour["format"],
+        message_id=tour["message_id"],
     )
 
 
@@ -781,15 +996,26 @@ def get_agent_chat_history(
         ProjectConversation.agent_id == canonical_agent_id,
     ).order_by(ProjectConversation.created_at.asc()).all()
 
-    return {
-        "agent_id": canonical_agent_id,
-        "messages": [
-            {
-                "role": msg.role,
-                "content": msg.message,
-                "timestamp": msg.created_at.isoformat() if msg.created_at else None,
-                "tokens_used": msg.tokens_used,
-            }
-            for msg in messages
-        ],
-    }
+    # Lot B UI adaptative : chaque message dit son format ; les marqueurs OpenUI ne
+    # sortent jamais. Un message sans marqueur garde son contenu à l'identique.
+    from app.services.openui_chat import lire
+
+    reponses = _reponses_aux_interfaces(db, project.id, execution_id, canonical_agent_id)
+    sortie = []
+    for msg in messages:
+        lu = lire(msg.message)
+        item = {
+            "id": msg.id,
+            "role": msg.role,
+            "content": lu["content"],
+            "format": lu["format"],
+            "timestamp": msg.created_at.isoformat() if msg.created_at else None,
+            "tokens_used": msg.tokens_used,
+        }
+        if lu["format"] == "openui_action":
+            contexte = lu["context"]
+            item["context"] = contexte[2] if isinstance(contexte, list) and len(contexte) > 2 else contexte
+        if lu["format"] == "openui" and msg.id in reponses:
+            item["reponse_ui"] = {"message": reponses[msg.id]["content"]}
+        sortie.append(item)
+    return {"agent_id": canonical_agent_id, "messages": sortie}
