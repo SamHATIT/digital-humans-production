@@ -210,6 +210,30 @@ async def start_execution(
     )
 
 
+def _verifier_annotations_de_reprise(porte: str, approuvee: bool, brutes):
+    """UI lot A / A3 — annotations du corps de `/resume`, validees comme celles
+    des portes : 422 si la forme est fausse, 400 si personne ne les relirait."""
+    from pydantic import TypeAdapter, ValidationError
+
+    from app.services.retour_client import (
+        Annotations,
+        AnnotationsRefusees,
+        verifier_annotations,
+    )
+
+    try:
+        annotations = TypeAdapter(Annotations).validate_python(brutes)
+    except ValidationError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=e.errors(include_url=False, include_context=False),
+        )
+    try:
+        return verifier_annotations(porte, approuvee, annotations)
+    except AnnotationsRefusees as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
 @router.post("/execute/{execution_id}/resume", response_model=ExecutionStartResponse, status_code=status.HTTP_202_ACCEPTED)
 @require_feature("sds_document")
 async def resume_execution(
@@ -224,9 +248,11 @@ async def resume_execution(
 
     # Parse optional action from request body
     action = None
+    annotations_brutes = None
     try:
         body = await request.json()
         action = body.get("action")
+        annotations_brutes = body.get("annotations")
     except Exception:
         pass  # No body or invalid JSON — action stays None
 
@@ -245,6 +271,43 @@ async def resume_execution(
             detail=f"Cannot resume execution. Current status: {execution.status.value}",
         )
 
+    # UI lot A / A3 — la validation des BR et celle de l'architecture ne
+    # passent pas par les portes configurables : la decision (et le retour
+    # element par element du client) est tracee ici, dans
+    # `validation_history`, pour que l'agent relance la relise.
+    decision_a_tracer = None
+    if execution.status in (
+        ExecutionStatus.WAITING_BR_VALIDATION,
+        ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION,
+    ):
+        if execution.status == ExecutionStatus.WAITING_BR_VALIDATION:
+            porte, approuvee = "after_br_extraction", True
+        else:
+            porte, approuvee = "after_architecture", action == "approve_architecture"
+        decision_a_tracer = (
+            porte,
+            approuvee,
+            _verifier_annotations_de_reprise(porte, approuvee, annotations_brutes),
+        )
+    elif annotations_brutes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                "Annotations refusees : cette reprise ne relance aucun agent qui "
+                "les relirait. Utilisez /validation-gate/submit pour une porte."
+            ),
+        )
+
+    def _tracer_decision():
+        if decision_a_tracer is None:
+            return
+        from app.services.validation_gate_service import ValidationGateService
+
+        porte, approuvee, annotations = decision_a_tracer
+        ValidationGateService(db).enregistrer_decision(
+            execution_id, porte, approuvee, annotations
+        )
+
     # ── H12: Architecture validation resume ──
     if execution.status == ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION:
         if action not in ("approve_architecture", "revise_architecture"):
@@ -253,6 +316,7 @@ async def resume_execution(
                 detail="Action required: 'approve_architecture' or 'revise_architecture'",
             )
         logger.info(f"[Resume] Architecture validation: action={action}, execution={execution_id}")
+        await asyncio.to_thread(_tracer_decision)
         pool = await get_redis_pool()
         # CAL-07 — la reprise reste sur la file du lancement.
         await enfiler_execution(
@@ -352,6 +416,7 @@ async def resume_execution(
             db.rollback()
             raise
 
+    await asyncio.to_thread(_tracer_decision)
     await asyncio.to_thread(_mark_running)
 
     pool = await get_redis_pool()

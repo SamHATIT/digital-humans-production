@@ -14,6 +14,7 @@ import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
 
+from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -293,6 +294,8 @@ class BusinessAnalystAgent(BaseAgent):
         """
         mode = task_data.get("mode", "generate_uc")
         input_content = task_data.get("input_content", "")
+        # UI lot A / A3 — retour du client a relire (pose par l'orchestrateur).
+        self._retour_client = task_data.get("retour_client")
         execution_id = task_data.get("execution_id", 0)
         project_id = task_data.get("project_id", 0)
 
@@ -341,6 +344,7 @@ class BusinessAnalystAgent(BaseAgent):
             prompt = get_uc_generation_prompt_batch(brs, rag_context)
         else:
             prompt = get_uc_generation_prompt(br, rag_context)
+        prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
         logger.info(f"BusinessAnalystAgent prompt_size={len(prompt)} chars")
 
         # Call LLM

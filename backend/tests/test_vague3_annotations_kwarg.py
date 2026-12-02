@@ -17,6 +17,11 @@ Le brancher jusqu'a `execute_workflow` creerait donc un parametre inerte de
 plus — meme famille que `BuildEnabledMiddleware` et `require_feature` avant la
 vague 1. On retire le passe-plat, on garde la trace : les annotations restent
 durablement en base, ecrites par `ValidationGateService`.
+
+UI lot A / A3 (02/12/2026) : les annotations sont desormais relues, sans kwarg,
+depuis `execution.validation_history` au moment ou l'orchestrateur relance
+l'agent (`retour_client.retour_client_pour`). Le constat « personne ne lit »
+reste vrai pour `after_sds_generation` et `after_build_code`.
 """
 import inspect
 
@@ -208,17 +213,30 @@ def test_aucune_porte_n_enfile_de_kwarg_refuse(
         )
 
 
+@pytest.mark.parametrize(
+    "gate, statut, relues",
+    [
+        # UI lot A / A3 (02/12/2026) : Elena, Jordan, Aisha et Lucas relisent
+        # desormais le retour d'un rejet de cette porte (tests dans
+        # test_ui_lot_a_retour_client.py, prompt capture).
+        ("after_expert_specs", ExecutionStatus.WAITING_EXPERT_VALIDATION, True),
+        # Le SDS est rendu depuis la base, sans LLM : personne ne relit.
+        ("after_sds_generation", ExecutionStatus.WAITING_SDS_VALIDATION, False),
+        # Les agents BUILD ne lisent pas l'historique : personne ne relit.
+        ("after_build_code", ExecutionStatus.WAITING_BUILD_VALIDATION, False),
+    ],
+)
 def test_le_rejet_dit_ce_qu_il_advient_des_annotations(
-    client, db_session, enfiles, porte
+    client, db_session, enfiles, porte, gate, statut, relues
 ):
-    """Regle 5 : les annotations ne sont relues par aucun agent — c'est un
-    constat, pas un correctif a faire ici. Mais le taire laisserait croire au
-    client que son commentaire va etre pris en compte."""
-    porte("after_expert_specs")
+    """Regle 5 : la reponse dit si les annotations seront relues par un agent.
+    Le taire laisserait croire au client que son commentaire est pris en
+    compte la ou il ne l'est pas — et inversement."""
+    porte(gate)
     user = _make_user(db_session)
-    execution = _make_execution(
-        db_session, user, ExecutionStatus.WAITING_EXPERT_VALIDATION
-    )
+    execution = _make_execution(db_session, user, statut)
+    execution.execution_state = "sds_phase4_complete"
+    db_session.commit()
     _authenticate_as(user)
 
     r = client.post(
@@ -234,7 +252,7 @@ def test_le_rejet_dit_ce_qu_il_advient_des_annotations(
     assert "annotations_applied" in corps, (
         "la reponse doit dire si les annotations sont relues par les agents"
     )
-    assert corps["annotations_applied"] is False
+    assert corps["annotations_applied"] is relues
 
 
 def test_une_approbation_ne_parle_pas_d_annotations(

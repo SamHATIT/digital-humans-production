@@ -2245,6 +2245,26 @@ class PMOrchestratorServiceV2:
             reprendre_execution_courante(jeton_execution)
             reset_credit_owner(jeton_credits)
 
+    def _retour_client(
+        self, execution_id: int, agent_id: str, mode: Optional[str], input_data: Dict
+    ) -> Optional[str]:
+        """Bloc de retour client pour cet appel (UI lot A / A3), ou None."""
+        from app.services.retour_client import retour_client_pour
+
+        execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
+        if execution is None:
+            return None
+        retour = retour_client_pour(
+            execution.validation_history, agent_id, mode, input_data
+        )
+        if retour:
+            logger.info(
+                "[RetourClient] execution %s : retour client injecte dans le "
+                "prompt de %s (mode=%s, %d caracteres)",
+                execution_id, agent_id, mode, len(retour),
+            )
+        return retour
+
     def _proprietaire_credits(self, execution_id: int) -> Optional[int]:
         """`executions.user_id` — a qui les appels LLM de ce run sont factures."""
         execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
@@ -2314,6 +2334,16 @@ class PMOrchestratorServiceV2:
             }
             if mode:
                 task_data["mode"] = mode
+
+            # UI lot A / A3 — le retour du client est relu par l'agent qui
+            # relance. Il vient de la derniere decision de
+            # `execution.validation_history` ; il passe a part de
+            # `input_content` pour que l'agent le presente comme une demande a
+            # traiter, et pour qu'un appel sans retour garde un prompt
+            # identique a l'octet pres.
+            retour = self._retour_client(execution_id, agent_id, mode, input_data)
+            if retour:
+                task_data["retour_client"] = retour
 
             logger.debug(f"[P3] Running {agent_id} via direct import (mode={mode})")
 
@@ -4282,6 +4312,19 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                     gaps_by_section.setdefault(section_key, []).append(gap)
                 else:
                     unmapped_gaps.append(gap)
+
+            # UI lot A / A3 — les sections que le client a marquees « a
+            # modifier » sont patchees meme si Emma n'y voit pas d'ecart ; le
+            # commentaire lui-meme arrive dans le prompt par `_run_agent`.
+            from app.services.retour_client import sections_a_reviser
+
+            sections_avant = set(gaps_by_section)
+            gaps_by_section = sections_a_reviser(gaps_by_section, execution.validation_history)
+            if set(gaps_by_section) - sections_avant:
+                logger.info(
+                    f"[REVISION-001][HITL] Sections ajoutees par le retour client : "
+                    f"{sorted(set(gaps_by_section) - sections_avant)}"
+                )
 
             if unmapped_gaps:
                 unmapped_cats = sorted({g.get("category", "?") for g in unmapped_gaps})

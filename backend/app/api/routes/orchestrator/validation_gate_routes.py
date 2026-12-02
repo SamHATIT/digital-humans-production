@@ -10,7 +10,7 @@ Endpoints for:
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
+from typing import List, Optional, Union
 import logging
 
 from app.database import get_db
@@ -18,6 +18,12 @@ from app.models.user import User
 from app.models.project import Project
 from app.models.execution import Execution, ExecutionStatus
 from app.utils.dependencies import get_current_user
+from app.services.retour_client import (
+    AnnotationStructuree,
+    AnnotationsRefusees,
+    annotations_relues,
+    verifier_annotations,
+)
 from app.services.validation_gate_service import (
     ValidationGateService,
     DEFAULT_VALIDATION_GATES,
@@ -42,9 +48,13 @@ class GateConfigUpdate(BaseModel):
 
 
 class ValidationSubmission(BaseModel):
-    """Request body for submitting a gate validation decision."""
+    """Request body for submitting a gate validation decision.
+
+    `annotations` : texte libre (interface historique) ou liste d'annotations
+    structurees, element par element (UI lot A / A3).
+    """
     approved: bool
-    annotations: Optional[str] = None
+    annotations: Union[str, List[AnnotationStructuree], None] = None
 
 
 # ── Project gate configuration ──
@@ -209,6 +219,17 @@ async def submit_validation_decision(
             detail=f"Unknown validation gate: {gate_name!r}",
         )
 
+    # UI lot A / A3 — refus AVANT consommation de la porte : une annotation
+    # qu'aucun agent ne relirait sur ce chemin est refusee, pas avalee.
+    try:
+        annotations_soumises = verifier_annotations(
+            gate_name, submission.approved, submission.annotations
+        )
+    except AnnotationsRefusees as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    if not submission.approved:
+        annotations = annotations_soumises
+
     # PROD-06 — refus AVANT consommation : `resolve_export_action` est la seule
     # decision de reprise qui peut conclure « impossible ». On la joue a blanc
     # ici, sur l'etat courant ; l'aiguillage la rejouera pour agir.
@@ -231,7 +252,7 @@ async def submit_validation_decision(
     result = service.submit_validation(
         execution_id=execution_id,
         approved=submission.approved,
-        annotations=submission.annotations,
+        annotations=annotations_soumises,
     )
     assert result.get("gate", gate_name) == gate_name
 
@@ -247,33 +268,36 @@ async def submit_validation_decision(
     )
 
 
-def _tracer_annotations_non_relues(gate_name: str, annotations) -> None:
-    """VAGUE 3 / §6 — dire que les annotations ne sont relues par personne.
+def _tracer_annotations_non_relues(gate_name: str, approved: bool, annotations) -> None:
+    """Dire quand des annotations ne sont relues par personne.
 
-    Elles sont conservees : `ValidationGateService.submit_validation` les ecrit
-    dans `execution.validation_history`. Mais aucun agent ne les relit. Le taire
-    laisserait croire — au client comme au prochain developpeur — qu'un rejet
-    commente influence la relance. Il ne l'influence pas encore.
+    VAGUE 3 / §6 constatait qu'aucun agent ne relisait les annotations. Depuis
+    l'UI lot A / A3, la derniere decision de `execution.validation_history` est
+    relue par l'agent relance (`retour_client.retour_client_pour`) sur les
+    portes `after_expert_specs` (Elena, Jordan, Aisha, Lucas) et
+    `after_architecture` (Marcus). Restent sans lecteur : le texte libre d'un
+    rejet `after_sds_generation` (le SDS est rendu depuis la base, sans LLM) et
+    `after_build_code` (les agents BUILD ne lisent pas l'historique). Le taire
+    laisserait croire que le commentaire influence la relance.
     """
-    if not annotations:
+    if not annotations or approved or annotations_relues(gate_name, approved, annotations):
         return
     logger.warning(
         "[ValidationGate] Porte %r rejetee avec annotations : conservees dans "
-        "execution.validation_history, mais AUCUN agent ne les relit "
-        "aujourd'hui. La relance repart sans ce retour. Voir SPEC_VAGUE3 §6.",
+        "execution.validation_history, mais aucun agent ne les relit sur ce "
+        "chemin. La relance repart sans ce retour.",
         gate_name,
     )
 
 
-def _annotations_dans_la_reponse(approved: bool, annotations) -> dict:
+def _annotations_dans_la_reponse(gate_name: str, approved: bool, annotations) -> dict:
     """Ce que la reponse dit des annotations, sans rien promettre de faux."""
     if approved:
         return {}
     return {
         "annotations": annotations,
-        # Explicite : le client voit que son commentaire est enregistre et
-        # qu'il n'est pas encore reinjecte dans la relance.
-        "annotations_applied": False,
+        # Explicite : le client voit si son commentaire sera relu a la relance.
+        "annotations_applied": annotations_relues(gate_name, approved, annotations),
     }
 
 
@@ -329,7 +353,7 @@ async def _relancer_apres_porte(
             db.rollback()
             raise
 
-        _tracer_annotations_non_relues(gate_name, annotations)
+        _tracer_annotations_non_relues(gate_name, approved, annotations)
 
         # VAGUE 1 / FILE C — la file etait ecrite en dur ici, alors que la
         # vague 0 (AS-02) avait ramene les sept autres sites d'enfilage a
@@ -354,7 +378,7 @@ async def _relancer_apres_porte(
             "status": statut_reponse,
             "gate": gate_name,
             "approved": approved,
-            **_annotations_dans_la_reponse(approved, annotations),
+            **_annotations_dans_la_reponse(gate_name, approved, annotations),
             "message": (
                 f"{'Approved' if approved else 'Rejected with feedback'}. "
                 f"BUILD resuming — {len(taches)} tasks reset."
@@ -430,14 +454,12 @@ async def _relancer_apres_porte(
     # et cote client la porte etait rejetee avec un 200 sans que rien ne
     # redemarre. Rejeter une porte avec commentaires ne relancait donc rien.
     #
-    # Il n'est pas rebranche plus loin, et c'est un choix (regle 2, verifier les
-    # consommateurs) : **personne ne lit ces annotations**. Aucun agent, aucun
-    # prompt ; `execute_workflow` n'a pas de parametre `annotations` ;
-    # `execution.validation_history` est ecrit et jamais relu ailleurs. Le
-    # cabler jusqu'a `execute_workflow` creerait un parametre inerte de plus.
-    # Les faire relire par les agents est de la fonctionnalite, pas un
-    # correctif — voir le rapport de vague 3.
-    _tracer_annotations_non_relues(gate_name, annotations)
+    # Il n'est toujours pas rebranche en kwarg. UI lot A / A3 : les annotations
+    # sont relues **depuis `execution.validation_history`**, au moment ou
+    # l'orchestrateur relance l'agent concerne (`_run_agent` ->
+    # `retour_client.retour_client_pour`). Le job n'a rien a transporter : la
+    # decision vient d'etre ecrite par `submit_validation`.
+    _tracer_annotations_non_relues(gate_name, approved, annotations)
 
     await enfiler_execution(
         pool,
@@ -459,7 +481,7 @@ async def _relancer_apres_porte(
         "status": statut_reponse,
         "gate": gate_name,
         "approved": approved,
-        **_annotations_dans_la_reponse(approved, annotations),
+        **_annotations_dans_la_reponse(gate_name, approved, annotations),
         "message": (
             f"{'Approved' if approved else 'Rejected with feedback'}. "
             f"Execution resuming from {point_canonique}."

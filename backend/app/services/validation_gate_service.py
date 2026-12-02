@@ -283,6 +283,46 @@ class ValidationGateService:
         )
         return result
 
+    def enregistrer_decision(
+        self,
+        execution_id: int,
+        gate: str,
+        approved: bool,
+        annotations=None,
+    ) -> dict:
+        """Trace une decision prise hors des portes configurables.
+
+        UI lot A / A3 — la validation des BR (`after_br_extraction`) et celle de
+        l'architecture (`after_architecture`) passent par
+        `execution_routes.resume_execution`, pas par `submit_validation` : elles
+        ne laissaient aucune trace dans `validation_history`. Les y ecrire, dans
+        la meme forme, permet a l'agent relance de relire le retour du client
+        (`retour_client.retour_client_pour` lit la derniere decision). Une
+        decision sans annotation est tracee aussi : elle remplace un retour plus
+        ancien, qui ne doit plus etre relu.
+        """
+        execution = self.db.query(Execution).get(execution_id)
+        if not execution:
+            raise ValueError(f"Execution {execution_id} not found")
+        result = {
+            "gate": gate,
+            "gate_label": GATE_LABELS.get(gate, gate),
+            "approved": approved,
+            "annotations": annotations,
+            "decided_at": datetime.now(timezone.utc).isoformat(),
+        }
+        history = list(execution.validation_history or [])
+        history.append(result)
+        execution.validation_history = history
+        flag_modified(execution, "validation_history")
+        self.db.commit()
+        logger.info(
+            f"[ValidationGate] Execution {execution_id} decision '{gate}' "
+            f"{'approved' if approved else 'rejected'}"
+            f"{' with annotations' if annotations else ''}"
+        )
+        return result
+
     def get_pending_validation(self, execution_id: int) -> Optional[dict]:
         """Get the current pending validation info, or None if not paused."""
         execution = self.db.query(Execution).get(execution_id)

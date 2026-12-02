@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from typing import Dict, Any, Optional
 
+from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -634,6 +635,8 @@ class QATesterAgent(BaseAgent):
         """
         mode = task_data.get("mode", "spec")
         input_content = task_data.get("input_content", "")
+        # UI lot A / A3 — retour du client a relire (pose par l'orchestrateur).
+        self._retour_client = task_data.get("retour_client")
         execution_id = task_data.get("execution_id", 0)
         project_id = task_data.get("project_id", 0)
 
@@ -680,6 +683,7 @@ class QATesterAgent(BaseAgent):
         if rag_context:
             prompt += f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"
 
+        prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
         logger.info(f"QATesterAgent mode=spec, prompt_size={len(prompt)} chars")
 
         # Call LLM

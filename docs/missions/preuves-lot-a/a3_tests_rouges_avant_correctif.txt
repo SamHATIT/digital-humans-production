@@ -1,0 +1,40 @@
+FFFFFFF...........FFF.FFF.FFFFF                                          [100%]
+=================================== FAILURES ===================================
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: architect : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: ba : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: data : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: devops : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: qa : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:207: AssertionError: trainer : pas de section « RETOUR DU CLIENT » dans le prompt de relance
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:221: AssertionError: assert 'RETOUR DU CLIENT' in '# QA SPECIFICATIONS — TRACEABLE TEST DESIGN\n\nYou are **Elena**, a Salesforce QA Engineer creating the **Testing & Q...n? WHERE?\n\n---\n\n**Parse the input JSON. Create traceable test cases for ALL use cases. Output ONLY valid JSON.**\n'
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:315: AssertionError: assert 'CIBLE-A' in '# USE CASE GENERATION — ADAPTIVE COUNT\n\nYou are **Olivia**, Senior Salesforce Business Analyst.\n\n## MISSION\nGene...least one Salesforce object\n\n---\n\n**Generate Use Cases for BR-001. Output ONLY valid JSON, no markdown fences.**\n'
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:329: assert 'ARCH-7f3' in '# ARCHITECTURE PATCH — data_model\n\nYou are **Marcus**, Salesforce CTA. You are patching ONE section of your archite... not `{"data_model": {"standard_objects": ...`)\n\n---\n\n**Apply all fixes to data_model. Output ONLY valid JSON.**\n'
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:345: assert 'GLOBAL-7f3' in '# ARCHITECTURE PATCH — security_model\n\nYou are **Marcus**, Salesforce CTA. You are patching ONE section of your arc... `{"data_model": {"standard_objects": ...`)\n\n---\n\n**Apply all fixes to security_model. Output ONLY valid JSON.**\n'
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:425: AssertionError: {"detail":[{"loc":["body","annotations"],"type":"string_type","msg":"Input should be a valid string"}]}
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:447: AssertionError: {"detail":[{"loc":["body","annotations"],"type":"string_type","msg":"Input should be a valid string"}]}
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:461: AssertionError: {"detail":[{"loc":["body","annotations"],"type":"string_type","msg":"Input should be a valid string"}]}
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:485: IndexError: list index out of range
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:499: IndexError: list index out of range
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:514: IndexError: list index out of range
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:529: AssertionError: {"execution_id":1,"status":"resumed","message":"Architecture validation: revise_architecture. Use the progress endpoint to track status."}
+/root/workspace/wt-ui-adaptative/backend/tests/test_ui_lot_a_retour_client.py:541: AssertionError: {"execution_id":1,"status":"resumed","message":"Architecture validation: approve_architecture. Use the progress endpoint to track status."}
+=========================== short test summary info ============================
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[architect]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[ba]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[data]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[devops]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[qa]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_commentaire_du_rejet_est_dans_le_prompt_de_relance[trainer]
+FAILED tests/test_ui_lot_a_retour_client.py::test_le_texte_libre_historique_est_aussi_relu
+FAILED tests/test_ui_lot_a_retour_client.py::test_un_commentaire_sur_un_autre_br_n_entre_pas_dans_le_lot
+FAILED tests/test_ui_lot_a_retour_client.py::test_un_commentaire_de_section_ne_va_qu_au_patch_de_cette_section
+FAILED tests/test_ui_lot_a_retour_client.py::test_un_commentaire_global_d_architecture_va_a_toutes_les_sections
+FAILED tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+FAILED tests/test_ui_lot_a_retour_client.py::test_porte_refuse_un_type_que_personne_ne_relira
+FAILED tests/test_ui_lot_a_retour_client.py::test_porte_refuse_une_approbation_avec_elements_a_modifier
+FAILED tests/test_ui_lot_a_retour_client.py::test_reprise_br_enregistre_les_annotations
+FAILED tests/test_ui_lot_a_retour_client.py::test_reprise_br_sans_annotation_trace_une_decision_vide
+FAILED tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_revise_enregistre_les_annotations
+FAILED tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_refuse_une_section_inconnue
+FAILED tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_approuvee_refuse_des_elements_a_modifier
+18 failed, 13 passed in 83.44s (0:01:23)
