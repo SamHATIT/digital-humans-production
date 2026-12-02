@@ -86,6 +86,7 @@ def test_yaml_reel_declare_un_modele_effectivement_servi():
     gpu = cfg["providers"]["gpu_local"]
     assert gpu["base_url_nemotron"].startswith("http://127.0.0.1:18084"), \
         "18080 = tunnel Packet.ai eteint ; le Spark est sur 18084"
-    assert gpu["models"]["nemotron"]["model_id"] == "nemotron-lightning"
+    # 22/11 (accord Sam) : Bolt 74B-A9B remplace Lightning sur le Spark.
+    assert gpu["models"]["nemotron"]["model_id"] == "nemotron-bolt"
     assert "gemma" not in gpu["models"], "Gemma n est plus servi par le Spark"
     assert "qwen" not in gpu["models"], "le GPU loue n a pas d adresse fixe"
