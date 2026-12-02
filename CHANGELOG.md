@@ -5,6 +5,23 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-02 — UI adaptative, lot A : livrables d'Olivia et de Marcus lisibles, retour du client relu par l'agent qui relance
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport complet : `docs/missions/RAPPORT_UI_LOT_A.md`.
+
+- **A3 backend** (`5c5f9dd`) : les annotations d'une validation peuvent être structurées (`element_id`, `type_livrable`, `statut`, `commentaire`). Le texte libre reste accepté. Elles sont stockées dans `validation_history`, y compris pour les validations BR et architecture faites par `/resume`, qui n'y laissaient aucune trace. Elles sont ensuite **réinjectées dans le prompt** de l'agent qui relance : Olivia par BR, Marcus par section (une section commentée est révisée même sans écart d'Emma), Elena, Jordan, Aisha et Lucas. Ce que personne ne relirait est refusé avec un 400 : section SDS (assemblée sans LLM), use case (aucun chemin ne relance Olivia), approbation portant des éléments « à modifier ». Tests : 18 rouges avant, 31 verts après, dont les contrôles négatifs (prompt identique à l'octet sans annotation).
+- **A1** (`5beda07`, `026ac75`) : route `GET /api/deliverables/executions/{id}/use-cases`. `ba_use_cases` n'était qu'un pointeur vers `deliverable_items`. Les UC sont rendus par BR, une carte par UC, et le digest d'Emma est lisible.
+- **A2** (`026ac75`) : la conception de Marcus est rendue avec le modèle de données en tableau, un `erDiagram` généré depuis le JSON, les automatisations, intégrations, décisions et risques. L'as-is et le WBS sont lisibles. Un repli lisible remplace le JSON brut.
+- **A3 frontend** (`37d33e6`, `d864c12`) :
+  - contrôle « OK / À modifier » + commentaire par BR, par section et par objet d'architecture, par spécification d'expert ;
+  - le « Revision feedback » de l'architecture, jamais envoyé jusqu'ici, est maintenant transmis ;
+  - les portes SDS et BUILD avertissent qu'aucun agent ne relit le commentaire.
+- **Passage réel** (environnement de test, Bolt, copies de l'exécution 186) : le rejet commenté de `security_model` arrive dans le prompt du patch de Marcus, et `DH_Support_Supervisor` est ajouté. Le commentaire de BR-001 arrive dans le lot BR-001/002 d'Olivia et pas dans le lot BR-003/004.
+- **Ouvert** :
+  - l'enum `executionstatus` (copie de production) n'a pas `WAITING_EXPERT/SDS/BUILD_VALIDATION`, donc les portes configurables ne peuvent pas mettre une exécution en pause ;
+  - les `client_notes` des BR ne sont relues par aucun agent ;
+  - l'annulation laisse finir les appels LLM déjà partis (le statut `FAILED` est voulu).
+
 ## 2026-11-25 — Chat du site : Sophie ne montre plus son bloc META, s'appuie sur le RAG, et ses prospects vont dans Salesforce
 
 Modifications du 25/11, en production depuis le redémarrage du backend (25/11 15:58 UTC), commitées le 02/12/2026.
