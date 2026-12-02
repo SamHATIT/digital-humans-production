@@ -5,6 +5,24 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-11-25 — Chat du site : Sophie ne montre plus son bloc META, s'appuie sur le RAG, et ses prospects vont dans Salesforce
+
+Modifications du 25/11, en production depuis le redémarrage du backend (25/11 15:58 UTC), commitées le 02/12/2026.
+
+- **META visible (retour de Sam)** : `sophie_concierge_service.py` — avec `max_tokens: 500` les réponses étaient coupées et le bloc `[META]` tronqué apparaissait brut au visiteur. Tout ce qui suit le marqueur est retiré, même tronqué ; les champs complets (intent, email, next_action) sont récupérés un par un. `max_tokens` passe à 1 200. Test `tests/test_sophie_concierge_meta.py` (4 cas) : sur le code de `ba84714`, 2 échecs (bloc tronqué, marqueur coupé) et 2 réussites (contrôles négatifs) ; sur le correctif, 4 réussites (exécution isolée de la fonction le 02/12 ; la suite complète n'a pas pu tourner, mot de passe du rôle `dh_test` introuvable).
+- **Prompt concierge** (`sophie_pm.yaml`) : vouvoiement, phrases toujours terminées, disponibilité (studio pas encore ouvert, liste d'accès anticipé), conduite à tenir sur un produit Salesforce, contexte RAG `{{salesforce_context}}` (recherche bornée à 8 s, 6 000 caractères ; un RAG lent ne bloque jamais le chat).
+- **Prospects du site** (décision Sam) : migration `028_prospects_site` (appliquée) et `backend/scripts/prospects_site.py` — chaque email laissé au chat devient un lead dans l'org Production (`Source_DH__c` = « Concierge Sophie »), l'échange en tâche ; récapitulatif quotidien sur Telegram, alerte seulement en cas d'urgence (Enterprise, rendez-vous). Cron `/etc/cron.d/dh-prospects-site` : `sync` toutes les 15 min, `recap` à 18:00.
+
+## 2026-11-22 — Nemotron 3.5 Bolt remplace Lightning sur le Spark (Free et plateforme locale)
+
+Comparatif du comité du 22/11 (`claude/COMPARATIF_MODELES_COMITE_2026-11-22.md` dans le projet) : Lightning n'a pas tenu une séance de comité (contexte débordé), Bolt 74B-A9B oui. Accord Sam le 22/11.
+
+- **Spark** : `~/lancer-bolt.sh` sert `nemotron-bolt` sur le port 8001 (tunnel VPS 18084) ; 8 requêtes, contexte 131 072, 60 % de la mémoire, `--enforce-eager` (plantage au rejeu des graphes CUDA avec l'image `cf5cea2`). Lightning arrêté, fichiers conservés.
+- **Routage** (commité le 02/12/2026) : `backend/config/llm_routing.yaml`, `gpu_nemotron.models.nemotron.model_id` → `nemotron-bolt` (clé `nemotron` inchangée, `reasoning: false` conservé). Sauvegarde : `llm_routing.yaml.pre-bolt`.
+- **Tarif** (commité le 02/12/2026) : migration `027_pricing_nemotron_bolt` — `nemotron-bolt` reprend le tarif et les paliers de `nemotron-lightning` (0,2 / 1,0 crédit pour 1 000 jetons, free,pro,team). Sans elle, la réservation de crédits aurait refusé le modèle. Appliquée ; la ligne Lightning reste active (retour arrière par le seul YAML).
+- **Incident levé** : le Free était indisponible depuis le 22/11 10:33 UTC (modèle `nemotron-lightning` absent du Spark pendant les tests de modèles). Backend et worker redémarrés (aucune exécution en cours).
+- **À faire** : test du Free sur Bolt (qualité Sophie/Olivia, 8 à 16 utilisateurs) ; repli distant si le modèle local tombe ; nouvelle tentative sans `--enforce-eager`.
+
 ## 2026-11-15 (soir) — Smoke de bout en bout SDS + BUILD réel sur `sandbox-build` (exécutions 184 à 186)
 
 Rapport complet : `docs/smoke/SMOKE_20261115_SDS_BUILD.md`.
