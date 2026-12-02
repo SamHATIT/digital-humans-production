@@ -116,6 +116,48 @@ def get_execution_deliverable_previews(
     return service.get_deliverable_previews(execution_id)
 
 
+@router.get("/executions/{execution_id}/use-cases")
+def get_execution_use_cases(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Use cases d'Olivia (stockage database-first, table `deliverable_items`).
+
+    UI lot A / A1 — le livrable `ba_use_cases` n'est qu'un pointeur vers cette
+    table ; sans cette route, l'interface ne pouvait afficher que le pointeur.
+    Un UC dont le parsing a echoue (`use_case_raw`) est rendu avec son texte
+    brut, pas cache.
+    """
+    from app.models.deliverable_item import DeliverableItem
+
+    verify_execution_access(execution_id, current_user.id, db)
+    items = (
+        db.query(DeliverableItem)
+        .filter(
+            DeliverableItem.execution_id == execution_id,
+            DeliverableItem.item_type.in_(("use_case", "use_case_raw")),
+        )
+        .order_by(DeliverableItem.item_id)
+        .all()
+    )
+    return {
+        "execution_id": execution_id,
+        "total": len(items),
+        "use_cases": [
+            {
+                "item_id": i.item_id,
+                "parent_ref": i.parent_ref,
+                "item_type": i.item_type,
+                "parse_success": bool(i.parse_success),
+                "content": i.content_parsed if i.parse_success else None,
+                "content_raw": None if i.parse_success else i.content_raw,
+            }
+            for i in items
+        ],
+    }
+
+
 @router.get("/executions/{execution_id}/agents/{agent_id}", response_model=List[AgentDeliverableResponse])
 def get_agent_deliverables(
     execution_id: int,
