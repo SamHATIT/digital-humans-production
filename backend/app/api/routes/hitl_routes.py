@@ -1,5 +1,6 @@
 """HITL (Human-in-the-Loop) routes for contextual chat, CR lifecycle, versions/diff, and metrics."""
 import logging
+import time
 from datetime import datetime
 from typing import Optional, List
 
@@ -207,10 +208,11 @@ def _tour_agent(
         except openui_chat.ValidateurIndisponible as exc:
             raise _refus_openui(exc)
 
-    def appeler(prompt: str) -> dict:
+    def appeler(prompt: str, mode: str = "chat_openui") -> dict:
         # Call LLM via router (C-0: no more LLMService bypass)
+        debut = time.time()
         try:
-            return generate_llm_response(
+            reponse = generate_llm_response(
                 prompt=prompt,
                 agent_type=profile["agent_type"],
                 system_prompt=system_prompt,
@@ -223,6 +225,25 @@ def _tour_agent(
         except Exception as e:
             logger.error(f"[HITL Chat] LLM call failed: {e}")
             raise HTTPException(status_code=500, detail="LLM call failed")
+        if openui:
+            # Lot B : le chat n'écrivait rien dans llm_interactions. Un tour OpenUI y est
+            # tracé (décision et réponses du client comprises). Interrupteur coupé : inchangé.
+            from app.services import llm_logger
+            llm_logger.log_llm_interaction(
+                agent_id=agent_id,
+                agent_mode=mode,
+                execution_id=execution_id,
+                prompt=f"{system_prompt}\n\n{prompt}",
+                response=reponse.get("content"),
+                tokens_input=reponse.get("input_tokens"),
+                tokens_output=reponse.get("output_tokens"),
+                model=reponse.get("model"),
+                provider=reponse.get("provider"),
+                execution_time_seconds=round(time.time() - debut, 2),
+                success=bool(reponse.get("success", True)),
+                error_message=reponse.get("error"),
+            )
+        return reponse
 
     response = appeler(full_prompt)
     tokens_used = response.get("tokens_used", 0)
@@ -232,7 +253,8 @@ def _tour_agent(
         def relancer(correction: str) -> dict:
             # Un seul renvoi : le modèle relit sa réponse fautive et la liste d'erreurs.
             return appeler(
-                f"{full_prompt} {premiere.get('content') or ''}\n\n{correction}\n\n{profile['name']}:"
+                f"{full_prompt} {premiere.get('content') or ''}\n\n{correction}\n\n{profile['name']}:",
+                "chat_openui_correction",
             )
 
         try:

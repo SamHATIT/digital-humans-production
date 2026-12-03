@@ -119,6 +119,26 @@ def _historique(db, t, agent_id, tours):
     db.commit()
 
 
+class _Journal:
+    """Espion de llm_logger.log_llm_interaction (n'écrit jamais en base)."""
+
+    def __init__(self):
+        self.lignes: list[dict] = []
+
+    def __call__(self, **kwargs):
+        self.lignes.append(kwargs)
+        return len(self.lignes)
+
+
+@pytest.fixture(autouse=True)
+def journal_llm(monkeypatch):
+    from app.services import llm_logger
+
+    espion = _Journal()
+    monkeypatch.setattr(llm_logger, "log_llm_interaction", espion)
+    return espion
+
+
 @pytest.fixture
 def interrupteur(monkeypatch):
     def poser(valeur):
@@ -366,6 +386,32 @@ def test_evenement_structure_arrive_a_marcus_dans_son_tour_suivant(client, db_se
     assert carte["reponse_ui"]["message"] == "Choix : Copie synchronisée"
     action = next(m for m in h["messages"] if m.get("format") == "openui_action")
     assert action["content"] == "Choix : Copie synchronisée" and action["context"] == DECISION
+
+
+@exige_validateur
+def test_tours_openui_journalises_dans_llm_interactions(client, db_session, interrupteur, journal_llm):
+    """La mission exige que la décision soit visible dans llm_interactions ; le chat
+    n'y écrivait rien. Chaque appel d'un tour OpenUI (renvoi compris) y est tracé."""
+    interrupteur("1")
+    t = _tenant(db_session, "journal")
+    _authentifier(t["user"])
+    r = _chat(client, t, "marcus", "L'arbitrage ?", _LLM(PROGRAMME_INVALIDE, PROGRAMME_VALIDE))
+    mid = r.json()["message_id"]
+    _action(client, t, {"agent_id": "marcus", "message_id": mid, "message": "Choix : Copie synchronisée",
+                        "context": DECISION}, _LLM("Bien noté."))
+    lignes = journal_llm.lignes
+    assert [l["agent_mode"] for l in lignes] == ["chat_openui", "chat_openui_correction", "chat_openui"]
+    assert all(l["execution_id"] == t["execution"].id and l["agent_id"] == "marcus" for l in lignes)
+    assert PROGRAMME_INVALIDE in lignes[0]["response"] and PROGRAMME_VALIDE in lignes[1]["response"]
+    assert json.dumps(DECISION, ensure_ascii=False) in lignes[2]["prompt"]
+
+
+def test_interrupteur_coupe_rien_de_plus_dans_llm_interactions(client, db_session, interrupteur, journal_llm):
+    """Contrôle négatif : interrupteur coupé, le chat ne journalise pas plus qu'avant."""
+    t = _tenant(db_session, "journal-off")
+    _authentifier(t["user"])
+    _chat(client, t, "marcus", "Bonjour", _LLM("Bonjour."))
+    assert journal_llm.lignes == []
 
 
 @exige_validateur
