@@ -110,6 +110,9 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false, interaction
   );
 
   const onEntite = interaction?.onEntite;
+  // Règle 6 : un schéma déclaré cliquable dont aucun nœud n'est reconnu le dit
+  // (format d'identifiant changé par une montée de version de Mermaid, par ex.).
+  const [noeudsReconnus, setNoeudsReconnus] = useState<number | null>(null);
   const choisie = interaction?.entiteChoisie ?? null;
   const liees = interaction?.entitesLiees;
   // Après chaque pose du SVG (html) : nœuds focalisables, mise en évidence.
@@ -117,9 +120,11 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false, interaction
     const racine = containerRef.current;
     if (!racine || !onEntite) return;
     const voisines = new Set(liees || []);
+    let reconnus = 0;
     racine.querySelectorAll<SVGGElement>('g.node[id]').forEach((g) => {
       const nom = identDepuisIdNoeud(g.id);
       if (!nom) return;
+      reconnus += 1;
       g.setAttribute('tabindex', '0');
       g.setAttribute('role', 'button');
       g.setAttribute('aria-label', nom);
@@ -132,6 +137,7 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false, interaction
         cadre.style.strokeWidth = nom === choisie ? '4px' : '';
       }
     });
+    if (html.__html) setNoeudsReconnus(reconnus);
   }, [html, onEntite, choisie, liees]);
 
   // Entité choisie hors de la zone visible du schéma (choix depuis la liste ou
@@ -256,6 +262,11 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false, interaction
           </button>
         )}
       </div>
+      {onEntite && noeudsReconnus === 0 && (
+        <p className="px-3 py-1.5 text-[11px] text-ochre border-b border-bone/10" data-schema-non-cliquable>
+          {t('No object of this diagram could be recognised: it cannot be clicked. Use the object list.', "Aucun objet de ce schéma n'a pu être reconnu : il n'est pas cliquable. Utilisez la liste des objets.")}
+        </p>
+      )}
       {/* Diagram */}
       <div className={pleinEcran ? 'overflow-auto flex-1 p-4' : 'overflow-auto max-h-[600px] p-4'}>
         <div

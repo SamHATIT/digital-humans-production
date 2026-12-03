@@ -1,0 +1,2 @@
+normal  : avertissement=0, nœuds cliquables=22, erreurs console=0
+négatif : avertissement=1, nœuds cliquables=0, erreurs console=0
