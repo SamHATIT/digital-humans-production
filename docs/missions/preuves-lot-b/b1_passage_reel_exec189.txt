@@ -47,3 +47,9 @@ cdn.jsdelivr.net: 104.16.179.112 104.16.180.112 2606:4700::6810:b370 2606:4700::
 ## Navigateur : hôtes externes contactés pendant la passe et pendant le rechargement
 {"requetes_externes": ["https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap", "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2", "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2", "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2", "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2", "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&d
 rechargement (scripts/rechargement.js) : {"Sophie":{"deja_repondu":["✓ Valider le périmètre"],"boutons_actifs":0},"Marcus":{"deja_repondu":["✓ Choix : Batch Apex planifié"],"boutons_actifs":0},"externes":["fonts.googleapis.com","fonts.gstatic.com"]}
+
+## Les réponses structurées arrivent à l'agent, sans marqueur de protocole (spec §7.5)
+llm_interactions id|données structurées dans le prompt|marqueur ]]>openui vu par le modèle : 2308|f|f
+llm_interactions id|données structurées dans le prompt|marqueur ]]>openui vu par le modèle : 2309|t|f
+llm_interactions id|données structurées dans le prompt|marqueur ]]>openui vu par le modèle : 2310|f|f
+llm_interactions id|données structurées dans le prompt|marqueur ]]>openui vu par le modèle : 2311|t|f
