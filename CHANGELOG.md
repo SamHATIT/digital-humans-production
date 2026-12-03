@@ -5,6 +5,34 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-03 — UI adaptative, lot B : Sophie et Marcus répondent en interface (OpenUI) dans le chat d'exécution
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. **Désactivé par défaut** (`DH_OPENUI_CHAT`). Rapport complet : `docs/missions/RAPPORT_UI_LOT_B.md`.
+
+- **B0** (bac à sable, hors dépôt) : 45 générations, avec 3 modèles, 5 situations et 3 essais. Validité mesurée par l'analyseur officiel :
+  - Bolt : 14/15 du premier coup, 15/15 après un renvoi ;
+  - Inkling : 15/15 ;
+  - Sonnet : 11/15, puis 15/15. Il a fallu 19 appels Anthropic, pour 0,71 $.
+
+  **Bolt est retenu** : même validité après renvoi, et 1,8 fois plus rapide qu'Inkling.
+- **Catalogue** (`6fb6e2a`) : carte de décision, formulaire de questions et tableau d'état (`frontend/src/openui/`).
+  - Le prompt est généré par la CLI OpenUI et versionné dans `backend/app/prompts/openui/`, avec sa commande de régénération.
+  - Le validateur `frontend/scripts/openui-valider.mjs` utilise `@openuidev/lang-core` 1.2.0 et n'ouvre aucun accès réseau.
+- **Backend** (`25432db`, `c476f74`) :
+  - le chat d'exécution (`hitl_routes`) ajoute le prompt OpenUI pour Sophie et Marcus seulement. Interrupteur coupé, le prompt est identique à l'octet (test sur une référence capturée avant modification) ;
+  - un programme invalide est renvoyé une fois au modèle ; s'il reste invalide, il est affiché en texte avec une mention visible et une trace en journal ;
+  - nouvelle route `POST /executions/{id}/chat/action` : la décision ou les réponses de formulaire sont envoyées en événement structuré. Elle applique le cloisonnement, la matrice d'accès et le refus d'une interface déjà répondue ;
+  - les tours OpenUI sont tracés dans `llm_interactions` ;
+  - 25 tests, dont 17 rouges avant.
+- **Frontend** (`55f5eb6`) : `ChatSidebarStudio` rend les messages OpenUI avec le `Renderer`, et les verrouille une fois répondus, y compris après rechargement. tsc et eslint n'ont aucune nouvelle erreur.
+- **Passage réel** (exécution 189, Bolt) :
+  - formulaire de Sophie, puis carte de décision de Marcus ;
+  - les réponses structurées arrivent dans le prompt suivant (`llm_interactions` 2309, 2311) ;
+  - l'historique est réaffiché après rechargement ;
+  - aucun appel vers Thesys ni openui.com (journal réseau du navigateur, échantillonneur `ss` du backend).
+- **À savoir pour un déploiement** : installer avec `npm install --ignore-scripts`. Le `postinstall` de `lang-core` envoie une télémétrie PostHog.
+- **Ouvert** : le chat d'exécution ne donne pas les données du projet à l'agent ; la matrice d'accès manque sur les messages texte (préexistant) ; les réponses ne sont pas réaffichées dans le formulaire.
+
 ## 2026-12-02 — UI adaptative, lot A : livrables d'Olivia et de Marcus lisibles, retour du client relu par l'agent qui relance
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport complet : `docs/missions/RAPPORT_UI_LOT_A.md`.
