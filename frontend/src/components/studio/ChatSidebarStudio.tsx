@@ -17,6 +17,7 @@ import DiffViewer from '../DiffViewer';
 import { renderInlineMarkdown } from '../../lib/safeMarkdown';
 import { withFallbackNotice } from '../../lib/opusConsent.ts';
 import MessageOpenUI, { type EvenementInterface } from '../../openui/MessageOpenUI';
+import { resumerAction } from '../../openui/resume';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -28,6 +29,10 @@ interface ChatMessage {
   id?: number;
   format?: string;
   reponseUi?: string | null;
+  // Lot B2 (F3) : contexte de la réponse (sur l'interface) ou de l'action (sur la bulle
+  // du client) — choix retenu, réponses du formulaire — pour les réafficher.
+  reponseContexte?: unknown;
+  contexte?: unknown;
 }
 
 interface AgentInfo {
@@ -106,6 +111,8 @@ export default function ChatSidebarStudio({
           id: m.id,
           format: m.format,
           reponseUi: m.reponse_ui?.message ?? null,
+          reponseContexte: m.reponse_ui?.context ?? null,
+          contexte: m.context ?? null,
         }));
         setMessages(msgs);
       })
@@ -138,7 +145,8 @@ export default function ChatSidebarStudio({
     try {
       const response = await api.post(
         `/api/pm-orchestrator/executions/${executionId}/chat`,
-        { message: trimmed, agent_id: selectedAgentId },
+        // Lot B2 : langue de l'interface, quand le message ne dit pas la sienne.
+        { message: trimmed, agent_id: selectedAgentId, langue_interface: lang },
       );
       const agentMessage: ChatMessage = {
         role: 'assistant',
@@ -164,8 +172,8 @@ export default function ChatSidebarStudio({
   const handleEvenement = async (messageId: number | undefined, e: EvenementInterface) => {
     if (messageId === undefined || isSending) return;
     setMessages((prev) => [
-      ...prev.map((m) => (m.id === messageId ? { ...m, reponseUi: e.message } : m)),
-      { role: 'user', content: e.message, timestamp: new Date().toISOString(), format: 'openui_action' },
+      ...prev.map((m) => (m.id === messageId ? { ...m, reponseUi: e.message, reponseContexte: e.context } : m)),
+      { role: 'user', content: e.message, timestamp: new Date().toISOString(), format: 'openui_action', contexte: e.context },
     ]);
     setIsSending(true);
     setError('');
@@ -175,6 +183,7 @@ export default function ChatSidebarStudio({
         message_id: messageId,
         message: e.message,
         context: e.context,
+        langue_interface: lang,
       });
       setMessages((prev) => [
         ...prev,
@@ -188,7 +197,7 @@ export default function ChatSidebarStudio({
       ]);
     } catch (err: unknown) {
       // Rien n'est tu : l'interface redevient utilisable et l'erreur est affichée.
-      setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, reponseUi: null } : m)));
+      setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, reponseUi: null, reponseContexte: null } : m)));
       setError(err instanceof Error ? err.message : 'Failed to send answer');
     } finally {
       setIsSending(false);
@@ -380,6 +389,7 @@ export default function ChatSidebarStudio({
                     contenu={msg.content}
                     verrouille={isSending || !!msg.reponseUi}
                     reponse={msg.reponseUi}
+                    contexteReponse={msg.reponseContexte}
                     classesMarkdown={CHAT_MD_CLASSES}
                     onEvenement={(e) => handleEvenement(msg.id, e)}
                   />
@@ -387,6 +397,14 @@ export default function ChatSidebarStudio({
                   <p className="font-serif text-bone-2 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
                     {renderInlineMarkdown(msg.content, CHAT_MD_CLASSES)}
                   </p>
+                )}
+                {msg.format === 'openui_action' && resumerAction(msg.contexte, t).length > 0 && (
+                  // Lot B2 (F3) : la bulle du client résume ce qu'il a répondu, pas seulement le bouton.
+                  <ul className="mt-1 flex flex-col gap-0.5 text-[12px] text-bone-3 list-none" data-testid="openui-resume-reponse">
+                    {resumerAction(msg.contexte, t).map((ligne, i) => (
+                      <li key={i}>{ligne}</li>
+                    ))}
+                  </ul>
                 )}
                 {msg.diff && (
                   <div className="mt-2">

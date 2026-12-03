@@ -15,6 +15,7 @@ import { dhLibrary } from './library';
 import { EtatInterfaceContext } from './etat';
 import { decouper } from './decoupage';
 import { renderInlineMarkdown } from '../lib/safeMarkdown';
+import { useLang } from '../contexts/LangContext';
 
 export interface EvenementInterface {
   message: string;
@@ -25,11 +26,14 @@ interface Props {
   contenu: string;
   verrouille: boolean;
   reponse?: string | null;
+  /** Lot B2 (F3) : contexte de la réponse déjà donnée, réaffiché en lecture seule. */
+  contexteReponse?: unknown;
   classesMarkdown: Record<string, string>;
   onEvenement: (e: EvenementInterface) => void;
 }
 
-export default function MessageOpenUI({ contenu, verrouille, reponse, classesMarkdown, onEvenement }: Props) {
+export default function MessageOpenUI({ contenu, verrouille, reponse, contexteReponse, classesMarkdown, onEvenement }: Props) {
+  const { t } = useLang();
   const { programme, avant, apres } = decouper(contenu);
   const [erreurs, setErreurs] = useState<OpenUIError[]>([]);
 
@@ -44,7 +48,7 @@ export default function MessageOpenUI({ contenu, verrouille, reponse, classesMar
     <div className="flex flex-col gap-2" data-testid="openui-message">
       {avant && <p className={paragraphe}>{renderInlineMarkdown(avant, classesMarkdown)}</p>}
       {programme && (
-        <EtatInterfaceContext.Provider value={{ verrouille, reponse }}>
+        <EtatInterfaceContext.Provider value={{ verrouille, reponse, contexte: contexteReponse }}>
           <Renderer
             library={dhLibrary}
             response={programme}
@@ -57,7 +61,8 @@ export default function MessageOpenUI({ contenu, verrouille, reponse, classesMar
       )}
       {erreurs.length > 0 && (
         <p className="font-mono text-[10px] text-warning" data-testid="openui-erreur-rendu">
-          ⚠ Une partie de l'interface n'a pas pu être affichée ({erreurs.map((x) => x.code).join(', ')}).
+          ⚠ {t('Part of this interface could not be displayed', "Une partie de l'interface n'a pas pu être affichée")} (
+          {erreurs.map((x) => x.code).join(', ')}).
         </p>
       )}
       {apres && <p className={paragraphe}>{renderInlineMarkdown(apres, classesMarkdown)}</p>}

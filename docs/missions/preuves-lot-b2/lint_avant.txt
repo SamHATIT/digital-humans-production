@@ -1,0 +1,14 @@
+tsc app: exit=0 lignes=0
+tsc node: exit=0 lignes=0
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/studio/ChatSidebarStudio.tsx
+   93:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  101:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  102:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 4 problems (4 errors, 0 warnings)
+
+eslint exit=1
+Thu Dec  3 22:20:49 UTC 2026
+7626795
