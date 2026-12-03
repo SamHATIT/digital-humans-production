@@ -289,6 +289,8 @@ const SECTIONS = new Set(['data_model', 'automation_design', 'security_model', '
 const CATEGORIES: Record<string, string> = {
   data_model: 'data_model', automation: 'automation_design', security: 'security_model', integration: 'integration_points',
   ui: 'ui_components', ui_components: 'ui_components', reporting: 'reporting', uc_traceability: 'uc_traceability',
+  // Types d'élément d'Emma (F2, F3), utilisés quand l'écart n'a pas de catégorie.
+  ui_component: 'ui_components', sf_object: 'data_model', sf_field: 'data_model', custom_object: 'data_model', object: 'data_model', field: 'data_model',
 };
 
 /** Section de Marcus : chemin cible du correctif s'il en nomme une, sinon

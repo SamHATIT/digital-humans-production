@@ -253,6 +253,12 @@ test('sectionDe : catégorie ou chemin cible vers une section de Marcus', () => 
   assert.equal(sectionDe('INTEGRATION'), 'integration_points');
   assert.equal(sectionDe('uc_traceability'), 'uc_traceability');
   assert.equal(sectionDe('', 'automation_design.flows'), 'automation_design', 'le chemin cible prime quand il existe');
+  // F2/F3 sans catégorie : le type d'élément d'Emma (objet, champ) relève du modèle de données.
+  assert.equal(sectionDe('sf_object'), 'data_model');
+  assert.equal(sectionDe('sf_field'), 'data_model');
+  assert.equal(sectionDe('custom_object'), 'data_model');
+  assert.equal(sectionDe('ui_component'), 'ui_components');
+  assert.equal(sectionDe('automation_rule'), null, 'type inconnu : pas de section');
   assert.equal(sectionDe('OTHER'), null, 'pas de section inventée');
   assert.equal(sectionDe(''), null);
 });
