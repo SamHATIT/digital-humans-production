@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-03 — UI adaptative, lot B2 : contexte du projet, langues, réponses réaffichées et cache des prompts dans le dialogue OpenUI
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. Tout reste derrière `DH_OPENUI_CHAT` (désactivé par défaut). Rapport : `docs/missions/RAPPORT_UI_LOT_B2.md`.
+
+- **F1** (`e769bad`) : Sophie reçoit le brief et les BR (identifiant, priorité, titre), Marcus les BR et le résumé de sa conception. Le contexte est borné, mesuré, et sa troncature est dite. Passage réel : les questions qui redemandent le brief passent de 4 sur 5 (lot B) à 3 sur 10 en français et 1 sur 10 en anglais.
+- **F4** (`7626795`, `e769bad`) : le prompt est en partie fixe (profil générique et prompt OpenUI, mise en cache), puis en partie variable (projet, contexte, langue), dans un second bloc Anthropic. Le palier est résolu pour les tours OpenUI. `prompt_caching.ttl` est ajouté à `llm_routing.yaml` (laissé à `5m`). Les requêtes du pipeline restent identiques à l'octet (référence capturée avant modification). Le script de mesure Anthropic est prêt et n'a pas été lancé (`backend/scripts/mesure_cache_chat_anthropic.py`). Sur Bolt, le cache de préfixe est inopérant pour ces tailles : blocs de 4 544 jetons, 0 jeton trouvé sur 3 passes.
+- **F2** (`81bf495`) : les composants OpenUI sont bilingues (`useLang`). Le contenu écrit par le modèle suit la langue, vérifié en anglais et en français sur Bolt.
+- **F3** (`e769bad`, `81bf495`) : après rechargement, les réponses sont réaffichées en lecture seule et marquées, l'option retenue est encadrée, et la bulle du client résume ce qu'il a répondu.
+- **Défauts trouvés au passage réel** (`cd92c4a`) :
+  - les corrections OpenUI n'étaient jamais tracées dans `llm_interactions`. `agent_mode` faisait 22 caractères pour un `varchar(20)` : c'est un défaut du lot B ;
+  - la langue des tours d'action était perdue ;
+  - les libellés des questions étaient recopiés du brief en français.
+- **Ouvert** : durée de vie de 5 min contre 1 h (arbitrage chiffré au rapport) ; second point de cache sur la partie variable ; agent qui redessine une interface après une décision ; multiplicateur de lecture du cache du routeur (0,10 contre 0,05 documenté pour les modèles 5.5).
+
 ## 2026-12-03 — UI adaptative, lot B : Sophie et Marcus répondent en interface (OpenUI) dans le chat d'exécution
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. **Désactivé par défaut** (`DH_OPENUI_CHAT`). Rapport complet : `docs/missions/RAPPORT_UI_LOT_B.md`.

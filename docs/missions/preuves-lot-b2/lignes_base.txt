@@ -1,0 +1,38 @@
+2312|sophie|chat_openui|191|nemotron-bolt|t|3731|446|12.86
+2313|sophie|chat_openui|191|nemotron-bolt|t|4541|439|13.56
+2314|marcus|chat_openui|191|nemotron-bolt|t|3391|717|20.2
+2315|marcus|chat_openui|191|nemotron-bolt|t|4184|4000|41.54
+2316|sophie|chat_openui|193|nemotron-bolt|t|3763|550|14.05
+2317|sophie|chat_openui|193|nemotron-bolt|t|4793|599|15.15
+2318|marcus|chat_openui|193|nemotron-bolt|t|3423|704|21.16
+2319|marcus|chat_openui|193|nemotron-bolt|t|4198|361|7.39
+2320|marcus|chat_openui_corr|193|nemotron-bolt|t|4625|719|12.66
+2321|sophie|chat_openui|192|nemotron-bolt|t|3796|722|17.8
+2322|sophie|chat_openui|192|nemotron-bolt|t|5059|438|13.86
+2323|marcus|chat_openui|192|nemotron-bolt|t|3466|716|22.12
+2324|marcus|chat_openui_corr|192|nemotron-bolt|t|4270|715|9.96
+2325|marcus|chat_openui|192|nemotron-bolt|t|4260|626|10.76
+41|191|sophie|user|texte|Before we go further on customer support, ask me your scoping question
+42|191|sophie|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Here are the scoping 
+43|191|sophie|user|action|]]>openui:content?reply_to=42 Answers sent ]]>openui:context ["User cl
+44|191|sophie|assistant|texte|Merci pour ces réponses précises. Voici ce que j'ai compris et les poi
+45|191|marcus|user|texte|For requirement BR-027 (keep closed cases three years, then anonymise 
+46|191|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 I'll show you the tra
+47|191|marcus|user|action|]]>openui:content?reply_to=46 Choice: Job Batch Apex planifié ]]>openu
+48|191|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 ```openui-lang root =
+49|193|sophie|user|texte|Before we go further on customer support, ask me your scoping question
+50|193|sophie|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Here are my scoping q
+51|193|sophie|user|action|]]>openui:content?reply_to=50 Answers sent ]]>openui:context ["User cl
+52|193|sophie|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Thank you for your an
+53|193|marcus|user|texte|For requirement BR-027 (keep closed cases three years, then anonymise 
+54|193|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Here is the trade-off
+55|193|marcus|user|action|]]>openui:content?reply_to=54 Choice: Scheduled Batch Apex ]]>openui:c
+56|193|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 ```openui-lang root =
+57|192|sophie|user|texte|Avant d'aller plus loin sur le support client, pose-moi tes questions 
+58|192|sophie|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Voici mes questions d
+59|192|sophie|user|action|]]>openui:content?reply_to=58 Réponses envoyées ]]>openui:context ["Us
+60|192|sophie|assistant|texte|Merci pour ces réponses. J'ai bien noté l'ensemble des précisions. Voi
+61|192|marcus|user|texte|Pour l'exigence BR-027 (conservation trois ans puis anonymisation des 
+62|192|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 Voici l'arbitrage tec
+63|192|marcus|user|action|]]>openui:content?reply_to=62 Choix : Batch Apex planifié ]]>openui:co
+64|192|marcus|assistant|openui|]]>openui:content?library=digital-humans%401.0.0 ```openui-lang root =
