@@ -1,0 +1,3 @@
+# strace -f -e trace=connect,sendto du validateur (avec puis sans variables de télémétrie), 2026-12-02T18:27:35+00:00
+avec DO_NOT_TRACK/OPENUI_TELEMETRY_DISABLED : 0 appel(s) connect/sendto
+sans ces variables : 0 appel(s) connect/sendto

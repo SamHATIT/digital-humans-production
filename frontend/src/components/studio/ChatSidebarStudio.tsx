@@ -16,12 +16,18 @@ import AiDisclosureBanner from '../AiDisclosureBanner';
 import DiffViewer from '../DiffViewer';
 import { renderInlineMarkdown } from '../../lib/safeMarkdown';
 import { withFallbackNotice } from '../../lib/opusConsent.ts';
+import MessageOpenUI, { type EvenementInterface } from '../../openui/MessageOpenUI';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
   diff?: { old: string; new: string } | null;
+  // Lot B UI adaptative : identifiant serveur, format (« openui » = interface à
+  // afficher) et réponse déjà donnée à cette interface (relue depuis l'historique).
+  id?: number;
+  format?: string;
+  reponseUi?: string | null;
 }
 
 interface AgentInfo {
@@ -97,6 +103,9 @@ export default function ChatSidebarStudio({
           role: m.role === 'user' ? 'user' : 'assistant',
           content: m.content,
           timestamp: m.timestamp || new Date().toISOString(),
+          id: m.id,
+          format: m.format,
+          reponseUi: m.reponse_ui?.message ?? null,
         }));
         setMessages(msgs);
       })
@@ -140,10 +149,47 @@ export default function ChatSidebarStudio({
         ),
         timestamp: new Date().toISOString(),
         diff: response?.diff || null,
+        id: response?.message_id,
+        format: response?.format,
       };
       setMessages((prev) => [...prev, agentMessage]);
     } catch (err: any) {
       setError(err?.message || 'Failed to send message');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Lot B : un clic ou un formulaire d'une interface OpenUI part en événement structuré.
+  const handleEvenement = async (messageId: number | undefined, e: EvenementInterface) => {
+    if (messageId === undefined || isSending) return;
+    setMessages((prev) => [
+      ...prev.map((m) => (m.id === messageId ? { ...m, reponseUi: e.message } : m)),
+      { role: 'user', content: e.message, timestamp: new Date().toISOString(), format: 'openui_action' },
+    ]);
+    setIsSending(true);
+    setError('');
+    try {
+      const response = await api.post(`/api/pm-orchestrator/executions/${executionId}/chat/action`, {
+        agent_id: selectedAgentId,
+        message_id: messageId,
+        message: e.message,
+        context: e.context,
+      });
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: withFallbackNotice(response?.response || '', response),
+          timestamp: new Date().toISOString(),
+          id: response?.message_id,
+          format: response?.format,
+        },
+      ]);
+    } catch (err: unknown) {
+      // Rien n'est tu : l'interface redevient utilisable et l'erreur est affichée.
+      setMessages((prev) => prev.map((m) => (m.id === messageId ? { ...m, reponseUi: null } : m)));
+      setError(err instanceof Error ? err.message : 'Failed to send answer');
     } finally {
       setIsSending(false);
     }
@@ -323,15 +369,25 @@ export default function ChatSidebarStudio({
 
               <div
                 className={[
-                  'max-w-[78%] border px-3 py-2',
+                  msg.format === 'openui' ? 'flex-1 min-w-0 border px-3 py-2' : 'max-w-[78%] border px-3 py-2',
                   msg.role === 'user'
                     ? 'bg-brass/5 border-brass/30'
                     : `bg-ink border ${ACCENT_BORDER[tone]}`,
                 ].join(' ')}
               >
-                <p className="font-serif text-bone-2 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
-                  {renderInlineMarkdown(msg.content, CHAT_MD_CLASSES)}
-                </p>
+                {msg.role === 'assistant' && msg.format === 'openui' ? (
+                  <MessageOpenUI
+                    contenu={msg.content}
+                    verrouille={isSending || !!msg.reponseUi}
+                    reponse={msg.reponseUi}
+                    classesMarkdown={CHAT_MD_CLASSES}
+                    onEvenement={(e) => handleEvenement(msg.id, e)}
+                  />
+                ) : (
+                  <p className="font-serif text-bone-2 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
+                    {renderInlineMarkdown(msg.content, CHAT_MD_CLASSES)}
+                  </p>
+                )}
                 {msg.diff && (
                   <div className="mt-2">
                     <DiffViewer
