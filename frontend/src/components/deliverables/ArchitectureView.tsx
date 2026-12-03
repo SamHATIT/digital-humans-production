@@ -21,6 +21,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import MermaidRenderer from '../MermaidRenderer';
+import Coupable from './Coupable';
 import ReadableValue from './ReadableValue';
 import { ElementReview } from './review';
 import { erdDepuisJson, relationsDe } from './erd';
@@ -47,8 +48,8 @@ function Tableau({ lignes, colonnes, vide = 'aucun élément' }: { lignes: JsonO
           {lignes.map((l, i) => (
             <tr key={i} className="border-t border-bone/10 align-top">
               {colonnes.map((c) => (
-                <td key={c.titre} title={c.survol?.(l) || (c.valeur(l).length > 160 ? c.valeur(l) : undefined)} className={`px-2 py-1.5 ${c.mono ? 'font-mono text-brass' : 'text-bone-2'} whitespace-pre-wrap max-w-[360px]`}>
-                  <span className="line-clamp-4">{c.valeur(l) || '—'}</span>
+                <td key={c.titre} title={c.survol?.(l) || (c.valeur(l).length > 160 ? c.valeur(l) : undefined)} className={`px-2 py-1.5 ${c.mono ? 'font-mono text-brass' : 'text-bone-2'} whitespace-pre-wrap max-w-[360px] [overflow-wrap:anywhere]`}>
+                  <span className="line-clamp-4">{c.valeur(l) ? <Coupable texte={c.valeur(l)} /> : '—'}</span>
                 </td>
               ))}
             </tr>
@@ -107,22 +108,27 @@ function ObjetLigne({ o, standard }: { o: JsonObject; standard: boolean }) {
     <>
       <tr className="border-t border-bone/10 align-top" data-objet={api}>
         <td className="px-2 py-1.5">
-          <button type="button" onClick={() => setOpen((x) => !x)} className="flex items-center gap-1 font-mono text-brass">
-            {champs.length > 0 ? (open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />) : <span className="w-3" />}
-            {api}
+          <button type="button" onClick={() => setOpen((x) => !x)} className="flex items-start gap-1 font-mono text-brass text-left">
+            {champs.length > 0 ? (open ? <ChevronDown className="w-3 h-3 mt-0.5 shrink-0" /> : <ChevronRight className="w-3 h-3 mt-0.5 shrink-0" />) : <span className="w-3 shrink-0" />}
+            <span><Coupable texte={api} /></span>
           </button>
         </td>
-        <td className="px-2 py-1.5 text-bone-2">{pickText(o, 'label') || '—'}</td>
-        <td className="px-2 py-1.5 text-bone-4">{standard ? 'standard' : 'personnalisé'}</td>
-        <td className="px-2 py-1.5 text-bone-3 max-w-[280px]" title={pickText(o, 'purpose', 'description')}>
-          <span className={open ? '' : 'line-clamp-2'}>{pickText(o, 'purpose', 'description') || '—'}</span>
+        {/* D2 : la nature passe sous le libellé (une colonne de moins). */}
+        <td className="px-2 py-1.5 text-bone-2">
+          {pickText(o, 'label') || '—'}
+          <span className="block text-[10px] text-bone-4">{standard ? 'standard' : 'personnalisé'}</span>
+        </td>
+        {/* D2 : le rôle se lit en entier (plus de line-clamp), et un jeton long
+            se coupe au lieu d'élargir la colonne. */}
+        <td className="px-2 py-1.5 text-bone-3 min-w-[9rem] [overflow-wrap:anywhere]">
+          {pickText(o, 'purpose', 'description') || '—'}
         </td>
         <td className="px-2 py-1.5 text-bone-3 text-right">{champs.length}</td>
         <td className="px-2 py-1.5"><ElementReview elementId={`data_model:${api}`} type="architecture" compact /></td>
       </tr>
       {open && champs.length > 0 && (
         <tr>
-          <td colSpan={6} className="px-6 pb-3">
+          <td colSpan={5} className="px-6 pb-3">
             <Tableau
               lignes={champs}
               colonnes={[
@@ -155,7 +161,7 @@ function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-ink-2 text-bone-4">
-                {['Objet', 'Libellé', 'Nature', 'Rôle', 'Champs', ''].map((h) => (
+                {['Objet', 'Libellé', 'Rôle', 'Champs', ''].map((h) => (
                   <th key={h} className="text-left px-2 py-1.5 font-medium">{h}</th>
                 ))}
               </tr>
@@ -182,11 +188,11 @@ function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
       </Sous>
       {erd ? (
         <Sous titre="Diagramme (généré depuis les relations)">
-          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erd + '\n```'} /></div>
+          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erd + '\n```'} lisible /></div>
         </Sous>
       ) : erdMarcus ? (
         <Sous titre="Diagramme fourni par Marcus (aucune relation structurée à dessiner)">
-          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erdMarcus + '\n```'} /></div>
+          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erdMarcus + '\n```'} lisible /></div>
         </Sous>
       ) : null}
       {Object.keys(extras).length > 0 && <Sous titre="Autres éléments"><ReadableValue value={extras} depth={1} /></Sous>}

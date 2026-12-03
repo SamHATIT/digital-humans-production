@@ -16,6 +16,7 @@ import { api } from '../services/api';
 import MermaidRenderer from './MermaidRenderer';
 import GanttChart from './GanttChart';
 import { SolutionDesignView } from './deliverables/ArchitectureView';
+import Coupable from './deliverables/Coupable';
 import { erdDepuisJson } from './deliverables/erd';
 import { ReviewProvider } from './deliverables/review';
 import { annotationsAEnvoyer, compter, useReviewState, type Annotation } from './deliverables/reviewState';
@@ -290,11 +291,12 @@ export default function ArchitectureReviewPanel({
             {/* ERD Diagram */}
             <div className="bg-ink border border-bone/10 rounded-lg p-4">
               <h4 className="text-sm font-medium text-bone-3 mb-3">Entity Relationship Diagram</h4>
-              <MermaidRenderer content={'```mermaid\n' + erd + '\n```'} />
+              <MermaidRenderer content={'```mermaid\n' + erd + '\n```'} lisible />
             </div>
 
             {/* Objects table */}
-            <div className="bg-ink border border-bone/10 rounded-lg overflow-hidden">
+            {/* D2 : défilement horizontal au lieu d'un overflow-hidden qui coupait. */}
+            <div className="bg-ink border border-bone/10 rounded-lg overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-ink-2 text-bone-4">
@@ -307,10 +309,10 @@ export default function ArchitectureReviewPanel({
                 <tbody>
                   {customObjs.map((obj, i) => (
                     <tr key={i} className="border-t border-bone/10 hover:bg-ink-2/60">
-                      <td className="px-4 py-2 text-brass font-mono text-xs">{obj.api_name}</td>
+                      <td className="px-4 py-2 text-brass font-mono text-xs"><Coupable texte={obj.api_name} /></td>
                       <td className="px-4 py-2 text-ochre text-xs">Custom</td>
                       <td className="px-4 py-2 text-bone-3">{(obj.fields || []).length}</td>
-                      <td className="px-4 py-2 text-bone-4 text-xs max-w-xs truncate">{obj.purpose || '-'}</td>
+                      <td className="px-4 py-2 text-bone-4 text-xs min-w-[12rem] [overflow-wrap:anywhere]">{obj.purpose || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
