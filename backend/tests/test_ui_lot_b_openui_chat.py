@@ -400,7 +400,7 @@ def test_tours_openui_journalises_dans_llm_interactions(client, db_session, inte
     _action(client, t, {"agent_id": "marcus", "message_id": mid, "message": "Choix : Copie synchronisée",
                         "context": DECISION}, _LLM("Bien noté."))
     lignes = journal_llm.lignes
-    assert [l["agent_mode"] for l in lignes] == ["chat_openui", "chat_openui_correction", "chat_openui"]
+    assert [l["agent_mode"] for l in lignes] == ["chat_openui", "chat_openui_corr", "chat_openui"]
     assert all(l["execution_id"] == t["execution"].id and l["agent_id"] == "marcus" for l in lignes)
     assert PROGRAMME_INVALIDE in lignes[0]["response"] and PROGRAMME_VALIDE in lignes[1]["response"]
     assert json.dumps(DECISION, ensure_ascii=False) in lignes[2]["prompt"]

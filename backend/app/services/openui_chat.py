@@ -60,6 +60,11 @@ _VRAI = {"1", "true", "on", "yes"}
 _FAUX = {"", "0", "false", "off", "no"}
 
 MARQUEUR = "]]>openui:"
+# Modes tracés dans llm_interactions.agent_mode (varchar(20)). Lot B2 : le lot B
+# écrivait « chat_openui_correction » (22 caractères) ; l'insertion échouait et
+# llm_logger l'avalait — constaté au passage réel du 03/12 (exécution 191).
+MODE_TOUR = "chat_openui"
+MODE_CORRECTION = "chat_openui_corr"
 KINDS_ACTION = {"decision", "answers"}
 TAILLE_MAX_CONTEXTE = 8000
 
@@ -104,20 +109,37 @@ def profil_generique(modele_profil: str) -> str:
             .replace("{project_name}", _RENVOI_CONTEXTE))
 
 
+_CONSIGNE_INTERFACE = {
+    "en": ("This applies to every text you write, including the interface titles, questions, options "
+           "and button labels, even though the project context above is in another language."),
+    "fr": ("Cela vaut pour tout le texte que tu écris, y compris les titres, questions, options et "
+           "libellés de boutons de l'interface, même si le contexte du projet ci-dessus est dans une "
+           "autre langue."),
+    None: ("This applies to every text you write, including the interface labels / Cela vaut aussi "
+           "pour les libellés de l'interface."),
+}
+
+
 def parties_systeme(modele_profil: str, nom_projet: str, message: str,
-                    contexte_projet: str) -> tuple[str, str]:
+                    contexte_projet: str, langue_interface: str | None = None) -> tuple[str, str]:
     """Prompt système d'un tour OpenUI, en deux parties (lot B2, F4).
 
     - partie FIXE : profil générique + prompt OpenUI versionné — ne dépend ni du projet,
       ni de la langue, ni de l'état de la plateforme ; c'est elle qui est mise en cache ;
     - partie VARIABLE : nom du projet, contexte du projet (F1), consigne de langue.
       (L'état de la plateforme y est ajouté par ``generate_llm_response``.)
+
+    Langue : celle du message ; à défaut (libellé de bouton, « OK ? »), celle de
+    l'interface (``langue_interface``). La consigne couvre aussi les textes de
+    l'interface : au passage réel du 03/12, Bolt recopiait en français les questions
+    tirées du brief alors que la consigne demandait l'anglais.
     """
-    from app.services.langue_reponse import avec_consigne_langue
+    from app.services.langue_reponse import avec_consigne_langue, langue_de_reponse
 
     fixe = profil_generique(modele_profil) + "\n\n" + PROMPT_PATH.read_text(encoding="utf-8")
     variable = f"{ENTETE_CONTEXTE}\nNom du projet : {nom_projet}\n\n{contexte_projet}"
-    return fixe, avec_consigne_langue(variable, message)
+    variable = avec_consigne_langue(variable, message, langue_interface)
+    return fixe, f"{variable} {_CONSIGNE_INTERFACE[langue_de_reponse(message, langue_interface)]}"
 
 
 def max_tokens(agent_id: str, defaut: int) -> int:

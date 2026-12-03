@@ -47,6 +47,9 @@ class ChatRequest(BaseModel):
     agent_id: Optional[str] = "sophie"  # Agent to chat with
     deliverable_id: Optional[int] = None
     phase: Optional[int] = None
+    # Lot B2 : langue de l'interface (« en » / « fr »), consigne de langue quand le
+    # message ne la dit pas. Lue seulement pour les tours OpenUI (interrupteur activé).
+    langue_interface: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -69,6 +72,8 @@ class ChatActionRequest(BaseModel):
     message_id: int = Field(..., description="Message de l'agent qui portait l'interface")
     message: str = Field(..., min_length=1, max_length=500)
     context: dict
+    # Lot B2 : le message est un libellé de bouton ; sa langue est souvent indécidable.
+    langue_interface: Optional[str] = None
 
 
 class AgentMetrics(BaseModel):
@@ -188,6 +193,7 @@ def _tour_agent(
     message_client: str,
     message_client_stocke: Optional[str] = None,
     message_langue: Optional[str] = None,
+    langue_interface: Optional[str] = None,
 ) -> dict:
     """Appelle l'agent, contrôle une éventuelle interface OpenUI, stocke les deux tours.
 
@@ -219,6 +225,7 @@ def _tour_agent(
         contexte = contexte_projet_chat.construire(db, project, execution_id, agent_id)
         system_prompt, variable = openui_chat.parties_systeme(
             profile["system_prompt"], project.name, message_langue or message_client, contexte.texte,
+            langue_interface,
         )
         options_llm = {
             "system_prompt_variable": variable,
@@ -228,7 +235,7 @@ def _tour_agent(
             "subscription_tier": (current_user.subscription_tier or "free").lower().strip(),
         }
 
-    def appeler(prompt: str, mode: str = "chat_openui") -> dict:
+    def appeler(prompt: str, mode: str = openui_chat.MODE_TOUR) -> dict:
         # Call LLM via router (C-0: no more LLMService bypass)
         debut = time.time()
         try:
@@ -275,7 +282,7 @@ def _tour_agent(
             # Un seul renvoi : le modèle relit sa réponse fautive et la liste d'erreurs.
             return appeler(
                 f"{full_prompt} {premiere.get('content') or ''}\n\n{correction}\n\n{profile['name']}:",
-                "chat_openui_correction",
+                openui_chat.MODE_CORRECTION,
             )
 
         try:
@@ -426,6 +433,7 @@ def chat_with_sophie_contextual(
         db, current_user, project, execution_id, canonical_agent_id, profile,
         full_prompt=full_prompt, system_prompt=system_prompt,
         message_client=body.message, message_langue=body.message,
+        langue_interface=body.langue_interface,
     )
 
     # Detect if a CR should be created
@@ -532,6 +540,7 @@ def chat_action_openui(
         db, current_user, project, execution_id, canonical_agent_id, profile,
         full_prompt=full_prompt, system_prompt=system_prompt,
         message_client=body.message, message_client_stocke=stocke, message_langue=body.message,
+        langue_interface=body.langue_interface,
     )
     return ChatResponse(
         response=tour["affiche"],

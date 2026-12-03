@@ -1,0 +1,5 @@
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_modes_journalises_tiennent_dans_la_colonne_agent_mode
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_tour_d_action_suit_la_langue_de_l_interface
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_message_indecidable_suit_la_langue_de_l_interface
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_consigne_de_langue_couvre_les_textes_de_l_interface
+4 failed, 2 passed, 20 deselected, 24 warnings in 14.90s

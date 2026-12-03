@@ -410,3 +410,80 @@ def test_historique_rend_le_contexte_de_la_reponse_a_l_interface(client, db_sess
     assert interface["reponse_ui"] == {"message": "Valider", "context": contexte}
     action = next(m for m in h["messages"] if m["format"] == "openui_action")
     assert action["context"] == contexte
+
+
+# --------------------------------------------------------------------------
+# Défauts trouvés au passage réel du lot B2 (03/12, exécution 191)
+# --------------------------------------------------------------------------
+
+@exige_validateur
+def test_modes_journalises_tiennent_dans_la_colonne_agent_mode(client, db_session, interrupteur, journal_llm):
+    """Passage réel : « chat_openui_correction » (22 caractères) ne tient pas dans
+    llm_interactions.agent_mode (varchar(20)) ; l'insertion échouait, avalée par
+    llm_logger. Le test du lot B utilisait un espion et ne pouvait pas le voir."""
+    from app.models.llm_interaction import LLMInteraction
+    from tests.test_ui_lot_b_openui_chat import PROGRAMME_INVALIDE, PROGRAMME_VALIDE
+
+    interrupteur("1")
+    t = _tenant(db_session, "b2-mode")
+    _authentifier(t["user"])
+    _chat(client, t, "marcus", "L'arbitrage ?", _LLM(PROGRAMME_INVALIDE, PROGRAMME_VALIDE))
+    modes = [l["agent_mode"] for l in journal_llm.lignes]
+    assert len(modes) == 2, modes
+    plafond = LLMInteraction.__table__.c.agent_mode.type.length
+    assert all(len(m) <= plafond for m in modes), (modes, plafond)
+
+
+@exige_validateur
+def test_tour_d_action_suit_la_langue_de_l_interface(client, db_session, interrupteur):
+    """Passage réel : après « Answers sent » (libellé de bouton, langue indécidable),
+    la consigne devenait générique et Sophie répondait en français à un client anglais."""
+    interrupteur("1")
+    t = _tenant(db_session, "b2-langue-action")
+    _authentifier(t["user"])
+    r = _chat(client, t, "sophie", "Ask me your scoping questions.", _LLM(FORMULAIRE_VALIDE))
+    llm = _LLM("Thanks.")
+    r2 = _action(client, t, {"agent_id": "sophie", "message_id": r.json()["message_id"], "message": "Answers sent",
+                             "context": {"kind": "answers", "answers": []}, "langue_interface": "en"}, llm)
+    assert r2.status_code == 200, r2.text
+    assert "Reply in English" in _appel(llm)["system_prompt_variable"]
+
+
+@exige_validateur
+def test_message_indecidable_suit_la_langue_de_l_interface(client, db_session, interrupteur):
+    interrupteur("1")
+    t = _tenant(db_session, "b2-langue-chat")
+    _authentifier(t["user"])
+    llm = _LLM("OK")
+    with patch_chat_langue(client, t, "sophie", "OK ?", "fr", llm) as r:
+        assert r.status_code == 200, r.text
+    assert "Réponds en français" in _appel(llm)["system_prompt_variable"]
+
+
+@exige_validateur
+def test_consigne_de_langue_couvre_les_textes_de_l_interface(client, db_session, interrupteur):
+    """Passage réel : prose en anglais, mais questions recopiées du brief français."""
+    interrupteur("1")
+    t = _tenant(db_session, "b2-langue-ui")
+    _projet_avec_donnees(db_session, t)
+    _authentifier(t["user"])
+    llm = _LLM("OK")
+    assert _chat(client, t, "sophie", "Please ask me your scoping questions.", llm).status_code == 200
+    variable = _appel(llm)["system_prompt_variable"]
+    fin = variable[variable.index("RESPONSE LANGUAGE"):]
+    assert "questions" in fin and "button labels" in fin and "another language" in fin
+
+
+def patch_chat_langue(client, t, agent, message, langue, llm):
+    """Message de chat avec la langue de l'interface (champ ajouté au lot B2)."""
+    from contextlib import contextmanager
+    from unittest.mock import patch as _patch
+
+    @contextmanager
+    def _cm():
+        with _patch("app.services.llm_service.generate_llm_response", llm), \
+                _patch("app.services.change_request_service.generate_llm_response",
+                       _LLM('{"is_change_request": false}')):
+            yield client.post(f"/api/pm-orchestrator/executions/{t['execution'].id}/chat",
+                              json={"message": message, "agent_id": agent, "langue_interface": langue})
+    return _cm()
