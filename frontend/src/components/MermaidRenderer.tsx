@@ -78,7 +78,8 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
   const { t } = useLang();
   const containerRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>('');
-  const [error, setError] = useState<string>('');
+  // null = pas d'erreur ; '' = erreur sans message (libellé traduit au rendu).
+  const [error, setError] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [agrandi, setAgrandi] = useState(false);
   // Taille naturelle : la largeur et la hauteur du SVG suivent son viewBox ×
@@ -103,9 +104,9 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
         const id = `mermaid-diagram-${++mermaidCounter}`;
         const { svg: renderedSvg } = await mermaid.render(id, code);
         setSvg(renderedSvg);
-        setError('');
+        setError(null);
       } catch (err: any) {
-        setError(err.message || 'Failed to render diagram');
+        setError(err.message || '');
         // Clean up any leftover error elements mermaid may have inserted
         const errorEl = document.getElementById(`d${mermaidCounter}`);
         if (errorEl) errorEl.remove();
@@ -118,11 +119,11 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
   const handleZoomOut = () => setZoom((z) => Math.max(z - 0.25, 0.25));
   const handleReset = () => setZoom(1);
 
-  if (error) {
+  if (error !== null) {
     return (
       <div className="bg-error/10 border border-error/30 p-4 my-3">
         <p className="text-error text-sm font-mono mb-1">{t('Diagram render error', 'Erreur de rendu du schéma')}</p>
-        <pre className="text-xs text-error/80 whitespace-pre-wrap">{error}</pre>
+        <pre className="text-xs text-error/80 whitespace-pre-wrap">{error || t('Failed to render the diagram.', 'Le schéma n’a pas pu être rendu.')}</pre>
         <details className="mt-2">
           <summary className="text-xs text-bone-4 cursor-pointer">{t('Show source', 'Afficher la source')}</summary>
           <pre className="text-xs text-bone-3 mt-1 whitespace-pre-wrap">{code}</pre>

@@ -6,7 +6,10 @@
  */
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useLang } from '../../contexts/LangContext';
 import { asText, humanize, isObject, type Json, type JsonObject } from './json';
+
+type T = <V>(en: V, fr: V) => V;
 
 const MAX_ROWS = 60;
 
@@ -14,9 +17,9 @@ function isScalar(v: Json): boolean {
   return v === null || ['string', 'number', 'boolean'].includes(typeof v);
 }
 
-function scalarText(v: Json): string {
+function scalarText(v: Json, t: T): string {
   if (v === null || v === undefined) return '—';
-  if (typeof v === 'boolean') return v ? 'oui' : 'non';
+  if (typeof v === 'boolean') return v ? t('yes', 'oui') : t('no', 'non');
   return asText(v);
 }
 
@@ -33,12 +36,13 @@ function columnsOf(rows: JsonObject[]): string[] {
   return [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
 }
 
-function cellText(v: Json): string {
-  if (Array.isArray(v)) return v.map(scalarText).join(', ');
-  return scalarText(v);
+function cellText(v: Json, t: T): string {
+  if (Array.isArray(v)) return v.map((x) => scalarText(x, t)).join(', ');
+  return scalarText(v, t);
 }
 
 function ObjectTable({ rows }: { rows: JsonObject[] }) {
+  const { t } = useLang();
   const cols = columnsOf(rows);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? rows : rows.slice(0, MAX_ROWS);
@@ -58,7 +62,7 @@ function ObjectTable({ rows }: { rows: JsonObject[] }) {
           {shown.map((r, i) => (
             <tr key={i} className="border-t border-bone/10 align-top">
               {cols.map((c) => (
-                <td key={c} className="px-2 py-1.5 text-bone-2 whitespace-pre-wrap">{cellText(r[c])}</td>
+                <td key={c} className="px-2 py-1.5 text-bone-2 whitespace-pre-wrap">{cellText(r[c], t)}</td>
               ))}
             </tr>
           ))}
@@ -66,13 +70,13 @@ function ObjectTable({ rows }: { rows: JsonObject[] }) {
       </table>
       {rows.length > MAX_ROWS && (
         <button type="button" onClick={() => setShowAll((s) => !s)} className="mt-1 text-xs text-brass hover:underline">
-          {showAll ? 'Réduire' : `Afficher les ${rows.length - MAX_ROWS} lignes suivantes`}
+          {showAll ? t('Show less', 'Réduire') : t(`Show the next ${rows.length - MAX_ROWS} rows`, `Afficher les ${rows.length - MAX_ROWS} lignes suivantes`)}
         </button>
       )}
       {hiddenKeys.size > 0 && (
         <details className="mt-1">
           <summary className="text-[11px] text-bone-4 cursor-pointer">
-            Détails non tabulés : {[...hiddenKeys].map(humanize).join(', ')}
+            {t('Details not shown in the table:', 'Détails non tabulés :')} {[...hiddenKeys].map(humanize).join(', ')}
           </summary>
           <div className="mt-2 space-y-2">
             {rows.map((r, i) => {
@@ -107,15 +111,16 @@ function Section({ title, children, depth }: { title: string; children: React.Re
 }
 
 export default function ReadableValue({ value, depth = 0 }: { value: Json; depth?: number }) {
+  const { t } = useLang();
   if (isScalar(value) || value === undefined) {
-    return <p className="text-sm text-bone-2 whitespace-pre-wrap">{scalarText(value ?? null)}</p>;
+    return <p className="text-sm text-bone-2 whitespace-pre-wrap">{scalarText(value ?? null, t)}</p>;
   }
   if (Array.isArray(value)) {
-    if (value.length === 0) return <p className="text-xs text-bone-4 italic">(vide)</p>;
+    if (value.length === 0) return <p className="text-xs text-bone-4 italic">{t('(empty)', '(vide)')}</p>;
     if (value.every(isScalar)) {
       return (
         <ul className="list-disc pl-5 space-y-0.5 text-sm text-bone-2">
-          {value.slice(0, 200).map((v, i) => <li key={i} className="whitespace-pre-wrap">{scalarText(v)}</li>)}
+          {value.slice(0, 200).map((v, i) => <li key={i} className="whitespace-pre-wrap">{scalarText(v, t)}</li>)}
         </ul>
       );
     }
@@ -137,7 +142,7 @@ export default function ReadableValue({ value, depth = 0 }: { value: Json; depth
             {scalars.map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="text-bone-4">{humanize(k)}</dt>
-                <dd className="text-bone-2 whitespace-pre-wrap">{scalarText(v)}</dd>
+                <dd className="text-bone-2 whitespace-pre-wrap">{scalarText(v, t)}</dd>
               </div>
             ))}
           </dl>

@@ -3,6 +3,7 @@ import { X, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react';
 import { api, files } from '../services/api';
 import MermaidRenderer, { extractMermaidBlocks } from './MermaidRenderer';
 import StructuredRenderer from './StructuredRenderer';
+import { useLang } from '../contexts/LangContext';
 
 interface DeliverablePreview {
   id: number;
@@ -35,12 +36,12 @@ const PHASE_DELIVERABLE_MAP: Record<number, string[]> = {
   5: ['research_analyst_sds_document', 'research_analyst_write_sds'],
 };
 
-const PHASE_LABELS: Record<number, string> = {
-  1: 'Business Requirements',
-  2: 'Use Cases',
-  3: 'Architecture',
-  4: 'Expert Specs',
-  5: 'SDS Final',
+const PHASE_LABELS: Record<number, [string, string]> = {
+  1: ['Business requirements', 'Exigences métier'],
+  2: ['Use cases', 'Use cases'],
+  3: ['Architecture', 'Architecture'],
+  4: ['Expert specifications', 'Spécifications des experts'],
+  5: ['Final SDS', 'SDS final'],
 };
 
 function formatDeliverableType(type: string): string {
@@ -56,9 +57,11 @@ function formatSize(bytes: number): string {
 }
 
 export default function DeliverableViewer({ executionId, phaseNumber, onClose }: DeliverableViewerProps) {
+  const { t } = useLang();
   const [deliverables, setDeliverables] = useState<DeliverablePreview[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // null = pas d'erreur ; '' = erreur sans message (libellé traduit au rendu).
+  const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [fullContents, setFullContents] = useState<Record<number, string>>({});
   const [loadingFull, setLoadingFull] = useState<number | null>(null);
@@ -66,7 +69,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
   useEffect(() => {
     const fetchPreviews = async () => {
       setLoading(true);
-      setError('');
+      setError(null);
       try {
         const data = await api.get(`/api/deliverables/executions/${executionId}/previews`);
         const previews: DeliverablePreview[] = Array.isArray(data) ? data : data?.deliverables || [];
@@ -82,7 +85,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
 
         setDeliverables(filtered);
       } catch (err: any) {
-        setError(err.message || 'Failed to load deliverables');
+        setError(err.message || '');
       } finally {
         setLoading(false);
       }
@@ -108,7 +111,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
       } catch (err: any) {
         setFullContents((prev) => ({
           ...prev,
-          [deliverableId]: `Error loading content: ${err.message}`,
+          [deliverableId]: t(`Error loading content: ${err.message}`, `Erreur de chargement du contenu : ${err.message}`),
         }));
       } finally {
         setLoadingFull(null);
@@ -123,11 +126,14 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
         <div className="flex items-center gap-3">
           <FileText className="w-5 h-5 text-brass" />
           <h3 className="text-lg font-semibold text-bone">
-            Phase {phaseNumber}: {PHASE_LABELS[phaseNumber]} — Deliverables
+            {PHASE_LABELS[phaseNumber]
+              ? t(`Phase ${phaseNumber}: ${PHASE_LABELS[phaseNumber][0]} — Deliverables`, `Phase ${phaseNumber} : ${PHASE_LABELS[phaseNumber][1]} — Livrables`)
+              : t(`Phase ${phaseNumber} — Deliverables`, `Phase ${phaseNumber} — Livrables`)}
           </h3>
         </div>
         <button
           onClick={onClose}
+          aria-label={t('Close', 'Fermer')}
           className="p-1.5 rounded-lg hover:bg-ink-3 transition-colors text-bone-4 hover:text-bone"
         >
           <X className="w-5 h-5" />
@@ -138,21 +144,21 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
       {loading && (
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 text-brass animate-spin" />
-          <span className="text-bone-4 ml-3">Loading deliverables...</span>
+          <span className="text-bone-4 ml-3">{t('Loading deliverables…', 'Chargement des livrables…')}</span>
         </div>
       )}
 
-      {error && (
+      {error !== null && (
         <div className="bg-error/10 border border-error/30 rounded-xl p-4 text-error">
-          {error}
+          {error || t('Could not load the deliverables.', 'Échec du chargement des livrables.')}
         </div>
       )}
 
-      {!loading && !error && deliverables.length === 0 && (
-        <p className="text-bone-4 text-center py-6">No deliverables found for this phase.</p>
+      {!loading && error === null && deliverables.length === 0 && (
+        <p className="text-bone-4 text-center py-6">{t('No deliverables found for this phase.', 'Aucun livrable pour cette phase.')}</p>
       )}
 
-      {!loading && !error && deliverables.length > 0 && (
+      {!loading && error === null && deliverables.length > 0 && (
         <div className="space-y-3">
           {deliverables.map((d) => {
             const isExpanded = expandedId === d.id;
@@ -187,11 +193,11 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
                         onClick={() => {
                           void files
                             .openAuthenticated(`/api/deliverables/${d.id}/render`)
-                            .catch(() => window.alert('Could not open the SDS.'));
+                            .catch(() => window.alert(t('Could not open the SDS.', "Impossible d'ouvrir le SDS.")));
                         }}
                         className="ml-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-brass text-ink hover:bg-brass/90 transition-colors"
                       >
-                        Open SDS
+                        {t('Open SDS', 'Ouvrir le SDS')}
                         <span aria-hidden="true">↗</span>
                       </button>
                     ) : (
@@ -202,12 +208,12 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
                         {isExpanded ? (
                           <>
                             <ChevronUp className="w-3.5 h-3.5" />
-                            Collapse
+                            {t('Collapse', 'Replier')}
                           </>
                         ) : (
                           <>
                             <ChevronDown className="w-3.5 h-3.5" />
-                            View details
+                            {t('View details', 'Voir le détail')}
                           </>
                         )}
                       </button>
@@ -228,7 +234,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
                     {isLoadingThis ? (
                       <div className="flex items-center gap-2 py-4">
                         <Loader2 className="w-4 h-4 text-brass animate-spin" />
-                        <span className="text-bone-4 text-sm">Loading full content...</span>
+                        <span className="text-bone-4 text-sm">{t('Loading full content…', 'Chargement du contenu complet…')}</span>
                       </div>
                     ) : (() => {
                       const text = fullContents[d.id] || d.content_preview;
