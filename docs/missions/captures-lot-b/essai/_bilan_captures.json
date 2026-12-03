@@ -1,0 +1,319 @@
+{
+ "bolt__S1_sophie_cadrage__1__tour1": {
+  "texte": 1466,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "bolt__S1_sophie_cadrage__2__tour1": {
+  "texte": 2281,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "bolt__S1_sophie_cadrage__3__tour1": {
+  "texte": 948,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "bolt__S2_marcus_stock_erp__1__tour1": {
+  "texte": 1641,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "bolt__S2_marcus_stock_erp__2__tour1": {
+  "texte": 1279,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "bolt__S2_marcus_stock_erp__3__tour1": {
+  "texte": 1611,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "bolt__S3_emma_exigences__1__tour1": {
+  "texte": 1580,
+  "erreurs_console": [],
+  "composants": [
+   "question-form",
+   "status-board"
+  ]
+ },
+ "bolt__S3_emma_exigences__2__tour1": {
+  "texte": 2302,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "bolt__S3_emma_exigences__3__tour1": {
+  "texte": 1529,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "bolt__S4_point_phase2__1__tour1": {
+  "texte": 695,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "bolt__S4_point_phase2__2__tour1": {
+  "texte": 818,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "bolt__S4_point_phase2__3__tour2": {
+  "texte": 695,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "bolt__S5_appexchange_signature__1__tour1": {
+  "texte": 1179,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "bolt__S5_appexchange_signature__2__tour1": {
+  "texte": 1319,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "bolt__S5_appexchange_signature__3__tour1": {
+  "texte": 1083,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S1_sophie_cadrage__1__tour1": {
+  "texte": 875,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S1_sophie_cadrage__2__tour1": {
+  "texte": 1071,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S1_sophie_cadrage__3__tour1": {
+  "texte": 1045,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S2_marcus_stock_erp__1__tour1": {
+  "texte": 2145,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S2_marcus_stock_erp__2__tour1": {
+  "texte": 1793,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S2_marcus_stock_erp__3__tour1": {
+  "texte": 2013,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S3_emma_exigences__1__tour1": {
+  "texte": 1570,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S3_emma_exigences__2__tour1": {
+  "texte": 1818,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S3_emma_exigences__3__tour1": {
+  "texte": 1315,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "inkling__S4_point_phase2__1__tour1": {
+  "texte": 780,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "inkling__S4_point_phase2__2__tour1": {
+  "texte": 862,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "inkling__S4_point_phase2__3__tour1": {
+  "texte": 803,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "inkling__S5_appexchange_signature__1__tour1": {
+  "texte": 1565,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S5_appexchange_signature__2__tour1": {
+  "texte": 1167,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "inkling__S5_appexchange_signature__3__tour1": {
+  "texte": 1639,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S1_sophie_cadrage__1__tour1": {
+  "texte": 2529,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S1_sophie_cadrage__2__tour1": {
+  "texte": 2250,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S1_sophie_cadrage__3__tour1": {
+  "texte": 2204,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S2_marcus_stock_erp__1__tour2": {
+  "texte": 2637,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S2_marcus_stock_erp__2__tour2": {
+  "texte": 2833,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S2_marcus_stock_erp__3__tour2": {
+  "texte": 3397,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S3_emma_exigences__1__tour1": {
+  "texte": 2002,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S3_emma_exigences__2__tour1": {
+  "texte": 2584,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S3_emma_exigences__3__tour1": {
+  "texte": 2739,
+  "erreurs_console": [],
+  "composants": [
+   "question-form"
+  ]
+ },
+ "sonnet__S4_point_phase2__1__tour1": {
+  "texte": 1072,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "sonnet__S4_point_phase2__2__tour1": {
+  "texte": 1238,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "sonnet__S4_point_phase2__3__tour1": {
+  "texte": 1179,
+  "erreurs_console": [],
+  "composants": [
+   "status-board"
+  ]
+ },
+ "sonnet__S5_appexchange_signature__1__tour1": {
+  "texte": 2012,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S5_appexchange_signature__2__tour1": {
+  "texte": 1775,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "sonnet__S5_appexchange_signature__3__tour2": {
+  "texte": 2213,
+  "erreurs_console": [],
+  "composants": [
+   "decision-card"
+  ]
+ },
+ "_externes": []
+}

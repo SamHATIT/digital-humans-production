@@ -1,0 +1,49 @@
+# Passage réel B1 — exécution 189 (projet 128), environnement de test dh-ui (base dh_ui_db), DH_OPENUI_CHAT=1, profil test_gpu_complet (Bolt)
+# Produit le 2026-12-03 19:04 UTC par requêtes en lecture seule sur dh_ui_db.
+
+## Unité dh-ui-backend : environnement (filtré sur DH_OPENUI_CHAT)
+DH_OPENUI_CHAT=1
+ActiveEnterTimestamp=Thu 2026-12-03 18:59:04 UTC
+
+## project_conversations de l'exécution 189 (id, agent, rôle, 120 premiers caractères)
+ id | agent_id |   role    |         created_at         |                                                          debut                                                           
+----+----------+-----------+----------------------------+--------------------------------------------------------------------------------------------------------------------------
+ 33 | sophie   | user      | 2026-12-03 18:59:48.316039 | Avant d'aller plus loin sur le support client, pose-moi tes questions de cadrage pour préciser le périmètre.
+ 34 | sophie   | assistant | 2026-12-03 18:59:48.316039 | ]]>openui:content?library=digital-humans%401.0.0 ⏎ Voici les questions de cadrage pour préciser le périmètre du projet S
+ 35 | sophie   | user      | 2026-12-03 18:59:59.164077 | ]]>openui:content?reply_to=34 ⏎ Valider le périmètre ⏎ ]]>openui:context ⏎ ["User clicked: Valider le périmètre", {}, {"
+ 36 | sophie   | assistant | 2026-12-03 18:59:59.164077 | Merci pour ces réponses précises. Voici ce que je comprends du périmètre et les impacts sur le projet : ⏎  ⏎ **Périmètre
+ 37 | marcus   | user      | 2026-12-03 19:00:18.637695 | Pour l'exigence BR-027 (conservation trois ans puis anonymisation des requêtes clôturées), j'hésite entre un traitement 
+ 38 | marcus   | assistant | 2026-12-03 19:00:18.637695 | ]]>openui:content?library=digital-humans%401.0.0 ⏎ Voici l'arbitrage pour BR-027. Les deux options sont techniquement vi
+ 39 | marcus   | user      | 2026-12-03 19:00:39.676247 | ]]>openui:content?reply_to=38 ⏎ Choix : Batch Apex planifié ⏎ ]]>openui:context ⏎ ["User clicked: Choix : Batch Apex pla
+ 40 | marcus   | assistant | 2026-12-03 19:00:39.676247 | Excellent choix. Le Batch Apex est la bonne option pour BR-027 : il offre la meilleure performance et la plus grande séc
+(8 rows)
+
+
+## llm_interactions de l'exécution 189, tours de chat
+  id  | agent_id | agent_mode  |   provider   |     model     | tokens_input | tokens_output |  s   | success 
+------+----------+-------------+--------------+---------------+--------------+---------------+------+---------
+ 2308 | sophie   | chat_openui | gpu_nemotron | nemotron-bolt |         1779 |           321 |  7.6 | t
+ 2309 | sophie   | chat_openui | gpu_nemotron | nemotron-bolt |         2318 |           513 | 14.5 | t
+ 2310 | marcus   | chat_openui | gpu_nemotron | nemotron-bolt |         1784 |           623 | 17.1 | t
+ 2311 | marcus   | chat_openui | gpu_nemotron | nemotron-bolt |         2470 |           530 | 13.6 | t
+(4 rows)
+
+## Journal du backend depuis le redémarrage : lignes [OpenUI] (renvoi d'erreur / repli)
+lignes [OpenUI] : 0
+
+## Échantillonneur ss (1 Hz, sockets établies du PID dh-ui-backend), regroupées par adresse distante
+   1832 127.0.0.1
+    226 [2607:6bc0::10]
+# [2607:6bc0::10] = api.anthropic.com (connexion unique ouverte au démarrage par capability_resolver, MOD40 — préexistante).
+# IP des hôtes interdits (Thesys, openui.com, jsdelivr, cloudfront de télémétrie) :
+openui.com: 64.239.109.1 
+www.openui.com: 64.239.109.1 64.239.123.1 
+api.app.thesys.dev: 34.199.122.48 34.233.255.64 
+console.thesys.dev: 3.165.113.117 3.165.113.21 3.165.113.53 3.165.113.65 
+dgoeivjus9jfp.cloudfront.net: 13.224.204.151 13.224.204.215 13.224.204.71 13.224.204.89 
+us.i.posthog.com: 2600:1f18:4c12:9a00:4c27:d0f2:140a:29c6 2600:1f18:4c12:9a00:5a78:8e1f:5a48:35e9 2600:1f18:4c12:9a00:5faa:f49a:835f:1fed 2600:1f18:4c12:9a01:55a3:507a:bec5:7388 2600:1f18:4c12:9a01:5f91:8934:243:e928 2600:1f18:4c12:9a01:8c96:4ecc:cd1e:a3a0 2600:1f18:4c12:9a02:3140:ba3:b3fd:7f70 2600:1f18:4c12:9a02:c4a:e71f:90ba:c14e 3.41.202.155 3.41.202.158 3.41.202.172 3.41.202.197 3.41.202.199 3.41.202.200 3.41.218.33 3.41.218.35 
+cdn.jsdelivr.net: 104.16.179.112 104.16.180.112 2606:4700::6810:b370 2606:4700::6810:b470 
+
+## Navigateur : hôtes externes contactés pendant la passe et pendant le rechargement
+{"requetes_externes": ["https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap", "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2", "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2", "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2", "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2", "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&d
+rechargement (scripts/rechargement.js) : {"Sophie":{"deja_repondu":["✓ Valider le périmètre"],"boutons_actifs":0},"Marcus":{"deja_repondu":["✓ Choix : Batch Apex planifié"],"boutons_actifs":0},"externes":["fonts.googleapis.com","fonts.gstatic.com"]}
