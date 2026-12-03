@@ -89,11 +89,35 @@ def agent_openui(agent_id: str) -> bool:
     return agent_id in AGENTS_OPENUI and openui_actif()
 
 
-def prompt_systeme(system_prompt: str, agent_id: str) -> str:
-    """Interrupteur coupé ou autre agent : le prompt reçu, inchangé."""
-    if not agent_openui(agent_id):
-        return system_prompt
-    return system_prompt + "\n\n" + PROMPT_PATH.read_text(encoding="utf-8")
+ENTETE_CONTEXTE = "CONTEXTE DU PROJET"
+_RENVOI_CONTEXTE = f"décrit dans la section « {ENTETE_CONTEXTE} » ci-dessous"
+
+
+def profil_generique(modele_profil: str) -> str:
+    """Profil de l'agent sans le nom du projet (lot B2, F4).
+
+    Le profil du registre porte « Tu es en charge du projet "{project_name}" ». Pour que
+    la partie fixe du prompt soit identique d'un projet à l'autre (et donc cachable), le
+    nom du projet passe dans la partie variable ; le profil y renvoie.
+    """
+    return (modele_profil.replace('"{project_name}"', _RENVOI_CONTEXTE)
+            .replace("{project_name}", _RENVOI_CONTEXTE))
+
+
+def parties_systeme(modele_profil: str, nom_projet: str, message: str,
+                    contexte_projet: str) -> tuple[str, str]:
+    """Prompt système d'un tour OpenUI, en deux parties (lot B2, F4).
+
+    - partie FIXE : profil générique + prompt OpenUI versionné — ne dépend ni du projet,
+      ni de la langue, ni de l'état de la plateforme ; c'est elle qui est mise en cache ;
+    - partie VARIABLE : nom du projet, contexte du projet (F1), consigne de langue.
+      (L'état de la plateforme y est ajouté par ``generate_llm_response``.)
+    """
+    from app.services.langue_reponse import avec_consigne_langue
+
+    fixe = profil_generique(modele_profil) + "\n\n" + PROMPT_PATH.read_text(encoding="utf-8")
+    variable = f"{ENTETE_CONTEXTE}\nNom du projet : {nom_projet}\n\n{contexte_projet}"
+    return fixe, avec_consigne_langue(variable, message)
 
 
 def max_tokens(agent_id: str, defaut: int) -> int:

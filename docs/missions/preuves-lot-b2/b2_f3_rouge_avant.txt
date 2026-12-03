@@ -1,0 +1,5 @@
+E       AssertionError: assert {'message': 'Valider'} == {'context': {...e': 'Valider'}
+E         Omitting 1 identical items, use -vv to show
+E         Right contains 1 more item:
+E         {'context': {'answers': [{'id': 'canaux',
+E                                   'label': 'Quels canaux ?',

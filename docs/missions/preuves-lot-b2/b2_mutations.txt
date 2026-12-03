@@ -1,0 +1,5 @@
+M1 ttl toujours écrit (pipeline modifié) => 2 failed, 20 passed, 24 warnings in 29.51s
+M2 nom du projet dans la partie fixe => 2 failed, 19 passed, 24 warnings in 37.19s
+M3 BR supprimées non filtrées => 2 failed, 19 passed, 24 warnings in 39.58s
+M4 BR non filtrées par exécution => 21 passed, 24 warnings in 54.38s
+M4 (test complété) BR non filtrées par exécution => 1 failed, 20 deselected, 24 warnings in 5.47s

@@ -77,6 +77,11 @@ agent_tier_map:
 prompt_caching:
   subscription_tiers: [pro, team, enterprise]
   agent_tiers: [orchestrator, worker]
+  # Lot B2 (03/12/2026) : duree de vie du cache, « 5m » (defaut Anthropic) ou « 1h ».
+  # Ecriture x1,25 a 5 min, x2 a 1 h ; lecture x0,05 sur Opus/Sonnet 5.5 (docs
+  # Anthropic lues le 03/12). Laisse a 5 min : arbitrage chiffre dans
+  # docs/missions/RAPPORT_UI_LOT_B2.md (§ cache). Une valeur inconnue arrete le routeur.
+  ttl: "5m"
 
 # =============================================================================
 # Deployment profiles — chaque profile mappe chaque tier vers un provider/model.

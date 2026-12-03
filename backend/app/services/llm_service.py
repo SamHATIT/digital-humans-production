@@ -290,6 +290,28 @@ def _strip_legacy_kwargs(kwargs: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def _directives_systeme(
+    system_prompt: Optional[str],
+    clean_kwargs: Dict[str, Any],
+    agent_type: str,
+    execution_id: Optional[int],
+) -> tuple:
+    """Ajoute la directive de langue projet et l'etat de la plateforme.
+
+    Sans `system_prompt_variable` (tous les appels du pipeline) : sur `system_prompt`,
+    exactement comme avant le lot B2. Avec : sur la partie variable, pour que la partie
+    fixe (mise en cache Anthropic) reste identique d'un appel a l'autre.
+    """
+    from app.services.platform_state import apply_platform_state
+
+    if clean_kwargs.get("system_prompt_variable") is None:
+        system_prompt = _apply_language_directive(system_prompt, execution_id)
+        return apply_platform_state(system_prompt, agent_type), clean_kwargs
+    variable = _apply_language_directive(clean_kwargs["system_prompt_variable"], execution_id)
+    variable = apply_platform_state(variable, agent_type)
+    return system_prompt, {**clean_kwargs, "system_prompt_variable": variable}
+
+
 def generate_llm_response(
     prompt: str,
     agent_type: str = "worker",
@@ -352,12 +374,10 @@ def generate_llm_response(
         clean_kwargs["agent_type"] = agent_type
         _resoudre_proprietaire(clean_kwargs, execution_id, db=db_session)
 
-        # FEAT-LANG-001 : directive de langue projet
-        system_prompt = _apply_language_directive(system_prompt, execution_id)
-
-        # GATE-0BIS : directive etat plateforme Salesforce (GUIDELINE_RAG_VEILLE_SF §3.2)
-        from app.services.platform_state import apply_platform_state
-        system_prompt = apply_platform_state(system_prompt, agent_type)
+        # FEAT-LANG-001 (langue projet) et GATE-0BIS (etat plateforme Salesforce,
+        # GUIDELINE_RAG_VEILLE_SF §3.2). Lot B2 : avec une partie variable, ces
+        # directives vont dans la partie VARIABLE, la partie fixe reste cachable.
+        system_prompt, clean_kwargs = _directives_systeme(system_prompt, clean_kwargs, agent_type, execution_id)
 
         response = router.generate(
             prompt=prompt,
@@ -365,7 +385,7 @@ def generate_llm_response(
             system_prompt=system_prompt,
             max_tokens=clean_kwargs.pop("max_tokens", 16000),
             temperature=clean_kwargs.pop("temperature", 0.7),
-            **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system")},
+            **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable")},
         )
 
         # Budget tracking post-call
@@ -435,10 +455,8 @@ async def generate_llm_response_async(
     clean_kwargs["agent_type"] = agent_type
     _resoudre_proprietaire(clean_kwargs, execution_id)
 
-    # FEAT-LANG-001 : directive de langue projet
-    system_prompt = _apply_language_directive(system_prompt, execution_id)
-    from app.services.platform_state import apply_platform_state
-    system_prompt = apply_platform_state(system_prompt, agent_type)
+    # FEAT-LANG-001 et GATE-0BIS (voir generate_llm_response, lot B2).
+    system_prompt, clean_kwargs = _directives_systeme(system_prompt, clean_kwargs, agent_type, execution_id)
 
     return await router.generate_async(
         prompt=prompt,
@@ -446,7 +464,7 @@ async def generate_llm_response_async(
         system_prompt=system_prompt,
         max_tokens=clean_kwargs.pop("max_tokens", 16000),
         temperature=clean_kwargs.pop("temperature", 0.7),
-        **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system")},
+        **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable")},
     )
 
 

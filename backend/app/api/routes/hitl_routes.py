@@ -187,11 +187,18 @@ def _tour_agent(
     system_prompt: str,
     message_client: str,
     message_client_stocke: Optional[str] = None,
+    message_langue: Optional[str] = None,
 ) -> dict:
     """Appelle l'agent, contrôle une éventuelle interface OpenUI, stocke les deux tours.
 
     Interrupteur coupé (ou agent hors Sophie/Marcus) : mêmes prompt, paramètres et
-    stockage qu'avant le lot B (test de référence à l'octet).
+    stockage qu'avant le lot B (test de référence à l'octet) ; ``system_prompt`` est
+    utilisé tel quel.
+
+    Activé (lot B2) : le prompt système est reconstruit en partie fixe (profil générique
+    + prompt OpenUI, mise en cache) et partie variable (nom du projet, contexte du projet
+    borné, consigne de langue de ``message_langue``) ; le palier d'abonnement est passé
+    au routeur, comme dans le pipeline — sans palier, aucun cache.
     """
     from app.services import openui_chat
     from app.services.llm_service import generate_llm_response
@@ -200,13 +207,26 @@ def _tour_agent(
         openui = openui_chat.agent_openui(agent_id)
     except ValueError as exc:  # valeur inconnue de DH_OPENUI_CHAT : refusée, pas devinée
         raise _refus_openui(exc)
-    system_prompt = openui_chat.prompt_systeme(system_prompt, agent_id)
+    options_llm: dict = {}
     if openui:
         # Avant l'appel LLM : une réponse qu'on ne pourrait pas contrôler ne se facture pas.
         try:
             openui_chat.verifier_validateur()
         except openui_chat.ValidateurIndisponible as exc:
             raise _refus_openui(exc)
+        from app.services import contexte_projet_chat
+
+        contexte = contexte_projet_chat.construire(db, project, execution_id, agent_id)
+        system_prompt, variable = openui_chat.parties_systeme(
+            profile["system_prompt"], project.name, message_langue or message_client, contexte.texte,
+        )
+        options_llm = {
+            "system_prompt_variable": variable,
+            # Même résolution que le pipeline (_resolve_tier_for_execution :
+            # exécution → projet → utilisateur) ; ici le propriétaire du projet est
+            # l'utilisateur courant, vérifié par l'appelant.
+            "subscription_tier": (current_user.subscription_tier or "free").lower().strip(),
+        }
 
     def appeler(prompt: str, mode: str = "chat_openui") -> dict:
         # Call LLM via router (C-0: no more LLMService bypass)
@@ -221,6 +241,7 @@ def _tour_agent(
                 # B1-bis : proprietaire des credits de cet appel LLM (D10). Le
                 # projet de l'execution a deja ete verifie possede par l'appelant.
                 user_id=current_user.id,
+                **options_llm,
             )
         except Exception as e:
             logger.error(f"[HITL Chat] LLM call failed: {e}")
@@ -233,7 +254,7 @@ def _tour_agent(
                 agent_id=agent_id,
                 agent_mode=mode,
                 execution_id=execution_id,
-                prompt=f"{system_prompt}\n\n{prompt}",
+                prompt=f"{system_prompt}\n\n{options_llm['system_prompt_variable']}\n\n{prompt}",
                 response=reponse.get("content"),
                 tokens_input=reponse.get("input_tokens"),
                 tokens_output=reponse.get("output_tokens"),
@@ -294,6 +315,13 @@ def _tour_agent(
         "message_id": stockes[1].id,
         "affiche": openui_chat.lire(assistant_message)["content"],
     }
+
+
+def _contexte_action(lu: dict):
+    """Contexte d'un événement OpenUI relu : le 3ᵉ élément de
+    ``["User clicked: …", {}, contexte]`` (spec OpenUI §7), sinon tel quel."""
+    contexte = lu["context"]
+    return contexte[2] if isinstance(contexte, list) and len(contexte) > 2 else contexte
 
 
 def _reponses_aux_interfaces(db: Session, project_id: int, execution_id: int, agent_id: str) -> dict:
@@ -397,7 +425,7 @@ def chat_with_sophie_contextual(
     tour = _tour_agent(
         db, current_user, project, execution_id, canonical_agent_id, profile,
         full_prompt=full_prompt, system_prompt=system_prompt,
-        message_client=body.message,
+        message_client=body.message, message_langue=body.message,
     )
 
     # Detect if a CR should be created
@@ -503,7 +531,7 @@ def chat_action_openui(
     tour = _tour_agent(
         db, current_user, project, execution_id, canonical_agent_id, profile,
         full_prompt=full_prompt, system_prompt=system_prompt,
-        message_client=body.message, message_client_stocke=stocke,
+        message_client=body.message, message_client_stocke=stocke, message_langue=body.message,
     )
     return ChatResponse(
         response=tour["affiche"],
@@ -1035,9 +1063,13 @@ def get_agent_chat_history(
             "tokens_used": msg.tokens_used,
         }
         if lu["format"] == "openui_action":
-            contexte = lu["context"]
-            item["context"] = contexte[2] if isinstance(contexte, list) and len(contexte) > 2 else contexte
+            item["context"] = _contexte_action(lu)
         if lu["format"] == "openui" and msg.id in reponses:
-            item["reponse_ui"] = {"message": reponses[msg.id]["content"]}
+            # Lot B2 (F3) : le contexte de la réponse (choix, réponses du formulaire)
+            # accompagne le libellé, pour réafficher l'écran répondu en lecture seule.
+            item["reponse_ui"] = {
+                "message": reponses[msg.id]["content"],
+                "context": _contexte_action(reponses[msg.id]),
+            }
         sortie.append(item)
     return {"agent_id": canonical_agent_id, "messages": sortie}
