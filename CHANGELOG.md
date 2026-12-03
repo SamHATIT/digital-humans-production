@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-03 — UI adaptative, correctifs du lot A : compteurs de revue, modèle de données lisible, interface bilingue
+
+Branche `ui/correctifs-lot-a`, non poussée, non déployée, frontend seul. Rapport : `docs/missions/RAPPORT_UI_CORRECTIFS_A.md`.
+
+- **D1** (`a8e7f40`) — page des exigences en mode revue :
+  - les compteurs du haut disent la revue : « N OK · N à modifier · N sans avis · N éditée(s) ». Avant, la barre affichait le statut serveur (« 29 validated ») et la ligne d'aide la revue, avec les mêmes mots ;
+  - une BR annotée puis supprimée ne compte plus et son annotation ne part plus dans `/resume`. Avant, elle partait, constaté en navigateur ;
+  - hors mode revue, le rendu est identique au pixel ;
+  - test `tests/brReviewCounts.test.ts` : rouge avant, 5/5 après.
+- **D2** (`f1f2c3e`) — modèle de données de Marcus :
+  - cause : la largeur minimale du tableau (682 px pour 506 disponibles) venait des noms d'API insécables et de six colonnes. Le défilement existait, mais sa barre était hors de vue ;
+  - le tableau tient maintenant dans la largeur à 1440 et à 768 px. Les noms d'API se coupent aux `_` et le rôle se lit en entier ;
+  - les deux ERD sont rendus à l'échelle 1 (contre 0,21 à 0,52 avant), avec un plein écran « Agrandir / Enlarge » ;
+  - le recouvrement par la barre de navigation n'est pas confirmé : c'est un artefact de capture.
+- **D3** (`74f3933`) — neuf composants de livrables et de revue passent par `t(en, fr)`. Chaînes visibles en dur, mesurées par l'arbre syntaxique : 259 avant, 0 après, avec des exceptions justifiées.
+- **Ouvert** :
+  - le libellé de porte « Expert Specifications Review » vient du backend ;
+  - la page des exigences déborde à 768 px (déjà le cas avant) ;
+  - la spécification QA s'affiche en JSON brut (repli antérieur).
+
 ## 2026-12-02 — UI adaptative, lot A : livrables d'Olivia et de Marcus lisibles, retour du client relu par l'agent qui relance
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport complet : `docs/missions/RAPPORT_UI_LOT_A.md`.
