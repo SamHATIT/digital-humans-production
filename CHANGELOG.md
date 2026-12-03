@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-03 — UI adaptative, lot C : vues interactives (use cases d'Olivia, schéma de Marcus, couverture d'Emma)
+
+Branche `ui/vues-interactives`, non poussée, non fusionnée, non déployée. Frontend seulement : aucun fichier backend modifié. Rapport complet : `docs/missions/RAPPORT_UI_LOT_C.md`.
+
+- **Page `/execution/:id/vues`**, ouverte depuis le bouton « Vues interactives » du visualiseur de livrables (phases 2 et 3). Lecture seule, routes existantes. L'état (vue, filtres, objet, écart) est dans l'URL.
+- **C1, carte des use cases** : une tuile par BR, filtres acteur / objet / BR, recherche, indicateurs (UC lus, non structurés, écart annoncé/lu). Clic sur un UC : rendu A1 dans un panneau latéral.
+- **C2, schéma cliquable** : clic ou Entrée sur un objet de l'ERD. Le panneau montre relations, automatisations, UC qui le citent (lien vers la carte filtrée) et champs. Mermaid reste en `securityLevel: 'strict'`, sans directive `click` : délégation d'événements React sur les nœuds `g.node`, retrouvés par leur identifiant.
+- **C3, couverture** : score, verdict, scores par section, tableau par BR (les plus graves en tête), écarts d'Emma et de Marcus triés. Clic sur un écart : liens vers BR, UC, objets et section.
+- **Logique pure** `frontend/src/components/vues/modele.ts` : 19 tests `node --test`, rouges d'abord. Six mutations, toutes tuées. Rejouée sur 91 exécutions extraites de `dh_ui_db` : 0 exception.
+- **Preuves** : tsc 0 erreur ; eslint sans nouvelle erreur ; captures Playwright EN/FR × 1440/768 sur l'exécution 187, plus 5 formes rejouées. Console : 0 erreur (`docs/missions/captures-lot-c/`).
+- Commits : `d76d66b` (logique), `87d0397` (sections F2/F3), `e173e3d` (vues), `faf29f9` (schéma non cliquable signalé), puis le rapport.
+
+---
+
 ## 2026-12-03 — UI adaptative, lot B : Sophie et Marcus répondent en interface (OpenUI) dans le chat d'exécution
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. **Désactivé par défaut** (`DH_OPENUI_CHAT`). Rapport complet : `docs/missions/RAPPORT_UI_LOT_B.md`.
