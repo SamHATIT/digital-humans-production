@@ -1,0 +1,26 @@
+== /tmp/correctifsA/base/frontend
+  6 err   0 warn  src/components/ArchitectureReviewPanel.tsx
+  2 err   0 warn  src/components/DeliverableViewer.tsx
+  2 err   0 warn  src/components/MermaidRenderer.tsx
+ 20 err   0 warn  src/components/StructuredRenderer.tsx
+  3 err   0 warn  src/components/ValidationGatePanel.tsx
+  0 err   0 warn  src/components/deliverables/ArchitectureView.tsx
+  0 err   0 warn  src/components/deliverables/ReadableValue.tsx
+  0 err   0 warn  src/components/deliverables/UseCasesView.tsx
+  0 err   0 warn  src/components/deliverables/review.tsx
+  0 err   0 warn  src/components/deliverables/reviewState.ts
+  0 err   0 warn  src/pages/BRValidationPage.tsx
+== /root/workspace/wt-ui-correctifs/frontend
+  6 err   0 warn  src/components/ArchitectureReviewPanel.tsx
+  2 err   0 warn  src/components/DeliverableViewer.tsx
+  2 err   0 warn  src/components/MermaidRenderer.tsx
+ 20 err   0 warn  src/components/StructuredRenderer.tsx
+  3 err   0 warn  src/components/ValidationGatePanel.tsx
+  0 err   0 warn  src/components/deliverables/ArchitectureView.tsx
+  0 err   0 warn  src/components/deliverables/Coupable.tsx
+  0 err   0 warn  src/components/deliverables/ReadableValue.tsx
+  0 err   0 warn  src/components/deliverables/UseCasesView.tsx
+  0 err   0 warn  src/components/deliverables/review.tsx
+  0 err   0 warn  src/components/deliverables/reviewState.ts
+  0 err   0 warn  src/pages/BRValidationPage.tsx
+  0 err   0 warn  tests/brReviewCounts.test.ts

@@ -1,0 +1,278 @@
+{
+  "en_1440": {
+    "br_compteurs": "EXPORT CSV ADD REQUIREMENT All categories Lead Management Opportunity Management Account Management Contact Management Case Management Service Cloud Sales Cloud Marketing Cloud Reports & Dashboards Integration Security Data Migration User Management Workflow & Automation Custom Development Other All statuses Pending Validated Modified 1 OK 1 to change 27 not reviewed 0 edited",
+    "br_aide": "Mark a requirement \"To change\" and comment: Olivia will read each comment when writing its use cases.",
+    "archi": {
+      "tables": [
+        {
+          "table_w": 506,
+          "parent_w": 506,
+          "parent_scrollW": 506,
+          "parent_clientW": 506,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        },
+        {
+          "table_w": 506,
+          "parent_w": 506,
+          "parent_scrollW": 506,
+          "parent_clientW": 506,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        }
+      ],
+      "svg": {
+        "rendu_w": 2148,
+        "rendu_h": 1085,
+        "viewBox_w": 2148,
+        "echelle": 1
+      }
+    },
+    "archi_ancetres": [
+      "div.max-h-[600px].overflow-y-auto overflowX=auto w=532",
+      "div.bg-ink.border.border-bone/15.rounded-xl.overflow-hidden overflowX=hidden w=566"
+    ],
+    "plein_ecran": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148
+    },
+    "plein_ecran_ferme_par_echap": true,
+    "uc_texte": "BR-0042 UC\nUC-004-01\nConfiguration des quatre files d'attente de support et de la catégorie de demande\nAdministrateur Salesforce\nMise en place de l'organisation du support\nUC-004-02\nRoutage automatique de la requête vers la file d'attente correspondant à la nature de la demande\nSystème (Case Assignment Rules)\nCréation d'une requête (Email-to-Case ou saisie manuelle avec la règle d'affectation activée)\n\nMAIN FLOW\n\nUne requête est créée avec le champ Case.Type renseigné (par l'agent, ou par l'adresse email de réception via les paramètres Email-to-Case Routing Address).\nLa Case Assignment Rule active évalue les entrées dans l'ordre.\nSi Type = 'Facturation et crédits', OwnerId = Support_Facturation_Credits.\nSi Type = 'Incident technique', OwnerId = Support_Incident_Technique ; si 'Question produit', OwnerId = Support_Question_Produit ; si 'Demande commerciale', OwnerId = Support_Demande_Commerciale.\nLes membres de la file d'attente sont notifiés (email de notification de la file) et la requête apparaît dans la list view de la file.\n\nALTERNATIVE FLOWS\n\nA1. Case.Type est vide ou non reconnu : la requête est affectée à la file d'attente par défaut 'Question produit' (dernière entrée de la règle) pour triage.\nA2. Un agent modifie Case.Type et coche 'Affecter à l'aide de la règle d'affectation active' : la requête est réaffectée à la nouvelle file d'attente.\nA3. Un agent prend en charge la requête (Accept) : OwnerId passe de la file d'attente à l'agent.\n\nACCEPTANCE CRITERIA\n\nGIVEN une",
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 1172,
+        "scrollW": 1172,
+        "clientW": 1172,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Review section by section: \"OK\", or \"To change\" with a comment. Marcus will read each comment and revise the sections concerned. 1 OK · 1 to change",
+    "experts_texte": "Expert Specifications Review The pipeline has paused for your review. Examine the deliverables, then approve to continue or request changes with a comment. Deliverables summary Phase: phase4 Completed: qa, devops, data, trainer Review each specification: \"OK\", or \"To change\" with a comment. Elena, Jordan, Aisha and Lucas read every comment when they run again. 1 OK · 1 to change Elena — testing (QA) OK To change { \"raw_markdown\": \"```json\\n{\\n \\\"artifact_id\\\": \\\"QA-001\\\",\\n \\\"title\\\": \\\"Spécifications d'assurance qualité — Support client Digital·Humans (Service Cloud + Agentforce)\\\",\\n\\n \\\"input_limitations\\\": {\\n \\\"constat\\\": \\\"Le JSON d'entrée est tronqué : la clé use_cases (avec acceptance_criteria au format GIVEN/WHEN/THEN), les gaps, les wbs tasks, security_model, automation et ui_components sont absents. L'architecture s'interrompt au milieu de l'objet Lead (UC-029).\\\",\\n \\\"consequence\\\": \\\"Aucun UC-xxx ni critère d'acceptation officiel n'a pu être repris tel quel. La traçabilité est donc construite sur les 7 objectifs du brief (OBJ-01 à OBJ-07), les critères de succès du brief (CS-01 à CS-04), les règles métier BR-xxx citées dans l'architecture (champs, règles de validation) et l'exigence transverse UC-029. Chaque entrée de la matrice porte une référence du type BRIEF-OBJ-xx ou BR-xxx à la place d'un AC officiel.\\\",\\n \\\"hypotheses\\\": \\\"Les noms de Flows, de classes Apex, de files d'attente, de rapports et de tableaux de bord absents de l'entrée son"
+  },
+  "en_768": {
+    "br_compteurs": "EXPORT CSV ADD REQUIREMENT All categories Lead Management Opportunity Management Account Management Contact Management Case Management Service Cloud Sales Cloud Marketing Cloud Reports & Dashboards Integration Security Data Migration User Management Workflow & Automation Custom Development Other All statuses Pending Validated Modified 1 OK 1 to change 27 not reviewed 0 edited",
+    "br_aide": "Mark a requirement \"To change\" and comment: Olivia will read each comment when writing its use cases.",
+    "archi": {
+      "tables": [
+        {
+          "table_w": 610,
+          "parent_w": 610,
+          "parent_scrollW": 610,
+          "parent_clientW": 610,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        },
+        {
+          "table_w": 610,
+          "parent_w": 610,
+          "parent_scrollW": 610,
+          "parent_clientW": 610,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        }
+      ],
+      "svg": {
+        "rendu_w": 2148,
+        "rendu_h": 1085,
+        "viewBox_w": 2148,
+        "echelle": 1
+      }
+    },
+    "archi_ancetres": [
+      "div.max-h-[600px].overflow-y-auto overflowX=auto w=636",
+      "div.bg-ink.border.border-bone/15.rounded-xl.overflow-hidden overflowX=hidden w=670"
+    ],
+    "plein_ecran": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148
+    },
+    "plein_ecran_ferme_par_echap": true,
+    "uc_texte": "BR-0042 UC\nUC-004-01\nConfiguration des quatre files d'attente de support et de la catégorie de demande\nAdministrateur Salesforce\nMise en place de l'organisation du support\nUC-004-02\nRoutage automatique de la requête vers la file d'attente correspondant à la nature de la demande\nSystème (Case Assignment Rules)\nCréation d'une requête (Email-to-Case ou saisie manuelle avec la règle d'affectation activée)\n\nMAIN FLOW\n\nUne requête est créée avec le champ Case.Type renseigné (par l'agent, ou par l'adresse email de réception via les paramètres Email-to-Case Routing Address).\nLa Case Assignment Rule active évalue les entrées dans l'ordre.\nSi Type = 'Facturation et crédits', OwnerId = Support_Facturation_Credits.\nSi Type = 'Incident technique', OwnerId = Support_Incident_Technique ; si 'Question produit', OwnerId = Support_Question_Produit ; si 'Demande commerciale', OwnerId = Support_Demande_Commerciale.\nLes membres de la file d'attente sont notifiés (email de notification de la file) et la requête apparaît dans la list view de la file.\n\nALTERNATIVE FLOWS\n\nA1. Case.Type est vide ou non reconnu : la requête est affectée à la file d'attente par défaut 'Question produit' (dernière entrée de la règle) pour triage.\nA2. Un agent modifie Case.Type et coche 'Affecter à l'aide de la règle d'affectation active' : la requête est réaffectée à la nouvelle file d'attente.\nA3. Un agent prend en charge la requête (Accept) : OwnerId passe de la file d'attente à l'agent.\n\nACCEPTANCE CRITERIA\n\nGIVEN une",
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 676,
+        "scrollW": 676,
+        "clientW": 676,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Review section by section: \"OK\", or \"To change\" with a comment. Marcus will read each comment and revise the sections concerned. 1 OK · 1 to change",
+    "experts_texte": "Expert Specifications Review The pipeline has paused for your review. Examine the deliverables, then approve to continue or request changes with a comment. Deliverables summary Phase: phase4 Completed: qa, devops, data, trainer Review each specification: \"OK\", or \"To change\" with a comment. Elena, Jordan, Aisha and Lucas read every comment when they run again. 1 OK · 1 to change Elena — testing (QA) OK To change { \"raw_markdown\": \"```json\\n{\\n \\\"artifact_id\\\": \\\"QA-001\\\",\\n \\\"title\\\": \\\"Spécifications d'assurance qualité — Support client Digital·Humans (Service Cloud + Agentforce)\\\",\\n\\n \\\"input_limitations\\\": {\\n \\\"constat\\\": \\\"Le JSON d'entrée est tronqué : la clé use_cases (avec acceptance_criteria au format GIVEN/WHEN/THEN), les gaps, les wbs tasks, security_model, automation et ui_components sont absents. L'architecture s'interrompt au milieu de l'objet Lead (UC-029).\\\",\\n \\\"consequence\\\": \\\"Aucun UC-xxx ni critère d'acceptation officiel n'a pu être repris tel quel. La traçabilité est donc construite sur les 7 objectifs du brief (OBJ-01 à OBJ-07), les critères de succès du brief (CS-01 à CS-04), les règles métier BR-xxx citées dans l'architecture (champs, règles de validation) et l'exigence transverse UC-029. Chaque entrée de la matrice porte une référence du type BRIEF-OBJ-xx ou BR-xxx à la place d'un AC officiel.\\\",\\n \\\"hypotheses\\\": \\\"Les noms de Flows, de classes Apex, de files d'attente, de rapports et de tableaux de bord absents de l'entrée son"
+  },
+  "fr_1440": {
+    "br_compteurs": "EXPORT CSV AJOUTER UNE EXIGENCE Toutes catégories Lead Management Opportunity Management Account Management Contact Management Case Management Service Cloud Sales Cloud Marketing Cloud Reports & Dashboards Integration Security Data Migration User Management Workflow & Automation Custom Development Other Tous statuts En attente Validé Modifié 1 OK 1 à modifier 27 sans avis 0 éditée(s)",
+    "br_aide": "Marquez une exigence « À modifier » et commentez : Olivia relira chaque commentaire en rédigeant ses use cases.",
+    "archi": {
+      "tables": [
+        {
+          "table_w": 506,
+          "parent_w": 506,
+          "parent_scrollW": 506,
+          "parent_clientW": 506,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        },
+        {
+          "table_w": 506,
+          "parent_w": 506,
+          "parent_scrollW": 506,
+          "parent_clientW": 506,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        }
+      ],
+      "svg": {
+        "rendu_w": 2148,
+        "rendu_h": 1085,
+        "viewBox_w": 2148,
+        "echelle": 1
+      }
+    },
+    "archi_ancetres": [
+      "div.max-h-[600px].overflow-y-auto overflowX=auto w=532",
+      "div.bg-ink.border.border-bone/15.rounded-xl.overflow-hidden overflowX=hidden w=566"
+    ],
+    "plein_ecran": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148
+    },
+    "plein_ecran_ferme_par_echap": true,
+    "uc_texte": "BR-0042 UC\nUC-004-01\nConfiguration des quatre files d'attente de support et de la catégorie de demande\nAdministrateur Salesforce\nMise en place de l'organisation du support\nUC-004-02\nRoutage automatique de la requête vers la file d'attente correspondant à la nature de la demande\nSystème (Case Assignment Rules)\nCréation d'une requête (Email-to-Case ou saisie manuelle avec la règle d'affectation activée)\n\nSCÉNARIO PRINCIPAL\n\nUne requête est créée avec le champ Case.Type renseigné (par l'agent, ou par l'adresse email de réception via les paramètres Email-to-Case Routing Address).\nLa Case Assignment Rule active évalue les entrées dans l'ordre.\nSi Type = 'Facturation et crédits', OwnerId = Support_Facturation_Credits.\nSi Type = 'Incident technique', OwnerId = Support_Incident_Technique ; si 'Question produit', OwnerId = Support_Question_Produit ; si 'Demande commerciale', OwnerId = Support_Demande_Commerciale.\nLes membres de la file d'attente sont notifiés (email de notification de la file) et la requête apparaît dans la list view de la file.\n\nSCÉNARIOS ALTERNATIFS\n\nA1. Case.Type est vide ou non reconnu : la requête est affectée à la file d'attente par défaut 'Question produit' (dernière entrée de la règle) pour triage.\nA2. Un agent modifie Case.Type et coche 'Affecter à l'aide de la règle d'affectation active' : la requête est réaffectée à la nouvelle file d'attente.\nA3. Un agent prend en charge la requête (Accept) : OwnerId passe de la file d'attente à l'agent.\n\nCRITÈRES D'ACCEPT",
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 1172,
+        "scrollW": 1172,
+        "clientW": 1172,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier",
+    "experts_texte": "Expert Specifications Review Le pipeline est en pause pour votre revue. Examinez les livrables, puis approuvez pour continuer ou demandez des changements en commentant. Synthèse des livrables Phase : phase4 Terminés : qa, devops, data, trainer Relisez chaque spécification : « OK » ou « À modifier » avec un commentaire. Elena, Jordan, Aisha et Lucas relisent chaque commentaire à la relance. 1 OK · 1 à modifier Elena — tests (QA) OK À modifier { \"raw_markdown\": \"```json\\n{\\n \\\"artifact_id\\\": \\\"QA-001\\\",\\n \\\"title\\\": \\\"Spécifications d'assurance qualité — Support client Digital·Humans (Service Cloud + Agentforce)\\\",\\n\\n \\\"input_limitations\\\": {\\n \\\"constat\\\": \\\"Le JSON d'entrée est tronqué : la clé use_cases (avec acceptance_criteria au format GIVEN/WHEN/THEN), les gaps, les wbs tasks, security_model, automation et ui_components sont absents. L'architecture s'interrompt au milieu de l'objet Lead (UC-029).\\\",\\n \\\"consequence\\\": \\\"Aucun UC-xxx ni critère d'acceptation officiel n'a pu être repris tel quel. La traçabilité est donc construite sur les 7 objectifs du brief (OBJ-01 à OBJ-07), les critères de succès du brief (CS-01 à CS-04), les règles métier BR-xxx citées dans l'architecture (champs, règles de validation) et l'exigence transverse UC-029. Chaque entrée de la matrice porte une référence du type BRIEF-OBJ-xx ou BR-xxx à la place d'un AC officiel.\\\",\\n \\\"hypotheses\\\": \\\"Les noms de Flows, de classes Apex, de files d'attente, de rapports et de tableaux d"
+  },
+  "fr_768": {
+    "br_compteurs": "EXPORT CSV AJOUTER UNE EXIGENCE Toutes catégories Lead Management Opportunity Management Account Management Contact Management Case Management Service Cloud Sales Cloud Marketing Cloud Reports & Dashboards Integration Security Data Migration User Management Workflow & Automation Custom Development Other Tous statuts En attente Validé Modifié 1 OK 1 à modifier 27 sans avis 0 éditée(s)",
+    "br_aide": "Marquez une exigence « À modifier » et commentez : Olivia relira chaque commentaire en rédigeant ses use cases.",
+    "archi": {
+      "tables": [
+        {
+          "table_w": 610,
+          "parent_w": 610,
+          "parent_scrollW": 610,
+          "parent_clientW": 610,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        },
+        {
+          "table_w": 610,
+          "parent_w": 610,
+          "parent_scrollW": 610,
+          "parent_clientW": 610,
+          "parent_overflowX": "auto",
+          "cellules_tronquees": 0
+        }
+      ],
+      "svg": {
+        "rendu_w": 2148,
+        "rendu_h": 1085,
+        "viewBox_w": 2148,
+        "echelle": 1
+      }
+    },
+    "archi_ancetres": [
+      "div.max-h-[600px].overflow-y-auto overflowX=auto w=636",
+      "div.bg-ink.border.border-bone/15.rounded-xl.overflow-hidden overflowX=hidden w=670"
+    ],
+    "plein_ecran": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148
+    },
+    "plein_ecran_ferme_par_echap": true,
+    "uc_texte": "BR-0042 UC\nUC-004-01\nConfiguration des quatre files d'attente de support et de la catégorie de demande\nAdministrateur Salesforce\nMise en place de l'organisation du support\nUC-004-02\nRoutage automatique de la requête vers la file d'attente correspondant à la nature de la demande\nSystème (Case Assignment Rules)\nCréation d'une requête (Email-to-Case ou saisie manuelle avec la règle d'affectation activée)\n\nSCÉNARIO PRINCIPAL\n\nUne requête est créée avec le champ Case.Type renseigné (par l'agent, ou par l'adresse email de réception via les paramètres Email-to-Case Routing Address).\nLa Case Assignment Rule active évalue les entrées dans l'ordre.\nSi Type = 'Facturation et crédits', OwnerId = Support_Facturation_Credits.\nSi Type = 'Incident technique', OwnerId = Support_Incident_Technique ; si 'Question produit', OwnerId = Support_Question_Produit ; si 'Demande commerciale', OwnerId = Support_Demande_Commerciale.\nLes membres de la file d'attente sont notifiés (email de notification de la file) et la requête apparaît dans la list view de la file.\n\nSCÉNARIOS ALTERNATIFS\n\nA1. Case.Type est vide ou non reconnu : la requête est affectée à la file d'attente par défaut 'Question produit' (dernière entrée de la règle) pour triage.\nA2. Un agent modifie Case.Type et coche 'Affecter à l'aide de la règle d'affectation active' : la requête est réaffectée à la nouvelle file d'attente.\nA3. Un agent prend en charge la requête (Accept) : OwnerId passe de la file d'attente à l'agent.\n\nCRITÈRES D'ACCEPT",
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 676,
+        "scrollW": 676,
+        "clientW": 676,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier",
+    "experts_texte": "Expert Specifications Review Le pipeline est en pause pour votre revue. Examinez les livrables, puis approuvez pour continuer ou demandez des changements en commentant. Synthèse des livrables Phase : phase4 Terminés : qa, devops, data, trainer Relisez chaque spécification : « OK » ou « À modifier » avec un commentaire. Elena, Jordan, Aisha et Lucas relisent chaque commentaire à la relance. 1 OK · 1 à modifier Elena — tests (QA) OK À modifier { \"raw_markdown\": \"```json\\n{\\n \\\"artifact_id\\\": \\\"QA-001\\\",\\n \\\"title\\\": \\\"Spécifications d'assurance qualité — Support client Digital·Humans (Service Cloud + Agentforce)\\\",\\n\\n \\\"input_limitations\\\": {\\n \\\"constat\\\": \\\"Le JSON d'entrée est tronqué : la clé use_cases (avec acceptance_criteria au format GIVEN/WHEN/THEN), les gaps, les wbs tasks, security_model, automation et ui_components sont absents. L'architecture s'interrompt au milieu de l'objet Lead (UC-029).\\\",\\n \\\"consequence\\\": \\\"Aucun UC-xxx ni critère d'acceptation officiel n'a pu être repris tel quel. La traçabilité est donc construite sur les 7 objectifs du brief (OBJ-01 à OBJ-07), les critères de succès du brief (CS-01 à CS-04), les règles métier BR-xxx citées dans l'architecture (champs, règles de validation) et l'exigence transverse UC-029. Chaque entrée de la matrice porte une référence du type BRIEF-OBJ-xx ou BR-xxx à la place d'un AC officiel.\\\",\\n \\\"hypotheses\\\": \\\"Les noms de Flows, de classes Apex, de files d'attente, de rapports et de tableaux d"
+  }
+}

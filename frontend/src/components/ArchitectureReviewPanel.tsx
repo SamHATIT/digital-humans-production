@@ -13,9 +13,11 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { api } from '../services/api';
+import { useLang } from '../contexts/LangContext';
 import MermaidRenderer from './MermaidRenderer';
 import GanttChart from './GanttChart';
 import { SolutionDesignView } from './deliverables/ArchitectureView';
+import Coupable from './deliverables/Coupable';
 import { erdDepuisJson } from './deliverables/erd';
 import { ReviewProvider } from './deliverables/review';
 import { annotationsAEnvoyer, compter, useReviewState, type Annotation } from './deliverables/reviewState';
@@ -146,11 +148,11 @@ function wbsToGanttTasks(phases: WBSPhase[]): { id: string; name: string; durati
 
 // --- Tab types ---
 const TABS = [
-  { id: 'data_model', label: 'Data Model', icon: Database },
-  { id: 'flows', label: 'Flows', icon: GitBranch },
-  { id: 'lwc', label: 'Components', icon: Layout },
-  { id: 'security', label: 'Security', icon: Shield },
-  { id: 'wbs', label: 'WBS', icon: ListTree },
+  { id: 'data_model', label: ['Data model', 'Modèle de données'], icon: Database },
+  { id: 'flows', label: ['Flows', 'Flows'], icon: GitBranch },
+  { id: 'lwc', label: ['Components', 'Composants'], icon: Layout },
+  { id: 'security', label: ['Security', 'Sécurité'], icon: Shield },
+  { id: 'wbs', label: ['WBS', 'WBS'], icon: ListTree },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -165,11 +167,13 @@ export default function ArchitectureReviewPanel({
   uncoveredUseCases = [],
   revisionCount = 0,
 }: ArchitectureReviewPanelProps) {
+  const { t } = useLang();
   const [activeTab, setActiveTab] = useState<TabId>('data_model');
   const [archContent, setArchContent] = useState<ArchContent | null>(null);
   const [wbsPhases, setWbsPhases] = useState<WBSPhase[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // null = pas d'erreur ; '' = erreur sans message (libellé traduit au rendu).
+  const [error, setError] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [expandedFlows, setExpandedFlows] = useState<Set<number>>(new Set([0]));
@@ -182,7 +186,7 @@ export default function ArchitectureReviewPanel({
   const preparer = (): Annotation[] | null => {
     const { annotations, incompletes } = annotationsAEnvoyer(review);
     if (incompletes.length) {
-      setReviewError(`Commentaire manquant pour : ${incompletes.join(', ')}`);
+      setReviewError(t(`Missing comment for: ${incompletes.join(', ')}`, `Commentaire manquant pour : ${incompletes.join(', ')}`));
       return null;
     }
     const general = feedback.trim();
@@ -197,7 +201,10 @@ export default function ArchitectureReviewPanel({
     const a = preparer();
     if (!a) return;
     if (a.some((x) => x.statut === 'a_modifier')) {
-      setReviewError("Des éléments sont marqués « à modifier » : demandez une révision, ou retirez ces marques pour approuver.");
+      setReviewError(t(
+        'Some items are marked "to change": request a revision, or remove those marks to approve.',
+        'Des éléments sont marqués « à modifier » : demandez une révision, ou retirez ces marques pour approuver.',
+      ));
       return;
     }
     onApprove(a.length ? a : undefined);
@@ -206,7 +213,10 @@ export default function ArchitectureReviewPanel({
     const a = preparer();
     if (!a) return;
     if (!a.some((x) => x.statut === 'a_modifier')) {
-      setReviewError("Indiquez au moins un élément à modifier (ou un commentaire général) : c'est ce que Marcus relira.");
+      setReviewError(t(
+        'Mark at least one item to change (or write a general comment): that is what Marcus will read.',
+        "Indiquez au moins un élément à modifier (ou un commentaire général) : c'est ce que Marcus relira.",
+      ));
       return;
     }
     onRevise(a);
@@ -240,7 +250,7 @@ export default function ArchitectureReviewPanel({
           }
         }
       } catch (err: any) {
-        setError(err.message || 'Failed to load architecture data');
+        setError(err.message || '');
       } finally {
         setLoading(false);
       }
@@ -258,13 +268,13 @@ export default function ArchitectureReviewPanel({
 
   const getTabContent = () => {
     if (!archContent && activeTab !== 'wbs') {
-      return <EmptyTab label="Architecture" hint="No solution design data found." />;
+      return <EmptyTab hint={t('No solution design data found.', 'Aucune conception trouvée.')} />;
     }
 
     switch (activeTab) {
       case 'data_model': {
         const dm = archContent?.data_model;
-        if (!dm) return <EmptyTab label="Data Model" />;
+        if (!dm) return <EmptyTab />;
         const customObjs = dm.custom_objects || [];
         const stdObjs = dm.standard_objects || [];
         const rels = dm.relationships || [];
@@ -277,40 +287,41 @@ export default function ArchitectureReviewPanel({
             {/* Stats */}
             <div className="flex gap-4 text-sm">
               <span className="px-3 py-1 bg-indigo/10 border border-indigo/30 rounded-lg text-indigo">
-                {customObjs.length} custom objects
+                {customObjs.length} {t('custom objects', 'objets personnalisés')}
               </span>
               <span className="px-3 py-1 bg-bone/5 border border-bone/20 rounded-lg text-bone-4">
-                {stdObjs.length} standard objects
+                {stdObjs.length} {t('standard objects', 'objets standard')}
               </span>
               <span className="px-3 py-1 bg-plum/10 border border-plum/30 rounded-lg text-plum">
-                {rels.length} relationships
+                {rels.length} {t('relationships', 'relations')}
               </span>
             </div>
 
             {/* ERD Diagram */}
             <div className="bg-ink border border-bone/10 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-bone-3 mb-3">Entity Relationship Diagram</h4>
-              <MermaidRenderer content={'```mermaid\n' + erd + '\n```'} />
+              <h4 className="text-sm font-medium text-bone-3 mb-3">{t('Entity relationship diagram', 'Diagramme entité-relation')}</h4>
+              <MermaidRenderer content={'```mermaid\n' + erd + '\n```'} lisible />
             </div>
 
             {/* Objects table */}
-            <div className="bg-ink border border-bone/10 rounded-lg overflow-hidden">
+            {/* D2 : défilement horizontal au lieu d'un overflow-hidden qui coupait. */}
+            <div className="bg-ink border border-bone/10 rounded-lg overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-ink-2 text-bone-4">
-                    <th className="text-left px-4 py-2 font-medium">Object</th>
+                    <th className="text-left px-4 py-2 font-medium">{t('Object', 'Objet')}</th>
                     <th className="text-left px-4 py-2 font-medium">Type</th>
-                    <th className="text-left px-4 py-2 font-medium">Fields</th>
-                    <th className="text-left px-4 py-2 font-medium">Purpose</th>
+                    <th className="text-left px-4 py-2 font-medium">{t('Fields', 'Champs')}</th>
+                    <th className="text-left px-4 py-2 font-medium">{t('Purpose', 'Rôle')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {customObjs.map((obj, i) => (
                     <tr key={i} className="border-t border-bone/10 hover:bg-ink-2/60">
-                      <td className="px-4 py-2 text-brass font-mono text-xs">{obj.api_name}</td>
-                      <td className="px-4 py-2 text-ochre text-xs">Custom</td>
+                      <td className="px-4 py-2 text-brass font-mono text-xs"><Coupable texte={obj.api_name} /></td>
+                      <td className="px-4 py-2 text-ochre text-xs">{t('Custom', 'Personnalisé')}</td>
                       <td className="px-4 py-2 text-bone-3">{(obj.fields || []).length}</td>
-                      <td className="px-4 py-2 text-bone-4 text-xs max-w-xs truncate">{obj.purpose || '-'}</td>
+                      <td className="px-4 py-2 text-bone-4 text-xs min-w-[12rem] [overflow-wrap:anywhere]">{obj.purpose || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -322,7 +333,7 @@ export default function ArchitectureReviewPanel({
 
       case 'flows': {
         const flows = archContent?.automation_design?.flows || [];
-        if (flows.length === 0) return <EmptyTab label="Flows" />;
+        if (flows.length === 0) return <EmptyTab />;
 
         return (
           <div className="space-y-3">
@@ -342,7 +353,7 @@ export default function ArchitectureReviewPanel({
                       <span className="text-xs px-2 py-0.5 rounded bg-ink-3 text-bone-3">{flow.type}</span>
                       <span className="text-sm text-bone-2 font-medium">{flow.label || flow.api_name}</span>
                       {flow.uc_refs && flow.uc_refs.length > 0 && (
-                        <span className="text-xs text-bone-4">{flow.uc_refs.length} UCs</span>
+                        <span className="text-xs text-bone-4">{flow.uc_refs.length} UC</span>
                       )}
                     </div>
                     {isExpanded ? <ChevronUp className="w-4 h-4 text-bone-4" /> : <ChevronDown className="w-4 h-4 text-bone-4" />}
@@ -351,8 +362,8 @@ export default function ArchitectureReviewPanel({
                     <div className="px-4 pb-4 border-t border-bone/10">
                       {flow.trigger && (
                         <div className="text-xs text-bone-4 mt-2 mb-3">
-                          Trigger: <span className="text-bone-3">{flow.trigger.object}</span> on <span className="text-bone-3">{flow.trigger.event}</span>
-                          {flow.trigger.condition && <span className="text-bone-4"> when {flow.trigger.condition}</span>}
+                          {t('Trigger:', 'Déclencheur :')} <span className="text-bone-3">{flow.trigger.object}</span> {t('on', 'sur')} <span className="text-bone-3">{flow.trigger.event}</span>
+                          {flow.trigger.condition && <span className="text-bone-4"> {t('when', 'quand')} {flow.trigger.condition}</span>}
                         </div>
                       )}
                       {mermaid && <MermaidRenderer content={'```mermaid\n' + mermaid + '\n```'} />}
@@ -381,23 +392,26 @@ export default function ArchitectureReviewPanel({
         return (
           <div className="space-y-4">
             <p className="text-sm text-bone-4">
-              UI components are specified within the architecture's flow definitions and object page layouts.
+              {t(
+                "UI components are specified within the architecture's flow definitions and object page layouts.",
+                "Les composants d'interface sont décrits dans les flows de l'architecture et dans les mises en page des objets.",
+              )}
             </p>
             <div className="bg-ink border border-bone/10 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-bone-3 mb-2">Objects with UI Implications</h4>
+              <h4 className="text-sm font-medium text-bone-3 mb-2">{t('Objects with UI implications', "Objets qui touchent l'interface")}</h4>
               <div className="space-y-1">
                 {customObjs.filter(o => o.fields && o.fields.length > 5).slice(0, 10).map((obj, i) => (
                   <div key={i} className="text-xs text-bone-4 flex items-center gap-2">
                     <Layout className="w-3 h-3 text-indigo" />
                     <span className="text-brass font-mono">{obj.api_name}</span>
-                    <span>— {(obj.fields || []).length} fields, {obj.sharing_model || 'Private'}</span>
+                    <span>— {(obj.fields || []).length} {t('fields', 'champs')}, {obj.sharing_model || 'Private'}</span>
                   </div>
                 ))}
               </div>
             </div>
             {lwcFlows.length > 0 && (
               <div className="bg-ink border border-bone/10 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-bone-3 mb-2">Screen Flows</h4>
+                <h4 className="text-sm font-medium text-bone-3 mb-2">Screen flows</h4>
                 {lwcFlows.map((f, i) => (
                   <div key={i} className="text-sm text-bone-3">{f.label || f.api_name}</div>
                 ))}
@@ -409,7 +423,7 @@ export default function ArchitectureReviewPanel({
 
       case 'security': {
         const dm = archContent?.data_model;
-        if (!dm) return <EmptyTab label="Security" />;
+        if (!dm) return <EmptyTab />;
         const customObjs = dm.custom_objects || [];
         const sharingModels = new Map<string, string[]>();
         for (const obj of customObjs) {
@@ -426,7 +440,7 @@ export default function ArchitectureReviewPanel({
           <div className="space-y-4">
             {/* Sharing Model Summary */}
             <div className="bg-ink border border-bone/10 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-bone-3 mb-3">OWD / Sharing Model</h4>
+              <h4 className="text-sm font-medium text-bone-3 mb-3">{t('OWD / sharing model', 'OWD / modèle de partage')}</h4>
               <div className="space-y-2">
                 {Array.from(sharingModels.entries()).map(([model, objects]) => (
                   <div key={model} className="flex items-start gap-2">
@@ -459,7 +473,7 @@ export default function ArchitectureReviewPanel({
       }
 
       case 'wbs': {
-        if (wbsPhases.length === 0) return <EmptyTab label="WBS" hint="WBS data not available or had parse errors." />;
+        if (wbsPhases.length === 0) return <EmptyTab hint={t('WBS data not available or had parse errors.', 'WBS indisponible ou illisible (erreur de parsing).')} />;
         const ganttTasks = wbsToGanttTasks(wbsPhases);
         const totalTasks = wbsPhases.reduce((sum, p) => sum + (p.tasks?.length || 0), 0);
 
@@ -470,11 +484,11 @@ export default function ArchitectureReviewPanel({
                 {wbsPhases.length} phases
               </span>
               <span className="px-3 py-1 bg-sage/10 border border-sage/30 rounded-lg text-sage">
-                {totalTasks} tasks
+                {totalTasks} {t('tasks', 'tâches')}
               </span>
             </div>
             {ganttTasks.length > 0 && (
-              <GanttChart tasks={ganttTasks} title="Work Breakdown Structure" />
+              <GanttChart tasks={ganttTasks} title={t('Work breakdown structure', 'Découpage des travaux (WBS)')} />
             )}
             {/* Phase summary */}
             <div className="space-y-2">
@@ -482,7 +496,7 @@ export default function ArchitectureReviewPanel({
                 <div key={i} className="bg-ink border border-bone/10 rounded-lg px-4 py-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-bone-2">{phase.name}</span>
-                    <span className="text-xs text-bone-4">{(phase.tasks || []).length} tasks · {phase.duration_weeks || '?'}w</span>
+                    <span className="text-xs text-bone-4">{(phase.tasks || []).length} {t('tasks', 'tâches')} · {phase.duration_weeks || '?'} {t('wk', 'sem.')}</span>
                   </div>
                 </div>
               ))}
@@ -505,15 +519,20 @@ export default function ArchitectureReviewPanel({
             <Shield className="w-6 h-6 text-indigo" />
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-indigo mb-1">Architecture Review</h3>
+            <h3 className="text-lg font-semibold text-indigo mb-1">{t('Architecture review', "Revue d'architecture")}</h3>
             <p className="text-bone-3 text-sm">
-              Review Marcus's solution design across all dimensions before proceeding.
+              {t(
+                "Review Marcus's solution design across all dimensions before proceeding.",
+                'Relisez la conception de Marcus sous tous ses angles avant de continuer.',
+              )}
             </p>
 
             {coverageScore != null && (
               <div className="mt-3 flex items-center gap-3">
                 <span className="text-bone-4 text-sm">
-                  {revisionCount > 0 ? `Score after ${revisionCount} revision${revisionCount > 1 ? 's' : ''}:` : 'Coverage Score:'}
+                  {revisionCount > 0
+                    ? t(`Score after ${revisionCount} revision${revisionCount > 1 ? 's' : ''}:`, `Score après ${revisionCount} révision${revisionCount > 1 ? 's' : ''} :`)
+                    : t('Coverage score:', 'Score de couverture :')}
                 </span>
                 <span className={`text-2xl font-bold ${coverageScore >= 85 ? 'text-sage' : coverageScore >= 70 ? 'text-ochre' : 'text-error'}`}>
                   {Math.round(coverageScore)}%
@@ -523,7 +542,7 @@ export default function ArchitectureReviewPanel({
 
             {criticalGaps.length > 0 && (
               <div className="mt-3">
-                <p className="text-sm text-bone-4 font-medium mb-1">Critical Gaps ({criticalGaps.length}):</p>
+                <p className="text-sm text-bone-4 font-medium mb-1">{t(`Critical gaps (${criticalGaps.length}):`, `Écarts critiques (${criticalGaps.length}) :`)}</p>
                 <ul className="space-y-1 max-h-32 overflow-y-auto">
                   {criticalGaps.map((gap, i) => (
                     <li key={i} className="text-sm text-bone-3 flex items-start gap-2">
@@ -534,7 +553,7 @@ export default function ArchitectureReviewPanel({
                         <span className={`font-medium ${
                           gap.severity === 'high' ? 'text-error' : gap.severity === 'medium' ? 'text-ochre' : 'text-ochre'
                         }`}>[{gap.severity}]</span>{' '}
-                        {gap.what_is_missing || gap.gap || gap.id || 'Unknown gap'}
+                        {gap.what_is_missing || gap.gap || gap.id || t('Unknown gap', 'Écart non décrit')}
                       </span>
                     </li>
                   ))}
@@ -544,7 +563,7 @@ export default function ArchitectureReviewPanel({
 
             {uncoveredUseCases.length > 0 && (
               <div className="mt-3">
-                <p className="text-sm text-bone-4 font-medium mb-1">Uncovered Use Cases ({uncoveredUseCases.length}):</p>
+                <p className="text-sm text-bone-4 font-medium mb-1">{t(`Uncovered use cases (${uncoveredUseCases.length}):`, `Use cases non couverts (${uncoveredUseCases.length}) :`)}</p>
                 <ul className="space-y-0.5 max-h-24 overflow-y-auto">
                   {uncoveredUseCases.map((uc, i) => (
                     <li key={i} className="text-sm text-bone-3">
@@ -574,7 +593,7 @@ export default function ArchitectureReviewPanel({
               }`}
             >
               <Icon className="w-4 h-4" />
-              {tab.label}
+              {t(tab.label[0], tab.label[1])}
             </button>
           );
         })}
@@ -585,10 +604,12 @@ export default function ArchitectureReviewPanel({
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 text-indigo animate-spin" />
-            <span className="text-bone-4 ml-3">Loading architecture data...</span>
+            <span className="text-bone-4 ml-3">{t('Loading the architecture…', "Chargement de l'architecture…")}</span>
           </div>
-        ) : error ? (
-          <div className="bg-error/10 border border-error/30 rounded-lg p-4 text-error text-sm">{error}</div>
+        ) : error !== null ? (
+          <div className="bg-error/10 border border-error/30 rounded-lg p-4 text-error text-sm">
+            {error || t('Could not load the architecture.', "Échec du chargement de l'architecture.")}
+          </div>
         ) : (
           getTabContent()
         )}
@@ -599,10 +620,12 @@ export default function ArchitectureReviewPanel({
         <div className="px-5 pb-3 space-y-3" data-revue-architecture>
           <div>
             <p className="text-sm text-bone-3 mb-1">
-              Relisez section par section : « OK » ou « À modifier » avec un commentaire.
-              Marcus relira chaque commentaire et révisera les sections concernées.
+              {t(
+                'Review section by section: "OK", or "To change" with a comment. Marcus will read each comment and revise the sections concerned.',
+                'Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées.',
+              )}
             </p>
-            <p className="text-xs text-bone-4">{nb.ok} OK · {nb.aModifier} à modifier</p>
+            <p className="text-xs text-bone-4">{nb.ok} OK · {nb.aModifier} {t('to change', 'à modifier')}</p>
           </div>
           {archContent ? (
             <div className="max-h-[520px] overflow-y-auto border border-bone/10 rounded-lg p-3">
@@ -611,16 +634,16 @@ export default function ArchitectureReviewPanel({
               </ReviewProvider>
             </div>
           ) : (
-            <p className="text-xs text-bone-4 italic">Conception introuvable : seul le commentaire général est possible.</p>
+            <p className="text-xs text-bone-4 italic">{t('Solution design not found: only a general comment is possible.', 'Conception introuvable : seul le commentaire général est possible.')}</p>
           )}
           <label className="block text-sm text-bone-4 mb-2">
             <MessageSquare className="w-4 h-4 inline mr-1" />
-            Commentaire général sur l'architecture (relu par Marcus)
+            {t('General comment on the architecture (read by Marcus)', "Commentaire général sur l'architecture (relu par Marcus)")}
           </label>
           <textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Describe what needs to be revised in the architecture..."
+            placeholder={t('Describe what needs to be revised in the architecture…', "Décrivez ce qui doit être révisé dans l'architecture…")}
             className="w-full h-24 bg-ink-2 border border-bone/15 rounded-lg p-3 text-bone-2 placeholder-bone-4 focus:border-indigo focus:ring-1 focus:ring-indigo outline-none resize-y text-sm"
           />
         </div>
@@ -636,7 +659,7 @@ export default function ArchitectureReviewPanel({
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-sage text-bone font-medium rounded-xl hover:bg-sage/80 transition-all shadow-lg shadow-sage/25 disabled:opacity-50"
         >
           {isActioning ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-          {isActioning ? 'Processing...' : 'Approve Architecture'}
+          {isActioning ? t('Processing…', 'Traitement…') : t('Approve architecture', "Approuver l'architecture")}
         </button>
         <button
           onClick={() => {
@@ -646,14 +669,18 @@ export default function ArchitectureReviewPanel({
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo text-bone font-medium rounded-xl hover:bg-indigo/80 transition-all shadow-lg shadow-indigo/25 disabled:opacity-50"
         >
           <RotateCcw className="w-4 h-4" />
-          {isActioning ? 'Processing...' : showFeedback ? 'Submit & Revise' : 'Revise Architecture'}
+          {isActioning
+            ? t('Processing…', 'Traitement…')
+            : showFeedback
+              ? t('Send & revise', 'Envoyer et réviser')
+              : t('Revise architecture', "Réviser l'architecture")}
         </button>
         {showFeedback && (
           <button
             onClick={() => { setShowFeedback(false); setFeedback(''); setReviewError(''); }}
             className="text-sm text-bone-4 hover:text-bone transition-colors"
           >
-            Cancel
+            {t('Cancel', 'Annuler')}
           </button>
         )}
       </div>
@@ -661,10 +688,11 @@ export default function ArchitectureReviewPanel({
   );
 }
 
-function EmptyTab({ label, hint }: { label: string; hint?: string }) {
+function EmptyTab({ hint }: { hint?: string }) {
+  const { t } = useLang();
   return (
     <div className="flex flex-col items-center justify-center py-12 text-bone-4 text-sm">
-      <p>No {label} data found in the architecture deliverables.</p>
+      <p>{t('Nothing found for this tab in the architecture deliverables.', "Rien trouvé pour cet onglet dans les livrables d'architecture.")}</p>
       {hint && <p className="text-bone-4 text-xs mt-1">{hint}</p>}
     </div>
   );

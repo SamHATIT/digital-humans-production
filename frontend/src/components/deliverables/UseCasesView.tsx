@@ -14,6 +14,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronRight, Loader2, User, Zap } from 'lucide-react';
 import { api } from '../../services/api';
+import { useLang } from '../../contexts/LangContext';
 import ReadableValue from './ReadableValue';
 import {
   asArray, asObjects, asText, asTextList, isObject, pick, pickText,
@@ -36,12 +37,14 @@ const CHAMPS_CONNUS = new Set([
   'preconditions', 'postconditions', 'salesforce_components',
 ]);
 
-function criteres(v: Json): string[] {
+type T = <V>(en: V, fr: V) => V;
+
+function criteres(v: Json, t: T): string[] {
   return asArray(v)
     .map((c) => {
       if (isObject(c)) {
-        const g = asText(c.given), w = asText(c.when), t = asText(c.then);
-        if (g || w || t) return [g && `Étant donné ${g}`, w && `quand ${w}`, t && `alors ${t}`].filter(Boolean).join(', ');
+        const g = asText(c.given), w = asText(c.when), th = asText(c.then);
+        if (g || w || th) return [g && t(`Given ${g}`, `Étant donné ${g}`), w && t(`when ${w}`, `quand ${w}`), th && t(`then ${th}`, `alors ${th}`)].filter(Boolean).join(', ');
         return asTextList([c]).join('');
       }
       return asText(c);
@@ -92,7 +95,8 @@ function Bloc({ titre, children }: { titre: string; children: React.ReactNode })
 }
 
 function Liste({ items, ordered = false }: { items: string[]; ordered?: boolean }) {
-  if (!items.length) return <p className="text-xs text-bone-4 italic">non renseigné</p>;
+  const { t } = useLang();
+  if (!items.length) return <p className="text-xs text-bone-4 italic">{t('not specified', 'non renseigné')}</p>;
   const Tag = ordered ? 'ol' : 'ul';
   return (
     <Tag className={`${ordered ? 'list-decimal' : 'list-disc'} pl-5 space-y-0.5 text-sm text-bone-2`}>
@@ -102,6 +106,7 @@ function Liste({ items, ordered = false }: { items: string[]; ordered?: boolean 
 }
 
 export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: string }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const comp = isObject(uc.salesforce_components) ? uc.salesforce_components : undefined;
   const objets = asTextList(pick(uc, 'sf_objects') ?? comp?.objects);
@@ -117,10 +122,10 @@ export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: s
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="font-mono text-xs text-brass">{id}</span>
-            <span className="text-sm text-bone">{pickText(uc, 'title') || <em className="text-bone-4">sans titre</em>}</span>
+            <span className="text-sm text-bone">{pickText(uc, 'title') || <em className="text-bone-4">{t('untitled', 'sans titre')}</em>}</span>
           </div>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-bone-4">
-            <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />{pickText(uc, 'actor') || 'acteur non renseigné'}</span>
+            <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />{pickText(uc, 'actor') || t('actor not specified', 'acteur non renseigné')}</span>
             {pickText(uc, 'trigger') && (
               <span className="inline-flex items-center gap-1"><Zap className="w-3 h-3" />{pickText(uc, 'trigger')}</span>
             )}
@@ -129,10 +134,10 @@ export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: s
       </button>
       {open && (
         <div className="px-4 pb-4 space-y-3 border-t border-bone/10 pt-3">
-          {asTextList(uc.preconditions).length > 0 && <Bloc titre="Préconditions"><Liste items={asTextList(uc.preconditions)} /></Bloc>}
-          <Bloc titre="Scénario principal"><Liste items={asTextList(uc.main_flow)} ordered /></Bloc>
+          {asTextList(uc.preconditions).length > 0 && <Bloc titre={t('Preconditions', 'Préconditions')}><Liste items={asTextList(uc.preconditions)} /></Bloc>}
+          <Bloc titre={t('Main flow', 'Scénario principal')}><Liste items={asTextList(uc.main_flow)} ordered /></Bloc>
           {alt.length > 0 && (
-            <Bloc titre="Scénarios alternatifs">
+            <Bloc titre={t('Alternative flows', 'Scénarios alternatifs')}>
               <ul className="space-y-1 text-sm text-bone-2">
                 {alt.map((f, i) => (
                   <li key={i}>
@@ -143,8 +148,8 @@ export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: s
               </ul>
             </Bloc>
           )}
-          <Bloc titre="Critères d'acceptation"><Liste items={criteres(uc.acceptance_criteria)} /></Bloc>
-          {asTextList(uc.postconditions).length > 0 && <Bloc titre="Postconditions"><Liste items={asTextList(uc.postconditions)} /></Bloc>}
+          <Bloc titre={t('Acceptance criteria', "Critères d'acceptation")}><Liste items={criteres(uc.acceptance_criteria, t)} /></Bloc>
+          {asTextList(uc.postconditions).length > 0 && <Bloc titre={t('Postconditions', 'Postconditions')}><Liste items={asTextList(uc.postconditions)} /></Bloc>}
           {(objets.length > 0 || champs.length > 0 || autos.length > 0) && (
             <Bloc titre="Salesforce">
               <div className="space-y-1.5">
@@ -155,7 +160,7 @@ export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: s
             </Bloc>
           )}
           {Object.keys(extras).length > 0 && (
-            <Bloc titre="Autres informations"><ReadableValue value={extras} depth={1} /></Bloc>
+            <Bloc titre={t('Other information', 'Autres informations')}><ReadableValue value={extras} depth={1} /></Bloc>
           )}
         </div>
       )}
@@ -163,27 +168,33 @@ export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: s
   );
 }
 
+/** Groupe des UC sans BR parente : clé vide, libellé traduit à
+ * l'affichage, placé en dernier (comme l'ancien « Sans BR » après « BR-… »). */
+const SANS_BR = '';
+
 function grouperParBr(items: { br: string; uc: JsonObject | null; raw?: string | null; id: string }[]) {
   const groupes = new Map<string, typeof items>();
   for (const it of items) {
-    const k = it.br || 'Sans BR';
+    const k = it.br || SANS_BR;
     if (!groupes.has(k)) groupes.set(k, []);
     groupes.get(k)!.push(it);
   }
-  return [...groupes.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+  return [...groupes.entries()].sort(([a], [b]) =>
+    a === SANS_BR ? 1 : b === SANS_BR ? -1 : a.localeCompare(b, undefined, { numeric: true }));
 }
 
 function GroupesBr({ items, titres }: {
   items: { br: string; uc: JsonObject | null; raw?: string | null; id: string }[];
   titres?: Record<string, string>;
 }) {
+  const { t } = useLang();
   const groupes = useMemo(() => grouperParBr(items), [items]);
   return (
     <div className="space-y-4">
       {groupes.map(([br, ucs]) => (
         <section key={br} data-br={br}>
           <h5 className="text-sm text-bone-3 mb-2">
-            <span className="font-mono text-brass mr-2">{br}</span>
+            <span className="font-mono text-brass mr-2">{br === SANS_BR ? t('No BR', 'Sans BR') : br}</span>
             {titres?.[br] && <span className="text-bone-2">{titres[br]}</span>}
             <span className="ml-2 text-xs text-bone-4">{ucs.length} UC</span>
           </h5>
@@ -194,7 +205,7 @@ function GroupesBr({ items, titres }: {
               ) : (
                 <div key={u.id} className="border border-ochre/30 bg-ochre/5 rounded-lg p-3">
                   <p className="text-xs text-ochre flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5" /> {u.id} : réponse d'Olivia non structurée (parsing en échec), texte brut conservé
+                    <AlertTriangle className="w-3.5 h-3.5" /> {u.id}{t(": Olivia's answer could not be parsed, raw text kept", " : réponse d'Olivia non structurée (parsing en échec), texte brut conservé")}
                   </p>
                   <pre className="mt-2 text-xs text-bone-3 whitespace-pre-wrap max-h-40 overflow-y-auto">{u.raw}</pre>
                 </div>
@@ -209,6 +220,7 @@ function GroupesBr({ items, titres }: {
 
 /** `ba_use_cases` : UC en ligne (forme ancienne) ou pointeur vers la base. */
 export function BaUseCasesView({ data, executionId }: { data: JsonObject; executionId?: number }) {
+  const { t } = useLang();
   const enLigne = asObjects(data.use_cases);
   const pointeur = asText(data.storage) === 'database-first';
   const [items, setItems] = useState<UseCaseItem[] | null>(null);
@@ -225,28 +237,31 @@ export function BaUseCasesView({ data, executionId }: { data: JsonObject; execut
 
   if (!pointeur) {
     if (!enLigne.length) {
-      return <p className="text-sm text-bone-4 italic">Aucun use case dans ce livrable ({asText(data.total_ucs) || 0} annoncé).</p>;
+      return <p className="text-sm text-bone-4 italic">{t(`No use case in this deliverable (${asText(data.total_ucs) || 0} announced).`, `Aucun use case dans ce livrable (${asText(data.total_ucs) || 0} annoncé).`)}</p>;
     }
     return (
       <GroupesBr items={enLigne.map((uc, i) => ({
-        br: pickText(uc, 'parent_br') || 'Sans BR', uc, id: pickText(uc, 'id') || `UC-${i + 1}`,
+        br: pickText(uc, 'parent_br'), uc, id: pickText(uc, 'id') || `UC-${i + 1}`,
       }))} />
     );
   }
-  if (!executionId) return <p className="text-sm text-error">Use cases stockés en base : identifiant d'exécution manquant pour les lire.</p>;
-  if (error) return <p className="text-sm text-error">Lecture des use cases impossible : {error}</p>;
-  if (!items) return <p className="text-sm text-bone-4 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Lecture des use cases…</p>;
+  if (!executionId) return <p className="text-sm text-error">{t('Use cases are stored in the database: the execution id needed to read them is missing.', "Use cases stockés en base : identifiant d'exécution manquant pour les lire.")}</p>;
+  if (error) return <p className="text-sm text-error">{t('Could not read the use cases:', 'Lecture des use cases impossible :')} {error}</p>;
+  if (!items) return <p className="text-sm text-bone-4 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> {t('Reading the use cases…', 'Lecture des use cases…')}</p>;
   const annonce = Number(data.total_ucs);
   return (
     <div className="space-y-3">
       <p className="text-xs text-bone-4">
-        {items.length} use case{items.length > 1 ? 's' : ''} lu{items.length > 1 ? 's' : ''} en base
+        {t(
+          `${items.length} use case${items.length > 1 ? 's' : ''} read from the database`,
+          `${items.length} use case${items.length > 1 ? 's' : ''} lu${items.length > 1 ? 's' : ''} en base`,
+        )}
         {Number.isFinite(annonce) && annonce !== items.length && (
-          <span className="text-ochre"> — le livrable en annonce {annonce}</span>
+          <span className="text-ochre">{t(` — the deliverable announces ${annonce}`, ` — le livrable en annonce ${annonce}`)}</span>
         )}
       </p>
       <GroupesBr items={items.map((it) => ({
-        br: it.parent_ref || pickText(it.content || undefined, 'parent_br') || 'Sans BR',
+        br: it.parent_ref || pickText(it.content || undefined, 'parent_br'),
         uc: it.parse_success ? it.content : null,
         raw: it.content_raw,
         id: it.item_id,
@@ -257,6 +272,7 @@ export function BaUseCasesView({ data, executionId }: { data: JsonObject; execut
 
 /** `research_analyst_uc_digest` : synthèse d'Emma, par BR. */
 export function UcDigestView({ data }: { data: JsonObject }) {
+  const { t } = useLang();
   const digest = isObject(data.digest) ? data.digest : data;
   const parBr = isObject(digest.by_requirement) ? digest.by_requirement : {};
   const clusters = isObject(data.clusters) ? asObjects(data.clusters.clusters) : [];
@@ -271,7 +287,7 @@ export function UcDigestView({ data }: { data: JsonObject }) {
   return (
     <div className="space-y-4">
       {asText(digest.total_use_cases_analyzed) && (
-        <p className="text-xs text-bone-4">{asText(digest.total_use_cases_analyzed)} use cases analysés · {entrees.length} BR</p>
+        <p className="text-xs text-bone-4">{t(`${asText(digest.total_use_cases_analyzed)} use cases analysed · ${entrees.length} BR`, `${asText(digest.total_use_cases_analyzed)} use cases analysés · ${entrees.length} BR`)}</p>
       )}
       {entrees.length > 0 && (
         <div className="space-y-2">
@@ -288,17 +304,17 @@ export function UcDigestView({ data }: { data: JsonObject }) {
                   {asText(b.uc_count) && <span className="ml-2 text-xs text-bone-4">{asText(b.uc_count)} UC</span>}
                 </h5>
                 <div className="mt-2 grid md:grid-cols-2 gap-3">
-                  <Bloc titre="Objets"><Tags items={asTextList(b.sf_objects)} tone="indigo" /></Bloc>
-                  {champs.length > 0 && <Bloc titre="Champs"><Liste items={champs} /></Bloc>}
+                  <Bloc titre={t('Objects', 'Objets')}><Tags items={asTextList(b.sf_objects)} tone="indigo" /></Bloc>
+                  {champs.length > 0 && <Bloc titre={t('Fields', 'Champs')}><Liste items={champs} /></Bloc>}
                   {asArray(b.automations).length > 0 && (
-                    <Bloc titre="Automatisations"><Liste items={asTextList(b.automations, 'type', 'purpose')} /></Bloc>
+                    <Bloc titre={t('Automation', 'Automatisations')}><Liste items={asTextList(b.automations, 'type', 'purpose')} /></Bloc>
                   )}
                   {asArray(b.ui_components).length > 0 && (
-                    <Bloc titre="Interface"><Liste items={asTextList(b.ui_components, 'name', 'type', 'purpose')} /></Bloc>
+                    <Bloc titre={t('Interface', 'Interface')}><Liste items={asTextList(b.ui_components, 'name', 'type', 'purpose')} /></Bloc>
                   )}
                 </div>
                 {asArray(b.key_acceptance_criteria).length > 0 && (
-                  <div className="mt-2"><Bloc titre="Critères d'acceptation clés"><Liste items={criteres(b.key_acceptance_criteria)} /></Bloc></div>
+                  <div className="mt-2"><Bloc titre={t('Key acceptance criteria', "Critères d'acceptation clés")}><Liste items={criteres(b.key_acceptance_criteria, t)} /></Bloc></div>
                 )}
               </section>
             );
@@ -306,12 +322,12 @@ export function UcDigestView({ data }: { data: JsonObject }) {
         </div>
       )}
       {clusters.length > 0 && (
-        <Bloc titre="Regroupements (clusters)"><ReadableValue value={clusters} depth={1} /></Bloc>
+        <Bloc titre={t('Clusters', 'Regroupements (clusters)')}><ReadableValue value={clusters} depth={1} /></Bloc>
       )}
-      {transverses && <Bloc titre="Préoccupations transverses"><ReadableValue value={transverses} depth={1} /></Bloc>}
-      {recommandations.length > 0 && <Bloc titre="Recommandations"><ReadableValue value={recommandations} depth={1} /></Bloc>}
-      {volumes && <Bloc titre="Volumétrie estimée"><ReadableValue value={volumes} depth={1} /></Bloc>}
-      {Object.keys(extras).length > 0 && <Bloc titre="Autres informations"><ReadableValue value={extras} depth={1} /></Bloc>}
+      {transverses && <Bloc titre={t('Cross-cutting concerns', 'Préoccupations transverses')}><ReadableValue value={transverses} depth={1} /></Bloc>}
+      {recommandations.length > 0 && <Bloc titre={t('Recommendations', 'Recommandations')}><ReadableValue value={recommandations} depth={1} /></Bloc>}
+      {volumes && <Bloc titre={t('Estimated data volumes', 'Volumétrie estimée')}><ReadableValue value={volumes} depth={1} /></Bloc>}
+      {Object.keys(extras).length > 0 && <Bloc titre={t('Other information', 'Autres informations')}><ReadableValue value={extras} depth={1} /></Bloc>}
     </div>
   );
 }

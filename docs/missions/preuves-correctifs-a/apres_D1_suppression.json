@@ -1,0 +1,64 @@
+{
+  "avec_suppression": {
+    "supprimer": true,
+    "avantSuppression": {
+      "barre": "1 OK 1 to change 27 not reviewed 0 edited",
+      "aide": "Mark a requirement \"To change\" and comment: Olivia will read each comment when writing its use cases."
+    },
+    "apresSuppression": {
+      "barre": "1 OK 0 to change 27 not reviewed 0 edited",
+      "aide": "Mark a requirement \"To change\" and comment: Olivia will read each comment when writing its use cases.",
+      "br001_affichee": 0
+    },
+    "envois": {
+      "delete": [
+        "http://127.0.0.1:3023/api/br/item/1842"
+      ],
+      "validate_all": 1,
+      "resume": [
+        {
+          "annotations": [
+            {
+              "element_id": "BR-002",
+              "type_livrable": "business_requirement",
+              "statut": "ok",
+              "commentaire": null
+            }
+          ]
+        }
+      ]
+    },
+    "erreurs": []
+  },
+  "controle_sans_suppression": {
+    "supprimer": false,
+    "avantSuppression": {
+      "barre": "1 OK 1 to change 27 not reviewed 0 edited",
+      "aide": "Mark a requirement \"To change\" and comment: Olivia will read each comment when writing its use cases."
+    },
+    "apresSuppression": null,
+    "envois": {
+      "delete": [],
+      "validate_all": 1,
+      "resume": [
+        {
+          "annotations": [
+            {
+              "element_id": "BR-001",
+              "type_livrable": "business_requirement",
+              "statut": "a_modifier",
+              "commentaire": "Also handle billing@ (correctifs A)."
+            },
+            {
+              "element_id": "BR-002",
+              "type_livrable": "business_requirement",
+              "statut": "ok",
+              "commentaire": null
+            }
+          ]
+        }
+      ]
+    },
+    "erreurs": []
+  }
+}

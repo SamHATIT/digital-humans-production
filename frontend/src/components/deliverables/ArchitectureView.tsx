@@ -19,8 +19,10 @@
  * écrit par Marcus est affiché en le disant.
  */
 import { useMemo, useState } from 'react';
+import { useLang } from '../../contexts/LangContext';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import MermaidRenderer from '../MermaidRenderer';
+import Coupable from './Coupable';
 import ReadableValue from './ReadableValue';
 import { ElementReview } from './review';
 import { erdDepuisJson, relationsDe } from './erd';
@@ -33,8 +35,9 @@ import {
 
 interface Colonne { titre: string; valeur: (o: JsonObject) => string; mono?: boolean; survol?: (o: JsonObject) => string }
 
-function Tableau({ lignes, colonnes, vide = 'aucun élément' }: { lignes: JsonObject[]; colonnes: Colonne[]; vide?: string }) {
-  if (!lignes.length) return <p className="text-xs text-bone-4 italic">{vide}</p>;
+function Tableau({ lignes, colonnes, vide }: { lignes: JsonObject[]; colonnes: Colonne[]; vide?: string }) {
+  const { t } = useLang();
+  if (!lignes.length) return <p className="text-xs text-bone-4 italic">{vide ?? t('none', 'aucun élément')}</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs border-collapse">
@@ -47,8 +50,8 @@ function Tableau({ lignes, colonnes, vide = 'aucun élément' }: { lignes: JsonO
           {lignes.map((l, i) => (
             <tr key={i} className="border-t border-bone/10 align-top">
               {colonnes.map((c) => (
-                <td key={c.titre} title={c.survol?.(l) || (c.valeur(l).length > 160 ? c.valeur(l) : undefined)} className={`px-2 py-1.5 ${c.mono ? 'font-mono text-brass' : 'text-bone-2'} whitespace-pre-wrap max-w-[360px]`}>
-                  <span className="line-clamp-4">{c.valeur(l) || '—'}</span>
+                <td key={c.titre} title={c.survol?.(l) || (c.valeur(l).length > 160 ? c.valeur(l) : undefined)} className={`px-2 py-1.5 ${c.mono ? 'font-mono text-brass' : 'text-bone-2'} whitespace-pre-wrap max-w-[360px] [overflow-wrap:anywhere]`}>
+                  <span className="line-clamp-4">{c.valeur(l) ? <Coupable texte={c.valeur(l)} /> : '—'}</span>
                 </td>
               ))}
             </tr>
@@ -59,11 +62,12 @@ function Tableau({ lignes, colonnes, vide = 'aucun élément' }: { lignes: JsonO
   );
 }
 
-const t = (...keys: string[]) => (o: JsonObject) => pickText(o, ...keys);
+const champ = (...keys: string[]) => (o: JsonObject) => pickText(o, ...keys);
 const liste = (...keys: string[]) => (o: JsonObject) => asTextList(pick(o, ...keys)).join(', ');
 /** Colonne « UC » : un compteur, la liste complète au survol (une liste
  * d'identifiants se coupe aux tirets et étire toute la ligne). */
 const colonneUc = (...keys: string[]): Colonne => ({
+  // « UC » : sigle identique dans les deux langues.
   titre: 'UC',
   valeur: (o) => { const n = asTextList(pick(o, ...keys)).length; return n ? `${n} UC` : ''; },
   survol: liste(...keys),
@@ -100,6 +104,7 @@ function Sous({ titre, children }: { titre: string; children: React.ReactNode })
 // ---------------------------------------------------------------- modèle de données
 
 function ObjetLigne({ o, standard }: { o: JsonObject; standard: boolean }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const api = pickText(o, 'api_name', 'object', 'name');
   const champs = asObjects(pick(o, 'fields', 'custom_fields'));
@@ -107,30 +112,35 @@ function ObjetLigne({ o, standard }: { o: JsonObject; standard: boolean }) {
     <>
       <tr className="border-t border-bone/10 align-top" data-objet={api}>
         <td className="px-2 py-1.5">
-          <button type="button" onClick={() => setOpen((x) => !x)} className="flex items-center gap-1 font-mono text-brass">
-            {champs.length > 0 ? (open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />) : <span className="w-3" />}
-            {api}
+          <button type="button" onClick={() => setOpen((x) => !x)} className="flex items-start gap-1 font-mono text-brass text-left">
+            {champs.length > 0 ? (open ? <ChevronDown className="w-3 h-3 mt-0.5 shrink-0" /> : <ChevronRight className="w-3 h-3 mt-0.5 shrink-0" />) : <span className="w-3 shrink-0" />}
+            <span><Coupable texte={api} /></span>
           </button>
         </td>
-        <td className="px-2 py-1.5 text-bone-2">{pickText(o, 'label') || '—'}</td>
-        <td className="px-2 py-1.5 text-bone-4">{standard ? 'standard' : 'personnalisé'}</td>
-        <td className="px-2 py-1.5 text-bone-3 max-w-[280px]" title={pickText(o, 'purpose', 'description')}>
-          <span className={open ? '' : 'line-clamp-2'}>{pickText(o, 'purpose', 'description') || '—'}</span>
+        {/* D2 : la nature passe sous le libellé (une colonne de moins). */}
+        <td className="px-2 py-1.5 text-bone-2">
+          {pickText(o, 'label') || '—'}
+          <span className="block text-[10px] text-bone-4">{standard ? t('standard', 'standard') : t('custom', 'personnalisé')}</span>
+        </td>
+        {/* D2 : le rôle se lit en entier (plus de line-clamp), et un jeton long
+            se coupe au lieu d'élargir la colonne. */}
+        <td className="px-2 py-1.5 text-bone-3 min-w-[9rem] [overflow-wrap:anywhere]">
+          {pickText(o, 'purpose', 'description') || '—'}
         </td>
         <td className="px-2 py-1.5 text-bone-3 text-right">{champs.length}</td>
         <td className="px-2 py-1.5"><ElementReview elementId={`data_model:${api}`} type="architecture" compact /></td>
       </tr>
       {open && champs.length > 0 && (
         <tr>
-          <td colSpan={6} className="px-6 pb-3">
+          <td colSpan={5} className="px-6 pb-3">
             <Tableau
               lignes={champs}
               colonnes={[
-                { titre: 'Champ', valeur: t('api_name', 'name'), mono: true },
-                { titre: 'Type', valeur: t('type') },
-                { titre: 'Requis', valeur: (f) => (f.required === true ? 'oui' : f.required === false ? 'non' : '') },
-                { titre: 'Description', valeur: t('description', 'purpose', 'label') },
-                { titre: 'Valeurs', valeur: liste('values') },
+                { titre: t('Field', 'Champ'), valeur: champ('api_name', 'name'), mono: true },
+                { titre: 'Type', valeur: champ('type') },
+                { titre: t('Required', 'Requis'), valeur: (f) => (f.required === true ? t('yes', 'oui') : f.required === false ? t('no', 'non') : '') },
+                { titre: 'Description', valeur: champ('description', 'purpose', 'label') },
+                { titre: t('Values', 'Valeurs'), valeur: liste('values') },
               ]}
             />
           </td>
@@ -141,6 +151,7 @@ function ObjetLigne({ o, standard }: { o: JsonObject; standard: boolean }) {
 }
 
 function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
+  const { t } = useLang();
   const custom = asObjects(dm.custom_objects);
   const standard = asObjects(dm.standard_objects);
   const rels = relationsDe(dm);
@@ -150,12 +161,12 @@ function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
   const extras = Object.fromEntries(Object.entries(dm).filter(([k]) => !connus.has(k)));
   return (
     <>
-      <Sous titre={`Objets (${custom.length} personnalisés, ${standard.length} standard)`}>
+      <Sous titre={t(`Objects (${custom.length} custom, ${standard.length} standard)`, `Objets (${custom.length} personnalisés, ${standard.length} standard)`)}>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-ink-2 text-bone-4">
-                {['Objet', 'Libellé', 'Nature', 'Rôle', 'Champs', ''].map((h) => (
+                {[t('Object', 'Objet'), t('Label', 'Libellé'), t('Purpose', 'Rôle'), t('Fields', 'Champs'), ''].map((h) => (
                   <th key={h} className="text-left px-2 py-1.5 font-medium">{h}</th>
                 ))}
               </tr>
@@ -167,29 +178,29 @@ function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
           </table>
         </div>
       </Sous>
-      <Sous titre={`Relations (${rels.length})`}>
+      <Sous titre={t(`Relationships (${rels.length})`, `Relations (${rels.length})`)}>
         <Tableau
           lignes={rels as unknown as JsonObject[]}
           colonnes={[
-            { titre: 'Parent', valeur: t('parent'), mono: true },
-            { titre: 'Enfant', valeur: t('enfant'), mono: true },
-            { titre: 'Type', valeur: t('type') },
-            { titre: 'Champ', valeur: t('champ') },
-            { titre: 'Cardinalité', valeur: t('cardinalite') },
+            { titre: 'Parent', valeur: champ('parent'), mono: true },
+            { titre: t('Child', 'Enfant'), valeur: champ('enfant'), mono: true },
+            { titre: 'Type', valeur: champ('type') },
+            { titre: t('Field', 'Champ'), valeur: champ('champ') },
+            { titre: t('Cardinality', 'Cardinalité'), valeur: champ('cardinalite') },
           ]}
-          vide="aucune relation décrite"
+          vide={t('no relationship described', 'aucune relation décrite')}
         />
       </Sous>
       {erd ? (
-        <Sous titre="Diagramme (généré depuis les relations)">
-          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erd + '\n```'} /></div>
+        <Sous titre={t('Diagram (generated from the relationships)', 'Diagramme (généré depuis les relations)')}>
+          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erd + '\n```'} lisible /></div>
         </Sous>
       ) : erdMarcus ? (
-        <Sous titre="Diagramme fourni par Marcus (aucune relation structurée à dessiner)">
-          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erdMarcus + '\n```'} /></div>
+        <Sous titre={t('Diagram provided by Marcus (no structured relationship to draw)', 'Diagramme fourni par Marcus (aucune relation structurée à dessiner)')}>
+          <div className="bg-ink rounded-lg p-2"><MermaidRenderer content={'```mermaid\n' + erdMarcus + '\n```'} lisible /></div>
         </Sous>
       ) : null}
-      {Object.keys(extras).length > 0 && <Sous titre="Autres éléments"><ReadableValue value={extras} depth={1} /></Sous>}
+      {Object.keys(extras).length > 0 && <Sous titre={t('Other items', 'Autres éléments')}><ReadableValue value={extras} depth={1} /></Sous>}
     </>
   );
 }
@@ -197,6 +208,7 @@ function ModeleDeDonnees({ dm }: { dm: JsonObject }) {
 // ---------------------------------------------------------------- automatisations
 
 function Automatisations({ ad }: { ad: JsonObject }) {
+  const { t } = useLang();
   const flows = asObjects(ad.flows);
   const triggers = [...asObjects(ad.apex_triggers), ...asObjects(ad.triggers)];
   const classes = asObjects(ad.apex_classes);
@@ -214,80 +226,81 @@ function Automatisations({ ad }: { ad: JsonObject }) {
     <>
       <Sous titre={`Flows (${flows.length})`}>
         <Tableau lignes={flows} colonnes={[
-          { titre: 'Flow', valeur: t('api_name', 'name'), mono: true },
-          { titre: 'Type', valeur: t('type') },
-          { titre: 'Déclencheur', valeur: declencheur },
-          { titre: 'Rôle', valeur: t('purpose', 'label', 'key_logic') },
+          { titre: 'Flow', valeur: champ('api_name', 'name'), mono: true },
+          { titre: 'Type', valeur: champ('type') },
+          { titre: t('Trigger', 'Déclencheur'), valeur: declencheur },
+          { titre: t('Purpose', 'Rôle'), valeur: champ('purpose', 'label', 'key_logic') },
           colonneUc('uc_refs', 'use_cases'),
         ]} />
       </Sous>
       {triggers.length > 0 && (
-        <Sous titre={`Triggers Apex (${triggers.length})`}>
+        <Sous titre={t(`Apex triggers (${triggers.length})`, `Triggers Apex (${triggers.length})`)}>
           <Tableau lignes={triggers} colonnes={[
-            { titre: 'Trigger', valeur: t('name'), mono: true },
-            { titre: 'Objet', valeur: t('object') },
-            { titre: 'Événements', valeur: liste('events', 'operations') },
-            { titre: 'Handler', valeur: t('handler_class') },
-            { titre: 'Logique', valeur: (o) => pickText(o, 'logic_summary', 'purpose', 'justification') || asTextList(o.key_logic).join(' ; ') },
+            { titre: 'Trigger', valeur: champ('name'), mono: true },
+            { titre: t('Object', 'Objet'), valeur: champ('object') },
+            { titre: t('Events', 'Événements'), valeur: liste('events', 'operations') },
+            { titre: 'Handler', valeur: champ('handler_class') },
+            { titre: t('Logic', 'Logique'), valeur: (o) => pickText(o, 'logic_summary', 'purpose', 'justification') || asTextList(o.key_logic).join(' ; ') },
           ]} />
         </Sous>
       )}
       {classes.length > 0 && (
-        <Sous titre={`Classes Apex (${classes.length})`}>
+        <Sous titre={t(`Apex classes (${classes.length})`, `Classes Apex (${classes.length})`)}>
           <Tableau lignes={classes} colonnes={[
-            { titre: 'Classe', valeur: t('name'), mono: true },
-            { titre: 'Type', valeur: t('type') },
-            { titre: 'Rôle', valeur: t('purpose', 'description') },
+            { titre: t('Class', 'Classe'), valeur: champ('name'), mono: true },
+            { titre: 'Type', valeur: champ('type') },
+            { titre: t('Purpose', 'Rôle'), valeur: champ('purpose', 'description') },
             colonneUc('uc_refs'),
           ]} />
         </Sous>
       )}
       {jobs.length > 0 && (
-        <Sous titre={`Traitements planifiés (${jobs.length})`}>
+        <Sous titre={t(`Scheduled jobs (${jobs.length})`, `Traitements planifiés (${jobs.length})`)}>
           <Tableau lignes={jobs} colonnes={[
-            { titre: 'Job', valeur: t('name'), mono: true },
-            { titre: 'Type', valeur: t('type') },
-            { titre: 'Fréquence', valeur: t('schedule', 'frequency') },
-            { titre: 'Rôle', valeur: t('purpose', 'logic', 'scope') },
+            { titre: 'Job', valeur: champ('name'), mono: true },
+            { titre: 'Type', valeur: champ('type') },
+            { titre: t('Frequency', 'Fréquence'), valeur: champ('schedule', 'frequency') },
+            { titre: t('Purpose', 'Rôle'), valeur: champ('purpose', 'logic', 'scope') },
           ]} />
         </Sous>
       )}
       {events.length > 0 && (
         <Sous titre={`Platform events (${events.length})`}>
           <Tableau lignes={events} colonnes={[
-            { titre: 'Événement', valeur: t('api_name', 'name'), mono: true },
-            { titre: 'Rôle', valeur: t('purpose') },
-            { titre: 'Champs', valeur: (o) => asTextList(o.fields, 'api_name', 'name').join(', ') },
+            { titre: t('Event', 'Événement'), valeur: champ('api_name', 'name'), mono: true },
+            { titre: t('Purpose', 'Rôle'), valeur: champ('purpose') },
+            { titre: t('Fields', 'Champs'), valeur: (o) => asTextList(o.fields, 'api_name', 'name').join(', ') },
           ]} />
         </Sous>
       )}
       {regles.length > 0 && (
-        <Sous titre={`Règles de validation (${regles.length})`}>
+        <Sous titre={t(`Validation rules (${regles.length})`, `Règles de validation (${regles.length})`)}>
           <Tableau lignes={regles} colonnes={[
-            { titre: 'Objet', valeur: t('object'), mono: true },
-            { titre: 'Formule', valeur: t('formula') },
-            { titre: 'Message', valeur: t('error_message') },
+            { titre: t('Object', 'Objet'), valeur: champ('object'), mono: true },
+            { titre: t('Formula', 'Formule'), valeur: champ('formula') },
+            { titre: 'Message', valeur: champ('error_message') },
           ]} />
         </Sous>
       )}
-      {Object.keys(extras).length > 0 && <Sous titre="Autres éléments"><ReadableValue value={extras} depth={1} /></Sous>}
+      {Object.keys(extras).length > 0 && <Sous titre={t('Other items', 'Autres éléments')}><ReadableValue value={extras} depth={1} /></Sous>}
     </>
   );
 }
 
 // ---------------------------------------------------------------- conception complète
 
-const TITRES: Record<string, string> = {
-  data_model: 'Modèle de données',
-  automation_design: 'Automatisations',
-  integration_points: 'Intégrations',
-  security_model: 'Sécurité',
-  ui_components: 'Interface utilisateur',
-  technical_considerations: "Décisions d'architecture",
-  risks: 'Risques',
-  reporting: 'Reporting',
-  queues: "Files d'attente",
-  uc_traceability: 'Traçabilité des use cases',
+/** Titres de section [anglais, français]. */
+const TITRES: Record<string, [string, string]> = {
+  data_model: ['Data model', 'Modèle de données'],
+  automation_design: ['Automation', 'Automatisations'],
+  integration_points: ['Integrations', 'Intégrations'],
+  security_model: ['Security', 'Sécurité'],
+  ui_components: ['User interface', 'Interface utilisateur'],
+  technical_considerations: ['Architecture decisions', "Décisions d'architecture"],
+  risks: ['Risks', 'Risques'],
+  reporting: ['Reporting', 'Reporting'],
+  queues: ['Queues', "Files d'attente"],
+  uc_traceability: ['Use case traceability', 'Traçabilité des use cases'],
 };
 const ORDRE = Object.keys(TITRES);
 const META = new Set(['artifact_id', 'title', 'parse_error', 'raw', 'revision_notes', 'generated_at']);
@@ -299,6 +312,7 @@ function compte(v: unknown): number | undefined {
 }
 
 export function SolutionDesignView({ data }: { data: JsonObject }) {
+  const { t } = useLang();
   const dm = isObject(data.data_model) ? data.data_model : undefined;
   const ad = isObject(data.automation_design) ? data.automation_design : undefined;
   const autres = Object.keys(data).filter((k) => !META.has(k) && !ORDRE.includes(k));
@@ -308,42 +322,42 @@ export function SolutionDesignView({ data }: { data: JsonObject }) {
       {asText(data.title) && <p className="text-sm text-bone-2">{asText(data.title)}</p>}
       {dm && (
         <div className="flex flex-wrap gap-2 text-xs">
-          <span className="px-2 py-1 bg-indigo/10 border border-indigo/30 rounded text-indigo">{asArray(dm.custom_objects).length} objets personnalisés</span>
-          <span className="px-2 py-1 bg-bone/5 border border-bone/20 rounded text-bone-4">{asArray(dm.standard_objects).length} objets standard</span>
-          <span className="px-2 py-1 bg-plum/10 border border-plum/30 rounded text-plum">{relationsDe(dm).length} relations</span>
+          <span className="px-2 py-1 bg-indigo/10 border border-indigo/30 rounded text-indigo">{asArray(dm.custom_objects).length} {t('custom objects', 'objets personnalisés')}</span>
+          <span className="px-2 py-1 bg-bone/5 border border-bone/20 rounded text-bone-4">{asArray(dm.standard_objects).length} {t('standard objects', 'objets standard')}</span>
+          <span className="px-2 py-1 bg-plum/10 border border-plum/30 rounded text-plum">{relationsDe(dm).length} {t('relationships', 'relations')}</span>
           {ad && <span className="px-2 py-1 bg-sage/10 border border-sage/30 rounded text-sage">{asArray(ad.flows).length} flows</span>}
         </div>
       )}
-      <ElementReview elementId="architecture" type="architecture" label="Architecture dans son ensemble :" />
+      <ElementReview elementId="architecture" type="architecture" label={t('Architecture as a whole:', 'Architecture dans son ensemble :')} />
       {notes !== undefined && (
-        <Section titre="Notes de révision" defaultOpen><ReadableValue value={notes} depth={1} /></Section>
+        <Section titre={t('Revision notes', 'Notes de révision')} defaultOpen><ReadableValue value={notes} depth={1} /></Section>
       )}
       {ORDRE.filter((k) => data[k] !== undefined).map((k) => (
-        <Section key={k} titre={TITRES[k]} elementId={k} compte={k === 'data_model' || k === 'automation_design' ? undefined : compte(data[k])} defaultOpen={k === 'data_model'}>
+        <Section key={k} titre={t(...TITRES[k])} elementId={k} compte={k === 'data_model' || k === 'automation_design' ? undefined : compte(data[k])} defaultOpen={k === 'data_model'}>
           {k === 'data_model' && dm ? <ModeleDeDonnees dm={dm} />
             : k === 'automation_design' && ad ? <Automatisations ad={ad} />
             : k === 'integration_points' ? (
               <Tableau lignes={asObjects(data[k])} colonnes={[
-                { titre: 'Intégration', valeur: t('name', 'system'), mono: true },
-                { titre: 'Sens', valeur: t('direction') },
-                { titre: 'Méthode', valeur: t('method', 'implementation') },
-                { titre: 'Fréquence', valeur: t('frequency') },
+                { titre: t('Integration', 'Intégration'), valeur: champ('name', 'system'), mono: true },
+                { titre: t('Direction', 'Sens'), valeur: champ('direction') },
+                { titre: t('Method', 'Méthode'), valeur: champ('method', 'implementation') },
+                { titre: t('Frequency', 'Fréquence'), valeur: champ('frequency') },
                 { titre: 'Auth.', valeur: (o) => (isObject(o.auth) ? pickText(o.auth, 'type') : '') || pickText(o, 'authentication', 'named_credential') },
-                { titre: 'Rôle', valeur: t('purpose', 'data') },
+                { titre: t('Purpose', 'Rôle'), valeur: champ('purpose', 'data') },
               ]} />
             ) : k === 'technical_considerations' ? (
               <Tableau lignes={asObjects(data[k])} colonnes={[
-                { titre: 'Sujet', valeur: t('topic', 'category') },
-                { titre: 'Décision / constat', valeur: t('decision', 'consideration') },
-                { titre: 'Justification', valeur: t('rationale', 'approach', 'solution', 'recommendation') },
-                { titre: 'Atténuation / compromis', valeur: (o) => [pickText(o, 'mitigation'), pickText(o, 'trade_offs')].filter(Boolean).join(' — ') },
+                { titre: t('Topic', 'Sujet'), valeur: champ('topic', 'category') },
+                { titre: t('Decision / finding', 'Décision / constat'), valeur: champ('decision', 'consideration') },
+                { titre: t('Rationale', 'Justification'), valeur: champ('rationale', 'approach', 'solution', 'recommendation') },
+                { titre: t('Mitigation / trade-offs', 'Atténuation / compromis'), valeur: (o) => [pickText(o, 'mitigation'), pickText(o, 'trade_offs')].filter(Boolean).join(' — ') },
               ]} />
             ) : k === 'risks' ? (
               <Tableau lignes={asObjects(data[k])} colonnes={[
-                { titre: 'Risque', valeur: t('risk', 'description', 'risk_id') },
-                { titre: 'Probabilité', valeur: t('probability') },
-                { titre: 'Impact', valeur: t('impact') },
-                { titre: 'Atténuation', valeur: t('mitigation') },
+                { titre: t('Risk', 'Risque'), valeur: champ('risk', 'description', 'risk_id') },
+                { titre: t('Likelihood', 'Probabilité'), valeur: champ('probability') },
+                { titre: 'Impact', valeur: champ('impact') },
+                { titre: t('Mitigation', 'Atténuation'), valeur: champ('mitigation') },
               ]} />
             ) : <ReadableValue value={data[k]} depth={1} />}
         </Section>
@@ -357,18 +371,21 @@ export function SolutionDesignView({ data }: { data: JsonObject }) {
 
 // ---------------------------------------------------------------- as-is
 
-const TITRES_ASIS: Record<string, string> = {
-  executive_summary: 'Synthèse', summary: 'Synthèse',
-  organization: 'Organisation', org_context: "Contexte de l'org",
-  data_model_summary: 'Modèle de données', automation_summary: 'Automatisations',
-  code_summary: 'Code', integration_summary: 'Intégrations', security_summary: 'Sécurité',
-  ui_summary: 'Interface', reporting_analytics_summary: 'Reporting', limits_summary: 'Limites',
-  standard_objects: 'Objets standard', technical_debt: 'Dette technique',
-  recommendations: 'Recommandations', opportunities: 'Opportunités', risk_assessment: 'Risques',
-  next_steps: 'Prochaines étapes',
+/** Titres de l'as-is [anglais, français]. */
+const TITRES_ASIS: Record<string, [string, string]> = {
+  executive_summary: ['Summary', 'Synthèse'], summary: ['Summary', 'Synthèse'],
+  organization: ['Organization', 'Organisation'], org_context: ['Org context', "Contexte de l'org"],
+  data_model_summary: ['Data model', 'Modèle de données'], automation_summary: ['Automation', 'Automatisations'],
+  code_summary: ['Code', 'Code'], integration_summary: ['Integrations', 'Intégrations'], security_summary: ['Security', 'Sécurité'],
+  ui_summary: ['Interface', 'Interface'], reporting_analytics_summary: ['Reporting', 'Reporting'], limits_summary: ['Limits', 'Limites'],
+  standard_objects: ['Standard objects', 'Objets standard'], technical_debt: ['Technical debt', 'Dette technique'],
+  recommendations: ['Recommendations', 'Recommandations'], opportunities: ['Opportunities', 'Opportunités'], risk_assessment: ['Risks', 'Risques'],
+  next_steps: ['Next steps', 'Prochaines étapes'],
 };
 
 export function AsIsView({ data }: { data: JsonObject }) {
+  const { t } = useLang();
+  const titre = (k: string) => (TITRES_ASIS[k] ? t(...TITRES_ASIS[k]) : humanize(k));
   const cles = Object.keys(data).filter((k) => !META.has(k));
   const ordonnees = [...Object.keys(TITRES_ASIS).filter((k) => cles.includes(k)), ...cles.filter((k) => !(k in TITRES_ASIS))];
   return (
@@ -376,9 +393,9 @@ export function AsIsView({ data }: { data: JsonObject }) {
       {asText(data.title) && <p className="text-sm text-bone-2">{asText(data.title)}</p>}
       {ordonnees.map((k, i) => (
         typeof data[k] === 'string' ? (
-          <div key={k}><Sous titre={TITRES_ASIS[k] || humanize(k)}><p className="text-sm text-bone-2 whitespace-pre-wrap">{asText(data[k])}</p></Sous></div>
+          <div key={k}><Sous titre={titre(k)}><p className="text-sm text-bone-2 whitespace-pre-wrap">{asText(data[k])}</p></Sous></div>
         ) : (
-          <Section key={k} titre={TITRES_ASIS[k] || humanize(k)} compte={Array.isArray(data[k]) ? compte(data[k]) : undefined} defaultOpen={i < 2}>
+          <Section key={k} titre={titre(k)} compte={Array.isArray(data[k]) ? compte(data[k]) : undefined} defaultOpen={i < 2}>
             <ReadableValue value={data[k]} depth={1} />
           </Section>
         )
@@ -390,6 +407,7 @@ export function AsIsView({ data }: { data: JsonObject }) {
 // ---------------------------------------------------------------- WBS
 
 export function WbsView({ data }: { data: JsonObject }) {
+  const { t } = useLang();
   const phases = asObjects(data.phases);
   const effort = phases.flatMap((p) => asObjects(p.tasks)).reduce((s, tk) => s + (Number(tk.effort_days) || 0), 0);
   const nbTaches = phases.reduce((s, p) => s + asArray(p.tasks).length, 0);
@@ -398,36 +416,36 @@ export function WbsView({ data }: { data: JsonObject }) {
   return (
     <div className="space-y-2">
       {asText(data.title) && <p className="text-sm text-bone-2">{asText(data.title)}</p>}
-      <p className="text-xs text-bone-4">{phases.length} phases · {nbTaches} tâches · {effort} jours-homme estimés</p>
+      <p className="text-xs text-bone-4">{t(`${phases.length} phases · ${nbTaches} tasks · ${effort} person-days estimated`, `${phases.length} phases · ${nbTaches} tâches · ${effort} jours-homme estimés`)}</p>
       {phases.map((p, i) => (
         <Section key={i} titre={`${pickText(p, 'id')} ${pickText(p, 'name')}`.trim()} compte={asArray(p.tasks).length} defaultOpen={i === 0}>
           <div className="text-xs text-bone-4 space-y-0.5">
-            {asText(p.duration_weeks) && <p>Durée : {asText(p.duration_weeks)} semaine(s)</p>}
-            {pickText(p, 'entry_criteria') && <p>Entrée : {pickText(p, 'entry_criteria')}</p>}
-            {pickText(p, 'exit_criteria') && <p>Sortie : {pickText(p, 'exit_criteria')}</p>}
+            {asText(p.duration_weeks) && <p>{t('Duration:', 'Durée :')} {asText(p.duration_weeks)} {t('week(s)', 'semaine(s)')}</p>}
+            {pickText(p, 'entry_criteria') && <p>{t('Entry:', 'Entrée :')} {pickText(p, 'entry_criteria')}</p>}
+            {pickText(p, 'exit_criteria') && <p>{t('Exit:', 'Sortie :')} {pickText(p, 'exit_criteria')}</p>}
           </div>
           <Tableau lignes={asObjects(p.tasks)} colonnes={[
-            { titre: 'Tâche', valeur: t('id'), mono: true },
-            { titre: 'Intitulé', valeur: t('name') },
-            { titre: 'Agent', valeur: t('assigned_agent') },
-            { titre: 'Jours', valeur: t('effort_days') },
-            { titre: 'Dépend de', valeur: liste('dependencies') },
+            { titre: t('Task', 'Tâche'), valeur: champ('id'), mono: true },
+            { titre: t('Name', 'Intitulé'), valeur: champ('name') },
+            { titre: 'Agent', valeur: champ('assigned_agent') },
+            { titre: t('Days', 'Jours'), valeur: champ('effort_days') },
+            { titre: t('Depends on', 'Dépend de'), valeur: liste('dependencies') },
             colonneUc('uc_refs'),
           ]} />
         </Section>
       ))}
       {asArray(data.milestones).length > 0 && (
-        <Section titre="Jalons" compte={asArray(data.milestones).length}>
+        <Section titre={t('Milestones', 'Jalons')} compte={asArray(data.milestones).length}>
           <Tableau lignes={asObjects(data.milestones)} colonnes={[
-            { titre: 'Jalon', valeur: t('id'), mono: true },
-            { titre: 'Intitulé', valeur: t('name') },
-            { titre: 'Échéance', valeur: (o) => pickText(o, 'target_date') || (asText(o.target_week) ? `semaine ${asText(o.target_week)}` : '') },
-            { titre: 'Critères', valeur: (o) => asTextList(pick(o, 'criteria', 'success_criteria')).join(' ; ') },
+            { titre: t('Milestone', 'Jalon'), valeur: champ('id'), mono: true },
+            { titre: t('Name', 'Intitulé'), valeur: champ('name') },
+            { titre: t('Due', 'Échéance'), valeur: (o) => pickText(o, 'target_date') || (asText(o.target_week) ? t(`week ${asText(o.target_week)}`, `semaine ${asText(o.target_week)}`) : '') },
+            { titre: t('Criteria', 'Critères'), valeur: (o) => asTextList(pick(o, 'criteria', 'success_criteria')).join(' ; ') },
           ]} />
         </Section>
       )}
       {data.critical_path !== undefined && (
-        <Section titre="Chemin critique"><ReadableValue value={data.critical_path} depth={1} /></Section>
+        <Section titre={t('Critical path', 'Chemin critique')}><ReadableValue value={data.critical_path} depth={1} /></Section>
       )}
       {autres.map((k) => <Section key={k} titre={humanize(k)}><ReadableValue value={data[k]} depth={1} /></Section>)}
     </div>

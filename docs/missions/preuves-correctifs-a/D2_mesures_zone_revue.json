@@ -1,0 +1,122 @@
+{
+  "en_1440": {
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 1172,
+        "scrollW": 1172,
+        "clientW": 1172,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier"
+  },
+  "en_768": {
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 676,
+        "scrollW": 676,
+        "clientW": 676,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier"
+  },
+  "fr_1440": {
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 1122,
+        "scrollW": 1122,
+        "clientW": 1122,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 1172,
+        "scrollW": 1172,
+        "clientW": 1172,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier"
+  },
+  "fr_768": {
+    "revue_svg": {
+      "rendu_w": 2148,
+      "viewBox_w": 2148,
+      "echelle": 1
+    },
+    "revue_tables_zone": [
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      },
+      {
+        "table_w": 626,
+        "scrollW": 626,
+        "clientW": 626,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_tables_onglet": [
+      {
+        "table_w": 676,
+        "scrollW": 676,
+        "clientW": 676,
+        "overflowX": "auto"
+      }
+    ],
+    "revue_texte": "Relisez section par section : « OK » ou « À modifier » avec un commentaire. Marcus relira chaque commentaire et révisera les sections concernées. 1 OK · 1 à modifier"
+  }
+}

@@ -59,3 +59,24 @@ export function compter(state: { annotations: Record<string, Annotation> }) {
   };
 }
 
+
+/** La revue réduite aux éléments encore présents (correctifs du lot A, D1) :
+ * l'annotation d'une BR supprimée après coup ne compte plus et n'est pas
+ * envoyée. */
+export function restreindre(
+  state: { annotations: Record<string, Annotation> },
+  idsPresents: Iterable<string>,
+): { annotations: Record<string, Annotation> } {
+  const presents = new Set(idsPresents);
+  return {
+    annotations: Object.fromEntries(Object.entries(state.annotations).filter(([id]) => presents.has(id))),
+  };
+}
+
+/** Compteurs de revue sur les éléments présents : « sans avis » = présents −
+ * OK − à modifier. */
+export function compterRevue(state: { annotations: Record<string, Annotation> }, idsPresents: Iterable<string>) {
+  const ids = [...new Set(idsPresents)];
+  const { ok, aModifier } = compter(restreindre(state, ids));
+  return { ok, aModifier, sansAvis: Math.max(0, ids.length - ok - aModifier) };
+}

@@ -14,6 +14,8 @@
 import { useContext } from 'react';
 import { Check, PencilLine, X } from 'lucide-react';
 
+import { useLang } from '../../contexts/LangContext';
+
 import { ReviewContext, type ReviewState, type Statut, type TypeLivrable } from './reviewState';
 
 export function ReviewProvider({ state, children }: { state: ReviewState; children: React.ReactNode }) {
@@ -32,6 +34,7 @@ export function ElementReview({
   compact?: boolean;
 }) {
   const ctx = useContext(ReviewContext);
+  const { t } = useLang();
   if (!ctx) return null;
   const current = ctx.annotations[elementId];
   const choose = (statut: Statut) => {
@@ -64,10 +67,10 @@ export function ElementReview({
           onClick={() => choose('a_modifier')}
           className={`${base} ${current?.statut === 'a_modifier' ? 'bg-error/15 border-error/50 text-error' : 'border-bone/15 text-bone-4 hover:text-error hover:border-error/40'}`}
         >
-          <PencilLine className="w-3 h-3" /> À modifier
+          <PencilLine className="w-3 h-3" /> {t('To change', 'À modifier')}
         </button>
         {current && (
-          <button type="button" onClick={() => ctx.clear(elementId)} className="text-bone-4 hover:text-bone" title="Retirer">
+          <button type="button" onClick={() => ctx.clear(elementId)} className="text-bone-4 hover:text-bone" title={t('Remove', 'Retirer')} aria-label={t('Remove', 'Retirer')}>
             <X className="w-3 h-3" />
           </button>
         )}
@@ -76,7 +79,7 @@ export function ElementReview({
         <textarea
           value={current.commentaire || ''}
           onChange={(e) => ctx.set({ ...current, commentaire: e.target.value })}
-          placeholder="Ce qui doit changer — l'agent relira ce commentaire à la relance."
+          placeholder={t('What should change — the agent will read this comment when it runs again.', "Ce qui doit changer — l'agent relira ce commentaire à la relance.")}
           className="w-full min-w-[260px] h-16 bg-ink-2 border border-error/30 rounded p-2 text-xs text-bone-2 placeholder-bone-4 focus:border-error outline-none resize-y"
         />
       )}
