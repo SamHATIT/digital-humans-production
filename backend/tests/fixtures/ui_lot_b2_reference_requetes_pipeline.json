@@ -1,0 +1,260 @@
+{
+ "anthropic/haiku_cache_eligible_temperature": [
+  {
+   "max_tokens": 8000,
+   "messages": [
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "claude-haiku-4-5-20251001",
+   "system": [
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "text": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+     "type": "text"
+    }
+   ],
+   "temperature": 0.4
+  }
+ ],
+ "anthropic/haiku_sans_systeme": [
+  {
+   "max_tokens": 8000,
+   "messages": [
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "claude-haiku-4-5-20251001",
+   "temperature": 0.4
+  }
+ ],
+ "anthropic/opus_cache_eligible": [
+  {
+   "max_tokens": 8000,
+   "messages": [
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "system": [
+    {
+     "cache_control": {
+      "type": "ephemeral"
+     },
+     "text": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+     "type": "text"
+    }
+   ]
+  }
+ ],
+ "anthropic/opus_cache_trop_court": [
+  {
+   "max_tokens": 8000,
+   "messages": [
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "system": "Tu es Diego, développeur Apex."
+  }
+ ],
+ "anthropic/opus_sans_cache": [
+  {
+   "max_tokens": 8000,
+   "messages": [
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "claude-opus-5-5",
+   "system": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce."
+  }
+ ],
+ "generate": [
+  {
+   "agent_type": "architect",
+   "cache_system": true,
+   "execution_id": 42,
+   "force_provider": null,
+   "max_tokens": 900,
+   "metadata": {},
+   "project_id": 7,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "sans_compte": false,
+   "subscription_tier": "team",
+   "system_prompt": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+   "task_type": null,
+   "temperature": 0.3,
+   "user_id": 1
+  },
+  {
+   "agent_type": "architect",
+   "cache_system": false,
+   "execution_id": 42,
+   "force_provider": null,
+   "max_tokens": 900,
+   "metadata": {},
+   "project_id": 7,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "sans_compte": false,
+   "subscription_tier": "free",
+   "system_prompt": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+   "task_type": null,
+   "temperature": 0.3,
+   "user_id": 1
+  },
+  {
+   "agent_type": "apex",
+   "cache_system": true,
+   "execution_id": 42,
+   "force_provider": null,
+   "max_tokens": 900,
+   "metadata": {},
+   "project_id": 7,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "sans_compte": false,
+   "subscription_tier": "pro",
+   "system_prompt": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+   "task_type": null,
+   "temperature": 0.3,
+   "user_id": 1
+  },
+  {
+   "agent_type": "apex",
+   "cache_system": false,
+   "execution_id": 42,
+   "force_provider": null,
+   "max_tokens": 900,
+   "metadata": {},
+   "project_id": 7,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "sans_compte": false,
+   "subscription_tier": null,
+   "system_prompt": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+   "task_type": null,
+   "temperature": 0.3,
+   "user_id": 1
+  }
+ ],
+ "generate_llm_response": [
+  {
+   "agent_type": "solution_architect",
+   "max_tokens": 1200,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "subscription_tier": "team",
+   "system_prompt": "Tu es Diego, développeur Apex.\n\nPLATFORM STATE (reference: Salesforce Summer 26, API 67.0):\n- Architect security on the user-mode-by-default paradigm (Summer 26): database operations honor FLS and sharing natively. Do not prescribe manual FLS/CRUD check layers in SDS security sections; identify and justify any explicit system-mode path instead.\n- Sharing architecture: Apex classes default to WITH SHARING (Summer 26). Any without-sharing service layer must be an explicit, documented architectural decision in the SDS.\n- Integration architecture: never design integrations on SOAP login() (retires Summer 27) or the Username-Password OAuth Flow (retires Winter 27). Specify External Client Apps with OAuth/JWT.\n- LWC architecture: prefer State Managers (GA, Summer 26) for shared page-level state over ad-hoc pubsub/LMS. Never specify file downloads via data: URIs (blocked by Lightning Web Security).\n- Sales Cloud is now Agentforce Sales; Service Cloud is now Agentforce Service; Data Cloud is now Data 360. Accept legacy names in input, use current names in deliverables.\n- Chatter is disabled by default in new orgs since Summer 26; Slack channels are the default collaboration surface.\nScheduled retirements to design around: SOAP login() (API 31.0-64.0) (Summer 27); Username-Password OAuth Flow (Winter 27)",
+   "temperature": 0.5,
+   "user_id": 1
+  },
+  {
+   "agent_type": "pm",
+   "max_tokens": 1200,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "subscription_tier": "team",
+   "system_prompt": "Tu es Diego, développeur Apex.",
+   "temperature": 0.5,
+   "user_id": 1
+  },
+  {
+   "agent_type": "apex_developer",
+   "max_tokens": 1200,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "subscription_tier": "team",
+   "system_prompt": "Tu es Diego, développeur Apex.\n\nPLATFORM STATE (reference: Salesforce Summer 26, API 67.0):\n- Database operations run in USER MODE by default (Summer 26). Do not add redundant manual FLS/CRUD checks that user mode already enforces. Use AccessLevel.SYSTEM_MODE explicitly and justify in a comment when system mode is genuinely required.\n- Apex classes without a sharing declaration default to WITH SHARING (Summer 26). Never write without sharing unless functionally required, and document the reason in a class-level comment.\n- SOAP login() (API 31.0-64.0) retires in Summer 27. Never generate integrations authenticating via SOAP username/password. Use OAuth with External Client Apps and JWT.\n- Username-Password OAuth Flow retires in Winter 27. Never generate integrations using this flow via Connected Apps.\n- Lightning Web Security blocks data: URIs for downloads. Generate files via supported APIs, never via data: URI links.\n- LWC State Managers are GA (Summer 26). Prefer them over ad-hoc pubsub or LMS for shared component state on the same page.\n- Target API version for all generated metadata, Apex and LWC: 67.0 unless the project explicitly declares another target_api_version.\n- Sales Cloud is now Agentforce Sales; Service Cloud is now Agentforce Service; Data Cloud is now Data 360. Accept legacy names in input, use current names in deliverables.\n- Chatter is disabled by default in new orgs since Summer 26; Slack channels are the default collaboration surface.\nScheduled retirements to design around: SOAP login() (API 31.0-64.0) (Summer 27); Username-Password OAuth Flow (Winter 27)",
+   "temperature": 0.5,
+   "user_id": 1
+  },
+  {
+   "agent_type": "qa_tester",
+   "max_tokens": 1200,
+   "prompt": "Rédige la section modèle de données du SDS.",
+   "subscription_tier": "team",
+   "system_prompt": "Tu es Diego, développeur Apex.\n\nPLATFORM STATE (reference: Salesforce Summer 26, API 67.0):\nRELEASE-AWARE REVIEW CHECKLIST - flag as an issue any of the following in reviewed code:\n- Any without sharing class lacking a documented justification (with sharing is the default since Summer 26).\n- Redundant manual FLS/CRUD checks duplicating what user-mode DML already enforces, or unjustified AccessLevel.SYSTEM_MODE.\n- Any integration using SOAP login() or the Username-Password OAuth Flow (both retiring).\n- File downloads generated via data: URIs (blocked by Lightning Web Security).\n- Metadata/code targeting an API version below 67.0 without a declared project target_api_version.",
+   "temperature": 0.5,
+   "user_id": 1
+  }
+ ],
+ "gpu_local": [
+  {
+   "json": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "max_tokens": 3000,
+    "messages": [
+     {
+      "content": "Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce. Tu es Marcus, architecte Salesforce.",
+      "role": "system"
+     },
+     {
+      "content": "Rédige la section modèle de données du SDS.",
+      "role": "user"
+     }
+    ],
+    "model": "nemotron-bolt",
+    "temperature": 0.7
+   },
+   "url": "http://127.0.0.1:18084/v1/chat/completions"
+  },
+  {
+   "json": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    },
+    "max_tokens": 3000,
+    "messages": [
+     {
+      "content": "Rédige la section modèle de données du SDS.",
+      "role": "user"
+     }
+    ],
+    "model": "nemotron-bolt",
+    "temperature": 0.7
+   },
+   "url": "http://127.0.0.1:18084/v1/chat/completions"
+  }
+ ],
+ "ollama": [
+  {
+   "json": {
+    "model": "mistral",
+    "options": {
+     "num_predict": 500,
+     "temperature": 0.2
+    },
+    "prompt": "Rédige la section modèle de données du SDS.",
+    "stream": false,
+    "system": "Tu es Diego, développeur Apex."
+   },
+   "url": "http://127.0.0.1:11434/api/generate"
+  }
+ ],
+ "openai": [
+  {
+   "max_tokens": 500,
+   "messages": [
+    {
+     "content": "Tu es Diego, développeur Apex.",
+     "role": "system"
+    },
+    {
+     "content": "Rédige la section modèle de données du SDS.",
+     "role": "user"
+    }
+   ],
+   "model": "gpt-4o",
+   "temperature": 0.2
+  }
+ ]
+}
