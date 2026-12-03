@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { X, ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, ChevronDown, ChevronUp, FileText, Loader2, Network } from 'lucide-react';
 import { api, files } from '../services/api';
 import MermaidRenderer, { extractMermaidBlocks } from './MermaidRenderer';
 import StructuredRenderer from './StructuredRenderer';
@@ -131,6 +132,18 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
               : t(`Phase ${phaseNumber} — Deliverables`, `Phase ${phaseNumber} — Livrables`)}
           </h3>
         </div>
+        <div className="flex items-center gap-2">
+        {/* Lot C : vues interactives (carte des UC, schéma, couverture) pour les phases 2 et 3. */}
+        {(phaseNumber === 2 || phaseNumber === 3) && (
+          <Link
+            to={`/execution/${executionId}/vues?vue=${phaseNumber === 2 ? 'carte' : 'schema'}`}
+            data-lien-vues
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-brass border border-brass/40 hover:bg-brass/10 rounded-lg"
+          >
+            <Network className="w-3.5 h-3.5" />
+            {t('Interactive views', 'Vues interactives')}
+          </Link>
+        )}
         <button
           onClick={onClose}
           aria-label={t('Close', 'Fermer')}
@@ -138,6 +151,7 @@ export default function DeliverableViewer({ executionId, phaseNumber, onClose }:
         >
           <X className="w-5 h-5" />
         </button>
+        </div>
       </div>
 
       {/* Content */}

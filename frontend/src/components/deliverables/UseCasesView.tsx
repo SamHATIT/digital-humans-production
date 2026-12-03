@@ -105,9 +105,10 @@ function Liste({ items, ordered = false }: { items: string[]; ordered?: boolean 
   );
 }
 
-export function UseCaseCard({ uc, fallbackId }: { uc: JsonObject; fallbackId?: string }) {
+export function UseCaseCard({ uc, fallbackId, defaultOpen = false }: { uc: JsonObject; fallbackId?: string; defaultOpen?: boolean }) {
   const { t } = useLang();
-  const [open, setOpen] = useState(false);
+  // Lot C : le panneau de la carte ouvre l'UC déplié.
+  const [open, setOpen] = useState(defaultOpen);
   const comp = isObject(uc.salesforce_components) ? uc.salesforce_components : undefined;
   const objets = asTextList(pick(uc, 'sf_objects') ?? comp?.objects);
   const champs = asTextList(pick(uc, 'sf_fields') ?? comp?.fields);
