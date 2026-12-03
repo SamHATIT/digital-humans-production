@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+ok 1 - lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+  ---
+  duration_ms: 4.124891
+  type: 'test'
+  ...
+# Subtest: lireUcs : parent_br du contenu quand parent_ref manque
+ok 2 - lireUcs : parent_br du contenu quand parent_ref manque
+  ---
+  duration_ms: 0.180152
+  type: 'test'
+  ...
+# Subtest: cleObjet : casse et suffixe descriptif ignorés
+ok 3 - cleObjet : casse et suffixe descriptif ignorés
+  ---
+  duration_ms: 0.279144
+  type: 'test'
+  ...
+# Subtest: filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+ok 4 - filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+  ---
+  duration_ms: 1.196257
+  type: 'test'
+  ...
+# Subtest: optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+ok 5 - optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+  ---
+  duration_ms: 9.53885
+  type: 'test'
+  ...
+# Subtest: indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+ok 6 - indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+  ---
+  duration_ms: 0.824412
+  type: 'test'
+  ...
+# Subtest: objetsDuModele : personnalisés et standard, champs des deux conventions
+ok 7 - objetsDuModele : personnalisés et standard, champs des deux conventions
+  ---
+  duration_ms: 0.389005
+  type: 'test'
+  ...
+# Subtest: relationsDeObjet : parent ou enfant, polymorphe scindé
+ok 8 - relationsDeObjet : parent ou enfant, polymorphe scindé
+  ---
+  duration_ms: 0.427176
+  type: 'test'
+  ...
+# Subtest: automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+ok 9 - automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+  ---
+  duration_ms: 1.494722
+  type: 'test'
+  ...
+# Subtest: ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+ok 10 - ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+  ---
+  duration_ms: 0.520297
+  type: 'test'
+  ...
+# Subtest: identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+ok 11 - identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+  ---
+  duration_ms: 0.271614
+  type: 'test'
+  ...
+# Subtest: sectionDe : catégorie ou chemin cible vers une section de Marcus
+ok 12 - sectionDe : catégorie ou chemin cible vers une section de Marcus
+  ---
+  duration_ms: 0.172272
+  type: 'test'
+  ...
+# Subtest: ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+ok 13 - ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+  ---
+  duration_ms: 0.801681
+  type: 'test'
+  ...
+# Subtest: ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+ok 14 - ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+  ---
+  duration_ms: 0.414627
+  type: 'test'
+  ...
+# Subtest: ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+ok 15 - ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+  ---
+  duration_ms: 0.313264
+  type: 'test'
+  ...
+# Subtest: trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+ok 16 - trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+  ---
+  duration_ms: 0.508337
+  type: 'test'
+  ...
+# Subtest: scoreGlobal et scoresParSection : trois familles
+ok 17 - scoreGlobal et scoresParSection : trois familles
+  ---
+  duration_ms: 0.287904
+  type: 'test'
+  ...
+# Subtest: couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+ok 18 - couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+  ---
+  duration_ms: 1.645474
+  type: 'test'
+  ...
+# Subtest: choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+ok 19 - choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+  ---
+  duration_ms: 0.344535
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217.58723
