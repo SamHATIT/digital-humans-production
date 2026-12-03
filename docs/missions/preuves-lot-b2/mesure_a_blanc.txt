@@ -1,0 +1,32 @@
+{
+ "agent": "sophie",
+ "execution": 189,
+ "partie_fixe_caracteres": 7262,
+ "partie_fixe_jetons_estimes": 1816,
+ "partie_variable_caracteres": [
+  7833,
+  7833
+ ],
+ "contexte_projet": {
+  "caracteres": 7576,
+  "jetons_estimes": 1894,
+  "troncatures": []
+ }
+}
+À blanc : aucun appel. Ajouter --appeler pour la mesure réelle (2 appels Anthropic).
+{
+ "agent": "marcus",
+ "execution": 189,
+ "partie_fixe_caracteres": 7114,
+ "partie_fixe_jetons_estimes": 1779,
+ "partie_variable_caracteres": [
+  6283,
+  6283
+ ],
+ "contexte_projet": {
+  "caracteres": 6026,
+  "jetons_estimes": 1507,
+  "troncatures": []
+ }
+}
+À blanc : aucun appel. Ajouter --appeler pour la mesure réelle (2 appels Anthropic).
