@@ -19,7 +19,9 @@ Usage (depuis backend/, avec le .env du worktree) :
     python scripts/mesure_cache_chat_anthropic.py --execution 189 --agent sophie            # à blanc : tailles seulement
     python scripts/mesure_cache_chat_anthropic.py --execution 189 --agent sophie --appeler  # 2 appels Anthropic
 Options : --modele claude-opus|claude-sonnet (défaut claude-opus, profil cloud) ;
-          --pause 5 (secondes entre les deux tours).
+          --pause 5 (secondes entre les deux tours) ;
+          --execution-2 N : second tour sur une AUTRE exécution (autre projet) — la partie
+          fixe étant identique, il doit lire le cache écrit par le premier.
 """
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ MESSAGES = {
 }
 
 
-def construire(execution_id: int, agent: str):
+def construire(execution_id: int, agent: str, execution_2: int | None = None):
     from app.database import SessionLocal
     from app.models.execution import Execution
     from app.models.project import Project
@@ -54,8 +56,13 @@ def construire(execution_id: int, agent: str):
         profil = get_chat_profile(agent)
         contexte = contexte_projet_chat.construire(db, project, execution_id, agent)
         tours = []
-        for message in MESSAGES[agent]:
-            fixe, variable = openui_chat.parties_systeme(profil["system_prompt"], project.name, message, contexte.texte)
+        for i, message in enumerate(MESSAGES[agent]):
+            projet, ctx = project, contexte
+            if i == 1 and execution_2:
+                execution2 = db.query(Execution).filter(Execution.id == execution_2).one()
+                projet = db.query(Project).filter(Project.id == execution2.project_id).one()
+                ctx = contexte_projet_chat.construire(db, projet, execution_2, agent)
+            fixe, variable = openui_chat.parties_systeme(profil["system_prompt"], projet.name, message, ctx.texte)
             tours.append((fixe, variable, f"\nClient: {message}\n\n{profil['name']}:"))
         return profil, tours, contexte
     finally:
@@ -68,10 +75,11 @@ def main() -> int:
     ap.add_argument("--agent", choices=sorted(MESSAGES), default="sophie")
     ap.add_argument("--modele", choices=["claude-opus", "claude-sonnet"], default="claude-opus")
     ap.add_argument("--pause", type=float, default=5.0)
+    ap.add_argument("--execution-2", type=int, default=None)
     ap.add_argument("--appeler", action="store_true", help="faire les 2 appels Anthropic (sinon : à blanc)")
     args = ap.parse_args()
 
-    profil, tours, contexte = construire(args.execution, args.agent)
+    profil, tours, contexte = construire(args.execution, args.agent, args.execution_2)
     fixe0 = tours[0][0]
     assert all(t[0] == fixe0 for t in tours), "la partie fixe doit être identique d'un tour à l'autre"
     print(json.dumps({
