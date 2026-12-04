@@ -1,0 +1,17 @@
+--  carte : aucun UC (0 use cases lus · 0 BR
+0 non structuré
+Conforme aux 0 annoncés
+Acteur
+Tous les acteurs
+Objet Salesforce
+Tous les objets
+BR
+Toutes les BR
+Recherche
+Effacer les f)
+--  schéma : aucun nœud cliquable (11 objets décrits, 0 relations. Cliquez sur un objet du schéma ou de la liste.  Account Asset Case Certificate__c Contact Enrollment__c Learning_Module__c Modul)
+ok  sans ERD : la liste ouvre le panneau
+ok  couverture : 0 écarts listés
+
+erreurs console/page (0) :
+

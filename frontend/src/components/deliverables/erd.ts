@@ -2,7 +2,7 @@
  * Relations et diagramme Mermaid du modèle de données de Marcus
  * (UI adaptative, lot A / A2). Séparé du composant pour le rechargement à chaud.
  */
-import { asObjects, pickText, type JsonObject } from './json';
+import { asObjects, pickText, type JsonObject } from './json.ts';
 
 export interface Relation { parent: string; enfant: string; type: string; champ: string; cardinalite: string }
 
@@ -24,7 +24,8 @@ export function relationsDe(dm: JsonObject): Relation[] {
     .filter((r) => r.parent && r.enfant);
 }
 
-const ident = (s: string) => s.replace(/[^A-Za-z0-9_]/g, '_').replace(/^_+|_+$/g, '') || 'Objet';
+/** Identifiant Mermaid d'un objet (le même sert à retrouver son nœud dans le SVG, lot C). */
+export const ident = (s: string) => s.replace(/[^A-Za-z0-9_]/g, '_').replace(/^_+|_+$/g, '') || 'Objet';
 
 /** erDiagram Mermaid généré depuis les relations du JSON de Marcus. */
 export function erdDepuisJson(dm: JsonObject): string | null {

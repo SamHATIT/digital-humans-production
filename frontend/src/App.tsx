@@ -19,6 +19,7 @@ const BRValidationPage        = lazy(() => import('./pages/BRValidationPage'));
 const ExecutionPage           = lazy(() => import('./pages/ExecutionPage'));
 const ExecutionMonitoringPage = lazy(() => import('./pages/ExecutionMonitoringPage'));
 const BuildMonitoringPage     = lazy(() => import('./pages/BuildMonitoringPage'));
+const VuesInteractivesPage    = lazy(() => import('./pages/VuesInteractivesPage'));
 const ProjectDetailPage       = lazy(() => import('./pages/ProjectDetailPage'));
 const AgentTesterPage         = lazy(() => import('./pages/AgentTesterPage'));
 const Pricing                 = lazy(() => import('./pages/Pricing'));
@@ -195,6 +196,17 @@ function App() {
               <ProtectedRoute>
                 <AppShell>
                   <ExecutionMonitoringPage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
+          {/* UI adaptative, lot C — vues interactives (use cases, schéma, couverture) */}
+          <Route
+            path="/execution/:executionId/vues"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <VuesInteractivesPage />
                 </AppShell>
               </ProtectedRoute>
             }

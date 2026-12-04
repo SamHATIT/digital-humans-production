@@ -1,0 +1,6 @@
+cite insensible à la casse: 2 échec(s) ['not ok 9 - automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif', 'not ok 13 - ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités']
+cleObjet sensible à la casse: 4 échec(s) ['not ok 3 - cleObjet : casse et suffixe descriptif ignorés', 'not ok 4 - filtrerUcs : acteur, objet, BR, texte, et leur combinaison', 'not ok 5 - optionsCarte : valeurs distinctes comptées, objets regroupés par clé']
+tri sans sévérité: 1 échec(s) ['not ok 16 - trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant']
+objet ADD_FLOW compté: 1 échec(s) ['not ok 13 - ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités']
+sévérité Marcus = complexité: 2 échec(s) ['not ok 15 - ecartsMarcus : sévérité seulement si priority, section depuis la catégorie', 'not ok 16 - trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant']
+brs devinées depuis le nom d'UC: 1 échec(s) ['not ok 15 - ecartsMarcus : sévérité seulement si priority, section depuis la catégorie']

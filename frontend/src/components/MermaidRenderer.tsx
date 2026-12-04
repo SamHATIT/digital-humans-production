@@ -3,6 +3,22 @@ import { createPortal } from 'react-dom';
 import mermaid from 'mermaid';
 import { ZoomIn, ZoomOut, Maximize2, X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
+import { identDepuisIdNoeud } from './vues/modele';
+
+/**
+ * Lot C, C2 — schéma cliquable. Sécurité : Mermaid reste en
+ * `securityLevel: 'strict'` et aucune directive `click` n'est écrite dans le
+ * code du schéma. Les gestionnaires sont posés par React sur le conteneur
+ * (délégation) : un clic ou Entrée remonte au nœud `g.node` le plus proche et
+ * son identifiant (`<rendu>-entity-<nom>-<n>`, Mermaid 11) donne l'entité.
+ * Après chaque rendu du SVG, un effet rend ces nœuds focalisables et met en
+ * évidence l'entité choisie et ses voisines.
+ */
+interface Interaction {
+  entiteChoisie?: string | null;
+  entitesLiees?: string[];
+  onEntite?: (ident: string) => void;
+}
 
 interface MermaidRendererProps {
   content: string;
@@ -13,6 +29,8 @@ interface MermaidRendererProps {
    * 0,21), il était illisible.
    */
   lisible?: boolean;
+  /** Lot C : entité choisie, entités voisines et clic sur une entité. */
+  interaction?: Interaction;
 }
 
 mermaid.initialize({
@@ -74,7 +92,7 @@ function dimensionner(svg: string, zoom: number): string {
   return el.outerHTML;
 }
 
-function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: string; lisible?: boolean; pleinEcran?: boolean }) {
+function MermaidDiagram({ code, lisible = false, pleinEcran = false, interaction }: { code: string; lisible?: boolean; pleinEcran?: boolean; interaction?: Interaction }) {
   const { t } = useLang();
   const containerRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>('');
@@ -90,6 +108,66 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
     () => ({ __html: naturel && svg ? dimensionner(svg, zoom) : svg }),
     [naturel, svg, zoom],
   );
+
+  const onEntite = interaction?.onEntite;
+  // Règle 6 : un schéma déclaré cliquable dont aucun nœud n'est reconnu le dit
+  // (format d'identifiant changé par une montée de version de Mermaid, par ex.).
+  const [noeudsReconnus, setNoeudsReconnus] = useState<number | null>(null);
+  const choisie = interaction?.entiteChoisie ?? null;
+  const liees = interaction?.entitesLiees;
+  // Après chaque pose du SVG (html) : nœuds focalisables, mise en évidence.
+  useEffect(() => {
+    const racine = containerRef.current;
+    if (!racine || !onEntite) return;
+    const voisines = new Set(liees || []);
+    let reconnus = 0;
+    racine.querySelectorAll<SVGGElement>('g.node[id]').forEach((g) => {
+      const nom = identDepuisIdNoeud(g.id);
+      if (!nom) return;
+      reconnus += 1;
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', nom);
+      g.setAttribute('aria-pressed', String(nom === choisie));
+      g.style.cursor = 'pointer';
+      g.style.opacity = choisie && nom !== choisie && !voisines.has(nom) ? '0.35' : '';
+      const cadre = g.querySelector<SVGElement>('path, rect');
+      if (cadre) {
+        cadre.style.stroke = nom === choisie ? '#C8A97E' : '';
+        cadre.style.strokeWidth = nom === choisie ? '4px' : '';
+      }
+    });
+    if (html.__html) setNoeudsReconnus(reconnus);
+  }, [html, onEntite, choisie, liees]);
+
+  // Entité choisie hors de la zone visible du schéma (choix depuis la liste ou
+  // un lien) : on l'y amène, une fois par changement de choix.
+  const dejaMontree = useRef<string | null>(null);
+  useEffect(() => {
+    const racine = containerRef.current;
+    if (!racine || !choisie || dejaMontree.current === choisie) return;
+    const g = [...racine.querySelectorAll<SVGGElement>('g.node[id]')].find((n) => identDepuisIdNoeud(n.id) === choisie);
+    const zone = racine.parentElement;
+    if (!g || !zone) return;
+    dejaMontree.current = choisie;
+    const a = g.getBoundingClientRect();
+    const z = zone.getBoundingClientRect();
+    if (a.left < z.left || a.right > z.right || a.top < z.top || a.bottom > z.bottom) {
+      zone.scrollBy({ left: a.left - z.left - (z.width - a.width) / 2, top: a.top - z.top - (z.height - a.height) / 2 });
+    }
+  }, [html, choisie]);
+
+  const entiteDe = (cible: EventTarget | null): string | null => {
+    if (!(cible instanceof Element)) return null;
+    const g = cible.closest('g.node[id]');
+    return g && containerRef.current?.contains(g) ? identDepuisIdNoeud(g.id) : null;
+  };
+  const surClic = onEntite ? (e: React.MouseEvent) => { const n = entiteDe(e.target); if (n) onEntite(n); } : undefined;
+  const surTouche = onEntite ? (e: React.KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const n = entiteDe(e.target);
+    if (n) { e.preventDefault(); onEntite(n); }
+  } : undefined;
 
   useEffect(() => {
     if (!agrandi) return;
@@ -184,12 +262,19 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
           </button>
         )}
       </div>
+      {onEntite && noeudsReconnus === 0 && (
+        <p className="px-3 py-1.5 text-[11px] text-ochre border-b border-bone/10" data-schema-non-cliquable>
+          {t('No object of this diagram could be recognised: it cannot be clicked. Use the object list.', "Aucun objet de ce schéma n'a pu être reconnu : il n'est pas cliquable. Utilisez la liste des objets.")}
+        </p>
+      )}
       {/* Diagram */}
       <div className={pleinEcran ? 'overflow-auto flex-1 p-4' : 'overflow-auto max-h-[600px] p-4'}>
         <div
           ref={containerRef}
           style={naturel ? undefined : { transform: `scale(${zoom})`, transformOrigin: 'top left' }}
           className={naturel ? undefined : 'transition-transform duration-150'}
+          onClick={surClic}
+          onKeyDown={surTouche}
           dangerouslySetInnerHTML={html}
         />
       </div>
@@ -216,7 +301,7 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
             </button>
           </div>
           <div className="flex-1 min-h-0">
-            <MermaidDiagram code={code} pleinEcran />
+            <MermaidDiagram code={code} pleinEcran interaction={interaction} />
           </div>
         </div>,
         document.body,
@@ -225,14 +310,14 @@ function MermaidDiagram({ code, lisible = false, pleinEcran = false }: { code: s
   );
 }
 
-export default function MermaidRenderer({ content, lisible = false }: MermaidRendererProps) {
+export default function MermaidRenderer({ content, lisible = false, interaction }: MermaidRendererProps) {
   const blocks = extractMermaidBlocks(content);
 
   return (
     <div>
       {blocks.map((block, i) =>
         block.type === 'mermaid' ? (
-          <MermaidDiagram key={i} code={block.content} lisible={lisible} />
+          <MermaidDiagram key={i} code={block.content} lisible={lisible} interaction={interaction} />
         ) : (
           <pre
             key={i}

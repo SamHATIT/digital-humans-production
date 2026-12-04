@@ -311,7 +311,8 @@ function compte(v: unknown): number | undefined {
   return undefined;
 }
 
-export function SolutionDesignView({ data }: { data: JsonObject }) {
+/** `sectionOuverte` (lot C) : section dépliée d'office, quand on y arrive depuis un écart d'Emma. */
+export function SolutionDesignView({ data, sectionOuverte }: { data: JsonObject; sectionOuverte?: string }) {
   const { t } = useLang();
   const dm = isObject(data.data_model) ? data.data_model : undefined;
   const ad = isObject(data.automation_design) ? data.automation_design : undefined;
@@ -333,7 +334,7 @@ export function SolutionDesignView({ data }: { data: JsonObject }) {
         <Section titre={t('Revision notes', 'Notes de révision')} defaultOpen><ReadableValue value={notes} depth={1} /></Section>
       )}
       {ORDRE.filter((k) => data[k] !== undefined).map((k) => (
-        <Section key={k} titre={t(...TITRES[k])} elementId={k} compte={k === 'data_model' || k === 'automation_design' ? undefined : compte(data[k])} defaultOpen={k === 'data_model'}>
+        <Section key={k} titre={t(...TITRES[k])} elementId={k} compte={k === 'data_model' || k === 'automation_design' ? undefined : compte(data[k])} defaultOpen={k === 'data_model' || k === sectionOuverte}>
           {k === 'data_model' && dm ? <ModeleDeDonnees dm={dm} />
             : k === 'automation_design' && ad ? <Automatisations ad={ad} />
             : k === 'integration_points' ? (

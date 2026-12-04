@@ -1,0 +1,20 @@
+ok  carte : 53 UC affichés
+ok  filtre objet Case : 42 UC affichés = 42 annoncés dans la liste
+ok  le filtre est dans l'URL
+ok  panneau ouvert sur UC-001-01, carte toujours là (42 cartes)
+ok  Échap ferme le panneau
+ok  clic sur le nœud Case : objet dans l'URL (Case)
+ok  nœud choisi mis en évidence (aria-pressed)
+ok  panneau : champs, relations, automatisations, UC
+ok  clavier : Entrée sur un nœud ouvre son panneau
+ok  schéma → carte filtrée sur Case : 42 UC = 42 annoncés dans le panneau
+ok  retour arrière : schéma et panneau de l'objet rétablis
+ok  couverture : 94 écarts listés
+ok  écarts triés par sévérité (HIGH > MEDIUM > LOW > NOT STATED)
+ok  écart marcus:GAP-001-01 ouvert, dans l'URL
+ok  navigation depuis l'écart (BR-001) → vue carte
+ok  retour arrière : l'écart est rouvert
+ok  lien de section → section data_model affichée sur le schéma
+
+erreurs console/page (0) :
+

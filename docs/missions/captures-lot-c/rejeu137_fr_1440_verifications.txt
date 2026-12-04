@@ -1,0 +1,16 @@
+ok  carte : 207 UC affichés
+ok  filtre objet Vehicle__c : 118 UC affichés = 118 annoncés dans la liste
+ok  le filtre est dans l'URL
+ok  panneau ouvert sur UC-002-01, carte toujours là (118 cartes)
+ok  Échap ferme le panneau
+--  schéma : aucun nœud cliquable (13 objets décrits, 0 relations. Cliquez sur un objet du schéma ou de la liste.  Account Asset Billing_Record__c Case Contact Fuel_Transaction__c GPS_Event__c Ma)
+ok  sans ERD : la liste ouvre le panneau
+ok  couverture : 100 écarts listés
+ok  écarts triés par sévérité (ÉLEVÉE > MOYENNE > FAIBLE > NON PRÉCISÉE)
+ok  écart emma:EMMA-1 ouvert, dans l'URL
+ok  navigation depuis l'écart (BR-004) → vue carte
+ok  retour arrière : l'écart est rouvert
+ok  lien de section → section data_model affichée sur le schéma
+
+erreurs console/page (0) :
+

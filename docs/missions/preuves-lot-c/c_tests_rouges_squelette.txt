@@ -1,0 +1,679 @@
+TAP version 13
+# Subtest: lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+not ok 1 - lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+  ---
+  duration_ms: 1.967018
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:60:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:62:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: lireUcs : parent_br du contenu quand parent_ref manque
+not ok 2 - lireUcs : parent_br du contenu quand parent_ref manque
+  ---
+  duration_ms: 0.222184
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:71:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'br')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:73:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: cleObjet : casse et suffixe descriptif ignorés
+not ok 3 - cleObjet : casse et suffixe descriptif ignorés
+  ---
+  duration_ms: 0.473387
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '' !== 'case'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'case'
+  actual: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:78:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+not ok 4 - filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+  ---
+  duration_ms: 1.298839
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'UC-001-02',
+    -   'UC-002-01'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'UC-001-02'
+    1: 'UC-002-01'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:87:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+not ok 5 - optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+  ---
+  duration_ms: 2.094391
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   {
+    -     n: 1,
+    -     valeur: 'Administrateur'
+    -   },
+    -   {
+    -     n: 2,
+    -     valeur: 'Agent support'
+    -   },
+    -   {
+    -     n: 1,
+    -     valeur: 'Système'
+    -   }
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      valeur: 'Administrateur'
+      n: 1
+    1:
+      valeur: 'Agent support'
+      n: 2
+    2:
+      valeur: 'Système'
+      n: 1
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:103:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+not ok 6 - indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+  ---
+  duration_ms: 0.284143
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:111:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:113:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: objetsDuModele : personnalisés et standard, champs des deux conventions
+not ok 7 - objetsDuModele : personnalisés et standard, champs des deux conventions
+  ---
+  duration_ms: 0.536607
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:152:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'AI_Response_Draft__c',
+    -     false,
+    -     2
+    -   ],
+    -   [
+    -     'Case',
+    -     true,
+    -     1
+    -   ],
+    -   [
+    -     'Contact',
+    -     true,
+    -     0
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'AI_Response_Draft__c'
+      1: false
+      2: 2
+    1:
+      0: 'Case'
+      1: true
+      2: 1
+    2:
+      0: 'Contact'
+      1: true
+      2: 0
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:154:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: relationsDeObjet : parent ou enfant, polymorphe scindé
+not ok 8 - relationsDeObjet : parent ou enfant, polymorphe scindé
+  ---
+  duration_ms: 1.199057
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Case : enfant de Contact, parent du brouillon et du journal
+    
+    0 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:162:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+not ok 9 - automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+  ---
+  duration_ms: 0.556448
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:167:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'CaseTrigger',
+    -   'Case_Required_Type',
+    -   'Case_Route',
+    -   'Purge'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'CaseTrigger'
+    1: 'Case_Required_Type'
+    2: 'Case_Route'
+    3: 'Purge'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:169:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+not ok 10 - ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+  ---
+  duration_ms: 0.774451
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:179:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'UC-001-01',
+    -   'UC-001-02',
+    -   'UC-002-01'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'UC-001-01'
+    1: 'UC-001-02'
+    2: 'UC-002-01'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:181:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+not ok 11 - identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+  ---
+  duration_ms: 0.818772
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 'Case'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Case'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:187:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: sectionDe : catégorie ou chemin cible vers une section de Marcus
+not ok 12 - sectionDe : catégorie ou chemin cible vers une section de Marcus
+  ---
+  duration_ms: 0.446736
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:247:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'data_model'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'data_model'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:248:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+not ok 13 - ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+  ---
+  duration_ms: 0.404966
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:260:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'severite')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:263:24)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+not ok 14 - ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+  ---
+  duration_ms: 0.239883
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:274:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:276:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+not ok 15 - ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+  ---
+  duration_ms: 0.203693
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:288:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:290:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+not ok 16 - trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+  ---
+  duration_ms: 0.249444
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:297:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'critical:GAP-002-01',
+    -   'critical:GAP-003',
+    -   'high:GAP-001',
+    -   'medium:GAP-002',
+    -   'low:GAP-004',
+    -   '?:GAP-001-01',
+    -   '?:GAP-003-01'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'critical:GAP-002-01'
+    1: 'critical:GAP-003'
+    2: 'high:GAP-001'
+    3: 'medium:GAP-002'
+    4: 'low:GAP-004'
+    5: '?:GAP-001-01'
+    6: '?:GAP-003-01'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:300:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: scoreGlobal et scoresParSection : trois familles
+not ok 17 - scoreGlobal et scoresParSection : trois familles
+  ---
+  duration_ms: 0.283415
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:306:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 90
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 90
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:307:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+not ok 18 - couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+  ---
+  duration_ms: 0.989844
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:317:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'BR-002',
+    -     1,
+    -     'critical',
+    -     null,
+    -     []
+    -   ],
+    -   [
+    -     'BR-001',
+    -     1,
+    -     'medium',
+    -     null,
+    -     [
+    -       'UC-001-02'
+    -     ]
+    -   ],
+    -   [
+    -     'BR-003',
+    -     0,
+    -     '',
+    -     null,
+    -     []
+    -   ],
+    -   [
+    -     '',
+    -     0,
+    -     '',
+    -     null,
+    -     []
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'BR-002'
+      1: 1
+      2: 'critical'
+      3: ~
+      4:
+    1:
+      0: 'BR-001'
+      1: 1
+      2: 'medium'
+      3: ~
+      4:
+        0: 'UC-001-02'
+    2:
+      0: 'BR-003'
+      1: 0
+      2: ''
+      3: ~
+      4:
+    3:
+      0: ''
+      1: 0
+      2: ''
+      3: ~
+      4:
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:320:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+not ok 19 - choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+  ---
+  duration_ms: 0.625089
+  type: 'test'
+  location: '/root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:332:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   conceptions: [],
+    +   couverture: null,
+    +   couverturesAutres: 0,
+    +   ecarts: null,
+    +   exigences: null,
+    +   useCases: null
+    -   conceptions: [
+    -     18,
+    -     16,
+    -     12
+    -   ],
+    -   couverture: 17,
+    -   couverturesAutres: 1,
+    -   ecarts: 14,
+    -   exigences: 11,
+    -   useCases: 10
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    conceptions:
+      0: 18
+      1: 16
+      2: 12
+    couverture: 17
+    couverturesAutres: 1
+    ecarts: 14
+    useCases: 10
+    exigences: 11
+  actual:
+    conceptions:
+    couverture: ~
+    couverturesAutres: 0
+    ecarts: ~
+    useCases: ~
+    exigences: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-ui-vues/frontend/tests/vuesInteractives.test.ts:344:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 0
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 213.345161
