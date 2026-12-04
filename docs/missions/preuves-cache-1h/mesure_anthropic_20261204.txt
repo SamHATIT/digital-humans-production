@@ -1,0 +1,54 @@
+Mesure du cache Anthropic, 04/12/2026 ~23:00 UTC, claude-opus-5-5, ttl_chat 1h, script backend/scripts/mesure_cache_chat_anthropic.py
+Lancé par systemd-run avec EnvironmentFile=backend/.env et DH_DEPLOYMENT_PROFILE=cloud (la clé est lue dans l'environnement).
+
+== Passage 1 : exécution 192, deux tours Sophie
+[
+ {
+  "tour": 1,
+  "succes": true,
+  "erreur": null,
+  "input_tokens": 42,
+  "output_tokens": 400,
+  "cache_creation_input_tokens": 5827,
+  "cache_read_input_tokens": 0,
+  "latence_ms": 5218,
+  "cout_usd_routeur": 0.06848
+ },
+ {
+  "tour": 2,
+  "succes": true,
+  "erreur": null,
+  "input_tokens": 40,
+  "output_tokens": 400,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5827,
+  "latence_ms": 4607,
+  "cout_usd_routeur": 0.013114
+ }
+]
+
+== Passage 2 : tour 1 exécution 192 (même projet, cache encore chaud), tour 2 exécution 189 (autre projet)
+[
+ {
+  "tour": 1,
+  "succes": true,
+  "erreur": null,
+  "input_tokens": 42,
+  "output_tokens": 400,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5827,
+  "latence_ms": 4997,
+  "cout_usd_routeur": 0.013123
+ },
+ {
+  "tour": 2,
+  "succes": true,
+  "erreur": null,
+  "input_tokens": 40,
+  "output_tokens": 400,
+  "cache_creation_input_tokens": 3261,
+  "cache_read_input_tokens": 2563,
+  "latence_ms": 5046,
+  "cout_usd_routeur": 0.044092
+ }
+]
