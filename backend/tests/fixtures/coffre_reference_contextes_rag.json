@@ -1,0 +1,1857 @@
+{
+ "agent|aisha_data|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 3\n\n--- Source: operations_1 (pertinence: 0.50) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.40) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.38) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|aisha_data|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 3\n\n--- Source: operations_1 (pertinence: 0.50) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.40) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.38) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|diego_apex|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: apex, technical\nDocuments: 3\n\n--- Source: technical_0 (pertinence: 0.44) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|diego_apex|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: apex, technical\nDocuments: 3\n\n--- Source: technical_0 (pertinence: 0.44) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: projet7_0.pdf (pertinence: 0.15) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|elena_qa|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, apex\nDocuments: 3\n\n--- Source: technical_0 (pertinence: 0.26) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|elena_qa|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, apex\nDocuments: 3\n\n--- Source: technical_0 (pertinence: 0.26) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: projet7_0.pdf (pertinence: 0.25) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|jordan_devops|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 3\n\n--- Source: technical_3 (pertinence: 0.20) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|jordan_devops|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 3\n\n--- Source: technical_3 (pertinence: 0.20) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|lucas_trainer|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 3\n\n--- Source: business_0 (pertinence: 0.38) ---\nUser adoption: train champions first, then roll out by team.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: business_1 (pertinence: 0.02) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|lucas_trainer|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 3\n\n--- Source: business_0 (pertinence: 0.38) ---\nUser adoption: train champions first, then roll out by team.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: business_1 (pertinence: 0.02) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|marcus_architecte_generique|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 8\n\n--- Source: operations_2 (pertinence: 0.19) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.17) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 (pertinence: 0.13) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_1 (pertinence: 0.13) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: business_0 (pertinence: 0.04) ---\nUser adoption: train champions first, then roll out by team.\n\n--- Source: technical_2 (pertinence: 0.04) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: business_1 (pertinence: 0.02) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|marcus_architecte_generique|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 8\n\n--- Source: operations_2 (pertinence: 0.19) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.17) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 (pertinence: 0.13) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_1 (pertinence: 0.13) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: business_0 (pertinence: 0.04) ---\nUser adoption: train champions first, then roll out by team.\n\n--- Source: technical_2 (pertinence: 0.04) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: business_1 (pertinence: 0.02) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|marcus_architecte|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 8\n\n--- Source: technical_2 (pertinence: 0.22) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: business_1 (pertinence: 0.11) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 (pertinence: 0.10) ---\nOpportunity stages map to the sales process.\n\n--- Source: technical_3 (pertinence: 0.09) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: business_0 (pertinence: 0.04) ---\nUser adoption: train champions first, then roll out by team.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|marcus_architecte|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 8\n\n--- Source: technical_2 (pertinence: 0.22) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: business_1 (pertinence: 0.11) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 (pertinence: 0.10) ---\nOpportunity stages map to the sales process.\n\n--- Source: projet7_0.pdf (pertinence: 0.10) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_3 (pertinence: 0.09) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|olivia_ba|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 5\n\n--- Source: business_1 (pertinence: 0.33) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 (pertinence: 0.24) ---\nOpportunity stages map to the sales process.\n\n--- Source: operations_0 (pertinence: 0.24) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.23) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|olivia_ba|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 5\n\n--- Source: business_1 (pertinence: 0.33) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 (pertinence: 0.24) ---\nOpportunity stages map to the sales process.\n\n--- Source: operations_0 (pertinence: 0.24) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.23) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: projet7_0.pdf (pertinence: 0.16) ---\nPROJET-7 : le client veut des dossiers de formation par agence.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|raj_admin|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: operations, technical\nDocuments: 5\n\n--- Source: technical_2 (pertinence: 0.35) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: operations_0 (pertinence: 0.13) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: technical_3 (pertinence: 0.07) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|raj_admin|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: operations, technical\nDocuments: 5\n\n--- Source: technical_2 (pertinence: 0.35) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n--- Source: operations_0 (pertinence: 0.13) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: projet7_0.pdf (pertinence: 0.07) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_3 (pertinence: 0.07) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|zara_lwc|0": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: lwc, technical\nDocuments: 3\n\n--- Source: lwc_0 (pertinence: 0.34) ---\nimport { LightningElement, wire } from 'lwc';\n\n--- Source: technical_4 (pertinence: 0.22) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "agent|zara_lwc|7": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: lwc, technical\nDocuments: 3\n\n--- Source: lwc_0 (pertinence: 0.34) ---\nimport { LightningElement, wire } from 'lwc';\n\n--- Source: technical_4 (pertinence: 0.22) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "concierge|_recherche_rag": "User adoption: train champions first, then roll out by team.\n\n---\n\nCase management: assignment rules route cases to queues.\n\n---\n\nOpportunity stages map to the sales process.\n\n---\n\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n---\n\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n---\n\nLightning Web Components use @wire to read data reactively.",
+ "get_code_context|apex|7": "\n=== CODE EXAMPLES (APEX) ===\n// === apex_2 (p2) ===\npublic class Queue implements Queueable { public void execute(QueueableContext c) {} }\n// === apex_1 (p1) ===\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n// === apex_0 (p0) ===\npublic with sharing class AccountService { public static void run(List<Account> a) {} }\n=== FIN EXAMPLES ===\n",
+ "get_code_context|apex|None": "\n=== CODE EXAMPLES (APEX) ===\n// === apex_2 (p2) ===\npublic class Queue implements Queueable { public void execute(QueueableContext c) {} }\n// === apex_1 (p1) ===\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n// === apex_0 (p0) ===\npublic with sharing class AccountService { public static void run(List<Account> a) {} }\n=== FIN EXAMPLES ===\n",
+ "get_code_context|lwc|7": "\n=== CODE EXAMPLES (LWC) ===\n// === lwc_1 (p1) ===\nexport default class Hello extends LightningElement { @api recordId; }\n// === lwc_0 (p0) ===\nimport { LightningElement, wire } from 'lwc';\n=== FIN EXAMPLES ===\n",
+ "get_code_context|lwc|None": "\n=== CODE EXAMPLES (LWC) ===\n// === lwc_1 (p1) ===\nexport default class Hello extends LightningElement { @api recordId; }\n// === lwc_0 (p0) ===\nimport { LightningElement, wire } from 'lwc';\n=== FIN EXAMPLES ===\n",
+ "get_salesforce_context|admin": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: operations, technical\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|apex_developer": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: apex, technical\nDocuments: 4\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 (pertinence: 0.20) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|architect": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|ba": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|data_migration": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|default": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, business\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|devops": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|lwc_developer": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: lwc, technical\nDocuments: 4\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 (pertinence: 0.20) ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_1 (pertinence: 0.05) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_2 (pertinence: 0.04) ---\nMaster-Detail relationships support roll-up summary fields; Lookup relationships do not.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|pm": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations, technical\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|qa_tester": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: technical, operations, apex\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: technical_4 (pertinence: 0.25) ---\nLightning Web Components use @wire to read data reactively.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "get_salesforce_context|trainer": "\n=== CONTEXTE EXPERT SALESFORCE (RAG V3 + Reranking) ===\nCollections: business, operations\nDocuments: 4\n\n--- Source: operations_0 (pertinence: 0.40) ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 (pertinence: 0.40) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.26) ---\nChange sets move metadata between related orgs only.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n=== FIN CONTEXTE EXPERT ===\n",
+ "query_collection|apex|7": {
+  "docs": [
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+   "public class Queue implements Queueable { public void execute(QueueableContext c) {} }",
+   "public with sharing class AccountService { public static void run(List<Account> a) {} }"
+  ],
+  "metas": [
+   {
+    "name": "apex_1",
+    "pattern": "p1",
+    "source": "/docs/apex_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "apex_2",
+    "pattern": "p2",
+    "source": "/docs/apex_2.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "apex_0",
+    "pattern": "p0",
+    "source": "/docs/apex_0.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|apex|None": {
+  "docs": [
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+   "public class Queue implements Queueable { public void execute(QueueableContext c) {} }",
+   "public with sharing class AccountService { public static void run(List<Account> a) {} }"
+  ],
+  "metas": [
+   {
+    "name": "apex_1",
+    "pattern": "p1",
+    "source": "/docs/apex_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "apex_2",
+    "pattern": "p2",
+    "source": "/docs/apex_2.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "apex_0",
+    "pattern": "p0",
+    "source": "/docs/apex_0.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|business|7": {
+  "docs": [
+   "Case management: assignment rules route cases to queues.",
+   "PROJET-7 : le client veut des dossiers de formation par agence.",
+   "User adoption: train champions first, then roll out by team.",
+   "Opportunity stages map to the sales process."
+  ],
+  "metas": [
+   {
+    "name": "business_1",
+    "pattern": "p1",
+    "source": "/docs/business_1.txt",
+    "visibility": "public"
+   },
+   {
+    "document_id": "100",
+    "project_id": "7",
+    "source": "projet7_0.pdf",
+    "visibility": "private"
+   },
+   {
+    "name": "business_0",
+    "pattern": "p0",
+    "source": "/docs/business_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "business_2",
+    "pattern": "p2",
+    "source": "/docs/business_2.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|business|None": {
+  "docs": [
+   "Case management: assignment rules route cases to queues.",
+   "User adoption: train champions first, then roll out by team.",
+   "Opportunity stages map to the sales process."
+  ],
+  "metas": [
+   {
+    "name": "business_1",
+    "pattern": "p1",
+    "source": "/docs/business_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "business_0",
+    "pattern": "p0",
+    "source": "/docs/business_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "business_2",
+    "pattern": "p2",
+    "source": "/docs/business_2.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|lwc|7": {
+  "docs": [
+   "import { LightningElement, wire } from 'lwc';",
+   "export default class Hello extends LightningElement { @api recordId; }"
+  ],
+  "metas": [
+   {
+    "name": "lwc_0",
+    "pattern": "p0",
+    "source": "/docs/lwc_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "lwc_1",
+    "pattern": "p1",
+    "source": "/docs/lwc_1.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|lwc|None": {
+  "docs": [
+   "import { LightningElement, wire } from 'lwc';",
+   "export default class Hello extends LightningElement { @api recordId; }"
+  ],
+  "metas": [
+   {
+    "name": "lwc_0",
+    "pattern": "p0",
+    "source": "/docs/lwc_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "lwc_1",
+    "pattern": "p1",
+    "source": "/docs/lwc_1.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|operations|7": {
+  "docs": [
+   "Validation rules run before the record is saved and block the save when the formula is true.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "metas": [
+   {
+    "name": "operations_0",
+    "pattern": "p0",
+    "source": "/docs/operations_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "operations_1",
+    "pattern": "p1",
+    "source": "/docs/operations_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "operations_2",
+    "pattern": "p2",
+    "source": "/docs/operations_2.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|operations|None": {
+  "docs": [
+   "Validation rules run before the record is saved and block the save when the formula is true.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "metas": [
+   {
+    "name": "operations_0",
+    "pattern": "p0",
+    "source": "/docs/operations_0.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "operations_1",
+    "pattern": "p1",
+    "source": "/docs/operations_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "operations_2",
+    "pattern": "p2",
+    "source": "/docs/operations_2.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|technical|7": {
+  "docs": [
+   "Master-Detail relationships support roll-up summary fields; Lookup relationships do not.",
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Lightning Web Components use @wire to read data reactively."
+  ],
+  "metas": [
+   {
+    "name": "technical_2",
+    "pattern": "p2",
+    "source": "/docs/technical_2.txt",
+    "visibility": "public"
+   },
+   {
+    "document_id": "100",
+    "project_id": "7",
+    "source": "projet7_0.pdf",
+    "visibility": "private"
+   },
+   {
+    "name": "technical_1",
+    "pattern": "p1",
+    "source": "/docs/technical_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "technical_4",
+    "pattern": "p4",
+    "source": "/docs/technical_4.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_collection|technical|None": {
+  "docs": [
+   "Master-Detail relationships support roll-up summary fields; Lookup relationships do not.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "metas": [
+   {
+    "name": "technical_2",
+    "pattern": "p2",
+    "source": "/docs/technical_2.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "technical_1",
+    "pattern": "p1",
+    "source": "/docs/technical_1.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "technical_4",
+    "pattern": "p4",
+    "source": "/docs/technical_4.txt",
+    "visibility": "public"
+   },
+   {
+    "name": "technical_0",
+    "pattern": "p0",
+    "source": "/docs/technical_0.txt",
+    "visibility": "public"
+   }
+  ]
+ },
+ "query_rag|admin|7|False": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: operations_2 ---\nChange sets move metadata between related orgs only.\n\n--- Source: operations_0 ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Change sets move metadata between related orgs only.",
+   "Validation rules run before the record is saved and block the save when the formula is true.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "operations_0",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|admin|7|True": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   0.604877,
+   0.447299,
+   0.411746
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|admin|8|False": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: operations_2 ---\nChange sets move metadata between related orgs only.\n\n--- Source: operations_0 ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Change sets move metadata between related orgs only.",
+   "Validation rules run before the record is saved and block the save when the formula is true.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "operations_0",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|admin|8|True": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|admin|None|False": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: operations_2 ---\nChange sets move metadata between related orgs only.\n\n--- Source: operations_0 ---\nValidation rules run before the record is saved and block the save when the formula is true.\n\n--- Source: operations_1 ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Change sets move metadata between related orgs only.",
+   "Validation rules run before the record is saved and block the save when the formula is true.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "operations_0",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|admin|None|True": {
+  "collections_used": [
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|apex_developer|7|False": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: apex_1 ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n--- Source: apex_2 ---\npublic class Queue implements Queueable { public void execute(QueueableContext c) {} }\n\n--- Source: apex_0 ---\npublic with sharing class AccountService { public static void run(List<Account> a) {} }",
+  "count": 3,
+  "documents": [
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+   "public class Queue implements Queueable { public void execute(QueueableContext c) {} }",
+   "public with sharing class AccountService { public static void run(List<Account> a) {} }"
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "apex_0",
+   "apex_1",
+   "apex_2"
+  ]
+ },
+ "query_rag|apex_developer|7|True": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   0.604877,
+   0.447299,
+   0.411746
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|apex_developer|8|False": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: apex_1 ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n--- Source: apex_2 ---\npublic class Queue implements Queueable { public void execute(QueueableContext c) {} }\n\n--- Source: apex_0 ---\npublic with sharing class AccountService { public static void run(List<Account> a) {} }",
+  "count": 3,
+  "documents": [
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+   "public class Queue implements Queueable { public void execute(QueueableContext c) {} }",
+   "public with sharing class AccountService { public static void run(List<Account> a) {} }"
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "apex_0",
+   "apex_1",
+   "apex_2"
+  ]
+ },
+ "query_rag|apex_developer|8|True": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }"
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.061962
+  ],
+  "sources": [
+   "apex_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|apex_developer|None|False": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: apex_1 ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }\n\n--- Source: apex_2 ---\npublic class Queue implements Queueable { public void execute(QueueableContext c) {} }\n\n--- Source: apex_0 ---\npublic with sharing class AccountService { public static void run(List<Account> a) {} }",
+  "count": 3,
+  "documents": [
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+   "public class Queue implements Queueable { public void execute(QueueableContext c) {} }",
+   "public with sharing class AccountService { public static void run(List<Account> a) {} }"
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "apex_0",
+   "apex_1",
+   "apex_2"
+  ]
+ },
+ "query_rag|apex_developer|None|True": {
+  "collections_used": [
+   "apex",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: apex_1 (pertinence: 0.06) ---\n@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "@IsTest private class AccountServiceTest { @IsTest static void t() { Test.startTest(); Test.stopTest(); } }"
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.061962
+  ],
+  "sources": [
+   "apex_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|architect|7|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|architect|7|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.604877,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "projet7_0.pdf",
+   "technical_0"
+  ]
+ },
+ "query_rag|architect|8|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|architect|8|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.411746,
+   0.217535,
+   0.201848
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "technical_0"
+  ]
+ },
+ "query_rag|architect|None|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|architect|None|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|ba|7|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : le client veut des dossiers de formation par agence.\n\n--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : le client veut des dossiers de formation par agence.",
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_1",
+   "business_2",
+   "projet7_0.pdf"
+  ]
+ },
+ "query_rag|ba|7|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|ba|8|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|ba|8|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|ba|None|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|ba|None|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|data_migration|7|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|data_migration|7|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   0.604877,
+   0.447299,
+   0.411746
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|data_migration|8|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|data_migration|8|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|data_migration|None|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|data_migration|None|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|default|7|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|default|7|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.604877,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "projet7_0.pdf",
+   "technical_0"
+  ]
+ },
+ "query_rag|default|8|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|default|8|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.411746,
+   0.217535,
+   0.201848
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "technical_0"
+  ]
+ },
+ "query_rag|default|None|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|default|None|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "business"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|devops|7|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|devops|7|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   0.604877,
+   0.447299,
+   0.411746
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|devops|8|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|devops|8|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|devops|None|False": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|devops|None|True": {
+  "collections_used": [
+   "technical",
+   "operations"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|lwc_developer|7|False": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: lwc_1 ---\nexport default class Hello extends LightningElement { @api recordId; }\n\n--- Source: lwc_0 ---\nimport { LightningElement, wire } from 'lwc';\n\n--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+  "count": 3,
+  "documents": [
+   "export default class Hello extends LightningElement { @api recordId; }",
+   "import { LightningElement, wire } from 'lwc';",
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "lwc_0",
+   "lwc_1",
+   "projet7_0.pdf"
+  ]
+ },
+ "query_rag|lwc_developer|7|True": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   0.604877,
+   0.447299,
+   0.411746
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|lwc_developer|8|False": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: lwc_1 ---\nexport default class Hello extends LightningElement { @api recordId; }\n\n--- Source: lwc_0 ---\nimport { LightningElement, wire } from 'lwc';\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.",
+  "count": 3,
+  "documents": [
+   "export default class Hello extends LightningElement { @api recordId; }",
+   "import { LightningElement, wire } from 'lwc';",
+   "Lightning Web Components use @wire to read data reactively."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "lwc_0",
+   "lwc_1",
+   "technical_4"
+  ]
+ },
+ "query_rag|lwc_developer|8|True": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Lightning Web Components use @wire to read data reactively."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.04843
+  ],
+  "sources": [
+   "technical_0",
+   "technical_1",
+   "technical_4"
+  ]
+ },
+ "query_rag|lwc_developer|None|False": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: lwc_1 ---\nexport default class Hello extends LightningElement { @api recordId; }\n\n--- Source: lwc_0 ---\nimport { LightningElement, wire } from 'lwc';\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.",
+  "count": 3,
+  "documents": [
+   "export default class Hello extends LightningElement { @api recordId; }",
+   "import { LightningElement, wire } from 'lwc';",
+   "Lightning Web Components use @wire to read data reactively."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "lwc_0",
+   "lwc_1",
+   "technical_4"
+  ]
+ },
+ "query_rag|lwc_developer|None|True": {
+  "collections_used": [
+   "lwc",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: technical_4 (pertinence: 0.05) ---\nLightning Web Components use @wire to read data reactively.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Lightning Web Components use @wire to read data reactively."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.04843
+  ],
+  "sources": [
+   "technical_0",
+   "technical_1",
+   "technical_4"
+  ]
+ },
+ "query_rag|pm|7|False": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : le client veut des dossiers de formation par agence.\n\n--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : le client veut des dossiers de formation par agence.",
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_1",
+   "business_2",
+   "projet7_0.pdf"
+  ]
+ },
+ "query_rag|pm|7|True": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.604877,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "projet7_0.pdf",
+   "technical_0"
+  ]
+ },
+ "query_rag|pm|8|False": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|pm|8|True": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.411746,
+   0.217535,
+   0.201848
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "technical_0"
+  ]
+ },
+ "query_rag|pm|None|False": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|pm|None|True": {
+  "collections_used": [
+   "business",
+   "operations",
+   "technical"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Case management: assignment rules route cases to queues."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.217535
+  ],
+  "sources": [
+   "business_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|qa_tester|7|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "projet7_0.pdf",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|qa_tester|7|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: projet7_0.pdf (pertinence: 0.60) ---\nPROJET-7 : contrainte, pas de code Apex dans les triggers de Case.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : contrainte, pas de code Apex dans les triggers de Case.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.604877,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "projet7_0.pdf",
+   "technical_0"
+  ]
+ },
+ "query_rag|qa_tester|8|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|qa_tester|8|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.411746,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "operations_1",
+   "operations_2",
+   "technical_0"
+  ]
+ },
+ "query_rag|qa_tester|None|False": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: technical_4 ---\nLightning Web Components use @wire to read data reactively.\n\n--- Source: technical_3 ---\nSalesforce DX: sf project deploy start deploys source to an org.\n\n--- Source: technical_0 ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+  "count": 3,
+  "documents": [
+   "Lightning Web Components use @wire to read data reactively.",
+   "Salesforce DX: sf project deploy start deploys source to an org.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "technical_0",
+   "technical_3",
+   "technical_4"
+  ]
+ },
+ "query_rag|qa_tester|None|True": {
+  "collections_used": [
+   "technical",
+   "operations",
+   "apex"
+  ],
+  "context": "--- Source: technical_1 (pertinence: 0.45) ---\nBulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.\n\n--- Source: technical_0 (pertinence: 0.41) ---\nApex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+  "count": 3,
+  "documents": [
+   "Bulkify triggers: never put SOQL or DML inside a for loop over Trigger.new.",
+   "Apex governor limits: 100 SOQL queries per synchronous transaction, 150 DML statements.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes."
+  ],
+  "scores": [
+   0.447299,
+   0.411746,
+   0.201848
+  ],
+  "sources": [
+   "operations_1",
+   "technical_0",
+   "technical_1"
+  ]
+ },
+ "query_rag|trainer|7|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: projet7_0.pdf ---\nPROJET-7 : le client veut des dossiers de formation par agence.\n\n--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.",
+  "count": 3,
+  "documents": [
+   "PROJET-7 : le client veut des dossiers de formation par agence.",
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_1",
+   "business_2",
+   "projet7_0.pdf"
+  ]
+ },
+ "query_rag|trainer|7|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|trainer|8|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|trainer|8|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ },
+ "query_rag|trainer|None|False": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 ---\nCase management: assignment rules route cases to queues.\n\n--- Source: business_2 ---\nOpportunity stages map to the sales process.\n\n--- Source: business_0 ---\nUser adoption: train champions first, then roll out by team.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Opportunity stages map to the sales process.",
+   "User adoption: train champions first, then roll out by team."
+  ],
+  "scores": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "sources": [
+   "business_0",
+   "business_1",
+   "business_2"
+  ]
+ },
+ "query_rag|trainer|None|True": {
+  "collections_used": [
+   "business",
+   "operations"
+  ],
+  "context": "--- Source: business_1 (pertinence: 0.22) ---\nCase management: assignment rules route cases to queues.\n\n--- Source: operations_1 (pertinence: 0.20) ---\nData Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.\n\n--- Source: operations_2 (pertinence: 0.06) ---\nChange sets move metadata between related orgs only.",
+  "count": 3,
+  "documents": [
+   "Case management: assignment rules route cases to queues.",
+   "Data Loader handles up to 5 million records; use Bulk API 2.0 for large volumes.",
+   "Change sets move metadata between related orgs only."
+  ],
+  "scores": [
+   0.217535,
+   0.201848,
+   0.064461
+  ],
+  "sources": [
+   "business_1",
+   "operations_1",
+   "operations_2"
+  ]
+ }
+}
