@@ -1,0 +1,16 @@
+E       AssertionError: assert [{'cache_cont...ype': 'text'}] == [{'cache_cont...ype': 'text'}]
+tests/test_ui_lot_b2_contexte_cache.py:300: AssertionError
+E       AssertionError: assert [{'type': 'ephemeral'}, None] == [{'ttl': '1h'... 'ephemeral'}]
+tests/test_ui_lot_b2_contexte_cache.py:309: AssertionError
+E       TypeError: duree_de_vie_cache() takes 1 positional argument but 2 were given
+tests/test_ui_lot_b2_contexte_cache.py:321: TypeError
+E       TypeError: LLMRouterService._calculate_cost() got an unexpected keyword argument 'ttl'
+tests/test_ui_lot_b2_contexte_cache.py:332: TypeError
+E       KeyError: 'ttl_chat'
+tests/test_ui_lot_b2_contexte_cache.py:368: KeyError
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_anthropic_deux_blocs_fixe_et_contexte_en_cache
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_anthropic_chat_duree_de_vie_ttl_chat_sur_les_deux_points
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_ttl_chat_inconnu_refuse_pas_devine
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_cout_ecriture_chat_compte_au_ttl_du_chat
+FAILED tests/test_ui_lot_b2_contexte_cache.py::test_reglage_du_depot_5_minutes_pipeline_1_heure_chat
+5 failed, 5 passed, 20 deselected, 24 warnings in 0.83s

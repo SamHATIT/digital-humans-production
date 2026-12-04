@@ -5,6 +5,21 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-04 — Chat OpenUI : cache d'une heure et contexte du projet mis en cache (décision de Sam)
+
+Branche `ui/interface-adaptative`, non déployée, derrière `DH_OPENUI_CHAT` (désactivé par défaut).
+
+- **Décision de Sam (04/12)** : cache d'une heure pour le chat, et le contexte du projet mis en cache aussi.
+- **Routeur** (`llm_router_service.py`) : les tours de chat à deux parties prennent `prompt_caching.ttl_chat`
+  (nouveau, `"1h"` dans `llm_routing.yaml`) ; le pipeline garde `ttl` (`"5m"`). La partie variable (contexte du
+  projet, langue) reçoit un second point de cache. Le coût d'une écriture est compté au tarif de la durée de l'appel
+  (×2 à 1 h). Une valeur inconnue de `ttl_chat` arrête le routeur au démarrage.
+- **Preuve** : tests rouges d'abord (`docs/missions/preuves-cache-1h/tests_rouges_avant.txt`, 5 échecs), puis
+  lots B et B2 verts (56/56) ; contrôle négatif : la référence à l'octet des requêtes du pipeline reste verte ;
+  suite complète `1483 passed, 29 skipped, 7 xfailed` (`suite_complete.txt`).
+- **Ouvert (tarifs, non modifiés)** : les crédits client comptent une écriture en cache à ×1,25 (Anthropic facturera ×2
+  sur le chat) et une lecture à ×0,10 (×0,05 sur les modèles 5.5 selon la documentation lue le 03/12).
+
 ## 2026-12-03 — UI adaptative, lot B2 : contexte du projet, langues, réponses réaffichées et cache des prompts dans le dialogue OpenUI
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Tout reste derrière `DH_OPENUI_CHAT` (désactivé par défaut). Rapport : `docs/missions/RAPPORT_UI_LOT_B2.md`.

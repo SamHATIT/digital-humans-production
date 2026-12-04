@@ -82,6 +82,10 @@ prompt_caching:
   # Anthropic lues le 03/12). Laisse a 5 min : arbitrage chiffre dans
   # docs/missions/RAPPORT_UI_LOT_B2.md (§ cache). Une valeur inconnue arrete le routeur.
   ttl: "5m"
+  # 04/12/2026, decision de Sam : 1 h pour les tours de chat a deux parties (Sophie,
+  # Marcus, interface OpenUI) — partie fixe ET contexte du projet mis en cache. Un client
+  # met souvent plus de 5 min a repondre ; le pipeline, lui, enchaine ses appels et reste a 5 min.
+  ttl_chat: "1h"
 
 # =============================================================================
 # Deployment profiles — chaque profile mappe chaque tier vers un provider/model.

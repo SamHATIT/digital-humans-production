@@ -207,17 +207,22 @@ DUREES_DE_VIE_CACHE = ("5m", "1h")
 ECRITURE_CACHE_X = {"5m": 1.25, "1h": 2.0}
 
 
-def duree_de_vie_cache(config: Optional[Dict[str, Any]]) -> str:
-    """Duree de vie du cache (`prompt_caching.ttl` de llm_routing.yaml), « 5m » par defaut.
+def duree_de_vie_cache(config: Optional[Dict[str, Any]], cle: str = "ttl") -> str:
+    """Duree de vie du cache, lue dans la section `prompt_caching` de llm_routing.yaml.
 
-    Lot B2 : elle etait implicite (5 min, valeur par defaut d'Anthropic). Une valeur
+    - `ttl` : appels sans partie variable (pipeline), « 5m » par defaut ;
+    - `ttl_chat` : tours de chat a deux parties (04/12/2026, decision de Sam : 1 h) ;
+      absente, elle suit `ttl`.
+
+    Lot B2 : la duree etait implicite (5 min, valeur par defaut d'Anthropic). Une valeur
     inconnue est refusee, pas devinee (regle 6).
     """
-    brut = ((config or {}).get("prompt_caching") or {}).get("ttl", "5m")
+    conf = (config or {}).get("prompt_caching") or {}
+    brut = conf.get(cle, conf.get("ttl", "5m")) if cle != "ttl" else conf.get("ttl", "5m")
     valeur = str(brut).strip().lower()
     if valeur not in DUREES_DE_VIE_CACHE:
         raise ValueError(
-            f"prompt_caching.ttl={brut!r} : valeur inconnue (attendu l'une de {DUREES_DE_VIE_CACHE})"
+            f"prompt_caching.{cle}={brut!r} : valeur inconnue (attendu l'une de {DUREES_DE_VIE_CACHE})"
         )
     return valeur
 
@@ -323,6 +328,7 @@ class LLMRouterService:
     def _validate_profile(self):
         # Lot B2 : une duree de vie de cache inconnue arrete le demarrage (regle 6).
         duree_de_vie_cache(self.config)
+        duree_de_vie_cache(self.config, "ttl_chat")
         profiles = self.config.get("profiles", {})
         if self.profile not in profiles:
             available = list(profiles.keys())
@@ -838,7 +844,8 @@ class LLMRouterService:
     CACHE_LECTURE_X = 0.10
 
     def _calculate_cost(self, provider_str: str, tokens_in: int, tokens_out: int,
-                        cache_read: int = 0, cache_create: int = 0) -> float:
+                        cache_read: int = 0, cache_create: int = 0,
+                        ttl: Optional[str] = None) -> float:
         """Cout en USD d'un appel. Leve si le tarif est inconnu (BILL-09).
 
         15/11/2026 : les jetons ecrits (x1,25) et lus (x0,10) dans le cache sont
@@ -847,8 +854,9 @@ class LLMRouterService:
         pricing = self._resoudre_tarif(provider_str)
         prix_in = pricing.get("input", 0)
         # Lot B2 : l'ecriture coute x1,25 a 5 min (CACHE_ECRITURE_X, inchange) et x2 a 1 h.
-        ecriture_x = (self.CACHE_ECRITURE_X if duree_de_vie_cache(getattr(self, "config", None)) == "5m"
-                      else ECRITURE_CACHE_X["1h"])
+        # 04/12 : `ttl` est celui de l'appel (1 h pour le chat) ; absent, celui du pipeline.
+        ttl = ttl or duree_de_vie_cache(getattr(self, "config", None))
+        ecriture_x = self.CACHE_ECRITURE_X if ttl == "5m" else ECRITURE_CACHE_X["1h"]
         cost_in = ((tokens_in + cache_create * ecriture_x
                     + cache_read * self.CACHE_LECTURE_X) / 1_000_000) * prix_in
         cost_out = (tokens_out / 1_000_000) * pricing.get("output", 0)
@@ -856,7 +864,7 @@ class LLMRouterService:
 
     def _cout_ou_zero_journalise(self, provider_str: str, tokens_in: int,
                                  tokens_out: int, cache_read: int = 0,
-                                 cache_create: int = 0) -> float:
+                                 cache_create: int = 0, ttl: Optional[str] = None) -> float:
         """Cout de l'appel pour les chemins qui ne peuvent pas echouer ici.
 
         Un appel deja parti et deja facture par le fournisseur ne doit pas se
@@ -866,7 +874,7 @@ class LLMRouterService:
         """
         try:
             return self._calculate_cost(provider_str, tokens_in, tokens_out,
-                                        cache_read=cache_read, cache_create=cache_create)
+                                        cache_read=cache_read, cache_create=cache_create, ttl=ttl)
         except UnknownProviderPricingError:
             logger.critical(
                 "[LLM] TARIF INCONNU pour %s : le cout de cet appel est compte 0 "
@@ -1073,22 +1081,28 @@ class LLMRouterService:
 
         # Lot B2 : point de cache {"type": "ephemeral"} a 5 min (inchange a l'octet),
         # avec "ttl": "1h" si llm_routing.yaml le demande.
-        ttl = duree_de_vie_cache(getattr(self, "config", None))
-        point_de_cache = {"type": "ephemeral"} if ttl == "5m" else {"type": "ephemeral", "ttl": ttl}
+        # 04/12 (decision de Sam) : les tours de chat a deux parties prennent `ttl_chat`.
         variable = request.system_prompt_variable
+        ttl = duree_de_vie_cache(getattr(self, "config", None), "ttl_chat" if variable else "ttl")
+        point_de_cache = {"type": "ephemeral"} if ttl == "5m" else {"type": "ephemeral", "ttl": ttl}
 
         def _build_kwargs(messages: List[Dict[str, str]]) -> Dict[str, Any]:
             kw = {"model": model_id, "max_tokens": request.max_tokens, "messages": messages}
             if variable:
                 # Lot B2 : partie fixe d'abord (point de cache, si eligible), partie
-                # variable ensuite dans un second bloc jamais mis en cache.
+                # variable ensuite. 04/12 (decision de Sam) : la partie variable (contexte
+                # du projet, stable dans une conversation) a son propre point de cache ;
+                # un changement de projet ou de langue ne casse que ce second bloc.
                 blocs = []
                 if request.system_prompt:
                     fixe = {"type": "text", "text": request.system_prompt}
                     if cache_eligible:
                         fixe["cache_control"] = dict(point_de_cache)
                     blocs.append(fixe)
-                blocs.append({"type": "text", "text": variable})
+                bloc_variable = {"type": "text", "text": variable}
+                if cache_eligible:
+                    bloc_variable["cache_control"] = dict(point_de_cache)
+                blocs.append(bloc_variable)
                 kw["system"] = blocs
             elif request.system_prompt:
                 if cache_eligible:
@@ -1167,7 +1181,8 @@ class LLMRouterService:
 
             latency_ms = int((time.time() - start_time) * 1000)
             cost_usd = self._cout_ou_zero_journalise(provider_str, tokens_in, tokens_out,
-                                                     cache_read=cache_read, cache_create=cache_create)
+                                                     cache_read=cache_read, cache_create=cache_create,
+                                                     ttl=ttl)
 
             return LLMResponse(
                 content=content, provider=provider_str, model_id=model_id,

@@ -292,13 +292,45 @@ def _anthropic(monkeypatch, **champs):
     return client.appels[0]
 
 
-def test_anthropic_deux_blocs_fixe_en_cache_variable_sans(monkeypatch):
+def test_anthropic_deux_blocs_fixe_et_contexte_en_cache(monkeypatch):
+    """04/12, décision de Sam : le contexte du projet (partie variable) est aussi mis en cache,
+    avec un second point de cache. Sans `ttl_chat`, la durée de vie suit `ttl` (5 min)."""
     kw = _anthropic(monkeypatch, system_prompt=FIXE_LONG, system_prompt_variable="Projet X, réponds en français.",
                     cache_system=True)
     assert kw["system"] == [
         {"type": "text", "text": FIXE_LONG, "cache_control": {"type": "ephemeral"}},
-        {"type": "text", "text": "Projet X, réponds en français."},
+        {"type": "text", "text": "Projet X, réponds en français.", "cache_control": {"type": "ephemeral"}},
     ]
+
+
+def test_anthropic_chat_duree_de_vie_ttl_chat_sur_les_deux_points(monkeypatch):
+    kw = _anthropic(monkeypatch, system_prompt=FIXE_LONG, system_prompt_variable="v", cache_system=True,
+                    conf={"ttl": "5m", "ttl_chat": "1h"})
+    assert [b.get("cache_control") for b in kw["system"]] == [{"type": "ephemeral", "ttl": "1h"}] * 2
+
+
+def test_pipeline_garde_ttl_meme_si_ttl_chat_a_1h(monkeypatch):
+    """Contrôle négatif : sans partie variable (appels du pipeline), `ttl_chat` ne s'applique pas."""
+    kw = _anthropic(monkeypatch, system_prompt=FIXE_LONG, cache_system=True, conf={"ttl": "5m", "ttl_chat": "1h"})
+    assert kw["system"] == [{"type": "text", "text": FIXE_LONG, "cache_control": {"type": "ephemeral"}}]
+
+
+def test_ttl_chat_inconnu_refuse_pas_devine():
+    from app.services.llm_router_service import duree_de_vie_cache
+
+    assert duree_de_vie_cache({"prompt_caching": {"ttl": "5m"}}, "ttl_chat") == "5m"
+    assert duree_de_vie_cache({"prompt_caching": {"ttl": "5m", "ttl_chat": "1h"}}, "ttl_chat") == "1h"
+    with pytest.raises(ValueError, match="ttl_chat"):
+        duree_de_vie_cache({"prompt_caching": {"ttl_chat": "2h"}}, "ttl_chat")
+
+
+def test_cout_ecriture_chat_compte_au_ttl_du_chat(monkeypatch):
+    r = _routeur(monkeypatch)
+    monkeypatch.setattr(r, "_resoudre_tarif", lambda p: {"input": 4.0, "output": 20.0})
+    r.config["prompt_caching"].update({"ttl": "5m", "ttl_chat": "1h"})
+    pipeline = r._calculate_cost("anthropic/claude-opus", 0, 0, cache_create=1_000_000)
+    chat = r._calculate_cost("anthropic/claude-opus", 0, 0, cache_create=1_000_000, ttl="1h")
+    assert pipeline == pytest.approx(5.0) and chat == pytest.approx(8.0)
 
 
 def test_anthropic_deux_blocs_sans_cache_si_non_eligible(monkeypatch):
@@ -328,10 +360,12 @@ def test_duree_de_vie_inconnue_refusee_pas_devinee():
         duree_de_vie_cache({"prompt_caching": {"ttl": "10m"}})
 
 
-def test_reglage_du_depot_laisse_a_5_minutes():
+def test_reglage_du_depot_5_minutes_pipeline_1_heure_chat():
     conf = yaml.safe_load((Path(__file__).resolve().parent.parent / "config" / "llm_routing.yaml")
                           .read_text(encoding="utf-8"))
     assert conf["prompt_caching"]["ttl"] == "5m"
+    # 04/12, décision de Sam : une heure pour le chat (Sophie, Marcus), le pipeline reste à 5 min.
+    assert conf["prompt_caching"]["ttl_chat"] == "1h"
 
 
 def test_cout_ecriture_cache_1h_au_double(monkeypatch):

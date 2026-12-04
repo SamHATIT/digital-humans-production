@@ -1,0 +1,112 @@
+........................................................                 [100%]
+=============================== warnings summary ===============================
+app/config.py:23
+  /root/workspace/wt-ui-adaptative/backend/app/config.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Settings(BaseSettings):
+
+app/database.py:28
+  /root/workspace/wt-ui-adaptative/backend/app/database.py:28: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+app/schemas/user.py:70
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/user.py:70: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class UserInDB(UserBase):
+
+app/schemas/project.py:60
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/project.py:60: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectInDB(ProjectBase):
+
+app/schemas/agent.py:31
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/agent.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentInDB(AgentBase):
+
+app/schemas/execution.py:40
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/execution.py:40: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionInDB(BaseModel):
+
+app/schemas/output.py:24
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/output.py:24: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class OutputInDB(OutputBase):
+
+app/schemas/artifact.py:78
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ArtifactResponse(ArtifactBase):
+
+app/schemas/artifact.py:124
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:124: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class GateResponse(GateBase):
+
+app/schemas/artifact.py:170
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:170: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class QuestionResponse(QuestionBase):
+
+app/api/routes/projects.py:95
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/projects.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectResponse(BaseModel):
+
+app/api/routes/projects.py:118
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/projects.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionSummary(BaseModel):
+
+app/schemas/business_requirement.py:43
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/business_requirement.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BusinessRequirementResponse(BusinessRequirementBase):
+
+app/schemas/project_conversation.py:17
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/project_conversation.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChatMessageResponse(BaseModel):
+
+app/schemas/sds_version.py:23
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/sds_version.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SDSVersionResponse(SDSVersionBase):
+
+app/api/routes/__init__.py:2
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+    from . import business_requirements, project_chat, sds_versions, change_requests
+
+app/schemas/change_request.py:53
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/change_request.py:53: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChangeRequestResponse(ChangeRequestBase):
+
+app/api/routes/hitl_routes.py:118
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/hitl_routes.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class VersionEntry(BaseModel):
+
+app/schemas/deliverable.py:31
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/deliverable.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentDeliverableResponse(AgentDeliverableBase):
+
+app/api/audit.py:55
+  /root/workspace/wt-ui-adaptative/backend/app/api/audit.py:55: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AuditLogResponse(BaseModel):
+
+app/main.py:275
+  /root/workspace/wt-ui-adaptative/backend/app/main.py:275: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+../../digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+../../digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+app/main.py:372
+  /root/workspace/wt-ui-adaptative/backend/app/main.py:372: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+56 passed, 24 warnings in 93.65s (0:01:33)
