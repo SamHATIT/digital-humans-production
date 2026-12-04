@@ -1,0 +1,34 @@
+ERROR    app.services.llm_router_service:llm_router_service.py:383 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:383 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:383 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:383 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-04 23:09:01,282 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'operations': 'NoneType' object has no attribute 'count'
+2026-12-04 23:09:01,286 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'technical': 'NoneType' object has no attribute 'count'
+ERROR    app.services.rag_service:rag_service.py:415 [RAG] Query failed on collection 'operations': 'NoneType' object has no attribute 'count'
+ERROR    app.services.rag_service:rag_service.py:415 [RAG] Query failed on collection 'technical': 'NoneType' object has no attribute 'count'
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — collections vides ou en erreur : technical=error: Collection [technical_collection] does not exist, operations=error: Collection [operations_collection] does not exist, business=error: Collection [business_collection] does not exist, apex=error: Collection [apex_collection] does not exist, lwc=error: Collection [lwc_collection] does not exist (0 chunks au total, /tmp/dh-test-12257151a9b31-mcy9rctx/chroma) (sonde hors processus, 5.3 s)
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[Coffre]
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[rag ]
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[chroma]
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[1]
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[true]
+FAILED tests/test_coffre_interrupteur.py::test_valeur_inconnue_refusee_pas_devinee[coffre,rag]
+FAILED tests/test_coffre_interrupteur.py::test_coffre_absent_refuse[coffre]
+FAILED tests/test_coffre_interrupteur.py::test_coffre_absent_refuse[mixte] - ...
+FAILED tests/test_coffre_interrupteur.py::test_coffre_vide_refuse[coffre] - F...
+FAILED tests/test_coffre_interrupteur.py::test_coffre_vide_refuse[mixte] - Fa...
+FAILED tests/test_coffre_interrupteur.py::test_demarrage_du_backend_arrete_sur_valeur_inconnue
+FAILED tests/test_coffre_interrupteur.py::test_demarrage_du_worker_arrete_sur_coffre_absent
+FAILED tests/test_coffre_interrupteur.py::test_index_ignore_exclus_obsidian_rejet_et_index
+FAILED tests/test_coffre_interrupteur.py::test_recherche_classe_et_cite_la_fiche
+FAILED tests/test_coffre_interrupteur.py::test_extrait_borne_et_troncature_dite
+FAILED tests/test_coffre_interrupteur.py::test_index_construit_une_seule_fois_sous_concurrence
+FAILED tests/test_coffre_interrupteur.py::test_recherche_ne_bloque_pas_la_boucle
+FAILED tests/test_coffre_interrupteur.py::test_mode_coffre_contexte_vient_du_coffre_et_du_projet
+FAILED tests/test_coffre_interrupteur.py::test_mode_coffre_sans_projet_ne_touche_pas_chroma
+FAILED tests/test_coffre_interrupteur.py::test_mode_coffre_domaine_non_couvert_est_dit
+FAILED tests/test_coffre_interrupteur.py::test_mode_mixte_complete_par_le_rag_au_dela_du_seuil
+FAILED tests/test_coffre_interrupteur.py::test_agents_inchanges_lisent_le_coffre
+FAILED tests/test_coffre_interrupteur.py::test_get_code_context_en_mode_coffre
+FAILED tests/test_coffre_interrupteur.py::test_concierge_lit_le_coffre - Asse...
+24 failed, 3 passed, 25 warnings in 11.14s

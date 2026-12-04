@@ -9,6 +9,7 @@ Stratégie hybride:
 """
 import os
 import chromadb
+import collections
 import threading
 import time
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from typing import List, Dict, Optional
 import logging
 from app.config import settings
 from app.database import SessionLocal
+from app.services import coffre_service
 
 logger = logging.getLogger(__name__)
 
@@ -375,6 +377,33 @@ def _verifier_classement(coll_key: str, collection) -> None:
     _collections_classees[cle] = (maintenant, total)
 
 
+def _interroger(coll_key: str, query: str, n_results: int, where_filter: Dict) -> tuple:
+    """Requete Chroma brute (embedding, controle du classement, filtre `where`).
+
+    Extraite de `query_collection` (mission coffre, 04/12) pour servir aussi la
+    recherche des seuls documents prives d'un projet. Leve en cas d'echec.
+    """
+    collection = get_collection(coll_key)
+    embedding_type = COLLECTIONS[coll_key]["embedding"]
+
+    if embedding_type == "openai":
+        query_embedding = get_openai_embedding(query)
+    else:
+        query_embedding = get_nomic_embedding(query)
+
+    _verifier_classement(coll_key, collection)
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=n_results,
+        where=where_filter,
+    )
+
+    docs = results['documents'][0] if results['documents'] else []
+    metas = results['metadatas'][0] if results['metadatas'] else []
+    return docs, metas
+
+
 def query_collection(coll_key: str, query: str, n_results: int = 15, project_id: int = None) -> tuple:
     """Interroger une collection avec le bon embedding.
 
@@ -386,27 +415,8 @@ def query_collection(coll_key: str, query: str, n_results: int = 15, project_id:
             present : corpus public + documents prives de ce projet (SEC-04).
     """
     try:
-        collection = get_collection(coll_key)
-        embedding_type = COLLECTIONS[coll_key]["embedding"]
-
-        if embedding_type == "openai":
-            query_embedding = get_openai_embedding(query)
-        else:
-            query_embedding = get_nomic_embedding(query)
-
-        _verifier_classement(coll_key, collection)
-
         # SEC-04 : jamais `None` (aucun filtre = tous les projets).
-        where_filter = filtre_visibilite(project_id)
-        results = collection.query(
-            query_embeddings=[query_embedding],
-            n_results=n_results,
-            where=where_filter,
-        )
-
-        docs = results['documents'][0] if results['documents'] else []
-        metas = results['metadatas'][0] if results['metadatas'] else []
-        return docs, metas
+        return _interroger(coll_key, query, n_results, filtre_visibilite(project_id))
 
     except Exception as e:
         # P11: RAG outages used to be silent-warning. We now log at ERROR
@@ -432,7 +442,14 @@ def query_rag(
     Args:
         project_id: projet de l'appelant. None : corpus public seulement ;
             sinon corpus public + documents prives de ce projet (SEC-04).
+
+    Interrupteur `DH_SOURCE_CONNAISSANCE` (mission coffre, 04/12) : en `coffre`
+    ou `mixte`, la recherche passe par `_query_rag_coffre` ; en `rag` (defaut)
+    le code ci-dessous est celui d'avant, a l'octet.
     """
+    mode = coffre_service.mode_connaissance()
+    if mode != "rag":
+        return _query_rag_coffre(mode, query, n_results, agent_type, use_reranking, n_candidates, project_id)
     _log_rag_debug("rag_query_start", {"query": query, "n_results": n_results, "agent_type": agent_type, "use_reranking": use_reranking, "project_id": project_id})
     # Alias resolution + per-agent RAG collections now live in agents_registry.
     collection_keys = _registry_rag_collections(agent_type)
@@ -508,7 +525,10 @@ def get_salesforce_context(query: str, n_results: int = 10, agent_type: str = "d
     """
     try:
         result = query_rag(query, n_results=n_results, agent_type=agent_type, project_id=project_id)
-        
+
+        if result.get("source_connaissance") in ("coffre", "mixte"):
+            return _formater_contexte_coffre(result)
+
         if result["count"] == 0:
             return ""
         
@@ -534,6 +554,9 @@ def get_code_context(query: str, language: str = "apex", n_results: int = 8, pro
     """Contexte code spécifique (Apex ou LWC)"""
     coll_key = "apex" if language.lower() == "apex" else "lwc"
 
+    if coffre_service.mode_connaissance() != "rag":
+        return _code_context_coffre(query, language, coll_key, n_results, project_id)
+
     try:
         docs, metas = query_collection(coll_key, query, n_results, project_id=project_id)
         if not docs:
@@ -553,6 +576,183 @@ def get_code_context(query: str, language: str = "apex", n_results: int = 8, pro
     except Exception as e:
         logger.error(f"Erreur get_code_context: {e}")
         return ""
+
+# ============================================================================
+# Mission coffre (04/12/2026) — DH_SOURCE_CONNAISSANCE = coffre | mixte
+# ============================================================================
+#
+# Forme rendue : celle de `query_rag` (documents, sources, context, count,
+# scores, collections_used) pour ne toucher aucun agent, plus :
+#   source_connaissance : "coffre" | "mixte"
+#   couverture          : {couvert, meilleure, seuil, fiches}
+#   extraits            : [{source, origine, score}]   origine = projet | coffre | rag
+#   latence_ms
+# Chaque extrait porte sa source dans le contexte : `--- Source: coffre:<fiche>`,
+# `--- Source: projet:<fichier>` ou `--- Source: rag:<collection>:<source>`.
+
+
+def filtre_prive_projet(project_id: int) -> Dict:
+    """Documents prives de CE projet seulement (sans le corpus public)."""
+    return {"$and": [{CLE_VISIBILITE: VISIBILITE_PRIVEE}, {"project_id": str(project_id)}]}
+
+
+def _nom_source(meta: dict) -> str:
+    source = (meta or {}).get('source', 'unknown')
+    if isinstance(source, str):
+        source = source.replace('.txt', '').split('/')[-1]
+    return str(source)
+
+
+def _choisir(query: str, candidats: List[dict], n: int, use_reranking: bool) -> List[dict]:
+    if not candidats or n <= 0:
+        return []
+    if use_reranking and len(candidats) > n:
+        textes = [c["texte"] for c in candidats]
+        choisis = []
+        for doc, score in rerank_results(query, textes, top_k=n):
+            c = candidats[textes.index(doc)]
+            choisis.append(dict(c, score=float(score)))
+        return choisis
+    return [dict(c, score=1.0) for c in candidats[:n]]
+
+
+def _extraits_projet(query: str, collection_keys: List[str], n: int, project_id: int,
+                     use_reranking: bool) -> List[dict]:
+    """Documents propres au projet : Chroma, filtre prive + ce projet.
+
+    Un `get(limit=1)` sans embedding precede la requete : un projet sans
+    document ne coute aucun appel d'embedding.
+    """
+    where = filtre_prive_projet(project_id)
+    candidats = []
+    for coll_key in collection_keys:
+        try:
+            if not get_collection(coll_key).get(where=where, limit=1, include=[])["ids"]:
+                continue
+            docs, metas = _interroger(coll_key, query, n, where)
+        except Exception as e:
+            logger.error(f"[RAG] Documents du projet {project_id} illisibles dans {coll_key!r}: {e}", exc_info=True)
+            signaler_rag_indisponible(coll_key, e)
+            continue
+        for doc, meta in zip(docs, metas or [{}] * len(docs)):
+            candidats.append({"texte": doc, "origine": "projet", "source": f"projet:{_nom_source(meta)}",
+                              "collection": coll_key})
+    return _choisir(query, candidats, n, use_reranking)
+
+
+def _extraits_rag_public(query: str, collection_keys: List[str], n: int, use_reranking: bool,
+                         n_candidates: int) -> List[dict]:
+    """Corpus public du RAG (mode mixte seulement), collection citee."""
+    candidats = []
+    par_collection = max(1, n_candidates // max(1, len(collection_keys)))
+    for coll_key in collection_keys:
+        docs, metas = query_collection(coll_key, query, par_collection, project_id=None)
+        for doc, meta in zip(docs, metas or [{}] * len(docs)):
+            candidats.append({"texte": doc, "origine": "rag", "source": f"rag:{coll_key}:{_nom_source(meta)}",
+                              "collection": coll_key})
+    return _choisir(query, candidats, n, use_reranking)
+
+
+def _query_rag_coffre(mode: str, query: str, n_results: int, agent_type: str, use_reranking: bool,
+                      n_candidates: int, project_id: Optional[int]) -> Dict:
+    debut = time.perf_counter()
+    collection_keys = _registry_rag_collections(agent_type)
+    seuil = coffre_service.seuil_couverture()
+    extraits: List[dict] = []
+
+    # 1. Documents du projet (jamais dans le coffre) : au plus la moitie des places.
+    if project_id:
+        extraits += _extraits_projet(query, collection_keys, max(1, (n_results + 1) // 2),
+                                     project_id, use_reranking)
+
+    # 2. Fiches du coffre au-dessus du seuil de couverture.
+    reste = n_results - len(extraits)
+    fiches = coffre_service.rechercher(query, max(reste, 1), agent_type)
+    meilleure = max((f.couverture for f in fiches), default=0.0)
+    retenues = [f for f in fiches if f.couverture >= seuil][:max(reste, 0)]
+    for f in retenues:
+        extraits.append({"texte": f.extrait, "origine": "coffre", "source": f"coffre:{f.nom}",
+                         "score": f.couverture, "domaine": f.domaine})
+    couvert = bool(retenues)
+    if not couvert:
+        logger.warning(
+            "[CONNAISSANCE] le coffre ne couvre pas la requete (agent=%s, meilleure couverture %.2f < seuil %.2f)%s : %r",
+            agent_type, meilleure, seuil, " — complete par le RAG (mixte)" if mode == "mixte" else "", query[:200],
+        )
+
+    # 3. Mixte : le RAG public complete les places restantes.
+    if mode == "mixte" and len(extraits) < n_results:
+        extraits += _extraits_rag_public(query, collection_keys, n_results - len(extraits),
+                                         use_reranking, n_candidates)
+
+    parties, sources = [], []
+    for e in extraits:
+        libelle = "couverture" if e["origine"] == "coffre" else "pertinence"
+        parties.append(f"--- Source: {e['source']} ({libelle}: {e['score']:.2f}) ---\n{e['texte']}")
+        if e["source"] not in sources:
+            sources.append(e["source"])
+    utilisees = ["coffre"] + sorted({e["collection"] for e in extraits if "collection" in e})
+    latence = round((time.perf_counter() - debut) * 1000, 1)
+    logger.info(
+        "[CONNAISSANCE] mode=%s agent=%s extraits=%s couverture=%.2f latence=%.0f ms",
+        mode, agent_type, collections.Counter(e["origine"] for e in extraits), meilleure, latence,
+    )
+    resultat = {
+        "documents": [e["texte"] for e in extraits],
+        "sources": sources,
+        "context": "\n\n".join(parties),
+        "count": len(extraits),
+        "scores": [float(e["score"]) for e in extraits],
+        "collections_used": utilisees,
+        "source_connaissance": mode,
+        "couverture": {"couvert": couvert, "meilleure": meilleure, "seuil": seuil,
+                       "fiches": [f.nom for f in retenues]},
+        "extraits": [{"source": e["source"], "origine": e["origine"], "score": float(e["score"])}
+                     for e in extraits],
+        "latence_ms": latence,
+    }
+    _log_rag_debug("rag_query_result", {k: resultat[k] for k in
+                                        ("count", "sources", "collections_used", "source_connaissance",
+                                         "couverture", "latence_ms")})
+    return resultat
+
+
+def _phrase_couverture(result: Dict) -> str:
+    c = result["couverture"]
+    if c["couvert"]:
+        return ""
+    suite = ("complete par le RAG" if result["source_connaissance"] == "mixte"
+             else "aucune fiche retenue, pas de repli sur le RAG")
+    return (f"Couverture: le coffre ne couvre pas cette requete (meilleure couverture "
+            f"{c['meilleure']:.2f} < seuil {c['seuil']:.2f}) — {suite}.\n")
+
+
+def _formater_contexte_coffre(result: Dict) -> str:
+    comptes = collections.Counter(e["origine"] for e in result["extraits"])
+    detail = ", ".join(f"{o} ({comptes[o]})" for o in ("projet", "coffre", "rag") if comptes[o])
+    return f"""
+=== CONTEXTE EXPERT SALESFORCE (source: {result['source_connaissance']}) ===
+Sources: {detail or 'aucune'}
+Documents: {result['count']}
+{_phrase_couverture(result)}
+{result['context']}
+
+=== FIN CONTEXTE EXPERT ===
+"""
+
+
+def _code_context_coffre(query: str, language: str, coll_key: str, n_results: int,
+                         project_id: Optional[int]) -> str:
+    """`get_code_context` en mode coffre/mixte (aucun appelant au 04/12)."""
+    result = query_rag(f"{language} {query}", n_results=n_results, agent_type=coll_key,
+                       project_id=project_id)
+    parties = [f"// === {e['source']} ===\n{d}" for e, d in zip(result["extraits"], result["documents"])]
+    return f"""
+=== CODE EXAMPLES ({language.upper()}, source: {result['source_connaissance']}) ===
+{_phrase_couverture(result)}{chr(10).join(parties)}
+=== FIN EXAMPLES ===
+"""
+
 
 def get_stats() -> Dict:
     client = get_client()

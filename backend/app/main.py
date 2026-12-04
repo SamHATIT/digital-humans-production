@@ -275,6 +275,15 @@ async def root():
 @app.on_event("startup")
 async def startup_event():
     """Initialize services on startup."""
+    # Mission coffre (04/12/2026) : DH_SOURCE_CONNAISSANCE inconnue, ou coffre
+    # absent/vide en mode coffre|mixte -> le demarrage s'arrete (jamais de
+    # repli silencieux sur le RAG). Verification bon marche ; l'index est
+    # construit ensuite dans un thread, hors du chemin du boot (lecon A6).
+    from app.services import coffre_service
+    source = coffre_service.verifier_source_connaissance()
+    if source["mode"] != "rag":
+        app.state.coffre_prechauffage = asyncio.create_task(asyncio.to_thread(coffre_service.prechauffer))
+
     try:
         await get_notification_service()
         logger.info("NotificationService initialized")

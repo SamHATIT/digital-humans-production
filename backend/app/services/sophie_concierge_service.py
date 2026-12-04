@@ -193,7 +193,10 @@ RAG_CONTEXTE_MAX = 6000
 def _recherche_rag(requete: str) -> str:
     """Deux collections, sans reranking : mesure du 25/11, 0,4 a 0,8 s a chaud
     contre 48 s avec le reranker (trop lent pour une conversation)."""
+    from app.services import coffre_service
     from app.services.rag_service import query_collection
+    if coffre_service.mode_connaissance() != "rag":
+        return _recherche_coffre(requete)
     vus, extraits = set(), []
     for cle in ("business", "technical"):
         docs, _metas = query_collection(cle, requete, 3, project_id=None)
@@ -202,6 +205,20 @@ def _recherche_rag(requete: str) -> str:
             if empreinte and empreinte not in vus:   # le corpus contient des doublons
                 vus.add(empreinte)
                 extraits.append(d.strip())
+    return "\n\n---\n\n".join(extraits)
+
+
+def _recherche_coffre(requete: str) -> str:
+    """Mission coffre (04/12) : meme forme, source citee en tete de chaque extrait.
+
+    Sans reranking (meme raison que ci-dessus), corpus public seulement.
+    """
+    from app.services.rag_service import query_rag
+    r = query_rag(requete, n_results=6, agent_type="pm", use_reranking=False, n_candidates=6, project_id=None)
+    extraits = [f"[{e['source']}]\n{d.strip()}" for e, d in zip(r["extraits"], r["documents"])]
+    if not r["couverture"]["couvert"]:
+        extraits.insert(0, f"[le coffre ne couvre pas cette question : couverture "
+                           f"{r['couverture']['meilleure']:.2f} < {r['couverture']['seuil']:.2f}]")
     return "\n\n---\n\n".join(extraits)
 
 

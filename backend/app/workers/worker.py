@@ -2,6 +2,7 @@
 
 Run with: python -m arq app.workers.worker.WorkerSettings
 """
+import asyncio
 import logging
 from datetime import timezone as _dt_timezone
 from arq import cron
@@ -149,6 +150,12 @@ async def startup(ctx: dict):
     2. **Le nettoyage global des RUNNING.** Voir
        `_reconcilier_executions_actives`.
     """
+    # Mission coffre (04/12/2026) : meme verification que le backend ; une
+    # valeur refusee arrete le worker. Index construit hors de la boucle.
+    from app.services import coffre_service
+    if coffre_service.verifier_source_connaissance()["mode"] != "rag":
+        ctx["coffre_prechauffage"] = asyncio.create_task(asyncio.to_thread(coffre_service.prechauffer))
+
     redis: ArqRedis = ctx.get("redis") or ctx.get("pool")
     if not redis:
         logger.warning(
