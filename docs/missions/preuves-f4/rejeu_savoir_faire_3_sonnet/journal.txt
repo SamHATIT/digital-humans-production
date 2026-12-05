@@ -1,0 +1,27 @@
+23:13:27 base jetable f4_savoir_1796512407 profil cloud ; coffre /root/workspace/coffre-sf/coffre
+23:13:33 lecture seule de dh_ui_db : model_pricing 19 lignes ; livrables 1128 (exéc. 188 ) et 697 (exéc. 148 )
+23:13:33 compte plateforme (base jetable) : 3
+23:13:33 coût Anthropic cumulé avant validation de statut-ferme-isclosed : 0.0000 USD (0 appels journalisés)
+23:13:53 [statut-ferme-isclosed] origine : {'verifiee': True, 'detail': "erreur retrouvée telle quelle dans le livrable 1222 (architect_solution_design_revised) de l'exécution 196 ; correction déclarée par le client (constat n° 14 de l'essai du 05/12) : « tester IsClosed (statuts en français) »"}
+23:13:53 [statut-ferme-isclosed] généralité (script) : []
+23:13:53 [statut-ferme-isclosed] validateur claude-opus-5-5 (12317 / 968 jetons, 0.085785 USD) ; fiches fournies ['salesforce-pages-developers-guide--pages-variables-global-organization.md', 'object-reference--object-casestatus.md', 'object-reference--object-case.md', 'field-reference--salesforce-field-reference-casestatus.md', 'salesforce-pages-developers-guide--pages-variables-functions--p3.md', 'deployment-scenarios.md']
+23:13:53 [statut-ferme-isclosed] verdict du modèle : {"vraie": {"verdict": true, "fiche": "object-reference--object-casestatus.md", "citation": "Multiple case status values can represent a closed Case.", "motif": "La doc confirme que plusieurs valeurs de Status peuvent représenter un Case fermé. La fiche Case précise aussi que IsClosed est un booléen « controlled by the `Status` field ». Tester IsClosed couvre donc toutes les valeurs de fermeture, alors qu'ISPICKVAL ne vise qu'une valeur littérale. Réserve : l'argument de la traduction est faible, car ISPICKVAL compare la valeur API et non le libellé traduit."}, "generale": {"verdict": true, "motif": "La règle ne porte que sur des éléments standard (objet Case, champs Status et IsClosed, fonction ISPICKVAL) et ne contient aucune donnée propre à un client."}, "contradiction": {"verdict": false, "lecon": null, "motif": "Aucune leçon n'est encore admise, il n'y a donc rien à contredire."}, "decision": "admettre", "motif": "Le cœur de la règle est fondé sur la documentation officielle et reste général. Il faudrait toutefois retirer ou corriger la justification par la traduction, car ISPICKVAL porte sur la valeur API et non sur le libellé affiché."}
+23:13:53 [statut-ferme-isclosed] décision par script : {'admissible': True, 'motifs': [], 'citation_verifiee': True, 'decision_du_modele': 'admettre'}
+23:13:53 [statut-ferme-isclosed] STATUT validee — []
+23:13:57 [statut-ferme-isclosed] rejeu SANS leçon sur 1222 (automation_design.validation_rules) : claude-sonnet-5-5 3371 jetons, 3.9 s, troncatures 0
+23:14:04 [statut-ferme-isclosed] rejeu AVEC leçon sur 1222 : claude-sonnet-5-5 4081 jetons, 7.1 s, troncatures 0
+23:14:04 [statut-ferme-isclosed] non-régression sur 1222 : ameliore [] (score 99.4 → 99.4 ; éléments 1/1/1)
+23:14:10 [statut-ferme-isclosed] rejeu SANS leçon sur 1128 (automation_design.validation_rules) : claude-sonnet-5-5 3305 jetons, 6.0 s, troncatures 0
+23:14:17 [statut-ferme-isclosed] rejeu AVEC leçon sur 1128 : claude-sonnet-5-5 3763 jetons, 6.1 s, troncatures 0
+23:14:17 [statut-ferme-isclosed] non-régression sur 1128 : neutre [] (score 45.0 → 45.0 ; éléments 3/3/3)
+23:14:25 [statut-ferme-isclosed] rejeu SANS leçon sur 697 (data_model.validation_rules) : claude-sonnet-5-5 4222 jetons, 8.4 s, troncatures 0
+23:14:31 [statut-ferme-isclosed] rejeu AVEC leçon sur 697 : claude-sonnet-5-5 4038 jetons, 5.9 s, troncatures 0
+23:14:31 [statut-ferme-isclosed] non-régression sur 697 : neutre [] (score 45.0 → 45.0 ; éléments 4/4/4)
+23:14:31 [A] non-régression : ['ameliore', 'neutre', 'neutre']
+23:14:31 [A] ADMISE : /root/workspace/wt-ui-adaptative/backend/savoir_faire/statut-ferme-isclosed/SKILL.md
+23:14:37 [regles-de-validation-en-flows] rejeu AVEC leçon sur 1222 : claude-sonnet-5-5 3376 jetons, 5.6 s, troncatures 0
+23:14:37 [regles-de-validation-en-flows] non-régression sur 1222 : degrade ['éléments perdus avec la leçon : Case_Closed_Requires_Resolution'] (score 99.4 → 99.4 ; éléments 1/1/0)
+23:14:37 BILAN {'A': 'admise', 'D': 'degrade'}
+23:14:37 coût Anthropic total du rejeu : 0.2464 USD (8 appels dans llm_interactions)
+23:14:37 crédits du compte plateforme : [('claude-opus-5-5', 86, 'charge')]
+23:14:37 base jetable détruite f4_savoir_1796512407

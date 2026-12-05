@@ -1,0 +1,44 @@
+[
+ {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 99.4,
+  "score_avec": 99.4,
+  "ajouts_avec": [],
+  "ajouts_sans": [],
+  "perdus_sans": [],
+  "elements_origine": 1,
+  "elements_sans": 1,
+  "elements_avec": 1,
+  "livrable": "1222",
+  "chemin": "automation_design.validation_rules"
+ },
+ {
+  "decision": "neutre",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "ajouts_avec": [],
+  "ajouts_sans": [],
+  "perdus_sans": [],
+  "elements_origine": 3,
+  "elements_sans": 3,
+  "elements_avec": 3,
+  "livrable": "1128",
+  "chemin": "automation_design.validation_rules"
+ },
+ {
+  "decision": "neutre",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "ajouts_avec": [],
+  "ajouts_sans": [],
+  "perdus_sans": [],
+  "elements_origine": 4,
+  "elements_sans": 4,
+  "elements_avec": 4,
+  "livrable": "697",
+  "chemin": "data_model.validation_rules"
+ }
+]

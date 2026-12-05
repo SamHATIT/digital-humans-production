@@ -1,0 +1,85 @@
+{
+ "candidat": {
+  "nom": "statut-ferme-isclosed",
+  "titre": "Tester IsClosed plutôt qu'un libellé de statut",
+  "regle": "Dans une règle de validation ou un flow qui réagit à la fermeture d'un Case, tester le champ booléen IsClosed (par exemple ISCHANGED(IsClosed) && IsClosed) plutôt qu'une valeur de la liste Status (ISPICKVAL(Status, 'Closed')) : les valeurs de statut sont propres à chaque org, souvent traduites, et plusieurs valeurs peuvent représenter un Case fermé.",
+  "pourquoi": "Une valeur de statut renommée, traduite ou ajoutée rend la règle inopérante sans erreur visible : la requête se ferme sans que la règle se déclenche.",
+  "agents": [
+   "architect"
+  ],
+  "modes": [
+   "design",
+   "patch",
+   "fix_gaps"
+  ],
+  "mots_cles": [
+   "validation_rules",
+   "validation rule",
+   "règle de validation"
+  ],
+  "origine": {
+   "type": "constat_client",
+   "execution_id": 196,
+   "livrable_id": 1222,
+   "avant": "ISPICKVAL(Status, 'Closed')",
+   "correction": "tester IsClosed (statuts en français)",
+   "auteur": "le client (constat n° 14 de l'essai du 05/12)"
+  },
+  "impact": "normal",
+  "controle": {
+   "chemin": "automation_design.validation_rules",
+   "motif_interdit": "ISPICKVAL\\(\\s*Status\\s*,",
+   "motif_attendu": "IsClosed"
+  }
+ },
+ "date": "2026-12-05T23:13:33+00:00",
+ "origine": {
+  "verifiee": true,
+  "detail": "erreur retrouvée telle quelle dans le livrable 1222 (architect_solution_design_revised) de l'exécution 196 ; correction déclarée par le client (constat n° 14 de l'essai du 05/12) : « tester IsClosed (statuts en français) »"
+ },
+ "generalite_script": [],
+ "validateurs_requis": [
+  "modele"
+ ],
+ "modele": {
+  "fiches_fournies": [
+   "salesforce-pages-developers-guide--pages-variables-global-organization.md",
+   "object-reference--object-casestatus.md",
+   "object-reference--object-case.md",
+   "field-reference--salesforce-field-reference-casestatus.md",
+   "salesforce-pages-developers-guide--pages-variables-functions--p3.md",
+   "deployment-scenarios.md"
+  ],
+  "verdict": {
+   "vraie": {
+    "verdict": true,
+    "fiche": "object-reference--object-casestatus.md",
+    "citation": "Multiple case status values can represent a closed Case.",
+    "motif": "La doc confirme que plusieurs valeurs de Status peuvent représenter un Case fermé. La fiche Case précise aussi que IsClosed est un booléen « controlled by the `Status` field ». Tester IsClosed couvre donc toutes les valeurs de fermeture, alors qu'ISPICKVAL ne vise qu'une valeur littérale. Réserve : l'argument de la traduction est faible, car ISPICKVAL compare la valeur API et non le libellé traduit."
+   },
+   "generale": {
+    "verdict": true,
+    "motif": "La règle ne porte que sur des éléments standard (objet Case, champs Status et IsClosed, fonction ISPICKVAL) et ne contient aucune donnée propre à un client."
+   },
+   "contradiction": {
+    "verdict": false,
+    "lecon": null,
+    "motif": "Aucune leçon n'est encore admise, il n'y a donc rien à contredire."
+   },
+   "decision": "admettre",
+   "motif": "Le cœur de la règle est fondé sur la documentation officielle et reste général. Il faudrait toutefois retirer ou corriger la justification par la traduction, car ISPICKVAL porte sur la valeur API et non sur le libellé affiché."
+  },
+  "decision": {
+   "admissible": true,
+   "motifs": [],
+   "citation_verifiee": true,
+   "decision_du_modele": "admettre"
+  },
+  "modele": "claude-opus-5-5",
+  "jetons_entree": 12317,
+  "jetons_sortie": 968,
+  "cout_usd": 0.085785
+ },
+ "statut": "validee",
+ "motifs": []
+}

@@ -1,0 +1,6 @@
+architect patch 'corriger automation_design.validation_ru' -> ['statut-ferme-isclosed']
+architect design 'modèle de données sans règle' -> []
+research_analyst validate 'validation_rules' -> []
+architect sds 'validation_rules' -> []
+## Savoir-faire validé (leçons admises, à appliquer)
+- [statut-ferme-isclosed v1] Dans une règle de validation ou un flow qui réagit à la fermeture d'un Case, tester le champ booléen IsClosed (par exemple ISCHANGED(IsClosed) && IsClosed) plutôt qu'une valeur de la liste Status (ISPICKVAL(Status, 'Closed')) : les valeurs de statut sont propres à chaque org, souvent traduites, et plusieurs valeurs p

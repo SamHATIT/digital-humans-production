@@ -16,7 +16,7 @@ Candidats (fixés AVANT le rejeu, écrits ici) :
      flows ») rejouée sur 1222 sans passer par le validateur (déclaré) → doit être refusée.
 
 Base JETABLE, détruite à la fin ; compte plateforme créé dans cette base seulement ; dh_ui_db en
-lecture seule (model_pricing, livrables 1128 et 697). Profil test_gpu_complet (Bolt) pour Marcus ;
+lecture seule (model_pricing, livrables 1128 et 697). Profil test_gpu_complet (Bolt) ou cloud (Sonnet, --profil cloud) pour Marcus ;
 le validateur force anthropic/claude-opus. Rien n'est écrit hors de la base jetable et de DIR, sauf
 backend/savoir_faire/ avec --admettre.
 """
@@ -37,6 +37,8 @@ p.add_argument("--sortie", required=True)
 p.add_argument("--budget", type=float, default=1.0)
 p.add_argument("--admettre", action="store_true")
 p.add_argument("--candidats", default="A,B,C,D")
+p.add_argument("--profil", choices=["bolt", "cloud"], default="bolt",
+               help="bolt = test_gpu_complet (nemotron-bolt) ; cloud = Marcus sur Sonnet (sans consentement Opus)")
 a = p.parse_args()
 
 sortie = Path(a.sortie).resolve()
@@ -63,10 +65,11 @@ maintenance = base.rsplit("/", 1)[0] + "/postgres"
 cx = psycopg2.connect(maintenance); cx.autocommit = True
 cx.cursor().execute(f'CREATE DATABASE "{nom_base}"'); cx.close()
 os.environ["DATABASE_URL"] = base.rsplit("/", 1)[0] + "/" + nom_base
-os.environ["DH_DEPLOYMENT_PROFILE"] = "test_gpu_complet"
+PROFIL = "test_gpu_complet" if a.profil == "bolt" else "cloud"
+os.environ["DH_DEPLOYMENT_PROFILE"] = PROFIL
 os.environ["DH_COFFRE_PATH"] = "/root/workspace/coffre-sf/coffre"
 os.environ.pop("DH_SAVOIR_FAIRE_VALIDATEUR", None)          # défaut : modele
-dire("base jetable", nom_base, "profil test_gpu_complet ; coffre", os.environ["DH_COFFRE_PATH"])
+dire("base jetable", nom_base, "profil", PROFIL, "; coffre", os.environ["DH_COFFRE_PATH"])
 sys.path.insert(0, str(BACKEND))
 os.chdir(BACKEND)
 
@@ -194,6 +197,7 @@ try:
         controle={"chemin": "automation_design.validation_rules"})
 
     voulus = set(a.candidats.split(","))
+    modeles_vus = set()
     bilan = {}
 
     def valider(c):
@@ -231,6 +235,7 @@ try:
         if "erreur" in (res if isinstance(res, dict) else {}):
             dire(f"[{c.nom}] rejeu AVEC sur {cible} : ÉCHEC {res['erreur']}"); return None
         avec, meta_a = res
+        modeles_vus.add(str(meta_a.get("model")))
         dire(f"[{c.nom}] rejeu AVEC leçon sur {cible} : {meta_a.get('model')} {meta_a.get('tokens_used')} jetons, "
              f"{s} s, troncatures {len(reg)}")
         if reg:
@@ -278,11 +283,12 @@ try:
                     temoin_1222 = r[1]
             ecrire("non_regression_statut-ferme-isclosed.json", resultats)
             decisions = [r.get("decision") for r in resultats]
+            modeles_rejeu = ", ".join(sorted(modeles_vus)) or "inconnu"
             dire(f"[A] non-régression : {decisions}")
             if all(d in ("ameliore", "neutre") for d in decisions) and "ameliore" in decisions:
                 nr = {"decision": "ameliore" if "ameliore" in decisions else "neutre",
                       "livrables": [r.get("livrable") for r in resultats], "motifs": [],
-                      "detail": resultats, "modele_rejeu": "nemotron-bolt (profil test_gpu_complet)"}
+                      "detail": resultats, "modele_rejeu": f"{modeles_rejeu} (profil {PROFIL})"}
                 validation = {"validateur": "modele", "modele": dA["modele"].get("modele"),
                               "fiche": cit.get("fiche"), "citation": cit.get("citation"),
                               "decision": dA["modele"]["decision"], "origine": dA["origine"],

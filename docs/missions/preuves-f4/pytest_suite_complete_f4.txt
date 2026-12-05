@@ -1,0 +1,15 @@
+
+tests/test_wizard_phase5.py::test_environment_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_environment_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_wizard_routes_registered
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_wizard_routes_registered returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_connection_validator_integration
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_connection_validator_integration returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1678 passed, 29 skipped, 7 xfailed, 1187 warnings in 1325.57s (0:22:05)
