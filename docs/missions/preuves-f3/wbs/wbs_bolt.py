@@ -16,6 +16,11 @@ Principe :
      est relancé pour les seuls composants manquants (au plus RELANCES fois).
      Une réponse coupée par la limite (finish_reason = length) n'est JAMAIS acceptée :
      le lot est coupé en deux et refait.
+     ESSAI 3 (après l'arrêt de l'essai 2 sur lot03_donnees_d2, un seul composant, Knowledge__kav,
+     encore coupé à 32 000) : quand un lot d'UN composant est coupé, les tâches complètes écrites
+     avant la coupure sont récupérées (recuperer_tronque.py) ; événement journalisé
+     « tronque_un_composant_recupere ». Les moitiés d'un lot découpé ont désormais des étiquettes
+     distinctes (_d1a, _d1b…) ; la reprise cherche une réponse au prompt identique et de même tentative.
   4. Un lot transverse produit ensuite les tâches de tests, déploiement, données et
      documentation, à partir de la liste des tâches assemblées ; contrôle : chaque classe
      et chaque déclencheur Apex a une tâche de test qui le nomme.
@@ -40,6 +45,9 @@ import time
 from pathlib import Path
 
 import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from recuperer_tronque import recuperer  # noqa: E402
 import yaml
 
 ICI = Path(__file__).resolve().parent
@@ -136,6 +144,15 @@ def appeler(prompt: str, etiquette: str, max_tokens: int) -> dict:
     nom = re.sub(r"[^A-Za-z0-9_.-]", "_", etiquette)
     fp, fr, fm = (SORTIE / "brut" / f"{nom}.prompt.txt", SORTIE / "brut" / f"{nom}.reponse.txt",
                   SORTIE / "brut" / f"{nom}.meta.json")
+    if not (fp.exists() and fp.read_text() == prompt):
+        # Reprise par contenu (essai 3) : les deux moitiés d'un lot découpé portaient la même étiquette
+        # dans l'essai 2 ; on cherche une réponse enregistrée au prompt identique et de même tentative.
+        tent = nom.rsplit("_t", 1)[-1]
+        for autre in sorted((SORTIE / "brut").glob(f"*_t{tent}.prompt.txt")):
+            if autre.read_text() == prompt:
+                base = str(autre)[:-len(".prompt.txt")]
+                fp, fr, fm = autre, Path(base + ".reponse.txt"), Path(base + ".meta.json")
+                break
     if fp.exists() and fr.exists() and fm.exists() and fp.read_text() == prompt:
         # Reprise : même étiquette, prompt identique à l'octet -> la réponse déjà obtenue est réutilisée
         # (et comptée une seule fois dans les durées : marquée « reprise »).
@@ -275,9 +292,9 @@ WBS sont déjà écrites (liste ci-dessous). Produis les tâches TRANSVERSES qui
 """
 
 
-def traiter_lot(idx, cat, comps, conception, gaps, noms_projet, regles, profondeur=0):
+def traiter_lot(idx, cat, comps, conception, gaps, noms_projet, regles, profondeur=0, chemin=""):
     """Produit les tâches d'un lot ; relance les manquants ; coupe en deux si la sortie est tronquée."""
-    etiquette = f"lot{idx:02d}_{cat}" + (f"_d{profondeur}" if profondeur else "")
+    etiquette = f"lot{idx:02d}_{cat}" + (f"_d{profondeur}{chemin}" if profondeur else "")
     restants = list(comps)
     taches = []
     for tentative in range(RELANCES + 1):
@@ -292,16 +309,26 @@ def traiter_lot(idx, cat, comps, conception, gaps, noms_projet, regles, profonde
         dispo = CONTEXTE - estimer_jetons(prompt) - 1000
         max_tokens = max(4000, min(32000, dispo))
         rep = appeler(prompt, f"{etiquette}_t{tentative}", max_tokens)
+        recupere = None
         if rep["finish_reason"] == "length":
             if len(restants) == 1:
-                raise RuntimeError(f"{etiquette} : un seul composant et sortie encore tronquée — arrêt (pas de repli)")
-            moitie = len(restants) // 2
-            print(f"  [{etiquette}] sortie tronquée -> découpage en deux lots", flush=True)
-            return (taches
-                    + traiter_lot(idx, cat, restants[:moitie], conception, gaps, noms_projet, regles, profondeur + 1)
-                    + traiter_lot(idx, cat, restants[moitie:], conception, gaps, noms_projet, regles, profondeur + 1))
+                # Essai 3 : règle annoncée (l'essai 2 s'est arrêté ici). On garde les tâches complètes
+                # écrites avant la coupure ; journalisé et compté ; si rien n'est récupérable, arrêt.
+                recupere, pos, total = recuperer(rep["texte"])
+                JOURNAL.append({"etiquette": f"{etiquette}_t{tentative}", "evenement": "tronque_un_composant_recupere",
+                                "caracteres_gardes": pos, "caracteres_total": total})
+                print(f"  [{etiquette}] un seul composant, sortie tronquée -> tâches complètes récupérées "
+                      f"({pos}/{total} caractères)", flush=True)
+            else:
+                moitie = len(restants) // 2
+                print(f"  [{etiquette}] sortie tronquée -> découpage en deux lots", flush=True)
+                return (taches
+                        + traiter_lot(idx, cat, restants[:moitie], conception, gaps, noms_projet, regles,
+                                      profondeur + 1, chemin + "a")
+                        + traiter_lot(idx, cat, restants[moitie:], conception, gaps, noms_projet, regles,
+                                      profondeur + 1, chemin + "b"))
         try:
-            objet = extraire_json(rep["texte"])
+            objet = recupere if recupere is not None else extraire_json(rep["texte"])
             nouvelles = objet.get("tasks", [])
             if objet.get("_objets_json"):
                 JOURNAL.append({"etiquette": f"{etiquette}_t{tentative}", "evenement": "objets_json_multiples",

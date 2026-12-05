@@ -1,0 +1,112 @@
+24 lots : donnees:8, donnees:8, donnees:3, securite:8, securite:8, securite:8, securite:8, securite:8, securite:2, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, agentforce:8, agentforce:8, agentforce:1, interface:8, interface:8, interface:8, interface:8, interface:6
+  [lot01_donnees_t0] reprise de la réponse enregistrée
+  [lot01_donnees] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot04_securite_t0] 37.0 s, entrée 6020, sortie 1385, fin=stop
+  [lot04_securite] manquants après tentative 0 : ['Rôles commerciaux existants']
+  [lot04_securite_t1] 38.5 s, entrée 3305, sortie 1869, fin=stop
+  [lot04_securite] JSON invalide (Expecting ',' delimiter: line 1 column 5996 (char 5995)) -> relance
+  [lot04_securite_t2] 12.1 s, entrée 3305, sortie 310, fin=stop
+  [lot05_securite_t0] 135.2 s, entrée 10623, sortie 6835, fin=stop
+  [lot05_securite] JSON invalide (Expecting ',' delimiter: line 1 column 1140 (char 1139)) -> relance
+  [lot03_donnees_t0] 563.5 s, entrée 8126, sortie 32000, fin=length
+  [lot03_donnees] sortie tronquée -> découpage en deux lots
+  [lot03_donnees_d1_t0] 29.2 s, entrée 3705, sortie 1310, fin=stop
+  [lot02_donnees_t0] 660.8 s, entrée 24648, sortie 32000, fin=length
+  [lot02_donnees] sortie tronquée -> découpage en deux lots
+  [lot02_donnees_d1_t0] 63.9 s, entrée 8090, sortie 3425, fin=stop
+  [lot03_donnees_d1_t0] 181.2 s, entrée 7641, sortie 8327, fin=stop
+  [lot03_donnees_d1] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 19566 (char 19565)) -> relance
+  [lot05_securite_t1] 591.6 s, entrée 10623, sortie 32000, fin=length
+  [lot05_securite] sortie tronquée -> découpage en deux lots
+  [lot02_donnees_d1_t0] 541.0 s, entrée 20385, sortie 27525, fin=stop
+  [lot02_donnees_d1] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 47138 (char 47137)) -> relance
+  [lot03_donnees_d1_t1] 517.6 s, entrée 7641, sortie 32000, fin=length
+  [lot03_donnees_d1] sortie tronquée -> découpage en deux lots
+  [lot05_securite_d1_t0] 513.7 s, entrée 7614, sortie 32000, fin=length
+  [lot05_securite_d1] sortie tronquée -> découpage en deux lots
+  [lot03_donnees_d2_t0] 115.4 s, entrée 6838, sortie 5776, fin=stop
+  [lot03_donnees_d2] JSON invalide (Expecting ',' delimiter: line 1 column 17053 (char 17052)) -> relance
+  [lot03_donnees_d2_t1] 132.2 s, entrée 6838, sortie 6911, fin=stop
+  [lot05_securite_d2_t0] 470.6 s, entrée 3868, sortie 32000, fin=length
+  [lot05_securite_d2] sortie tronquée -> découpage en deux lots
+  [lot05_securite_d3_t0] 37.0 s, entrée 3786, sortie 1655, fin=stop
+  [lot02_donnees_d1_t1] 597.0 s, entrée 20385, sortie 32000, fin=length
+  [lot02_donnees_d1] sortie tronquée -> découpage en deux lots
+  [lot03_donnees_d2_t0] 528.8 s, entrée 4282, sortie 32000, fin=length
+  [lot06_securite_t0] 203.5 s, entrée 8813, sortie 11602, fin=stop
+  [lot06_securite] JSON invalide (Expecting ',' delimiter: line 1 column 8958 (char 8957)) -> relance
+  [lot05_securite_d3_t0] 489.8 s, entrée 3560, sortie 32000, fin=length
+  [lot07_securite_t0] 57.8 s, entrée 4991, sortie 3437, fin=stop
+  [lot06_securite_t1] 114.5 s, entrée 8813, sortie 6265, fin=stop
+  [lot02_donnees_d2_t0] 529.3 s, entrée 18819, sortie 32000, fin=length
+  [lot02_donnees_d2] sortie tronquée -> découpage en deux lots
+  [lot09_securite_t0] 20.3 s, entrée 4031, sortie 712, fin=stop
+  [lot02_donnees_d3_t0] 38.4 s, entrée 3931, sortie 1258, fin=stop
+  [lot08_securite_t0] 100.4 s, entrée 6966, sortie 3659, fin=stop
+  [lot11_automatisations_t0] 164.5 s, entrée 13470, sortie 7980, fin=stop
+  [lot11_automatisations] JSON invalide (Expecting ',' delimiter: line 1 column 24770 (char 24769)) -> relance
+  [lot10_automatisations_t0] 262.3 s, entrée 10079, sortie 14056, fin=stop
+  [lot10_automatisations] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 1004 (char 1003)) -> relance
+  [lot10_automatisations_t1] 110.5 s, entrée 10079, sortie 6076, fin=stop
+  [lot11_automatisations_t1] 169.0 s, entrée 13470, sortie 8298, fin=stop
+  [lot12_automatisations_t0] 120.5 s, entrée 10111, sortie 5719, fin=stop
+  [lot12_automatisations] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 2512 (char 2511)) -> relance
+  [lot13_automatisations_t0] 177.1 s, entrée 11401, sortie 8665, fin=stop
+  [lot12_automatisations_t1] 109.0 s, entrée 10111, sortie 5857, fin=stop
+  [lot14_automatisations_t0] 78.3 s, entrée 7644, sortie 3387, fin=stop
+  [lot02_donnees_d3_t0] 663.7 s, entrée 18108, sortie 32000, fin=length
+  [lot15_automatisations_t0] 93.4 s, entrée 7446, sortie 3855, fin=stop
+  [lot16_automatisations_t0] 69.5 s, entrée 5813, sortie 2858, fin=stop
+  [lot19_agentforce_t0] 33.1 s, entrée 3873, sortie 1696, fin=stop
+  [lot19_agentforce] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot17_agentforce_t0] 103.9 s, entrée 6577, sortie 4754, fin=stop
+  [lot18_agentforce_t0] 102.3 s, entrée 6425, sortie 5015, fin=stop
+  [lot18_agentforce] JSON invalide (Expecting ',' delimiter: line 1 column 16771 (char 16770)) -> relance
+  [lot18_agentforce_t1] 183.9 s, entrée 6425, sortie 10285, fin=stop
+  [lot18_agentforce] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot22_interface_t0] 71.1 s, entrée 5404, sortie 4153, fin=stop
+  [lot22_interface] JSON invalide (Expecting ',' delimiter: line 1 column 12182 (char 12181)) -> relance
+  [lot21_interface_t0] 281.9 s, entrée 8545, sortie 14987, fin=stop
+  [lot21_interface] JSON invalide (Expecting ',' delimiter: line 1 column 2094 (char 2093)) -> relance
+  [lot22_interface_t1] 69.3 s, entrée 5404, sortie 4069, fin=stop
+  [lot23_interface_t0] 73.5 s, entrée 5571, sortie 4167, fin=stop
+  [lot23_interface] JSON invalide (Expecting ',' delimiter: line 1 column 12865 (char 12864)) -> relance
+  [lot21_interface_t1] 162.3 s, entrée 8545, sortie 7958, fin=stop
+  [lot21_interface] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 11202 (char 11201)) -> relance
+  [lot21_interface_t2] 98.1 s, entrée 8545, sortie 4878, fin=stop
+  [lot23_interface_t1] 143.6 s, entrée 5571, sortie 8501, fin=stop
+  [lot23_interface] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot20_interface_t0] 660.6 s, entrée 5765, sortie 32000, fin=length
+  [lot20_interface] sortie tronquée -> découpage en deux lots
+  [lot20_interface_d1_t0] 36.7 s, entrée 4988, sortie 2354, fin=stop
+  [lot20_interface_d1] JSON invalide (Expecting ',' delimiter: line 1 column 7496 (char 7495)) -> relance
+  [lot20_interface_d1_t1] 124.6 s, entrée 4988, sortie 8110, fin=stop
+  [lot20_interface_d1] JSON invalide (Expecting ',' delimiter: line 1 column 24888 (char 24887)) -> relance
+  [lot24_interface_t0] 286.1 s, entrée 5498, sortie 22958, fin=stop
+  [lot24_interface] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot20_interface_d1_t2] 70.6 s, entrée 4988, sortie 4965, fin=stop
+  [lot20_interface_d1_t0] 33.0 s, entrée 4421, sortie 2577, fin=stop
+Traceback (most recent call last):
+  File "/root/workspace/wt-routeur/docs/missions/preuves-f3/wbs/wbs_bolt.py", line 479, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/workspace/wt-routeur/docs/missions/preuves-f3/wbs/wbs_bolt.py", line 424, in main
+    resultats[futurs[f]] = f.result()
+                           ^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-routeur/docs/missions/preuves-f3/wbs/wbs_bolt.py", line 302, in traiter_lot
+    + traiter_lot(idx, cat, restants[moitie:], conception, gaps, noms_projet, regles, profondeur + 1))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-routeur/docs/missions/preuves-f3/wbs/wbs_bolt.py", line 302, in traiter_lot
+    + traiter_lot(idx, cat, restants[moitie:], conception, gaps, noms_projet, regles, profondeur + 1))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-routeur/docs/missions/preuves-f3/wbs/wbs_bolt.py", line 297, in traiter_lot
+    raise RuntimeError(f"{etiquette} : un seul composant et sortie encore tronquée — arrêt (pas de repli)")
+RuntimeError: lot03_donnees_d2 : un seul composant et sortie encore tronquée — arrêt (pas de repli)
