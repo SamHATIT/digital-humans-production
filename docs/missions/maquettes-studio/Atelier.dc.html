@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction A — L'atelier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+button{font:inherit;cursor:pointer}
+a{color:#C8A97E}a:hover{color:#E2C9A3}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #0A0A0B; color: #F5F2EC; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-wrap: wrap">
+
+<nav aria-label="Actes" style="flex: 0 0 64px; border-right: 1px solid #1F1F23; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 0">
+<span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: #C8A97E; margin-bottom: 12px">D·H</span>
+<sc-for list="{{actes}}" as="a" hint-placeholder-count="6">
+<button aria-label="{{a.nom}}" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid {{a.bord}}; background: {{a.fond}}; color: {{a.couleur}}; font-family: 'JetBrains Mono', monospace; font-size: 12px">{{a.signe}}</button>
+</sc-for>
+<div style="flex-grow: 1"></div>
+<button aria-label="Réglages" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #26262A; background: transparent; color: #9A958A">⚙</button>
+</nav>
+
+<section aria-label="Conversation" style="flex: 1 1 440px; max-width: 520px; min-width: 0; border-right: 1px solid #1F1F23; display: flex; flex-direction: column">
+<header style="height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-bottom: 1px solid #1F1F23">
+<span style="font-weight: 600">Support client Digital·Humans</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9A958A">ACTE II · CAS D'USAGE</span>
+</header>
+<div style="flex-grow: 1; padding: 20px 18px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; gap: 12px">
+<span aria-hidden="true" style="width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600">O</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px">Olivia</span> <span style="font-size: 12px; color: #9A958A">16:25</span></p>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">57 cas d'usage, toutes les exigences couvertes. Je les ai ouverts à droite : vous pouvez les valider, les annoter ou me demander d'en reprendre.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="padding: 4px 10px; border-radius: 999px; background: #1A2318; color: #9CC294; font-size: 12px">28 / 28 exigences</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #1C1C1F; color: #B5B0A4; font-size: 12px">20 min · Opus 5.5</span>
+</div>
+</div>
+</div>
+<div style="align-self: flex-end; max-width: 380px; background: #17171A; border: 1px solid #2A2A2F; border-radius: 14px 14px 4px 14px; padding: 12px 14px; line-height: 1.55">UC-018-01 et UC-018-02 se recouvrent. Tu peux les fusionner ?</div>
+<div style="display: flex; gap: 12px">
+<span aria-hidden="true" style="width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600">O</span>
+<div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1">
+<div style="border-left: 1px solid #2E2E33; padding-left: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9A958A; line-height: 1.7">✓ relit BR-018 et ses 3 cas<br>✓ compare les flux principaux<br><span style="color: #C8A97E">◌ rédige le cas fusionné…</span></div>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">Oui : le classement initial et le changement de sujet sont deux moments d'un même parcours. Je propose UC-018-01 « Aiguiller puis réorienter une demande », et je garde UC-018-03 à part.</p>
+<div style="display: flex; gap: 8px">
+<button style="height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Appliquer la fusion</button>
+<button style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Voir la différence</button>
+</div>
+</div>
+</div>
+</div>
+<div style="padding: 14px 18px 18px">
+<div style="border: 1px solid #33333A; border-radius: 16px; background: #121214; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+<label for="msgA" style="font-size: 12px; color: #9A958A">Message</label>
+<textarea id="msgA" rows="2" placeholder="Demander à Olivia, ou @ pour un autre agent…" style="resize: none; background: transparent; border: none; color: #F5F2EC; font: inherit; outline: none"></textarea>
+<div style="display: flex; gap: 8px; align-items: center">
+<button style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #33333A; background: #1A1A1D; color: #D9B8D3; font-size: 12px">@Olivia ▾</button>
+<button aria-label="Joindre un document" style="height: 30px; width: 30px; border-radius: 8px; border: 1px solid #33333A; background: transparent; color: #B5B0A4">+</button>
+<div style="flex-grow: 1"></div>
+<button aria-label="Envoyer" style="height: 34px; width: 34px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B">↑</button>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Espace de travail" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; background: #0D0D0F">
+<header style="height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 16px; border-bottom: 1px solid #1F1F23; flex-wrap: wrap">
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: #1C1C1F; color: #F5F2EC">Cas d'usage · 57</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: #9A958A">Exigences · 28</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: #9A958A">Brief</button>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #9A958A">12 validés · 2 annotés · 43 à revoir</span>
+</header>
+<div style="padding: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<label for="filtre" style="font-size: 12px; color: #9A958A">Filtrer</label>
+<input id="filtre" placeholder="BR-018, acteur, mot-clé…" style="height: 34px; width: 240px; border-radius: 10px; border: 1px solid #2A2A2F; background: #141416; color: #F5F2EC; padding: 0 12px; font: inherit">
+<span style="padding: 6px 10px; border-radius: 999px; border: 1px solid #5A4357; color: #D9B8D3; font-size: 12px">Automatisation · 13</span>
+<span style="padding: 6px 10px; border-radius: 999px; border: 1px solid #2A2A2F; color: #B5B0A4; font-size: 12px">Modèle de données · 6</span>
+<span style="padding: 6px 10px; border-radius: 999px; border: 1px solid #2A2A2F; color: #B5B0A4; font-size: 12px">Sécurité · 4</span>
+</div>
+<div style="padding: 0 16px 16px; overflow-x: auto">
+<div style="min-width: 640px; border: 1px solid #1F1F23; border-radius: 14px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 170px 120px; gap: 12px; padding: 10px 14px; background: #141416; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; color: #9A958A">
+<span>CAS</span><span>TITRE</span><span>ACTEUR</span><span>ÉTAT</span>
+</div>
+<sc-for list="{{cas}}" as="u" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 170px 120px; gap: 12px; padding: 12px 14px; border-top: 1px solid #1A1A1D; align-items: center; background: {{u.fond}}">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C8A97E">{{u.id}}</span>
+<span style="line-height: 1.45">{{u.titre}}</span>
+<span style="font-size: 13px; color: #B5B0A4">{{u.acteur}}</span>
+<span style="font-size: 12px; color: {{u.etatCouleur}}">{{u.etat}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="margin-top: auto; padding: 14px 16px; border-top: 1px solid #1F1F23; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<span style="font-size: 13px; color: #B5B0A4">Quand tout vous convient :</span>
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Valider les cas d'usage</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Exporter</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fait = { bord: '#24331F', fond: '#141C12', couleur: '#9CC294', signe: '✓' };
+    const avenir = { bord: '#26262A', fond: 'transparent', couleur: '#9A958A' };
+    return {
+      actes: [
+        { ...fait, nom: 'Acte I, le brief (terminé)' },
+        { bord: '#9B6E94', fond: '#2A2030', couleur: '#F5F2EC', signe: 'II', nom: "Acte II, cas d'usage (en cours)" },
+        { ...avenir, signe: 'Co', nom: 'Couverture' },
+        { ...avenir, signe: 'Ar', nom: 'Architecture' },
+        { ...avenir, signe: 'IV', nom: 'Spécifications expertes' },
+        { ...avenir, signe: 'V', nom: 'Le SDS' }
+      ],
+      cas: [
+        { id: 'UC-015-01', titre: "Générer une proposition de réponse à la requête", acteur: 'Agent Agentforce', etat: '✓ validé', etatCouleur: '#9CC294', fond: 'transparent' },
+        { id: 'UC-015-02', titre: 'Régénérer la proposition à la demande', acteur: 'Agent de support', etat: '✓ validé', etatCouleur: '#9CC294', fond: 'transparent' },
+        { id: 'UC-016-01', titre: "Relire, modifier et valider avant envoi", acteur: 'Agent de support', etat: '● annoté', etatCouleur: '#C8A97E', fond: 'transparent' },
+        { id: 'UC-016-02', titre: "Bloquer tout envoi non validé d'une réponse IA", acteur: 'Système', etat: 'à revoir', etatCouleur: '#9A958A', fond: 'transparent' },
+        { id: 'UC-018-01', titre: "Classer la demande vers l'un des quatre sujets", acteur: 'Client, agent IA', etat: 'fusion proposée', etatCouleur: '#D9B8D3', fond: '#1A1519' },
+        { id: 'UC-018-02', titre: "Passer d'un sujet à un autre en cours de conversation", acteur: 'Client, agent IA', etat: 'fusion proposée', etatCouleur: '#D9B8D3', fond: '#1A1519' },
+        { id: 'UC-018-03', titre: "Valider et tester l'Agent Script avant activation", acteur: 'Administrateur', etat: 'à revoir', etatCouleur: '#9A958A', fond: 'transparent' },
+        { id: 'UC-019-01', titre: "Résumer la requête et l'historique client", acteur: 'Agent de support', etat: 'à revoir', etatCouleur: '#9A958A', fond: 'transparent' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

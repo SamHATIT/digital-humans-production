@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction C — La salle de revue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+button{font:inherit;cursor:pointer}
+a{color:#C8A97E}a:hover{color:#E2C9A3}
+</style>
+</helmet>
+<div style="min-height: 940px; background: #0A0A0B; color: #F5F2EC; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid #1F1F23; flex-wrap: wrap">
+<span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px">Digital·Humans</span>
+<span style="color: #9A958A">Support client Digital·Humans</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #2A2030; color: #D9B8D3; font-size: 12px">Revue de l'architecture · 3 points ouverts</span>
+<div style="flex-grow: 1"></div>
+<button style="height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Demander une révision</button>
+<button style="height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Valider l'architecture</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex-grow: 1">
+
+<aside aria-label="Participants" style="flex: 0 0 220px; border-right: 1px solid #1F1F23; padding: 18px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0 6px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A958A">DANS LA SALLE</p>
+<sc-for list="{{presents}}" as="p" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 10px">
+<span aria-hidden="true" style="width: 30px; height: 30px; border-radius: 10px; background: {{p.fond}}; color: {{p.couleur}}; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">{{p.initiale}}</span>
+<span style="display: flex; flex-direction: column"><span>{{p.nom}}</span><span style="font-size: 12px; color: #9A958A">{{p.etat}}</span></span>
+</div>
+</sc-for>
+<p style="margin: 14px 6px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A958A">INVITER</p>
+<button style="text-align: left; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px dashed #33333A; background: transparent; color: #B5B0A4">+ Jordan, Aisha, Lucas…</button>
+</aside>
+
+<main aria-label="Document" style="flex: 999 1 520px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; background: #0D0D0F">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A958A">CONCEPTION · AUTOMATISATIONS · RÈGLES DE VALIDATION</p>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; font-size: 34px">Case_Closed_Requires_Resolution</h1>
+<p style="margin: 0; line-height: 1.7; color: #E5E1D8; max-width: 640px">Empêche la clôture d'une requête sans résumé de résolution. Contournable par les seuls détenteurs de la permission <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C8A97E">DH_Bypass_Case_Validation</span>.</p>
+<div style="position: relative; border: 1px solid #2A2A2F; border-radius: 14px; background: #121214; padding: 16px 18px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto">
+<div>AND(</div>
+<div style="padding-left: 20px">ISCHANGED(Status),</div>
+<div style="padding-left: 20px; background: #2A1E14; border-left: 2px solid #C8A97E; margin-left: -18px; padding-right: 8px">&#160;&#160;&#160;&#160;&#160;ISPICKVAL(Status, 'Closed'),<span style="margin-left: 14px; padding: 2px 8px; border-radius: 999px; background: #C8A97E; color: #0A0A0B; font-family: Inter, sans-serif; font-size: 11px; font-weight: 600">1 commentaire</span></div>
+<div style="padding-left: 20px">ISBLANK(Resolution_Summary__c),</div>
+<div style="padding-left: 20px">NOT($Permission.DH_Bypass_Case_Validation)</div>
+<div>)</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div style="border: 1px solid #1F1F23; border-radius: 12px; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Origine</p><p style="margin: 4px 0 0">Écart signalé par Emma</p></div>
+<div style="border: 1px solid #1F1F23; border-radius: 12px; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Ajouté par</p><p style="margin: 4px 0 0">Marcus · révision 1</p></div>
+<div style="border: 1px solid #1F1F23; border-radius: 12px; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Points ouverts</p><p style="margin: 4px 0 0; color: #C8A97E">Ce point · 2 doublons d'alerte</p></div>
+</div>
+</main>
+
+<section aria-label="Discussion" style="flex: 1 1 380px; max-width: 420px; min-width: 0; border-left: 1px solid #1F1F23; display: flex; flex-direction: column">
+<div style="flex-grow: 1; padding: 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #17171A; border: 1px solid #2A2A2F; border-radius: 14px; padding: 12px 14px; line-height: 1.55"><span style="font-size: 12px; color: #9A958A">Vous · sur la ligne surlignée</span><br>Les statuts sont en français. Ce test ne se déclenchera jamais.</div>
+<div style="display: flex; gap: 10px">
+<span aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">M</span>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px">Marcus</span></p>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">Exact : mes statuts sont « Résolue » et « Clôturée ». Je propose de tester IsClosed, indépendant des libellés.</p>
+<div style="border: 1px solid #2A2A2F; border-radius: 12px; overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 12px">
+<div style="padding: 8px 10px; background: #2A1517; color: #E3A3A0">− ISPICKVAL(Status, 'Closed'),</div>
+<div style="padding: 8px 10px; background: #15231A; color: #9CC294">+ IsClosed,</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="height: 34px; padding: 0 12px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Appliquer</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Discuter</button>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 10px">
+<span aria-hidden="true" style="width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #18231A; color: #A9C3A3; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">E</span>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px">Elena</span></p>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">J'ajoute deux tests : clôture refusée sans résumé, acceptée avec la permission de contournement.</p>
+</div>
+</div>
+</div>
+<div style="padding: 12px 18px 18px">
+<div style="display: flex; gap: 10px; align-items: flex-end; border: 1px solid #33333A; border-radius: 16px; background: #121214; padding: 10px 10px 10px 14px">
+<label for="msgC" style="position: absolute; left: -9999px">Message</label>
+<textarea id="msgC" rows="2" placeholder="Écrire à la salle, ou @Marcus, @Elena…" style="flex-grow: 1; resize: none; background: transparent; border: none; color: #F5F2EC; font: inherit; outline: none"></textarea>
+<button aria-label="Envoyer" style="width: 36px; height: 36px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B">↑</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      presents: [
+        { initiale: 'S', nom: 'Vous', etat: 'propriétaire', fond: '#2B2419', couleur: '#C8A97E' },
+        { initiale: 'M', nom: 'Marcus', etat: 'répond', fond: '#2A2030', couleur: '#D9B8D3' },
+        { initiale: 'E', nom: 'Elena', etat: 'rédige des tests', fond: '#18231A', couleur: '#A9C3A3' },
+        { initiale: 'Em', nom: 'Emma', etat: 'suit la couverture', fond: '#2A2030', couleur: '#D9B8D3' },
+        { initiale: 'So', nom: 'Sophie', etat: 'en retrait', fond: '#1B1F2E', couleur: '#AEB8E0' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
