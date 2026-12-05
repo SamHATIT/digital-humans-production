@@ -1,0 +1,24 @@
+[
+ {
+  "id": 1,
+  "agent_id": "marcus",
+  "agent_mode": "answer_question",
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic/claude-sonnet",
+  "tokens_input": 124307,
+  "tokens_output": 6538,
+  "execution_id": 196,
+  "success": true
+ },
+ {
+  "id": 2,
+  "agent_id": "emma",
+  "agent_mode": "fix_instructions",
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic/claude-sonnet",
+  "tokens_input": 90991,
+  "tokens_output": 4504,
+  "execution_id": 196,
+  "success": true
+ }
+]

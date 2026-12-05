@@ -1,0 +1,54 @@
+23:03:50 base jetable f4_questions_bolt_1796511830 profil test_gpu_complet
+23:03:55 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+23:05:08 question groupée : statut=repondu motif=None tour=1 crédits=21 modèle=nemotron-bolt 72.8 s ; troncatures 0
+23:05:08 vérification par script : 0 levés, 1 refusés, 29 restants
+23:05:08    REFUS GAP-001 citation introuvable telle quelle dans la conception « "api_name":"DH_SLA_Milestone_Violation_Action","label":"DH SLA Milestone Violation Action","type":"Autolaunched Flow","t »
+23:05:08    RESTE GAP-001 DH_SLA_Milestone_Violation_Action | Marcus : present — 
+23:05:08    RESTE GAP-002 DH_SLA_Milestone_Warning_80 | Marcus : None — 
+23:05:08    RESTE GAP-003 DH_CaseMilestone_Completion_Tracking | Marcus : None — 
+23:05:08    RESTE GAP-004 DH_Case_Entitlement_Assignment | Marcus : None — 
+23:05:08    RESTE GAP-005 DH_GDPR_AnonymizationBatch | Marcus : None — 
+23:05:08    RESTE GAP-006 DH_VR_Case_Closed_Requires_Resolution | Marcus : None — 
+23:05:08    RESTE GAP-007 Asset | Marcus : None — 
+23:05:08    RESTE GAP-008 Contract | Marcus : None — 
+23:05:08    RESTE GAP-009 Order | Marcus : None — 
+23:05:08    RESTE GAP-010 Product2 | Marcus : None — 
+23:05:08    RESTE GAP-011 EntitlementTemplate | Marcus : None — 
+23:05:08    RESTE GAP-012 ContentDocument | Marcus : None — 
+23:05:08    RESTE GAP-013 ContentVersion | Marcus : None — 
+23:05:08    RESTE GAP-014 KnowledgeArticle | Marcus : None — 
+23:05:08    RESTE GAP-015 KnowledgeArticleVersion | Marcus : None — 
+23:05:08    RESTE GAP-016 CaseShare | Marcus : None — 
+23:05:08    RESTE GAP-017 GroupMember | Marcus : None — 
+23:05:08    RESTE GAP-018 UserRole | Marcus : None — 
+23:05:08    RESTE GAP-019 LeadHistory | Marcus : None — 
+23:05:08    RESTE GAP-020 MessagingSession | Marcus : None — 
+23:05:08    RESTE GAP-021 EmailServicesAddress | Marcus : None — 
+23:05:08    RESTE GAP-022 CustomPermission | Marcus : None — 
+23:05:08    RESTE GAP-023 BotVersion | Marcus : None — 
+23:05:08    RESTE GAP-024 AiAuthoringBundle | Marcus : None — 
+23:05:08    RESTE GAP-025 AiEvaluationDefinition | Marcus : None — 
+23:05:08    RESTE GAP-026 GenAiFunction | Marcus : None — 
+23:05:08    RESTE GAP-027 GenAiPlugin | Marcus : None — 
+23:05:08    RESTE GAP-028 GenAiPlannerBundle | Marcus : None — 
+23:05:08    RESTE GAP-029 GenAiPromptTemplate | Marcus : None — 
+23:09:51 Emma 1217 : programme 91.5 % → final 91.5 % ; questions [{'statut': 'refusee', 'motif': 'réponse tronquée à la limite de sortie (16000 jetons) : non transmise', 'tour': 1, 'modele': 'nemotron-bolt'}] ; 283.3 s ; troncatures 0
+23:09:51    REFUS E-001 emma citation introuvable telle quelle dans la conception
+23:09:51    REFUS E-002 emma la citation ne nomme pas « EntitlementTemplate »
+23:09:51    RESTE E-001 AiAuthoringBundle AiAuthoringBundle
+23:09:51    RESTE E-002 EntitlementTemplate EntitlementTemplate
+23:09:51    RESTE E-003 CustomObject Asset
+23:09:51    RESTE E-004 CustomObject BotVersion
+23:09:51    RESTE E-005 CustomObject ContentDocument
+23:09:51    RESTE E-006 CustomObject ContentVersion
+23:09:51    RESTE E-007 CustomObject Contract
+23:09:51    RESTE E-008 CustomObject EmailServicesAddress
+23:09:51    RESTE E-009 CustomObject KnowledgeArticle
+23:09:51    RESTE E-010 CustomObject KnowledgeArticleVersion
+23:09:51    RESTE E-011 CustomObject LeadHistory
+23:09:51    RESTE E-012 CustomObject MessagingSession
+23:09:51    RESTE E-013 CustomObject Order
+23:09:51    RESTE E-014 CustomObject Product2
+23:09:51 fil (project_conversations) :  [('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent'), ('emma', 'question_agent'), ('emma', 'refus_question'), ('marcus', 'question_agent'), ('marcus', 'refus_question')]
+23:09:51 coût total du rejeu : 0.0000 USD (3 appels dans llm_interactions)
+23:09:51 base jetable détruite f4_questions_bolt_1796511830

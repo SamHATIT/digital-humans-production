@@ -1,0 +1,214 @@
+{
+ "leves": [
+  {
+   "id": "GAP-001",
+   "element_type": "automation",
+   "element_value": "DH_SLA_Milestone_Violation_Action",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\""
+  },
+  {
+   "id": "GAP-002",
+   "element_type": "automation",
+   "element_value": "DH_SLA_Milestone_Warning_80",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"DH_SLA_Milestone_Warning_80\",\"label\":\"DH SLA Milestone Warning 80%\",\"type\":\"Autolaunched Flow\""
+  },
+  {
+   "id": "GAP-003",
+   "element_type": "automation",
+   "element_value": "DH_CaseMilestone_Completion_Tracking",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"DH_CaseMilestone_Completion_Tracking\",\"label\":\"DH CaseMilestone Completion Tracking\",\"type\":\"Record-Triggered Flow\""
+  },
+  {
+   "id": "GAP-007",
+   "element_type": "data_model",
+   "element_value": "Asset",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"Asset\",\"modeled\":false,\"usage\":\"Non utilisé : aucun rattachement de requête à un actif (le SLA dépend de l'offre, AD-07).\""
+  },
+  {
+   "id": "GAP-008",
+   "element_type": "data_model",
+   "element_value": "Contract",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"Contract\",\"modeled\":false,\"usage\":\"Non utilisé : la période de validité des droits est portée par Entitlement.StartDate ; Contract.Offer_Name__c est abandonné (AD-01).\""
+  },
+  {
+   "id": "GAP-009",
+   "element_type": "data_model",
+   "element_value": "Order",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"Order\",\"modeled\":false,\"usage\":\"Non utilisé : aucune donnée de commande dans le contexte agent (AI_Agent_Context__c).\""
+  },
+  {
+   "id": "GAP-010",
+   "element_type": "data_model",
+   "element_value": "Product2",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"Product2\",\"modeled\":false,\"usage\":\"Non utilisé : l'offre est une liste de valeurs (DH_Offre) et non un produit du catalogue.\""
+  },
+  {
+   "id": "GAP-011",
+   "element_type": "data_model",
+   "element_value": "EntitlementTemplate",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"EntitlementTemplate\",\"modeled\":false,\"usage\":\"Non utilisé : les cinq Entitlements sont créés une fois sur le compte technique ; aucun droit n'est généré par produit.\""
+  },
+  {
+   "id": "GAP-012",
+   "element_type": "data_model",
+   "element_value": "ContentDocument",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"ContentDocument\",\"modeled\":false,\"usage\":\"Cité uniquement : porte les fichiers liés via ContentDocumentLink (pièces jointes d'EmailMessage et de Case) ; supprimé par le batch RGPD (compteur Files_Deleted__c).\""
+  },
+  {
+   "id": "GAP-013",
+   "element_type": "data_model",
+   "element_value": "ContentVersion",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"ContentVersion\",\"modeled\":false,\"usage\":\"Cité uniquement de manière indirecte : versions des fichiers joints, sans analyse IA des pièces jointes dans le périmètre.\""
+  },
+  {
+   "id": "GAP-014",
+   "element_type": "data_model",
+   "element_value": "KnowledgeArticle",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"KnowledgeArticle\",\"modeled\":false,\"usage\":\"Cité uniquement : article maître implicite de Knowledge__kav et cible de CaseArticle ; aucun champ ni comportement spécifique.\""
+  },
+  {
+   "id": "GAP-015",
+   "element_type": "data_model",
+   "element_value": "KnowledgeArticleVersion",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"KnowledgeArticleVersion\",\"modeled\":false,\"usage\":\"Cité uniquement : interrogé en SOQL (PublishStatus = 'Online', Language) par KnowledgeSearchAction ; les champs sont portés par Knowledge__kav.\""
+  },
+  {
+   "id": "GAP-016",
+   "element_type": "data_model",
+   "element_value": "CaseShare",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"CaseShare\",\"modeled\":false,\"usage\":\"Cité uniquement : produit par la règle de partage commerciale basée sur Category__c = 'Demande commerciale' ; aucun partage Apex manuel.\""
+  },
+  {
+   "id": "GAP-017",
+   "element_type": "data_model",
+   "element_value": "GroupMember",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"GroupMember\",\"modeled\":false,\"usage\":\"Cité uniquement : appartenance aux six files Case ; gérée par l'administration, aucune logique applicative.\""
+  },
+  {
+   "id": "GAP-018",
+   "element_type": "data_model",
+   "element_value": "UserRole",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"UserRole\",\"modeled\":false,\"usage\":\"Cité uniquement : hiérarchie des rôles utilisée par la règle de partage de la file Support_Demande_Commerciale et par la destination des notifications du responsable ; aucune modification.\""
+  },
+  {
+   "id": "GAP-019",
+   "element_type": "data_model",
+   "element_value": "LeadHistory",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"LeadHistory\",\"modeled\":false,\"usage\":\"Non utilisé : aucun champ Lead n'est modifié (AD-10) ; la règle Lead_VR_Protect_Qualification suffit.\""
+  },
+  {
+   "id": "GAP-020",
+   "element_type": "data_model",
+   "element_value": "MessagingSession",
+   "uc_refs": [],
+   "citation": "\"api_name\":\"MessagingSession\",\"modeled\":false,\"usage\":\"Non utilisé : pas de canal de messagerie dans le périmètre (AD-09).\""
+  },
+  {
+   "id": "GAP-021",
+   "element_type": "integration",
+   "element_value": "EmailServicesAddress",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"EmailServicesAddress\",\"api_name\":\"DH_Support_Email_To_Case\",\"label\":\"Adresse Email-to-Case du support\""
+  },
+  {
+   "id": "GAP-022",
+   "element_type": "security",
+   "element_value": "CustomPermission",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"CustomPermission\",\"api_name\":\"Bypass_AI_Status_On_Close\",\"label\":\"Contournement de l'évaluation IA à la clôture\""
+  },
+  {
+   "id": "GAP-024",
+   "element_type": "ai_agent",
+   "element_value": "AiAuthoringBundle",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"AiAuthoringBundle\",\"api_name\":\"DH_Support_Agent\",\"label\":\"Agent Script de l'agent de support\""
+  },
+  {
+   "id": "GAP-025",
+   "element_type": "ai_agent",
+   "element_value": "AiEvaluationDefinition",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"AiEvaluationDefinition\",\"api_name\":\"DH_Support_Agent_Evaluation\",\"label\":\"Évaluation de l'agent de support\""
+  },
+  {
+   "id": "GAP-026",
+   "element_type": "ai_agent",
+   "element_value": "GenAiFunction",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"GenAiFunction\",\"api_name\":\"DH_ResponseProposalAction\",\"label\":\"Enregistrer la proposition de réponse\""
+  },
+  {
+   "id": "GAP-027",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPlugin",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"GenAiPlugin\",\"api_name\":\"DH_Topic_Facturation\",\"label\":\"Sujet Facturation\""
+  },
+  {
+   "id": "GAP-028",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPlannerBundle",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"GenAiPlannerBundle\",\"api_name\":\"DH_Support_Agent_Planner\",\"label\":\"Planificateur de l'agent de support\""
+  },
+  {
+   "id": "GAP-029",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPromptTemplate",
+   "uc_refs": [],
+   "citation": "\"metadata_type\":\"GenAiPromptTemplate\",\"api_name\":\"DH_Draft_Reply\",\"label\":\"Rédaction de la proposition de réponse\""
+  }
+ ],
+ "refuses": [],
+ "restants": [
+  {
+   "id": "GAP-004",
+   "element_type": "automation",
+   "element_value": "DH_Case_Entitlement_Assignment",
+   "uc_refs": [],
+   "what_is_missing": "Un flow (non nommé) est manquant. Aucun flow n'assigne automatiquement l'Entitlement au Case, ce qui est un prérequis au déclenchement du SlaProcess et des CaseMilestone.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-005",
+   "element_type": "automation",
+   "element_value": "DH_GDPR_AnonymizationBatch",
+   "uc_refs": [],
+   "what_is_missing": "Une automatisation Apex est manquante. Aucune classe Apex ne traite l'anonymisation RGPD, alors que l'objet GDPR_Anonymization_Log__c existe.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-006",
+   "element_type": "automation",
+   "element_value": "DH_VR_Case_Closed_Requires_Resolution",
+   "uc_refs": [],
+   "what_is_missing": "Une validation rule est manquante. Aucune validation rule n'est définie sur Case pour protéger la clôture.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-023",
+   "element_type": "ai_agent",
+   "element_value": "BotVersion",
+   "uc_refs": [],
+   "what_is_missing": "Le metadata BotVersion n'est pas déclaré. Il est nécessaire pour versionner l'agent Agentforce qui utilise DH_Agent_Get_Case_Context et DH_Agent_Record_Topic.",
+   "severity": "high"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+23:06:52 base jetable f4_questions_anthropic_1796512012 profil cloud
+23:06:58 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+23:06:58 coût cumulé avant écarts du 05/12 : 0.0000 USD (0 appels)
+23:07:33 question groupée : statut=repondu motif=None tour=1 crédits=157 modèle=claude-sonnet-5-5 35.2 s ; troncatures 0
+23:07:34 vérification par script : 25 levés, 0 refusés, 4 restants
+23:07:34    LEVÉ  GAP-001 DH_SLA_Milestone_Violation_Action ← « "api_name":"DH_SLA_Milestone_Violation_Action","label":"DH SLA Milestone Violation Action","type":"Autolaunched Flow" »
+23:07:34    LEVÉ  GAP-002 DH_SLA_Milestone_Warning_80 ← « "api_name":"DH_SLA_Milestone_Warning_80","label":"DH SLA Milestone Warning 80%","type":"Autolaunched Flow" »
+23:07:34    LEVÉ  GAP-003 DH_CaseMilestone_Completion_Tracking ← « "api_name":"DH_CaseMilestone_Completion_Tracking","label":"DH CaseMilestone Completion Tracking","type":"Record-Triggered Flow" »
+23:07:34    LEVÉ  GAP-007 Asset ← « "api_name":"Asset","modeled":false,"usage":"Non utilisé : aucun rattachement de requête à un actif (le SLA dépend de l'offre, AD-07)." »
+23:07:34    LEVÉ  GAP-008 Contract ← « "api_name":"Contract","modeled":false,"usage":"Non utilisé : la période de validité des droits est portée par Entitlement.StartDate ; Contract.Offer_N »
+23:07:34    LEVÉ  GAP-009 Order ← « "api_name":"Order","modeled":false,"usage":"Non utilisé : aucune donnée de commande dans le contexte agent (AI_Agent_Context__c)." »
+23:07:34    LEVÉ  GAP-010 Product2 ← « "api_name":"Product2","modeled":false,"usage":"Non utilisé : l'offre est une liste de valeurs (DH_Offre) et non un produit du catalogue." »
+23:07:34    LEVÉ  GAP-011 EntitlementTemplate ← « "api_name":"EntitlementTemplate","modeled":false,"usage":"Non utilisé : les cinq Entitlements sont créés une fois sur le compte technique ; aucun droi »
+23:07:34    LEVÉ  GAP-012 ContentDocument ← « "api_name":"ContentDocument","modeled":false,"usage":"Cité uniquement : porte les fichiers liés via ContentDocumentLink (pièces jointes d'EmailMessage »
+23:07:34    LEVÉ  GAP-013 ContentVersion ← « "api_name":"ContentVersion","modeled":false,"usage":"Cité uniquement de manière indirecte : versions des fichiers joints, sans analyse IA des pièces j »
+23:07:34    LEVÉ  GAP-014 KnowledgeArticle ← « "api_name":"KnowledgeArticle","modeled":false,"usage":"Cité uniquement : article maître implicite de Knowledge__kav et cible de CaseArticle ; aucun ch »
+23:07:34    LEVÉ  GAP-015 KnowledgeArticleVersion ← « "api_name":"KnowledgeArticleVersion","modeled":false,"usage":"Cité uniquement : interrogé en SOQL (PublishStatus = 'Online', Language) par KnowledgeSe »
+23:07:34    LEVÉ  GAP-016 CaseShare ← « "api_name":"CaseShare","modeled":false,"usage":"Cité uniquement : produit par la règle de partage commerciale basée sur Category__c = 'Demande commerc »
+23:07:34    LEVÉ  GAP-017 GroupMember ← « "api_name":"GroupMember","modeled":false,"usage":"Cité uniquement : appartenance aux six files Case ; gérée par l'administration, aucune logique appli »
+23:07:34    LEVÉ  GAP-018 UserRole ← « "api_name":"UserRole","modeled":false,"usage":"Cité uniquement : hiérarchie des rôles utilisée par la règle de partage de la file Support_Demande_Comm »
+23:07:34    LEVÉ  GAP-019 LeadHistory ← « "api_name":"LeadHistory","modeled":false,"usage":"Non utilisé : aucun champ Lead n'est modifié (AD-10) ; la règle Lead_VR_Protect_Qualification suffit »
+23:07:34    LEVÉ  GAP-020 MessagingSession ← « "api_name":"MessagingSession","modeled":false,"usage":"Non utilisé : pas de canal de messagerie dans le périmètre (AD-09)." »
+23:07:34    LEVÉ  GAP-021 EmailServicesAddress ← « "metadata_type":"EmailServicesAddress","api_name":"DH_Support_Email_To_Case","label":"Adresse Email-to-Case du support" »
+23:07:34    LEVÉ  GAP-022 CustomPermission ← « "metadata_type":"CustomPermission","api_name":"Bypass_AI_Status_On_Close","label":"Contournement de l'évaluation IA à la clôture" »
+23:07:34    LEVÉ  GAP-024 AiAuthoringBundle ← « "metadata_type":"AiAuthoringBundle","api_name":"DH_Support_Agent","label":"Agent Script de l'agent de support" »
+23:07:34    LEVÉ  GAP-025 AiEvaluationDefinition ← « "metadata_type":"AiEvaluationDefinition","api_name":"DH_Support_Agent_Evaluation","label":"Évaluation de l'agent de support" »
+23:07:34    LEVÉ  GAP-026 GenAiFunction ← « "metadata_type":"GenAiFunction","api_name":"DH_ResponseProposalAction","label":"Enregistrer la proposition de réponse" »
+23:07:34    LEVÉ  GAP-027 GenAiPlugin ← « "metadata_type":"GenAiPlugin","api_name":"DH_Topic_Facturation","label":"Sujet Facturation" »
+23:07:34    LEVÉ  GAP-028 GenAiPlannerBundle ← « "metadata_type":"GenAiPlannerBundle","api_name":"DH_Support_Agent_Planner","label":"Planificateur de l'agent de support" »
+23:07:34    LEVÉ  GAP-029 GenAiPromptTemplate ← « "metadata_type":"GenAiPromptTemplate","api_name":"DH_Draft_Reply","label":"Rédaction de la proposition de réponse" »
+23:07:34    RESTE GAP-004 DH_Case_Entitlement_Assignment | Marcus : manquant — Aucun artefact nommé DH_Case_Entitlement_Assignment : l'affectation de l'Entitlement est portée par DH_Case_BeforeInsert_Intake, EntitlementAssignment
+23:07:34    RESTE GAP-005 DH_GDPR_AnonymizationBatch | Marcus : manquant — Aucun artefact nommé DH_GDPR_AnonymizationBatch : l'anonymisation est portée par CaseAnonymizationBatch et CaseAnonymizationScheduler.
+23:07:34    RESTE GAP-006 DH_VR_Case_Closed_Requires_Resolution | Marcus : manquant — Aucune règle nommée DH_VR_Case_Closed_Requires_Resolution : la règle existante s'appelle Case_Closed_Requires_Resolution, sans préfixe DH_VR_.
+23:07:34    RESTE GAP-023 BotVersion | Marcus : manquant — BotVersion n'apparaît nulle part dans la conception : l'agent est décrit par AiAuthoringBundle et GenAiPlannerBundle, sans BotVersion.
+23:07:34 coût cumulé avant Emma sur 1217 : 0.4710 USD (1 appels)
+23:08:02 Emma 1217 : programme 91.5 % → final 95.7 % ; questions [] ; 27.9 s ; troncatures 0
+23:08:02    LEVÉ  E-001 AiAuthoringBundle source emma ← « décrit en Agent Script (AiAuthoringBundle) »
+23:08:02    LEVÉ  E-005 ContentDocument source emma ← « Relie les pièces jointes (ContentDocument) à l'EmailMessage »
+23:08:02    LEVÉ  E-006 ContentVersion source emma ← « Pièces jointes → ContentVersion liées à l'EmailMessage »
+23:08:02    LEVÉ  E-007 Contract source emma ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+23:08:02    LEVÉ  E-009 KnowledgeArticle source emma ← « Liste des articles utilisés (KnowledgeArticleId | Title | UrlName), un par ligne. »
+23:08:02    LEVÉ  E-012 MessagingSession source emma ← « Requires_Human_Decision__c, Forbidden_Request_Count__c) et non par MessagingSession »
+23:08:02    LEVÉ  E-013 Order source emma ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+23:08:02    RESTE E-002 EntitlementTemplate EntitlementTemplate
+23:08:02    RESTE E-003 CustomObject Asset
+23:08:02    RESTE E-004 CustomObject BotVersion
+23:08:02    RESTE E-008 CustomObject EmailServicesAddress
+23:08:02    RESTE E-010 CustomObject KnowledgeArticleVersion
+23:08:02    RESTE E-011 CustomObject LeadHistory
+23:08:02    RESTE E-014 CustomObject Product2
+23:08:02 fil (project_conversations) :  [('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent')]
+23:08:02 coût total du rejeu : 0.8115 USD (2 appels dans llm_interactions)
+23:08:02 base jetable détruite f4_questions_anthropic_1796512012

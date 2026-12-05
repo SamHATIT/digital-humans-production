@@ -1,0 +1,188 @@
+{
+ "statut": "repondu",
+ "reponse": {
+  "reponse": "25 des 29 éléments sont couverts. Les 14 objets standard ne sont que cités, non modélisés (AD-13). Quatre sont manquants sous le nom exact demandé : GAP-004, GAP-005, GAP-006 et GAP-023. Pour les trois premiers, un équivalent existe sous un autre nom, que je ne présente pas comme couvert.",
+  "ecarts": [
+   {
+    "id": "GAP-001",
+    "statut": "present",
+    "citation": "\"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\"",
+    "explication": "Flow d'action de violation de jalon, défini dans automation_design."
+   },
+   {
+    "id": "GAP-002",
+    "statut": "present",
+    "citation": "\"api_name\":\"DH_SLA_Milestone_Warning_80\",\"label\":\"DH SLA Milestone Warning 80%\",\"type\":\"Autolaunched Flow\"",
+    "explication": "Flow d'avertissement à 80 % du jalon, défini dans automation_design."
+   },
+   {
+    "id": "GAP-003",
+    "statut": "present",
+    "citation": "\"api_name\":\"DH_CaseMilestone_Completion_Tracking\",\"label\":\"DH CaseMilestone Completion Tracking\",\"type\":\"Record-Triggered Flow\"",
+    "explication": "Flow de suivi de complétion du jalon, déclenché sur Case."
+   },
+   {
+    "id": "GAP-004",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Aucun artefact nommé DH_Case_Entitlement_Assignment : l'affectation de l'Entitlement est portée par DH_Case_BeforeInsert_Intake, EntitlementAssignmentService et DH_CaseEntitlementService."
+   },
+   {
+    "id": "GAP-005",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Aucun artefact nommé DH_GDPR_AnonymizationBatch : l'anonymisation est portée par CaseAnonymizationBatch et CaseAnonymizationScheduler."
+   },
+   {
+    "id": "GAP-006",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Aucune règle nommée DH_VR_Case_Closed_Requires_Resolution : la règle existante s'appelle Case_Closed_Requires_Resolution, sans préfixe DH_VR_."
+   },
+   {
+    "id": "GAP-007",
+    "statut": "present",
+    "citation": "\"api_name\":\"Asset\",\"modeled\":false,\"usage\":\"Non utilisé : aucun rattachement de requête à un actif (le SLA dépend de l'offre, AD-07).\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-008",
+    "statut": "present",
+    "citation": "\"api_name\":\"Contract\",\"modeled\":false,\"usage\":\"Non utilisé : la période de validité des droits est portée par Entitlement.StartDate ; Contract.Offer_Name__c est abandonné (AD-01).\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-009",
+    "statut": "present",
+    "citation": "\"api_name\":\"Order\",\"modeled\":false,\"usage\":\"Non utilisé : aucune donnée de commande dans le contexte agent (AI_Agent_Context__c).\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-010",
+    "statut": "present",
+    "citation": "\"api_name\":\"Product2\",\"modeled\":false,\"usage\":\"Non utilisé : l'offre est une liste de valeurs (DH_Offre) et non un produit du catalogue.\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-011",
+    "statut": "present",
+    "citation": "\"api_name\":\"EntitlementTemplate\",\"modeled\":false,\"usage\":\"Non utilisé : les cinq Entitlements sont créés une fois sur le compte technique ; aucun droit n'est généré par produit.\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-012",
+    "statut": "present",
+    "citation": "\"api_name\":\"ContentDocument\",\"modeled\":false,\"usage\":\"Cité uniquement : porte les fichiers liés via ContentDocumentLink (pièces jointes d'EmailMessage et de Case) ; supprimé par le batch RGPD (compteur Files_Deleted__c).\"",
+    "explication": "Objet cité et utilisé, non modélisé."
+   },
+   {
+    "id": "GAP-013",
+    "statut": "present",
+    "citation": "\"api_name\":\"ContentVersion\",\"modeled\":false,\"usage\":\"Cité uniquement de manière indirecte : versions des fichiers joints, sans analyse IA des pièces jointes dans le périmètre.\"",
+    "explication": "Objet cité indirectement, non modélisé."
+   },
+   {
+    "id": "GAP-014",
+    "statut": "present",
+    "citation": "\"api_name\":\"KnowledgeArticle\",\"modeled\":false,\"usage\":\"Cité uniquement : article maître implicite de Knowledge__kav et cible de CaseArticle ; aucun champ ni comportement spécifique.\"",
+    "explication": "Objet cité et non modélisé."
+   },
+   {
+    "id": "GAP-015",
+    "statut": "present",
+    "citation": "\"api_name\":\"KnowledgeArticleVersion\",\"modeled\":false,\"usage\":\"Cité uniquement : interrogé en SOQL (PublishStatus = 'Online', Language) par KnowledgeSearchAction ; les champs sont portés par Knowledge__kav.\"",
+    "explication": "Objet cité et non modélisé."
+   },
+   {
+    "id": "GAP-016",
+    "statut": "present",
+    "citation": "\"api_name\":\"CaseShare\",\"modeled\":false,\"usage\":\"Cité uniquement : produit par la règle de partage commerciale basée sur Category__c = 'Demande commerciale' ; aucun partage Apex manuel.\"",
+    "explication": "Objet cité et non modélisé."
+   },
+   {
+    "id": "GAP-017",
+    "statut": "present",
+    "citation": "\"api_name\":\"GroupMember\",\"modeled\":false,\"usage\":\"Cité uniquement : appartenance aux six files Case ; gérée par l'administration, aucune logique applicative.\"",
+    "explication": "Objet cité et non modélisé."
+   },
+   {
+    "id": "GAP-018",
+    "statut": "present",
+    "citation": "\"api_name\":\"UserRole\",\"modeled\":false,\"usage\":\"Cité uniquement : hiérarchie des rôles utilisée par la règle de partage de la file Support_Demande_Commerciale et par la destination des notifications du responsable ; aucune modification.\"",
+    "explication": "Objet cité et non modélisé."
+   },
+   {
+    "id": "GAP-019",
+    "statut": "present",
+    "citation": "\"api_name\":\"LeadHistory\",\"modeled\":false,\"usage\":\"Non utilisé : aucun champ Lead n'est modifié (AD-10) ; la règle Lead_VR_Protect_Qualification suffit.\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-13)."
+   },
+   {
+    "id": "GAP-020",
+    "statut": "present",
+    "citation": "\"api_name\":\"MessagingSession\",\"modeled\":false,\"usage\":\"Non utilisé : pas de canal de messagerie dans le périmètre (AD-09).\"",
+    "explication": "Objet cité comme non utilisé et non modélisé (AD-09 et AD-13)."
+   },
+   {
+    "id": "GAP-021",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"EmailServicesAddress\",\"api_name\":\"DH_Support_Email_To_Case\",\"label\":\"Adresse Email-to-Case du support\"",
+    "explication": "EmailServicesAddress décrit dans platform_metadata_components (et en seconde description dans email_services_addresses)."
+   },
+   {
+    "id": "GAP-022",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"CustomPermission\",\"api_name\":\"Bypass_AI_Status_On_Close\",\"label\":\"Contournement de l'évaluation IA à la clôture\"",
+    "explication": "Plusieurs CustomPermission sont décrites dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-023",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "BotVersion n'apparaît nulle part dans la conception : l'agent est décrit par AiAuthoringBundle et GenAiPlannerBundle, sans BotVersion."
+   },
+   {
+    "id": "GAP-024",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"AiAuthoringBundle\",\"api_name\":\"DH_Support_Agent\",\"label\":\"Agent Script de l'agent de support\"",
+    "explication": "AiAuthoringBundle décrit dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-025",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"AiEvaluationDefinition\",\"api_name\":\"DH_Support_Agent_Evaluation\",\"label\":\"Évaluation de l'agent de support\"",
+    "explication": "AiEvaluationDefinition décrit dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-026",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"GenAiFunction\",\"api_name\":\"DH_ResponseProposalAction\",\"label\":\"Enregistrer la proposition de réponse\"",
+    "explication": "Les GenAiFunction sont décrites dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-027",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"GenAiPlugin\",\"api_name\":\"DH_Topic_Facturation\",\"label\":\"Sujet Facturation\"",
+    "explication": "Quatre GenAiPlugin sont décrits dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-028",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"GenAiPlannerBundle\",\"api_name\":\"DH_Support_Agent_Planner\",\"label\":\"Planificateur de l'agent de support\"",
+    "explication": "GenAiPlannerBundle décrit dans platform_metadata_components."
+   },
+   {
+    "id": "GAP-029",
+    "statut": "present",
+    "citation": "\"metadata_type\":\"GenAiPromptTemplate\",\"api_name\":\"DH_Draft_Reply\",\"label\":\"Rédaction de la proposition de réponse\"",
+    "explication": "Trois GenAiPromptTemplate sont décrits dans platform_metadata_components."
+   }
+  ]
+ },
+ "tour": 1,
+ "de": "emma",
+ "a": "marcus",
+ "credits": 157,
+ "modele": "claude-sonnet-5-5",
+ "duree_s": 35.1
+}

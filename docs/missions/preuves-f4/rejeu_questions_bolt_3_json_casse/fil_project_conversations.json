@@ -1,0 +1,74 @@
+[
+ {
+  "id": 1,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "emma",
+  "role": "question_agent",
+  "message": "Question de Emma à Marcus (par l'orchestrateur, tour 1/2) : Le 05/12, j'ai déclaré ces 29 éléments manquants dans ta conception révisée. Où chacun est-il couvert ? Cite le passage exact, ou dis qu'il manque.",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"repondu\", \"mode\": \"validate\", \"credits\": 21, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 2,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "emma",
+  "role": "reponse_agent",
+  "message": "Réponse de Marcus à Emma : Voici le couvert de chaque élément selon ma conception. Les éléments d'automatisation et d'IA sont présents avec leurs noms exacts ; les objets standard non modifiés sont cités comme non modélisés ; les métadonnées de plateforme sont listées dans platform_metadata_components.\nGAP-001 : present — « \"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\",\"trigger\":{\"object\":\"CaseMilestone\",\"event\":\"Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)\",\"condition\":\"Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow.\"}\",\"explication »",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"repondu\", \"mode\": \"validate\", \"credits\": 21, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 3,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "marcus",
+  "role": "question_agent",
+  "message": "Question de Emma à Marcus (par l'orchestrateur, tour 1/2) : Le 05/12, j'ai déclaré ces 29 éléments manquants dans ta conception révisée. Où chacun est-il couvert ? Cite le passage exact, ou dis qu'il manque.",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"repondu\", \"mode\": \"validate\", \"credits\": 21, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 4,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "marcus",
+  "role": "reponse_agent",
+  "message": "Réponse de Marcus à Emma : Voici le couvert de chaque élément selon ma conception. Les éléments d'automatisation et d'IA sont présents avec leurs noms exacts ; les objets standard non modifiés sont cités comme non modélisés ; les métadonnées de plateforme sont listées dans platform_metadata_components.\nGAP-001 : present — « \"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\",\"trigger\":{\"object\":\"CaseMilestone\",\"event\":\"Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)\",\"condition\":\"Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow.\"}\",\"explication »",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"repondu\", \"mode\": \"validate\", \"credits\": 21, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 5,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "emma",
+  "role": "question_agent",
+  "message": "Question de Emma à Marcus (par l'orchestrateur, tour 1/2) : Ces 14 éléments demandés par les cas d'usage restent sans correspondance dans ta conception. Où chacun est-il couvert ? Cite le passage exact, ou dis qu'il manque.",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"refusee\", \"mode\": \"validate\", \"credits\": null, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 6,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "emma",
+  "role": "refus_question",
+  "message": "Question non transmise à Marcus : réponse tronquée à la limite de sortie (16000 jetons) : non transmise",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"refusee\", \"mode\": \"validate\", \"credits\": null, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 7,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "marcus",
+  "role": "question_agent",
+  "message": "Question de Emma à Marcus (par l'orchestrateur, tour 1/2) : Ces 14 éléments demandés par les cas d'usage restent sans correspondance dans ta conception. Où chacun est-il couvert ? Cite le passage exact, ou dis qu'il manque.",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"refusee\", \"mode\": \"validate\", \"credits\": null, \"modele\": \"nemotron-bolt\"}"
+ },
+ {
+  "id": 8,
+  "project_id": 135,
+  "execution_id": 196,
+  "agent_id": "marcus",
+  "role": "refus_question",
+  "message": "Question non transmise à Marcus : réponse tronquée à la limite de sortie (16000 jetons) : non transmise",
+  "context_summary": "{\"type\": \"question_agent\", \"de\": \"emma\", \"a\": \"marcus\", \"tour\": 1, \"statut\": \"refusee\", \"mode\": \"validate\", \"credits\": null, \"modele\": \"nemotron-bolt\"}"
+ }
+]

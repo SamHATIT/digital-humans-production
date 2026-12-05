@@ -1,0 +1,22 @@
+23:08:34 base jetable f4_questions_anthropic_1796512114 profil cloud
+23:08:38 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+23:08:38 coût cumulé avant Emma sur 1217 : 0.0000 USD (0 appels)
+23:08:38 SEUIL_COUVERTURE forcé à 101.0 (harnais, déclaré : la production s'arrête à 95)
+23:09:19 Emma 1217 : programme 91.5 % → final 95.2 % ; questions [{'statut': 'repondu', 'tour': 1, 'credits': 98, 'modele': 'claude-sonnet-5-5', 'duree_s': 12.0, 'leves': 0, 'refusees': 0}] ; 40.5 s ; troncatures 0
+23:09:19    LEVÉ  E-001 AiAuthoringBundle source emma ← « décrit en Agent Script (AiAuthoringBundle) »
+23:09:19    LEVÉ  E-005 ContentDocument source emma ← « Relie les pièces jointes (ContentDocument) à l'EmailMessage »
+23:09:19    LEVÉ  E-006 ContentVersion source emma ← « Pièces jointes → ContentVersion liées à l'EmailMessage »
+23:09:19    LEVÉ  E-007 Contract source emma ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+23:09:19    LEVÉ  E-012 MessagingSession source emma ← « Forbidden_Request_Count__c) et non par MessagingSession »
+23:09:19    LEVÉ  E-013 Order source emma ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+23:09:19    RESTE E-002 EntitlementTemplate EntitlementTemplate
+23:09:19    RESTE E-003 CustomObject Asset
+23:09:19    RESTE E-004 CustomObject BotVersion
+23:09:19    RESTE E-008 CustomObject EmailServicesAddress
+23:09:19    RESTE E-009 CustomObject KnowledgeArticle
+23:09:19    RESTE E-010 CustomObject KnowledgeArticleVersion
+23:09:19    RESTE E-011 CustomObject LeadHistory
+23:09:19    RESTE E-014 CustomObject Product2
+23:09:19 fil (project_conversations) :  [('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent')]
+23:09:19 coût total du rejeu : 0.6384 USD (2 appels dans llm_interactions)
+23:09:19 base jetable détruite f4_questions_anthropic_1796512114

@@ -1,0 +1,19 @@
+{
+ "statut": "repondu",
+ "reponse": {
+  "reponse": "Voici le couvert de chaque élément selon ma conception. Les éléments d'automatisation et d'IA sont présents avec leurs noms exacts ; les objets standard non modifiés sont cités comme non modélisés ; les métadonnées de plateforme sont listées dans platform_metadata_components.",
+  "ecarts": [
+   {
+    "id": "GAP-001",
+    "statut": "present",
+    "citation": "\"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\",\"trigger\":{\"object\":\"CaseMilestone\",\"event\":\"Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)\",\"condition\":\"Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow.\"}\",\"explication"
+   }
+  ]
+ },
+ "tour": 1,
+ "de": "emma",
+ "a": "marcus",
+ "credits": 21,
+ "modele": "nemotron-bolt",
+ "duree_s": 72.8
+}
