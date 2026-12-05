@@ -1,0 +1,81 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-003",
+      "use_cases": [
+        {
+          "id": "UC-003-01",
+          "title": "Save Email Attachments to Request Record",
+          "actor": "Salesforce System",
+          "trigger": "Email with attachments is logged to Salesforce via Email to Salesforce or Outlook Integration",
+          "main_flow": [
+            "System receives an incoming email containing one or more attachments.",
+            "System creates an EmailMessage record and links it to the parent Request record.",
+            "System identifies each attachment as a ContentDocument.",
+            "System creates a ContentDocumentLink record linking each attachment to the Request record.",
+            "System populates the Request record with a link to the attached files for user access."
+          ],
+          "alt_flows": [
+            "If attachment size exceeds Salesforce limit, system logs error and notifies administrator without creating the link."
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An incoming email with attachments is received and logged to Salesforce.",
+            "WHEN": "The email is processed and linked to a Request record.",
+            "THEN": "All email attachments are saved as files and accessible from the Request record detail page."
+          },
+          "sf_objects": [
+            "EmailMessage",
+            "ContentDocument",
+            "ContentDocumentLink",
+            "Request__c"
+          ],
+          "sf_fields": [
+            "EmailMessage.RelatedToId",
+            "ContentDocumentLink.LinkedDocumentId",
+            "ContentDocumentLink.LinkedRecordId"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-004",
+      "use_cases": [
+        {
+          "id": "UC-004-01",
+          "title": "Create Request with Mandatory Business Information",
+          "actor": "Sales Agent / Business User",
+          "trigger": "User initiates creation of a new Request record to track a customer inquiry.",
+          "main_flow": [
+            "User opens the New Request page.",
+            "User selects the Category from a picklist.",
+            "User enters the Customer Offer at time of request in a text field.",
+            "User selects the Priority from a picklist.",
+            "User enters the Digital Humans Project ID in a free-text field.",
+            "User selects the Proposed Response Status from a picklist.",
+            "User saves the Request record."
+          ],
+          "alt_flows": [
+            "If any mandatory field is left blank, system displays an error message and prevents save."
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "A user is creating a new Request record.",
+            "WHEN": "The user attempts to save the record with all required information populated.",
+            "THEN": "The Request record is created successfully with Category, Customer Offer, Priority, Digital Humans Project ID, and Proposed Response Status."
+          },
+          "sf_objects": [
+            "Request__c"
+          ],
+          "sf_fields": [
+            "Request__c.Category__c",
+            "Request__c.CustomerOffer__c",
+            "Request__c.Priority__c",
+            "Request__c.DigitalHumansProjectId__c",
+            "Request__c.ProposedResponseStatus__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+ "modele": "claude-sonnet-5-5",
+ "finish_reason": "end_turn",
+ "prompt_tokens": 130734,
+ "completion_tokens": 13973,
+ "duree_s": 75.5,
+ "cout_usd": 0.4012,
+ "message_id": "msg_011Chj5S3NWadpL9TUdSfhMW"
+}

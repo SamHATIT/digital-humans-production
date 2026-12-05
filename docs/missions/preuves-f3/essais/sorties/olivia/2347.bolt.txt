@@ -1,0 +1,198 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-013",
+      "use_cases": [
+        {
+          "id": "UC-013-01",
+          "title": "Create Knowledge Article for Account Creation",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding account creation.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Création de compte' and populate the content body.",
+            "Assign the article to the 'Account Creation' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article appears in the knowledge base search results."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Création de compte'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Account Creation'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-02",
+          "title": "Create Knowledge Article for RGPD Consent",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding RGPD consent.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Consentement et RGPD' and populate the content body.",
+            "Assign the article to the 'Compliance' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article is searchable by agents."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Consentement et RGPD'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Compliance'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-03",
+          "title": "Create Knowledge Article for Credit Purchase",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding credit purchase.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Achat de crédits' and populate the content body.",
+            "Assign the article to the 'Billing' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article appears in the knowledge base search results."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Achat de crédits'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Billing'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-04",
+          "title": "Create Knowledge Article for SDS Reading",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding SDS reading.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Lecture d\'un SDS' and populate the content body.",
+            "Assign the article to the 'Documentation' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article is searchable by agents."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Lecture d\'un SDS'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Documentation'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-05",
+          "title": "Create Knowledge Article for BUILD on Sandbox",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding BUILD on sandbox.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Lancement d\'un BUILD sur sandbox' and populate the content body.",
+            "Assign the article to the 'Technical Setup' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article appears in the knowledge base search results."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Lancement d\'un BUILD sur sandbox'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Technical Setup'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-06",
+          "title": "Create Knowledge Article for Free Offer Limits",
+          "actor": "Knowledge Manager",
+          "trigger": "Business User initiates creation of a French knowledge article regarding Free offer limits.",
+          "main_flow": [
+            "Navigate to the Knowledge Base application.",
+            "Click 'New Article' and select the 'French' language category.",
+            "Enter the title 'Limites de l\'offre Free' and populate the content body.",
+            "Assign the article to the 'Pricing' topic.",
+            "Click 'Publish' to make the article available to agents.",
+            "Verify the article is searchable by agents."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "User has access to the Knowledge Base application.",
+            "WHEN": "The user publishes a French article titled 'Limites de l\'offre Free'.",
+            "THEN": "The article is visible in the knowledge base and categorized under 'Pricing'."
+          },
+          "sf_objects": ["Knowledge__kav"],
+          "sf_fields": ["Title__c", "Content__c", "Language__c", "Category__c"],
+          "sf_automation": "None"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-014",
+      "use_cases": [
+        {
+          "id": "UC-014-01",
+          "title": "Suggest Knowledge Articles on Case Creation",
+          "actor": "Support Agent",
+          "trigger": "Support Agent creates a new Case record.",
+          "main_flow": [
+            "Navigate to the Cases tab and click 'New Case'.",
+            "Enter the case subject and description detailing the issue.",
+            "Save the Case record.",
+            "System analyzes the case content and queries the Knowledge Base for matching articles.",
+            "Relevant French articles are displayed in the 'Related Articles' section on the Case page layout.",
+            "Agent selects an article to view its full content."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Knowledge Base contains published French articles.",
+            "WHEN": "A new Case is created with content matching an article topic.",
+            "THEN": "Relevant articles are automatically suggested on the Case page layout."
+          },
+          "sf_objects": ["Case", "Knowledge__kav"],
+          "sf_fields": ["Subject", "Description", "RelatedArticles__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-014-02",
+          "title": "Suggest Knowledge Articles on Case Update",
+          "actor": "Support Agent",
+          "trigger": "Support Agent updates the description of an existing Case.",
+          "main_flow": [
+            "Open an existing Case record.",
+            "Edit the 'Description' field with new information regarding the issue.",
+            "Save the Case record.",
+            "System re-evaluates the updated content against the Knowledge Base.",
+            "Updated list of relevant French articles is displayed in the 'Related Articles' section.",
+            "Agent reviews the suggested articles to assist in resolution."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Case record exists and Knowledge Base contains published French articles.",
+            "WHEN": "The Case description is updated with content matching an article topic.",
+            "THEN": "Relevant articles are dynamically suggested on the Case page layout."
+          },
+          "sf_objects": ["Case", "Knowledge__kav"],
+          "sf_fields": ["Description", "RelatedArticles__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

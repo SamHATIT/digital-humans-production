@@ -1,0 +1,104 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-025",
+      "use_cases": [
+        {
+          "id": "UC-025-01",
+          "title": "Support Agent and Support Manager Process Support Requests",
+          "actor": "Support Agent, Support Manager",
+          "trigger": "A Support Request record is created or updated in the system",
+          "main_flow": [
+            "Support Agent or Support Manager opens the Support Request record",
+            "User reviews the request details, category, and status",
+            "User updates the status, adds comments, or assigns the request as needed",
+            "User saves the record to process the request"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Support Agent or Support Manager has access to Support Request object",
+            "WHEN: User attempts to view or edit a Support Request",
+            "THEN: User can view and edit the Support Request details"
+          ],
+          "sf_objects": ["Support_Request__c"],
+          "sf_fields": ["Name", "Category__c", "Status__c", "Description__c", "OwnerId"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-025-02",
+          "title": "Sales Team Views Read-Only Access to Commercial Requests",
+          "actor": "Sales Team Member",
+          "trigger": "Sales Team Member attempts to view Support Requests",
+          "main_flow": [
+            "Sales Team Member navigates to the Support Request list view",
+            "System filters and displays only Support Requests with Category = 'Demande commerciale'",
+            "Sales Team Member views the request details in read-only mode",
+            "Sales Team Member cannot edit, delete, or create Support Requests"
+          ],
+          "alt_flows": [
+            "Sales Team Member attempts to view requests with other categories - System hides these records",
+            "Sales Team Member attempts to edit a Commercial Request - System displays read-only error"
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Sales Team Member has read-only access to Support Request object",
+            "WHEN: Sales Team Member views Support Requests",
+            "THEN: User can only view requests with Category = 'Demande commerciale'"
+          ],
+          "sf_objects": ["Support_Request__c"],
+          "sf_fields": ["Category__c", "Name", "Status__c"],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-026",
+      "use_cases": [
+        {
+          "id": "UC-026-01",
+          "title": "Close Support Request and Initiate 3-Year Retention Period",
+          "actor": "Support Agent, Support Manager",
+          "trigger": "Support Request status is changed to 'Closed'",
+          "main_flow": [
+            "Support Agent or Support Manager sets the Support Request status to 'Closed'",
+            "System records the closure date on the Support Request record",
+            "System schedules an automated job to run 3 years after the closure date",
+            "System prepares the record for eventual anonymization"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Support Request record exists with status 'Open' or 'In Progress'",
+            "WHEN: User changes status to 'Closed'",
+            "THEN: Closure date is populated and 3-year retention timer starts"
+          ],
+          "sf_objects": ["Support_Request__c"],
+          "sf_fields": ["Status__c", "Closure_Date__c", "Anonymization_Date__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-026-02",
+          "title": "Anonymize Personal Data After 3-Year Retention Period",
+          "actor": "System (Automated)",
+          "trigger": "3 years have elapsed since the Support Request closure date",
+          "main_flow": [
+            "System triggers the anonymization job for expired Support Requests",
+            "System identifies all fields containing personal data (PII)",
+            "System replaces personal data values with anonymized placeholders",
+            "System updates the record status to 'Anonymized' and logs the action"
+          ],
+          "alt_flows": [
+            "System encounters an error during anonymization - System logs error and alerts administrator",
+            "Record is already anonymized - System skips the record"
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Support Request record is closed and 3 years have passed since closure date",
+            "WHEN: Anonymization job runs",
+            "THEN: Personal data is replaced with anonymized placeholders and status is updated to 'Anonymized'"
+          ],
+          "sf_objects": ["Support_Request__c"],
+          "sf_fields": ["Closure_Date__c", "Anonymization_Date__c", "Status__c", "Personal_Data_Fields__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

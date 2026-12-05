@@ -1,0 +1,14 @@
+  2342 : {'finish_reason': 'stop', 'prompt_tokens': 897, 'completion_tokens': 494, 'duree_s': 16.5, 'id_origine': 2342}
+  2339 : {'finish_reason': 'stop', 'prompt_tokens': 920, 'completion_tokens': 738, 'duree_s': 25.9, 'id_origine': 2339}
+  2340 : {'finish_reason': 'stop', 'prompt_tokens': 950, 'completion_tokens': 732, 'duree_s': 25.9, 'id_origine': 2340}
+  2344 : {'finish_reason': 'stop', 'prompt_tokens': 883, 'completion_tokens': 674, 'duree_s': 23.4, 'id_origine': 2344}
+  2346 : {'finish_reason': 'stop', 'prompt_tokens': 820, 'completion_tokens': 861, 'duree_s': 27.1, 'id_origine': 2346}
+  2349 : {'finish_reason': 'stop', 'prompt_tokens': 861, 'completion_tokens': 691, 'duree_s': 22.3, 'id_origine': 2349}
+  2345 : {'finish_reason': 'stop', 'prompt_tokens': 926, 'completion_tokens': 1842, 'duree_s': 57.3, 'id_origine': 2345}
+  2347 : {'finish_reason': 'stop', 'prompt_tokens': 860, 'completion_tokens': 2209, 'duree_s': 54.0, 'id_origine': 2347}
+  2351 : {'finish_reason': 'stop', 'prompt_tokens': 814, 'completion_tokens': 825, 'duree_s': 29.5, 'id_origine': 2351}
+  2352 : {'finish_reason': 'stop', 'prompt_tokens': 803, 'completion_tokens': 1080, 'duree_s': 31.8, 'id_origine': 2352}
+  2355 : {'finish_reason': 'stop', 'prompt_tokens': 831, 'completion_tokens': 1368, 'duree_s': 40.7, 'id_origine': 2355}
+  2358 : {'finish_reason': 'stop', 'prompt_tokens': 891, 'completion_tokens': 1110, 'duree_s': 34.0, 'id_origine': 2358}
+  2357 : {'finish_reason': 'stop', 'prompt_tokens': 896, 'completion_tokens': 1937, 'duree_s': 48.9, 'id_origine': 2357}
+  2359 : {'finish_reason': 'stop', 'prompt_tokens': 802, 'completion_tokens': 1796, 'duree_s': 52.0, 'id_origine': 2359}

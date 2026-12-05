@@ -1,0 +1,62 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-007",
+      "use_cases": [
+        {
+          "id": "UC-007-01",
+          "title": "Keyword-Based Email Routing and Categorization",
+          "actor": "Business User",
+          "trigger": "New Email Message record created in Salesforce",
+          "main_flow": [
+            "Email arrives and is parsed into a Case record with Subject and Body fields populated.",
+            "Automation evaluates the Subject and Description fields against a predefined keyword mapping.",
+            "If a keyword match is found, the system assigns the corresponding Queue to the Case.",
+            "The system populates the Category field on the Case based on the matched keyword.",
+            "The Case is saved and becomes visible in the assigned Queue for agent processing."
+          ],
+          "alt_flows": [
+            "If no keyword match is found, the Case is assigned to a default queue and categorized as 'General'."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: An email containing a keyword in the subject or body.",
+            "WHEN: The email is processed by the routing automation.",
+            "THEN: The Case is assigned to the correct queue and the Category field is populated."
+          ],
+          "sf_objects": ["Case", "Queue"],
+          "sf_fields": ["Case.Subject", "Case.Description", "Case.Queue", "Case.Category__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-008",
+      "use_cases": [
+        {
+          "id": "UC-008-01",
+          "title": "Offer-Aware Email Routing and Prioritization",
+          "actor": "Business User",
+          "trigger": "New Email Message record created in Salesforce",
+          "main_flow": [
+            "Email arrives and is parsed into a Case record linked to the customer's Account.",
+            "Automation evaluates the Subject and Description fields for keyword matches to determine the initial queue.",
+            "The system retrieves the customer's current Offer from the Account object.",
+            "The routing logic combines the keyword-based queue with the Offer priority to determine the final queue and priority level.",
+            "The system assigns the Case to the final queue, sets the Priority field, and populates the Category field."
+          ],
+          "alt_flows": [
+            "If the Account has no active Offer, the system uses the default priority level defined in the routing configuration."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: An email containing keywords and an Account with a specific Offer.",
+            "WHEN: The email is processed by the routing automation.",
+            "THEN: The Case is routed to a queue and prioritized based on both the keyword and the customer's Offer."
+          ],
+          "sf_objects": ["Case", "Account"],
+          "sf_fields": ["Case.Subject", "Case.Description", "Case.Queue", "Case.Priority", "Case.Category__c", "Account.Offer__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

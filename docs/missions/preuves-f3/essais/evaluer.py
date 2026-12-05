@@ -134,7 +134,8 @@ def emma():
              "2363": json.dumps(json.load(open(A / "architect_solution_design.json"))["content"], ensure_ascii=False)}
     sorties = [("2363", "Sonnet 5.5 (05/12)", "2363.sonnet.txt"), ("2363", "Bolt identique", "2363_identique.bolt.txt"),
                ("2368", "Sonnet 5.5 (05/12)", "2368.sonnet.txt"), ("2368", "Bolt identique", "2368_identique.bolt.txt"),
-               ("2368", "Bolt citation", "2368_citation.bolt.txt")]
+               ("2368", "Bolt citation", "2368_citation.bolt.txt"),
+               ("2368", "Sonnet 5.5 citation (témoin)", "2368_citation.sonnet.txt")]
     print("# F3.4 — emma/fix_instructions : Bolt contre Sonnet 5.5 (exécution 196), sortie brute de evaluer.py\n")
     print("Conception de référence : 2363 -> conception 1217 (avant révision) ; 2368 -> conception révisée 1222.\n")
     print("| appel | sortie | JSON | écarts | recréations d'un composant déjà défini | faux « sans définition » | meta |")
@@ -148,7 +149,9 @@ def emma():
         conc = concs[appel]
         meta = ""
         mp = d / fichier.replace(".bolt.txt", ".bolt.meta.json")
-        if fichier.endswith(".bolt.txt") and mp.exists():
+        mp = d / fichier.replace(".txt", ".meta.json")
+        if "citation" in fichier or fichier.endswith(".bolt.txt"):
+          if mp.exists():
             m = json.load(open(mp))
             meta = f"fin={m['finish_reason']}, entrée {m['prompt_tokens']}, sortie {m['completion_tokens']}, {m['duree_s']} s"
         try:

@@ -9,6 +9,7 @@ Conception de référence : 2363 -> conception 1217 (avant révision) ; 2368 -> 
 | 2368 | Sonnet 5.5 (05/12) | oui | 29 | 24 | 4 |  |
 | 2368 | Bolt identique | oui | 29 | 22 | 0 | fin=stop, entrée 1741, sortie 5634, 96.0 s |
 | 2368 | Bolt citation | oui | 27 | 25 | 0 | fin=stop, entrée 86969, sortie 15196, 381.2 s |
+| 2368 | Sonnet 5.5 citation (témoin) | oui | 29 | 0 | 0 | fin=end_turn, entrée 130734, sortie 13973, 75.5 s |
 
 ## 2363 — Sonnet 5.5 (05/12)
 
@@ -51,3 +52,17 @@ Citations non retrouvées : GAP-001 « {"metadata_type": "AiAuthoringBundle", "a
 Statut cohérent avec la présence du nom visé dans la conception : 2/27
 
 Statuts incohérents : GAP-001 aiauthoringbundle déclaré absent, présent dans la conception=True; GAP-002 aievaluationdefinition déclaré absent, présent dans la conception=True; GAP-003 asset déclaré absent, présent dans la conception=True; GAP-005 caseshare déclaré absent, présent dans la conception=True; GAP-006 contentdocument déclaré absent, présent dans la conception=True; GAP-007 contentversion déclaré absent, présent dans la conception=True; GAP-008 contract déclaré absent, présent dans la conception=True; GAP-009 custompermission déclaré absent, présent dans la conception=True; GAP-010 emailservicesaddress déclaré absent, présent dans la conception=True; GAP-011 entitlementtemplate déclaré absent, présent dans la conception=True; GAP-012 genaifunction déclaré absent, présent dans la conception=True; GAP-013 genaiplannerbundle déclaré absent, présent dans la conception=True; GAP-014 genaiplugin déclaré absent, présent dans la conception=True; GAP-015 genaiprompttemplate déclaré absent, présent dans la conception=True; GAP-016 groupmember déclaré absent, présent dans la conception=True; GAP-017 knowledgearticle déclaré absent, présent dans la conception=True; GAP-018 knowledgearticleversion déclaré absent, présent dans la conception=True; GAP-019 leadhistory déclaré absent, présent dans la conception=True; GAP-020 messagingsession déclaré absent, présent dans la conception=True; GAP-021 order déclaré absent, présent dans la conception=True; GAP-022 product2 déclaré absent, présent dans la conception=True; GAP-023 userrole déclaré absent, présent dans la conception=True; GAP-024 DH_SLA_Milestone_Violation_Action déclaré absent, présent dans la conception=True; GAP-025 DH_SLA_Milestone_Warning_80 déclaré absent, présent dans la conception=True; GAP-026 DH_CaseMilestone_Completion_Tracking déclaré absent, présent dans la conception=True
+
+## 2368 — Sonnet 5.5 citation (témoin)
+
+Recréations : aucune
+
+Faux « sans définition » : aucun
+
+Statuts déclarés : absent=1, present=26, incomplet=2
+
+Contradictions (statut « absent » alors que la citation fournie contient le nom visé) : 0 — 
+
+Citations vérifiées à l'identique : 29/29
+
+Statut cohérent avec la présence du nom visé dans la conception : 23/29

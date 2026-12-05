@@ -1,0 +1,313 @@
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "AiAuthoringBundle : déjà défini (DH_Support_Agent, Agent Script). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"AiAuthoringBundle\", \"api_name\": \"DH_Support_Agent\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-002",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "AiEvaluationDefinition : déjà défini (DH_Support_Agent_Evaluation). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"AiEvaluationDefinition\", \"api_name\": \"DH_Support_Agent_Evaluation\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-003",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Asset : cité dans unmodified_standard_objects_cited comme non utilisé (AD-13, retour client : objets standard non modélisés). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : aucun rattachement de requête à un actif (le SLA dépend de l'offre, AD-07).",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-004",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "BotVersion : aucune mention dans la conception. La version du bot est générée à la publication de l'AiAuthoringBundle et n'est pas modélisée ni citée.",
+      "statut": "absent",
+      "citation": "Généré à la publication de l'AiAuthoringBundle DH_Support_Agent",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.unmodified_standard_objects_cited",
+        "content": {
+          "api_name": "BotVersion",
+          "modeled": false,
+          "usage": "Cité uniquement de manière indirecte : la version du bot est générée par la publication de l'AiAuthoringBundle DH_Support_Agent (avec le GenAiPlannerBundle) ; aucun champ ni comportement spécifique, aucune modification."
+        },
+        "uc_refs": ["UC-018-01", "UC-018-03"]
+      }
+    },
+    {
+      "id": "GAP-005",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "CaseShare : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : produit par la règle de partage commerciale basée sur Category__c = 'Demande commerciale' ; aucun partage Apex manuel.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-006",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "ContentDocument : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : porte les fichiers liés via ContentDocumentLink (pièces jointes d'EmailMessage et de Case) ; supprimé par le batch RGPD (compteur Files_Deleted__c).",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-007",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "ContentVersion : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement de manière indirecte : versions des fichiers joints, sans analyse IA des pièces jointes dans le périmètre.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-008",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Contract : cité comme non utilisé (AD-13, AD-01). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : la période de validité des droits est portée par Entitlement.StartDate ; Contract.Offer_Name__c est abandonné (AD-01).",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-009",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "CustomPermission : déjà défini dans platform_metadata_components (Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation, Bypass_Lead_Qualification_Lock) et dans security_model.custom_permissions. Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"CustomPermission\", \"api_name\": \"Bypass_AI_Status_On_Close\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-010",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "EmailServicesAddress : déjà défini (DH_Support_Email_To_Case, et email_services_addresses). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"EmailServicesAddress\", \"api_name\": \"DH_Support_Email_To_Case\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-011",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "EntitlementTemplate : cité comme non utilisé (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : les cinq Entitlements sont créés une fois sur le compte technique ; aucun droit n'est généré par produit.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-012",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "GenAiFunction : déjà définis (DH_ResponseProposalAction, DH_CaseSummaryAction, DH_ClassifyCaseAction, DH_KnowledgeSearchAction, DH_CustomerOfferAction, et agentforce_metadata.gen_ai_functions). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"GenAiFunction\", \"api_name\": \"DH_ResponseProposalAction\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-013",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "GenAiPlannerBundle : déjà défini (DH_Support_Agent_Planner). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"GenAiPlannerBundle\", \"api_name\": \"DH_Support_Agent_Planner\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-014",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "GenAiPlugin : quatre plugins déjà définis (DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"GenAiPlugin\", \"api_name\": \"DH_Topic_Facturation\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-015",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "GenAiPromptTemplate : trois modèles déjà définis (DH_Draft_Reply, DH_Case_Summary, DH_Case_Classification). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"metadata_type\": \"GenAiPromptTemplate\", \"api_name\": \"DH_Draft_Reply\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-016",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "GroupMember : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : appartenance aux six files Case ; gérée par l'administration, aucune logique applicative.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-017",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "KnowledgeArticle : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : article maître implicite de Knowledge__kav et cible de CaseArticle ; aucun champ ni comportement spécifique.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-018",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "KnowledgeArticleVersion : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : interrogé en SOQL (PublishStatus = 'Online', Language) par KnowledgeSearchAction ; les champs sont portés par Knowledge__kav.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-019",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "LeadHistory : cité comme non utilisé (AD-13, AD-10). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : aucun champ Lead n'est modifié (AD-10) ; la règle Lead_VR_Protect_Qualification suffit.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-020",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "MessagingSession : cité comme non utilisé (AD-13, AD-09). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : pas de canal de messagerie dans le périmètre (AD-09).",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-021",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Order : cité comme non utilisé (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : aucune donnée de commande dans le contexte agent (AI_Agent_Context__c).",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-022",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Product2 : cité comme non utilisé (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Non utilisé : l'offre est une liste de valeurs (DH_Offre) et non un produit du catalogue.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-023",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "UserRole : cité dans unmodified_standard_objects_cited (AD-13). Ne pas recréer.",
+      "statut": "present",
+      "citation": "Cité uniquement : hiérarchie des rôles utilisée par la règle de partage de la file Support_Demande_Commerciale et par la destination des notifications du responsable ; aucune modification.",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-024",
+      "category": "automation",
+      "severity": "low",
+      "what_is_missing": "Flow autolancé déclenché par la violation action du processus d'Entitlement : déjà défini (DH_SLA_Milestone_Violation_Action, ainsi que DH_SLA_Breach_Action). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"api_name\": \"DH_SLA_Milestone_Violation_Action\", \"label\": \"DH SLA Milestone Violation Action\", \"type\": \"Autolaunched Flow\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-025",
+      "category": "automation",
+      "severity": "low",
+      "what_is_missing": "Apex : classe d'affectation des droits déjà définie (DH_CaseEntitlementService avec test DH_CaseEntitlementServiceTest, et EntitlementAssignmentService). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"name\": \"DH_CaseEntitlementService\", \"api_name\": \"DH_CaseEntitlementService\", \"label\": \"DH Case Entitlement Service\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-026",
+      "category": "automation",
+      "severity": "medium",
+      "what_is_missing": "Flow autolancé d'avertissement à 80 % : défini (DH_SLA_Milestone_Warning_80) mais il lit des champs absents de Parametre_SLA__mdt. Create_Task_On_Warning__c n'existe pas. Le flow écrit aussi Warning_Threshold_Percent__c alors que le champ défini est Warning_Threshold_Pct__c. À ajouter : le champ Create_Task_On_Warning__c. À corriger dans le flow (et dans DH_CaseEntitlementService.computeSlaThresholds) : utiliser Warning_Threshold_Pct__c.",
+      "statut": "incomplet",
+      "citation": "Lire le seuil d'alerte (Warning_Threshold_Percent__c, 80 par défaut) et Create_Task_On_Warning__c",
+      "fix_instruction": {
+        "action": "ADD_FIELD",
+        "target_path": "data_model.custom_objects[api_name=Parametre_SLA__mdt].fields",
+        "content": {
+          "object": "Parametre_SLA__mdt",
+          "field": {
+            "api_name": "Create_Task_On_Warning__c",
+            "label": "Créer une tâche à l'avertissement",
+            "type": "Checkbox",
+            "default": false,
+            "required": false,
+            "description": "Si vrai, DH_SLA_Milestone_Warning_80 crée une Task de suivi lorsque l'avertissement est émis pour une requête de priorité High."
+          },
+          "records_update": [
+            {"DeveloperName": "Low", "Create_Task_On_Warning__c": false},
+            {"DeveloperName": "Medium", "Create_Task_On_Warning__c": false},
+            {"DeveloperName": "High", "Create_Task_On_Warning__c": true},
+            {"DeveloperName": "Critical", "Create_Task_On_Warning__c": true}
+          ],
+          "alignment_note": "Dans DH_SLA_Milestone_Warning_80 (Get_Parametre_SLA et Create_Tache_Suivi_SLA) et dans DH_CaseEntitlementService, remplacer Warning_Threshold_Percent__c par Warning_Threshold_Pct__c, nom API réel du champ de Parametre_SLA__mdt."
+        },
+        "uc_refs": ["UC-011-01"]
+      }
+    },
+    {
+      "id": "GAP-027",
+      "category": "automation",
+      "severity": "low",
+      "what_is_missing": "Flow générique : plusieurs Flows sont déjà définis, par exemple DH_Case_Offer_Priority_Assignment (Record-Triggered Flow). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"api_name\": \"DH_Case_Offer_Priority_Assignment\", \"label\": \"DH Case Offer Priority Assignment\", \"type\": \"Record-Triggered Flow\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-028",
+      "category": "automation",
+      "severity": "low",
+      "what_is_missing": "Validation rule : déjà définie (Case_Closed_Requires_Resolution, ainsi que Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, etc.). Ne pas recréer.",
+      "statut": "present",
+      "citation": "\"rule_name\": \"Case_Closed_Requires_Resolution\", \"object\": \"Case\", \"label\": \"Clôture exige un résumé de résolution\"",
+      "fix_instruction": null
+    },
+    {
+      "id": "GAP-029",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Record-triggered flow lié à CaseMilestone : défini (DH_CaseMilestone_Completion_Tracking, déclenché sur Case par choix d'architecture car CaseMilestone n'est pas un objet déclencheur fiable). Mais il lit et écrit SLA_Breach__c.Resolved__c, champ absent de SLA_Breach__c. À ajouter : ce champ.",
+      "statut": "incomplet",
+      "citation": "\"filter\": \"Case__c = {!$Record.Id} AND Resolved__c = false\"",
+      "fix_instruction": {
+        "action": "ADD_FIELD",
+        "target_path": "data_model.custom_objects[api_name=SLA_Breach__c].fields",
+        "content": {
+          "object": "SLA_Breach__c",
+          "field": {
+            "api_name": "Resolved__c",
+            "label": "Violation clôturée",
+            "type": "Checkbox",
+            "default": false,
+            "required": false,
+            "description": "Coché par DH_CaseMilestone_Completion_Tracking (Close_Breach) lorsque le jalon 'Première réponse' est complété après violation. Une violation ouverte correspond à Resolved__c = false."
+          }
+        },
+        "uc_refs": ["UC-009-04", "UC-012-02", "UC-024-02"]
+      }
+    }
+  ],
+  "summary": "29 éléments examinés : 26 déjà présents (aucune recréation), 1 absent (BotVersion, à citer comme non modélisé), 2 incomplets (champ Parametre_SLA__mdt.Create_Task_On_Warning__c et champ SLA_Breach__c.Resolved__c à ajouter). 0 UI manquant, 0 UC non couvert.",
+  "priority_order": ["GAP-029", "GAP-026", "GAP-004"]
+}

@@ -1,0 +1,230 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-023",
+      "use_cases": [
+        {
+          "id": "UC-023-01",
+          "title": "Human Agent Accepts AI Response as-is",
+          "actor": "Support Agent",
+          "trigger": "AI Agent proposes a response to a support request",
+          "main_flow": [
+            "Support Agent reviews the AI-generated response on the Case record",
+            "Support Agent selects 'Accepted' status on the AI Response record",
+            "System records the acceptance timestamp and agent ID",
+            "Response is linked to the Case as the final resolution"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An AI Agent response exists linked to an open Case",
+            "WHEN": "Support Agent marks the response as 'Accepted'",
+            "THEN": "The response status is updated to 'Accepted' and linked to the Case"
+          },
+          "sf_objects": [
+            "Case",
+            "AI_Response__c"
+          ],
+          "sf_fields": [
+            "Case.Status",
+            "AI_Response__c.Status__c",
+            "AI_Response__c.Acceptance_Date__c",
+            "AI_Response__c.Accepted_By__c"
+          ],
+          "sf_automation": "Validation Rule"
+        },
+        {
+          "id": "UC-023-02",
+          "title": "Human Agent Modifies AI Response",
+          "actor": "Support Agent",
+          "trigger": "AI Agent proposes a response requiring edits",
+          "main_flow": [
+            "Support Agent reviews the AI-generated response",
+            "Support Agent selects 'Modified' status and enters revised text",
+            "System stores the modified response text and modification timestamp",
+            "Modified response is linked to the Case as the final resolution"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An AI Agent response exists linked to an open Case",
+            "WHEN": "Support Agent marks the response as 'Modified' and saves text",
+            "THEN": "The response status is updated to 'Modified' and the revised text is saved"
+          },
+          "sf_objects": [
+            "Case",
+            "AI_Response__c"
+          ],
+          "sf_fields": [
+            "Case.Status",
+            "AI_Response__c.Status__c",
+            "AI_Response__c.Response_Text__c",
+            "AI_Response__c.Modification_Date__c"
+          ],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-023-03",
+          "title": "Human Agent Rejects AI Response",
+          "actor": "Support Agent",
+          "trigger": "AI Agent proposes an incorrect or inadequate response",
+          "main_flow": [
+            "Support Agent reviews the AI-generated response",
+            "Support Agent selects 'Rejected' status and enters rejection reason",
+            "System records the rejection timestamp and reason",
+            "Case is returned to queue for manual handling or AI retry"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An AI Agent response exists linked to an open Case",
+            "WHEN": "Support Agent marks the response as 'Rejected' with a reason",
+            "THEN": "The response status is updated to 'Rejected' and the Case is routed for manual handling"
+          },
+          "sf_objects": [
+            "Case",
+            "AI_Response__c"
+          ],
+          "sf_fields": [
+            "Case.Status",
+            "AI_Response__c.Status__c",
+            "AI_Response__c.Rejection_Reason__c",
+            "AI_Response__c.Rejection_Date__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-024",
+      "use_cases": [
+        {
+          "id": "UC-024-01",
+          "title": "Support Dashboard: Open Requests by Queue and Offer",
+          "actor": "Support Manager",
+          "trigger": "Dashboard refresh or user interaction",
+          "main_flow": [
+            "System queries open Cases grouped by Queue and Offer",
+            "Dashboard displays count of open requests per Queue and Offer combination",
+            "User can filter by date range or specific Queue/Offer"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Support Dashboard is accessed",
+            "WHEN": "Data is queried for open Cases",
+            "THEN": "Dashboard displays open request counts grouped by Queue and Offer"
+          },
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case.Status",
+            "Case.Queue__c",
+            "Case.Offer__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-02",
+          "title": "Support Dashboard: SLA Compliance Rate",
+          "actor": "Support Manager",
+          "trigger": "Dashboard refresh or user interaction",
+          "main_flow": [
+            "System calculates SLA compliance based on Case creation date and resolution date",
+            "Dashboard displays percentage of Cases resolved within SLA",
+            "User can view trend over time or by specific Queue/Offer"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Support Dashboard is accessed",
+            "WHEN": "SLA compliance is calculated for Cases",
+            "THEN": "Dashboard displays SLA compliance rate percentage"
+          },
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "Case.ClosedDate",
+            "Case.SLA__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-03",
+          "title": "Support Dashboard: Average First Response Time",
+          "actor": "Support Manager",
+          "trigger": "Dashboard refresh or user interaction",
+          "main_flow": [
+            "System calculates time between Case creation and first agent response",
+            "Dashboard displays average first response time across all Cases",
+            "User can view average by Queue, Offer, or Category"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Support Dashboard is accessed",
+            "WHEN": "First response time is calculated for Cases",
+            "THEN": "Dashboard displays average first response time"
+          },
+          "sf_objects": [
+            "Case",
+            "AI_Response__c"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "AI_Response__c.CreatedDate",
+            "AI_Response__c.Is_First_Response__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-04",
+          "title": "Support Dashboard: Volume by Category (30 Days)",
+          "actor": "Support Manager",
+          "trigger": "Dashboard refresh or user interaction",
+          "main_flow": [
+            "System queries Cases created in the last 30 days grouped by Category",
+            "Dashboard displays volume of requests per Category",
+            "User can view trend or drill down by specific Category"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Support Dashboard is accessed",
+            "WHEN": "Volume is calculated for Cases in last 30 days by Category",
+            "THEN": "Dashboard displays request volume per Category"
+          },
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "Case.Category__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-05",
+          "title": "Support Dashboard: AI Response Acceptance Rate",
+          "actor": "Support Manager",
+          "trigger": "Dashboard refresh or user interaction",
+          "main_flow": [
+            "System calculates percentage of AI responses with 'Accepted' status",
+            "Dashboard displays AI response acceptance rate",
+            "User can view rate by Queue, Offer, or Category"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "Support Dashboard is accessed",
+            "WHEN": "AI response acceptance rate is calculated",
+            "THEN": "Dashboard displays AI response acceptance rate percentage"
+          },
+          "sf_objects": [
+            "AI_Response__c"
+          ],
+          "sf_fields": [
+            "AI_Response__c.Status__c",
+            "AI_Response__c.CreatedDate"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    }
+  ]
+}
