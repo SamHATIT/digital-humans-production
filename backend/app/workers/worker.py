@@ -5,11 +5,11 @@ Run with: python -m arq app.workers.worker.WorkerSettings
 import asyncio
 import logging
 from datetime import timezone as _dt_timezone
-from arq import cron
+from arq import cron, func
 from arq.connections import ArqRedis
 from arq.jobs import Job, JobStatus
 from app.workers.arq_config import ARQ_QUEUE_NAME, REDIS_SETTINGS
-from app.workers.job_timeout import job_timeout_seconds
+from app.workers.job_timeout import delai_tache, job_timeout_seconds
 from app.workers.retention import (
     purge_chat_logs_task,
     purge_conversations_projet_task,
@@ -179,6 +179,26 @@ async def startup(ctx: dict):
     logger.info("[Startup] ARQ worker ready")
 
 
+def fonctions_worker() -> list:
+    """Les tâches du pipeline, chacune avec son délai et un seul essai.
+
+    Mission F5 — CAL-01 : le délai est celui du type de tâche (`delai_tache`), et non plus un
+    chiffre unique pour le SDS, la reprise d'architecture et le BUILD.
+
+    CAL-11 (revue du comité du 20/11 : « ne jamais relancer et refacturer un SDS
+    automatiquement ») : ARQ relance par défaut, jusqu'à 5 fois, un job annulé par l'arrêt du
+    worker (« cancelled, will be run again »). Le job repartait donc tout seul au redémarrage, et
+    il refacturait les appels quand il portait un `resume_from`. `max_tries=1` : un job
+    interrompu reste interrompu, l'exécution est close en échec avec son motif, et c'est le client
+    qui décide de la reprendre (`/resume`).
+    """
+    return [
+        func(execute_sds_task, timeout=delai_tache("sds"), max_tries=1),
+        func(resume_architecture_task, timeout=delai_tache("architecture"), max_tries=1),
+        func(execute_build_task, timeout=delai_tache("build"), max_tries=1),
+    ]
+
+
 async def shutdown(ctx: dict):
     """Clean shutdown."""
     logger.info("[Shutdown] ARQ worker stopping")
@@ -187,7 +207,7 @@ async def shutdown(ctx: dict):
 class WorkerSettings:
     """ARQ worker settings."""
     redis_settings = REDIS_SETTINGS
-    functions = [execute_sds_task, resume_architecture_task, execute_build_task]
+    functions = fonctions_worker()
     on_startup = startup
     on_shutdown = shutdown
     max_jobs = 10  # Max concurrent executions (P3 done : SFDX no longer blocks event loop)
@@ -195,7 +215,8 @@ class WorkerSettings:
     # cloud et un 30B local a 12,4 tok/s : le job de l'execution 172 a ete
     # coupe a 10:24:31 en plein appel de Marcus. Il suit desormais le profil
     # de routage (`DH_DEPLOYMENT_PROFILE`), surchargeable par
-    # `DH_JOB_TIMEOUT_SECONDS`.
+    # `DH_JOB_TIMEOUT_SECONDS`. Mission F5 : ce n'est plus que le delai par
+    # defaut ; chaque tache du pipeline et chaque cron porte le sien.
     job_timeout = job_timeout_seconds()
     # CAL-07 — sans ce drapeau, `Job.abort()` n'a aucun effet : le seul moyen
     # d'arreter une execution etait de redemarrer le worker, ce qui tuait
@@ -212,8 +233,10 @@ class WorkerSettings:
     # B5 (D3, 03/09/2026) : purge des conversations Sophie au-dela de 12 mois,
     # chaque nuit a 03:17 UTC. Voir app/workers/retention.py.
     cron_jobs = [
-        cron(purge_chat_logs_task, hour=3, minute=17, run_at_startup=False),
+        cron(purge_chat_logs_task, hour=3, minute=17, run_at_startup=False,
+             timeout=delai_tache("maintenance")),
         # GL-16 (diff de la file D) : meme heure creuse, quelques minutes plus
         # tard pour ne pas tenir deux transactions de suppression en parallele.
-        cron(purge_conversations_projet_task, hour=3, minute=23, run_at_startup=False),
+        cron(purge_conversations_projet_task, hour=3, minute=23, run_at_startup=False,
+             timeout=delai_tache("maintenance")),
     ]

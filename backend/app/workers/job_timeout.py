@@ -65,6 +65,11 @@ def job_timeout_seconds() -> int:
             )
         return valeur
 
+    return _delai_du_profil()
+
+
+def _delai_du_profil() -> int:
+    """Délai du profil de routage (`DELAI_PAR_PROFIL`) ; profil inconnu : cloud, avec un WARNING."""
     profil = os.environ.get("DH_DEPLOYMENT_PROFILE", "").strip() or "cloud"
     if profil in DELAI_PAR_PROFIL:
         return DELAI_PAR_PROFIL[profil]
@@ -77,3 +82,65 @@ def job_timeout_seconds() -> int:
         DELAI_CLOUD,
     )
     return DELAI_CLOUD
+
+
+# ---------------------------------------------------------------------------
+# Mission F5 — CAL-01 : un délai par type de tâche
+# ---------------------------------------------------------------------------
+#
+# Mesure du 05/12/2026 (lecture seule de `dh_ui_db`, `llm_interactions` de l'exécution 196, profil
+# `cloud`, Opus puis Sonnet) : le plus long des trois jobs de l'exécution (16:07 -> 17:02, phases 2 à 3
+# jusqu'à la porte d'architecture) a duré environ 55 min, soit 92 % du délai cloud de 3 600 s. Une
+# conception un peu plus longue aurait été coupée. Le délai cloud des tâches du pipeline passe donc
+# à 7 200 s (environ deux fois le job mesuré). En local, 21 600 s reste la valeur de la calibration
+# du 15/09.
+#
+# Les purges nocturnes (`maintenance`) ne lisent que la base : dix minutes suffisent, et un délai de
+# six heures masquerait une purge bloquée.
+#
+# Ordre de lecture pour une tâche : `DH_JOB_TIMEOUT_<TYPE>_SECONDS`, puis `DH_JOB_TIMEOUT_SECONDS`
+# (surcharge globale existante), puis la table ci-dessous selon le profil de routage.
+
+#: Délai des tâches du pipeline en profil cloud (secondes).
+DELAI_PIPELINE_CLOUD = 7200
+
+#: Délai par type de tâche : (profil cloud, profil local).
+DELAI_PAR_TACHE = {
+    "sds": (DELAI_PIPELINE_CLOUD, DELAI_LOCAL),
+    "architecture": (DELAI_PIPELINE_CLOUD, DELAI_LOCAL),
+    "build": (DELAI_PIPELINE_CLOUD, DELAI_LOCAL),
+    "maintenance": (600, 600),
+}
+
+
+def _lire_surcharge(nom: str):
+    """Entier positif lu dans `nom`, ou None si la variable est absente ou vide."""
+    brut = os.environ.get(nom, "").strip()
+    if not brut:
+        return None
+    try:
+        valeur = int(brut)
+    except ValueError:
+        raise ValueError(f"{nom}={brut!r} : entier de secondes attendu") from None
+    if valeur <= 0:
+        raise ValueError(f"{nom}={brut!r} : un délai doit être positif")
+    return valeur
+
+
+def delai_tache(tache: str) -> int:
+    """Délai maximal, en secondes, d'un job du type `tache` (sds, architecture, build, maintenance).
+
+    Raises:
+        ValueError: type de tâche inconnu, ou surcharge illisible (règle 6 : rien n'est deviné).
+    """
+    if tache not in DELAI_PAR_TACHE:
+        raise ValueError(
+            f"type de tâche {tache!r} inconnu ; types connus : {sorted(DELAI_PAR_TACHE)}")
+    propre = _lire_surcharge(f"DH_JOB_TIMEOUT_{tache.upper()}_SECONDS")
+    if propre is not None:
+        return propre
+    globale = _lire_surcharge("DH_JOB_TIMEOUT_SECONDS")
+    if globale is not None:
+        return globale
+    cloud, local = DELAI_PAR_TACHE[tache]
+    return local if _delai_du_profil() == DELAI_LOCAL else cloud

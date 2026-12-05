@@ -1,0 +1,20 @@
+17 failed, 24 warnings in 3.01s
+E       ImportError: cannot import name 'delai_tache' from 'app.workers.job_timeout' (/root/workspace/wt-ui-adaptative/backend/app/workers/job_timeout.py)
+E       ImportError: cannot import name 'fonctions_worker' from 'app.workers.worker' (/root/workspace/wt-ui-adaptative/backend/app/workers/worker.py)
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_arq_ne_rejoue_pas_un_job_de_reprise_interrompu
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[cloud-architecture-7200]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[cloud-build-7200]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[cloud-maintenance-600]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[cloud-sds-7200]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[gpu_local-build-21600]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[test_gpu_complet-maintenance-600]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_chaque_type_de_tache_a_son_delai[test_gpu_complet-sds-21600]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_controle_le_meme_job_au_premier_essai_s_execute
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_la_surcharge_globale_reste_lue_et_cede_a_la_surcharge_par_tache
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_le_worker_declare_un_delai_par_tache
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_les_taches_du_pipeline_n_ont_droit_qu_a_un_essai
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_un_type_de_tache_inconnu_est_refuse
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_une_surcharge_par_tache_illisible_est_refusee[-5]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_une_surcharge_par_tache_illisible_est_refusee[0]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_une_surcharge_par_tache_illisible_est_refusee[deux heures]
+FAILED tests/test_f5_cal01_cal11_fonctions_worker.py::test_une_surcharge_par_tache_ne_touche_que_sa_tache
