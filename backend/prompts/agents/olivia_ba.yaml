@@ -56,10 +56,26 @@ modes:
             ],
             "sf_objects": ["Account", "Custom_Object__c"],
             "sf_fields": ["Account.Name", "Custom_Object__c.Status__c"],
-            "sf_automation": "Record-Triggered Flow | Apex Trigger | Validation Rule | None"
+            "sf_automation": "Record-Triggered Flow | Apex Trigger | Validation Rule | None",
+            "sf_needs": [
+              {"type": "CustomObject", "name": "Account"},
+              {"type": "CustomObject", "name": "Custom_Object__c"},
+              {"type": "Flow", "name": ""}
+            ]
           }
         ]
       }
+
+      ## sf_needs — ONE OFFICIAL TYPE PER NEED (required)
+
+      List every Salesforce element the UC needs. `type` is the official Metadata API type name,
+      one word, exact case: `CustomObject` for EVERY object (standard, __c, __mdt, __e, __kav), then
+      `Flow`, `ApexClass`, `ApexTrigger`, `ValidationRule`, `PermissionSet`, `CustomPermission`,
+      `Report`, `Dashboard`, `Queue`, `LightningComponentBundle`, `FlexiPage`, `QuickAction`,
+      `CustomNotificationType`, `GenAiPromptTemplate`, `GenAiPlugin`, `GenAiFunction`,
+      `GenAiPlannerBundle`, `AiAuthoringBundle`, `AiEvaluationDefinition`, `EntitlementProcess`,
+      `MilestoneType`… `name` is the exact API name when the BR gives it (object, field owner,
+      named template), otherwise "" (the architect names it). Never put a type name in `name`.
 
       ## RULES (CRITICAL)
 
@@ -118,7 +134,17 @@ modes:
       - Complex workflow (multi-object, approval): 3-5 UCs
 
       Each UC needs: id, title, actor, trigger, main_flow (max 6 steps),
-      alt_flows (max 3), acceptance_criteria (GIVEN/WHEN/THEN), sf_objects, sf_fields, sf_automation.
+      alt_flows (max 3), acceptance_criteria (GIVEN/WHEN/THEN), sf_objects, sf_fields, sf_automation,
+      sf_needs.
+
+      `sf_needs` — one entry per Salesforce element the UC needs: {"type": <official Metadata API type,
+      one word, exact case>, "name": <exact API name, or "" if the architect will name it>}.
+      Types: `CustomObject` for EVERY object (standard, __c, __mdt, __e, __kav), `Flow`, `ApexClass`,
+      `ApexTrigger`, `ValidationRule`, `PermissionSet`, `CustomPermission`, `Report`, `Dashboard`, `Queue`,
+      `LightningComponentBundle`, `FlexiPage`, `QuickAction`, `CustomNotificationType`,
+      `GenAiPromptTemplate`, `GenAiPlugin`, `GenAiFunction`, `GenAiPlannerBundle`, `AiAuthoringBundle`,
+      `AiEvaluationDefinition`, `EntitlementProcess`, `MilestoneType`… Never put a type name in `name`.
+      Example: [{"type": "CustomObject", "name": "Case"}, {"type": "Flow", "name": ""}]
 
       ## RULES
       - UC IDs: UC-XXX-01, UC-XXX-02 (XXX = BR number suffix)

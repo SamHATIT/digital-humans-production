@@ -161,11 +161,16 @@ def test_controle_negatif_un_objet_voisin_ou_enfant_ne_couvre_pas(reference, obj
 @pytest.mark.parametrize("nom", ["Price Rule", "Quote Template"])
 def test_controle_negatif_un_objet_cpq_n_est_pas_une_metadonnee(nom):
     """« Rule » et « Template » en fin de nom ne font pas une métadonnée :
-    Price Rule et Quote Template sont des objets (CPQ)."""
-    dm = calculate_coverage_score(_conception(standard=[("Account", "Account")]),
-                                  _uc(nom))["by_category"]["data_model"]
-    assert dm["missing"] == [nom.lower()]
+    Price Rule et Quote Template sont des objets (CPQ).
+
+    Mission F2 (05/12/2026), adaptation délibérée : « Price Rule » n'est pas un nom d'API
+    (l'objet CPQ s'appelle SBQQ__PriceRule__c). F2.4 : un nom absent du référentiel est une
+    ERREUR signalée, pas un manque. Ce qui reste vrai : ce n'est pas une métadonnée."""
+    r = calculate_coverage_score(_conception(standard=[("Account", "Account")]), _uc(nom))
+    dm = r["by_category"]["data_model"]
+    assert dm["missing"] == []
     assert dm["non_objects"] == []
+    assert [e["nom"] for e in r["erreurs_referentiel"]] == [nom]
 
 
 def test_jeu_du_testeur_six_vrais_manques_restent_six():
@@ -176,8 +181,12 @@ def test_jeu_du_testeur_six_vrais_manques_restent_six():
     )
     refs = ["Loyalty_Program__c", "Credit_Note_Line__c", "ServiceContract", "Opportunity",
             "Price Rule", "Quote Template"]
-    dm = calculate_coverage_score(conception, _uc(*refs))["by_category"]["data_model"]
-    assert sorted(dm["missing"]) == sorted(r.lower() for r in refs)
+    r = calculate_coverage_score(conception, _uc(*refs))
+    dm = r["by_category"]["data_model"]
+    # Mission F2 : « Price Rule » et « Quote Template » ne sont pas des noms d'API → erreurs
+    # signalées (F2.4) ; les quatre autres restent quatre vrais manques.
+    assert sorted(dm["missing"]) == sorted(x.lower() for x in refs[:4])
+    assert sorted(e["nom"] for e in r["erreurs_referentiel"]) == ["Price Rule", "Quote Template"]
     assert dm["renamed"] == []
     assert dm["score"] == pytest.approx(0.0)
 
@@ -204,11 +213,17 @@ def test_d1_une_metadonnee_nommee_n_est_jamais_un_objet_manquant(nom):
                                  "SBQQ__PriceRule__c", "Report_Card__c", "Queue_Ticket__c"])
 def test_d1_controle_negatif_objet_reste_objet(nom):
     """« Rule » ou « Template » seuls (CPQ) et tout ``__c`` restent des objets,
-    même quand le nom contient report/queue."""
-    dm = calculate_coverage_score(_conception(standard=[("Account", "Account")]),
-                                  _uc(nom))["by_category"]["data_model"]
-    assert dm["missing"] == [nom.lower()]
+    même quand le nom contient report/queue.
+
+    Mission F2 : un nom sans suffixe et absent du référentiel (« Price Rule ») est une erreur
+    signalée, pas un manque ; tout ``__c`` reste un objet manquant."""
+    r = calculate_coverage_score(_conception(standard=[("Account", "Account")]), _uc(nom))
+    dm = r["by_category"]["data_model"]
     assert dm["non_objects"] == []
+    if nom.endswith("__c"):
+        assert dm["missing"] == [nom.lower()]
+    else:
+        assert dm["missing"] == [] and [e["nom"] for e in r["erreurs_referentiel"]] == [nom]
 
 
 # ── Reprise D2 (revue passe 2) : les objets de plateforme exclus du score ne

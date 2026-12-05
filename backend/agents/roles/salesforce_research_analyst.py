@@ -21,6 +21,7 @@ import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
 from app.services import entree_bornee  # Mission F1 — F1.2
+from app.services import couverture_typee  # Mission F2
 
 logger = logging.getLogger(__name__)
 
@@ -122,39 +123,24 @@ def parse_json_response(content: str) -> dict:
 # COVERAGE CALCULATION UTILITIES
 # ============================================================================
 
-def _objets_de_conception(data_model: dict) -> list:
-    """CAL-08 : [(api_name, libelle)] des objets standard et custom."""
-    from app.services.rapprochement_objets import classer_references  # noqa: F401
-    objets = []
-    for obj in (data_model.get('standard_objects', []) or []) + (data_model.get('custom_objects', []) or []):
-        if isinstance(obj, dict):
-            objets.append((obj.get('api_name', '') or '', obj.get('label')))
-        elif isinstance(obj, str):
-            objets.append((obj, None))
-    return objets
+#: Seuil de la porte de couverture (même valeur que COVERAGE_AUTO_APPROVE de l'orchestrateur).
+#: En dessous, Emma (le modèle) est appelée pour lever les faux écarts avec citation (F2.5).
+SEUIL_COUVERTURE = 95
 
 
-def _rapprocher_objet(reference: str, objets: list):
-    from app.services.rapprochement_objets import est_metadonnee, rapprocher
-    if est_metadonnee(reference):
-        return None
-    return rapprocher(reference, objets)
+def calculate_coverage_score(solution_design: dict, use_cases: list,
+                             business_requirements: Optional[list] = None,
+                             objets_org=()) -> dict:
+    """Score de couverture 100 % programmatique — mission F2 (05/12/2026).
 
+    Comparaison TYPÉE et déterministe (`app/services/couverture_typee.py`) : inventaire de la
+    conception par section, besoins typés des cas d'usage, noms normalisés sur le référentiel
+    officiel tiré du coffre, fusions déclarées valant correspondance, noms inconnus signalés en
+    erreur (jamais comptés manquants). Même entrée → même score.
 
-def _classer_objets(references, objets: list) -> dict:
-    from app.services.rapprochement_objets import classer_references
-    return classer_references(references, objets)
-
-
-def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
-    """
-    Programmatic coverage calculation (no LLM needed).
-    Exported for direct import by tests and other services.
-
-    Checks:
-    - Object coverage: Are all UC-referenced objects in the data model?
-    - Automation coverage: Are all UC automations designed?
-    - UC traceability: Can every UC be traced to a solution element?
+    Avant F2 (rapports 1218 / 1223 de l'exécution 196) : objets cherchés dans `data_model`
+    seulement et automatisations comparées mot à mot → 73 % et 74,8 % ; F2 : voir
+    docs/missions/RAPPORT_CHAINE_F2.md.
     """
     if not solution_design or not use_cases:
         return {
@@ -162,235 +148,18 @@ def calculate_coverage_score(solution_design: dict, use_cases: list) -> dict:
             "details": "Missing solution_design or use_cases",
             "by_category": {}
         }
-
-    # Extract elements from solution design
-    data_model = solution_design.get('data_model', {})
-    sd_objects = set()
-    for obj in data_model.get('standard_objects', []):
-        if isinstance(obj, dict):
-            sd_objects.add(obj.get('api_name', '').lower())
-        elif isinstance(obj, str):
-            sd_objects.add(obj.lower())
-    for obj in data_model.get('custom_objects', []):
-        if isinstance(obj, dict):
-            sd_objects.add(obj.get('api_name', '').lower())
-        elif isinstance(obj, str):
-            sd_objects.add(obj.lower())
-
-    # CAL-08 : (nom d'API, libelle) de chaque objet de la conception, pour le
-    # rapprochement semantique (app/services/rapprochement_objets.py).
-    sd_objets_detail = _objets_de_conception(data_model)
-
-    automation = solution_design.get('automation_design', {})
-    sd_automations = set()
-    for flow in automation.get('flows', []):
-        if isinstance(flow, dict):
-            sd_automations.add(flow.get('name', '').lower())
-        elif isinstance(flow, str):
-            sd_automations.add(flow.lower())
-    for trigger in automation.get('apex_triggers', automation.get('triggers', [])):
-        if isinstance(trigger, dict):
-            sd_automations.add(trigger.get('name', '').lower())
-        elif isinstance(trigger, str):
-            sd_automations.add(trigger.lower())
-    for job in automation.get('scheduled_jobs', []):
-        if isinstance(job, dict):
-            sd_automations.add(job.get('name', '').lower())
-
-    ui = solution_design.get('ui_components', {})
-    sd_ui = set()
-    for lwc in ui.get('lwc_components', []):
-        if isinstance(lwc, dict):
-            sd_ui.add(lwc.get('name', '').lower())
-        elif isinstance(lwc, str):
-            sd_ui.add(lwc.lower())
-
-    # Extract requirements from UCs
-    uc_objects = set()
-    uc_objets_origine = {}  # CAL-08 : minuscule -> nom tel qu'ecrit (camelCase utile)
-    uc_automations = set()
-    uc_ui = set()
-    covered_ucs = 0
-    total_ucs = len(use_cases)
-
-    for uc in use_cases:
-        # Support BOTH formats: nested salesforce_components{} AND flat sf_objects/sf_automation
-        sf = uc.get('salesforce_components', {})
-        uc_objs = set()
-        
-        # Objects: salesforce_components.objects OR sf_objects (Olivia format)
-        obj_list = sf.get('objects', []) or []
-        if not obj_list:
-            obj_list = uc.get('sf_objects', []) or []
-        for obj in obj_list:
-            obj_lower = obj.lower().strip() if isinstance(obj, str) else ''
-            if obj_lower:
-                uc_objects.add(obj_lower)
-                uc_objs.add(obj_lower)
-                uc_objets_origine.setdefault(obj_lower, obj.strip())
-        
-        # Automations: salesforce_components.automation OR sf_automation
-        auto_list = sf.get('automation', []) or []
-        if not auto_list:
-            sf_auto = uc.get('sf_automation', [])
-            if isinstance(sf_auto, list):
-                auto_list = sf_auto
-            elif isinstance(sf_auto, str) and sf_auto.lower() not in ('none', '', 'n/a'):
-                auto_list = [sf_auto]
-        for auto in auto_list:
-            auto_lower = auto.lower().strip() if isinstance(auto, str) else ''
-            if auto_lower:
-                uc_automations.add(auto_lower)
-        
-        # UI: salesforce_components.ui_components OR sf_ui_components
-        ui_list = sf.get('ui_components', sf.get('components', [])) or []
-        if not ui_list:
-            ui_list = uc.get('sf_ui_components', uc.get('ui_components', [])) or []
-        for comp in ui_list:
-            comp_lower = comp.lower().strip() if isinstance(comp, str) else ''
-            if comp_lower:
-                uc_ui.add(comp_lower)
-
-        # Check if this UC is covered by solution design
-        # Method 1: object overlap — CAL-08 : par sens, pas par nom exact
-        obj_covered = any(
-            _rapprocher_objet(uc_objets_origine[o], sd_objets_detail) for o in uc_objs
-        )
-        # Method 2: UC ID in traceability map
-        uc_id = uc.get('id', '')
-        trace_covered = uc_id in solution_design.get('uc_traceability', {})
-        if obj_covered or trace_covered:
-            covered_ucs += 1
-
-    # Calculate scores
-    # Filter out standard SF infra objects that don't belong in data_model
-    SF_INFRA_OBJECTS = {
-        'user', 'group', 'queue', 'queuesobject', 'report', 'dashboard',
-        'emailtemplate', 'listview', 'attachment', 'businesshours',
-        'namedcredential', 'processinstance', 'processinstanceworkitem',
-        'pendingservicerouting', 'agentwork', 'servicechannel',
-        'externalserviceregistration', 'datacategoryselection',
-        'personaccount', 'individual', 'slaprocess', 'milestone', 'milestonetype',
-    }
-    # Reprise D2 (revue passe 2) : Order, Contract, Campaign, CampaignMember
-    # sont des objets METIER, pas de l'infrastructure : les exclure masquait un
-    # vrai manque (« Order » demande, absent de la conception) dans le score, et
-    # dans la liste des manques des que celle-ci suit le meme filtre.
-    # CAL-08 : rapprochement semantique AVANT de declarer un manque ; une
-    # metadonnee (Flow, Report, Queue...) n'est jamais un objet manquant.
-    classement_objets = _classer_objets(uc_objets_origine.values(), sd_objets_detail)
-    uc_objects_filtered = (uc_objects - SF_INFRA_OBJECTS) - set(classement_objets["non_objets"])
-    objets_resolus = set(classement_objets["couverts"]) | {
-        r["reference"] for r in classement_objets["renommes"]
-    }
-    obj_coverage = len(uc_objects_filtered & objets_resolus) / max(len(uc_objects_filtered), 1) * 100
-    # If UCs don't specify automation requirements (empty set), default to 100%
-    # Also ignore empty strings and generic type names (flow, apex, etc.)
-    uc_automations.discard('')
-    sd_automations.discard('')
-    GENERIC_AUTO_TYPES = {'flow', 'apex', 'validation rule', 'process builder', 'workflow', 'trigger', 'batch', 'scheduled'}
-    uc_automations_specific = uc_automations - GENERIC_AUTO_TYPES
-    # If UCs only list generic types, check that SD has SOME automations of those types
-    if not uc_automations_specific and uc_automations:
-        # UCs say "needs Flow/Apex" — check if SD has any flows/triggers
-        has_flows = bool(solution_design.get('automation_design', {}).get('flows', []))
-        has_triggers = bool(solution_design.get('automation_design', {}).get('apex_triggers', []))
-        auto_coverage = 100.0 if (has_flows or has_triggers) else 0.0
-    else:
-        auto_coverage = len(uc_automations_specific & sd_automations) / max(len(uc_automations_specific), 1) * 100 if uc_automations_specific else 100
-    ui_coverage = len(uc_ui & sd_ui) / max(len(uc_ui), 1) * 100 if uc_ui else 100
-    uc_coverage = covered_ucs / max(total_ucs, 1) * 100
-
-    # Rebalanced weights: traceability is the most meaningful metric
-    # Old: obj=0.35, auto=0.25, ui=0.20, trace=0.20
-    # New: obj=0.20, auto=0.15, ui=0.10, trace=0.55
-    overall = (obj_coverage * 0.20 + auto_coverage * 0.15 + ui_coverage * 0.10 + uc_coverage * 0.55)
-
-    return {
-        "overall_score": round(overall, 1),
-        "by_category": {
-            "data_model": {
-                "score": round(obj_coverage, 1),
-                "sd_objects": list(sd_objects),
-                "uc_objects": list(uc_objects),
-                # CAL-08 : manque = ni identique, ni renomme, ni metadonnee
-                # Reprise D2 (revue passe 2) : les objets de plateforme exclus
-                # du score ne sont pas non plus des manques critiques.
-                "missing": sorted(set(classement_objets["manquants"]) & uc_objects_filtered),
-                "renamed": classement_objets["renommes"],
-                "non_objects": classement_objets["non_objets"],
-            },
-            "automation": {
-                "score": round(auto_coverage, 1),
-                "sd_automations": list(sd_automations),
-                "uc_automations": list(uc_automations),
-                "missing": list(uc_automations - sd_automations)
-            },
-            "ui_components": {
-                "score": round(ui_coverage, 1),
-                "sd_ui": list(sd_ui),
-                "uc_ui": list(uc_ui),
-                "missing": list(uc_ui - sd_ui)
-            },
-            "uc_traceability": {
-                "score": round(uc_coverage, 1),
-                "covered": covered_ucs,
-                "total": total_ucs,
-                "coverage_pct": round(uc_coverage, 1)
-            }
-        },
-        "verdict": (
-            "APPROVED" if overall >= 95 else
-            "NEEDS_MINOR_REVISION" if overall >= 80 else
-            "NEEDS_REVISION" if overall >= 60 else
-            "REJECTED"
-        )
-    }
+    return couverture_typee.calculer(solution_design, use_cases, business_requirements, objets_org)
 
 
-def generate_coverage_report_programmatic(solution_design: dict, use_cases: list) -> dict:
-    """
-    Generate a full coverage report combining programmatic + LLM analysis.
-    Exported for direct import by tests and other services.
-
-    The programmatic part checks object/automation coverage.
-    If LLM is available, it also generates qualitative analysis.
-    """
-    prog_report = calculate_coverage_score(solution_design, use_cases)
-
-    # Build critical gaps list from missing elements
-    critical_gaps = []
-    dm = prog_report.get('by_category', {}).get('data_model', {})
-    for missing_obj in dm.get('missing', []):
-        critical_gaps.append({
-            "element_type": "object",
-            "element_value": missing_obj,
-            "severity": "high",
-            "category": "DATA_MODEL"
-        })
-
-    auto = prog_report.get('by_category', {}).get('automation', {})
-    for missing_auto in auto.get('missing', []):
-        critical_gaps.append({
-            "element_type": "automation",
-            "element_value": missing_auto,
-            "severity": "medium",
-            "category": "AUTOMATION"
-        })
-
-    ui = prog_report.get('by_category', {}).get('ui_components', {})
-    for missing_ui in ui.get('missing', []):
-        critical_gaps.append({
-            "element_type": "ui_component",
-            "element_value": missing_ui,
-            "severity": "medium",
-            "category": "UI"
-        })
-
-    prog_report['critical_gaps'] = critical_gaps
-    prog_report['total_gaps'] = len(critical_gaps)
-
-    return prog_report
+def generate_coverage_report_programmatic(solution_design: dict, use_cases: list,
+                                          business_requirements: Optional[list] = None,
+                                          objets_org=()) -> dict:
+    """Rapport programmatique complet : score, écarts typés (`critical_gaps`) avec la priorité
+    de l'exigence d'origine, erreurs de référentiel, fusions, inventaire."""
+    rapport = calculate_coverage_score(solution_design, use_cases, business_requirements, objets_org)
+    rapport.setdefault("critical_gaps", [])
+    rapport["total_gaps"] = len(rapport["critical_gaps"])
+    return rapport
 
 
 # ============================================================================
@@ -613,90 +382,93 @@ class ResearchAnalystAgent(BaseAgent):
         project_id: int,
     ) -> Dict[str, Any]:
         """
-        Validate Solution Design coverage against Use Cases.
-        
-        OPTION C Architecture:
-        - Score = 100% programmatic (deterministic, no LLM)
-        - If score < 95%: LLM generates fix_instructions for Marcus (no LLM scoring)
+        Validate Solution Design coverage against Use Cases — mission F2.
+
+        1. Score 100 % programmatique, typé et déterministe (F2.4).
+        2. Sous SEUIL_COUVERTURE et s'il reste des écarts : UN appel au modèle, qui pour chaque
+           écart cite le passage exact de la conception qui le couvre, ou le confirme manquant
+           avec une instruction de correction (F2.5).
+        3. Les citations sont vérifiées par script (telles quelles dans la conception, et nommant
+           l'élément) ; seules les vérifiées enlèvent un écart. Le modèle ne peut ni ajouter
+           d'écart, ni changer une priorité, ni noter.
         """
         start_time = time.time()
 
         solution_design = input_data.get('solution_design', input_data.get('architecture', {}))
         use_cases = input_data.get('use_cases', [])
+        exigences = input_data.get('business_requirements') or []
+        objets_org = input_data.get('objets_org') or []
 
         if not solution_design:
             return {"success": False, "error": "No solution_design provided for validate mode"}
 
-        # ── STEP 1: 100% programmatic score (SOLE decision maker) ──
-        prog_report = generate_coverage_report_programmatic(solution_design, use_cases)
-        score = prog_report.get('overall_score', 0)
-        verdict = prog_report.get('verdict', 'UNKNOWN')
+        # ── STEP 1 : score programmatique (F2.4) ──
+        prog_report = generate_coverage_report_programmatic(solution_design, use_cases, exigences, objets_org)
+        score_prog = prog_report.get('overall_score', 0)
+        logger.info(f"[Coverage] Score programmatique : {score_prog}% — {prog_report.get('verdict')} "
+                    f"({len(prog_report.get('critical_gaps', []))} écarts)")
 
-        logger.info(f"[Coverage] Programmatic score: {score}% — {verdict}")
-
-        # ── STEP 2: If < 95%, call LLM for fix_instructions only ──
-        llm_gaps = []
+        # ── STEP 2 : levée des faux écarts avec citation (F2.5) ──
         llm_tokens = 0
         llm_model = None
         llm_provider = None
         llm_called = False
+        leves, refuses = [], []
+        reponse_modele = None
+        rapport = prog_report
+        ecarts = prog_report.get('critical_gaps', [])
 
-        if score < 95:
+        if score_prog < SEUIL_COUVERTURE and ecarts:
             llm_called = True
             llm_input = self._build_fix_instructions_input(prog_report, solution_design, use_cases)
-
             prompt = PROMPT_SERVICE.render("emma_research", "fix_instructions", llm_input)
             system_prompt = (
-                "You are Emma, a Research Analyst. Generate actionable fix instructions "
-                "for each gap. Output ONLY valid JSON."
+                "You are Emma, a Research Analyst. For each gap, either quote the exact passage of the "
+                "design that covers it, or confirm it missing with a fix instruction. Output ONLY valid JSON."
             )
-
-            logger.info(f"[Coverage] Score {score}% < 95% — calling LLM for fix_instructions")
-
+            logger.info(f"[Coverage] {score_prog}% < {SEUIL_COUVERTURE}% — appel du modèle pour {len(ecarts)} écarts")
             content, llm_tokens, input_tokens, llm_model, llm_provider, llm_cost_usd = self._call_llm(
-                prompt, system_prompt, max_tokens=32000, temperature=0.3,
+                prompt, system_prompt, max_tokens=32000, temperature=0.2,
                 execution_id=execution_id
             )
-
             self._log_interaction(
                 mode="fix_instructions", prompt=prompt, content=content,
                 execution_id=execution_id, input_tokens=input_tokens,
                 tokens_used=llm_tokens, model_used=llm_model,
                 provider_used=llm_provider, execution_time=time.time() - start_time,
             )
+            reponse = parse_json_response(content)
+            reponse_modele = "illisible" if not isinstance(reponse.get('ecarts'), list) else "lue"
+            if reponse_modele == "illisible":
+                logger.warning("[Coverage] Réponse du modèle illisible : aucun écart levé, aucune instruction")
+            verif = couverture_typee.verifier_reponse_modele(ecarts, reponse, solution_design)
+            leves, refuses = verif["leves"], verif["refuses"]
+            if leves:
+                rapport = couverture_typee.calculer(
+                    solution_design, use_cases, exigences, objets_org,
+                    levees={(l["element_type"], l["element_value"]): l["citation"] for l in leves})
+                rapport["total_gaps"] = len(rapport["critical_gaps"])
+            restants = {(e["element_type"], e["element_value"]): e for e in verif["restants"]}
+            for g in rapport.get("critical_gaps", []):
+                r = restants.get((g["element_type"], g["element_value"]))
+                if r:
+                    g["id"] = r["id"]       # identifiant du programme, stable d'un rapport à l'autre
+                for cle in ("fix_instruction", "sans_reponse_modele"):
+                    if r and cle in r:
+                        g[cle] = r[cle]
+            logger.info(f"[Coverage] Modèle : {len(leves)} écarts levés avec citation vérifiée, "
+                        f"{len(refuses)} réponses refusées ; score final {rapport.get('overall_score')}%")
 
-            llm_result = parse_json_response(content)
-            llm_gaps = llm_result.get('gaps', [])
-            logger.info(f"[Coverage] LLM produced {len(llm_gaps)} fix_instructions")
+        score = rapport.get('overall_score', 0)
+        verdict = rapport.get('verdict', 'UNKNOWN')
 
-        # ── STEP 3: Build uncovered UCs list ──
-        covered_uc_ids = set(solution_design.get('uc_traceability', {}).keys())
-        uncovered_ucs = []
-        for uc in use_cases:
-            uc_id = uc.get('id', '')
-            # Check both traceability and object overlap
-            # CAL-08 : meme rapprochement semantique que le score
-            sd_detail = _objets_de_conception(solution_design.get('data_model', {}) or {})
-            obj_covered = any(
-                _rapprocher_objet(o, sd_detail)
-                for o in uc.get('sf_objects', []) if isinstance(o, str) and o.strip()
-            )
-            trace_covered = uc_id in covered_uc_ids
+        # ── STEP 3 : cas d'usage non couverts (même règle que le score) ──
+        non_couverts = set(rapport.get("uc_non_couverts", []))
+        uncovered_ucs = [{"id": uc.get('id', ''), "title": uc.get('title', ''), "parent_br": uc.get('parent_br', '')}
+                         for uc in use_cases if isinstance(uc, dict) and uc.get('id', '') in non_couverts]
 
-            if not (obj_covered or trace_covered):
-                uncovered_ucs.append({
-                    "id": uc_id,
-                    "title": uc.get('title', ''),
-                    "parent_br": uc.get('parent_br', ''),
-                })
-
-        # ── STEP 4: Assemble final report ──
         execution_time = time.time() - start_time
         timestamp = datetime.now().isoformat()
-
-        # Use LLM gaps if available, otherwise programmatic gaps
-        final_gaps = llm_gaps if llm_gaps else prog_report.get('critical_gaps', [])
-
         return {
             "success": True,
             "agent_id": "research_analyst",
@@ -707,12 +479,24 @@ class ResearchAnalystAgent(BaseAgent):
             "deliverable_type": "coverage_analysis",
             "artifact_id": "COV-001",
             "content": {
-                "overall_coverage_score": score,       # 100% programmatic
-                "verdict": verdict,                     # 100% programmatic
-                "scoring_method": "programmatic_only",  # Traceability
-                "by_category": prog_report.get('by_category', {}),
-                "critical_gaps": final_gaps,
+                "overall_coverage_score": score,        # programme + écarts levés par citation vérifiée
+                "score_programmatique": score_prog,     # programme seul (F2.4)
+                "verdict": verdict,
+                "scoring_method": "programmatique_type+citations_verifiees",
+                "by_category": rapport.get('by_category', {}),
+                "critical_gaps": rapport.get('critical_gaps', []),
                 "uncovered_use_cases": uncovered_ucs,
+                "ecarts_leves": leves,
+                "citations_refusees": refuses,
+                "reponse_modele": reponse_modele,
+                "besoins": rapport.get("besoins", []),
+                "erreurs_referentiel": rapport.get("erreurs_referentiel", []),
+                "erreurs_conception": rapport.get("erreurs_conception", []),
+                "fusions": rapport.get("fusions", []),
+                "standard_cites": rapport.get("standard_cites", []),
+                "inventaire": rapport.get("inventaire", {}),
+                "sections_non_inventoriees": rapport.get("sections_non_inventoriees", []),
+                "referentiel": rapport.get("referentiel", {}),
             },
             "metadata": {
                 "tokens_used": llm_tokens,
@@ -727,72 +511,33 @@ class ResearchAnalystAgent(BaseAgent):
         }
 
     def _build_fix_instructions_input(self, prog_report: dict, solution_design: dict, use_cases: list) -> dict:
-        """Build targeted input for LLM fix_instructions prompt."""
-        by_cat = prog_report.get('by_category', {})
-
-        missing_objects = by_cat.get('data_model', {}).get('missing', [])
-        missing_autos = by_cat.get('automation', {}).get('missing', [])
-        missing_ui = by_cat.get('ui_components', {}).get('missing', [])
-
-        # Identify uncovered UCs
-        covered_uc_ids = set(solution_design.get('uc_traceability', {}).keys())
-        uncovered_ucs = []
-        for uc in use_cases:
-            uc_id = uc.get('id', '')
-            if uc_id and uc_id not in covered_uc_ids:
-                uncovered_ucs.append({
-                    "id": uc_id,
-                    "title": uc.get('title', ''),
-                    "parent_br": uc.get('parent_br', ''),
-                    "sf_objects": uc.get('sf_objects', []),
-                    "sf_automation": uc.get('sf_automation', ''),
-                    "main_flow_summary": ' → '.join(
-                        str(s)[:40] for s in uc.get('main_flow', [])[:3]
-                    )
-                })
-
-        # Existing architecture elements for context
-        arch_context = {}
-        dm = solution_design.get('data_model', {})
-        existing_std = [o.get('api_name', str(o)) for o in dm.get('standard_objects', []) if isinstance(o, dict)]
-        existing_cust = [o.get('api_name', str(o)) for o in dm.get('custom_objects', []) if isinstance(o, dict)]
-        arch_context['existing_objects'] = existing_std + existing_cust
-
-        auto = solution_design.get('automation_design', {})
-        existing_flows = [f.get('api_name', f.get('name', '')) for f in auto.get('flows', []) if isinstance(f, dict)]
-        existing_triggers = [t.get('name', '') for t in auto.get('apex_triggers', []) if isinstance(t, dict)]
-        arch_context['existing_automations'] = existing_flows + existing_triggers
-
-        # Format texts for prompt template
-        missing_objects_text = '\n'.join(f"- {obj}" for obj in missing_objects) if missing_objects else "None"
-        missing_autos_text = '\n'.join(f"- {a}" for a in missing_autos) if missing_autos else "None"
-        missing_ui_text = '\n'.join(f"- {u}" for u in missing_ui) if missing_ui else "None"
-
-        uncovered_text = ""
-        # F1.2 : plus de coupe muette à 15 ; au-delà de 60, les omis sont nommés.
-        uncovered_gardes, note_omis = entree_bornee.liste_bornee(uncovered_ucs, 60, "uncovered use cases")
-        for uc in uncovered_gardes:
-            uncovered_text += f"- **{uc['id']}**: {uc['title']} (BR: {uc['parent_br']})"
-            uncovered_text += f"\n  Objects: {', '.join(uc['sf_objects'][:5])}"
-            uncovered_text += f"\n  Automation: {uc['sf_automation']}"
-            uncovered_text += f"\n  Flow: {uc['main_flow_summary']}\n"
-        if not uncovered_text:
-            uncovered_text = "None"
-        elif note_omis:
-            uncovered_text += note_omis + "\n"
-
+        """Entrée du modèle (F2.5) : les écarts du programme, un par ligne, et la conception
+        COMPLÈTE en JSON compact (le texte même contre lequel les citations sont vérifiées)."""
+        ecarts = prog_report.get('critical_gaps', [])
+        lignes = []
+        for e in ecarts:
+            lignes.append(" | ".join([
+                e["id"], str(e.get("element_type")), str(e.get("element_value")),
+                "type seul" if e.get("type_seul") else "nommé",
+                ", ".join(e.get("uc_refs") or []) or "?",
+                ", ".join(e.get("exigences") or []) or "?",
+                str(e.get("priorite_exigence") or "priorité inconnue"),
+                e.get("category", ""),
+            ]))
+        conception = entree_bornee.borner(couverture_typee.texte_conception(solution_design),
+                                          entree_bornee.LIMITE_EXPERT, "solution design")
+        uc_par_id = {uc.get("id"): uc for uc in use_cases if isinstance(uc, dict)}
+        rappels = []
+        for uid in sorted({u for e in ecarts for u in (e.get("uc_refs") or [])}):
+            uc = uc_par_id.get(uid) or {}
+            rappels.append(f"- {uid} ({uc.get('parent_br', '?')}) : {uc.get('title', '')}")
         return {
             "score": str(prog_report.get('overall_score', 0)),
             "verdict": prog_report.get('verdict', 'UNKNOWN'),
-            "missing_objects_text": missing_objects_text,
-            "missing_object_count": str(len(missing_objects)),
-            "missing_automations_text": missing_autos_text,
-            "missing_automation_count": str(len(missing_autos)),
-            "missing_ui_text": missing_ui_text,
-            "missing_ui_count": str(len(missing_ui)),
-            "uncovered_ucs_text": uncovered_text,
-            "uncovered_count": str(len(uncovered_ucs)),
-            "arch_context": json.dumps(arch_context, ensure_ascii=False),
+            "ecart_count": str(len(ecarts)),
+            "ecarts_text": "\n".join(lignes) if lignes else "None",
+            "uc_text": "\n".join(rappels) if rappels else "None",
+            "conception": conception,
             "timestamp": datetime.now().isoformat(),
         }
 

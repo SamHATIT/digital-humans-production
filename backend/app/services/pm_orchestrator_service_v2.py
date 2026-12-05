@@ -1451,11 +1451,8 @@ class PMOrchestratorServiceV2:
                 validate_result = await self._run_agent(
                     agent_id="research_analyst",
                     mode="validate",
-                    input_data={
-                        "solution_design": solution_design,
-                        "use_cases": all_use_cases,
-                        "uc_digest": uc_digest
-                    },
+                    input_data=self._entree_validation(execution_id, solution_design, all_use_cases,
+                                                       uc_digest=uc_digest),
                     execution_id=execution_id,
                     project_id=project_id
                 )
@@ -1679,10 +1676,9 @@ class PMOrchestratorServiceV2:
                             revalidate_result = await self._run_agent(
                                 agent_id="research_analyst",
                                 mode="validate",
-                                input_data={
-                                    "solution_design": results["artifacts"]["ARCHITECTURE"].get("content", {}),
-                                    "use_cases": all_use_cases,
-                                },
+                                input_data=self._entree_validation(
+                                    execution_id, results["artifacts"]["ARCHITECTURE"].get("content", {}),
+                                    all_use_cases),
                                 execution_id=execution_id,
                                 project_id=project_id
                             )
@@ -2994,6 +2990,39 @@ class PMOrchestratorServiceV2:
             return []
     
     
+    def _entree_validation(self, execution_id: int, solution_design: Dict, use_cases: List[Dict],
+                           **extra) -> Dict[str, Any]:
+        """Mission F2 : entrée unique des trois appels de validation de couverture d'Emma.
+
+        - `business_requirements` (id, priorité) : la priorité d'un écart est celle de
+          l'exigence d'origine (une exigence MUST ne produit pas d'écart « low ») ;
+        - `objets_org` : objets de l'org du projet (personnalisés et de paquets), lus en lecture
+          seule à l'analyse de l'existant (`system_salesforce_metadata`), qui complètent le
+          référentiel officiel. Vide pour un projet sans org.
+        """
+        exigences = [{"id": b.get("id"), "priority": str(b.get("priority") or "").upper() or None}
+                     for b in self._get_business_requirements_for_sds(execution_id)]
+        return {"solution_design": solution_design, "use_cases": use_cases,
+                "business_requirements": exigences, "objets_org": self._objets_org(execution_id), **extra}
+
+    def _objets_org(self, execution_id: int) -> List[str]:
+        """Objets de l'org relevés à l'analyse de l'existant (`sf sobject list`, lecture seule)."""
+        ligne = (self.db.query(AgentDeliverable)
+                 .filter(AgentDeliverable.execution_id == execution_id,
+                         AgentDeliverable.deliverable_type.like("%salesforce_metadata"))
+                 .order_by(AgentDeliverable.id.desc()).first())
+        if not ligne or not ligne.content:
+            return []
+        contenu = ligne.content
+        if isinstance(contenu, str):
+            try:
+                contenu = json.loads(contenu)
+            except json.JSONDecodeError:
+                logger.error(f"[F2] salesforce_metadata illisible (livrable {ligne.id}) : objets de l'org ignorés")
+                return []
+        objets = ((contenu or {}).get("full_metadata") or {}).get("objects") or []
+        return [o for o in objets if isinstance(o, str)]
+
     def _get_business_requirements_for_sds(self, execution_id: int) -> List[Dict]:
         """
         Get Business Requirements for SDS generation.
@@ -4582,10 +4611,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             validate_result = await self._run_agent(
                 agent_id="research_analyst",
                 mode="validate",
-                input_data={
-                    "solution_design": solution_design,
-                    "use_cases": all_use_cases,
-                },
+                input_data=self._entree_validation(execution_id, solution_design, all_use_cases),
                 execution_id=execution_id,
                 project_id=project_id
             )

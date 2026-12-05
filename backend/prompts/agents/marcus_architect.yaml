@@ -63,6 +63,9 @@ modes:
         "title": "Solution Design Specification",
 
         "data_model": {
+          "architecture_decisions": [
+            {"id": "AD-01", "topic": "...", "decision": "...", "remplace": {"Old_Setting__mdt": "New_Setting__mdt"}}
+          ],
           "standard_objects": [
             {"api_name": "Case", "label": "...", "purpose": "...", "custom_fields": [{"api_name": "Field__c", "type": "Picklist", "values": ["A","B"], "required": true, "description": "..."}], "record_types": [{"name": "...", "description": "..."}]}
           ],
@@ -221,6 +224,9 @@ modes:
       8. EVERY LWC must have `api_properties` — never just a name
       9. EVERY integration must have `auth` and `endpoint_spec`
       10. EVERY UC must appear in `uc_traceability`
+      11. When a decision MERGES or RENAMES elements, add `"remplace": {"<old API name>": "<new API name>"}`
+          to that entry of `data_model.architecture_decisions` (one key per old name). Omit `remplace` otherwise.
+          The coverage check reads it: a merged element is not a gap.
 
       ---
 
@@ -699,6 +705,10 @@ modes:
       2. Apply EVERY fix instruction listed
       3. Return the COMPLETE updated section (existing content + new additions)
       4. Do NOT remove or modify existing elements unless a fix explicitly says to
+      5. If section_key is data_model, keep `architecture_decisions` and their `remplace` fields
+         (`{"<old API name>": "<new API name>"}` for every merge or rename). Do NOT re-add an element that a
+         decision says was merged or replaced unless a fix explicitly asks for it — and then update that
+         decision to say so.
 
       ## OUTPUT FORMAT
 
