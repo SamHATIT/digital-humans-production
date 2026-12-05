@@ -1,0 +1,35 @@
+[
+ {
+  "id": 1,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_1",
+  "execution_id": 196,
+  "tokens_input": 11898,
+  "tokens_output": 27327,
+  "model": "claude-sonnet-5-5",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 2,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_2",
+  "execution_id": 196,
+  "tokens_input": 10538,
+  "tokens_output": 20144,
+  "model": "claude-sonnet-5-5",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 3,
+  "agent_id": "jordan",
+  "agent_mode": "spec",
+  "execution_id": 196,
+  "tokens_input": 55241,
+  "tokens_output": 50933,
+  "model": "claude-sonnet-5-5",
+  "success": true,
+  "error_message": null
+ }
+]

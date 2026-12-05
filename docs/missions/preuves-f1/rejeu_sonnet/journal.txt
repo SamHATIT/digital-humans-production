@@ -1,0 +1,10 @@
+20:25:09 base jetable f1_rejeu_anthropic_1796502309 profil cloud
+20:25:14 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+20:25:15 coût cumulé avant wbs : 0.0000 USD (0 appels)
+20:25:15 passage limité aux lots [7, 8] ['AI and Agentforce — prompt templates, agent, actions, topics (1/2)', 'AI and Agentforce — prompt templates, agent, actions, topics (2/2)']
+20:29:32 WBS : succès 257.0 s troncatures 0
+20:29:32   appels 2 tâches 35 contrôle {'attendus': {'flow': 0, 'apex': 0, 'modele_prompt': 3, 'lwc': 0, 'agentforce': 13}, 'manquants': {}, 'complement': False}
+20:29:32 coût cumulé avant experts : 0.7794 USD (2 appels)
+20:35:02 Expert devops : succès 330.5 s troncatures 0 sections vides [] taille 67798
+20:35:02 COÛT TOTAL du rejeu : 1.7091 USD sur 3 appels ; sans execution_id : 0
+20:35:25 base jetable détruite f1_rejeu_anthropic_1796502309

@@ -6,7 +6,8 @@ usage (depuis backend/ du worktree) :
 
 - Base : une base JETABLE créée à partir de la base de test (TEST_DATABASE_URL du
   banc), chargée avec le jeu versionné de 196 (tests/fixtures/f1_exec196.json.gz),
-  puis détruite à la fin. dh_ui_db n'est jamais ouverte.
+  puis détruite à la fin. dh_ui_db n'est ouverte qu'en lecture seule
+  (set_session(readonly=True)), pour copier la table model_pricing.
 - Contexte du pipeline reproduit : exécution courante = 196, propriétaire des
   crédits = l'utilisateur (anonymisé) de 196, registre de troncatures par appel.
 - Profil : variables posées dans CE processus seulement (aucune unité, aucun
