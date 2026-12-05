@@ -429,10 +429,10 @@ def test_controle_negatif_sans_opt_in_aucune_decision_demandee(
 # ─────────────────────────────────────────────────────────────────────
 
 
-def _migration():
-    chemins = sorted((BACKEND / "alembic" / "versions").glob("023c_*.py"))
-    assert len(chemins) == 1, f"migration 023c attendue, trouvé {chemins}"
-    spec = importlib.util.spec_from_file_location("m023c", chemins[0])
+def _migration(prefixe: str = "023c"):
+    chemins = sorted((BACKEND / "alembic" / "versions").glob(f"{prefixe}_*.py"))
+    assert len(chemins) == 1, f"migration {prefixe} attendue, trouvé {chemins}"
+    spec = importlib.util.spec_from_file_location(f"m{prefixe}", chemins[0])
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -462,6 +462,10 @@ def test_migration_023c_pose_l_opt_in_sur_opus_et_se_defait(db_session):
 
     with db_session.get_bind().begin() as conn:
         with Operations.context(MigrationContext.configure(conn)):
+            # Ordre de la chaîne Alembic : 030s (compléments du studio, clé
+            # étrangère vers opus_consents) descend avant 023c. Le schéma de
+            # test vient de create_all, qui pose les deux tables d'emblée.
+            _migration("030s").downgrade()
             m.downgrade()
     db_session.expire_all()
     assert db_session.get(ModelPricing, OPUS_023C).requires_opt_in is False
