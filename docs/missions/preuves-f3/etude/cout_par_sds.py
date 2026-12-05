@@ -9,8 +9,9 @@ Bolt (Spark) : coût API nul ; le coût d'exploitation du Spark n'est pas compt�
 
 Usage : DATABASE_URL=... python cout_par_sds.py
 """
+import json
 import os
-import re
+from pathlib import Path
 from collections import defaultdict
 
 import psycopg2
@@ -19,27 +20,37 @@ PRIX = {"opus": (4.0, 20.0), "sonnet": (2.0, 10.0), "bolt": (0.0, 0.0), "script"
 
 AUJOURDHUI = None  # = modèle réellement utilisé le 05/12
 
-# Proposition (rapport §2). Clé (agent, mode) -> modèle.
-PROPOSITION = {
-    ("sophie", "extract_br"): "opus",
-    ("olivia", "generate_uc"): "bolt",
-    ("emma", "analyze"): "sonnet",
-    ("marcus", "design"): "opus",
-    ("marcus", "patch"): "sonnet",
-    ("marcus", "gap"): "sonnet",
-    ("marcus", "wbs"): "bolt",
-    ("emma", "fix_instructions"): "bolt",
-    ("aisha", "spec"): "sonnet",
-    ("elena", "spec"): "sonnet",
-    ("jordan", "spec"): "sonnet",
-    ("lucas", "sds_strategy"): "sonnet",
-    ("sophie", "chat_openui"): "sonnet",
-    ("emma", "write_sds"): "script",
+# Table proposée (rapport §3), révisée après les essais F3.3 / F3.4. Clé (agent, mode) -> modèle.
+# Seules différences avec l'exécution 196 : Olivia Opus -> Sonnet (NON essayé, à valider),
+# fix_instructions en variante « citation » (essayée sur Sonnet : jetons remplacés, voir SUBSTITUTIONS),
+# WBS découpé (jetons remplacés, voir wbs_decoupe()). Bolt écarté d'Olivia et d'Emma (essais négatifs).
+PROPOSEE = {
+    ("olivia", "generate_uc"): "sonnet",
+    ("emma", "fix_instructions"): "sonnet",
 }
-# Variante prudente : Bolt seulement là où un essai l'a validé.
-PRUDENTE = dict(PROPOSITION)
-PRUDENTE.update({("olivia", "generate_uc"): "sonnet", ("marcus", "wbs"): "opus",
-                 ("emma", "fix_instructions"): "sonnet"})
+
+ICI = Path(__file__).resolve().parent
+TEMOIN = ICI.parent / "essais" / "sorties" / "emma" / "2368_citation.sonnet.meta.json"
+JOURNAL_BOLT = ICI.parent / "wbs" / "sorties" / "bolt" / "journal_appels.json"
+# Rapport des tokenizers mesuré sur le même texte (2368_citation) : Anthropic 130 734 / Bolt 86 969.
+RATIO_TOKENIZER = 130734 / 86969
+
+
+def substitution_fix():
+    """fix_instructions en variante citation : jetons du témoin Sonnet (2368) appliqués à chaque appel."""
+    m = json.loads(TEMOIN.read_text())
+    return m["prompt_tokens"], m["completion_tokens"]
+
+
+def wbs_decoupe():
+    """Jetons d'un WBS découpé : somme des appels réellement faits par l'essai Bolt (relances et
+    sorties tronquées comprises), convertis au tokenizer Anthropic par RATIO_TOKENIZER (estimation)."""
+    if not JOURNAL_BOLT.exists():
+        return None
+    j = [e for e in json.loads(JOURNAL_BOLT.read_text()) if "prompt_tokens" in e]
+    tin = sum(e["prompt_tokens"] for e in j) * RATIO_TOKENIZER
+    tout = sum(e["completion_tokens"] for e in j) * RATIO_TOKENIZER
+    return int(tin), int(tout), len(j)
 
 
 def famille(model):
@@ -64,25 +75,40 @@ def main():
         out = tout if mode.startswith("chat_openui") else tout - tin
         f = [x for x in factures if x[0] == tin and x[1] == out]
         lignes.append((ag, mode, famille(model), tin, out, bool(f)))
-    tables = {"aujourd'hui (05/12)": None, "proposition": PROPOSITION, "variante prudente": PRUDENTE}
+    fix = substitution_fix()
+    wbs = wbs_decoupe()
+    tables = {"aujourd'hui (05/12)": (None, None),
+              "proposée, WBS Sonnet découpé": (PROPOSEE, "sonnet"),
+              "proposée, WBS Opus découpé": (PROPOSEE, "opus"),
+              "proposée, WBS Bolt découpé": (PROPOSEE, "bolt")}
     tot = {}
     par = defaultdict(dict)
-    for nom, table in tables.items():
+    for nom, (table, modele_wbs) in tables.items():
         s = 0.0
         for ag, mode, fam, tin, out, _ in lignes:
             m = fam if table is None else table.get((ag, mode), fam)
+            if table is not None and (ag, mode) == ("emma", "fix_instructions"):
+                tin, out = fix
+            if table is not None and (ag, mode) == ("marcus", "wbs"):
+                if wbs is None:
+                    continue
+                m, tin, out = modele_wbs, wbs[0], wbs[1]
+                if m == "bolt":
+                    tin, out = 0, 0
             pi, po = PRIX[m]
             cst = (tin * pi + out * po) / 1e6
             s += cst
             par[(ag, mode)][nom] = par[(ag, mode)].get(nom, 0.0) + cst
             par[(ag, mode)][nom + "_m"] = m
         tot[nom] = s
+    print(f"fix_instructions variante citation : {fix[0]} / {fix[1]} jetons par appel (témoin Sonnet 2368)")
+    print(f"WBS découpé : {wbs} (entrée, sortie au tokenizer Anthropic estimé, nombre d'appels Bolt)\n")
     print("# Coût d'un SDS (jetons réels de l'exécution 196, prix publics, sans cache)\n")
     print(f"Appels : {len(lignes)} ; sorties confirmées par la facture : {sum(1 for l in lignes if l[5])}\n")
     print("| tâche | " + " | ".join(tables) + " |")
     print("|---|" + "---|" * len(tables))
     for k in sorted(par, key=lambda k: -par[k]["aujourd'hui (05/12)"]):
-        print(f"| {k[0]}/{k[1]} | " + " | ".join(f"{par[k][n]:.2f} $ ({par[k][n + '_m']})" for n in tables) + " |")
+        print(f"| {k[0]}/{k[1]} | " + " | ".join((f"{par[k][n]:.2f} $ ({par[k][n + '_m']})" if n in par[k] else "— (essai non terminé)") for n in tables) + " |")
     print("| **total** | " + " | ".join(f"**{tot[n]:.2f} $**" for n in tables) + " |")
 
 
