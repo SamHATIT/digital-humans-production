@@ -2306,6 +2306,50 @@ class PMOrchestratorServiceV2:
             )
         return retour
 
+    def _faits_projet(self, execution_id: int, project_id: int) -> Optional[str]:
+        """F1.4 — bloc « faits établis du projet » pour le prompt, ou None.
+
+        Un registre illisible n'arrête pas l'agent, mais il est tracé en ERREUR et
+        sur l'exécution (règle 6 : jamais en silence).
+        """
+        from app.services import registre_projet
+        try:
+            return registre_projet.bloc_prompt(
+                registre_projet.construire(self.db, project_id, execution_id))
+        except Exception as e:
+            logger.error(f"[F1.4] registre du projet {project_id} illisible : {e}")
+            self._tracer_degradation(execution_id, "registre_projet_illisible", str(e))
+            return None
+
+    def _controler_faits_projet(self, execution_id: int) -> None:
+        """F1.4 — une conception qui réintroduit sans le dire un élément fusionné est
+        tracée sur l'exécution et signalée à l'admin. Le défaut de 196 était que ce
+        conflit n'était soumis à personne."""
+        from app.services import registre_projet
+        execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
+        if execution is None:
+            return
+        reg = registre_projet.construire(self.db, execution.project_id, execution_id)
+        derniere = (reg.versions.get("conception") or {}).get("id")
+        muettes = [r for r in reg.reintroductions if not r.declaree and r.livrable_id == derniere]
+        if not muettes:
+            return
+        detail = "; ".join(
+            f"{r.element} (fusionné par {r.fusion_ad}, livrable {r.fusion_livrable_id}) "
+            f"réapparaît dans le livrable {r.livrable_id} sans décision qui le dise"
+            for r in muettes)
+        logger.error(f"[F1.4] Execution {execution_id} : {detail}")
+        self._tracer_degradation(execution_id, "reintroduction_non_declaree", detail)
+        try:
+            from app.services import admin_alert_service
+            admin_alert_service.alerter_admin(
+                f"Réintroduction non déclarée — exécution {execution_id}", detail,
+                cle_deduplication=f"f14-reintro-{execution_id}-{derniere}",
+                execution_id=execution_id,
+            )
+        except Exception as e:  # l'alerte ne doit pas masquer la trace
+            logger.error(f"[F1.4] alerte admin impossible : {e}")
+
     def _proprietaire_credits(self, execution_id: int) -> Optional[int]:
         """`executions.user_id` — a qui les appels LLM de ce run sont factures."""
         execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
@@ -2383,8 +2427,13 @@ class PMOrchestratorServiceV2:
             # traiter, et pour qu'un appel sans retour garde un prompt
             # identique a l'octet pres.
             retour = self._retour_client(execution_id, agent_id, mode, input_data)
-            if retour:
-                task_data["retour_client"] = retour
+            # F1.4 : les faits établis du projet (registre) sont lus par tous les
+            # agents, au même point d'injection que le retour client. Sans fait
+            # établi, le prompt reste identique à l'octet près.
+            faits = self._faits_projet(execution_id, project_id)
+            bloc = "\n\n".join(x for x in (faits, retour) if x)
+            if bloc:
+                task_data["retour_client"] = bloc
 
             logger.debug(f"[P3] Running {agent_id} via direct import (mode={mode})")
 
@@ -2779,6 +2828,13 @@ class PMOrchestratorServiceV2:
             self.db.add(deliverable)
             self.db.commit()  # BUG-006: was flush(), needs commit for frontend visibility
             logger.info(f"✅ Saved deliverable: {agent_id}_{deliverable_type} (execution {execution_id})")
+            from app.services.version_en_vigueur import MOTIF_CONCEPTION
+            if MOTIF_CONCEPTION.match(f"{agent_id}_{deliverable_type}"):
+                try:
+                    self._controler_faits_projet(execution_id)  # F1.4
+                except Exception as e:
+                    logger.error(f"[F1.4] contrôle des faits établis impossible : {e}")
+                    self._tracer_degradation(execution_id, "registre_projet_illisible", str(e))
             return True
         except Exception as e:
             logger.error(f"❌ Failed to save deliverable {agent_id}_{deliverable_type}: {e}")
