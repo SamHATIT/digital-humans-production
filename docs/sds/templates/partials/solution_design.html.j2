@@ -254,6 +254,9 @@
 {%- elif v is sequence and v is not string -%}
 {%- if v | length == 0 -%}
 <span class='muted'>—</span>
+{%- elif v[0] is mapping -%}
+{#- F1.3 (05/12/2026) : une liste d'objets était rendue en « chips » de repr Python. -#}
+{%- for item in v %}{{ render_value(item) }}{% endfor -%}
 {%- else -%}
 <div class='chiprow'>{% for item in v %}<span class='chip'>{{ item }}</span>{% if not loop.last %} {% endif %}{% endfor %}</div>
 {%- endif -%}
@@ -263,6 +266,20 @@
 {{ v }}
 {%- endif -%}
 {%- endmacro %}
+{#- F1.3 (05/12/2026) : la section 6 ne rendait que certaines clés de la conception ;
+    classes Apex, règles de validation, Agentforce, décisions d'architecture, métadonnées
+    de plateforme… disparaissaient du SDS. Toute clé non rendue plus haut l'est ici. -#}
+{%- set deja_rendu = {
+  'data_model': ['custom_objects', 'relationships', 'erd_mermaid'],
+  'security_model': ['profiles', 'permission_sets', 'sharing_rules', 'owd'],
+  'reporting': ['reports', 'dashboards'],
+  'automation_design': ['flows', 'apex_triggers', 'scheduled_jobs', 'platform_events'],
+} %}
+<h2 id='sub-6-8b' class='sec-h2'><span>{{ _("6.8b Other design elements") }}</span> <em class='brass'>{{ _("as written by Marcus") }}</em></h2>
+{% for bloc_nom, bloc in [('data_model', data_model), ('security_model', security_model), ('reporting', reporting), ('automation_design', automation_design)] %}{% if bloc is mapping %}{% for k, v in bloc.items() %}{% if k not in deja_rendu[bloc_nom] %}
+<h3 class='sec-h3'>{{ k | humanize }}</h3>
+{{ render_value(v, k) }}
+{% endif %}{% endfor %}{% endif %}{% endfor %}
 <h2 id='sub-6-9' class='sec-h2'><span>{{ _("6.9 Integration Points") }}</span> <em class='brass'>({{ integration_points | length }})</em></h2>
 {% for ip in integration_points %}<p><strong>{{ ip.name }}</strong></p>
 <table class='tbl'>

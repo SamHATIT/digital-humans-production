@@ -1,0 +1,31 @@
+{# sec-13 : Work Breakdown Structure (Marcus) — F1.3 (05/12/2026).
+   Le WBS n'apparaissait pas dans le SDS (essai du 05/12, constat 20). Source : le WBS
+   EN VIGUEUR (dernier `architect_wbs`, backend/app/services/version_en_vigueur.py). #}
+<section id='sec-13' class='block'>
+<div class='act'><span class='act-num'>{{ _("— Scene XIII") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 13") }}</span></div><h1 class='sec-h1'><span>{{ _("Work Breakdown Structure") }}</span> <em class='brass'>{{ _("(Marcus — Solution Architect)") }}</em></h1>
+{% set wbs_phases = (wbs.phases if wbs is mapping and wbs.phases is sequence else []) %}
+{% if not wbs_phases %}<p class='muted'>{{ _("No work breakdown structure was produced for this execution.") }}</p>
+{% else %}{% set nb_taches = namespace(n=0) %}{% for ph in wbs_phases %}{% set nb_taches.n = nb_taches.n + (ph.tasks | length if ph.tasks is sequence else 0) %}{% endfor %}
+<p>{{ wbs_phases | length }} {{ _("phases,") }} {{ nb_taches.n }} {{ _("tasks.") }}</p>
+{% for ph in wbs_phases %}<h2 id='sub-13-{{ loop.index }}' class='sec-h2'><span>{{ ph.id }} · {{ ph.name }}</span> <em class='brass'>({{ ph.tasks | length if ph.tasks is sequence else 0 }})</em></h2>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Task") }}</strong></th>
+<th><strong>{{ _("Name") }}</strong></th>
+<th><strong>{{ _("Type") }}</strong></th>
+<th><strong>{{ _("Agent") }}</strong></th>
+<th><strong>{{ _("Effort (days)") }}</strong></th>
+<th><strong>{{ _("Dependencies") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for t in (ph.tasks if ph.tasks is sequence else []) %}<tr>
+<td><code>{{ t.id }}</code></td>
+<td>{{ t.name | etext }}</td>
+<td>{{ t.task_type }}</td>
+<td>{{ t.assigned_agent }}</td>
+<td>{{ t.effort_days }}</td>
+<td>{{ (t.dependencies | join(', ')) if t.dependencies is sequence and t.dependencies is not string else t.dependencies }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endfor %}{% endif %}
+</section>

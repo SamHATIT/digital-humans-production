@@ -85,6 +85,38 @@ def normalize_monitoring(raw: Any) -> dict[str, Any]:
 
 
 # ─── Connexion DB ──────────────────────────────────────────────────────────
+def _regle_version_en_vigueur():
+    """F1.3 (05/12/2026) : la règle « version en vigueur » est celle du backend
+    (`backend/app/services/version_en_vigueur.py`), une seule pour tous les consommateurs.
+    Chargée par son fichier : le module est pur (re, typing) et l'outil CLI ne doit pas
+    importer tout `app` (réglages, base)."""
+    import importlib.util
+    chemin = Path(__file__).resolve().parents[2] / "backend" / "app" / "services" / "version_en_vigueur.py"
+    spec = importlib.util.spec_from_file_location("dh_version_en_vigueur", chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+VERSION_EN_VIGUEUR = _regle_version_en_vigueur()
+
+
+def _load_en_vigueur(execution_id: int, prefixe: str, choisir) -> Any:
+    """Contenu brut (colonne `content`) du livrable en vigueur, ou None."""
+    with _db_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT id, deliverable_type FROM agent_deliverables "
+            "WHERE execution_id = %s AND deliverable_type LIKE %s",
+            (execution_id, prefixe),
+        )
+        ident = choisir(cur.fetchall())
+        if ident is None:
+            return None
+        cur.execute("SELECT content FROM agent_deliverables WHERE id = %s", (ident,))
+        row = cur.fetchone()
+        return row[0] if row else None
+
+
 def _db_conn():
     """Retourne une connexion PostgreSQL.
     
@@ -154,18 +186,13 @@ def collect_coverage(execution_id: int) -> dict[str, Any]:
     Retour:
         {"score": 95.2, "verdict": "PASS", "by_category": {...}, "critical_gaps": [...]}
     """
-    with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
-        cur.execute("""
-            SELECT content
-            FROM agent_deliverables
-            WHERE execution_id = %s AND deliverable_type = 'research_analyst_coverage_report'
-            LIMIT 1
-        """, (execution_id,))
-        row = cur.fetchone()
-        if not row:
-            return {"score": 0, "verdict": "MISSING", "by_category": {}, "critical_gaps": []}
-    
-    raw = row["content"]
+    # F1.3 : le rapport en vigueur (le dernier), plus « une ligne au hasard » (LIMIT 1 sans
+    # ordre) — l'exécution 196 en a deux, avant et après révision.
+    raw = _load_en_vigueur(execution_id, VERSION_EN_VIGUEUR.PREFIXE_COUVERTURE,
+                           VERSION_EN_VIGUEUR.choisir_couverture_en_vigueur)
+    if raw is None:
+        return {"score": 0, "verdict": "MISSING", "by_category": {}, "critical_gaps": []}
+
     parsed = json.loads(raw) if isinstance(raw, str) else raw
     # Le content est typiquement {"content": {...payload...}}
     content = parsed.get("content", parsed) if isinstance(parsed, dict) else {}
@@ -193,6 +220,8 @@ TOC_ENTRIES: list[dict[str, str]] = [
     {"num": 10, "roman": "x",    "title": "Training & Change Mgmt",  "author": "Lucas — Trainer",  "artifact_id": "trainer_specifications"},
     {"num": 11, "roman": "xi",   "title": "Test Strategy & QA",      "author": "Elena — QA",       "artifact_id": "qa_specifications"},
     {"num": 12, "roman": "xii",  "title": "CI/CD & Deployment",      "author": "Jordan — DevOps",  "artifact_id": "devops_specifications"},
+    # F1.3 (05/12/2026) : le WBS faisait défaut au SDS (essai du 05/12, constat 20).
+    {"num": 13, "roman": "xiii", "title": "Work Breakdown Structure", "author": "Marcus — Architect", "artifact_id": "architect_wbs"},
 ]
 
 
@@ -276,23 +305,19 @@ def collect_solution_design(execution_id: int) -> dict[str, Any]:
     Les autres clés sont retournées telles quelles, le partial les ignore et
     affiche le bloc HTML en dur copié de la référence pour l'instant.
     """
-    with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
-        cur.execute("""
-            SELECT content
-            FROM agent_deliverables
-            WHERE execution_id = %s AND deliverable_type = 'architect_solution_design'
-            LIMIT 1
-        """, (execution_id,))
-        row = cur.fetchone()
-        if not row:
-            return {
-                "data_model": {}, "security_model": {}, "queues": [],
-                "reporting": {}, "automation_design": {}, "integration_points": [],
-                "ui_components": {}, "uc_traceability": {},
-                "technical_considerations": [], "risks": [],
-            }
-    
-    raw = row["content"]
+    # F1.3 (05/12/2026) : la conception EN VIGUEUR (la révisée si elle existe). Avant :
+    # `= 'architect_solution_design'` exactement — le SDS de l'exécution 196 reprenait la
+    # conception d'avant révision (9 objets, 23 relations au lieu de 11 et 26).
+    raw = _load_en_vigueur(execution_id, VERSION_EN_VIGUEUR.PREFIXE_CONCEPTION,
+                           VERSION_EN_VIGUEUR.choisir_conception_en_vigueur)
+    if raw is None:
+        return {
+            "data_model": {}, "security_model": {}, "queues": [],
+            "reporting": {}, "automation_design": {}, "integration_points": [],
+            "ui_components": {}, "uc_traceability": {},
+            "technical_considerations": [], "risks": [],
+        }
+
     parsed = json.loads(raw) if isinstance(raw, str) else raw
     content = parsed.get("content", parsed) if isinstance(parsed, dict) else {}
     
@@ -825,6 +850,17 @@ def collect_devops(execution_id: int) -> dict[str, Any]:
     }
 
 
+def collect_wbs(execution_id: int) -> dict[str, Any]:
+    """F1.3 : le WBS en vigueur (dernier `architect_wbs`), contenu parsé, ou {}."""
+    raw = _load_en_vigueur(execution_id, VERSION_EN_VIGUEUR.PREFIXE_WBS,
+                           VERSION_EN_VIGUEUR.choisir_wbs_en_vigueur)
+    if raw is None:
+        return {}
+    parsed = json.loads(raw) if isinstance(raw, str) else raw
+    contenu = parsed.get("content", parsed) if isinstance(parsed, dict) else {}
+    return contenu if isinstance(contenu, dict) else {}
+
+
 # ─── 5. Build context — assemble tout pour le rendu Jinja2 ─────────────────
 def build_render_context(execution_id: int) -> dict[str, Any]:
     """Assemble le dict complet à passer à Jinja2."""
@@ -855,6 +891,7 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     # Lot D — sections 11, 12
     qa = collect_test_strategy(execution_id)
     devops = collect_devops(execution_id)
+    wbs = collect_wbs(execution_id)  # F1.3 : section 13
     
     # Status mapping → label + CSS class. La couleur indique le degré de finition
     # (brass = approved/complete, sage = build done, ochre = in progress, terra = failed).
@@ -927,6 +964,7 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
         # Lot D — sections 11, 12
         "qa": qa,                 # sec-11 : test_strategy, traceability_matrix, test_cases,
                                    #          test_data_strategy, automation_plan, risk_assessment
+        "wbs": wbs,               # sec-13 : phases[].tasks[] (F1.3)
         "devops": devops,         # sec-12 : environment_strategy, metadata_inventory,
                                    #          deployment_sequence, ci_cd_pipeline, rollback_plan,
                                    #          monitoring, testing_strategy, release_schedule

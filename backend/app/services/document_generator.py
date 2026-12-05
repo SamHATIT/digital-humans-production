@@ -353,12 +353,26 @@ def get_deliverables_from_db(execution_id: int) -> Dict[str, Any]:
     with engine.connect() as conn:
         # Get agent_deliverables
         deliverables = conn.execute(text("""
-            SELECT deliverable_type, content 
+            SELECT id, deliverable_type, content 
             FROM agent_deliverables 
             WHERE execution_id = :exec_id
+            ORDER BY id
         """), {"exec_id": execution_id}).fetchall()
-        
-        for dtype, content in deliverables:
+        # F1.3 (05/12/2026) : conception et WBS EN VIGUEUR (règle unique), plus « la
+        # dernière ligne itérée » d'une requête sans ordre sur le type exact.
+        from app.services.version_en_vigueur import (
+            choisir_conception_en_vigueur, choisir_wbs_en_vigueur)
+        couples = [(i, t) for i, t, _ in deliverables]
+        id_conception = choisir_conception_en_vigueur(couples)
+        id_wbs = choisir_wbs_en_vigueur(couples)
+
+        for ident, dtype, content in deliverables:
+            if ident == id_conception:
+                dtype = "architect_solution_design"
+            elif dtype == "architect_solution_design":
+                continue  # conception remplacée par une version plus récente
+            elif dtype == "architect_wbs" and ident != id_wbs:
+                continue  # WBS remplacé
             try:
                 data = json.loads(content) if isinstance(content, str) else content
                 

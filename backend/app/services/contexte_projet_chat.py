@@ -116,17 +116,11 @@ def _objets(liste: Any) -> str:
 
 
 def _conception(db: Session, execution_id: int, troncatures: list[str]) -> str:
-    from app.models.agent_deliverable import AgentDeliverable
+    # F1.3 (05/12/2026) : la conception EN VIGUEUR (la révisée si elle existe) — avant,
+    # `== architect_solution_design` : Marcus discutait de sa conception d'avant révision.
+    from app.services.version_en_vigueur import conception_en_vigueur
 
-    livrable = (
-        db.query(AgentDeliverable)
-        .filter(
-            AgentDeliverable.execution_id == execution_id,
-            AgentDeliverable.deliverable_type == LIVRABLE_CONCEPTION,
-        )
-        .order_by(AgentDeliverable.id.desc())
-        .first()
-    )
+    livrable = conception_en_vigueur(db, execution_id)
     if not livrable:
         return "Conception de Marcus : aucune conception enregistrée pour cette exécution."
     try:
@@ -140,7 +134,7 @@ def _conception(db: Session, execution_id: int, troncatures: list[str]) -> str:
                 "(pas au format JSON attendu) — résumé non disponible.")
 
     modele = contenu.get("data_model") or {}
-    parties = [f"Conception de Marcus ({LIVRABLE_CONCEPTION}) :"]
+    parties = [f"Conception de Marcus (en vigueur : {livrable.deliverable_type}, livrable {livrable.id}) :"]
     if contenu.get("title"):
         parties.append(f"Titre : {_couper(contenu['title'], 200)}")
     parties.append(f"Objets standard : {_objets(modele.get('standard_objects'))}")

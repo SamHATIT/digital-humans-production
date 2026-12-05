@@ -3567,7 +3567,19 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                     artifacts["DATA_SPECS"] = content
                 elif "trainer" in d.deliverable_type:
                     artifacts["TRAINER_SPECS"] = content
-        
+
+        # F1.3 (05/12/2026) : conception, couverture et WBS EN VIGUEUR (règle unique,
+        # app/services/version_en_vigueur.py). La boucle ci-dessus gardait « la dernière
+        # ligne itérée » d'une requête sans ordre — un patch de section pouvait devenir
+        # ARCHITECTURE.
+        from app.services import version_en_vigueur as vev
+        for cle, livrable in (("ARCHITECTURE", vev.conception_en_vigueur(self.db, execution_id)),
+                              ("COVERAGE", vev.couverture_en_vigueur(self.db, execution_id)),
+                              ("WBS", vev.wbs_en_vigueur(self.db, execution_id))):
+            if livrable is None:
+                continue
+            artifacts[cle] = (livrable.content if isinstance(livrable.content, dict)
+                              else json.loads(livrable.content))
         return artifacts
     
     async def _run_ba_with_context(
@@ -4683,10 +4695,9 @@ class BuildPhaseService:
             return {"success": False, "error": "No execution found for this project", "code": 400}
         
         # 3. Récupérer le WBS de Marcus
-        wbs_deliverable = self.db.query(AgentDeliverable).filter(
-            AgentDeliverable.execution_id == execution.id,
-            AgentDeliverable.deliverable_type == "architect_wbs"
-        ).first()
+        # F1.3 : le WBS en vigueur (le dernier), plus `.first()` sans ordre.
+        from app.services.version_en_vigueur import wbs_en_vigueur
+        wbs_deliverable = wbs_en_vigueur(self.db, execution.id)
         
         if not wbs_deliverable:
             return {"success": False, "error": "No WBS found. Run the Design phase first.", "code": 400}
