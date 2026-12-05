@@ -30,6 +30,8 @@ def recuperer(t: str):
         elif ch in "{[":
             pile.append(ch)
         elif ch in "}]":
+            if not pile:  # fermeture orpheline (texte après un premier objet complet) : ignorée
+                continue
             pile.pop()
             coupes.append((i + 1, list(pile)))
     for pos, p in reversed(coupes):
