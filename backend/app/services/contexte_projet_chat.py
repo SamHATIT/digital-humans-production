@@ -225,6 +225,47 @@ def _etat(db: Session, execution_id: int, agent_id: str) -> str:
     return "\n".join(lignes)
 
 
+PLAFOND_COUVERTURE = 3000
+
+
+def _couverture(db: Session, execution_id: int, troncatures: list[str]) -> str:
+    """F1.5 — rapport de couverture EN VIGUEUR (score, verdict, manques critiques).
+
+    Essai du 05/12, rejoué sur Bolt : sans lui, Emma « résumait » des manques de
+    couverture inventés à partir des titres des BR."""
+    from app.services.version_en_vigueur import couverture_en_vigueur
+
+    livrable = couverture_en_vigueur(db, execution_id)
+    if not livrable:
+        return "Rapport de couverture : aucun rapport enregistré pour cette exécution."
+    try:
+        brut = json.loads(livrable.content or "")
+        c = brut.get("content", brut) if isinstance(brut, dict) else None
+    except (json.JSONDecodeError, TypeError):
+        c = None
+    if not isinstance(c, dict):
+        return (f"Rapport de couverture (livrable {livrable.id}) : présent mais illisible — "
+                "contenu non disponible.")
+    manques = [g for g in (c.get("critical_gaps") or []) if isinstance(g, dict)]
+    par_cat = {k: v.get("score") for k, v in (c.get("by_category") or {}).items() if isinstance(v, dict)}
+    lignes = [f"Rapport de couverture en vigueur ({livrable.deliverable_type}, livrable {livrable.id}) : "
+              f"score {c.get('overall_coverage_score')} %, verdict {c.get('verdict')}, "
+              f"méthode {c.get('scoring_method')}.",
+              "Scores par catégorie : " + (", ".join(f"{k} {v}" for k, v in par_cat.items()) or "aucun"),
+              f"Manques critiques ({len(manques)}) :"]
+    lignes += [f"- {g.get('id')} [{g.get('severity')}, {g.get('category')}] "
+               f"{_couper(str(g.get('what_is_missing') or ''), 200)}" for g in manques]
+    ucs = c.get("uncovered_use_cases") or []
+    lignes.append(f"Cas d'usage non couverts : {len(ucs)}.")
+    texte = "\n".join(lignes)
+    if len(texte) > PLAFOND_COUVERTURE:
+        reste = len(texte) - PLAFOND_COUVERTURE
+        troncatures.append(f"couverture : {reste} caractères sur {len(texte)} non montrés")
+        texte = (texte[:PLAFOND_COUVERTURE]
+                 + f"\n[… rapport de couverture tronqué : {reste} caractères sur {len(texte)} non montrés]")
+    return texte
+
+
 def _faits(db: Session, project, execution_id: int, troncatures: list[str]) -> str:
     """F1.4/F1.5 — faits établis du projet (registre), retours du client compris."""
     from app.services import registre_projet
@@ -252,8 +293,10 @@ def construire(db: Session, project, execution_id: int, agent_id: str) -> Contex
         parties = [_brief(project, troncatures), _exigences(db, project.id, execution_id, troncatures)]
     else:
         raise ValueError(f"contexte du projet non défini pour l'agent {agent_id!r}")
-    parties += [_etat(db, execution_id, agent_id), _faits(db, project, execution_id, troncatures),
-                CONSIGNE_JE_NE_SAIS_PAS]
+    parties.append(_etat(db, execution_id, agent_id))
+    if agent_id in ("emma", "sophie", "marcus"):
+        parties.append(_couverture(db, execution_id, troncatures))
+    parties += [_faits(db, project, execution_id, troncatures), CONSIGNE_JE_NE_SAIS_PAS]
     texte = "\n\n".join(parties)
     caracteres = len(texte)
     contexte = ContexteProjet(

@@ -112,3 +112,14 @@ def test_le_chat_recoit_les_faits_du_registre_avec_les_retours_client(db_session
     texte = cpc.construire(db_session, projet, 196, "emma").texte
     assert "AD-06" in texte
     assert "Offer_Priority__mdt" in texte and "Client feedback" in texte
+
+
+def test_emma_recoit_le_rapport_de_couverture_reel(db_session):
+    """Rejeu Bolt du 05/12 : sans ce rapport, Emma inventait des manques de couverture."""
+    from tests.f1_donnees import charger_exec196
+    from app.models.project import Project
+    data = charger_exec196(db_session)
+    projet = db_session.query(Project).filter(Project.id == data["executions"][0]["project_id"]).first()
+    texte = cpc.construire(db_session, projet, 196, "emma").texte
+    assert "livrable 1223" in texte and "74.8" in texte and "NEEDS_REVISION" in texte
+    assert "GAP-001" in texte
