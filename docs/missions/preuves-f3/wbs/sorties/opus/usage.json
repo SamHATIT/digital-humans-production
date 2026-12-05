@@ -1,0 +1,12 @@
+{
+ "modele": "claude-opus-5-5",
+ "stop_reason": "max_tokens",
+ "duree_s": 950.3,
+ "input_tokens": 205489,
+ "output_tokens": 128000,
+ "cache_read_input_tokens": 0,
+ "cache_creation_input_tokens": 0,
+ "cout_usd": 3.382,
+ "caracteres_texte": 206471,
+ "message_id": "msg_011Chj49pbFhvbLaTJqNiFD8"
+}

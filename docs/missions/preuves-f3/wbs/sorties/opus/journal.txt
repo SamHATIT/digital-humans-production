@@ -1,0 +1,25 @@
+jetons d'entrée comptés : 205489 ; caractères du prompt : 484986
+  … 337 s, 3 caractères
+  … 397 s, 19773 caractères
+  … 457 s, 41242 caractères
+  … 517 s, 61660 caractères
+  … 577 s, 81475 caractères
+  … 638 s, 101824 caractères
+  … 698 s, 122241 caractères
+  … 758 s, 142704 caractères
+  … 818 s, 162822 caractères
+  … 878 s, 182972 caractères
+  … 938 s, 202386 caractères
+{
+ "modele": "claude-opus-5-5",
+ "stop_reason": "max_tokens",
+ "duree_s": 950.3,
+ "input_tokens": 205489,
+ "output_tokens": 128000,
+ "cache_read_input_tokens": 0,
+ "cache_creation_input_tokens": 0,
+ "cout_usd": 3.382,
+ "caracteres_texte": 206471,
+ "message_id": "msg_011Chj49pbFhvbLaTJqNiFD8"
+}
+JSON INVALIDE : Unterminated string starting at: line 1872 column 84 (char 206462)
