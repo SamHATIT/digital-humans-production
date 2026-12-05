@@ -114,9 +114,9 @@ async function fetchAuthenticatedBlob(endpoint: string): Promise<Blob> {
  * `localStorage.token` et appelle les API au nom du lecteur. Le contenu est
  * désormais assaini côté serveur, mais on ne s'en remet pas à une seule
  * barrière : il est affiché dans une `iframe` `sandbox` **sans**
- * `allow-scripts` ni `allow-same-origin`, donc sans script et dans une
- * origine opaque, qui n'a accès ni au `localStorage` ni aux cookies du
- * Studio. La CSP posée par la réponse API ne suffirait pas ici : recréer un
+ * `allow-same-origin`, donc dans une origine opaque, qui n'a accès ni au
+ * `localStorage` ni aux cookies du Studio (F1.7(c), 05/12/2026 : les scripts
+ * du SDS — impression, Mermaid, accordéons — y sont autorisés). La CSP posée par la réponse API ne suffirait pas ici : recréer un
  * document `blob:` la perdrait.
  */
 async function openAuthenticated(endpoint: string): Promise<void> {
@@ -137,9 +137,15 @@ async function openAuthenticated(endpoint: string): Promise<void> {
     'align-self:flex-end;padding:.5rem 1rem;border-radius:.5rem;border:0;cursor:pointer';
 
   const cadre = document.createElement('iframe');
-  // `srcdoc` + sandbox sans allow-scripts/allow-same-origin : le document
-  // vit dans une origine opaque et n'exécute aucun script.
-  cadre.setAttribute('sandbox', '');
+  // F1.7(c) (05/12/2026) : `sandbox=""` bloquait tout script — bouton
+  // Imprimer · PDF inopérant, diagrammes Mermaid absents, accordéons fermés.
+  // `allow-scripts allow-modals` SANS `allow-same-origin` : le document
+  // exécute ses scripts et peut ouvrir la boîte d'impression, mais reste dans
+  // une origine opaque (SEC-10) — ni `localStorage` ni cookies du Studio, ni
+  // accès à la page parente. Ne jamais ajouter `allow-same-origin` ici : avec
+  // `allow-scripts` sur un `srcdoc`, le document retrouverait l'origine du
+  // Studio (test : test_f1_7c_controle_negatif_l_origine_reste_opaque).
+  cadre.setAttribute('sandbox', 'allow-scripts allow-modals');
   cadre.setAttribute('referrerpolicy', 'no-referrer');
   cadre.srcdoc = contenu;
   cadre.style.cssText = 'flex:1;width:100%;border:0;border-radius:.5rem;background:#fff';

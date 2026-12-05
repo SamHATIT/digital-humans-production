@@ -1,0 +1,9 @@
+# Avant (sandbox="") : node visionneuse.js (exécution 189, lot-a-ui, port 3022)
+{"sandbox":"","acces":null,"svgMermaid":0,"blocsMermaid":4,"print_appele":false,"print_ignore_par_sandbox":false}
+error: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set. (x8)
+origine_opaque=false ; RESULTAT: ROUGE
+# Après (sandbox="allow-scripts allow-modals") :
+{"sandbox":"allow-scripts allow-modals","acces":{"localStorage":"refuse:SecurityError","cookie":"refuse:SecurityError","parentLocalStorage":"refuse:SecurityError","origin":"null"},"svgMermaid":4,"blocsMermaid":4,"print_appele":true,"print_ignore_par_sandbox":false}
+origine_opaque=true ; RESULTAT: VERT
+# La sonde est injectée dans le vrai HTML de la route (interception Playwright) : elle lit localStorage, document.cookie,
+# parent.localStorage, window.origin, et enveloppe window.print ; le studio a posé token + cookie « studio_secret » avant.

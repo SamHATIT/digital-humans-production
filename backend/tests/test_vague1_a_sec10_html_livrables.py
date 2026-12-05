@@ -158,3 +158,30 @@ def test_le_frontend_n_ouvre_plus_le_html_en_document_de_premier_niveau():
     corps = api[debut:fin]
     assert "window.open" not in corps, corps
     assert "location.href" not in corps, corps
+
+
+def _sandbox_de_la_visionneuse() -> str:
+    import re
+    api = (RACINE / "frontend" / "src" / "services" / "api.ts").read_text(encoding="utf-8")
+    debut = api.index("async function openAuthenticated")
+    fin = api.index("\n}", debut)
+    trouves = re.findall(r"setAttribute\('sandbox',\s*'([^']*)'\)", api[debut:fin])
+    assert len(trouves) == 1, trouves
+    return trouves[0]
+
+
+def test_f1_7c_la_visionneuse_execute_les_scripts_du_sds():
+    """Mission F1 (05/12/2026), F1.7(c) : `sandbox=""` bloquait tout script — bouton
+    Imprimer · PDF inopérant, Mermaid absent, accordéons fermés (essai du 05/12, n° 22).
+    Assertion de source ; la preuve de comportement est le script Playwright
+    `docs/missions/preuves-f1/visionneuse.js`."""
+    jetons = _sandbox_de_la_visionneuse().split()
+    assert "allow-scripts" in jetons and "allow-modals" in jetons, jetons
+
+
+def test_f1_7c_controle_negatif_l_origine_reste_opaque():
+    """SEC-10 : `allow-scripts` + `allow-same-origin` sur un `srcdoc` rendrait au document
+    l'origine du studio (localStorage.token). Jamais les deux."""
+    jetons = _sandbox_de_la_visionneuse().split()
+    assert "allow-same-origin" not in jetons, jetons
+    assert not ({"allow-top-navigation", "allow-popups-to-escape-sandbox"} & set(jetons)), jetons
