@@ -841,6 +841,49 @@ def get_sds_live_preview(
     return HTMLResponse(content=html, status_code=200)
 
 
+@router.get("/execute/{execution_id}/sds-pdf")
+def get_sds_pdf(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_from_token_or_header),
+):
+    """Mission F1 — F1.7(b) : PDF du SDS produit côté serveur.
+
+    Même HTML que `/sds-html` (construit depuis la base), imprimé par Chrome sans
+    interface avec la feuille d'impression du gabarit. Les diagrammes Mermaid sont
+    rendus, puisque les scripts s'exécutent. Un outil absent donne un 503 explicite.
+    """
+    from fastapi.responses import Response
+    from app.services import export_sds
+
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    import sys
+    repo_root = Path(__file__).resolve().parents[5]
+    tools_path = str(repo_root / "tools")
+    if tools_path not in sys.path:
+        sys.path.insert(0, tools_path)
+    try:
+        from build_sds import build_sds
+        html = build_sds(execution_id)
+    except Exception as e:
+        logging.getLogger(__name__).error(f"build_sds failed for execution {execution_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                            detail=f"SDS rendering failed: {type(e).__name__}: {e}")
+    try:
+        pdf = export_sds.html_vers_pdf(html)
+    except export_sds.ExportImpossible as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+    project = db.query(Project).filter(Project.id == execution.project_id).first()
+    import unicodedata
+    from urllib.parse import quote
+    nom = f"SDS_{(project.name if project else 'projet').replace(' ', '_')}_{execution_id}.pdf"
+    # En-tête en latin-1 : nom ASCII de repli + nom exact encodé (RFC 6266 / 5987).
+    ascii_ = unicodedata.normalize("NFKD", nom).encode("ascii", "ignore").decode().replace('"', "")
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition":
+                             f"attachment; filename=\"{ascii_}\"; filename*=UTF-8''{quote(nom)}"})
+
+
 @router.get("/executions", response_model=List[ExecutionSchema])
 def list_executions(
     project_id: int = None,

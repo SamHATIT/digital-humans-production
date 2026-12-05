@@ -69,6 +69,7 @@ CATALOGUE_FR: Dict[str, str] = {
         ". Livrables JSON → tableaux. Blocs Mermaid → diagrammes.",
     "Contents": "Sommaire",
     "Twelve scenes,": "Douze scènes,",
+    "Thirteen scenes,": "Treize scènes,",  # F1.3 : section 13 (WBS)
     "one specification": "une spécification",
     "End of": "Fin de la",
     "specification": "spécification",

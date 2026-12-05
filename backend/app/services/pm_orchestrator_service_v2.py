@@ -3150,6 +3150,13 @@ class PMOrchestratorServiceV2:
             try:
                 from app.services.markdown_to_docx import convert_markdown_to_docx
                 output_path = f"{output_dir}/SDS_Exec{execution_id}.docx"
+                from app.services import export_sds
+                if export_sds.separer_sds(sds_markdown)[0] is not None:
+                    # F1.7(a) : le SDS est du HTML (build_sds) suivi de markdown. Il ne
+                    # passe plus par le lecteur markdown, qui recopiait le code source.
+                    chemin_produit = export_sds.convertir_docx(sds_markdown, output_path, project.name)
+                    logger.info(f"✅ SDS .docx produit depuis le HTML structuré : {chemin_produit}")
+                    return chemin_produit
                 # VAGUE 1 / FILE C — PROD-12 : le chemin rendu par le
                 # convertisseur etait **jete** au profit du `.docx` compose
                 # ci-dessus. Or `convert_markdown_to_docx` ecrit un `.md` et
