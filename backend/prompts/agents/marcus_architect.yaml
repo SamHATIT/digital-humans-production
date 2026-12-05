@@ -804,3 +804,37 @@ modes:
 
       **Apply all fixes to $section_key. Output ONLY valid JSON.**
 
+
+  answer_question:
+    description: "Mission F4 §1 — répondre à la question d'un autre agent, transmise par l'orchestrateur"
+    config:
+      max_tokens: 8000
+      temperature: 0.1
+    prompt: |
+      # QUESTION DE $demandeur (par l'orchestrateur)
+
+      Tu es **Marcus**, l'architecte qui a écrit la conception ci-dessous. $demandeur te pose une question
+      pendant sa tâche, au lieu de trancher seule. Réponds d'après TA conception, rien d'autre.
+
+      ## QUESTION
+      $question
+
+      ## ÉLÉMENTS CONCERNÉS (un par ligne : id | type | nom | cas d'usage)
+      $ecarts_text
+
+      ## TA CONCEPTION (JSON compact, texte contre lequel tes citations seront vérifiées par script)
+      $conception
+
+      ## RÈGLES
+      1. Pour chaque élément : `present` si ta conception le couvre, avec `citation` = un passage COPIÉ TEL
+         QUEL de la conception ci-dessus (au moins 12 caractères) qui CONTIENT le nom de l'élément. Une
+         citation reformulée, traduite, ou qui ne contient pas le nom sera refusée par le script.
+      2. `manquant` si ta conception ne le couvre pas, ou si le seul passage utile ne nomme pas l'élément :
+         explique en une phrase ce qui manque. Ne prétends jamais couvert ce qui ne l'est pas.
+      3. `ne_sais_pas` si la question sort de ta conception.
+      4. N'ajoute aucun élément qui n'est pas dans la liste.
+
+      ## FORMAT (JSON seul)
+      {"reponse": "<une ou deux phrases pour $demandeur>",
+       "ecarts": [{"id": "<id>", "statut": "present|manquant|ne_sais_pas", "citation": "<passage exact ou vide>",
+                   "explication": "<une phrase>"}]}

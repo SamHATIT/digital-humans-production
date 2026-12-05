@@ -1,0 +1,25 @@
+  /root/workspace/wt-ui-adaptative/backend/app/main.py:381: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f4_1_questions_agents.py::test_f41_question_repondue_puis_enregistree_dans_le_fil_des_deux_agents
+FAILED tests/test_f4_1_questions_agents.py::test_f41_fil_visible_par_la_route_d_historique
+FAILED tests/test_f4_1_questions_agents.py::test_f41_nombre_maximal_d_allers_retours
+FAILED tests/test_f4_1_questions_agents.py::test_f41_budget_en_credits - Impo...
+FAILED tests/test_f4_1_questions_agents.py::test_f41_credits_non_mesurables_arretent_les_questions
+FAILED tests/test_f4_1_questions_agents.py::test_f41_delai - ImportError: can...
+FAILED tests/test_f4_1_questions_agents.py::test_f41_cible_non_autorisee_et_question_vide
+FAILED tests/test_f4_1_questions_agents.py::test_f41_jamais_d_echange_entre_projets
+FAILED tests/test_f4_1_questions_agents.py::test_f41_contexte_mediateur_pose_et_retire
+FAILED tests/test_f4_1_questions_agents.py::test_f41_orchestrateur_pose_un_mediateur_par_tache
+FAILED tests/test_f4_1_questions_agents.py::test_f41_emma_demande_a_marcus_et_leve_le_faux_ecart_par_citation_verifiee
+FAILED tests/test_f4_1_questions_agents.py::test_f41_citation_de_marcus_non_retrouvee_est_refusee
+FAILED tests/test_f4_1_questions_agents.py::test_f41_question_refusee_par_le_mediateur_est_dite_dans_le_rapport
+FAILED tests/test_f4_1_questions_agents.py::test_f41_marcus_mode_answer_question
+14 failed, 24 warnings in 11.04s

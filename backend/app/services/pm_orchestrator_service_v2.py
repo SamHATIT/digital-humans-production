@@ -2236,6 +2236,11 @@ class PMOrchestratorServiceV2:
         # agent declenche appartient a cette execution, y compris ses requetes
         # RAG.
         jeton_execution = poser_execution_courante(execution_id)
+        # F4.1 : les questions de cet agent à un autre passent par ce médiateur, lié à cette
+        # exécution et à ce projet (tours, crédits et délai comptés pour cette tâche).
+        from app.services import questions_agents
+        jeton_mediateur = questions_agents.poser_mediateur(questions_agents.Mediateur(
+            execution_id=execution_id, project_id=project_id, demandeur=agent_id, mode=mode))
         try:
             # F1.1 : registre des réponses tronquées de cet appel d'agent.
             with troncature.registre() as troncatures:
@@ -2246,6 +2251,7 @@ class PMOrchestratorServiceV2:
                 self._arreter_sur_troncature(execution_id, agent_id, mode, troncatures)
             return resultat
         finally:
+            questions_agents.retirer_mediateur(jeton_mediateur)
             reprendre_execution_courante(jeton_execution)
             reset_credit_owner(jeton_credits)
 

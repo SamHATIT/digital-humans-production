@@ -22,6 +22,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 from app.services import entree_bornee  # Mission F1 — F1.2
 from app.services import couverture_typee  # Mission F2
+from app.services import questions_agents  # Mission F4 — F4.1
 
 logger = logging.getLogger(__name__)
 
@@ -459,6 +460,48 @@ class ResearchAnalystAgent(BaseAgent):
             logger.info(f"[Coverage] Modèle : {len(leves)} écarts levés avec citation vérifiée, "
                         f"{len(refuses)} réponses refusées ; score final {rapport.get('overall_score')}%")
 
+        # ── STEP 2 bis : question à Marcus, par l'orchestrateur (F4.1) ──
+        # Sous le seuil, les écarts que ni le programme ni Emma n'ont levés sont posés à Marcus en
+        # UNE question groupée. Sa réponse ne vaut que par citation vérifiée (même script que F2.5).
+        questions = []
+        restants_apres = rapport.get('critical_gaps', [])
+        if rapport.get('overall_score', 0) < SEUIL_COUVERTURE and restants_apres:
+            med = questions_agents.mediateur_courant()
+            if med is None:
+                questions.append({"statut": "non_posee", "motif": "aucun médiateur (appel hors orchestrateur)"})
+                logger.info("[Coverage] F4.1 : aucun médiateur — pas de question à Marcus")
+            else:
+                r = med.demander(
+                    "architect",
+                    f"Ces {len(restants_apres)} éléments demandés par les cas d'usage restent sans "
+                    f"correspondance dans ta conception. Où chacun est-il couvert ? Cite le passage exact, "
+                    f"ou dis qu'il manque.",
+                    ecarts=restants_apres, conception=solution_design)
+                trace = {k: r[k] for k in ("statut", "motif", "tour", "credits", "modele", "duree_s") if k in r}
+                if r.get("statut") == "repondu":
+                    verif_m = couverture_typee.verifier_reponse_modele(restants_apres, r.get("reponse") or {},
+                                                                       solution_design)
+                    for l in verif_m["leves"]:
+                        l["source"] = "marcus"
+                    leves = leves + verif_m["leves"]
+                    refuses = refuses + [dict(x, source="marcus") for x in verif_m["refuses"]]
+                    trace.update(leves=len(verif_m["leves"]), refusees=len(verif_m["refuses"]))
+                    if verif_m["leves"]:
+                        anciens = {(g["element_type"], g["element_value"]): g for g in restants_apres}
+                        rapport = couverture_typee.calculer(
+                            solution_design, use_cases, exigences, objets_org,
+                            levees={(l["element_type"], l["element_value"]): l["citation"] for l in leves})
+                        rapport["total_gaps"] = len(rapport["critical_gaps"])
+                        for g in rapport.get("critical_gaps", []):
+                            a = anciens.get((g["element_type"], g["element_value"]))
+                            if a:   # identifiants et instructions conservés d'un rapport à l'autre
+                                for cle in ("id", "fix_instruction", "sans_reponse_modele"):
+                                    if cle in a:
+                                        g[cle] = a[cle]
+                    logger.info(f"[Coverage] F4.1 : Marcus — {len(verif_m['leves'])} écarts levés avec citation "
+                                f"vérifiée, {len(verif_m['refuses'])} refusés ; score {rapport.get('overall_score')}%")
+                questions.append(trace)
+
         score = rapport.get('overall_score', 0)
         verdict = rapport.get('verdict', 'UNKNOWN')
 
@@ -488,6 +531,7 @@ class ResearchAnalystAgent(BaseAgent):
                 "uncovered_use_cases": uncovered_ucs,
                 "ecarts_leves": leves,
                 "citations_refusees": refuses,
+                "questions": questions,                 # F4.1 : questions posées à Marcus, et leur issue
                 "reponse_modele": reponse_modele,
                 "besoins": rapport.get("besoins", []),
                 "erreurs_referentiel": rapport.get("erreurs_referentiel", []),

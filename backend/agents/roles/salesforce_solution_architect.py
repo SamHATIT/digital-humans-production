@@ -572,7 +572,7 @@ class SolutionArchitectAgent(BaseAgent):
     agent_type = 'architect'
     display_name = 'Marcus (Solution Architect)'
 
-    VALID_MODES = ("design", "as_is", "gap", "wbs", "fix_gaps", "patch")
+    VALID_MODES = ("design", "as_is", "gap", "wbs", "fix_gaps", "patch", "answer_question")
 
     def run(self, task_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -626,6 +626,10 @@ class SolutionArchitectAgent(BaseAgent):
         # F1.1(a) : avec une conception, le WBS est produit par lots puis contrôlé.
         if mode == 'wbs' and input_data.get('architecture'):
             return self._executer_wbs_par_lots(input_data, execution_id, project_id)
+
+        # F4.1 : réponse à la question d'un autre agent (par l'orchestrateur), sortie courte.
+        if mode == 'answer_question':
+            return self._repondre_question(input_data, execution_id, project_id)
 
         # Get RAG context for design mode
         rag_context = ""
@@ -689,6 +693,42 @@ class SolutionArchitectAgent(BaseAgent):
                 "rag_used": bool(rag_context),
                 "generated_at": datetime.now().isoformat()
             }
+        }
+
+    # ------------------------------------------------------------------
+    # F4.1 — réponse à la question d'un autre agent
+    # ------------------------------------------------------------------
+    def _repondre_question(self, input_data: dict, execution_id: int, project_id: int) -> Dict[str, Any]:
+        """Marcus répond d'après la conception reçue. La réponse ne prouve rien par elle-même :
+        le demandeur vérifie chaque citation par script (règle F2.5)."""
+        from app.services import couverture_typee, entree_bornee
+        start_time = time.time()
+        lignes = [" | ".join([str(e.get("id")), str(e.get("element_type")), str(e.get("element_value")),
+                              ", ".join(e.get("uc_refs") or []) or "?"])
+                  for e in input_data.get("ecarts") or [] if isinstance(e, dict)]
+        conception = entree_bornee.borner(couverture_typee.texte_conception(input_data.get("conception") or {}),
+                                          entree_bornee.LIMITE_EXPERT, "solution design")
+        prompt = PROMPT_SERVICE.render("marcus_architect", "answer_question", {
+            "demandeur": str(input_data.get("demandeur") or "un agent"),
+            "question": str(input_data.get("question") or ""),
+            "ecarts_text": "\n".join(lignes) if lignes else "None",
+            "conception": conception,
+        })
+        prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
+        system_prompt = "You are Marcus, a Salesforce CTA, answering a colleague. Output ONLY valid JSON."
+        content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
+            prompt, system_prompt, max_tokens=8000, temperature=0.1, execution_id=execution_id)
+        execution_time = time.time() - start_time
+        self._log_interaction(mode="answer_question", prompt=prompt, content=content, execution_id=execution_id,
+                              input_tokens=input_tokens, tokens_used=tokens_used, model_used=model_used,
+                              provider_used=provider_used, execution_time=execution_time)
+        return {
+            "success": True, "agent_id": "architect", "agent_name": "Marcus (Solution Architect)",
+            "mode": "answer_question", "execution_id": execution_id, "project_id": project_id,
+            "deliverable_type": "reponse_question", "content": _parse_json_content(content),
+            "metadata": {"tokens_used": tokens_used, "input_tokens": input_tokens, "cost_usd": cost_usd,
+                         "model": model_used, "provider": provider_used,
+                         "execution_time_seconds": round(execution_time, 2)},
         }
 
     # ------------------------------------------------------------------
