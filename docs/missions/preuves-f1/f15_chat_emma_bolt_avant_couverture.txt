@@ -1,0 +1,23 @@
+20:25:30 base jetable f1_rejeu_bolt_1796502330 profil test_gpu_complet
+20:25:34 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+20:25:56 CHAT Emma « pas de souci majeur ? » → HTTP 200
+20:25:56   réponse : Pas de souci majeur à l'architecture. Les trois points à surveiller sont :
+
+**1. Le SDS n'est pas encore livré**
+Le Research Analyst est en 92 % avec le SDS écrit, mais il n'est pas finalisé. Il n'y a pas de validation client explicite sur le SDS dans l'état actuel. C'est le goulot d'étranglement avant l'architecture.
+
+**2. Gaps de couverture identifiés**
+Dans le coverage report (deliverable 1223), 6 exigences sur 28 ne sont pas couvertes par le SDS :
+- **BR-021 (SHOULD)** : le modèle de prompt de classification / estimation de priorité n'est pas décrit.
+- **BR-025 (MUST)** : la visibilité en lecture pour l'équipe commerciale n'est pas traitée.
+- **BR-026 (MUST)** : la conservation 3 ans puis anonymisation des requêtes clôturées n'est pas traitée.
+- **BR-027 (SHOULD)** : le support multilingue (articles FR/EN) n'est pas traité.
+- **BR-028 (MUST)** : la protection des leads et de leur qualification n'est pas explicitement garantie dans le SDS.
+- **BR-024 (MUST)** : le dashboard Support est mentionné mais le périmètre exact des indicateurs (taux d'acceptation des réponses IA, notamment) n'est pas détaillé.
+
+**3. Structure du SDS**
+Le SDS (deliverable 1222, architect_solution_design_revised) est structuré en blocs : données (objets standard non modifiés + champs custom), logique (flows de création de requête depuis email, d'attribution, de SLA), Agentforce (GenAiPromptTemplate, GenAiFunction, GenAiPlugin, GenAiPlannerBundle, AiAuthoringBundle, AiEvaluationDefinition), processus 
+20:26:02 CHAT Emma « Combien de tâches compte le WBS et est-il complet ? » → HTTP 200
+20:26:02   réponse : Je ne peux pas répondre à cette question. Je n'ai pas accès au contenu du WBS (deliverable 1225) ni au nombre de tâches qu'il contient, et je n'ai pas d'information sur sa complétude.
+20:26:02 COÛT TOTAL du rejeu : 0.0000 USD sur 0 appels ; sans execution_id : 0
+20:26:04 base jetable détruite f1_rejeu_bolt_1796502330
