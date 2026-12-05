@@ -1,0 +1,5 @@
+Create_Task_On_Warning__c : cité 2 fois ; défini comme api_name/name : jamais
+Resolved__c : cité 3 fois ; défini comme api_name/name : jamais
+Warning_Threshold_Pct__c : cité 7 fois ; défini comme api_name/name : ['/content/data_model/custom_objects[7]/fields[3]']
+Warning_Threshold_Percent__c : cité 4 fois ; défini comme api_name/name : jamais
+BotVersion : cité 0 fois ; défini comme api_name/name : jamais
