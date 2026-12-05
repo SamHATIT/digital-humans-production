@@ -81,6 +81,16 @@ def signaler(info: Dict[str, Any]) -> bool:
     return True
 
 
+def nombre_signalees() -> int:
+    """Nombre de troncatures déjà inscrites dans le registre courant (0 hors registre).
+
+    Sert aux agents qui enchaînent plusieurs appels (WBS par lots) : ils s'arrêtent
+    au premier appel tronqué au lieu d'appeler les lots suivants pour rien.
+    """
+    liste = _registre.get()
+    return len(liste) if liste else 0
+
+
 def message_client(agent_id: str, mode: Optional[str], troncatures: List[Dict[str, Any]]) -> str:
     """Message d'arrêt lisible par le client (et repris dans l'alerte admin)."""
     t = troncatures[0]

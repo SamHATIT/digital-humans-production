@@ -1,0 +1,386 @@
+"""Mission F1 (05/12/2026) — F1.1(a) : le WBS par lots de sections de la conception.
+
+Constat (exécution 196) : le WBS était produit en un seul appel, à partir de la
+conception révisée entière (~284 000 caractères) et de l'analyse d'écart. La
+réponse a été coupée par la limite de sortie : 23 tâches sur 3 phases. Mesure par
+:func:`elements_manquants` sur le WBS 1225 : 15 flows sur 21, 9 éléments Apex sur
+15, aucun des 3 modèles de prompt, aucun des 3 LWC et aucune métadonnée Agentforce
+n'avaient de tâche.
+
+Ce module est pur (aucun appel LLM, aucune base) :
+- :func:`inventaire` liste, dans la conception, les éléments qui doivent chacun
+  avoir une tâche : flows, classes et triggers Apex, modèles de prompt, LWC et
+  métadonnées Agentforce ;
+- :func:`decouper` répartit la conception en lots par groupes de sections. Chaque
+  élément inventorié et chaque écart va dans exactement un lot, et chaque section
+  dans au moins un. Un lot porte au plus :data:`MAX_ELEMENTS_PAR_LOT` éléments ;
+- :func:`assembler` réunit les WBS partiels : il renumérote les tâches et les
+  phases, réécrit les dépendances et recalcule la répartition des ressources ;
+- :func:`elements_manquants` est le contrôle par script (recherche en mot entier
+  dans les tâches).
+
+La boucle d'appels (un appel par lot, un seul complément, puis échec) est dans le
+mode `wbs` de Marcus (`agents/roles/salesforce_solution_architect.py`).
+"""
+from __future__ import annotations
+
+import copy
+import json
+import math
+import re
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+MAX_ELEMENTS_PAR_LOT = 12
+
+MARQUEUR_ELEMENTS = "### ELEMENTS TO COVER (each one needs a task)"
+MARQUEUR_FIN = "### END OF ELEMENTS"
+MARQUEUR_COMPLEMENT = "## COMPLEMENT CALL"
+
+CATEGORIES = ("flow", "apex", "modele_prompt", "lwc", "agentforce")
+LIBELLES = {
+    "flow": "flow", "apex": "Apex class/trigger", "modele_prompt": "prompt template",
+    "lwc": "LWC", "agentforce": "Agentforce metadata",
+}
+
+
+class WbsIncompletError(RuntimeError):
+    """Le WBS ne peut pas être assemblé, ou il reste des éléments sans tâche."""
+
+
+# Éléments inventoriés : (catégorie, chemin dans la conception, groupe).
+# Le chemin mène à une liste d'objets ou à un objet unique.
+_AF = "automation_design.agentforce_metadata"
+SPECS_ELEMENTS: Tuple[Tuple[str, str, str], ...] = (
+    ("flow", "automation_design.flows", "automatisation"),
+    ("apex", "automation_design.apex_classes", "apex"),
+    ("apex", "automation_design.apex_triggers", "apex"),
+    ("modele_prompt", f"{_AF}.gen_ai_prompt_templates", "agentforce"),
+    ("agentforce", "automation_design.agentforce_design.agent", "agentforce"),
+    ("agentforce", f"{_AF}.gen_ai_functions", "agentforce"),
+    ("agentforce", f"{_AF}.gen_ai_plugins", "agentforce"),
+    ("agentforce", f"{_AF}.gen_ai_planner_bundle", "agentforce"),
+    ("agentforce", f"{_AF}.ai_authoring_bundle", "agentforce"),
+    ("agentforce", f"{_AF}.ai_evaluation_definition", "agentforce"),
+    ("lwc", "ui_components.lwc_components", "interface"),
+)
+
+# Groupes de sections, dans l'ordre de construction. Une sous-clé d'`automation_design`
+# qui n'est ni Apex ni Agentforce va au groupe `automatisation`. Une section de
+# premier niveau inconnue va au groupe `transverse` : rien n'est perdu.
+GROUPES: Tuple[Tuple[str, str], ...] = (
+    ("modele_donnees", "Foundations — data model (objects, fields, metadata types, relationships)"),
+    ("securite", "Foundations — security model, queues, integrations"),
+    ("automatisation", "Declarative automation — flows, validation rules, events, entitlements"),
+    ("apex", "Apex — classes and triggers"),
+    ("agentforce", "AI and Agentforce — prompt templates, agent, actions, topics"),
+    ("interface", "User interface and reporting — apps, pages, LWC, reports"),
+    ("transverse", "Cross-cutting — tests, deployment, data loading, documentation, training"),
+)
+_SECTIONS_GROUPE = {
+    "data_model": "modele_donnees", "security_model": "securite", "queues": "securite",
+    "integration_points": "securite", "ui_components": "interface", "reporting": "interface",
+}
+_AD_APEX = {"apex_classes", "apex_triggers"}
+_AD_AGENTFORCE = {"agentforce_design", "agentforce_metadata"}
+_CATEGORIE_ECART = {
+    "DATA_MODEL": "modele_donnees", "SECURITY": "securite", "INTEGRATION": "securite",
+    "AUTOMATION": "automatisation", "UI": "interface",
+}
+_HORS_SECTIONS = {"artifact_id", "title"}
+
+
+# ── Lecture de la conception ────────────────────────────────────────────────
+
+def _nom(objet: Any) -> Optional[str]:
+    if not isinstance(objet, dict):
+        return None
+    for cle in ("api_name", "developer_name", "name"):
+        v = objet.get(cle)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return None
+
+
+def _suivre(conception: Dict[str, Any], chemin: str) -> Any:
+    noeud: Any = conception
+    for morceau in chemin.split("."):
+        if not isinstance(noeud, dict):
+            return None
+        noeud = noeud.get(morceau)
+    return noeud
+
+
+def _elements_au_chemin(conception: Dict[str, Any], chemin: str) -> List[str]:
+    noeud = _suivre(conception, chemin)
+    if isinstance(noeud, list):
+        return [n for n in (_nom(x) for x in noeud) if n]
+    n = _nom(noeud)
+    return [n] if n else []
+
+
+def inventaire(conception: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Éléments qui doivent chacun avoir une tâche, par catégorie (sans doublon, dans l'ordre)."""
+    inv: Dict[str, List[str]] = {c: [] for c in CATEGORIES}
+    for cat, chemin, _ in SPECS_ELEMENTS:
+        for n in _elements_au_chemin(conception, chemin):
+            if n not in inv[cat]:
+                inv[cat].append(n)
+    return inv
+
+
+def _texte_taches(wbs: Dict[str, Any]) -> str:
+    taches = [t for p in (wbs.get("phases") or []) if isinstance(p, dict)
+              for t in (p.get("tasks") or [])]
+    return json.dumps(taches, ensure_ascii=False)
+
+
+def _present(nom: str, texte: str) -> bool:
+    return re.search(rf"(?<![A-Za-z0-9_]){re.escape(nom)}(?![A-Za-z0-9_])", texte) is not None
+
+
+def elements_manquants(wbs: Dict[str, Any], inv: Dict[str, List[str]]) -> Dict[str, List[str]]:
+    """Éléments de l'inventaire qu'aucune tâche du WBS ne nomme (mot entier). {} si complet."""
+    texte = _texte_taches(wbs)
+    manque: Dict[str, List[str]] = {}
+    for cat, noms in inv.items():
+        absents = [n for n in noms if not _present(n, texte)]
+        if absents:
+            manque[cat] = absents
+    return manque
+
+
+# ── Découpage ───────────────────────────────────────────────────────────────
+
+def _contexte_groupes(conception: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    ctx: Dict[str, Dict[str, Any]] = {g: {} for g, _ in GROUPES}
+    for cle, valeur in conception.items():
+        if cle in _HORS_SECTIONS:
+            continue
+        if cle == "automation_design" and isinstance(valeur, dict):
+            for sous, v in valeur.items():
+                groupe = ("apex" if sous in _AD_APEX
+                          else "agentforce" if sous in _AD_AGENTFORCE else "automatisation")
+                ctx[groupe].setdefault("automation_design", {})[sous] = v
+            continue
+        ctx[_SECTIONS_GROUPE.get(cle, "transverse")][cle] = valeur
+    return ctx
+
+
+def _filtrer_contexte(contexte: Dict[str, Any], groupe: str, garder: set) -> Dict[str, Any]:
+    """Copie du contexte où les listes d'éléments du groupe ne gardent que `garder`."""
+    ctx = copy.deepcopy(contexte)
+    for _, chemin, g in SPECS_ELEMENTS:
+        if g != groupe:
+            continue
+        *parents, feuille = chemin.split(".")
+        noeud: Any = ctx
+        for morceau in parents:
+            noeud = noeud.get(morceau) if isinstance(noeud, dict) else None
+        if isinstance(noeud, dict) and isinstance(noeud.get(feuille), list):
+            noeud[feuille] = [x for x in noeud[feuille] if _nom(x) in garder]
+    return ctx
+
+
+def _index(conception: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Index compact de toute la conception (référence pour chaque lot)."""
+    idx = {LIBELLES[c]: v for c, v in inventaire(conception).items() if v}
+    for libelle, chemin in (("custom objects", "data_model.custom_objects"),
+                            ("permission sets", "security_model.permission_sets")):
+        noms = _elements_au_chemin(conception, chemin)
+        if noms:
+            idx[libelle] = noms
+    return idx
+
+
+def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Lots du WBS. Chaque lot : groupe, titre, contexte (sections), elements [(cat, nom)], gaps."""
+    contextes = _contexte_groupes(conception)
+    elements_par_groupe: Dict[str, List[Tuple[str, str]]] = {g: [] for g, _ in GROUPES}
+    deja = set()
+    for cat, chemin, groupe in SPECS_ELEMENTS:
+        for n in _elements_au_chemin(conception, chemin):
+            if (cat, n) not in deja:
+                deja.add((cat, n))
+                elements_par_groupe[groupe].append((cat, n))
+
+    lots: List[Dict[str, Any]] = []
+    for groupe, titre in GROUPES:
+        elements = elements_par_groupe[groupe]
+        contexte = contextes[groupe]
+        if not elements and not contexte and groupe != "transverse":
+            continue
+        n_lots = max(1, math.ceil(len(elements) / MAX_ELEMENTS_PAR_LOT))
+        taille = math.ceil(len(elements) / n_lots) if elements else 0
+        for k in range(n_lots):
+            morceau = elements[k * taille:(k + 1) * taille]
+            noms = {n for _, n in morceau}
+            lots.append({
+                "groupe": groupe,
+                "titre": titre if n_lots == 1 else f"{titre} ({k + 1}/{n_lots})",
+                "contexte": _filtrer_contexte(contexte, groupe, noms) if elements else contexte,
+                "elements": morceau,
+                "gaps": [],
+            })
+
+    # Chaque écart va au lot dont il cite le plus d'éléments ; sinon au premier
+    # lot du groupe désigné par sa catégorie ; sinon au lot transverse.
+    for gap in gaps:
+        texte = json.dumps(gap, ensure_ascii=False)
+        meilleur, score = None, 0
+        for lot in lots:
+            s = sum(1 for _, n in lot["elements"] if _present(n, texte))
+            if s > score:
+                meilleur, score = lot, s
+        if meilleur is None:
+            groupe = _CATEGORIE_ECART.get(str(gap.get("category", "")).upper(), "transverse")
+            meilleur = next((l for l in lots if l["groupe"] == groupe), lots[-1])
+        meilleur["gaps"].append(gap)
+    return lots
+
+
+# ── Prompts ─────────────────────────────────────────────────────────────────
+
+def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
+    """Consigne ajoutée au prompt WBS pour un lot."""
+    lignes = [
+        f"## SCOPE OF THIS CALL — LOT {numero}/{total}: {lot['titre']}",
+        "The WBS is produced in several calls, one per part of the design; code assembles them.",
+        "In this call:",
+        "- Produce ONLY the tasks for the design sections given in ARCHITECTURE REFERENCE above.",
+        "- EVERY element listed below MUST be named with its exact API name in at least one task "
+        "(task name or implementation_spec). A task may group closely related elements only if its "
+        "implementation_spec details each of them.",
+        f"- Task ids: L{numero}-001, L{numero}-002, ... `dependencies` may only cite ids of this lot; "
+        "a prerequisite from another part of the design goes in `prerequisites` (list of component names).",
+        "- General rules 4, 8, 9 and 10 (global counts and percentages) apply to the assembled WBS, "
+        "not to this lot: ignore them here. Omit `resource_allocation` (computed by code).",
+        "- The COMPONENT INDEX lists the whole design for reference only: do NOT create tasks for "
+        "components outside this lot.",
+    ]
+    if lot["groupe"] == "transverse":
+        lignes.append(
+            "- This lot covers the cross-cutting work for the WHOLE design: test tasks (Elena), "
+            "pipeline and deployments (Jordan), reference data loading (Aisha), documentation and "
+            "training (Lucas), architecture reviews (Marcus). Use the component index and the gaps above."
+        )
+    lignes += ["", MARQUEUR_ELEMENTS]
+    lignes += [f"- `{n}` ({LIBELLES[c]})" for c, n in lot["elements"]] or ["(none in this lot)"]
+    lignes += [MARQUEUR_FIN]
+    return "\n".join(lignes)
+
+
+def bloc_index(conception: Dict[str, Any]) -> str:
+    return "## COMPONENT INDEX (whole design, reference only)\n" + "\n".join(
+        f"- {k}: {', '.join(v)}" for k, v in _index(conception).items())
+
+
+def lot_complement(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]],
+                   manque: Dict[str, List[str]]) -> Dict[str, Any]:
+    """Lot de complément : uniquement les éléments manquants, leurs sections et leurs écarts."""
+    noms = {n for v in manque.values() for n in v}
+    contexte: Dict[str, Any] = {}
+    for _, chemin, _g in SPECS_ELEMENTS:
+        noeud = _suivre(conception, chemin)
+        retenus = ([x for x in noeud if _nom(x) in noms] if isinstance(noeud, list)
+                   else [noeud] if _nom(noeud) in noms else [])
+        if retenus:
+            contexte.setdefault(chemin, []).extend(retenus)
+    return {
+        "groupe": "complement",
+        "titre": "Complement — elements without a task after assembly",
+        "contexte": contexte,
+        "elements": [(c, n) for c, v in manque.items() for n in v],
+        "gaps": [g for g in gaps if any(_present(n, json.dumps(g, ensure_ascii=False)) for n in noms)],
+    }
+
+
+def bloc_complement(lot: Dict[str, Any]) -> str:
+    lignes = [
+        MARQUEUR_COMPLEMENT,
+        "The WBS assembled from the previous calls has NO task for the elements below. Produce "
+        "tasks ONLY for them, with full implementation_spec. Task ids: C-001, C-002, ... "
+        "`dependencies` may only cite ids of this call; other prerequisites go in `prerequisites`.",
+        "", MARQUEUR_ELEMENTS,
+    ]
+    lignes += [f"- `{n}` ({LIBELLES[c]})" for c, n in lot["elements"]]
+    lignes += [MARQUEUR_FIN]
+    return "\n".join(lignes)
+
+
+# ── Assemblage ──────────────────────────────────────────────────────────────
+
+def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Réunit des WBS partiels, renumérote les tâches et les phases, réécrit les dépendances.
+
+    Une dépendance qui ne désigne aucune tâche de son lot n'est pas jetée : elle va dans
+    `prerequisites`. Un lot illisible lève :class:`WbsIncompletError`.
+    """
+    phases: List[Dict[str, Any]] = []
+    jalons: List[Dict[str, Any]] = []
+    chemin_critique: List[str] = []
+    risques: List[Any] = []
+    n_tache = 0
+    for i, partie in enumerate(parties, 1):
+        if not isinstance(partie, dict) or "parse_error" in partie or not isinstance(partie.get("phases"), list):
+            raise WbsIncompletError(
+                f"lot {i} illisible (JSON non analysable ou sans `phases`) : le WBS n'est pas assemblé")
+        correspondance: Dict[str, str] = {}
+        nouveaux_ids: List[str] = []
+        for p in partie["phases"]:
+            for t in (p.get("tasks") or []) if isinstance(p, dict) else []:
+                n_tache += 1
+                nouveau = f"TASK-{n_tache:03d}"
+                if t.get("id") is not None:
+                    correspondance.setdefault(str(t["id"]), nouveau)
+                nouveaux_ids.append(nouveau)
+        suivants = iter(nouveaux_ids)
+        for p in partie["phases"]:
+            if not isinstance(p, dict):
+                continue
+            p = dict(p)
+            taches = []
+            for t in p.get("tasks") or []:
+                t = dict(t)
+                t["id"] = next(suivants)
+                deps, prerequis = [], list(t.get("prerequisites") or [])
+                for d in t.get("dependencies") or []:
+                    if str(d) in correspondance:
+                        deps.append(correspondance[str(d)])
+                    else:
+                        prerequis.append(d)
+                t["dependencies"] = deps
+                if prerequis:
+                    t["prerequisites"] = prerequis
+                taches.append(t)
+            p["tasks"] = taches
+            p["id"] = f"PHASE-{len(phases) + 1:02d}"
+            phases.append(p)
+        for j in partie.get("milestones") or []:
+            if isinstance(j, dict):
+                jalons.append({**j, "id": f"MS-{len(jalons) + 1:02d}"})
+        chemin_critique += [correspondance[str(x)] for x in partie.get("critical_path") or []
+                            if str(x) in correspondance]
+        risques += list(partie.get("risks_and_mitigations") or [])
+
+    repartition: Dict[str, Dict[str, Any]] = {}
+    toutes = [t for p in phases for t in p["tasks"]]
+    for t in toutes:
+        agent = str(t.get("assigned_agent") or "MANUAL")
+        r = repartition.setdefault(agent, {"task_count": 0, "effort_days": 0.0})
+        r["task_count"] += 1
+        try:
+            r["effort_days"] += float(t.get("effort_days") or 0)
+        except (TypeError, ValueError):
+            pass
+    for r in repartition.values():
+        r["percentage"] = f"{round(100 * r['task_count'] / len(toutes))}%" if toutes else "0%"
+
+    return {
+        "artifact_id": "WBS-001",
+        "title": "Work Breakdown Structure",
+        "phases": phases,
+        "milestones": jalons,
+        "resource_allocation": repartition,
+        "critical_path": chemin_critique,
+        "risks_and_mitigations": risques,
+    }

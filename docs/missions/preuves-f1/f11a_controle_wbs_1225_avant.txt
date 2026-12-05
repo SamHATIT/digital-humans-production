@@ -1,0 +1,7 @@
+WBS : 23 tâches, 3 phases
+  flow                     6/21  manquants : DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_Case_Offer_Priority_Assignment
+  Apex class/trigger       6/15  manquants : KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler
+  prompt template          0/3   manquants : DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification
+  LWC                      0/3   manquants : dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile
+  Agentforce metadata      0/13  manquants : DH_Support_Agent, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent_Tests
+INCOMPLET

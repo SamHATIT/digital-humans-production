@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/f1sess/lots196.py", line 3, in <module>
+    from app.services import wbs_decoupe as wd
+ModuleNotFoundError: No module named 'app'

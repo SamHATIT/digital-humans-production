@@ -256,6 +256,10 @@ STATES_CONTENT_READY = frozenset({
 })
 
 
+class WbsNonProduitError(RuntimeError):
+    """Mission F1 — F1.1(a) : sans WBS complet, l'exécution ne continue pas vers les experts et le BUILD."""
+
+
 class ExecutionAnnulee(Exception):
     """Une annulation a ete demandee : on s'arrete proprement.
 
@@ -1823,13 +1827,11 @@ class PMOrchestratorServiceV2:
                     project_id=project_id
                 )
                 
-                if wbs_result.get("success"):
-                    results["artifacts"]["WBS"] = wbs_result["output"]
-                    architect_tokens += wbs_result["output"]["metadata"].get("tokens_used", 0)
-                    self._save_deliverable(execution_id, "architect", "wbs", wbs_result["output"])
-                    logger.info("[Phase 3.5] ✅ WBS (WBS-001)")
-                else:
-                    logger.warning(f"[Phase 3.5] ⚠️ WBS generation failed: {wbs_result.get('error', 'Unknown')}")
+                self._exiger_wbs(wbs_result)
+                results["artifacts"]["WBS"] = wbs_result["output"]
+                architect_tokens += wbs_result["output"]["metadata"].get("tokens_used", 0)
+                self._save_deliverable(execution_id, "architect", "wbs", wbs_result["output"])
+                logger.info("[Phase 3.5] ✅ WBS (WBS-001)")
 
 
             else:
@@ -2250,6 +2252,18 @@ class PMOrchestratorServiceV2:
         finally:
             reprendre_execution_courante(jeton_execution)
             reset_credit_owner(jeton_credits)
+
+    @staticmethod
+    def _exiger_wbs(wbs_result: Dict[str, Any]) -> None:
+        """Mission F1 — F1.1(a) : un WBS absent ou incomplet arrête l'exécution.
+
+        Avant : un avertissement de journal, puis les experts et le BUILD partaient
+        sans WBS (règle 6 : jamais de repli silencieux).
+        """
+        if not wbs_result.get("success"):
+            raise WbsNonProduitError(
+                f"WBS non produit : {wbs_result.get('error') or 'erreur inconnue'}. "
+                "L'exécution s'arrête : les étapes suivantes ne partent pas sans WBS complet.")
 
     def _arreter_sur_troncature(
         self, execution_id: int, agent_id: str, mode: Optional[str], troncatures: List[Dict]
@@ -4615,13 +4629,11 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             project_id=project_id
         )
 
-        if wbs_result.get("success"):
-            results["artifacts"]["WBS"] = wbs_result["output"]
-            architect_tokens += wbs_result["output"]["metadata"].get("tokens_used", 0)
-            self._save_deliverable(execution_id, "architect", "wbs", wbs_result["output"])
-            logger.info("[Phase 3.5] ✅ WBS (resume)")
-        else:
-            logger.warning("[Phase 3.5] ⚠️ WBS failed (resume)")
+        self._exiger_wbs(wbs_result)
+        results["artifacts"]["WBS"] = wbs_result["output"]
+        architect_tokens += wbs_result["output"]["metadata"].get("tokens_used", 0)
+        self._save_deliverable(execution_id, "architect", "wbs", wbs_result["output"])
+        logger.info("[Phase 3.5] ✅ WBS (resume)")
 
         results["metrics"]["tokens_by_agent"]["architect"] = architect_tokens
         results["metrics"]["total_tokens"] += architect_tokens

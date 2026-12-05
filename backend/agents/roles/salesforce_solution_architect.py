@@ -28,6 +28,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
+from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
 logger = logging.getLogger(__name__)
 
 # LLM imports
@@ -613,6 +614,10 @@ class SolutionArchitectAgent(BaseAgent):
         """Core execution logic for all modes."""
         start_time = time.time()
 
+        # F1.1(a) : avec une conception, le WBS est produit par lots puis contrôlé.
+        if mode == 'wbs' and input_data.get('architecture'):
+            return self._executer_wbs_par_lots(input_data, execution_id, project_id)
+
         # Get RAG context for design mode
         rag_context = ""
         if mode == 'design' and RAG_AVAILABLE:
@@ -675,6 +680,113 @@ class SolutionArchitectAgent(BaseAgent):
                 "rag_used": bool(rag_context),
                 "generated_at": datetime.now().isoformat()
             }
+        }
+
+    # ------------------------------------------------------------------
+    # F1.1(a) — WBS par lots de sections, contrôle de complétude par script
+    # ------------------------------------------------------------------
+    def _appel_lot_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict) -> dict:
+        """Un appel de lot. Lève SortieTronqueeError dès qu'il a été tronqué."""
+        avant = troncature.nombre_signalees()
+        system_prompt = "You are Marcus, a Salesforce CTA. Generate work_breakdown_structure. Output ONLY valid JSON."
+        debut = time.time()
+        content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
+            prompt, system_prompt, max_tokens=64000, temperature=0.4, execution_id=execution_id
+        )
+        self._log_interaction(
+            mode=f"wbs_lot_{numero}", prompt=prompt, content=content, execution_id=execution_id,
+            input_tokens=input_tokens, tokens_used=tokens_used, model_used=model_used,
+            provider_used=provider_used, execution_time=time.time() - debut,
+        )
+        cumul["tokens_used"] += tokens_used or 0
+        cumul["input_tokens"] += input_tokens or 0
+        cumul["cost_usd"] += cost_usd or 0.0
+        cumul["model"], cumul["provider"] = model_used, provider_used
+        if troncature.nombre_signalees() > avant:
+            raise troncature.SortieTronqueeError(
+                f"WBS : le lot {numero} a atteint la limite de sortie ; les lots suivants ne sont pas appelés")
+        return _parse_json_content(content)
+
+    def _prompt_lot_wbs(self, lot: dict, constraints: str, conception: dict, bloc: str) -> str:
+        compact = {"ensure_ascii": False, "separators": (",", ":")}
+        base = get_wbs_prompt(
+            json.dumps({"gaps": lot["gaps"]}, **compact),
+            constraints,
+            architecture_context=json.dumps(lot["contexte"], **compact),
+        )
+        return f"{base}\n\n{wbs_decoupe.bloc_index(conception)}\n\n{bloc}"
+
+    def _executer_wbs_par_lots(self, input_data: dict, execution_id: int, project_id: int) -> Dict[str, Any]:
+        start_time = time.time()
+        conception = input_data.get('architecture') or {}
+        gaps_entree = input_data.get('gaps', {})
+        gaps = gaps_entree.get('gaps', []) if isinstance(gaps_entree, dict) else list(gaps_entree or [])
+        constraints = input_data.get('constraints', '')
+        cumul = {"tokens_used": 0, "input_tokens": 0, "cost_usd": 0.0, "model": "", "provider": ""}
+
+        inv = wbs_decoupe.inventaire(conception)
+        lots = wbs_decoupe.decouper(conception, gaps)
+        logger.info(f"[F1.1a] WBS en {len(lots)} lots ; éléments à couvrir : "
+                    f"{ {c: len(v) for c, v in inv.items()} }")
+
+        parties, bilan_lots = [], []
+        for i, lot in enumerate(lots, 1):
+            bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
+            partie = self._appel_lot_wbs(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
+                                         execution_id, cumul)
+            parties.append(partie)
+            bilan_lots.append({"lot": i, "titre": lot["titre"], "elements": len(lot["elements"]),
+                               "gaps": len(lot["gaps"])})
+
+        wbs = wbs_decoupe.assembler(parties)
+        manque = wbs_decoupe.elements_manquants(wbs, inv)
+        complement_fait = False
+        if manque:
+            logger.warning(f"[F1.1a] WBS assemblé sans tâche pour : {manque} — appel de complément")
+            lot_c = wbs_decoupe.lot_complement(conception, gaps, manque)
+            partie_c = self._appel_lot_wbs(
+                "complement",
+                self._prompt_lot_wbs(lot_c, constraints, conception, wbs_decoupe.bloc_complement(lot_c)),
+                execution_id, cumul)
+            parties.append(partie_c)
+            wbs = wbs_decoupe.assembler(parties)
+            manque = wbs_decoupe.elements_manquants(wbs, inv)
+            complement_fait = True
+        if manque:
+            raise wbs_decoupe.WbsIncompletError(
+                "WBS incomplet après un appel de complément ; éléments de la conception sans tâche : "
+                + "; ".join(f"{c} : {', '.join(v)}" for c, v in manque.items()))
+
+        n_taches = sum(len(p["tasks"]) for p in wbs["phases"])
+        execution_time = time.time() - start_time
+        logger.info(f"[F1.1a] WBS complet : {n_taches} tâches, {len(wbs['phases'])} phases, "
+                    f"{len(parties)} appels, {execution_time:.1f}s")
+        return {
+            "success": True,
+            "agent_id": "architect",
+            "agent_name": "Marcus (Solution Architect)",
+            "mode": "wbs",
+            "execution_id": execution_id,
+            "project_id": project_id,
+            "deliverable_type": "work_breakdown_structure",
+            "artifact_id": "WBS-001",
+            "content": wbs,
+            "metadata": {
+                "tokens_used": cumul["tokens_used"],
+                "cost_usd": cumul["cost_usd"],
+                "input_tokens": cumul["input_tokens"],
+                "model": cumul["model"],
+                "provider": cumul["provider"],
+                "execution_time_seconds": round(execution_time, 2),
+                "appels": len(parties),
+                "lots": bilan_lots,
+                "controle_completude": {
+                    "attendus": {c: len(v) for c, v in inv.items()},
+                    "manquants": manque,
+                    "complement": complement_fait,
+                },
+                "generated_at": datetime.now().isoformat(),
+            },
         }
 
     def _build_prompt(self, mode: str, input_data: dict, rag_context: str) -> tuple:
