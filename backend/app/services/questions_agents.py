@@ -174,10 +174,9 @@ class Mediateur:
             debut = time.time()
             contexte = contextvars.copy_context()   # exécution courante + propriétaire des crédits
             pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
-            futur = pool.submit(contexte.run, self._repondre, cible, question, ecarts, conception,
-                                self.execution_id, self.project_id)
+            futur = pool.submit(contexte.run, self._repondre_sous_registre, cible, question, ecarts, conception)
             try:
-                sortie = futur.result(timeout=self.delai_s)
+                sortie, troncatures = futur.result(timeout=self.delai_s)
             except concurrent.futures.TimeoutError:
                 res = {"statut": "refusee", "motif": f"délai dépassé ({self.delai_s} s) : réponse non attendue",
                        "tour": self.tours, "de": de, "a": a}
@@ -194,12 +193,17 @@ class Mediateur:
                 pool.shutdown(wait=False)
 
             meta = (sortie or {}).get("metadata") or {}
-            credits = credits_de_la_reponse(db, meta)
-            if credits is None:
-                self.credits_mesurables = False
-                logger.error("[F4.1] crédits non mesurables pour la réponse (modèle %s)", meta.get("model"))
-            else:
-                self.credits_utilises += credits
+            if troncatures:
+                # F1.1 : une sortie tronquée n'est jamais transmise. Ici, elle n'arrête pas non plus la
+                # tâche du demandeur : son registre ne la voit pas (registre propre à la réponse).
+                res = {"statut": "refusee", "tour": self.tours, "de": de, "a": a,
+                       "motif": (f"réponse tronquée à la limite de sortie ({troncatures[0].get('max_tokens')} "
+                                 "jetons) : non transmise"), "modele": meta.get("model")}
+                logger.error("[F4.1] %s → %s : %s", de, a, res["motif"])
+                self._compter_credits(db, meta)
+                self._ecrire(db, de, a, question, res)
+                return self._noter(res)
+            credits = self._compter_credits(db, meta)
             res = {"statut": "repondu", "reponse": (sortie or {}).get("content"), "tour": self.tours,
                    "de": de, "a": a, "credits": credits, "modele": meta.get("model"),
                    "duree_s": round(time.time() - debut, 1)}
@@ -207,6 +211,21 @@ class Mediateur:
             return self._noter(res)
         finally:
             db.close()
+
+    def _repondre_sous_registre(self, cible, question, ecarts, conception):
+        from app.services import troncature
+        with troncature.registre() as troncatures:
+            sortie = self._repondre(cible, question, ecarts, conception, self.execution_id, self.project_id)
+        return sortie, list(troncatures)
+
+    def _compter_credits(self, db, meta) -> Optional[int]:
+        credits = credits_de_la_reponse(db, meta)
+        if credits is None:
+            self.credits_mesurables = False
+            logger.error("[F4.1] crédits non mesurables pour la réponse (modèle %s)", meta.get("model"))
+        else:
+            self.credits_utilises += credits
+        return credits
 
     # ── Trace ───────────────────────────────────────────────────────────
     def _noter(self, res: Dict[str, Any]) -> Dict[str, Any]:

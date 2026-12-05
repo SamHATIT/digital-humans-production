@@ -301,7 +301,8 @@ modes:
 
       ## RULES
       1. One entry per gap id, no other id.
-      2. `citation` is copied, never rewritten; it contains the element name.
+      2. `citation` is copied, never rewritten; it contains the element name AND the words around it that define
+         or use it — the bare name alone is refused by the script.
       3. `fix_instruction.action` is one of: ADD_OBJECT, ADD_FIELD, ADD_FLOW, ADD_TRIGGER, ADD_APEX, ADD_LWC,
          ADD_METADATA, ADD_INTEGRATION, ADD_PERMISSION_SET, ADD_TRACEABILITY, ADD_REPORT, CITE_UNMODIFIED_STANDARD.
          For a standard object the use case only reads, prefer CITE_UNMODIFIED_STANDARD with

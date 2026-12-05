@@ -166,14 +166,6 @@ try:
                 it = statuts.get(e["id"]) or {}
                 dire("   RESTE", e["id"], e["element_value"], "| Marcus :", it.get("statut"), "—",
                      str(it.get("explication") or "")[:150])
-        from app.models.project_conversation import ProjectConversation
-        db.rollback()
-        fil = db.query(ProjectConversation).filter_by(execution_id=196).order_by(ProjectConversation.id).all()
-        (sortie / "fil_project_conversations.json").write_text(json.dumps(
-            [{"id": f.id, "project_id": f.project_id, "execution_id": f.execution_id, "agent_id": f.agent_id,
-              "role": f.role, "message": f.message, "context_summary": f.context_summary} for f in fil],
-            ensure_ascii=False, indent=1))
-        dire("fil : ", [(f.agent_id, f.role) for f in fil])
 
     # ── 2. Chemin intégré : Emma (validate) sur 1217, médiateur posé ──
     if a.emma:
@@ -207,6 +199,15 @@ try:
                 dire("   REFUS", x["id"], x.get("source", "emma"), x["motif"])
             for g in c["critical_gaps"]:
                 dire("   RESTE", g["id"], g["element_type"], g["element_value"])
+
+    from app.models.project_conversation import ProjectConversation
+    db.rollback()
+    fil = db.query(ProjectConversation).filter_by(execution_id=196).order_by(ProjectConversation.id).all()
+    (sortie / "fil_project_conversations.json").write_text(json.dumps(
+        [{"id": f.id, "project_id": f.project_id, "execution_id": f.execution_id, "agent_id": f.agent_id,
+          "role": f.role, "message": f.message, "context_summary": f.context_summary} for f in fil],
+        ensure_ascii=False, indent=1))
+    dire("fil (project_conversations) : ", [(f.agent_id, f.role) for f in fil])
 
     c, n = cout_cumule()
     dire(f"coût total du rejeu : {c:.4f} USD ({n} appels dans llm_interactions)")

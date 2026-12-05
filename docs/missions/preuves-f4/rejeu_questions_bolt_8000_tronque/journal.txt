@@ -1,0 +1,56 @@
+22:53:11 base jetable f4_questions_bolt_1796511191 profil test_gpu_complet
+22:53:17 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+22:55:28 question groupée : statut=repondu motif=None tour=1 crédits=24 modèle=nemotron-bolt 130.1 s ; troncatures 1
+22:55:28 vérification par script : 0 levés, 1 refusés, 29 restants
+22:55:28    REFUS GAP-001 citation introuvable telle quelle dans la conception « "api_name":"DH_SLA_Milestone_Violation_Action","label":"DH SLA Milestone Violation Action","type":"Autolaunched Flow","t »
+22:55:28    RESTE GAP-001 DH_SLA_Milestone_Violation_Action | Marcus : present — 
+22:55:28    RESTE GAP-002 DH_SLA_Milestone_Warning_80 | Marcus : None — 
+22:55:28    RESTE GAP-003 DH_CaseMilestone_Completion_Tracking | Marcus : None — 
+22:55:28    RESTE GAP-004 DH_Case_Entitlement_Assignment | Marcus : None — 
+22:55:28    RESTE GAP-005 DH_GDPR_AnonymizationBatch | Marcus : None — 
+22:55:28    RESTE GAP-006 DH_VR_Case_Closed_Requires_Resolution | Marcus : None — 
+22:55:28    RESTE GAP-007 Asset | Marcus : None — 
+22:55:28    RESTE GAP-008 Contract | Marcus : None — 
+22:55:28    RESTE GAP-009 Order | Marcus : None — 
+22:55:28    RESTE GAP-010 Product2 | Marcus : None — 
+22:55:28    RESTE GAP-011 EntitlementTemplate | Marcus : None — 
+22:55:28    RESTE GAP-012 ContentDocument | Marcus : None — 
+22:55:28    RESTE GAP-013 ContentVersion | Marcus : None — 
+22:55:28    RESTE GAP-014 KnowledgeArticle | Marcus : None — 
+22:55:28    RESTE GAP-015 KnowledgeArticleVersion | Marcus : None — 
+22:55:28    RESTE GAP-016 CaseShare | Marcus : None — 
+22:55:28    RESTE GAP-017 GroupMember | Marcus : None — 
+22:55:28    RESTE GAP-018 UserRole | Marcus : None — 
+22:55:28    RESTE GAP-019 LeadHistory | Marcus : None — 
+22:55:28    RESTE GAP-020 MessagingSession | Marcus : None — 
+22:55:28    RESTE GAP-021 EmailServicesAddress | Marcus : None — 
+22:55:28    RESTE GAP-022 CustomPermission | Marcus : None — 
+22:55:28    RESTE GAP-023 BotVersion | Marcus : None — 
+22:55:28    RESTE GAP-024 AiAuthoringBundle | Marcus : None — 
+22:55:28    RESTE GAP-025 AiEvaluationDefinition | Marcus : None — 
+22:55:28    RESTE GAP-026 GenAiFunction | Marcus : None — 
+22:55:28    RESTE GAP-027 GenAiPlugin | Marcus : None — 
+22:55:28    RESTE GAP-028 GenAiPlannerBundle | Marcus : None — 
+22:55:28    RESTE GAP-029 GenAiPromptTemplate | Marcus : None — 
+22:57:57 Emma 1217 : programme 91.5 % → final 91.5 % ; questions [{'statut': 'repondu', 'tour': 1, 'credits': 20, 'modele': 'nemotron-bolt', 'duree_s': 113.2, 'leves': 0, 'refusees': 2}] ; 148.9 s ; troncatures 1
+22:57:57    REFUS E-001 emma citation introuvable telle quelle dans la conception
+22:57:57    REFUS E-002 emma la citation ne nomme pas « EntitlementTemplate »
+22:57:57    REFUS E-001 marcus citation introuvable telle quelle dans la conception
+22:57:57    REFUS E-003 marcus citation introuvable telle quelle dans la conception
+22:57:57    RESTE E-001 AiAuthoringBundle AiAuthoringBundle
+22:57:57    RESTE E-002 EntitlementTemplate EntitlementTemplate
+22:57:57    RESTE E-003 CustomObject Asset
+22:57:57    RESTE E-004 CustomObject BotVersion
+22:57:57    RESTE E-005 CustomObject ContentDocument
+22:57:57    RESTE E-006 CustomObject ContentVersion
+22:57:57    RESTE E-007 CustomObject Contract
+22:57:57    RESTE E-008 CustomObject EmailServicesAddress
+22:57:57    RESTE E-009 CustomObject KnowledgeArticle
+22:57:57    RESTE E-010 CustomObject KnowledgeArticleVersion
+22:57:57    RESTE E-011 CustomObject LeadHistory
+22:57:57    RESTE E-012 CustomObject MessagingSession
+22:57:57    RESTE E-013 CustomObject Order
+22:57:57    RESTE E-014 CustomObject Product2
+22:57:57 fil (project_conversations) :  [('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent'), ('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent')]
+22:57:57 coût total du rejeu : 0.0000 USD (3 appels dans llm_interactions)
+22:57:59 base jetable détruite f4_questions_bolt_1796511191

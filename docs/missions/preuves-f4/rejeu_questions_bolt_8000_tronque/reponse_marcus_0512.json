@@ -1,0 +1,19 @@
+{
+ "statut": "repondu",
+ "reponse": {
+  "reponse": "Voici le couvert de chaque élément selon ma conception. Les éléments d'automatisation et de modèle de données sont présents avec leurs citations exactes ; les éléments de sécurité, d'intégration et d'IA sont également couverts par les métadonnées et classes Apex décrites.",
+  "ecarts": [
+   {
+    "id": "GAP-001",
+    "statut": "present",
+    "citation": "\"api_name\":\"DH_SLA_Milestone_Violation_Action\",\"label\":\"DH SLA Milestone Violation Action\",\"type\":\"Autolaunched Flow\",\"trigger\":{\"object\":\"CaseMilestone\",\"event\":\"Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)\",\"condition\":\"Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow.\"}\",\"explication"
+   }
+  ]
+ },
+ "tour": 1,
+ "de": "emma",
+ "a": "marcus",
+ "credits": 24,
+ "modele": "nemotron-bolt",
+ "duree_s": 130.1
+}

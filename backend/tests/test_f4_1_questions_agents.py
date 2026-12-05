@@ -270,7 +270,7 @@ def test_f41_marcus_mode_answer_question(data, monkeypatch):
     assert out["content"]["ecarts"][0]["id"] == "E-010"
     assert "Où est KnowledgeArticleVersion ?" in vus["prompt"] and "E-010" in vus["prompt"]
     assert "Knowledge__kav" in vus["prompt"]                         # la conception est dans le prompt
-    assert vus["max_tokens"] <= 8000
+    assert vus["max_tokens"] <= 16000
 
 
 # ── Rejeu Bolt du 05/12 (F4) : une citation réduite au nom ne prouve rien ───
@@ -296,3 +296,21 @@ def test_f41_citation_reduite_au_nom_de_l_element_est_refusee(data):
     ok = verifier_reponse_modele(ecart, {"ecarts": [{"id": "GAP-001", "statut": "present", "citation": passage}]},
                                  conception)
     assert [l["id"] for l in ok["leves"]] == ["GAP-001"]
+
+
+def test_f41_reponse_tronquee_refusee_sans_arreter_la_tache_du_demandeur(db_session):
+    """Rejeu Bolt du 05/12 (F4) : la réponse de Marcus est coupée à max_tokens. F1.1 : une sortie
+    tronquée n'est jamais transmise. Mais elle ne doit pas non plus arrêter la tâche d'Emma
+    (le registre de l'orchestrateur lèverait SortieTronqueeError) : la question est refusée."""
+    from app.services import troncature
+    charger_exec196(db_session)
+
+    def tronque(*a, **k):
+        troncature.signaler({"agent_type": "architect", "max_tokens": 8000, "stop_reason": "max_tokens",
+                             "model": "simule", "execution_id": 196})
+        return {"content": {"ecarts": [{"id": "X", "statut": "present", "citation": "coupé"}]}, "metadata": {}}
+    with troncature.registre() as registre_demandeur:
+        r = _mediateur(db_session, repondre=tronque).demander("architect", "q")
+    assert r["statut"] == "refusee" and "tronquée" in r["motif"]
+    assert "reponse" not in r
+    assert registre_demandeur == []

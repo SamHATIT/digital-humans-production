@@ -717,7 +717,7 @@ class SolutionArchitectAgent(BaseAgent):
         prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
         system_prompt = "You are Marcus, a Salesforce CTA, answering a colleague. Output ONLY valid JSON."
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
-            prompt, system_prompt, max_tokens=8000, temperature=0.1, execution_id=execution_id)
+            prompt, system_prompt, max_tokens=16000, temperature=0.1, execution_id=execution_id)
         execution_time = time.time() - start_time
         self._log_interaction(mode="answer_question", prompt=prompt, content=content, execution_id=execution_id,
                               input_tokens=input_tokens, tokens_used=tokens_used, model_used=model_used,
