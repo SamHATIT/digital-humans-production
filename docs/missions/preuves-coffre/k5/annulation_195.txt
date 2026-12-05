@@ -1,0 +1,1 @@
+202 {"execution_id":195,"status":"cancel_requested","job_aborted":true,"message":"Annulation demandee. L'execution s'arretera a la fin de la phase en cours ; le travail deja produit est conserve."}

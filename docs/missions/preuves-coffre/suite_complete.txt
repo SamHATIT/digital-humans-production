@@ -1,0 +1,15 @@
+# Suite complète — mission coffre (04-05/12/2026)
+Commande (depuis backend/) : TEST_DATABASE_URL=$(cat /root/workspace/dh-ui-env/test_db_url) /root/workspace/digital-humans-production/backend/venv/bin/python -m pytest tests/ -q -p no:cacheprovider
+
+## Référence : extraction propre de 8129f2e (git archive, /tmp/coffre_ref)
+1455 passed, 57 skipped, 7 xfailed, 1177 warnings in 924.45s (0:15:24)
+code 0
+
+## Final 1 : worktree 14997aa, sous charge (récupération K4 en parallèle, ~4 cœurs)
+FAILED tests/test_vague1_b_bill01_reservation_atomique.py::test_n_debits_simultanes_pour_un_solde_de_n_moins_un
+1 failed, 1512 passed, 29 skipped, 7 xfailed, 1175 warnings in 1616.92s (0:26:56)
+code 1
+
+## Final 2 : worktree 14997aa, machine peu chargée
+1513 passed, 29 skipped, 7 xfailed, 1175 warnings in 835.39s (0:13:55)
+code 0

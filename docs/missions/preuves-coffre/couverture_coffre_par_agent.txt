@@ -1,0 +1,20 @@
+fiches indexables 18441
+apex         8799  types={'api_reference': 7684, 'example': 87, 'concept': 265, 'feature': 337, 'limit': 42, 'guide': 366, 'pattern': 17, 'reference': 1}  domaines=[('field-reference', 2737), ('apex-ref', 2459), ('object-reference', 1935), ('apex', 597), ('apex-dev', 558), ('platform-events', 133)]
+lwc          1911  types={'feature': 691, 'guide': 576, 'example': 43, 'limit': 13, 'concept': 8, 'pattern': 33, 'api_reference': 546, 'component': 1}  domaines=[('lwc', 690), ('aura-platform', 500), ('lightning-component-reference', 463), ('lightning-components-security', 72), ('graphql', 61), ('utam', 43)]
+qa           4451  types={'api_reference': 3357, 'example': 91, 'concept': 83, 'feature': 391, 'limit': 15, 'guide': 484, 'pattern': 30}  domaines=[('apex-ref', 2459), ('lwc', 690), ('apex', 597), ('apex-dev', 558), ('salesforce-code-analyzer', 80), ('utam', 43)]
+devops       1163  types={'api_reference': 558, 'example': 6, 'guide': 477, 'feature': 107, 'limit': 2, 'pattern': 6, 'concept': 2, 'reference': 5}  domaines=[('salesforce-cli-reference', 293), ('api-metadata', 289), ('Salesforce DX Developer Guide', 164), ('salesforce-code-analyzer', 80), ('code-builder', 63), ('sfvscode-extensions', 56)]
+data         6154  types={'api_reference': 4822, 'feature': 319, 'guide': 769, 'example': 31, 'limit': 23, 'pattern': 3, 'concept': 186, 'reference': 1}  domaines=[('field-reference', 2737), ('object-reference', 1935), ('Data 360 Integration Guide', 763), ('api-rest', 319), ('api-asynch', 127), ('salesforce-soql-sosl', 91)]
+architect   10697  types={'api_reference': 7904, 'guide': 1405, 'feature': 814, 'example': 181, 'concept': 295, 'limit': 65, 'pattern': 27, 'reference': 6}  domaines=[('field-reference', 2737), ('object-reference', 1935), ('Revenue Management Developer Guide', 1376), ('Data 360 Integration Guide', 763), ('apex-dev', 558), ('api-tooling', 357)]
+admin        5228  types={'api_reference': 4818, 'example': 32, 'guide': 133, 'feature': 39, 'limit': 14, 'pattern': 1, 'concept': 185, 'reference': 6}  domaines=[('field-reference', 2737), ('object-reference', 1935), ('api-metadata', 289), ('Experience Cloud Developer Guide', 64), ('Salesforce Knowledge Developer Guide', 50), ('metadata-types', 22)]
+titre ~ 'flow': 275
+titre ~ 'validation rule': 5
+titre ~ 'permission set': 4
+titre ~ 'sharing': 62
+titre ~ 'record type': 7
+titre ~ 'page layout': 4
+titre ~ 'report': 106
+titre ~ 'approval': 80
+titre ~ 'training|adoption|trailhead': 7
+titre ~ 'case|service cloud': 102
+titre ~ 'opportunit': 44
+titre ~ 'lead': 33

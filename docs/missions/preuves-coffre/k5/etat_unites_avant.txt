@@ -1,0 +1,3 @@
+dh-ui-backend: active | DH_CHROMA_PATH=/opt/digital-humans/rag/chromadb_v2 | Thu 2026-12-03 22:50:17 UTC
+dh-ui-worker: active | DH_CHROMA_PATH=/opt/digital-humans/rag/chromadb_v2 PYTHONPATH=/root/workspace/wt-ui-adaptative/backend | Thu 2026-12-03 22:50:17 UTC
+dh-ui-frontend: active |  | Thu 2026-12-03 22:50:17 UTC
