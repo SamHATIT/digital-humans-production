@@ -1,0 +1,240 @@
+{
+ "01_fil_defaut": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": []
+ },
+ "02_acte_passe_rouvert": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "panneau de détail ouvert : 1"
+ },
+ "03_lignes_activite": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": "2026-12-05T16:40:00",
+   "statut_simule": {
+    "status": "running",
+    "execution_state": "sds_phase3_running"
+   }
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "4 blocs d'activité ; carte de consentement retirée (consommation de fin d'exécution)"
+ },
+ "05_livrable_olivia": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "livrables « cas d’usage » : 1"
+ },
+ "06_atelier_cas": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "0 validés · 0 annotés · 0 reprises · 57 à revoir"
+ },
+ "04_mention_reponse": {
+  "chemin": "/execution/193/monitor",
+  "viewport": "1440x900",
+  "mode": "direct (exécution 193, compte de test)",
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [
+   "POST /api/pm-orchestrator/executions/193/chat"
+  ],
+  "note": "réponse en 92 s"
+ },
+ "04b_mention_question": {
+  "chemin": "/execution/193/monitor",
+  "viewport": "1440x900",
+  "mode": "direct (exécution 193, compte de test)",
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "→ @Marcus · 19:20\npeux-tu me montrer en un écran les grands choix d’architecture de ce projet ?"
+ },
+ "07_salle_architecture": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": "2026-12-05T16:50:00",
+   "statut_simule": {
+    "status": "waiting_architecture_validation",
+    "execution_state": "waiting_architecture_validation"
+   }
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "salle affichée"
+ },
+ "08_carte_consentement": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": "2026-12-05T17:10:00",
+   "statut_simule": {
+    "status": "running",
+    "execution_state": "sds_phase3_running"
+   }
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "carte : 1, indisponible : 1"
+ },
+ "08b_carte_consentement_table_presente": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": "2026-12-05T17:10:00",
+   "statut_simule": {
+    "status": "running",
+    "execution_state": "sds_phase3_running"
+   }
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "simulé : table des compléments présente (la migration 030s n’est pas appliquée sur dh_ui_db)"
+ },
+ "09a_cadrage_prerempli": {
+  "chemin": "/projects/new",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "contradictions : 0"
+ },
+ "09b_cadrage_contradiction": {
+  "chemin": "/projects/new",
+  "viewport": "1440x900",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": [],
+  "note": "contradictions : 1"
+ },
+ "10_mobile_390": {
+  "chemin": "/execution/196/monitor",
+  "viewport": "390x844",
+  "mode": "rejeu 196",
+  "rejeu": {
+   "instant": null,
+   "statut_simule": null
+  },
+  "erreurs_console": [],
+  "hotes_externes": [
+   "fonts.googleapis.com",
+   "fonts.gstatic.com"
+  ],
+  "non_servis": [],
+  "ecritures_interceptees": [],
+  "ecritures_reelles": []
+ }
+}

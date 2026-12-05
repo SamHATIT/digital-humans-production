@@ -1,0 +1,3 @@
+FAILED tests/test_vague2_c_gl22_consentement_opus.py::test_migration_023c_pose_l_opt_in_sur_opus_et_se_defait
+1 failed, 1527 passed, 29 skipped, 7 xfailed, 1175 warnings in 1525.83s (0:25:25)
+exit=1
