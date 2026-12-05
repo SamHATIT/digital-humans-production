@@ -5,6 +5,25 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-05 — Mission F2 : un calcul de couverture qui dit vrai (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée ; services dh-ui non redémarrés. Rapport :
+`docs/missions/RAPPORT_CHAINE_F2.md`. Preuves : `docs/missions/preuves-f2/`.
+
+- **F2.1** (`bec1cb8`) : référentiel officiel tiré du coffre en lecture seule (`tools/construire_referentiel_sf.py`
+  → `backend/app/data/referentiel_sf.json` : 1 703 objets, 984 types, 5 familles d'objets associés, empreinte du
+  coffre ; `--verifier`). Complété par les objets de l'org du projet.
+- **F2.2 à F2.5** (`24f96a1`) : inventaire de la conception par section (`couverture_typee.py`), champ `remplace` dans
+  les décisions de Marcus, `sf_needs` typés côté Olivia, comparaison type à type déterministe (nom inconnu = erreur
+  signalée, fusion = correspondance), un seul appel au modèle sous 95 % pour citer ou corriger, citations vérifiées
+  telles quelles par script, gravité = priorité de l'exigence d'origine.
+- **Rejeu sur 196** : 1217 passe de 73,0 % à 91,5 % (programme), puis à 95,2 % après 6 citations vérifiées sur Sonnet ;
+  1222 passe de 74,8 % à 99,4 %. Aucune fusion AD-06 n'est comptée comme manque. Contrôle négatif : sans `DH_Draft_Reply`,
+  l'écart apparaît (high, MUST).
+- **Suite complète** : 1 échec, 1 643 passés, 29 ignorés, 7 xfail. L'échec est un test de chronométrage
+  (`test_vague2_b_ops01_sonde_rag.py`, seuil de 0,3 s) qui échoue aussi sur `dc1511a` quand on le rejoue seul.
+- **Coût Anthropic** : 0,357 $ (un appel Sonnet).
+
 ## 2026-12-05 — Mission F1 : la chaîne ne perd plus rien (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée ; les services dh-ui n'ont pas été redémarrés. Rapport :

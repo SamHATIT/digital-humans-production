@@ -1,0 +1,32 @@
+21:51:42 base jetable f2_rejeu_bolt_1796507502 profil test_gpu_complet
+21:51:46 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+21:51:46 cas d'usage 57
+21:53:23 1217 : programme 91.5 % → final 92.0 % (NEEDS_MINOR_REVISION) ; modèle appelé=True nemotron-bolt ; écarts restants 13, levés 1, citations refusées 5 ; 96.7 s ; troncatures 0
+21:53:23    LEVÉ E-006 CustomObject ContentVersion ← « Pièces jointes → ContentVersion liées à l'EmailMessage »
+21:53:23    REFUS E-001 citation introuvable telle quelle dans la conception « descrit en Agent Script (AiAuthoringBundle) »
+21:53:23    REFUS E-002 la citation ne nomme pas « EntitlementTemplate » « Entitlement Processes DH_SLA_Free / Pro / Team / Enterprise (Configuration) »
+21:53:23    REFUS E-005 la citation ne nomme pas « ContentDocument » « Pièces jointes → ContentVersion liées à l'EmailMessage »
+21:53:23    REFUS E-008 la citation ne nomme pas « EmailServicesAddress » « Adresse de service Salesforce vérifiée et règle de transfert du serveur de messagerie »
+21:53:23    REFUS E-009 la citation ne nomme pas « KnowledgeArticle » « Type d'article Lightning Knowledge (nom API standard de l'org, sans suffixe __c) »
+21:53:23    RESTE E-001 AUTOMATION AiAuthoringBundle AiAuthoringBundle high MUST UC-018-01,UC-018-02,UC-018-03 | fix: None None 
+21:53:23    RESTE E-002 AUTOMATION EntitlementTemplate EntitlementTemplate high MUST UC-009-02 | fix: None None 
+21:53:23    RESTE E-003 DATA_MODEL CustomObject Asset high MUST UC-022-02 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-004 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-005 DATA_MODEL CustomObject ContentDocument high MUST UC-003-01,UC-003-02 | fix: None None 
+21:53:23    RESTE E-006 DATA_MODEL CustomObject Contract high MUST UC-022-02 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-007 DATA_MODEL CustomObject EmailServicesAddress high MUST UC-001-01 | fix: None None 
+21:53:23    RESTE E-008 DATA_MODEL CustomObject KnowledgeArticle high MUST UC-013-01,UC-027-01 | fix: None None 
+21:53:23    RESTE E-009 DATA_MODEL CustomObject KnowledgeArticleVersion medium SHOULD UC-027-01 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-010 DATA_MODEL CustomObject LeadHistory high MUST UC-028-01 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-011 DATA_MODEL CustomObject MessagingSession high MUST UC-017-01,UC-017-02,UC-018-01,UC-018-02,UC-019-02 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-012 DATA_MODEL CustomObject Order high MUST UC-017-01 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23    RESTE E-013 DATA_MODEL CustomObject Product2 high MUST UC-022-02 | fix: ADD_OBJECT data_model.custom_objects 
+21:53:23 1222 : programme 99.4 % → final 99.4 % (APPROVED) ; modèle appelé=False None ; écarts restants 1, levés 0, citations refusées 0 ; 0.0 s ; troncatures 0
+21:53:23    RESTE E-001 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: None None 
+21:53:23 1222_avec_besoin_DH_Draft_Reply : programme 98.5 % → final 98.5 % (APPROVED) ; modèle appelé=False None ; écarts restants 1, levés 0, citations refusées 0 ; 0.0 s ; troncatures 0
+21:53:23    RESTE E-001 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: None None 
+21:53:23 1222_sans_DH_Draft_Reply : programme 97.6 % → final 97.6 % (APPROVED) ; modèle appelé=False None ; écarts restants 2, levés 0, citations refusées 0 ; 0.0 s ; troncatures 0
+21:53:23    RESTE E-001 AUTOMATION GenAiPromptTemplate DH_Draft_Reply high MUST UC-999-01 | fix: None None 
+21:53:23    RESTE E-002 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: None None 
+21:53:23 coût total du rejeu : 0.0000 USD (1 appels dans llm_interactions)
+21:53:24 base jetable détruite f2_rejeu_bolt_1796507502

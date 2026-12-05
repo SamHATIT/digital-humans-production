@@ -1,0 +1,27 @@
+===== 1217 91.5 NEEDS_MINOR_REVISION {'data_model': (66.7, 24, 36), 'automation': (87.5, 14, 16), 'ui_components': (100.0, 0, 0), 'uc_traceability': (100.0, None, 57)}
+   E-001 AUTOMATION AiAuthoringBundle AiAuthoringBundle high ['UC-018-01', 'UC-018-02', 'UC-018-03'] ['BR-018']
+   E-002 AUTOMATION EntitlementTemplate EntitlementTemplate high ['UC-009-02'] ['BR-009']
+   E-003 DATA_MODEL CustomObject Asset high ['UC-022-02'] ['BR-022']
+   E-004 DATA_MODEL CustomObject BotVersion high ['UC-018-03'] ['BR-018']
+   E-005 DATA_MODEL CustomObject ContentDocument high ['UC-003-01', 'UC-003-02'] ['BR-003']
+   E-006 DATA_MODEL CustomObject ContentVersion high ['UC-003-01'] ['BR-003']
+   E-007 DATA_MODEL CustomObject Contract high ['UC-022-02'] ['BR-022']
+   E-008 DATA_MODEL CustomObject EmailServicesAddress high ['UC-001-01'] ['BR-001']
+   E-009 DATA_MODEL CustomObject KnowledgeArticle high ['UC-013-01', 'UC-027-01'] ['BR-013', 'BR-027']
+   E-010 DATA_MODEL CustomObject KnowledgeArticleVersion medium ['UC-027-01'] ['BR-027']
+   E-011 DATA_MODEL CustomObject LeadHistory high ['UC-028-01'] ['BR-028']
+   E-012 DATA_MODEL CustomObject MessagingSession high ['UC-017-01', 'UC-017-02', 'UC-018-01', 'UC-018-02'] ['BR-017', 'BR-018', 'BR-019']
+   E-013 DATA_MODEL CustomObject Order high ['UC-017-01'] ['BR-017']
+   E-014 DATA_MODEL CustomObject Product2 high ['UC-022-02'] ['BR-022']
+ erreurs ref []
+ erreurs conc []
+ fusions [{'ad': 'AD-06', 'sources': ['Offer_Priority__mdt', 'Parametre_SLA__mdt'], 'cible': 'Offer_SLA_Setting__mdt', 'origine': 'texte_decision', 'cibles': ['Offer_SLA_Setting__mdt']}]
+ non inv ['integration_points', 'automation_design.design_principles', 'security_model.principles', 'security_model.owd']
+ couverts par Counter({'identique': 18, None: 14, 'type': 13, 'reference': 3, 'fusion': 2, 'partage': 1, 'produit_par': 1})
+===== 1222 99.4 APPROVED {'data_model': (97.2, 35, 36), 'automation': (100.0, 16, 16), 'ui_components': (100.0, 0, 0), 'uc_traceability': (100.0, None, 57)}
+   E-001 DATA_MODEL CustomObject BotVersion high ['UC-018-03'] ['BR-018']
+ erreurs ref []
+ erreurs conc []
+ fusions []
+ non inv ['integration_points', 'automation_design.design_principles', 'automation_design.milestone_flow_actions', 'security_model.principles', 'security_model.owd']
+ couverts par Counter({'identique': 21, 'type': 15, 'cite': 14, None: 1, 'type_present': 1})

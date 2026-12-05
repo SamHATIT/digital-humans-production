@@ -1,0 +1,52 @@
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       ImportError: cannot import name 'referentiel_sf' from 'app.services' (/root/workspace/wt-ui-adaptative/backend/app/services/__init__.py)
+E       AssertionError: référentiel PÉRIMÉ : /root/workspace/wt-ui-adaptative/backend/app/data/referentiel_sf.json ne correspond plus au coffre /root/workspace/coffre-sf/coffre
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/root/workspace/digital-humans-production/backend/venv/bin/python3', '/root/workspace/wt-ui-ad...ative/backend/app/data/referentiel_sf.json ne correspond plus au coffre /root
+E           AssertionError: generate
+E           assert 'sf_needs' in '# USE CASE GENERATION — ADAPTIVE COUNT\n\nYou are **Olivia**, Senior Salesforce Business Analyst.\n\n## MISSION\nGene...least one Salesforce object\n\n---\n\n**Generate Use Cases for $
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       TypeError: generate_coverage_report_programmatic() got an unexpected keyword argument 'business_requirements'
+E       ModuleNotFoundError: No module named 'app.services.couverture_typee'
+E       ModuleNotFoundError: No module named 'app.services.couverture_typee'
+E       AttributeError: <module 'agents.roles.salesforce_research_analyst' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_research_analyst.py'> has no attribute 'SEUIL_COUVERTURE'
+FAILED tests/test_f2_couverture.py::test_f21_complement_par_l_org_du_projet
+FAILED tests/test_f2_couverture.py::test_f21_referentiel_versionne_regenerable_et_a_jour
+FAILED tests/test_f2_couverture.py::test_f23_prompt_olivia_demande_un_type_officiel_par_besoin
+FAILED tests/test_f2_couverture.py::test_f24_aucune_metadonnee_agentforce_ni_automatisation_comptee_manquante[1217]
+FAILED tests/test_f2_couverture.py::test_f24_aucune_metadonnee_agentforce_ni_automatisation_comptee_manquante[1222]
+FAILED tests/test_f2_couverture.py::test_f24_fusion_ad06_vaut_correspondance
+FAILED tests/test_f2_couverture.py::test_f24_meme_entree_meme_score - TypeErr...
+FAILED tests/test_f2_couverture.py::test_f24_controle_negatif_retirer_dh_draft_reply_fait_apparaitre_le_manque
+FAILED tests/test_f2_couverture.py::test_f24_score_rejoue_sur_196[1217] - Typ...
+FAILED tests/test_f2_couverture.py::test_f24_score_rejoue_sur_196[1222] - Typ...
+FAILED tests/test_f2_couverture.py::test_f25_present_sans_citation_retrouvee_telle_quelle_est_refuse
+FAILED tests/test_f2_couverture.py::test_f25_le_modele_ne_baisse_jamais_la_priorite
+FAILED tests/test_f2_couverture.py::test_f25_validate_emma_score_ne_monte_que_par_citation_prouvee
+ERROR tests/test_f2_couverture.py::test_f21_referentiel_tire_du_coffre_avec_la_casse_officielle
+ERROR tests/test_f2_couverture.py::test_f21_familles_associees_et_noms_inconnus
+ERROR tests/test_f2_couverture.py::test_f22_inventaire_type_deduit_de_la_section
+ERROR tests/test_f2_couverture.py::test_f22_metadata_type_explicite_et_standard_cites_a_part
+ERROR tests/test_f2_couverture.py::test_f22_fusion_ad06_lue_dans_le_texte_quand_remplace_est_absent
+ERROR tests/test_f2_couverture.py::test_f22_champ_remplace_de_marcus - Import...
+ERROR tests/test_f2_couverture.py::test_f22_remplace_illisible_est_une_erreur_signalee
+ERROR tests/test_f2_couverture.py::test_f23_besoins_types_explicites - Import...
+ERROR tests/test_f2_couverture.py::test_f23_besoins_deduits_des_anciens_champs
+ERROR tests/test_f2_couverture.py::test_f24_nom_absent_du_referentiel_est_une_erreur_pas_un_manque
+13 failed, 10 errors in 0.98s
+HEAD=dc1511a (code d'avant F2)

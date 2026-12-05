@@ -1,0 +1,47 @@
+== /tmp/f2-ref/backend (dc1511a)
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [5] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [8] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [4] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [2] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_wbs_task_types.py: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+SKIPPED [1] tests/test_wizard_phase5.py: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+144 passed, 43 skipped, 40 warnings in 84.40s (0:01:24)
+== /root/workspace/wt-ui-adaptative/backend (24f96a1)
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [5] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [8] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [4] tests/test_lot_c_injection_commandes.py: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_wbs_task_types.py: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+SKIPPED [1] tests/test_wizard_phase5.py: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+158 passed, 29 skipped, 40 warnings in 150.94s (0:02:30)

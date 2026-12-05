@@ -1,0 +1,29 @@
+# dc1511a (/tmp/f2-ref), 3 passages isolés
+dc1511a Mission F1 : rapport final, entrée CHANGELOG et preuves des rejeux Bolt et Sonnet
+E       AssertionError: GET / a attendu 0.31 s pendant la sonde de demarrage
+E       assert 0.31418200116604567 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 7.02s
+E       AssertionError: GET / a attendu 0.34 s pendant la sonde de demarrage
+E       assert 0.34392459131777287 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 6.97s
+E       AssertionError: GET / a attendu 0.32 s pendant la sonde de demarrage
+E       assert 0.31684998143464327 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 6.97s
+# arbre F2 (wt-ui-adaptative), 3 passages isolés
+24f96a1 F2.2 à F2.5 : couverture typée et déterministe, citations vérifiées par script
+E       AssertionError: GET / a attendu 0.40 s pendant la sonde de demarrage
+E       assert 0.4024687446653843 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 8.47s
+E       AssertionError: GET / a attendu 0.36 s pendant la sonde de demarrage
+E       assert 0.36167827155441046 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 7.18s
+E       AssertionError: GET / a attendu 0.36 s pendant la sonde de demarrage
+E       assert 0.3557005552574992 < 0.3
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_le_demarrage_ne_compte_pas_chroma_dans_le_processus
+1 failed, 12 passed, 24 warnings in 7.10s
+ 22:26:35 up 49 days,  3:01,  2 users,  load average: 1.80, 1.84, 1.99
