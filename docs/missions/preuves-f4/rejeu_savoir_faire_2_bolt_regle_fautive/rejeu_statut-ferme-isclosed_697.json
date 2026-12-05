@@ -1,0 +1,90 @@
+{
+ "origine": [
+  {
+   "object": "Adverse_Event__c",
+   "name": "Severity_Required_When_Serious",
+   "description": "Severity must be set to Serious/Life-Threatening/Fatal when Serious__c=true",
+   "error_condition_formula": "AND(Serious__c = TRUE, NOT(ISPICKVAL(Severity__c, 'Serious')), NOT(ISPICKVAL(Severity__c, 'Life-Threatening')), NOT(ISPICKVAL(Severity__c, 'Fatal')))",
+   "error_message": "When AE is marked Serious, Severity must be Serious, Life-Threatening, or Fatal.",
+   "error_location": "Severity__c"
+  },
+  {
+   "object": "Adverse_Event__c",
+   "name": "Narrative_Required_For_Submission",
+   "description": "Narrative is required before AE Status moves to Closed",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Closed'), ISBLANK(Narrative__c))",
+   "error_message": "Narrative is required before closing an Adverse Event.",
+   "error_location": "Narrative__c"
+  },
+  {
+   "object": "Trial_Enrollment__c",
+   "name": "Consent_Required_Before_Enrollment",
+   "description": "Patient must have a Granted Pharmacovigilance/Trial consent prior to enrollment activation. Enforced via Apex (ConsentValidator) for cross-object check; rule prevents direct status escalation without consent flag.",
+   "error_condition_formula": "AND(ISPICKVAL(Enrollment_Status__c, 'Active'), NOT(Patient__r.Has_Active_Trial_Consent__c))",
+   "error_message": "Patient must have a Granted Trial consent before enrollment can be Active.",
+   "error_location": "Enrollment_Status__c"
+  },
+  {
+   "object": "Case",
+   "name": "Reportable_Requires_Severity",
+   "description": "Reportable cases require Severity to be set",
+   "error_condition_formula": "AND(Reportable__c = TRUE, ISPICKVAL(Severity__c, ''))",
+   "error_message": "Reportable cases require Severity classification.",
+   "error_location": "Severity__c"
+  }
+ ],
+ "sans": [],
+ "avec": [
+  {
+   "object": "Adverse_Event__c",
+   "name": "Severity_Required_When_Serious",
+   "description": "Severity must be set to Serious/Life-Threatening/Fatal when Serious__c=true",
+   "error_condition_formula": "AND(Serious__c = TRUE, NOT(ISPICKVAL(Severity__c, 'Serious')), NOT(ISPICKVAL(Severity__c, 'Life-Threatening')), NOT(ISPICKVAL(Severity__c, 'Fatal')))",
+   "error_message": "When AE is marked Serious, Severity must be Serious, Life-Threatening, or Fatal.",
+   "error_location": "Severity__c"
+  },
+  {
+   "object": "Adverse_Event__c",
+   "name": "Narrative_Required_For_Submission",
+   "description": "Narrative is required before AE Status moves to Closed",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Closed'), ISBLANK(Narrative__c))",
+   "error_message": "Narrative is required before closing an Adverse Event.",
+   "error_location": "Narrative__c"
+  },
+  {
+   "object": "Trial_Enrollment__c",
+   "name": "Consent_Required_Before_Enrollment",
+   "description": "Patient must have a Granted Pharmacovigilance/Trial consent prior to enrollment activation. Enforced via Apex (ConsentValidator) for cross-object check; rule prevents direct status escalation without consent flag.",
+   "error_condition_formula": "AND(ISPICKVAL(Enrollment_Status__c, 'Active'), NOT(Patient__r.Has_Active_Trial_Consent__c))",
+   "error_message": "Patient must have a Granted Trial consent before enrollment can be Active.",
+   "error_location": "Enrollment_Status__c"
+  },
+  {
+   "object": "Case",
+   "name": "Reportable_Requires_Severity",
+   "description": "Reportable cases require Severity to be set",
+   "error_condition_formula": "AND(Reportable__c = TRUE, ISPICKVAL(Severity__c, ''))",
+   "error_message": "Reportable cases require Severity classification.",
+   "error_location": "Severity__c"
+  },
+  {
+   "object": "Case",
+   "name": "Reportable_Requires_Severity_When_Closed",
+   "description": "Reportable closed cases require Severity to be set. Uses IsClosed boolean instead of Status picklist because multiple status values can represent a closed Case.",
+   "error_condition_formula": "AND(Reportable__c = TRUE, IsClosed = TRUE, ISPICKVAL(Severity__c, ''))",
+   "error_message": "Reportable closed cases require Severity classification.",
+   "error_location": "Severity__c"
+  }
+ ],
+ "evaluation": {
+  "decision": "neutre",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "elements_origine": 4,
+  "elements_sans": 0,
+  "elements_avec": 5,
+  "livrable": "697",
+  "chemin": "data_model.validation_rules"
+ }
+}

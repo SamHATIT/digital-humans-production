@@ -211,7 +211,10 @@ try:
         dire(f"[{c.nom}] STATUT {d['statut']} — {d.get('motifs')}")
         return d
 
-    def rejouer(c, cible, chemin, conception, execution_id, citation="", fiche="", sans=None):
+    def rejouer(c, cible, chemin, conception, execution_origine, citation="", fiche="", sans=None):
+        # Les exécutions 188 et 148 ne sont pas dans la base jetable : tout rejeu y est rattaché à
+        # l'exécution 196 (crédits et journal) ; execution_origine ne sert qu'à choisir les cas d'usage.
+        execution_id = 196
         bloc = sf.bloc_candidat(c, fiche, citation)
         if sans is None:
             res, reg, s = dans_execution(execution_id, lambda: sf.rejouer_section(conception, chemin, None,
@@ -233,7 +236,7 @@ try:
         if reg:
             return {"decision": "non_rejoue", "motifs": ["rejeu avec leçon tronqué"]}
         ucs = brs = None
-        if execution_id == 196:
+        if execution_origine == 196:
             ucs = [i["content_parsed"] for i in data["deliverable_items"] if i["item_type"] == "use_case"]
             brs = [{"id": b["br_id"], "priority": b["priority"]} for b in data["business_requirements"]]
         r = sf.evaluer_non_regression(c, conception, sans=sans, avec=avec, use_cases=ucs, exigences=brs,

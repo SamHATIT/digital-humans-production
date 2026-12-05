@@ -1,0 +1,81 @@
+{
+ "candidat": {
+  "nom": "objets-standard-non-modifies-cites",
+  "titre": "Citer sans modéliser les objets standard non modifiés",
+  "regle": "Ne pas modéliser dans le modèle de données un objet standard que la solution ne modifie pas (aucun champ, règle ou comportement ajouté) : le citer seulement, et seulement s'il est utilisé.",
+  "pourquoi": "Modéliser un objet standard non modifié ajoute du volume sans rien à construire ni à déployer.",
+  "agents": [
+   "architect"
+  ],
+  "modes": [
+   "design",
+   "patch"
+  ],
+  "mots_cles": [
+   "standard_objects"
+  ],
+  "origine": {
+   "type": "correction_client",
+   "execution_id": 196,
+   "extrait": "Ne pas modéliser les objets standard non modifiés"
+  },
+  "impact": "normal",
+  "controle": {
+   "chemin": "data_model"
+  }
+ },
+ "date": "2026-12-05T23:06:34+00:00",
+ "origine": {
+  "verifiee": true,
+  "detail": "correction du client à la porte after_architecture (2026-12-05T17:02:25.395876+00:00), révision approuvée le 2026-12-05T17:18:36.632206+00:00"
+ },
+ "generalite_script": [],
+ "validateurs_requis": [
+  "modele"
+ ],
+ "modele": {
+  "fiches_fournies": [
+   "object-reference--object-shippingcarrier.md",
+   "sf-connect-amazon-rds--graphQL-schema.md",
+   "aura-platform--expr-functions.md",
+   "sf-connect-amazon-rds--attach-discount.md",
+   "aura-platform--expr-operators.md",
+   "object-reference--object-categorynodelocalization.md"
+  ],
+  "verdict": {
+   "vraie": {
+    "verdict": false,
+    "fiche": "",
+    "citation": "",
+    "motif": "Aucune fiche fournie (ShippingCarrier, GraphQL Schema, fonctions et opérateurs d'expression Aura, Attach Applied Discount, CategoryNodeLocalization) ne traite de la manière de documenter un modèle de données ni du sort des objets standard non modifiés. La règle relève d'une convention de documentation, non d'un comportement de la plateforme fondé par la documentation officielle."
+   },
+   "generale": {
+    "verdict": true,
+    "motif": "La règle est formulée sans aucun nom d'objet ou de champ personnalisé, d'entreprise ou d'exigence numérotée, et s'applique à tout client."
+   },
+   "contradiction": {
+    "verdict": false,
+    "lecon": null,
+    "motif": "Aucune leçon n'est encore admise, il ne peut donc y avoir de contradiction."
+   },
+   "decision": "refuser",
+   "motif": "Le critère « vraie » échoue faute de passage de la documentation officielle qui la fonde. Sur le fond, la règle est aussi discutable : un objet standard non modifié mais référencé par une relation (lookup ou master-detail) ou soumis à des règles de partage et de volumétrie mérite souvent d'apparaître dans le modèle de données."
+  },
+  "decision": {
+   "admissible": false,
+   "motifs": [
+    "vraie : non selon le validateur (Aucune fiche fournie (ShippingCarrier, GraphQL Schema, fonctions et opérateurs d'expression Aura, Attach Applied Discount, CategoryNodeLocalization) ne traite de la manière de documenter un modèle de données ni du sort des objets standard non modifiés. La règle relève d'une convention de documentation, non d'un comportement de la plateforme fondé par la documentation officielle.)"
+   ],
+   "citation_verifiee": false,
+   "decision_du_modele": "refuser"
+  },
+  "modele": "claude-opus-5-5",
+  "jetons_entree": 22336,
+  "jetons_sortie": 521,
+  "cout_usd": 0.124705
+ },
+ "statut": "refusee",
+ "motifs": [
+  "vraie : non selon le validateur (Aucune fiche fournie (ShippingCarrier, GraphQL Schema, fonctions et opérateurs d'expression Aura, Attach Applied Discount, CategoryNodeLocalization) ne traite de la manière de documenter un modèle de données ni du sort des objets standard non modifiés. La règle relève d'une convention de documentation, non d'un comportement de la plateforme fondé par la documentation officielle.)"
+ ]
+}

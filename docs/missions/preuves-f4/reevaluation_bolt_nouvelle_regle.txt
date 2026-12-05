@@ -1,0 +1,3 @@
+1222 non_concluant ["rejeu témoin instable (sans la leçon, la section change déjà : ajouts ['Case_Reopen_Requires_Reason'], pertes aucune)"]
+1128 non_concluant ["rejeu témoin instable (sans la leçon, la section change déjà : ajouts ['Case_Status_Requires_Resolution', 'Draft_Status_Requires_Reviewer_Comment', 'Suggestion_Requires_Generated_Text'], pertes aucune) ; ajouts avec la leçon : Closed_Case_Requires_Resolution"]
+697 non_concluant ["rejeu témoin instable (sans la leçon, la section change déjà : ajouts aucun, pertes ['Consent_Required_Before_Enrollment', 'Narrative_Required_For_Submission', 'Reportable_Requires_Severity', 'Severity_Required_When_Serious']) ; ajouts avec la leçon : Reportable_Requires_Severity_When_Closed"]

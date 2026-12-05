@@ -1,0 +1,18 @@
+[
+ {
+  "type": "charge",
+  "modele": "claude-opus-5-5",
+  "entree": 22336,
+  "sortie": 521,
+  "credits": 125,
+  "execution_id": null
+ },
+ {
+  "type": "charge",
+  "modele": "claude-opus-5-5",
+  "entree": 12317,
+  "sortie": 1145,
+  "credits": 91,
+  "execution_id": null
+ }
+]

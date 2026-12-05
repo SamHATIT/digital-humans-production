@@ -1,0 +1,57 @@
+[
+ {
+  "id": 1,
+  "agent_id": "validateur_savoir_faire",
+  "agent_mode": "validation",
+  "model": "claude-opus-5-5",
+  "provider": "anthropic/claude-opus",
+  "tokens_input": 22336,
+  "tokens_output": 521,
+  "execution_id": null,
+  "success": true
+ },
+ {
+  "id": 2,
+  "agent_id": "validateur_savoir_faire",
+  "agent_mode": "validation",
+  "model": "claude-opus-5-5",
+  "provider": "anthropic/claude-opus",
+  "tokens_input": 12317,
+  "tokens_output": 1145,
+  "execution_id": null,
+  "success": true
+ },
+ {
+  "id": 3,
+  "agent_id": "marcus",
+  "agent_mode": "patch",
+  "model": "nemotron-bolt",
+  "provider": "gpu_nemotron",
+  "tokens_input": 1719,
+  "tokens_output": 1184,
+  "execution_id": 196,
+  "success": true
+ },
+ {
+  "id": 4,
+  "agent_id": "marcus",
+  "agent_mode": "patch",
+  "model": "nemotron-bolt",
+  "provider": "gpu_nemotron",
+  "tokens_input": 1858,
+  "tokens_output": 411,
+  "execution_id": 196,
+  "success": true
+ },
+ {
+  "id": 5,
+  "agent_id": "marcus",
+  "agent_mode": "patch",
+  "model": "nemotron-bolt",
+  "provider": "gpu_nemotron",
+  "tokens_input": 1780,
+  "tokens_output": 447,
+  "execution_id": 196,
+  "success": true
+ }
+]

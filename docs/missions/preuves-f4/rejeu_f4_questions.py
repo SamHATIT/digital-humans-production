@@ -35,6 +35,7 @@ p.add_argument("--profil", choices=["bolt", "anthropic"], required=True)
 p.add_argument("--budget", type=float, default=0.0)
 p.add_argument("--emma", action="store_true")
 p.add_argument("--sans-ecarts-0512", action="store_true")
+p.add_argument("--seuil", type=float, default=None, help="force SEUIL_COUVERTURE (harnais, déclaré)")
 p.add_argument("--sortie", required=True)
 a = p.parse_args()
 
@@ -171,6 +172,9 @@ try:
     if a.emma:
         garde_budget("Emma sur 1217")
         from agents.roles import salesforce_research_analyst as emma
+        if a.seuil is not None:
+            emma.SEUIL_COUVERTURE = a.seuil
+            dire("SEUIL_COUVERTURE forcé à", a.seuil, "(harnais, déclaré : la production s'arrête à 95)")
         from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
         orch = PMOrchestratorServiceV2(db)
         ucs = orch._get_use_cases(196, limit=None)

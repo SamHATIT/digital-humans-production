@@ -1,0 +1,27 @@
+[
+ {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 99.4,
+  "score_avec": 99.4,
+  "elements_origine": 1,
+  "elements_sans": 3,
+  "elements_avec": 1,
+  "livrable": "1222",
+  "chemin": "automation_design.validation_rules"
+ },
+ {
+  "decision": "non_rejoue",
+  "livrable": "1128",
+  "motifs": [
+   "échec du rejeu"
+  ]
+ },
+ {
+  "decision": "non_rejoue",
+  "livrable": "697",
+  "motifs": [
+   "échec du rejeu"
+  ]
+ }
+]

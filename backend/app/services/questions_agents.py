@@ -17,6 +17,8 @@ Règles, toutes vérifiées avant l'appel et dites quand elles refusent (jamais 
   chaque réponse au tarif de ``model_pricing`` ; un modèle sans tarif rend les crédits non
   mesurables, et les questions suivantes sont refusées ;
 - délai (``DELAI_SECONDES``) : au-delà, la question est refusée (la réponse tardive est perdue) ;
+- réponse tronquée à la limite de sortie : non transmise (F1.1), la question est refusée ; la
+  troncature reste dans un registre propre à la réponse et n'arrête pas la tâche du demandeur ;
 - jamais d'échange entre projets : le médiateur est lié à une exécution, et l'exécution doit
   appartenir au projet déclaré ; sinon, rien n'est appelé ni écrit.
 

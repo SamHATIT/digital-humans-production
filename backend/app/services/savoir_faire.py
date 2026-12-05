@@ -493,12 +493,26 @@ def evaluer_non_regression(c: Candidat, conception: Dict, sans: Any, avec: Any,
     e_sans, e_avec = len(r_sans.get("erreurs_conception") or []), len(r_avec.get("erreurs_conception") or [])
     if e_avec > e_sans:
         motifs.append(f"erreurs de conception en hausse : {e_sans} → {e_avec}")
+    noms_origine = set(_noms(origine))
+    ajouts_avec = sorted(set(_noms(avec)) - noms_origine)
+    ajouts_sans = sorted(set(_noms(sans)) - noms_origine)
+    perdus_sans = sorted(noms_origine - set(_noms(sans)))
+    temoin_instable = bool(ajouts_sans or perdus_sans)
+    if ajouts_avec and not temoin_instable:
+        motifs.append(f"éléments ajoutés avec la leçon sans demande : {', '.join(ajouts_avec)}")
     if motifs:
         decision = "degrade"
+    elif temoin_instable:
+        # Le rejeu sans leçon change déjà la section : on ne sait pas attribuer un écart à la leçon.
+        decision = "non_concluant"
+        motifs.append("rejeu témoin instable (sans la leçon, la section change déjà : "
+                      f"ajouts {ajouts_sans or 'aucun'}, pertes {perdus_sans or 'aucune'})"
+                      + (f" ; ajouts avec la leçon : {', '.join(ajouts_avec)}" if ajouts_avec else ""))
     else:
-        interdit_sans = bool(interdit and re.search(interdit, json.dumps(sans, ensure_ascii=False)))
-        decision = "ameliore" if (interdit_sans or s_avec > s_sans) else "neutre"
+        corrige = interdit_origine and not (interdit and re.search(interdit, texte_avec))
+        decision = "ameliore" if (corrige or s_avec > s_sans) else "neutre"
     return {"decision": decision, "motifs": motifs, "score_sans": s_sans, "score_avec": s_avec,
+            "ajouts_avec": ajouts_avec, "ajouts_sans": ajouts_sans, "perdus_sans": perdus_sans,
             "elements_origine": len(_noms(origine)), "elements_sans": len(_noms(sans)),
             "elements_avec": len(_noms(avec))}
 

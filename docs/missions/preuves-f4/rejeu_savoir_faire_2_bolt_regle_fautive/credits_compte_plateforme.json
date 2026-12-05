@@ -1,0 +1,10 @@
+[
+ {
+  "type": "charge",
+  "modele": "claude-opus-5-5",
+  "entree": 12317,
+  "sortie": 1211,
+  "credits": 92,
+  "execution_id": null
+ }
+]

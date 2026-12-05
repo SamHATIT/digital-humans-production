@@ -1,0 +1,35 @@
+[
+ {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 99.4,
+  "score_avec": 99.4,
+  "elements_origine": 1,
+  "elements_sans": 2,
+  "elements_avec": 1,
+  "livrable": "1222",
+  "chemin": "automation_design.validation_rules"
+ },
+ {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "elements_origine": 3,
+  "elements_sans": 6,
+  "elements_avec": 4,
+  "livrable": "1128",
+  "chemin": "automation_design.validation_rules"
+ },
+ {
+  "decision": "neutre",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "elements_origine": 4,
+  "elements_sans": 0,
+  "elements_avec": 5,
+  "livrable": "697",
+  "chemin": "data_model.validation_rules"
+ }
+]

@@ -357,3 +357,27 @@ def test_f42_non_regression_neutre_sur_un_livrable_sans_l_erreur():
     r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=copy.deepcopy(regles),
                                   avec=copy.deepcopy(regles), chemin="data_model.validation_rules")
     assert r["decision"] == "neutre", r
+
+
+def test_f42_non_regression_juge_par_rapport_a_l_origine_et_au_temoin():
+    """Rejeu Bolt du 05/12 (livrables 1128 et 697) : le TÉMOIN (sans leçon) inventait une règle avec
+    ISPICKVAL(Status, 'Closed') ; l'évaluation concluait « améliore » sur ce bruit. Et la leçon faisait
+    AJOUTER une règle absente de l'origine. Règles : « améliore » seulement si l'erreur figurait à
+    l'origine ; un ajout non demandé avec la leçon dégrade ; un témoin instable rend le rejeu non concluant."""
+    from app.services import savoir_faire as sf
+    origine = _regles("NOT(ISBLANK(Reviewer__c))")
+    conception = {"automation_design": {"validation_rules": origine}}
+    ch = "automation_design.validation_rules"
+    temoin_bruite = origine + [{"rule_name": "Invente", "formula": "ISPICKVAL(Status, 'Closed')"}]
+    r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=temoin_bruite,
+                                  avec=copy.deepcopy(origine), chemin=ch)
+    assert r["decision"] == "non_concluant", r
+    ajout = origine + [{"rule_name": "Closed_Case_Requires_Resolution", "formula": "IsClosed"}]
+    r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=copy.deepcopy(origine), avec=ajout,
+                                  chemin=ch)
+    assert r["decision"] == "degrade" and any("ajouté" in m for m in r["motifs"]), r
+    r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=[], avec=copy.deepcopy(origine), chemin=ch)
+    assert r["decision"] == "non_concluant", r                         # témoin vide : rien à comparer
+    r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=copy.deepcopy(origine),
+                                  avec=copy.deepcopy(origine), chemin=ch)
+    assert r["decision"] == "neutre", r

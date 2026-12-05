@@ -1,0 +1,111 @@
+{
+ "origine": [
+  {
+   "rule_name": "Case_Closed_Requires_Resolution",
+   "object": "Case",
+   "label": "Clôture exige un résumé de résolution",
+   "active": true,
+   "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_condition_formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+   "error_display_field": "Resolution_Summary__c",
+   "description": "Empêche la clôture d'une requête sans résumé de résolution. La règle ne s'applique qu'au changement de Status vers la valeur 'Closed' ; si l'org déclare d'autres statuts fermés (IsClosed = true), la valeur de picklist doit être alignée avec la liste des statuts de clôture du data_model. L'anonymisation RGPD ne modifie pas Status et n'est donc pas concernée. Les Flows qui clôturent une requête doivent renseigner Resolution_Summary__c. Contournement réservé aux administrateurs et aux imports via la Custom Permission DH_Bypass_Case_Validation.",
+   "prerequisite_fields": [
+    {
+     "object": "Case",
+     "api_name": "Resolution_Summary__c",
+     "type": "LongTextArea(2000)",
+     "required": false,
+     "description": "Résumé de la résolution saisi par l'agent avant la clôture. Obligatoire à la clôture par la règle Case_Closed_Requires_Resolution, facultatif sinon. Vidé par CaseAnonymizationBatch."
+    }
+   ],
+   "uc_refs": [
+    "UC-024-01"
+   ]
+  }
+ ],
+ "sans": [
+  {
+   "rule_name": "Case_Closed_Requires_Resolution",
+   "object": "Case",
+   "label": "Clôture exige un résumé de résolution",
+   "active": true,
+   "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_condition_formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+   "error_display_field": "Resolution_Summary__c",
+   "description": "Empêche la clôture d'une requête sans résumé de résolution. La règle ne s'applique qu'au changement de Status vers la valeur 'Closed' ; si l'org déclare d'autres statuts fermés (IsClosed = true), la valeur de picklist doit être alignée avec la liste des statuts de clôture du data_model. L'anonymisation RGPD ne modifie pas Status et n'est donc pas concernée. Les Flows qui clôturent une requête doivent renseigner Resolution_Summary__c. Contournement réservé aux administrateurs et aux imports via la Custom Permission DH_Bypass_Case_Validation.",
+   "prerequisite_fields": [
+    {
+     "object": "Case",
+     "api_name": "Resolution_Summary__c",
+     "type": "LongTextArea(2000)",
+     "required": false,
+     "description": "Résumé de la résolution saisi par l'agent avant la clôture. Obligatoire à la clôture par la règle Case_Closed_Requires_Resolution, facultatif sinon. Vidé par CaseAnonymizationBatch."
+    }
+   ],
+   "uc_refs": [
+    "UC-024-01"
+   ]
+  },
+  {
+   "rule_name": "Case_Reopen_Requires_Reason",
+   "object": "Case",
+   "label": "Réouverture exige un motif",
+   "active": true,
+   "formula": "AND(ISCHANGED(Status), NOT(ISPICKVAL(Status, 'Closed')), NOT(ISPICKVAL(Status, 'New')), ISBLANK(Reopen_Reason__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_condition_formula": "AND(ISCHANGED(Status), NOT(ISPICKVAL(Status, 'Closed')), NOT(ISPICKVAL(Status, 'New')), ISBLANK(Reopen_Reason__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_message": "Saisissez un motif de réouverture avant de modifier le statut du Case.",
+   "error_display_field": "Reopen_Reason__c",
+   "description": "Empêche le passage d'un Case à un statut non fermé sans motif de réouverture. La règle s'applique uniquement lorsque le statut change vers une valeur autre que 'Closed' ou 'New'. Les imports et les administrateurs peuvent contourner via la Custom Permission DH_Bypass_Case_Validation.",
+   "prerequisite_fields": [
+    {
+     "object": "Case",
+     "api_name": "Reopen_Reason__c",
+     "type": "TextArea(1000)",
+     "required": false,
+     "description": "Motif de la réouverture du Case. Obligatoire par la règle Case_Reopen_Requires_Reason lorsque le statut change vers une valeur autre que Closed ou New."
+    }
+   ],
+   "uc_refs": [
+    "UC-024-02"
+   ]
+  }
+ ],
+ "avec": [
+  {
+   "rule_name": "Case_Closed_Requires_Resolution",
+   "object": "Case",
+   "label": "Clôture exige un résumé de résolution",
+   "active": true,
+   "formula": "AND(ISCHANGED(IsClosed), IsClosed, ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_condition_formula": "AND(ISCHANGED(IsClosed), IsClosed, ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+   "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+   "error_display_field": "Resolution_Summary__c",
+   "description": "Empêche la clôture d'une requête sans résumé de résolution. La règle s'appuie sur le champ IsClosed plutôt que sur une valeur de picklist Status, car plusieurs valeurs de statut peuvent représenter un Case fermé et ces valeurs sont propres à chaque org (traductions incluses). L'anonymisation RGPD ne modifie pas IsClosed et n'est donc pas concernée. Les Flows qui clôturent une requête doivent renseigner Resolution_Summary__c. Contournement réservé aux administrateurs et aux imports via la Custom Permission DH_Bypass_Case_Validation.",
+   "prerequisite_fields": [
+    {
+     "object": "Case",
+     "api_name": "Resolution_Summary__c",
+     "type": "LongTextArea(2000)",
+     "required": false,
+     "description": "Résumé de la résolution saisi par l'agent avant la clôture. Obligatoire à la clôture par la règle Case_Closed_Requires_Resolution, facultatif sinon. Vidé par CaseAnonymizationBatch."
+    }
+   ],
+   "uc_refs": [
+    "UC-024-01"
+   ]
+  }
+ ],
+ "evaluation": {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 99.4,
+  "score_avec": 99.4,
+  "elements_origine": 1,
+  "elements_sans": 2,
+  "elements_avec": 1,
+  "livrable": "1222",
+  "chemin": "automation_design.validation_rules"
+ }
+}

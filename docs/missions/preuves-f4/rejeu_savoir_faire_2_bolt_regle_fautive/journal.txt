@@ -1,0 +1,25 @@
+23:08:07 base jetable f4_savoir_1796512087 profil test_gpu_complet ; coffre /root/workspace/coffre-sf/coffre
+23:08:13 lecture seule de dh_ui_db : model_pricing 19 lignes ; livrables 1128 (exéc. 188 ) et 697 (exéc. 148 )
+23:08:13 compte plateforme (base jetable) : 3
+23:08:13 coût Anthropic cumulé avant validation de statut-ferme-isclosed : 0.0000 USD (0 appels journalisés)
+23:08:36 [statut-ferme-isclosed] origine : {'verifiee': True, 'detail': "erreur retrouvée telle quelle dans le livrable 1222 (architect_solution_design_revised) de l'exécution 196 ; correction déclarée par le client (constat n° 14 de l'essai du 05/12) : « tester IsClosed (statuts en français) »"}
+23:08:36 [statut-ferme-isclosed] généralité (script) : []
+23:08:36 [statut-ferme-isclosed] validateur claude-opus-5-5 (12317 / 1211 jetons, 0.09186 USD) ; fiches fournies ['salesforce-pages-developers-guide--pages-variables-global-organization.md', 'object-reference--object-casestatus.md', 'object-reference--object-case.md', 'field-reference--salesforce-field-reference-casestatus.md', 'salesforce-pages-developers-guide--pages-variables-functions--p3.md', 'deployment-scenarios.md']
+23:08:36 [statut-ferme-isclosed] verdict du modèle : {"vraie": {"verdict": true, "fiche": "object-reference--object-casestatus.md", "citation": "Multiple case status values can represent a closed Case.", "motif": "La fiche CaseStatus établit que plusieurs valeurs de Status peuvent représenter un Case fermé. La fiche Case précise que IsClosed « indicates whether the case is closed (`true`) or open (`false`); controlled by the `Status` field ». Tester IsClosed couvre donc toutes les valeurs fermées, alors qu'un ISPICKVAL sur une seule valeur peut en manquer."}, "generale": {"verdict": true, "motif": "La règle ne porte que sur des éléments standards (Case, Status, IsClosed, ISPICKVAL, ISCHANGED) et ne contient aucune donnée propre à un client."}, "contradiction": {"verdict": false, "lecon": null, "motif": "Aucune leçon n'est encore admise, il n'y a donc rien à contredire."}, "decision": "admettre", "motif": "Le cœur de la règle est fondé par la documentation (plusieurs statuts fermés possibles, IsClosed piloté par Status). La justification « traduites/renommées » est en revanche fragile et devrait être retirée ou nuancée : ISPICKVAL compare la valeur API et non le libellé traduit, et aucune fiche ne prouve qu'un renommage casse la règle. Le risque réellement démontré est l'ajout d'une nouvelle valeur de statut fermée."}
+23:08:36 [statut-ferme-isclosed] décision par script : {'admissible': True, 'motifs': [], 'citation_verifiee': True, 'decision_du_modele': 'admettre'}
+23:08:36 [statut-ferme-isclosed] STATUT validee — []
+23:08:51 [statut-ferme-isclosed] rejeu SANS leçon sur 1222 (automation_design.validation_rules) : nemotron-bolt 2555 jetons, 14.8 s, troncatures 0
+23:08:59 [statut-ferme-isclosed] rejeu AVEC leçon sur 1222 : nemotron-bolt 2286 jetons, 8.4 s, troncatures 0
+23:08:59 [statut-ferme-isclosed] non-régression sur 1222 : ameliore [] (score 99.4 → 99.4 ; éléments 1/2/1)
+23:09:11 [statut-ferme-isclosed] rejeu SANS leçon sur 1128 (automation_design.validation_rules) : nemotron-bolt 2302 jetons, 11.6 s, troncatures 0
+23:09:18 [statut-ferme-isclosed] rejeu AVEC leçon sur 1128 : nemotron-bolt 2210 jetons, 7.4 s, troncatures 0
+23:09:18 [statut-ferme-isclosed] non-régression sur 1128 : ameliore [] (score 45.0 → 45.0 ; éléments 3/6/4)
+23:09:20 [statut-ferme-isclosed] rejeu SANS leçon sur 697 (data_model.validation_rules) : nemotron-bolt 1810 jetons, 1.5 s, troncatures 0
+23:09:30 [statut-ferme-isclosed] rejeu AVEC leçon sur 697 : nemotron-bolt 2608 jetons, 10.6 s, troncatures 0
+23:09:30 [statut-ferme-isclosed] non-régression sur 697 : neutre [] (score 45.0 → 45.0 ; éléments 4/0/5)
+23:09:30 [A] non-régression : ['ameliore', 'ameliore', 'neutre']
+23:09:30 [A] ADMISE : /root/workspace/wt-ui-adaptative/backend/savoir_faire/statut-ferme-isclosed/SKILL.md
+23:09:30 BILAN {'A': 'admise'}
+23:09:30 coût Anthropic total du rejeu : 0.0919 USD (7 appels dans llm_interactions)
+23:09:30 crédits du compte plateforme : [('claude-opus-5-5', 92, 'charge')]
+23:09:31 base jetable détruite f4_savoir_1796512087

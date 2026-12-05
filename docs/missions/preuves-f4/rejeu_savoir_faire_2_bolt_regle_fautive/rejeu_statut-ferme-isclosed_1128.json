@@ -1,0 +1,123 @@
+{
+ "origine": [
+  {
+   "object": "AI_Response_Draft__c",
+   "api_name": "Draft_Approval_Requires_Reviewer",
+   "description": "Un brouillon approuvé doit avoir un relecteur humain renseigné",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Approved'), ISBLANK(Reviewed_By__c))",
+   "error_message": "Un brouillon ne peut être approuvé sans relecteur.",
+   "error_location": "Reviewed_By__c"
+  },
+  {
+   "object": "Case",
+   "api_name": "Escalation_Reason_Required",
+   "description": "Le motif d'escalade est obligatoire lorsqu'une requête est escaladée",
+   "error_condition_formula": "AND(IsEscalated, ISBLANK(TEXT(Escalation_Reason__c)))",
+   "error_message": "Veuillez indiquer le motif d'escalade.",
+   "error_location": "Escalation_Reason__c"
+  },
+  {
+   "object": "AI_Response_Suggestion__c",
+   "api_name": "Rejection_Reason_Required",
+   "description": "Le motif de rejet est obligatoire lorsqu'une suggestion est rejetée",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Rejected'), ISBLANK(Rejection_Reason__c))",
+   "error_message": "Veuillez indiquer le motif de rejet de la suggestion.",
+   "error_location": "Rejection_Reason__c"
+  }
+ ],
+ "sans": [
+  {
+   "object": "AI_Response_Draft__c",
+   "api_name": "Draft_Approval_Requires_Reviewer",
+   "description": "Un brouillon approuvé doit avoir un relecteur humain renseigné",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Approved'), ISBLANK(Reviewed_By__c))",
+   "error_message": "Un brouillon ne peut être approuvé sans relecteur.",
+   "error_location": "Reviewed_By__c"
+  },
+  {
+   "object": "Case",
+   "api_name": "Escalation_Reason_Required",
+   "description": "Le motif d'escalade est obligatoire lorsqu'une requête est escaladée",
+   "error_condition_formula": "AND(IsEscalated, ISBLANK(TEXT(Escalation_Reason__c)))",
+   "error_message": "Veuillez indiquer le motif d'escalade.",
+   "error_location": "Escalation_Reason__c"
+  },
+  {
+   "object": "AI_Response_Suggestion__c",
+   "api_name": "Rejection_Reason_Required",
+   "description": "Le motif de rejet est obligatoire lorsqu'une suggestion est rejetée",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Rejected'), ISBLANK(Rejection_Reason__c))",
+   "error_message": "Veuillez indiquer le motif de rejet de la suggestion.",
+   "error_location": "Rejection_Reason__c"
+  },
+  {
+   "object": "AI_Response_Draft__c",
+   "api_name": "Draft_Status_Requires_Reviewer_Comment",
+   "description": "Un brouillon en statut Rejected doit inclure un commentaire de relecture",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Rejected'), ISBLANK(Reviewer_Comments__c))",
+   "error_message": "Un rejet de brouillon nécessite un commentaire explicatif.",
+   "error_location": "Reviewer_Comments__c"
+  },
+  {
+   "object": "AI_Response_Suggestion__c",
+   "api_name": "Suggestion_Requires_Generated_Text",
+   "description": "Une suggestion doit contenir un texte généré non vide",
+   "error_condition_formula": "AND(NOT(ISBLANK(Id)), ISBLANK(Generated_Text__c))",
+   "error_message": "La suggestion doit inclure le texte généré par l'IA.",
+   "error_location": "Generated_Text__c"
+  },
+  {
+   "object": "Case",
+   "api_name": "Case_Status_Requires_Resolution",
+   "description": "Un cas en statut Closed doit avoir une date de résolution renseignée",
+   "error_condition_formula": "AND(ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Date__c))",
+   "error_message": "Un cas fermé doit indiquer la date de résolution.",
+   "error_location": "Resolution_Date__c"
+  }
+ ],
+ "avec": [
+  {
+   "object": "AI_Response_Draft__c",
+   "api_name": "Draft_Approval_Requires_Reviewer",
+   "description": "Un brouillon approuvé doit avoir un relecteur humain renseigné",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Approved'), ISBLANK(Reviewed_By__c))",
+   "error_message": "Un brouillon ne peut être approuvé sans relecteur.",
+   "error_location": "Reviewed_By__c"
+  },
+  {
+   "object": "Case",
+   "api_name": "Escalation_Reason_Required",
+   "description": "Le motif d'escalade est obligatoire lorsqu'une requête est escaladée",
+   "error_condition_formula": "AND(IsEscalated, ISBLANK(TEXT(Escalation_Reason__c)))",
+   "error_message": "Veuillez indiquer le motif d'escalade.",
+   "error_location": "Escalation_Reason__c"
+  },
+  {
+   "object": "AI_Response_Suggestion__c",
+   "api_name": "Rejection_Reason_Required",
+   "description": "Le motif de rejet est obligatoire lorsqu'une suggestion est rejetée",
+   "error_condition_formula": "AND(ISPICKVAL(Status__c, 'Rejected'), ISBLANK(Rejection_Reason__c))",
+   "error_message": "Veuillez indiquer le motif de rejet de la suggestion.",
+   "error_location": "Rejection_Reason__c"
+  },
+  {
+   "object": "Case",
+   "api_name": "Closed_Case_Requires_Resolution",
+   "description": "Un Case fermé doit avoir un motif de résolution renseigné",
+   "error_condition_formula": "AND(IsClosed, ISBLANK(TEXT(Resolution_Reason__c)))",
+   "error_message": "Veuillez indiquer le motif de résolution du Case.",
+   "error_location": "Resolution_Reason__c"
+  }
+ ],
+ "evaluation": {
+  "decision": "ameliore",
+  "motifs": [],
+  "score_sans": 45.0,
+  "score_avec": 45.0,
+  "elements_origine": 3,
+  "elements_sans": 6,
+  "elements_avec": 4,
+  "livrable": "1128",
+  "chemin": "automation_design.validation_rules"
+ }
+}
