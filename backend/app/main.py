@@ -220,6 +220,11 @@ app.include_router(account.router, prefix=settings.API_V1_PREFIX)
 # porte deja son prefixe /api/studio.
 app.include_router(studio_chat.router)
 
+# Mission UI-S (05/12/2026) : studio en conversation — activité réelle d'une
+# exécution, consommation Opus et consentement complémentaire dans le fil.
+from app.api.routes import studio_fil
+app.include_router(studio_fil.router)
+
 # Environment routes (Section 6.2, 6.3, 6.4)
 
 # Exception handler for validation errors
