@@ -1,0 +1,249 @@
+{
+ "leves": [
+  {
+   "id": "GAP-001",
+   "element_type": "automation",
+   "element_value": "DH_SLA_Milestone_Violation_Action",
+   "uc_refs": [],
+   "citation": "DH_SLA_Milestone_Violation_Action"
+  },
+  {
+   "id": "GAP-002",
+   "element_type": "automation",
+   "element_value": "DH_SLA_Milestone_Warning_80",
+   "uc_refs": [],
+   "citation": "DH_SLA_Milestone_Warning_80"
+  },
+  {
+   "id": "GAP-003",
+   "element_type": "automation",
+   "element_value": "DH_CaseMilestone_Completion_Tracking",
+   "uc_refs": [],
+   "citation": "DH_CaseMilestone_Completion_Tracking"
+  },
+  {
+   "id": "GAP-021",
+   "element_type": "integration",
+   "element_value": "EmailServicesAddress",
+   "uc_refs": [],
+   "citation": "EmailServicesAddress"
+  },
+  {
+   "id": "GAP-022",
+   "element_type": "security",
+   "element_value": "CustomPermission",
+   "uc_refs": [],
+   "citation": "CustomPermission"
+  },
+  {
+   "id": "GAP-024",
+   "element_type": "ai_agent",
+   "element_value": "AiAuthoringBundle",
+   "uc_refs": [],
+   "citation": "AiAuthoringBundle"
+  },
+  {
+   "id": "GAP-025",
+   "element_type": "ai_agent",
+   "element_value": "AiEvaluationDefinition",
+   "uc_refs": [],
+   "citation": "AiEvaluationDefinition"
+  },
+  {
+   "id": "GAP-026",
+   "element_type": "ai_agent",
+   "element_value": "GenAiFunction",
+   "uc_refs": [],
+   "citation": "GenAiFunction"
+  },
+  {
+   "id": "GAP-027",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPlugin",
+   "uc_refs": [],
+   "citation": "GenAiPlugin"
+  },
+  {
+   "id": "GAP-028",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPlannerBundle",
+   "uc_refs": [],
+   "citation": "GenAiPlannerBundle"
+  },
+  {
+   "id": "GAP-029",
+   "element_type": "ai_agent",
+   "element_value": "GenAiPromptTemplate",
+   "uc_refs": [],
+   "citation": "GenAiPromptTemplate"
+  }
+ ],
+ "refuses": [
+  {
+   "id": "GAP-004",
+   "motif": "citation introuvable telle quelle dans la conception",
+   "citation": "DH_Case_Entitlement_Assignment"
+  },
+  {
+   "id": "GAP-005",
+   "motif": "citation introuvable telle quelle dans la conception",
+   "citation": "DH_GDPR_AnonymizationBatch"
+  },
+  {
+   "id": "GAP-006",
+   "motif": "citation introuvable telle quelle dans la conception",
+   "citation": "DH_VR_Case_Closed_Requires_Resolution"
+  },
+  {
+   "id": "GAP-023",
+   "motif": "citation introuvable telle quelle dans la conception",
+   "citation": "BotVersion"
+  }
+ ],
+ "restants": [
+  {
+   "id": "GAP-004",
+   "element_type": "automation",
+   "element_value": "DH_Case_Entitlement_Assignment",
+   "uc_refs": [],
+   "what_is_missing": "Un flow (non nommé) est manquant. Aucun flow n'assigne automatiquement l'Entitlement au Case, ce qui est un prérequis au déclenchement du SlaProcess et des CaseMilestone.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-005",
+   "element_type": "automation",
+   "element_value": "DH_GDPR_AnonymizationBatch",
+   "uc_refs": [],
+   "what_is_missing": "Une automatisation Apex est manquante. Aucune classe Apex ne traite l'anonymisation RGPD, alors que l'objet GDPR_Anonymization_Log__c existe.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-006",
+   "element_type": "automation",
+   "element_value": "DH_VR_Case_Closed_Requires_Resolution",
+   "uc_refs": [],
+   "what_is_missing": "Une validation rule est manquante. Aucune validation rule n'est définie sur Case pour protéger la clôture.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-007",
+   "element_type": "data_model",
+   "element_value": "Asset",
+   "uc_refs": [],
+   "what_is_missing": "L'objet standard Asset n'est pas déclaré dans le data model. Il est nécessaire pour lier un Case au produit installé du client.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-008",
+   "element_type": "data_model",
+   "element_value": "Contract",
+   "uc_refs": [],
+   "what_is_missing": "L'objet standard Contract n'est pas déclaré dans le data model. Il est nécessaire pour porter les termes contractuels du support.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-009",
+   "element_type": "data_model",
+   "element_value": "Order",
+   "uc_refs": [],
+   "what_is_missing": "L'objet standard Order n'est pas déclaré dans le data model.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-010",
+   "element_type": "data_model",
+   "element_value": "Product2",
+   "uc_refs": [],
+   "what_is_missing": "L'objet standard Product2 n'est pas déclaré dans le data model. Il est nécessaire pour Asset et pour EntitlementTemplate.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-011",
+   "element_type": "data_model",
+   "element_value": "EntitlementTemplate",
+   "uc_refs": [],
+   "what_is_missing": "L'objet EntitlementTemplate n'est pas déclaré. Il est nécessaire pour créer automatiquement les Entitlement à partir d'un Product2.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-012",
+   "element_type": "data_model",
+   "element_value": "ContentDocument",
+   "uc_refs": [],
+   "what_is_missing": "L'objet ContentDocument n'est pas déclaré. Seul ContentDocumentLink est présent, alors que les fichiers joints aux Case sont portés par ContentDocument.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-013",
+   "element_type": "data_model",
+   "element_value": "ContentVersion",
+   "uc_refs": [],
+   "what_is_missing": "L'objet ContentVersion n'est pas déclaré. Il est nécessaire pour la création et le versionnage de fichiers.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-014",
+   "element_type": "data_model",
+   "element_value": "KnowledgeArticle",
+   "uc_refs": [],
+   "what_is_missing": "L'objet KnowledgeArticle n'est pas déclaré. Seuls Knowledge__kav et CaseArticle sont présents.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-015",
+   "element_type": "data_model",
+   "element_value": "KnowledgeArticleVersion",
+   "uc_refs": [],
+   "what_is_missing": "L'objet KnowledgeArticleVersion n'est pas déclaré. Il est nécessaire pour les requêtes cross-type sur les versions d'articles.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-016",
+   "element_type": "data_model",
+   "element_value": "CaseShare",
+   "uc_refs": [],
+   "what_is_missing": "L'objet CaseShare n'est pas déclaré. Il est nécessaire pour documenter le partage des Case si le OWD est Private.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-017",
+   "element_type": "data_model",
+   "element_value": "GroupMember",
+   "uc_refs": [],
+   "what_is_missing": "L'objet GroupMember n'est pas déclaré. Il est nécessaire pour la gestion des membres de queues de support (Support_Queue_Setting__mdt).",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-018",
+   "element_type": "data_model",
+   "element_value": "UserRole",
+   "uc_refs": [],
+   "what_is_missing": "L'objet UserRole n'est pas déclaré. Il est nécessaire pour la hiérarchie de rôles et le partage des Case.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-019",
+   "element_type": "data_model",
+   "element_value": "LeadHistory",
+   "uc_refs": [],
+   "what_is_missing": "L'objet LeadHistory n'est pas déclaré. Il est nécessaire pour l'audit des changements de qualification du Lead (Lead_Qualification_Settings__mdt).",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-020",
+   "element_type": "data_model",
+   "element_value": "MessagingSession",
+   "uc_refs": [],
+   "what_is_missing": "L'objet MessagingSession n'est pas déclaré. Il est nécessaire pour les conversations de messagerie liées aux Case.",
+   "severity": "high"
+  },
+  {
+   "id": "GAP-023",
+   "element_type": "ai_agent",
+   "element_value": "BotVersion",
+   "uc_refs": [],
+   "what_is_missing": "Le metadata BotVersion n'est pas déclaré. Il est nécessaire pour versionner l'agent Agentforce qui utilise DH_Agent_Get_Case_Context et DH_Agent_Record_Topic.",
+   "severity": "high"
+  }
+ ]
+}

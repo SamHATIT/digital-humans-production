@@ -1,0 +1,60 @@
+22:44:51 base jetable f4_questions_bolt_1796510691 profil test_gpu_complet
+22:44:55 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+22:46:22 question groupée : statut=repondu motif=None tour=1 crédits=18 modèle=nemotron-bolt 86.0 s ; troncatures 0
+22:46:22 vérification par script : 11 levés, 4 refusés, 18 restants
+22:46:22    LEVÉ  GAP-001 DH_SLA_Milestone_Violation_Action ← « DH_SLA_Milestone_Violation_Action »
+22:46:22    LEVÉ  GAP-002 DH_SLA_Milestone_Warning_80 ← « DH_SLA_Milestone_Warning_80 »
+22:46:22    LEVÉ  GAP-003 DH_CaseMilestone_Completion_Tracking ← « DH_CaseMilestone_Completion_Tracking »
+22:46:22    LEVÉ  GAP-021 EmailServicesAddress ← « EmailServicesAddress »
+22:46:22    LEVÉ  GAP-022 CustomPermission ← « CustomPermission »
+22:46:22    LEVÉ  GAP-024 AiAuthoringBundle ← « AiAuthoringBundle »
+22:46:22    LEVÉ  GAP-025 AiEvaluationDefinition ← « AiEvaluationDefinition »
+22:46:22    LEVÉ  GAP-026 GenAiFunction ← « GenAiFunction »
+22:46:22    LEVÉ  GAP-027 GenAiPlugin ← « GenAiPlugin »
+22:46:22    LEVÉ  GAP-028 GenAiPlannerBundle ← « GenAiPlannerBundle »
+22:46:22    LEVÉ  GAP-029 GenAiPromptTemplate ← « GenAiPromptTemplate »
+22:46:22    REFUS GAP-004 citation introuvable telle quelle dans la conception « DH_Case_Entitlement_Assignment »
+22:46:22    REFUS GAP-005 citation introuvable telle quelle dans la conception « DH_GDPR_AnonymizationBatch »
+22:46:22    REFUS GAP-006 citation introuvable telle quelle dans la conception « DH_VR_Case_Closed_Requires_Resolution »
+22:46:22    REFUS GAP-023 citation introuvable telle quelle dans la conception « BotVersion »
+22:46:22    RESTE GAP-004 DH_Case_Entitlement_Assignment | Marcus : present — Couvre le service d'affectation des droits DH_CaseEntitlementService (invocable depuis le Flow before-save d'attribution) et le Flow DH_Case_Offer_Pri
+22:46:22    RESTE GAP-005 DH_GDPR_AnonymizationBatch | Marcus : present — Couvre le batch Apex CaseAnonymizationBatch exécuté par CaseAnonymizationScheduler (automation_design > scheduled_jobs).
+22:46:22    RESTE GAP-006 DH_VR_Case_Closed_Requires_Resolution | Marcus : present — Couvre la règle de validation Case_Closed_Requires_Resolution qui impose un résumé de résolution avant la clôture (validation_rules).
+22:46:22    RESTE GAP-007 Asset | Marcus : manquant — Asset est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-008 Contract | Marcus : manquant — Contract est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-009 Order | Marcus : manquant — Order est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-010 Product2 | Marcus : manquant — Product2 est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-011 EntitlementTemplate | Marcus : manquant — EntitlementTemplate est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-012 ContentDocument | Marcus : manquant — ContentDocument est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-013 ContentVersion | Marcus : manquant — ContentVersion est cité uniquement de manière indirecte (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-014 KnowledgeArticle | Marcus : manquant — KnowledgeArticle est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-015 KnowledgeArticleVersion | Marcus : manquant — KnowledgeArticleVersion est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-016 CaseShare | Marcus : manquant — CaseShare est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-017 GroupMember | Marcus : manquant — GroupMember est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-018 UserRole | Marcus : manquant — UserRole est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-019 LeadHistory | Marcus : manquant — LeadHistory est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-020 MessagingSession | Marcus : manquant — MessagingSession est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé.
+22:46:22    RESTE GAP-023 BotVersion | Marcus : present — Couvre l'AiAuthoringBundle DH_Support_Agent qui définit l'Agent Script (.agent) et le GenAiPlannerBundle généré à la publication (agentforce_design > 
+22:46:22 fil :  [('emma', 'question_agent'), ('emma', 'reponse_agent'), ('marcus', 'question_agent'), ('marcus', 'reponse_agent')]
+22:48:42 Emma 1217 : programme 91.5 % → final 91.5 % ; questions [{'statut': 'repondu', 'tour': 1, 'credits': 13, 'modele': 'nemotron-bolt', 'duree_s': 50.2, 'leves': 0, 'refusees': 3}] ; 140.5 s ; troncatures 0
+22:48:42    REFUS E-001 emma citation introuvable telle quelle dans la conception
+22:48:42    REFUS E-002 emma la citation ne nomme pas « EntitlementTemplate »
+22:48:42    REFUS E-001 marcus citation introuvable telle quelle dans la conception
+22:48:42    REFUS E-002 marcus la citation ne nomme pas « EntitlementTemplate »
+22:48:42    REFUS E-009 marcus la citation ne nomme pas « KnowledgeArticle »
+22:48:42    RESTE E-001 AiAuthoringBundle AiAuthoringBundle
+22:48:42    RESTE E-002 EntitlementTemplate EntitlementTemplate
+22:48:42    RESTE E-003 CustomObject Asset
+22:48:42    RESTE E-004 CustomObject BotVersion
+22:48:42    RESTE E-005 CustomObject ContentDocument
+22:48:42    RESTE E-006 CustomObject ContentVersion
+22:48:42    RESTE E-007 CustomObject Contract
+22:48:42    RESTE E-008 CustomObject EmailServicesAddress
+22:48:42    RESTE E-009 CustomObject KnowledgeArticle
+22:48:42    RESTE E-010 CustomObject KnowledgeArticleVersion
+22:48:42    RESTE E-011 CustomObject LeadHistory
+22:48:42    RESTE E-012 CustomObject MessagingSession
+22:48:42    RESTE E-013 CustomObject Order
+22:48:42    RESTE E-014 CustomObject Product2
+22:48:42 coût total du rejeu : 0.0000 USD (3 appels dans llm_interactions)
+22:48:46 base jetable détruite f4_questions_bolt_1796510691

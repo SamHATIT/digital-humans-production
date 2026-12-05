@@ -216,7 +216,8 @@ def test_f41_emma_demande_a_marcus_et_leve_le_faux_ecart_par_citation_verifiee(d
     Marcus répond avec un passage de SA conception qui le nomme : l'écart est levé, source Marcus."""
     def rep(ecarts):
         ident = next(e["id"] for e in ecarts if e["element_value"] == "KnowledgeArticleVersion")
-        return {"ecarts": [{"id": ident, "statut": "present", "citation": "KnowledgeArticleVersionId"}]}
+        return {"ecarts": [{"id": ident, "statut": "present",
+                            "citation": '"to":"Knowledge__kav","type":"Lookup","field":"KnowledgeArticleVersionId"'}]}
     med = _FauxMediateur(rep)
     sans = _valider(data, monkeypatch, None)
     avec = _valider(data, monkeypatch, med)
@@ -270,3 +271,28 @@ def test_f41_marcus_mode_answer_question(data, monkeypatch):
     assert "Où est KnowledgeArticleVersion ?" in vus["prompt"] and "E-010" in vus["prompt"]
     assert "Knowledge__kav" in vus["prompt"]                         # la conception est dans le prompt
     assert vus["max_tokens"] <= 8000
+
+
+# ── Rejeu Bolt du 05/12 (F4) : une citation réduite au nom ne prouve rien ───
+
+def test_f41_citation_reduite_au_nom_de_l_element_est_refusee(data):
+    """Rejeu Bolt (preuves-f4/rejeu_questions_bolt) : Marcus « cite » `DH_SLA_Milestone_Violation_Action`,
+    le nom seul. Le script F2.5 l'acceptait : le nom figure dans la conception. Cela prouve que le nom
+    apparaît, pas que l'élément est couvert. Une citation doit porter du contexte autour du nom."""
+    from app.services.couverture_typee import verifier_reponse_modele
+    conception = contenu_livrable(data, 1222)
+    ecart = [{"id": "GAP-001", "element_type": "automation", "element_value": "DH_SLA_Milestone_Violation_Action"}]
+    nu = verifier_reponse_modele(ecart, {"ecarts": [{"id": "GAP-001", "statut": "present",
+                                                     "citation": "DH_SLA_Milestone_Violation_Action"}]}, conception)
+    assert nu["leves"] == [] and "réduite au nom" in nu["refuses"][0]["motif"]
+    guillemets = verifier_reponse_modele(ecart, {"ecarts": [{"id": "GAP-001", "statut": "present",
+                                                             "citation": '"DH_SLA_Milestone_Violation_Action"'}]},
+                                         conception)
+    assert guillemets["leves"] == []
+    # contrôle positif : un vrai passage de 1222 qui nomme le flow et dit ce qu'il est
+    passage = '"api_name":"DH_SLA_Milestone_Violation_Action"'
+    from app.services.couverture_typee import texte_conception
+    assert passage in texte_conception(conception)
+    ok = verifier_reponse_modele(ecart, {"ecarts": [{"id": "GAP-001", "statut": "present", "citation": passage}]},
+                                 conception)
+    assert [l["id"] for l in ok["leves"]] == ["GAP-001"]

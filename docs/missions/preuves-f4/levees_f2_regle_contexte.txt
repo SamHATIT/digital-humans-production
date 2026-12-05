@@ -1,0 +1,7 @@
+rejeu_bolt E-006 ContentVersion True "Pièces jointes → ContentVersion liées à l'EmailMessage"
+rejeu_sonnet E-001 AiAuthoringBundle True 'décrit en Agent Script (AiAuthoringBundle)'
+rejeu_sonnet E-005 ContentDocument True "Relie les pièces jointes (ContentDocument) à l'EmailMessage"
+rejeu_sonnet E-006 ContentVersion True "Pièces jointes → ContentVersion liées à l'EmailMessage"
+rejeu_sonnet E-007 Contract True 'Aucun accès aux objets Order, Contract ou Opportunity en écriture'
+rejeu_sonnet E-012 MessagingSession True 'et non par MessagingSession'
+rejeu_sonnet E-013 Order True 'Aucun accès aux objets Order, Contract ou Opportunity en écriture'

@@ -1,0 +1,188 @@
+{
+ "statut": "repondu",
+ "reponse": {
+  "reponse": "Voici le couvert de chaque élément de ta liste, d'après la conception ARCH-001. Les éléments de type data_model et integration sont absents de la conception, sauf ceux cités explicitement comme non modélisés ou utilisés.",
+  "ecarts": [
+   {
+    "id": "GAP-001",
+    "statut": "present",
+    "citation": "DH_SLA_Milestone_Violation_Action",
+    "explication": "Couvre l'action de jalon de type Flow à 100 % du jalon 'Première réponse' dans les cinq processus DH_SLA_* (milestone_flow_actions)."
+   },
+   {
+    "id": "GAP-002",
+    "statut": "present",
+    "citation": "DH_SLA_Milestone_Warning_80",
+    "explication": "Couvre l'action de jalon de type Flow à 80 % du jalon 'Première réponse' dans les cinq processus DH_SLA_* (milestone_flow_actions)."
+   },
+   {
+    "id": "GAP-003",
+    "statut": "present",
+    "citation": "DH_CaseMilestone_Completion_Tracking",
+    "explication": "Couvre le Flow record-triggered sur Case qui détecte la complétion du jalon 'Première réponse' et clôt la violation SLA (automation_design > flows)."
+   },
+   {
+    "id": "GAP-004",
+    "statut": "present",
+    "citation": "DH_Case_Entitlement_Assignment",
+    "explication": "Couvre le service d'affectation des droits DH_CaseEntitlementService (invocable depuis le Flow before-save d'attribution) et le Flow DH_Case_Offer_Priority_Assignment (automation_design > apex_classes et flows)."
+   },
+   {
+    "id": "GAP-005",
+    "statut": "present",
+    "citation": "DH_GDPR_AnonymizationBatch",
+    "explication": "Couvre le batch Apex CaseAnonymizationBatch exécuté par CaseAnonymizationScheduler (automation_design > scheduled_jobs)."
+   },
+   {
+    "id": "GAP-006",
+    "statut": "present",
+    "citation": "DH_VR_Case_Closed_Requires_Resolution",
+    "explication": "Couvre la règle de validation Case_Closed_Requires_Resolution qui impose un résumé de résolution avant la clôture (validation_rules)."
+   },
+   {
+    "id": "GAP-007",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Asset est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-008",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Contract est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-009",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Order est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-010",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "Product2 est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-011",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "EntitlementTemplate est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-012",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "ContentDocument est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-013",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "ContentVersion est cité uniquement de manière indirecte (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-014",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "KnowledgeArticle est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-015",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "KnowledgeArticleVersion est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-016",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "CaseShare est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-017",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "GroupMember est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-018",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "UserRole est cité uniquement comme non modélisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-019",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "LeadHistory est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-020",
+    "statut": "manquant",
+    "citation": "",
+    "explication": "MessagingSession est cité uniquement comme non utilisé (unmodified_standard_objects_cited) ; aucun champ ni comportement n'est modélisé."
+   },
+   {
+    "id": "GAP-021",
+    "statut": "present",
+    "citation": "EmailServicesAddress",
+    "explication": "Couvre l'adresse de service Email-to-Case DH_Support_Email_To_Case (platform_metadata_components) et l'adresse de routage DH_Support_EmailToCase (integration_points)."
+   },
+   {
+    "id": "GAP-022",
+    "statut": "present",
+    "citation": "CustomPermission",
+    "explication": "Couvre les Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User (platform_metadata_components > custom_permissions et custom_permissions)."
+   },
+   {
+    "id": "GAP-023",
+    "statut": "present",
+    "citation": "BotVersion",
+    "explication": "Couvre l'AiAuthoringBundle DH_Support_Agent qui définit l'Agent Script (.agent) et le GenAiPlannerBundle généré à la publication (agentforce_design > ai_authoring_bundle et gen_ai_planner_bundle)."
+   },
+   {
+    "id": "GAP-024",
+    "statut": "present",
+    "citation": "AiAuthoringBundle",
+    "explication": "Couvre l'AiAuthoringBundle DH_Support_Agent (agentforce_design > ai_authoring_bundle)."
+   },
+   {
+    "id": "GAP-025",
+    "statut": "present",
+    "citation": "AiEvaluationDefinition",
+    "explication": "Couvre l'AiEvaluationDefinition DH_Support_Agent_Tests (agentforce_design > ai_evaluation_definition)."
+   },
+   {
+    "id": "GAP-026",
+    "statut": "present",
+    "citation": "GenAiFunction",
+    "explication": "Couvre les GenAiFunction DH_ResponseProposalAction, DH_CaseSummaryAction, DH_ClassifyCaseAction, DH_KnowledgeSearchAction, DH_CustomerOfferAction (platform_metadata_components)."
+   },
+   {
+    "id": "GAP-027",
+    "statut": "present",
+    "citation": "GenAiPlugin",
+    "explication": "Couvre les GenAiPlugin DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale (platform_metadata_components)."
+   },
+   {
+    "id": "GAP-028",
+    "statut": "present",
+    "citation": "GenAiPlannerBundle",
+    "explication": "Couvre le GenAiPlannerBundle DH_Support_Agent_Planner (agentforce_design > gen_ai_planner_bundle)."
+   },
+   {
+    "id": "GAP-029",
+    "statut": "present",
+    "citation": "GenAiPromptTemplate",
+    "explication": "Couvre les GenAiPromptTemplate DH_Draft_Reply, DH_Case_Summary, DH_Case_Classification (platform_metadata_components et agentforce_design > gen_ai_prompt_templates)."
+   }
+  ]
+ },
+ "tour": 1,
+ "de": "emma",
+ "a": "marcus",
+ "credits": 18,
+ "modele": "nemotron-bolt",
+ "duree_s": 86.0
+}

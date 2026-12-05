@@ -747,6 +747,15 @@ def citation_retrouvee(citation: str, conception: Dict[str, Any]) -> bool:
     return any(citation in s for s in chaines)
 
 
+#: Caractères alphanumériques exigés dans la citation EN PLUS du nom de l'élément (F4).
+CONTEXTE_MIN = 6
+
+
+def _contexte_hors_nom(citation: str, nom: str) -> int:
+    reste = re.sub(re.escape(nom), "", citation, flags=re.I) if nom else citation
+    return len(re.findall(r"[0-9A-Za-zÀ-ÿ]", reste))
+
+
 def verifier_reponse_modele(ecarts: List[Dict[str, Any]], reponse: Any,
                             conception: Dict[str, Any]) -> Dict[str, Any]:
     """Applique la réponse du modèle aux écarts du programme, sous contrôle.
@@ -780,6 +789,10 @@ def verifier_reponse_modele(ecarts: List[Dict[str, Any]], reponse: Any,
                                 "citation": citation})
             elif nom.lower() not in citation.lower():
                 refuses.append({"id": ident, "motif": f"la citation ne nomme pas « {nom} »", "citation": citation})
+            elif _contexte_hors_nom(citation, nom) < CONTEXTE_MIN:
+                # F4 (rejeu Bolt du 05/12) : le nom seul prouve qu'il apparaît, pas qu'il est couvert.
+                refuses.append({"id": ident, "motif": f"citation réduite au nom « {nom} » : il faut le passage "
+                                                      "qui le définit ou l'utilise", "citation": citation})
             else:
                 leves.append({"id": ident, "element_type": e.get("element_type"), "element_value": nom,
                               "uc_refs": e.get("uc_refs"), "citation": citation})
