@@ -68,6 +68,13 @@ const LIVRABLES: Record<string, [string, string]> = {
   architect_gap_analysis: ['Gap analysis delivered', 'Analyse des écarts remise'],
   architect_wbs: ['WBS delivered', 'WBS remis'],
   research_analyst_sds_document: ['SDS delivered', 'SDS remis'],
+  apex_apex_specifications: ['Apex specifications delivered', 'Spécifications Apex remises'],
+  lwc_lwc_specifications: ['LWC specifications delivered', 'Spécifications LWC remises'],
+  admin_admin_specifications: ['Configuration specifications delivered', 'Spécifications de configuration remises'],
+  qa_qa_specifications: ['Test specifications delivered', 'Spécifications de test remises'],
+  devops_devops_specifications: ['Deployment specifications delivered', 'Spécifications de déploiement remises'],
+  data_data_specifications: ['Data specifications delivered', 'Spécifications de données remises'],
+  trainer_trainer_specifications: ['Training specifications delivered', 'Spécifications de formation remises'],
 };
 
 export function libelleMode(mode: string | null | undefined, lang: 'fr' | 'en'): string {
@@ -87,6 +94,17 @@ export function nomModele(id: string | null | undefined): string {
   const m = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/.exec(id || '');
   if (!m) return id || '';
   return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`;
+}
+
+/**
+ * Modèle à montrer dans l'en-tête : celui du dernier appel LLM d'agent. Les
+ * échanges de chat et les étapes journalisées « (no LLM) » (assemblage du SDS)
+ * ne sont pas des appels de modèle.
+ */
+export function modeleEnTete(evenements: EvenementActivite[]): string | null {
+  const appels = evenements.filter((e): e is Extract<EvenementActivite, { type: 'appel' }> =>
+    e.type === 'appel' && !!e.modele && !/\bno LLM\b/i.test(e.modele) && !e.mode?.startsWith('chat'));
+  return appels.at(-1)?.modele ?? null;
 }
 
 const nb = (n: number | null | undefined, lang: 'fr' | 'en') =>

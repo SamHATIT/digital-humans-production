@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { construireActes, acteDeEtat, type Transition } from '../src/studio/logique/actes.ts';
 import { choisirMode } from '../src/studio/logique/mode.ts';
-import { lignesParActe, libelleMode, type EvenementActivite } from '../src/studio/logique/activite.ts';
+import { lignesParActe, libelleMode, libelleLivrable, modeleEnTete, type EvenementActivite } from '../src/studio/logique/activite.ts';
 import { analyserMention, suggestionsMention, destinataire } from '../src/studio/logique/mentions.ts';
 import { carteConsentement } from '../src/studio/logique/consentement.ts';
 import { preremplirCadrage, contradictionsCadrage } from '../src/studio/logique/cadrage.ts';
@@ -171,6 +171,8 @@ test('carteConsentement : seulement sur alerte, avec les chiffres servis', () =>
   assert.equal(c.plafond, 6720);
   assert.equal(c.supplement, 1920);
   assert.equal(c.pourcentage, 88);
+  assert.equal(c.indisponible, null);
+  assert.match(carteConsentement({ ...conso, complements_indisponibles: 'table absente : migration 030s' })!.indisponible!, /030s/);
   assert.equal(carteConsentement({ ...conso, alerte: false }), null);
   assert.equal(carteConsentement(null), null);
 });
@@ -303,4 +305,52 @@ test('les heures sans fuseau (state_history) sont lues en UTC, comme celles de l
     const g = l([appel], H196, []);
     assert.equal(g[0].acte, 'cas');
   } finally { process.env.TZ = tzAvant; }
+});
+
+test('etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne', async () => {
+  const { etatsAtelier, phraseGeste } = await import('../src/studio/logique/atelier.ts');
+  const m = (contenu: string, at: string, role: 'user' | 'assistant' = 'user', agent = 'ba') => ({ role, agent, contenu, at });
+  const e = etatsAtelier([
+    m(phraseGeste('valider', 'UC-015-01', 'fr'), '2026-12-05T17:00:00'),
+    m(phraseGeste('annoter', 'UC-016-01', 'fr') + ' trop vague', '2026-12-05T17:01:00'),
+    m(phraseGeste('reprendre', 'UC-018-01', 'fr') + ' fusionner avec 02', '2026-12-05T17:02:00'),
+    m(phraseGeste('annoter', 'UC-015-01', 'fr') + ' finalement', '2026-12-05T17:03:00'),
+    // Contrôles négatifs : réponse d’agent, autre agent, simple citation sans geste.
+    m(phraseGeste('valider', 'UC-019-01', 'fr'), '2026-12-05T17:04:00', 'assistant'),
+    m(phraseGeste('valider', 'UC-019-02', 'fr'), '2026-12-05T17:04:00', 'user', 'architect'),
+    m('UC-019-03 me semble bien', '2026-12-05T17:05:00'),
+  ], 'ba');
+  assert.equal(e.get('UC-015-01'), 'annote');
+  assert.equal(e.get('UC-016-01'), 'annote');
+  assert.equal(e.get('UC-018-01'), 'reprise');
+  assert.equal(e.get('UC-019-01'), undefined);
+  assert.equal(e.get('UC-019-02'), undefined);
+  assert.equal(e.get('UC-019-03'), undefined);
+  assert.equal(phraseGeste('valider', 'UC-1', 'en'), 'I validate UC-1.');
+});
+
+test('en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat', () => {
+  const appel = (id: number, modele: string | null, mode: string, fin: string) =>
+    ({ type: 'appel', id, agent: 'research_analyst', agent_brut: 'emma', mode, objet: null, modele,
+      jetons_entree: 1, jetons_sortie: 1, duree_s: 1, debut: fin, fin, succes: true, erreur: null }) as EvenementActivite;
+  // Exécution 196 : le dernier enregistrement est « build_sds (no LLM) ».
+  const evts = [
+    appel(1, 'claude-opus-5-5', 'write_sds', '2026-12-04T16:55:00'),
+    appel(2, 'claude-sonnet-5-5', 'chat_openui', '2026-12-04T16:56:00'),
+    appel(3, 'build_sds (no LLM)', 'build', '2026-12-04T16:57:00'),
+  ];
+  assert.equal(modeleEnTete(evts), 'claude-opus-5-5');
+  // Contrôle positif : un vrai modèle plus récent l'emporte.
+  assert.equal(modeleEnTete([...evts, appel(4, 'claude-sonnet-5-5', 'spec', '2026-12-04T16:58:00')]), 'claude-sonnet-5-5');
+  assert.equal(modeleEnTete([]), null);
+});
+
+test('livrables des experts : un libellé lisible, jamais le type brut ; inconnu dit comme tel', () => {
+  // Types réels de l'exécution 196.
+  assert.equal(libelleLivrable('qa_qa_specifications', 'fr'), 'Spécifications de test remises');
+  assert.equal(libelleLivrable('devops_devops_specifications', 'fr'), 'Spécifications de déploiement remises');
+  assert.equal(libelleLivrable('data_data_specifications', 'fr'), 'Spécifications de données remises');
+  assert.equal(libelleLivrable('trainer_trainer_specifications', 'en'), 'Training specifications delivered');
+  // Contrôle : un type inconnu reste visible tel quel (pas de libellé deviné).
+  assert.equal(libelleLivrable('zz_inconnu', 'fr'), 'Livrable remis : zz_inconnu');
 });

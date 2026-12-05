@@ -14,6 +14,8 @@ export interface ConsommationOpus {
   bascule_sonnet: boolean;
   supplement_propose: number;
   texte_version: string;
+  /** Motif servi quand la table des compléments manque (migration non appliquée). */
+  complements_indisponibles?: string | null;
 }
 
 export interface CarteConsentement {
@@ -25,6 +27,7 @@ export interface CarteConsentement {
   supplement: number;
   pourcentage: number;
   texteVersion: string;
+  indisponible: string | null;
 }
 
 export function carteConsentement(c: ConsommationOpus | null | undefined): CarteConsentement | null {
@@ -38,5 +41,6 @@ export function carteConsentement(c: ConsommationOpus | null | undefined): Carte
     supplement: c.supplement_propose,
     pourcentage: c.plafond ? Math.round((c.consommes / c.plafond) * 100) : 0,
     texteVersion: c.texte_version,
+    indisponible: c.complements_indisponibles ?? null,
   };
 }

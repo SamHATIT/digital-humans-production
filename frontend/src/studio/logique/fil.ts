@@ -61,5 +61,9 @@ export function construireFil(e: {
     if (a.type === 'separateur' || b.type === 'separateur') return a.type === 'separateur' ? -1 : 1;
     return t(a.at) - t(b.at) || a.rang - b.rang;
   });
-  return entrees.map(({ rang: _r, ...x }) => x as EntreeFil);
+  return entrees.map((x) => {
+    const { rang, ...entree } = x;
+    void rang;
+    return entree as EntreeFil;
+  });
 }
