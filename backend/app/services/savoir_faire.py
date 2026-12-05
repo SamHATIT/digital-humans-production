@@ -481,8 +481,9 @@ def evaluer_non_regression(c: Candidat, conception: Dict, sans: Any, avec: Any,
     attendu = (c.controle or {}).get("motif_attendu")
     if interdit and re.search(interdit, texte_avec):
         motifs.append(f"motif interdit encore présent : /{interdit}/")
-    if attendu and not re.search(attendu, texte_avec):
-        motifs.append(f"motif attendu absent : /{attendu}/")
+    interdit_origine = bool(interdit and re.search(interdit, json.dumps(origine, ensure_ascii=False)))
+    if attendu and interdit_origine and not re.search(attendu, texte_avec):
+        motifs.append(f"motif attendu absent là où l'erreur figurait : /{attendu}/")
     ucs = use_cases if use_cases is not None else []
     r_sans = couverture_typee.calculer(_poser_chemin(conception, chemin, sans), ucs, exigences or [], [])
     r_avec = couverture_typee.calculer(_poser_chemin(conception, chemin, avec), ucs, exigences or [], [])
@@ -690,3 +691,10 @@ def ou_a_servi(db, nom: str) -> List[Dict[str, Any]]:
                 sortie.append({"livrable_id": d.id, "execution_id": d.execution_id,
                                "type": d.deliverable_type, "version": s.get("version")})
     return sortie
+
+
+def bloc_candidat(c: Candidat, fiche: str = "", citation: str = "") -> str:
+    """Bloc d'une leçon CANDIDATE, pour le rejeu de non-régression (même forme qu'une admise)."""
+    return bloc_prompt([Lecon(nom=c.nom, version="candidate", statut="candidate", titre=c.titre, regle=c.regle,
+                              agents=c.agents, modes=c.modes, mots_cles=c.mots_cles, citation=citation,
+                              fiche=fiche)])

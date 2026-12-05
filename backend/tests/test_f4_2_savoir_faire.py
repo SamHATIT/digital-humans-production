@@ -346,3 +346,14 @@ def test_f42_appel_plateforme_refuse_hors_compte_plateforme_ou_avec_execution(db
     with pytest.raises(ConsentementOpusConfigError):
         _appel_validateur(u, execution_id=196)                 # jamais sur une exécution client
     assert transport == []
+
+
+def test_f42_non_regression_neutre_sur_un_livrable_sans_l_erreur():
+    """Livrable passé sans règle sur Case.Status (ex. exécution 148) : la leçon ne doit rien y
+    changer. Le motif attendu n'est exigé que là où le motif interdit figurait à l'origine."""
+    from app.services import savoir_faire as sf
+    regles = _regles("AND(ISPICKVAL(Status__c, 'Closed'), ISBLANK(Narrative__c))")
+    conception = {"data_model": {"validation_rules": regles}}
+    r = sf.evaluer_non_regression(candidat_isclosed(), conception, sans=copy.deepcopy(regles),
+                                  avec=copy.deepcopy(regles), chemin="data_model.validation_rules")
+    assert r["decision"] == "neutre", r
