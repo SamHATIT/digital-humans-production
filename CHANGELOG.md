@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-05 — Le coffre Salesforce derrière un interrupteur, comparé au RAG (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_COFFRE_INTERRUPTEUR.md`.
+
+- **K2** (`14997aa`) : `DH_SOURCE_CONNAISSANCE` = `rag` (défaut, identique à l'octet) | `coffre` | `mixte`. Une
+  valeur inconnue, ou un coffre absent ou vide, arrête le démarrage du backend et du worker. Index BM25 du coffre
+  (`coffre_service.py`), construit une fois en tâche de fond. Chaque extrait cite sa source (`coffre:<fiche>`,
+  `projet:…`, `rag:…`), et la non-couverture est dite dans le prompt. Les documents privés du projet restent
+  cloisonnés. Aucun agent n'est modifié.
+- **K3** (`690a460`, `14997aa`) : référence à l'octet de 112 contextes RAG capturée avant toute modification ;
+  28 tests rouges d'abord (24 échecs) ; 10 mutations détectées. Suite complète : `1513 passed, 29 skipped,
+  7 xfailed` (référence `8129f2e` : `1455 / 57 / 7`, écart expliqué).
+- **K4** (Bolt génère, Inkling juge à l'aveugle, à titre indicatif) : égalité en vue réaliste (26 contre 26) ; le RAG
+  devant en vue potentiel (61 contre 31) ; avec des extraits de 6 000 caractères, le coffre repasse devant sur
+  l'Apex (29 contre 9). Le script Sonnet/Opus est prêt et n'a pas été lancé.
+- **K5** : Marcus en mode coffre (exécution 194) puis en mode rag (exécution 195) sur des copies de 186 ; la source
+  est citée dans le prompt tracé. L'environnement est remis à `rag`.
+- **Recommandation** : garder `rag` le 05/12.
+- **Aucun appel de génération Anthropic.**
+
 ## 2026-12-04 — Chat OpenUI : cache d'une heure et contexte du projet mis en cache (décision de Sam)
 
 Branche `ui/interface-adaptative`, non déployée, derrière `DH_OPENUI_CHAT` (désactivé par défaut).

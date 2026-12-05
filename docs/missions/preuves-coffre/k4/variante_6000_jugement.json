@@ -1,0 +1,595 @@
+{
+ "APEX-01": {
+  "coffre": 7.67,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "A provides a concrete, syntactically valid trigger/handler skeleton with the correct recursion-guard API (Trigger.isRecursive) and accurate governor-limit figures, while B describes an unverifiable framework without any executable code or concrete bulkified implementation.",
+  "erreurs_coffre": [
+   "Handler body is a skeleton with no actual bulkified logic (no Set<Id> collection, single SOQL, single DML)",
+   "Trigger.isRecursive is a coarse guard and does not prevent recursion triggered through other triggers/processes; a static boolean or framework-level guard is more robust"
+  ],
+  "erreurs_rag": [
+   "Framework-specific details (default max 5, clearMaxLoopCount setting max to -1, loopCountMap keyed by handler class name) are unverifiable and not standard Salesforce API",
+   "No concrete code example of a subclass implementing beforeInsert()/beforeUpdate() combining bulkification with the recursion guard",
+   "Does not state the exact SOQL limit number explicitly beyond 'exceeding 100 queries'"
+  ],
+  "essais_rates": []
+ },
+ "APEX-02": {
+  "coffre": 9.0,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "A is more complete and precise, covering the shared 24-hour async limit, flex queue behavior, batch chunk/scope limits, callout limits, and explicitly flagging what is missing for Queueable Apex, while B is vaguer and slightly imprecise.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Conflates active and queued batch jobs ('up to 5 queued or active concurrently'); docs describe 5 active jobs with overflow to the flex queue",
+   "Uses vague wording ('some governor limits are higher') without quantifying Queueable Apex limits"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length",
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.6
+ },
+ "APEX-03": {
+  "coffre": 9.0,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A is accurate and complete (correct interface signature, Test.setMock usage, managed package and startTest/stopTest rules), while B contains a wrong request type and omits key details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "respond() accepts System.HttpRequest, not System.HttpCallout",
+   "omits managed package namespace requirement and Test.startTest/stopTest guidance",
+   "MultiStaticResourceCalloutMock details are vague/unverified"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.2
+ },
+ "APEX-04": {
+  "coffre": 9.33,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B matches Salesforce's documented selectivity rules precisely, including the AND/OR nuance and full-scan consequence, while A is vaguer and omits key details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Vague/incorrect statement that performance improves when two or more filters meet the conditions; omits the AND/OR selectivity rules (AND: less than twice the thresholds or intersection below threshold; OR: each filter individually)",
+   "Does not mention full scan without indexes"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.2
+ },
+ "APEX-05": {
+  "coffre": 9.0,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "A is more accurate and complete, including the API version default change, all access-mode syntaxes, the sharing-keyword nuance, and the Developer Preview withPermissionSetId, while B makes an overbroad default-mode claim and omits key details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "States Apex runs in user mode by default without the API version 67.0+ caveat (system mode is default in API 66.0 and earlier)",
+   "Omits WITH USER_MODE/WITH SYSTEM_MODE SOQL/SOSL clauses and as user/as system DML keywords",
+   "Omits sharing keyword nuance in system mode and AccessLevel.withPermissionSetId"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "APEX-06": {
+  "coffre": 8.67,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "B correctly captures the default, inherited sharing entry-point behavior, and parent-class inheritance, while A contains a false statement about with sharing and omits key details.",
+  "erreurs_coffre": [
+   "Does not explicitly state that without sharing skips sharing-rule enforcement"
+  ],
+  "erreurs_rag": [
+   "Incorrect: with sharing enforces CRUD/FLS of the calling user; it does not 'not enforce field-level security'",
+   "Omits inherited sharing entry-point behavior (runs as with sharing at entry points)",
+   "Omits parent-class sharing-mode inheritance"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "APEX-07": {
+  "coffre": 9.0,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "A is accurate and complete (event creation, newSObject with EventUuid prepopulation, EventBus.publish, SaveResult semantics with OPERATION_ENQUEUED, success/failure callbacks with getEventUuids(), and both governor limits), while B is correct but only covers limits and access level without the publish workflow or callbacks.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "essais_rates": [
+   "pas de JSON fin=length",
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.6
+ },
+ "APEX-08": {
+  "coffre": 6.67,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A is more accurate and avoids the clear factual errors in B, though it is less complete on callout specifics.",
+  "erreurs_coffre": [
+   "Future methods can accept sObjects, not only primitives/collections",
+   "Test pattern is reversed: Test.setMock before Test.startTest, with the future call inside Test.startTest/Test.stopTest",
+   "Concurrent callout/Developer Edition detail is not reliably accurate"
+  ],
+  "erreurs_rag": [
+   "Omits callout-specific rules (@Future(callout=true), timeouts, 100-callout/transaction, concurrency)",
+   "Exception/API naming is approximate"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length",
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.6
+ },
+ "APEX-09": {
+  "erreur": "pas de JSON fin=length | pas de JSON fin=length | pas de JSON fin=length"
+ },
+ "APEX-10": {
+  "coffre": 9.0,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "B is more complete and accurate, covering class-level annotation, global requirement, URL mapping, limits, authentication, and serialization behavior, while A is correct but sparse.",
+  "erreurs_coffre": [
+   "RestContext is a class with static request/response properties, not a static object",
+   "RestRequest is primarily for accessing request data rather than passing it"
+  ],
+  "erreurs_rag": [
+   "Omits @HttpPut/@HttpPatch and other supported method annotations",
+   "Does not state @RestResource is class-level, class must be global, or the /services/apexrest/ URL mapping",
+   "Omits request/response size limits, authentication, and serialization behavior"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "APEX-11": {
+  "coffre": 9.0,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "A covers the full savepoint/rollback/release lifecycle with exact API names and behaviors, while B is a correct but shallow summary.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits key savepoint semantics (DML statement limit, invalidated savepoints, sObject ID retention, exception types, API 60.0 test-context behavior)",
+   "Frames releaseSavepoint as the only callout-safe path without noting rollback/release nuances"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "APEX-12": {
+  "coffre": 8.67,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "B correctly names String.escapeSingleQuotes, shows the dynamic-query example, and adds the preferred static-query/bind-variable alternative plus the unquoted-field limitation, despite a minor wording slip about delimiters.",
+  "erreurs_coffre": [
+   "Says escaped quotes are treated as 'string delimiters' rather than literal characters inside the string literal"
+  ],
+  "erreurs_rag": [
+   "Omits the key limitation that escapeSingleQuotes only escapes single quotes and does not protect unquoted/boolean/numeric values",
+   "Omits the preferred alternative of static queries with bind variables",
+   "Includes an irrelevant meta note about missing context instead of substantive guidance"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "VER-01": {
+  "coffre": 5.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A correctly and specifically states the Summer '26 (API 67.0+) user-mode default behavior, the with-sharing default, and the WITH SECURITY_ENFORCED removal, while B evades the question and incorrectly denies the existence of the release update.",
+  "erreurs_coffre": [
+   "Claims no Summer '26 release update for database operations is documented, which contradicts the premise and the known 'Apex User Mode Default' release update",
+   "Mentions the unrelated managed-package anonymous Apex restriction instead of answering the question",
+   "Does not state the user-mode enforcement details (sharing default, WITH SECURITY_ENFORCED removal)"
+  ],
+  "erreurs_rag": [
+   "Does not name the release update itself (e.g., 'Apex User Mode Default') or note that it is a release update that can be enabled/enforced, but the technical facts are accurate"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-01": {
+  "coffre": 10.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "A is fully accurate and far more complete (scheduled Apex, Bulk API, SOSL, getQueryLocator, DML-method list), while B is correct but sparse and incomplete.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits scheduled Apex nuance (asynchronous but synchronous limits), Bulk API/Bulk API 2.0 effective-limit rule, SOSL limits, getQueryLocator detail, and the DML-method list; otherwise accurate"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-02": {
+  "coffre": 8.33,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A matches the official server-side order of execution much more closely and includes the recursive-save note, while B adds a non-standard security-merge step and drops several nuances.",
+  "erreurs_coffre": [
+   "Recursive-save note says steps 9-17, but with the added client-side step 1 the list's own numbering shifts those to steps 10-18 (parenthetical matches official server-step numbering)",
+   "Client-side JavaScript validation is added as a step not present in the standard server-side order-of-execution list"
+  ],
+  "erreurs_rag": [
+   "Adds 'Merges field-level security and record-level security' as a step, which is not part of the standard record-save order",
+   "Omits the detailed system-validation breakdown (layout rules, required fields, formats, max length; custom validation rules for standard UI edit pages on User objects and multiline item creation; foreign keys, formats, lengths, restricted picklists for other sources)",
+   "Omits the recursive-save skip note and the conditional grandparent roll-up/cross-object workflow detail"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-03": {
+  "coffre": 7.67,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "A correctly restricts System.runAs bypass to tests and recommends a separate transaction for general Apex, while B incorrectly presents runAs as a general Apex bypass.",
+  "erreurs_coffre": [
+   "Does not name the exact error message/API (e.g., 'Mixed DML operation on setup objects is not allowed')",
+   "Does not mention that @future methods in tests require Test.startTest/stopTest to execute"
+  ],
+  "erreurs_rag": [
+   "Incorrectly states System.runAs bypasses the mixed DML error in general Apex; the bypass is test-only",
+   "Vague about @future usage (does not note tests need Test.startTest/stopTest and that setup-object DML must be in a separate transaction)",
+   "Does not name the exact error message"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-04": {
+  "coffre": 7.33,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "A is fully accurate and precise but omits the 50-million-record QueryLocator limit, while B covers both topics but contains a wrong chunk-size detail (2,000 vs 200), so A is the more trustworthy answer overall.",
+  "erreurs_coffre": [
+   "If scope is set higher than 2,000 with a QueryLocator, Salesforce chunks records into batches of up to 200 records, not up to 2,000"
+  ],
+  "erreurs_rag": [],
+  "essais_rates": [
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.2
+ },
+ "AX-05": {
+  "coffre": 9.0,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "A is more complete and precise, covering the full set of limits, exceptions, and Data 360 DMO cursor behavior, while B omits most limits and details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits daily limits (10,000 cursor instances and 10,000 rows per org per 24h), 48-hour cursor validity, fetch-call limit (100 per transaction), exceptions, and Data 360 DMO cursor details",
+   "Edition availability claim is unverified and not central to the question"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.2
+ },
+ "AX-06": {
+  "coffre": 9.33,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "A is fully accurate and gives exact API names (AsyncOptions, System.AsyncInfo methods, System.Finalizer/FinalizerContext methods, re-enqueue limit, one finalizer per job, one async job from finalizer), while B is accurate but omits most finalizer mechanics and exact API details, though it adds the 50-job synchronous enqueue limit.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-07": {
+  "coffre": 8.33,
+  "rag": 5.33,
+  "prefere": "coffre",
+  "raison": "A is factually accurate and precise (correct 100-job limit, correct execute(SchedulableContext sc) signature, correct CronTrigger/JobType '7' query, correct system-context and deployment guidance), while B contains a wrong execute signature and a truncated, bloated rules list, though B does add the 24-hour async limit that A omits.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "execute() method with no arguments is wrong; the required method is execute(SchedulableContext sc)",
+   "Schedulable class rules list is truncated mid-item ('nested') and bloated with non-essential entries"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-08": {
+  "coffre": 9.33,
+  "rag": 3.33,
+  "prefere": "coffre",
+  "raison": "B uses the correct Continuation API (addHttpRequest, continuationMethod, getResponse, returning the Continuation from the action method) and accurate limits/constraints, while A uses wrong method names, a wrong callback signature, and incorrectly claims Lightning support.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Wrong method name: should be addHttpRequest(HttpRequest), not addRequest(HttpRequest)",
+   "Callback signature is wrong: callback method takes no arguments and returns Object; response is retrieved via Continuation.getResponse(label), not handleResponse(HttpResponse)",
+   "Claims Lightning component support, which is not supported (Visualforce only)",
+   "Incorrect usage of execute(); the Continuation object is returned from the action method",
+   "Missing timeout (max 120s), callback method name setting, and test-method details"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-09": {
+  "coffre": 10.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B includes all correct limits plus the long-running request limit and the production savepoint workaround for callouts after DML, while A omits both.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits the production savepoint workaround (Database.releaseSavepoint) for callouts after DML",
+   "Omits the long-running request limit (5-second total execution time, excluding HTTP callout processing time)"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-10": {
+  "coffre": 9.0,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B is more complete and precise (concrete Apex example, exact merge-field syntax, packaging/Connect API note, step-by-step flow) while remaining factually accurate, whereas A is correct but thinner and less actionable.",
+  "erreurs_coffre": [
+   "Minor: 'legacy named credentials are deprecated' is broadly accurate but legacy credentials still function in existing orgs; packaging/Connect API detail is stated without version caveats"
+  ],
+  "erreurs_rag": [
+   "No example Apex code or concrete merge-field syntax (e.g., {!$Credential.Username})",
+   "Omits packaging/deployment details and the OutboundNetworkConnection context beyond a passing mention"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-11": {
+  "coffre": 6.33,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A uses correct API names (getCallouts/getLimitCallouts) and correctly describes the used-vs-limit pattern and Test.startTest/stopTest, while B invents getSOQLQueries()/getLimitSOQLQueries() instead of getQueries()/getLimitQueries().",
+  "erreurs_coffre": [
+   "getSOQLQueries()/getLimitSOQLQueries() are not valid Apex methods; the correct methods are getQueries()/getLimitQueries()",
+   "Omits the Test.startTest()/Test.stopTest() pattern for resetting limits in tests"
+  ],
+  "erreurs_rag": [
+   "'Each method has two versions' is slightly overbroad; some Limits methods are limit-only (e.g., total-limit methods), and the SOQL example is not given"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-12": {
+  "coffre": 9.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B covers the full workflow (global describe, object describe with default DEFERRED option, and field-level describe via tokens/getMap) with exact API names, while A is correct but less complete and less precise.",
+  "erreurs_coffre": [
+   "'calculated status' is vague (DescribeFieldResult exposes calculated-field metadata such as formula/calculated flag); otherwise accurate"
+  ],
+  "erreurs_rag": [
+   "Does not mention field-level describe via SObjectField tokens or the getFields() map structure; does not state the default describe option"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-13": {
+  "coffre": 9.0,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A accurately covers all three mechanisms with concrete API names and behaviors, while B omits Security.stripInaccessible entirely and only partially answers the question.",
+  "erreurs_coffre": [
+   "isSet() as the accessor for removed fields is uncertain; getInaccessibleFields() is the documented accessor for the removed-field details",
+   "'not allowed in AppExchange packages' is a plausible but not fully verified limitation"
+  ],
+  "erreurs_rag": [
+   "Fails to address Security.stripInaccessible at all, leaving the core question unanswered",
+   "API 67.0 removal claim is plausible but not independently verified"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-14": {
+  "coffre": 5.0,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A is accurate on Test.startTest/stopTest and SeeAllData, while B contains multiple @testSetup errors and a rollback error.",
+  "erreurs_coffre": [
+   "@testSetup is annotated with @testSetup, not @isTest(SeeAllData=true)",
+   "@testSetup runs once before any test methods in the class, not before every test method",
+   "@testSetup runs in system mode, not as the context user",
+   "DML before Test.startTest is still rolled back at the end of the test method",
+   "Test.startTest sets test limits rather than resetting governor limits"
+  ],
+  "erreurs_rag": [
+   "@testSetup changes are rolled back after all test methods in the class run, not before each test method"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-15": {
+  "coffre": 8.67,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B covers both partition types, the 8-hour session and 48-hour org TTLs, key rules, transactional rollback, concurrency behavior, and packaging constraints, while A is accurate but substantially less complete; B's only notable flaw is the CacheBuilder mischaracterization.",
+  "erreurs_coffre": [
+   "Cache.CacheBuilder is used to build fully qualified keys, not to handle cache misses (null-return testing is the miss-handling pattern)"
+  ],
+  "erreurs_rag": [
+   "Omits org cache max 48-hour TTL and the fully-qualified-key/partition rules; session-expiry phrasing is slightly imprecise (session cache expires when the session ends or TTL elapses, whichever is first)"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length",
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.6
+ },
+ "AX-16": {
+  "coffre": 8.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B covers more of the documented rules (bulkification, modifiers, no-argument constructor, Agentforce/managed-package details) despite a few imprecise or duplicated statements, while A is accurate but materially incomplete.",
+  "erreurs_coffre": [
+   "duplicates/garbles the sObject input-type line",
+   "defaultValue-with-required wording is imprecise/possibly wrong",
+   "return type 'if not Null' phrasing is imprecise"
+  ],
+  "erreurs_rag": [],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-17": {
+  "coffre": 7.33,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "B is more precise and accurate on row-cause naming/constraints, share-row update-on-conflict behavior, OWD restriction, and manual-share deletion semantics, while A contains a wrong Tooling API claim and imprecise phrasing.",
+  "erreurs_coffre": [
+   "Claims Apex sharing reasons for standard objects can be created via Tooling API (Metadata API is the documented route)",
+   "Says access level must exceed the 'parent object' OWD rather than the object being shared",
+   "'Similar to managed sharing' is imprecise — Apex managed sharing is the developer-controlled form of managed sharing"
+  ],
+  "erreurs_rag": [
+   "States Apex sharing reasons are created via the object's Apex Sharing Reasons related list without noting this applies to custom objects (standard objects require the Metadata API)",
+   "'Most permissive level' phrasing is slightly loose; the documented restriction is that Apex managed sharing is not supported for objects with Public Read/Write OWD"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-18": {
+  "coffre": 7.67,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A covers the full processing flow with nearly all correct API names and details, despite a few class-name typos, while B is accurate but too vague and omits the key mechanics.",
+  "erreurs_coffre": [
+   "Uses 'EmailMessages.getRecordIdFromEmail' — the correct class is EmailMessage (singular)",
+   "Uses 'Cases.getCaseIdFromEmailHeaders' — the correct class is Case (singular)",
+   "Typo: 'MessagedIdentifier' should be 'MessageIdentifier'"
+  ],
+  "erreurs_rag": [
+   "Omits the InboundEnvelope parameter and the handleInboundEmail signature",
+   "Omits InboundEmail properties, InboundEmailResult, and threading/record-creation details"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-19": {
+  "coffre": 9.0,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "B is more accurate and complete, correctly describing the Object-return/cast pattern, deserializeStrict's extraneous-attribute behavior, API-version differences, and untyped deserialization, while A mischaracterizes deserializeStrict and the return type of deserialize.",
+  "erreurs_coffre": [
+   "Minor: example uses InvoiceStatement without noting it is a custom Apex class; otherwise accurate"
+  ],
+  "erreurs_rag": [
+   "deserializeStrict is described as 'stricter type checking'; it actually throws an exception for extraneous attributes not present in the target type",
+   "deserialize returns Object and requires a cast to the target type, not a directly typed object",
+   "omits serializePretty and the API-version-dependent extraneous-attribute behavior",
+   "does not note that deserializeUntyped returns Object requiring a cast"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-20": {
+  "coffre": 9.0,
+  "rag": 8.33,
+  "prefere": "coffre",
+  "raison": "Both are accurate and cite API 44.0 correctly, but B adds the useful detail that caching avoids repeated server calls for the same data and explicitly restates the read-only restriction, making it slightly more complete.",
+  "erreurs_coffre": [
+   "Does not mention that cacheable methods must be static"
+  ],
+  "erreurs_rag": [
+   "Does not mention that cacheable methods must be static",
+   "Does not clarify that caching avoids repeated server calls for identical parameters"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-21": {
+  "erreur": "pas de JSON fin=length | pas de JSON fin=length | pas de JSON fin=length"
+ },
+ "AX-22": {
+  "coffre": 9.67,
+  "rag": 8.0,
+  "prefere": "coffre",
+  "raison": "B correctly states both the 150 DML statements and 10,000 DML rows limits and accurately describes allOrNone atomic vs partial-success behavior with the List<Database.SaveResult> return, while A is correct but less complete and omits the statement limit and SaveResult details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits the 150 DML statements per transaction limit (only covers the 10,000 DML rows limit)",
+   "Does not mention the List<Database.SaveResult> return type or isSuccess()/getErrors() details"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-23": {
+  "coffre": 9.0,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "B lists all System.Trigger context variables with accurate availability and the correct before-trigger-only modification rule, while A omits several variables and availability details.",
+  "erreurs_coffre": [
+   "Minor: 'size' description is slightly loose (it is the record count of the current trigger batch)",
+   "Does not explicitly state the DML-usage restriction on Trigger.new/Trigger.old or that Trigger.new cannot be deleted"
+  ],
+  "erreurs_rag": [
+   "Omits Trigger.isExecuting, Trigger.operationType, and Trigger.size",
+   "Trigger.new described as available only for insert/update; also available in undelete triggers",
+   "Does not give availability rules for newMap/oldMap",
+   "Modification rule omits that before triggers are the only context where Trigger.new is writable (no before undelete exists)"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length",
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.6
+ },
+ "AX-24": {
+  "coffre": 7.0,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "A correctly captures the transaction scoping, the shared-class-copy behavior, the recursion-prevention flag pattern, and the key gotcha that trigger-declared statics do not retain value across trigger contexts, requiring a separate class, plus the class-name access rule; B covers the same core idea but is less precise and internally less clear about the trigger-declared static caveat.",
+  "erreurs_coffre": [
+   "First paragraph overstates that static variables retain value across trigger invocations without immediately flagging the trigger-declared static gotcha",
+   "Does not state that static variables must be referenced via the class name rather than an instance",
+   "Does not explicitly note that static variables are shared across all instances of the class"
+  ],
+  "erreurs_rag": [
+   "First paragraph states static variables persist across trigger invocations generally, which can be misread as applying to trigger-declared statics; the separate-class caveat is stated later"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-25": {
+  "coffre": 9.0,
+  "rag": 9.67,
+  "prefere": "rag",
+  "raison": "A states the definition, naming rule, inheritance tree, and all four throw constructors accurately and precisely, while B adds an illustrative example but includes an undefined exception type and an unsupported meta statement.",
+  "erreurs_coffre": [
+   "Example uses My2Exception without defining it",
+   "Final sentence about limits is meta/unsupported rather than a factual Apex detail"
+  ],
+  "erreurs_rag": [],
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AX-26": {
+  "coffre": 5.0,
+  "rag": 6.0,
+  "prefere": "rag",
+  "raison": "B states the correct heap limits (6 MB sync / 12 MB async) while A contains multiple factual errors (wrong heap sizes and a wrong Scheduled Apex statement), even though B is incomplete by omitting CPU time limits.",
+  "erreurs_coffre": [
+   "Synchronous heap size is 6 MB, not 10 MB",
+   "Asynchronous heap size is 12 MB, not 25 MB",
+   "Scheduled Apex is asynchronous and subject to asynchronous limits, not synchronous limits"
+  ],
+  "erreurs_rag": [
+   "Omits CPU time limits entirely (synchronous 10,000 ms / 10 s; asynchronous 60,000 ms / 60 s)"
+  ],
+  "essais_rates": [
+   "pas de JSON fin=length"
+  ],
+  "temperature": 0.2
+ },
+ "AX-27": {
+  "coffre": 9.0,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "A is more accurate and complete (correct Iterable/Iterator pattern, correct 2000-scope guidance, correct governor-limit caveat), while B contains a factual error about finish being required and omits the Iterator implementation details.",
+  "erreurs_coffre": [
+   "Minor wording: with Database.Batchable<Account>, execute receives List<Account>, not List<SObject>"
+  ],
+  "erreurs_rag": [
+   "Claims finish is required by the interface (it is optional)",
+   "Does not explain how to implement the custom Iterable/Iterator",
+   "Example sets Name = 'true' which is odd/unrealistic but not factually wrong"
+  ],
+  "essais_rates": [],
+  "temperature": 0.2
+ }
+}

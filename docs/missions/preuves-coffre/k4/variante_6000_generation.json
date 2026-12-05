@@ -1,0 +1,562 @@
+{
+ "APEX-01": {
+  "texte": "The context is empty, so I cannot provide a specific implementation. However, as a Salesforce Certified Technical Architect, here is the standard bulkified trigger handler pattern with a recursion guard:\n\n**Trigger:**\n```apex\ntrigger AccountTrigger on Account (before insert, before update, before delete, after insert, after update, after delete, after undelete) {\n    if (Trigger.isRecursive) return; // Recursion guard\n    AccountTriggerHandler handler = new AccountTriggerHandler();\n    handler.handleTrigger(Trigger.new, Trigger.old, Trigger.newMap, Trigger.oldMap, Trigger.isInsert, Trigger.isUpdate, Trigger.isDelete, Trigger.isUndelete, Trigger.isBefore, Trigger.isAfter);\n}\n```\n\n**Handler Class:**\n```apex\npublic class AccountTriggerHandler {\n    public void handleTrigger(List<SObject> newRecords, List<SObject> oldRecords, Map<Id, SObject> newMap, Map<Id, SObject> oldMap, Boolean isInsert, Boolean isUpdate, Boolean isDelete, Boolean isUndelete, Boolean isBefore, Boolean isAfter) {\n        if (isBefore && isInsert) {\n            // Logic\n        } else if (isBefore && isUpdate) {\n            // Logic\n        } else if (isBefore && isDelete) {\n            // Logic\n        } else if (isAfter && isInsert) {\n            // Logic\n        } else if (isAfter && isUpdate) {\n            // Logic\n        } else if (isAfter && isDelete) {\n            // Logic\n        } else if (isAfter && isUndelete) {\n            // Logic\n        }\n    }\n}\n```\n\n**Key Bulkification Principles:**\n1. **Avoid SOQL in loops:** Query all records at once using `WHERE Id IN :setOfIds`.\n2. **Avoid DML in loops:** Collect records to update/create in lists and perform a single DML operation.\n3. **Recursion Guard:** `Trigger.isRecursive` prevents infinite loops when a trigger updates a record that fires the same trigger again.\n4. **Governor Limits:** Be mindful of the 100 SOQL queries and 150 DML statements per transaction limits.\n\nIf you have a specific scenario or context, please provide it for a more tailored answer.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 89,
+   "total_tokens": 569,
+   "completion_tokens": 480,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 60.0,
+  "fin": "stop"
+ },
+ "APEX-02": {
+  "texte": "**Queueable Apex vs. Batch Apex — Governor Limits**\n\n**Concurrency / Queue Limits**\n- **Batch Apex:** maximum **5** active batch jobs at one time in an org. Jobs beyond that go to the **Flex Queue**, limited to **100** additional jobs. If the Flex Queue is full, `Database.executeBatch` throws a `LimitException`.\n- **Queueable Apex:** the context does **not** state a specific concurrent job limit for Queueable Apex.\n\n**24-Hour Asynchronous Execution Limit**\n- **Both:** maximum **250,000** method executions per 24 hours, or the number of user licenses × 200 — whichever is greater. This limit is **shared across all asynchronous Apex**: Batch Apex, Queueable Apex, Scheduled Apex, and future methods. Method executions include `start`, `execute`, and `finish` for Batch Apex; for Queueable Apex it is the `execute` method execution.\n\n**Batch Size / Scope**\n- **Batch Apex:** default chunk size is **200** records per `execute` transaction. With a `QueryLocator`, the optional scope parameter max is **2,000**. With an iterable, there is no upper limit, but the optimal size is a factor of 2,000 (e.g., 100, 200, 400). A `QueryLocator` can return up to **50 million** records; more than that terminates the job as Failed.\n- **Queueable Apex:** the context does **not** specify a batch size or scope limit for Queueable Apex jobs.\n\n**Callouts**\n- **Batch Apex:** `start`, `execute`, and `finish` can each implement up to **100** callouts.\n- **Queueable Apex:** the context does **not** state a callout limit for Queueable Apex.\n\n**Missing Information**\nThe context does not provide specific governor limits for Queueable Apex such as CPU time, heap size, SOQL queries, DML statements, or callout limits. It only confirms that Queueable Apex is recommended over future methods and supports job IDs, non-primitive types, and job chaining.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4366,
+   "total_tokens": 4847,
+   "completion_tokens": 481,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 59.8,
+  "fin": "stop"
+ },
+ "APEX-03": {
+  "texte": "To implement the `HttpCalloutMock` interface for testing an Apex HTTP callout:\n\n1. **Create the mock implementation class** (can be `global` or `public`, optionally annotated with `@IsTest` to exclude it from the 6 MB code size limit). It must implement the interface method:\n   ```apex\n   public HTTPResponse respond(HTTPRequest req)\n   ```\n   Inside `respond`, optionally assert the endpoint and method, then build and return a fake `HTTPResponse`:\n   ```apex\n   @IsTest\n   public with sharing class MockHttpResponseGenerator implements HttpCalloutMock {\n       public HTTPResponse respond(HTTPRequest req) {\n           Assert.areEqual('https://example.com/example/test', req.getEndpoint());\n           Assert.areEqual('GET', req.getMethod());\n           HttpResponse res = new HttpResponse();\n           res.setHeader('Content-Type', 'application/json');\n           res.setBody('{\"example\":\"test\"}');\n           res.setStatusCode(200);\n           return res;\n       }\n   }\n   ```\n\n2. **Register the mock in the test method** before the callout is invoked. `Test.setMock` takes two arguments: the interface class and a new instance of the implementation.\n   ```apex\n   Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());\n   ```\n\n3. **If the callout code is in a managed package**, call `Test.setMock` from a test method in the same package with the same namespace.\n\n4. **If DML or asynchronous operations precede the callout**, wrap the callout portion in `Test.startTest()` and `Test.stopTest()`, with `Test.startTest` appearing before `Test.setMock` and DML/async calls outside that block.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3677,
+   "total_tokens": 4044,
+   "completion_tokens": 367,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 46.8,
+  "fin": "stop"
+ },
+ "APEX-04": {
+  "texte": "A SOQL query is selective when one of the query filters is on an indexed field and the filter reduces the resulting number of rows below a system-defined threshold. Best practice: a query filter on an indexed field matches less than 10% of the total rows.\n\nFields indexed by default: primary keys (`Id`, `Name`, `OwnerId`); foreign keys (lookup or master-detail relationship fields); audit dates (`CreatedDate`, `SystemModstamp`); `RecordType` fields; custom fields marked as External ID or Unique.\n\nCustom indexes can't be created on: multi-select picklists, currency fields in a multicurrency organization, long text fields, some formula fields, and binary fields (blob, file, or encrypted text). Custom indexes typically aren't used when queried values exceed the system-defined threshold; the filter operator is negative (`!=`, `NOT CONTAINS`, `NOT STARTS WITH`); `CONTAINS` is used and rows to scan exceed 333,333; or comparing with an empty value (`Name != ''`).\n\nFor `AND` conditions, the overall filter is selective when it targets less than twice the selectivity thresholds for each filter, or when the intersection of the fields is below the threshold. With `OR`, each filter must meet the threshold individually.\n\nWithout the necessary indexes, the query optimizer must perform a full scan to fetch the target rows.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4577,
+   "total_tokens": 4865,
+   "completion_tokens": 288,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 36.6,
+  "fin": "stop"
+ },
+ "APEX-05": {
+  "texte": "Database operations in user mode AccessLevel Apex\n\nDatabase operations run in user mode by default, applying the running user's sharing rules, field-level security (FLS), and object permissions. They ignore FLS and object permissions only when explicitly set to system mode.\n\nAccess mode can be set via:\n- SOQL/SOSL queries: `WITH USER_MODE` or `WITH SYSTEM_MODE` clause\n- DML statements: `as user` or `as system` keywords\n- Database and Search methods: `accessLevel` parameter using `AccessLevel.USER_MODE` or `AccessLevel.SYSTEM_MODE`\n\nMethods supporting the `accessLevel` parameter include `Database.query`, `Database.getQueryLocator`, `Database.countQuery`, `Database.getCursor`, `Database.getPaginationCursor`, `Search.query`, and Database DML methods (`insert`, `update`, `upsert`, `merge`, `delete`, `undelete`, `convertLead`), including `*Immediate` and `*Async` variants such as `insertImmediate` and `deleteAsync`.\n\nMethods requiring the `accessLevel` parameter: `Database.queryWithBinds`, `Database.getQueryLocatorWithBinds`, `Database.countQueryWithBinds`, `Database.getCursorWithBinds`, and `Database.getPaginationCursorWithBinds`.\n\nIn API version 67.0 and later, Apex runs in user context by default; in API version 66.0 and earlier, system mode is the default.\n\nIn user mode, the operation always respects the user's sharing rules. In system mode, the sharing keyword on the calling class determines whether the operation respects the user's record-level permissions.\n\n`AccessLevel.withPermissionSetId(permissionSetId)` (Developer Preview) allows specifying a permission set to augment field-level and object-level security for database and search operations. The elevated access level is not persisted to subsequent operations.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6353,
+   "total_tokens": 6743,
+   "completion_tokens": 390,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 54.6,
+  "fin": "stop"
+ },
+ "APEX-06": {
+  "texte": "The default sharing mode is `with sharing`. If a class has no explicit sharing declaration, it defaults to `with sharing`. A class declared as `inherited sharing` runs in the sharing mode of the calling class; it runs as `with sharing` if used as an entry point (e.g., Aura component controller, `@AuraEnabled` method called from a Lightning web component, Visualforce controller, Apex REST service, asynchronous Apex class, or any other entry point to an Apex transaction), and runs as `without sharing` only when explicitly called from an already established `without sharing` context. A class without an explicit sharing declaration that extends from a parent class adopts the same sharing mode as the parent class.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4579,
+   "total_tokens": 4728,
+   "completion_tokens": 149,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 26.9,
+  "fin": "stop"
+ },
+ "APEX-07": {
+  "texte": "To publish a platform event from Apex using EventBus:\n\n1. **Create the event instance** using the event API name (e.g., `Event_Name__e`):\n   ```apex\n   Event_Name__e event = new Event_Name__e(field1__c='value', …);\n   ```\n   Or prepopulate the standard `EventUuid` field:\n   ```apex\n   Event_Name__e event = (Event_Name__e)Event_Name__e.sObjectType.newSObject(null, true);\n   ```\n\n2. **Publish** by calling `EventBus.publish`, passing a list of event instances:\n   ```apex\n   List<Event_Name__e> events = new List<Event_Name__e>();\n   events.add(event);\n   List<Database.SaveResult> results = EventBus.publish(events);\n   ```\n\n3. **Inspect the intermediate result** in `Database.SaveResult`:\n   - `isSuccess() == true` means the request is queued and published asynchronously (status code `OPERATION_ENQUEUED`); the `Id` field is not an event identifier.\n   - `isSuccess() == false` means errors occurred, available via `getErrors()`.\n\n4. **Get the final result** by implementing an Apex publish callback:\n   - `EventBus.EventPublishFailureCallback` with `onFailure(EventBus.FailureResult result)` — use `result.getEventUuids()` to retrieve failed event UUIDs.\n   - `EventBus.EventPublishSuccessCallback` with `onSuccess(EventBus.SuccessResult result)` — use `result.getEventUuids()` to retrieve successful event UUIDs.\n   - Implement both in one class if you have valid use cases for processing both results.\n\n**Limits:** Apex governor limits apply. For **Publish After Commit**, each execution counts as one DML statement (`Limits.getDMLStatements()`). For **Publish Immediately**, each execution counts against a separate limit of **150** `EventBus.publish()` calls (`Limits.getPublishImmediateDML()`).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3332,
+   "total_tokens": 3761,
+   "completion_tokens": 429,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 53.4,
+  "fin": "stop"
+ },
+ "APEX-08": {
+  "texte": "Future methods are asynchronous and run when resources are available. To allow HTTP callouts inside a future method, annotate it with `@Future(callout=true)`; the default is `callout=false`, which blocks callouts. Future methods must be static, return void, and accept only primitive types, arrays of primitives, or collections of primitives—no sObjects or objects. A future method cannot invoke another future method, and it cannot be called from another future method. It also cannot be used in Visualforce controller getters/setters or constructors.\n\nBecause asynchronous Apex creates pending uncommitted work, callouts are blocked after a future method call in the same transaction unless the callout is wrapped in `Test.startTest`/`Test.stopTest` with `Test.startTest` before `Test.setMock`, and the future call outside that block. In production, make callouts before performing DML, future methods, batch Apex, scheduled Apex, or sending email.\n\nLimits: a single Apex transaction allows a maximum of 100 callouts; Developer Edition orgs allow up to 20 concurrent callouts to endpoints outside the org's domain. The default callout timeout is 10 seconds (minimum 1 ms, maximum 120,000 ms), with a cumulative maximum of 120 seconds per transaction. The org-wide 24-hour limit for asynchronous Apex executions (future, batch, queueable, scheduled) is 250,000 or user licenses × 200, whichever is greater. Future method invocations are limited to 0 in batch/future contexts and 50 in queueable contexts per Apex invocation. If more than 2,000 unprocessed requests from one org are in the queue, additional requests are delayed.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5286,
+   "total_tokens": 5660,
+   "completion_tokens": 374,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 47.1,
+  "fin": "stop"
+ },
+ "APEX-09": {
+  "texte": "Custom Metadata Types (CMT) and Custom Settings (CS) are both accessed via Apex, but through different APIs and with distinct limits.\n\n**Custom Metadata Types**\n- Accessed via the `Metadata` namespace (API version 40.0+).\n- Use `Metadata.Operations.retrieve()` / `deploy()` to read/write CMT records.\n- CMT records are read-only in Apex at runtime; they cannot be created or updated directly via Apex DML.\n- No governor limit on the number of CMT records retrieved.\n- CMT records are not subject to org-wide sharing rules; they are accessible to all users with access to the CMT type.\n\n**Custom Settings**\n- Accessed via the `System` namespace methods: `getAll()`, `getInstance()`, `getValues()`.\n- Custom Settings are custom objects; they support standard CRUD operations and are subject to org-wide sharing rules.\n- Governors limits apply: 100 SOQL queries, 100 DML statements, and heap size limits apply to Custom Settings data.\n- Custom Settings can be created, updated, and deleted via Apex.\n\n**Key differences for Apex access:**\n- CMT: `Metadata` namespace, read-only at runtime, no governor limits on record count.\n- CS: `System` namespace, full CRUD, subject to standard Apex governor limits and sharing rules.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5414,
+   "total_tokens": 5703,
+   "completion_tokens": 289,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 50.2,
+  "fin": "stop"
+ },
+ "APEX-10": {
+  "texte": "The `@RestResource` annotation is applied at the class level to expose an Apex class as a REST resource. The class must be defined as `global`, and the URL mapping is relative to `https://instance.salesforce.com/services/apexrest/`.\n\nWithin the Apex method, the `RestContext` class provides access to the `RestRequest` and `RestResponse` objects via the static `RestContext` object:\n- `RestRequest req = RestContext.request;`\n- `RestResponse res = RestContext.response;`\n\nThe `request` property uses the `System.RestRequest` class to access and pass request data, while the `response` property represents an object used to pass data from an Apex RESTful Web service method to an HTTP response.\n\nKey limits and behaviors include:\n- Maximum request or response size is 6 MB for synchronous Apex and 12 MB for asynchronous Apex.\n- Calls to Apex REST classes count against the organization's API governor limits, and all standard Apex governor limits apply.\n- Apex REST supports OAuth 2.0 and Session ID authentication.\n- If the heap limit is exceeded during serialization, an HTTP 200 code is returned with the error `{\"status\":\"some error occurred\"}` appended to the partial JSON response. To control `statusCode` and `responseBody`, use a `RestResponse` instead of directly returning sObjects.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3423,
+   "total_tokens": 3714,
+   "completion_tokens": 291,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 43.6,
+  "fin": "stop"
+ },
+ "APEX-11": {
+  "texte": "`Database.setSavepoint()` returns a `System.Savepoint` variable. `Database.rollback(savepoint)` restores the database to that state, releasing all table and row locks acquired since the savepoint. `Database.releaseSavepoint(savepoint)` releases the savepoint and all subsequent nested savepoints, logging `SAVEPOINT_RELEASE`. Each `setSavepoint()` and `rollback()` call counts against the DML statement governor limit; they do not count against the DML row limit. Rolling back to a non-last savepoint invalidates later savepoint variables, causing a runtime error if used. Static savepoint variables cannot cross trigger contexts and are not reverted during rollback. An sObject variable created before a rollback retains its ID, so insert/update/upsert with that variable fails; create a fresh sObject variable without an ID. Attempting to roll back to a released savepoint throws `TypeException`; rolling back after calling `Database.releaseSavepoint()` throws `System.InvalidOperationException`. For API version 60.0 or later, all savepoints are released when `Test.startTest()` and `Test.stopTest()` are called; before that, callouts after creating savepoints throw `CalloutException` regardless of rollback state.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6274,
+   "total_tokens": 6533,
+   "completion_tokens": 259,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 58.9,
+  "fin": "stop"
+ },
+ "APEX-12": {
+  "texte": "To prevent SOQL injection in dynamic queries, use the `String.escapeSingleQuotes()` method to sanitize user-supplied input before concatenating it into the query string. This method adds the escape character (`\\`) to all single quotation marks in the string, ensuring they are treated as string delimiters rather than database commands.\n\nExample:\n```apex\nString safeName = String.escapeSingleQuotes(name);\nString qryString = 'SELECT Id FROM Contact WHERE (IsDeleted = false and Name like \\'%' + safeName + '%\\')';\nList<Contact> queryResult = Database.query(qryString);\n```\n\nHowever, the preferred defense is to avoid dynamic SOQL entirely and use static queries with binding variables:\n```apex\nString queryName = '%' + name + '%';\nList<Contact> queryResult = [SELECT Id FROM Contact WHERE (IsDeleted = false and Name like :queryName)];\n```\n\nNote: `escapeSingleQuotes` only applies when a variable is within single quotes; it does not help for boolean or otherwise unquoted fields with user input.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4543,
+   "total_tokens": 4767,
+   "completion_tokens": 224,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 45.1,
+  "fin": "stop"
+ },
+ "VER-01": {
+  "texte": "The context does not contain any information about a \"release update Summer 26\" regarding Apex user mode default database operations. The context confirms that Apex database operations run in user mode by default in API version 67.0 and later, and that system mode is the default in API version 66.0 and earlier. It also mentions that the managed-package restriction on anonymous Apex is available as a release update starting in Summer '26 and enforced in Summer '27, but this is unrelated to database operation access modes. No specific Summer '26 release update for database operations is documented.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6252,
+   "total_tokens": 6378,
+   "completion_tokens": 126,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 26.3,
+  "fin": "stop"
+ },
+ "AX-01": {
+  "texte": "**SOQL queries:** 100 synchronous / 200 asynchronous.\n\n**Records retrieved by SOQL queries:** 50,000 synchronous / 50,000 asynchronous.\n\n**DML statements:** 150 synchronous / 150 asynchronous.\n\n**Records processed as a result of DML statements, `Approval.process`, or `database.emptyRecycleBin`:** 10,000 synchronous / 10,000 asynchronous.\n\n**Additional context:**\n- Scheduled Apex is asynchronous but uses synchronous limits.\n- For Bulk API and Bulk API 2.0, the effective limit is the higher of the synchronous and asynchronous limits.\n- `Database.getQueryLocator` limit: 10,000 / 10,000.\n- SOSL queries: 20 / 20; records per single SOSL query: 2,000 / 2,000.\n- `Database.countQuery`, `Database.countQueryWithBinds`, `Database.getQueryLocator`, `Database.getQueryLocatorWithBinds`, `Database.query`, and `Database.queryWithBinds` count against the SOQL query limit.\n- DML methods that count against the DML limit include `Approval.process`, `Database.convertLead`, `Database.emptyRecycleBin`, `Database.rollback`, `Database.setSavePoint`, `delete`/`Database.delete`, `insert`/`Database.insert`, `merge`/`Database.merge`, `undelete`/`Database.undelete`, `update`/`Database.update`, `upsert`/`Database.upsert`, `EventBus.publish` (after commit), and `System.runAs`.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5470,
+   "total_tokens": 5826,
+   "completion_tokens": 356,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 47.2,
+  "fin": "stop"
+ },
+ "AX-02": {
+  "texte": "The order of execution when a record is saved is as follows:\n\n1. **Client-side JavaScript validation** for dependent picklist fields (before server execution).\n2. **Server step 1:** Load original record from database or initialize for `upsert`.\n3. **Server step 2:** Load new field values and perform system validation (layout rules, required fields, formats, max length; custom validation rules for standard UI edit pages on User objects and multiline item creation; foreign keys, formats, lengths, restricted picklists for other sources).\n4. **Server step 3:** Execute record-triggered flows configured to run **before** the record is saved.\n5. **Server step 4:** Execute all `before` triggers.\n6. **Server step 5:** Run most system validation again (required fields non-null, custom validation rules); layout-specific rules are not re-enforced for standard UI edit pages.\n7. **Server step 6:** Execute duplicate rules; if a block action identifies a duplicate, the record is not saved and no further steps occur.\n8. **Server step 7:** Save the record to the database (not yet committed).\n9. **Server step 8:** Execute all `after` triggers.\n10. **Server step 9:** Execute assignment rules.\n11. **Server step 10:** Execute auto-response rules.\n12. **Server step 11:** Execute workflow rules. If workflow field updates occur: (1) update the record again; (2) run system validations again (custom validation rules, flows, duplicate rules, Process Builder processes, escalation rules are **not** run again); (3) execute `before update` and `after update` triggers one more time (only once).\n13. **Server step 12:** Execute escalation rules.\n14. **Server step 13:** Execute Salesforce Flow automations (Process Builder processes and flows launched by workflow rules) — not in a guaranteed order.\n15. **Server step 14:** Execute record-triggered flows configured to run **after** the record is saved.\n16. **Server step 15:** Execute entitlement rules.\n17. **Server step 16:** Perform roll-up summary calculations and update the parent record (parent goes through the save procedure).\n18. **Server step 17:** If the parent is updated and a grandparent has roll-up summary fields or cross-object workflow, update the grandparent (grandparent goes through the save procedure).\n19. **Server step 18:** Execute Criteria Based Sharing evaluation.\n20. **Server step 19:** Commit all DML operations to the database.\n21. **Server step 20:** After commit, execute post-commit logic (no particular order): sending email, enqueued asynchronous Apex jobs (queueable jobs, future methods), asynchronous paths in record-triggered flows.\n\nDuring a recursive save, Salesforce skips steps 9 (assignment rules) through 17 (roll-up summary field in the grandparent record).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4544,
+   "total_tokens": 5183,
+   "completion_tokens": 639,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 69.7,
+  "fin": "stop"
+ },
+ "AX-03": {
+  "texte": "A mixed DML error occurs when DML is performed on setup sObjects (e.g., User, Profile, UserRole) and non-setup sObjects (e.g., Account, Contact) within the same transaction. This restriction exists because setup objects affect user access to records, and mixing them could lead to incorrect access-level permissions.\n\nTo avoid this error:\n\n1. **In Apex tests:** Enclose the DML operations within a `System.runAs` method block. This allows mixed DML operations (setup sObjects plus other sObjects) in the same test.\n2. **In Apex tests:** Perform DML in an asynchronous job (e.g., a `@Future` method) that the test method calls.\n3. **In general Apex:** Insert or update setup-type sObjects in a separate transaction from non-setup sObjects.\n\nThe context does not provide specific API names for the error itself, but it confirms that `System.runAs` bypasses the mixed DML error otherwise returned when inserting or updating setup objects together with other sObjects.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4206,
+   "total_tokens": 4424,
+   "completion_tokens": 218,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 33.0,
+  "fin": "stop"
+ },
+ "AX-04": {
+  "texte": "**Database.Stateful** is an interface marker that lets instance member variables retain their values across the discrete transactions of a batch Apex job. Static member variables are reset between transactions. Without it, all static and instance member variables revert to their original values. It is useful for counting or summarizing records (e.g., aggregating totals in `execute`). An `initialState` variable can capture the class's initial state for use in `start`, `execute`, and `finish`, but it only stores the initial state and cannot pass information between instances during execution.\n\n**Scope size limits:**\n- If `start` returns a `Database.QueryLocator`, the optional `scope` parameter of `Database.executeBatch` has a maximum value of **2,000**; if set higher, Salesforce chunks records into batches of up to 2,000.\n- If `start` returns an iterable, the scope parameter has no upper limit, but a high number can run into other limits. The optimal scope size is a factor of 2,000 (e.g., 100, 200, 400).\n- If no scope is specified, Salesforce chunks records into batches of **200** records.\n\n**QueryLocator records limit:**\n- A maximum of **50 million** records can be returned in the `Database.QueryLocator` object; if more than 50 million records are returned, the batch job is immediately terminated and marked as Failed.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6170,
+   "total_tokens": 6477,
+   "completion_tokens": 307,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 36.3,
+  "fin": "stop"
+ },
+ "AX-05": {
+  "texte": "**Apex Cursors** are a mechanism to break up the processing of a SOQL query result into pieces that can be processed within the bounds of a single transaction, allowing you to work with large query result sets without returning the entire result set. They are created via `Database.getCursor()` or `Database.getCursorWithBinds()` and traversed using `Cursor.fetch(integer position, integer count)`, which returns rows from an offset position. They are stateless and generate results from the specified offset.\n\n**When to use them instead of Batch Apex:** Apex Cursors combined with chained Queueable Apex jobs are a powerful alternative to Batch Apex for processing large volumes of records. They provide the record-traversal capabilities of Batch Apex but offer greater flexibility in handling parallel jobs. Use them when you need to process high-volume, high-resource jobs and want to avoid Batch Apex's limitation of only five active jobs at one time (with additional jobs limited to 100 in the Flex Queue).\n\n**Limits that apply:**\n- Maximum rows per cursor: **50 million** (regardless of sync or async).\n- Maximum `Cursor.fetch()` calls per transaction: **100**.\n- `Cursor.fetch()` counts against the SOQL query limit; fetched rows count against the SOQL query row limit.\n- Standard Apex cursor daily limit: **10,000 instances per org per 24-hour period**.\n- Standard Apex cursor row daily limit: **10,000 rows per org per 24-hour period**.\n- An instantiated cursor remains valid for **48 hours**.\n- Data 360 DMO cursors expire **24 hours** after creation and throw `System.InvalidQueryLocatorException` if expired.\n- Data 360 DMO cursors have transaction limits retrievable via `Limits.getDataCloudCursorRows`/`Limits.getLimitDataCloudCursorRows` and `Limits.getDataCloudCursors`/`Limits.getLimitDataCloudCursors`.\n- New exceptions: `System.FatalCursorException` and `System.TransientCursorException` (the latter is retryable).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3615,
+   "total_tokens": 4063,
+   "completion_tokens": 448,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 55.5,
+  "fin": "stop"
+ },
+ "AX-06": {
+  "texte": "Queueable jobs can be chained with no enforced limit on depth. For Developer Edition and Trial organizations, the maximum stack depth is 5, meaning a chain of 5 jobs total (the initial parent plus four chained jobs). In production organizations, there is no limit on chaining depth, though you can set a maximum stack depth via `System.enqueueJob(queueable, asyncOptions)` and inspect it with `System.AsyncInfo` methods (`getCurrentQueueableStackDepth()`, `getMaximumQueueableStackDepth()`, `hasMaxStackDepth()`). Only one child job can be enqueued from an executing job.\n\nTransaction Finalizers attach actions to Queueable jobs via the `System.Finalizer` interface. The finalizer’s `execute(System.FinalizerContext ctx)` method runs in a separate transaction after the Queueable job completes. `System.FinalizerContext` provides `getAsyncApexJobId()`, `getRequestId()`, `getResult()` (returns `SUCCESS` or `UNHANDLED_EXCEPTION`), and `getException()`. A failed Queueable job can be successively re-enqueued up to five times by a transaction finalizer; the counter resets when the job completes without an unhandled exception. Only one finalizer instance can be attached to a Queueable job, and you can enqueue a single asynchronous job (Queueable, Future, or Batch) from the finalizer’s `execute` method.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3928,
+   "total_tokens": 4223,
+   "completion_tokens": 295,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 40.0,
+  "fin": "stop"
+ },
+ "AX-07": {
+  "texte": "An org can have a maximum of **100 scheduled Apex jobs at one time**. You can evaluate the current count by viewing the Scheduled Jobs page in Salesforce with a type filter equal to \"Scheduled Apex\", or by programmatically querying the `CronTrigger` and `CronJobDetail` objects. To obtain the total count of all Apex scheduled jobs, excluding other scheduled job types, use the query: `SELECT COUNT() FROM CronTrigger WHERE CronJobDetail.JobType = '7' WITH USER_MODE`. The value `'7'` corresponds to the scheduled Apex job type.\n\nRules for `Schedulable` classes:\n- The class must implement the `Schedulable` interface.\n- The interface contains one method that must be implemented: `public void execute(SchedulableContext sc){}`. The implemented method must be declared as `global` or `public`.\n- Use the `execute` method to instantiate the class you want to schedule. All processing should take place in a separate class; additional processing in the `execute` method is possible but not recommended.\n- The `Schedulable` interface can also be used with batch Apex classes, though `System.scheduleBatch` is an easier way to schedule a batch job without implementing `Schedulable`.\n- The `System.schedule` method takes three arguments: a name for the job (must be unique among scheduled jobs), a cron expression, and the name of the class. It returns the job ID (CronTrigger ID).\n- The scheduler runs as system—all classes are executed, whether the user has permission to execute the class or not.\n- If there are one or more active scheduled jobs for an Apex class, you cannot update the class or any classes referenced by it through the Salesforce user interface. Deployments can update the class using the Metadata API, but bypassing the error via Deployment Settings can cause the job to fail. The recommended approach is to delete the scheduled job, deploy changes, then create a new scheduled job.\n- Use extreme care when scheduling a class from a trigger to guarantee the trigger won't add more scheduled classes than the limit, especially with API bulk updates, import wizards, mass record changes through the UI, and cases where more than one record can be updated at a time.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5102,
+   "total_tokens": 5576,
+   "completion_tokens": 474,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 53.4,
+  "fin": "stop"
+ },
+ "AX-08": {
+  "texte": "To make a long-running callout from a Visualforce page using Continuation:\n\n1. **Create a `Continuation` object** in an action method of an Apex controller:\n   ```apex\n   Continuation con = new Continuation(60); // timeout in seconds, max 120\n   con.continuationMethod = 'callbackMethod'; // set the callback method name\n   ```\n\n2. **Create an `HttpRequest`** and add it to the continuation:\n   ```apex\n   HttpRequest req = new HttpRequest();\n   req.setMethod('GET');\n   req.setEndpoint('https://example.com/service'); // or use a named credential URL like 'callout:MyCredential/path'\n   String requestLabel = con.addHttpRequest(req); // stores unique label\n   ```\n\n3. **Return the continuation** from the action method:\n   ```apex\n   return con;\n   ```\n\n4. **Implement the callback method** to process the response:\n   ```apex\n   public Object callbackMethod() {\n       HttpResponse response = Continuation.getResponse(requestLabel);\n       // process response\n       return null; // re-renders the Visualforce page\n   }\n   ```\n\n**Key limits and constraints:**\n- Maximum **three** requests per continuation (via `addHttpRequest`).\n- Maximum timeout: **120 seconds**.\n- Supported **only** through Visualforce pages (not Lightning components, Developer Console, or over Private Connect).\n- The Visualforce request is suspended until all responses return; a new Apex transaction starts after the continuation returns, resetting all limits.\n- Remote site settings must be configured unless using a named credential.\n- Apex tests cannot make real callouts; use `Test.setContinuationResponse()` and `Test.invokeContinuationMethod()` to simulate.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5755,
+   "total_tokens": 6127,
+   "completion_tokens": 372,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 48.6,
+  "fin": "stop"
+ },
+ "AX-09": {
+  "texte": "**Limits on HTTP callouts per transaction and timeout**\n\n- **Maximum callouts per transaction:** 100 (HTTP requests or web services calls).\n- **Default timeout:** 10 seconds.\n- **Custom timeout range:** minimum 1 millisecond, maximum 120,000 milliseconds (120 seconds).\n- **Maximum cumulative timeout for all callouts in a single transaction:** 120 seconds (additive across all callouts).\n- **Developer Edition concurrent callouts:** up to 20 concurrent callouts to endpoints outside the org's domain (does not apply to non-Developer Edition orgs).\n- **Long-running request limit:** requests running more than 5 seconds total execution time are limited; HTTP callout processing time is excluded (timer pauses during the callout and resumes when it completes).\n\n**Can you call out after DML?**\n\nNo. By default, you cannot make a callout when there are pending operations in the same transaction. DML statements result in pending uncommitted work that prevents callouts from executing. You must make callouts before performing DML operations.\n\n**Exceptions / workarounds:**\n\n- **In tests:** You can enable DML before mock callouts by wrapping the callout code in `Test.startTest()` and `Test.stopTest()`, with `Test.startTest()` appearing before `Test.setMock()` and the DML outside that block. DML operations after mock callouts are allowed without changes.\n- **In production:** You can roll back all uncommitted DML using a savepoint, then explicitly release it with `Database.releaseSavepoint()` before making the callout. All active savepoints must be released before the callout; otherwise a `CalloutException` is thrown. If uncommitted work is pending at callout time, a `CalloutException` is thrown (\"You have uncommitted work pending. Please commit or rollback before calling out.\").",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6333,
+   "total_tokens": 6731,
+   "completion_tokens": 398,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 48.0,
+  "fin": "stop"
+ },
+ "AX-10": {
+  "texte": "To use Named Credentials in Apex callouts, follow these steps:\n\n1. **Create the Named Credential**: Define the endpoint URL and authentication parameters (via an External Credential and Authentication Provider) in Salesforce Setup. Use the Winter ’23 extensible, customizable named credential; legacy named credentials are deprecated.\n\n2. **Reference the Named Credential in Apex**: Use the `callout:` scheme as the endpoint URL in your `HttpRequest` object. The URL format is `callout:My_Named_Credential/some_path?format=json`. You can append a query string using a question mark (`?`).\n\n   Example:\n   ```apex\n   HttpRequest req = new HttpRequest();\n   req.setEndpoint('callout:My_Named_Credential/some_path');\n   req.setMethod('GET');\n   Http http = new Http();\n   HTTPResponse res = http.send(req);\n   ```\n\n3. **Configure Header and Body Options**: Salesforce generates a standard authorization header by default. To disable this or use merge fields, configure the named credential:\n   - **Generate Authorization Header**: Deselect only if the remote endpoint doesn't support authorization headers or if headers are provided by other means.\n   - **Allow Merge Fields in HTTP Header** and **Allow Merge Fields in HTTP Body**: Enable these to allow Apex code to use merge fields (e.g., `{!$Credential.Username}`, `{!$Credential.OAuthToken}`) to populate headers and bodies with org data.\n\n4. **Skip Remote Site Settings**: You do not need to define a remote site for the site defined in the named credential.\n\n5. **Handle Authentication**: Salesforce manages all authentication for callouts specifying a named credential. The Apex code remains the same regardless of the authentication protocol (password, OAuth, etc.), as the authentication settings are handled by the external credential.\n\n6. **Packaging**: Named credentials can be packaged and deployed across multiple orgs. Sensitive access tokens cannot be packaged; use the Connect API to populate them.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3307,
+   "total_tokens": 3726,
+   "completion_tokens": 419,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 54.3,
+  "fin": "stop"
+ },
+ "AX-11": {
+  "texte": "To check remaining governor limits at runtime, use the `System.Limits` class. Each limit has two methods:\n\n- A method without the word \"limit\" returns the amount of the resource **used** in the current context.\n- A method with the word \"limit\" returns the **total** amount of the resource available for that context.\n\nFor example:\n- `getSOQLQueries()` returns the number of SOQL queries already issued in the current transaction.\n- `getLimitSOQLQueries()` returns the total SOQL query limit for the current transaction (e.g., 100).\n\nThe remaining limit is calculated as: `getLimitSOQLQueries() - getSOQLQueries()`.\n\nThis applies to all governor limits exposed by the `Limits` class, such as DML statements (`getDMLStatements()` / `getLimitDMLStatements()`), CPU time (`getCpuTime()` / `getLimitCpuTime()`), and heap size (`getHeapSize()` / `getLimitHeapSize()`).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3868,
+   "total_tokens": 4080,
+   "completion_tokens": 212,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 28.1,
+  "fin": "stop"
+ },
+ "AX-12": {
+  "texte": "To get object and field metadata dynamically, use the `Schema` class methods:\n\n1. **Get all sObjects**: Call `Schema.getGlobalDescribe()`, which returns a `Map<String, Schema.SObjectType>` of all standard and custom objects in the organization.\n\n2. **Describe an sObject**: Call `Schema.describeSObjects(List<String> sObjectTypes)` to obtain `Schema.DescribeSObjectResult` for one or more objects. This result contains field lists and object properties (create, update, delete support, name, label, child objects, etc.). The default option is `SObjectDescribeOptions.DEFERRED` (lazy initialization).\n\n3. **Describe fields**: Access `Schema.DescribeFieldResult` via:\n   - `Schema.SObjectType.<Object>.fields.<Field>.getDescribe()` (e.g., `Schema.sObjectType.Account.fields.Name.getDescribe()`)\n   - `Schema.SObjectType.<Object>.fields.getMap()` to get a `Map<String, Schema.SObjectField>` of all fields, then call `getDescribe()` on a field token.\n   - `fieldToken.getDescribe()` on a `Schema.SObjectField` token.\n\nThe `DescribeFieldResult` provides field metadata such as type, default value, calculated status, and other properties.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5907,
+   "total_tokens": 6183,
+   "completion_tokens": 276,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 38.7,
+  "fin": "stop"
+ },
+ "AX-13": {
+  "texte": "**WITH SECURITY_ENFORCED** is a SOQL/SOSL query clause that enforces field-level security (FLS) and object-level access on the query itself. It is not allowed in AppExchange packages and finds only the first FLS error, throwing a `QueryException` if any field is inaccessible.\n\n**WITH USER_MODE** is a SOQL/SOSL query clause that enforces CRUD, FLS, sharing, and restriction rules. It is preferred over `WITH SECURITY_ENFORCED` because it accounts for polymorphic fields (Owner, Task.whatId), processes all SELECT clauses including WHERE, and finds all FLS errors. It can be used with `Database.query()` and `Search.query()` via the `AccessLevel.USER_MODE` parameter.\n\n**Security.stripInaccessible()** is a runtime sanitization method that strips inaccessible fields and relationship fields from query/subquery results, removes inaccessible sObject fields before DML operations, and sanitizes sObjects from untrusted sources. It returns an `SObjectAccessDecision`; use `getRecords()` to retrieve sanitized records and `isSet()` to identify removed fields. It does not support `AggregateResult` and does not remove the ID field.\n\n**Key difference:** `WITH SECURITY_ENFORCED` and `WITH USER_MODE` are query-time enforcement clauses that prevent or fail on inaccessible data. `Security.stripInaccessible()` is a post-query/data sanitization utility that removes inaccessible fields from results without failing the operation.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 2374,
+   "total_tokens": 2692,
+   "completion_tokens": 318,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 39.3,
+  "fin": "stop"
+ },
+ "AX-14": {
+  "texte": "@testSetup is a method annotated with @IsTest(SeeAllData=true) that runs before every test method in the class. It is used to create common test data (records, metadata, etc.) that all test methods need. It does not run in system mode; it runs as the context user. It is not a test method itself and does not count toward test coverage.\n\nTest.startTest() marks the beginning of a test transaction. It resets governor limits and sets the test context. Any DML performed before this call is not rolled back and does not count against limits in the test transaction. It is required before calling asynchronous operations that need to execute within the test context.\n\nTest.stopTest() marks the end of the test transaction. It flushes all asynchronous operations (such as async reports, future methods, queueable jobs) that were queued during the test transaction. It also returns governor limits to their pre-test state. After stopTest, asynchronous work is complete and results can be retrieved. It only flushes async work in the current test method; a helper method called later does not rerun the report.\n\nSeeAllData changes the visibility of org data in a test. When SeeAllData=true, the test has access to all data in the org (standard objects, custom objects, reports, etc.) regardless of sharing settings. When SeeAllData=false (default), the test has access only to data it creates plus standard objects that are available to all users (like User, Profile, etc.). In Apex tests, report runs always ignore the SeeAllData annotation, so report results include pre-existing data that the test did not create. There is no way to disable SeeAllData for a report execution; to limit results, use a filter on the report.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 2315,
+   "total_tokens": 2677,
+   "completion_tokens": 362,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 48.7,
+  "fin": "stop"
+ },
+ "AX-15": {
+  "texte": "To use Platform Cache from Apex, first create at least one partition via the **Platform Cache Partition** tool in Setup and allocate session and org cache capacities (allocations must be zero or five or greater, whole numbers). Then use the `Cache` namespace classes:\n\n**Session cache** (per user session, max 8 hours):\n- `Cache.Session.put(key, value, ttlsecs)` / `get(key)` / `remove(key)` for the default partition.\n- `Cache.SessionPartition` methods for a specific partition.\n- Session cache expires at the `ttlsecs` TTL or after 8 hours, whichever comes first.\n\n**Org cache** (shared across sessions, requests, and users, max 48 hours):\n- `Cache.Org.put(key, value, ttlsecs)` / `get(key)` / `remove(key)` for the default partition.\n- `Cache.OrgPartition` methods for a specific partition.\n- Org cache expires at the `ttlsecs` TTL.\n\n**Key rules:**\n- Use `Cache.Session`/`Cache.Org` with a fully qualified key (`namespace.partition.key`) to access any partition; omit the partition name only when operating in the default partition.\n- Use `Cache.SessionPartition`/`Cache.OrgPartition` to operate on a specific partition.\n- Handle cache misses by testing for `null` returns or use the `Cache.CacheBuilder` interface.\n- Cache operations are transactional: if the Apex transaction fails, all cache operations in that transaction roll back.\n- Cache is not persisted, not encrypted, and is invalidated when you modify an Apex class.\n- Concurrent writes to the same key succeed, but the winning value is chosen arbitrarily per key.\n- Platform Cache is not supported in Professional Edition.\n- For packaged apps, explicitly add referenced non-default partitions to the package; a package containing the default partition cannot be deployed.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3402,
+   "total_tokens": 3797,
+   "completion_tokens": 395,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 46.8,
+  "fin": "stop"
+ },
+ "AX-16": {
+  "texte": "**@InvocableMethod rules:**\n- Must be `static` and `public` or `global`; the class must be an outer class.\n- Only one method per class can carry the annotation; the only compatible annotation is `@Deprecated`.\n- Accepts at most one input parameter. Supported input types: `List<primitive>` or `List<List<primitive>>` (generic `Object` not supported); `List<sObject>` or `List<List<sObject>>`; `List<sObject>`/`List<List<sObject>>` (generic); or `List<user-defined type>` where the type is a custom global/public Apex class containing at least one `@InvocableVariable` member.\n- Return type (if not `Null`) must be one of the same supported types.\n- `@InvocableVariable` fields of type `List<List<sObject>>` are not supported in user-defined Apex classes and cause a runtime error; use `List<List<sObject>>` only as a direct `@InvocableMethod` return type.\n- Bulkification: Inputs and Outputs must match on both size and order (i-th Output corresponds to i-th Input).\n- The running user must have the corresponding Apex class security set in their profile or permission set.\n- For Agentforce in managed packages: the class and method must be `global`, input/output wrapper classes must be `global` with `@JsonAccess(serializable='always' deserializable='always')`, all `@InvocableVariable` members must be `global`, and the method must accept and return `List` of the wrapper types.\n\n**@InvocableVariable rules:**\n- Identifies a class member variable used as an input/output parameter for an `@InvocableMethod`.\n- Only `global` or `public` variables; cannot be `static`, `local`, a property, `final`, `Protected`, or `private`.\n- Supported data types: primitives (other than `Object`), sObjects (generic or specific), lists of primitives/sObjects/Apex objects, or lists of lists of primitives/Apex objects.\n- Modifiers: `label` (default = variable name), `description` (default = `Null`), `placeholderText`, `required` (default = `false`; ignored for outputs), and `defaultValue`.\n- `defaultValue` throws an error when used with `required`.\n- Other annotations cannot be used with `@InvocableVariable`.\n- The variable name in Apex must match the name in the flow (case-sensitive).\n- Starting in API version 66.0, Apex classes used for invocable action parameters must have a visible no-argument constructor (public for non-packaged classes, global for packaged classes invoked from outside the package).\n- In managed packages, only `global` invocable variables appear in Flow Builder/Process Builder in the subscriber org; `public` invocable variables can be set only within the same managed package.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6315,
+   "total_tokens": 6937,
+   "completion_tokens": 622,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 71.1,
+  "fin": "stop"
+ },
+ "AX-17": {
+  "texte": "Apex managed sharing is a programmatic way to manipulate sharing records on a standard or custom object using the associated share object (e.g., `AccountShare`, `MyCustomObject__Share`). It is similar to managed sharing but is controlled by developers via Apex or SOAP API.\n\nKey characteristics regarding Share objects and custom row causes:\n\n1.  **Share Object Properties**: Every share object includes a `RowCause` property that determines the type of sharing and who can alter the record. For Apex managed sharing, this field must be set to an Apex sharing reason.\n2.  **Apex Sharing Reasons**: These are custom reasons used to track why a record was shared. They are referenced programmatically using the syntax `Schema.ObjectName__Share.rowCause.SharingReasonName__c` (e.g., `Schema.AccountShare.rowCause.Recruiter__c`). All Apex sharing reason names follow the format `MyReasonName__c`.\n3.  **Creation**: For custom objects, Apex sharing reasons are created on the object's detail page. For standard objects, they are created using the Metadata API or Tooling API.\n4.  **Behavior**: Apex managed sharing is maintained when the record owner changes or is deactivated. Only users with \"Modify All Data\" permission can add or change Apex managed sharing on a record.\n5.  **Access Level**: The `objectNameAccessLevel` property (e.g., `AccountAccessLevel`) must be set to an access level higher than the organization's default access level for the parent object. Valid values are `Edit`, `Read`, and `All` (internal only).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 2588,
+   "total_tokens": 2925,
+   "completion_tokens": 337,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 39.5,
+  "fin": "stop"
+ },
+ "AX-18": {
+  "texte": "To process inbound emails with an Apex email service, implement the `Messaging.InboundEmailHandler` interface and override the `handleInboundEmail(Messaging.inboundEmail email, Messaging.InboundEnvelope env)` method. Salesforce creates a separate `InboundEmail` object for every email received by the Apex email service domain.\n\nThe standard processing flow is:\n\n1. **Create a result object**: `Messaging.InboundEmailResult result = new Messaging.InboundEmailResult();`\n2. **Thread the email to an existing record**: First try `EmailMessages.getRecordIdFromEmail(email.subject, email.plainTextBody, email.htmlBody)` to find a record via a threading token. If it returns null, fall back to `Cases.getCaseIdFromEmailHeaders(email.headers)` to find a case using `In-Reply-To`, `References`, or `Thread-Index` headers.\n3. **Create a new record if no match is found**: If both methods return null, create a new `Case` (or other record) and use its ID.\n4. **Store an `EmailMessage` for threading**: Insert an `EmailMessage` record with at minimum `Status`, `MessageIdentifier` (set to `email.messageId`), and `ParentId` (set to the case/record ID). Also populate `FromAddress`, `FromName`, `ToAddress`, `TextBody`, `HtmlBody`, and `Subject`. For header-based threading to work, set the `MessagedIdentifier` field properly.\n5. **Return the result**: Set `result.success = true` and return the result object.\n\nThe `Messaging.InboundEnvelope` parameter provides the envelope sender address (`env.fromAddress`), which can be used for lookups (e.g., finding a Contact by email).",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4392,
+   "total_tokens": 4767,
+   "completion_tokens": 375,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 54.7,
+  "fin": "stop"
+ },
+ "AX-19": {
+  "texte": "To serialize an Apex object into a JSON string, use the static `System.JSON.serialize(Object)` method. To deserialize a JSON string back into a typed Apex object, use `System.JSON.deserialize(String, System.Type)`, casting the returned `Object` to the target type. For strict deserialization, use `System.JSON.deserializeStrict(String, System.Type)`, which throws an exception if the JSON contains attributes not present in the specified type. For untyped deserialization, use `System.JSON.deserializeUntyped(String)`, which returns collections of primitive data types (e.g., `Map<String, Object>` and `List<Object>`).\n\nExample of typed deserialization:\n```apex\nString jsonString = '{\"invoiceNumber\":1,\"statementDate\":\"2023-01-01T00:00:00.000Z\",\"totalPrice\":1000.0}';\nInvoiceStatement inv = (InvoiceStatement)JSON.deserialize(jsonString, InvoiceStatement.class);\n```\n\nExample of untyped deserialization:\n```apex\nString jsonInput = '{\"description\":\"An appliance\",\"price\":1023.45}';\nMap<String, Object> m = (Map<String, Object>)JSON.deserializeUntyped(jsonInput);\n```\n\nKey behaviors:\n- `serialize` and `serializePretty` support an optional `Boolean suppressApexObjectNulls` parameter to remove null values before serialization; this parameter does not apply to sObjects retrieved via SOQL.\n- `deserialize` ignores extraneous attributes when deserializing into an Apex class in any API version, or into an object in API version 35.0 or later. In API version 34.0 or earlier, it throws a runtime exception for extraneous attributes when deserializing into a custom object or sObject.\n- `deserializeStrict` throws an exception for extraneous attributes when deserializing into an Apex class in all API versions, but no exception is thrown for custom objects or sObjects.\n- `deserializeUntyped` returns `Object` and must be cast to the appropriate collection type.\n- Methods in the `JSON`, `JSONGenerator`, and `JSONParser` classes throw a `JSONException` if an issue is encountered.\n- JSON serialization supports sObjects, Apex primitives and collections, `Database` method return types, and instances of Apex classes. Custom objects from managed packages cannot be serialized from external code. Self-referencing objects throw a `JSONException`.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4809,
+   "total_tokens": 5330,
+   "completion_tokens": 521,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 66.8,
+  "fin": "stop"
+ },
+ "AX-20": {
+  "texte": "`@AuraEnabled(cacheable=true)` implies that the Apex method's results are cached on the client side, improving runtime performance by avoiding repeated server calls for the same data. This annotation is available in API version 44.0 and later. It eliminates the need to call `setStorable()` in JavaScript code on every action that calls the Apex method. However, cacheable methods must retrieve data but not modify it; caching is not permitted for methods that modify data.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4081,
+   "total_tokens": 4182,
+   "completion_tokens": 101,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 13.0,
+  "fin": "stop"
+ },
+ "AX-21": {
+  "texte": "To allow callouts from Batch Apex, implement the `Database.AllowsCallouts` marker interface on the batch class. This enables synchronous HTTP and web service callouts from the `execute` method.\n\nPer `execute` transaction, the following limits apply:\n\n- **Total number of callouts (HTTP requests or web service calls):** 100\n- **Maximum cumulative timeout for all callouts:** 120 seconds\n- **Maximum number of methods with the `future` annotation:** 0 (not allowed in batch context)\n- **Maximum number of `System.enqueueJob` calls:** 1 (asynchronous limit)\n- **Maximum number of SOQL queries:** 200\n- **Total number of records retrieved by SOQL queries:** 50,000\n- **Total number of DML statements:** 150\n- **Total number of records processed as a result of DML statements:** 10,000\n- **Maximum CPU time:** 60,000 milliseconds\n- **Maximum heap size:** 25 MB\n- **Maximum execution time:** 10 minutes\n\nEach execution of a batch job is a discrete transaction, so these limits are reset for every batch of records processed in `execute`.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6431,
+   "total_tokens": 6696,
+   "completion_tokens": 265,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 47.1,
+  "fin": "stop"
+ },
+ "AX-22": {
+  "texte": "The maximum number of DML statements issued per transaction is **150** (synchronous and asynchronous). The maximum number of records processed as a result of DML statements is **10,000** (synchronous and asynchronous).\n\n`Database.insert` supports an `allOrNone` Boolean parameter. When `allOrNone` is `true`, the operation is atomic: if any record fails, the entire transaction rolls back and no records are inserted. When `allOrNone` is `false`, the operation allows partial success: records that succeed are committed, while records that fail are not inserted, and the method returns a `List<Database.SaveResult>` containing one result per record with `isSuccess()` and `getErrors()` populated for failures.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 2609,
+   "total_tokens": 2766,
+   "completion_tokens": 157,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 24.0,
+  "fin": "stop"
+ },
+ "AX-23": {
+  "texte": "**Trigger context variables** are defined in the `System.Trigger` class:\n\n- `isExecuting` — true if the current context is a trigger.\n- `isInsert`, `isUpdate`, `isDelete`, `isUndelete` — true for the respective operation.\n- `isBefore`, `isAfter` — true for before/after triggers.\n- `new` — list of new sObject records; available in `insert`, `update`, and `undelete` triggers.\n- `newMap` — map of IDs to new sObject records; available in `before update`, `after insert`, `after update`, and `after undelete` triggers.\n- `old` — list of old sObject records; available in `update` and `delete` triggers.\n- `oldMap` — map of IDs to old sObject records; available in `update` and `delete` triggers.\n- `operationType` — enum of type `System.TriggerOperation` with values: `BEFORE_INSERT`, `BEFORE_UPDATE`, `BEFORE_DELETE`, `AFTER_INSERT`, `AFTER_UPDATE`, `AFTER_DELETE`, `AFTER_UNDELETE`.\n- `size` — number of records processed in the current trigger invocation (batch).\n\n**When you can modify `Trigger.new` values:** Records in `Trigger.new` can only be modified in **before** triggers. In after triggers, `Trigger.new` is read-only.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 6254,
+   "total_tokens": 6555,
+   "completion_tokens": 301,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 43.8,
+  "fin": "stop"
+ },
+ "AX-24": {
+  "texte": "Static variables are scoped to a single Apex transaction and are reset across transaction boundaries. They are initialized once when the class is loaded and persist for the duration of the transaction, meaning they retain their value across multiple trigger invocations within the same transaction.\n\nTo prevent trigger recursion, a static variable is used as a flag to track whether the trigger logic has already executed. The trigger checks the static variable at the start of its execution; if the flag indicates that processing has already occurred, the trigger exits immediately. Because all triggers spawned by a single transaction share the same static variable, this prevents recursive trigger loops from executing repeatedly. The static variable must be defined in a separate class (not directly in the trigger) to ensure it retains its value across different trigger contexts within the same transaction, such as between before and after events.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 4844,
+   "total_tokens": 5009,
+   "completion_tokens": 165,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 40.2,
+  "fin": "stop"
+ },
+ "AX-25": {
+  "texte": "To define a custom exception in Apex, create a top-level class that extends the built-in `Exception` class and ensure the class name ends with the word `Exception` (e.g., `public class MyException extends Exception {}`). Custom exceptions can have member variables, methods, constructors, and implement interfaces, and they can form an inheritance tree.\n\nTo throw a custom exception, use the `throw` statement with one of the following constructors:\n- `new MyException();`\n- `new MyException('error message');`\n- `new MyException(e);` where `e` is an existing exception used as the cause.\n- `new MyException('error message', e);` to include both a message and a chained cause.\n\nExample:\n```apex\ntry {\n    throw new MyException('This is bad');\n} catch (MyException e) {\n    System.debug(e.getMessage());\n}\n```\n\nYou can rethrow a caught exception or wrap it as an inner exception:\n```apex\nthrow new My2Exception('Thrown with inner exception', e);\n```\n\nThe context does not specify any Apex-specific limits (such as heap size or CPU time) for defining or throwing custom exceptions.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 3555,
+   "total_tokens": 3799,
+   "completion_tokens": 244,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 39.1,
+  "fin": "stop"
+ },
+ "AX-26": {
+  "texte": "Synchronous Apex: maximum heap size is 10 MB; maximum CPU time is 10,000 milliseconds (10 seconds).\n\nAsynchronous Apex: maximum heap size is 25 MB; maximum CPU time is 60,000 milliseconds (60 seconds).\n\nScheduled Apex is an asynchronous feature, but synchronous limits apply to scheduled Apex jobs.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5856,
+   "total_tokens": 5938,
+   "completion_tokens": 82,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 12.6,
+  "fin": "stop"
+ },
+ "AX-27": {
+  "texte": "To write a `Database.Batchable` class that uses an `Iterable` instead of a `QueryLocator`, implement the `Database.Batchable` interface and override the `start` method to return a `System.Iterable` object.\n\nThe `start` method must return an object that implements `System.Iterable`. This object typically consists of a custom class implementing `System.Iterator` to define how records are traversed, and a wrapper class implementing `System.Iterable` to provide the iterator.\n\n**Implementation steps:**\n1. **Create a custom `Iterator`**: Implement `System.Iterator<SObject>` with `hasNext()` and `next()` methods to traverse your data source.\n2. **Create a custom `Iterable`**: Implement `System.Iterable<SObject>` with an `iterator()` method that returns an instance of your custom `Iterator`.\n3. **Implement `Database.Batchable`**: \n   - `start(Database.BatchableContext jobId)`: Return an instance of your custom `Iterable`.\n   - `execute(Database.BatchableContext jobId, List<SObject> recordList)`: Process the batch of records passed from the `Iterable`.\n   - `finish(Database.BatchableContext jobId)`: Perform post-processing logic.\n\n**Important considerations:**\n- **Governor Limits**: Unlike a `QueryLocator`, using an `Iterable` does **not** bypass the SOQL governor limit for the total number of records retrieved.\n- **Scope Parameter**: If `start` returns an `Iterable`, the optional `scope` parameter of `Database.executeBatch` has no upper limit, though the optimal size is a factor of 2000 (e.g., 100, 200, 400).\n- **Type Safety**: Use parameterized types (e.g., `Database.Batchable<Account>`) to ensure the `execute` method receives the correct `List<SObject>` type.",
+  "raisonnement": 0,
+  "usage": {
+   "prompt_tokens": 5716,
+   "total_tokens": 6125,
+   "completion_tokens": 409,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "secondes": 23.3,
+  "fin": "stop"
+ }
+}

@@ -1,0 +1,4051 @@
+{
+ "APEX-01|potentiel": {
+  "coffre": 7.0,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "A is grounded in the actual context with exact API names and honestly flags what is missing, while B is generic, internally inconsistent, and lacks the framework-specific details.",
+  "erreurs_coffre": [
+   "Contradictory 'Missing from Context' section lists Trigger.new/Trigger.old/Database.insert as missing while using them in the pattern",
+   "Generic pattern without the actual framework's API names (loopCountMap, addToLoopCount, etc.)",
+   "No code example"
+  ],
+  "erreurs_rag": [
+   "Internally inconsistent note about the SOQL limit (says the exact number is missing yet references 'exceeding 100 queries')",
+   "No concrete code example of the subclass combining bulkification with the guard"
+  ],
+  "A": "rag",
+  "secondes": 44.2,
+  "usage": {
+   "prompt_tokens": 893,
+   "total_tokens": 2064,
+   "completion_tokens": 1171,
+   "completion_tokens_details": {
+    "reasoning_tokens": 929
+   }
+  },
+  "raisonnement_car": 3644
+ },
+ "APEX-02|potentiel": {
+  "coffre": 4.0,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "B supplies concrete, mostly accurate Batch Apex limits and honestly flags the missing Queueable Apex specifics, while A provides no limits or comparison at all.",
+  "erreurs_coffre": [
+   "Provides no actual limits or comparison; only lists what is missing",
+   "No exact API names, numbers, or side-by-side comparison"
+  ],
+  "erreurs_rag": [
+   "Queueable Apex limits remain vague (no concurrency, queue capacity, or heap size numbers)",
+   "'Holding batch jobs' phrasing is unclear",
+   "Heap size increase for Queueable Apex is stated without a number"
+  ],
+  "A": "coffre",
+  "secondes": 52.8,
+  "usage": {
+   "prompt_tokens": 751,
+   "total_tokens": 2315,
+   "completion_tokens": 1564,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1353
+   }
+  },
+  "raisonnement_car": 4969
+ },
+ "APEX-03|potentiel": {
+  "coffre": 8.67,
+  "rag": 5.33,
+  "prefere": "coffre",
+  "raison": "A correctly states the interface signature, registration via Test.setMock, managed-package namespace requirement, and the startTest/stopTest pattern, while B contains a factual error (HttpCallout vs HttpRequest) and vaguer details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "respond() accepts System.HttpRequest, not System.HttpCallout",
+   "MultiStaticResourceCalloutMock details are vague/unverified (e.g., exact setters for status code/content type)"
+  ],
+  "A": "coffre",
+  "secondes": 33.1,
+  "usage": {
+   "prompt_tokens": 682,
+   "total_tokens": 1717,
+   "completion_tokens": 1035,
+   "completion_tokens_details": {
+    "reasoning_tokens": 844
+   }
+  },
+  "raisonnement_car": 3204
+ },
+ "APEX-04|potentiel": {
+  "coffre": 7.0,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A is more precise on indexed fields, thresholds, and operator/null-value limitations, while B is broader but contains a clear factual error about indexed formula fields.",
+  "erreurs_coffre": [
+   "Claims an indexed formula field can be created; formula fields cannot be indexed",
+   "Contradicts itself by saying formula fields cannot be indexed then suggesting an indexed formula field"
+  ],
+  "erreurs_rag": [
+   "Miscategorizes Name and OwnerId as primary keys (they are default indexed fields, not primary keys)",
+   "Says some formula fields cannot be indexed; formula fields generally cannot be indexed",
+   "Omits LastModifiedDate from default indexed audit dates"
+  ],
+  "A": "rag",
+  "secondes": 147.6,
+  "usage": {
+   "prompt_tokens": 724,
+   "total_tokens": 5598,
+   "completion_tokens": 4874,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4653
+   }
+  },
+  "raisonnement_car": 19320,
+  "essais_rates": []
+ },
+ "APEX-05|potentiel": {
+  "coffre": 8.0,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "A is more accurate and precise on the mechanisms and API-version boundary, while B is more complete on method names but contains factual/syntax errors and omits key caveats.",
+  "erreurs_coffre": [
+   "Omits Database.getCursor/getPaginationCursor and their WithBinds variants",
+   "Omits undelete/convertLead and Immediate/Async DML variants"
+  ],
+  "erreurs_rag": [
+   "Uses AccessLevel instead of System.AccessLevel",
+   "SaveResult.getErrors().getFields() is invalid; getFields() is on Database.Error",
+   "Omits API version 67.0 default-mode boundary and WITH USER_MODE/as user mechanisms"
+  ],
+  "A": "coffre",
+  "secondes": 219.5,
+  "usage": {
+   "prompt_tokens": 809,
+   "total_tokens": 8117,
+   "completion_tokens": 7308,
+   "completion_tokens_details": {
+    "reasoning_tokens": 7078
+   }
+  },
+  "raisonnement_car": 25974
+ },
+ "APEX-06|potentiel": {
+  "coffre": 7.33,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "B is fully accurate and concise, while A contains a factual contradiction about field-level security despite being more complete.",
+  "erreurs_coffre": [
+   "Omits without sharing definition and the CRUD/FLS behavior of with sharing"
+  ],
+  "erreurs_rag": [
+   "Contradictory: says with sharing enforces CRUD/FLS but then says it does not enforce field-level security",
+   "Field-level security is part of CRUD/FLS, so the 'does not enforce field-level security' claim is wrong"
+  ],
+  "A": "rag",
+  "secondes": 39.4,
+  "usage": {
+   "prompt_tokens": 378,
+   "total_tokens": 1496,
+   "completion_tokens": 1118,
+   "completion_tokens_details": {
+    "reasoning_tokens": 923
+   }
+  },
+  "raisonnement_car": 3689
+ },
+ "APEX-07|potentiel": {
+  "coffre": 9.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B covers the full EventBus workflow (event creation, publish, SaveResult inspection, callbacks, and TestBroker testing) with exact API names, while A is accurate but omits most of the workflow.",
+  "erreurs_coffre": [
+   "Minor: 'published asynchronously' is loose for Publish Immediately behavior"
+  ],
+  "erreurs_rag": [
+   "Does not mention callbacks, TestBroker, or SaveResult handling",
+   "Says 'method execution' where docs refer to each call to EventBus.publish()"
+  ],
+  "A": "rag",
+  "secondes": 120.1,
+  "usage": {
+   "prompt_tokens": 900,
+   "total_tokens": 5094,
+   "completion_tokens": 4194,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4001
+   }
+  },
+  "raisonnement_car": 15086,
+  "essais_rates": []
+ },
+ "APEX-08|potentiel": {
+  "coffre": 6.33,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "B is more precise and complete on the async Apex limits and future-method context rules, though it misses callout specifics and slightly misstates the exception name, while A is correct but vague and hedges on the callout question.",
+  "erreurs_coffre": [
+   "Does not actually state whether callouts are permitted in future methods; hedges instead of answering",
+   "Omits key limits (per-invocation future call counts, 24-hour org-wide limit, license-based calculation)"
+  ],
+  "erreurs_rag": [
+   "Exception name appears wrong: Salesforce throws AsyncApexJobLimitExceededException, not 'AsyncApexExecutions Limit exceeded'",
+   "Omits all callout-specific guidance (future methods can make callouts; callouts still cannot follow DML in the same transaction)"
+  ],
+  "A": "coffre",
+  "secondes": 92.9,
+  "usage": {
+   "prompt_tokens": 767,
+   "total_tokens": 3495,
+   "completion_tokens": 2728,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2470
+   }
+  },
+  "raisonnement_car": 9867,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "APEX-09|potentiel": {
+  "coffre": 5.33,
+  "rag": 4.33,
+  "prefere": "coffre",
+  "raison": "B avoids fabricating incorrect details (delete restrictions, Author Apex requirement) and is honest about missing context, though it is incomplete, whereas A is more substantive but contains multiple factual errors.",
+  "erreurs_coffre": [
+   "Does not actually answer the question; only lists what is missing",
+   "Does not provide the actual Apex access patterns for custom metadata (SOQL/DML) vs custom settings (getInstance()/getValues())",
+   "Does not state caching/deployment differences"
+  ],
+  "erreurs_rag": [
+   "Claims custom metadata types require 'Author Apex' permission to create (incorrect; creation requires Customize Application-type permissions, not Author Apex)",
+   "Claims Apex can create/read/update but NOT delete custom metadata records (incorrect; delete is supported in Apex)",
+   "Claims upsert/delete are not allowed on custom metadata records (incorrect; delete is allowed)",
+   "'Apex Custom Metadata Type API' is not a real named API; conflates the Metadata namespace with custom metadata",
+   "Does not cover custom settings at all"
+  ],
+  "A": "rag",
+  "secondes": 161.3,
+  "usage": {
+   "prompt_tokens": 505,
+   "total_tokens": 4984,
+   "completion_tokens": 4479,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4163
+   }
+  },
+  "raisonnement_car": 17150
+ },
+ "APEX-10|potentiel": {
+  "coffre": 9.33,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A accurately and comprehensively covers the @RestResource annotation, URL mapping, method annotations, RestContext/RestRequest/RestResponse, supported types, size limits, governor limits, and authentication, while B is a sparse, incomplete summary that omits several supported HTTP methods.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits @HttpPut and @HttpPatch (only lists @HttpGet, @HttpDelete, @HttpPost)",
+   "Omits URL mapping rules, wildcard behavior, method parameter restrictions, supported types, size limits, governor limits, and authentication details"
+  ],
+  "A": "coffre",
+  "secondes": 40.8,
+  "usage": {
+   "prompt_tokens": 716,
+   "total_tokens": 1933,
+   "completion_tokens": 1217,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1010
+   }
+  },
+  "raisonnement_car": 4047
+ },
+ "APEX-11|potentiel": {
+  "coffre": 9.33,
+  "rag": 8.33,
+  "prefere": "coffre",
+  "raison": "A covers the full transaction-control model (transaction boundary, savepoint semantics, all three Database methods, and governor-limit accounting) accurately, while B is correct but narrower and focuses only on the callout scenario.",
+  "erreurs_coffre": [
+   "releaseSavepoint shown without its required Savepoint argument"
+  ],
+  "erreurs_rag": [
+   "narrower scope; omits transaction boundary and governor-limit details (not a factual error)"
+  ],
+  "A": "coffre",
+  "secondes": 87.2,
+  "usage": {
+   "prompt_tokens": 608,
+   "total_tokens": 3626,
+   "completion_tokens": 3018,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2841
+   }
+  },
+  "raisonnement_car": 11708,
+  "essais_rates": []
+ },
+ "APEX-12|potentiel": {
+  "coffre": 9.67,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B correctly names String.escapeSingleQuotes(), shows a valid escaped-query example, and adds the important caveat that it only prevents quote injection plus the Database.queryWithBinds() bind-variable alternative, while A omits these key security details.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Does not mention that escapeSingleQuotes only guards against quote injection (not field/operator injection) or the bind-variable alternative",
+   "The 'Missing from context' disclaimer is unnecessary and confusing since the answer itself names the API"
+  ],
+  "A": "rag",
+  "secondes": 26.0,
+  "usage": {
+   "prompt_tokens": 621,
+   "total_tokens": 1280,
+   "completion_tokens": 659,
+   "completion_tokens_details": {
+    "reasoning_tokens": 458
+   }
+  },
+  "raisonnement_car": 1650
+ },
+ "VER-01|potentiel": {
+  "coffre": 5.0,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A correctly identifies API 67.0 / Summer '26, the user-mode default, security enforcement, and the with-sharing default, while B is incomplete and evasive, only partially answering the question.",
+  "erreurs_coffre": [
+   "Fails to identify Summer '26 as API version 67.0",
+   "Does not answer the question; only restates a partial fact and admits missing context",
+   "Omits the security-enforcement details (object/field/record-level, with sharing default)"
+  ],
+  "erreurs_rag": [
+   "Claim that SOQL no longer supports the WITH SECURITY_ENFORCED clause in API 67.0+ is a specific assertion that should be verified against the release notes (it may be deprecated/redundant rather than fully removed)"
+  ],
+  "A": "rag",
+  "secondes": 64.6,
+  "usage": {
+   "prompt_tokens": 380,
+   "total_tokens": 2296,
+   "completion_tokens": 1916,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1667
+   }
+  },
+  "raisonnement_car": 5996
+ },
+ "AX-01|potentiel": {
+  "coffre": 9.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B includes the same correct core limits plus SOSL limits and the batch/scheduled/Bulk API nuances, while A is accurate but incomplete.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits SOSL query limits and records retrieved by SOSL queries",
+   "Omits batch Apex per-execute limit reset, scheduled Apex synchronous-limit nuance, and Bulk API higher-of-limits nuance"
+  ],
+  "A": "rag",
+  "secondes": 79.2,
+  "usage": {
+   "prompt_tokens": 695,
+   "total_tokens": 2979,
+   "completion_tokens": 2284,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2115
+   }
+  },
+  "raisonnement_car": 7866
+ },
+ "AX-02|potentiel": {
+  "coffre": 3.0,
+  "rag": 10.0,
+  "prefere": "rag",
+  "raison": "B reproduces the official Salesforce order of execution accurately and completely, while A only notes the absence of the information without answering.",
+  "erreurs_coffre": [
+   "Does not answer the question; only states that the context lacks the sequence instead of providing it"
+  ],
+  "erreurs_rag": [],
+  "A": "coffre",
+  "secondes": 21.3,
+  "usage": {
+   "prompt_tokens": 706,
+   "total_tokens": 1450,
+   "completion_tokens": 744,
+   "completion_tokens_details": {
+    "reasoning_tokens": 603
+   }
+  },
+  "raisonnement_car": 2538
+ },
+ "AX-03|potentiel": {
+  "coffre": 7.33,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "B correctly states the cause and the core fix (separate transactions), while A incorrectly claims System.runAs bypasses mixed DML by enclosing both operation types in one block.",
+  "erreurs_coffre": [
+   "runAs blocks must be used to perform setup DML in a separate transaction; putting setup and non-setup DML in the same block still causes mixed DML"
+  ],
+  "erreurs_rag": [
+   "System.runAs does not bypass mixed DML by enclosing both setup and non-setup DML in the same block; setup DML must be performed in a separate transaction",
+   "In tests, wrapping mixed DML operations (e.g., creating a user/role and an account) inside one System.runAs block does not avoid the error"
+  ],
+  "A": "rag",
+  "secondes": 95.8,
+  "usage": {
+   "prompt_tokens": 587,
+   "total_tokens": 3618,
+   "completion_tokens": 3031,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2786
+   }
+  },
+  "raisonnement_car": 10981
+ },
+ "AX-04|potentiel": {
+  "coffre": 4.67,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "B correctly explains Database.Stateful and most scope rules, but it misstates the over-limit chunking behavior and omits the QueryLocator record cap, while A is accurate but largely non-responsive to the limits question.",
+  "erreurs_coffre": [
+   "Omits the 2,000 max scope for QueryLocator-based batches",
+   "Omits the 50 million record limit for QueryLocator"
+  ],
+  "erreurs_rag": [
+   "Claims records are chunked into batches of up to 200 when scope exceeds 2,000 (should be 2,000)",
+   "Omits the 50 million record limit for QueryLocator"
+  ],
+  "A": "coffre",
+  "secondes": 76.4,
+  "usage": {
+   "prompt_tokens": 674,
+   "total_tokens": 3076,
+   "completion_tokens": 2402,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2184
+   }
+  },
+  "raisonnement_car": 8499
+ },
+ "AX-05|potentiel": {
+  "coffre": 6.33,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "B is more complete and precise, covering availability, the SOQL limit interactions, and the Batch Apex comparison (uniform batch size, 5 active jobs, Flex Queue cap of 100), while A is correct but sparse and vague.",
+  "erreurs_coffre": [
+   "Omits availability (Lightning Experience/Classic, Enterprise/Performance/Unlimited/Developer editions)",
+   "Omits that Cursor.fetch() counts against the SOQL query limit and fetched rows count against the SOQL row limit",
+   "Omits Batch Apex limits (5 active jobs, Flex Queue cap 100) and the uniform batch size vs variable chunk size rationale",
+   "Vague on when to use vs Batch Apex"
+  ],
+  "erreurs_rag": [
+   "Minor: cursors are stateless and do not persist across transactions; the 'across multiple transactions' behavior comes from chaining Queueable jobs, not the cursor itself"
+  ],
+  "A": "coffre",
+  "secondes": 49.3,
+  "usage": {
+   "prompt_tokens": 674,
+   "total_tokens": 2033,
+   "completion_tokens": 1359,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1085
+   }
+  },
+  "raisonnement_car": 4572
+ },
+ "AX-06|potentiel": {
+  "coffre": 6.67,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "A is more accurate and complete, including the Developer Edition/Trial stack-depth limit and the one-child-job rule, while B contains a wrong Flex Queue claim and omits the stack-depth limit.",
+  "erreurs_coffre": [
+   "Says Queueable jobs can be chained indefinitely, omitting the Developer Edition/Trial maximum stack depth of 5",
+   "Claims chained Queueable jobs do not accumulate in the Flex Queue; Queueable jobs are processed via the Apex Flex Queue"
+  ],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 57.4,
+  "usage": {
+   "prompt_tokens": 601,
+   "total_tokens": 2298,
+   "completion_tokens": 1697,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1504
+   }
+  },
+  "raisonnement_car": 6062
+ },
+ "AX-07|potentiel": {
+  "coffre": 7.33,
+  "rag": 3.33,
+  "prefere": "coffre",
+  "raison": "B states the correct 100-job limit and accurate operational notes without fabricating dozens of nonexistent restrictions, while A is bloated with invented rules despite including one correct extra limit.",
+  "erreurs_coffre": [
+   "Omits several actual Schedulable class rules: top-level class, public access, no static variables, no static methods other than execute(), no constructors with parameters, no inner classes",
+   "Does not mention the 24-hour async execution limit (250,000 or 200x user licenses, whichever is greater)"
+  ],
+  "erreurs_rag": [
+   "Fabricated rules: nested classes/interfaces/enums/annotations/generics/lambdas/method references/constructors/fields/properties/getters/setters/events/delegates/callbacks/listeners/handlers/processors/workers/threads/tasks/jobs/triggers/cron expressions/schedules/timers/alarms/reminders/notifications/alerts/warnings/errors/exceptions/faults/failures/defects/bugs/issues/problems/challenges/obstacles/barriers/hurdles/impediments/hindrances/obstructions/blockages/bottlenecks/constraints/restrictions/limitations/boundaries/borders/edges/margins/limits/caps/ceilings/floors/bases/foundations/roots/stems/branches/leaves/fruits/seeds/pods/shells/husks/... are not real Schedulable class restrictions",
+   "Only a small subset of the listed restrictions (top-level, public access, no static variables, no static methods other than execute, no parameterized constructors, no inner classes) are actual rules"
+  ],
+  "A": "rag",
+  "secondes": 73.7,
+  "usage": {
+   "prompt_tokens": 1789,
+   "total_tokens": 3978,
+   "completion_tokens": 2189,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1737
+   }
+  },
+  "raisonnement_car": 7157,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "AX-08|potentiel": {
+  "coffre": 9.0,
+  "rag": 3.33,
+  "prefere": "coffre",
+  "raison": "A correctly describes the Continuation API (constructor, addRequest, continuationMethod, return from action method, 120s timeout, 3-request limit, no concurrency limit), while B invents an execute() method and misstates the execution flow.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Continuation has no execute() method; the Continuation instance is returned from the action method",
+   "The request is not suspended; the app server returns to the page and the callback is invoked later",
+   "Callback method name is not fixed (handleResponse is just an example)",
+   "Missing the required return-Continuation-from-action-method pattern"
+  ],
+  "A": "coffre",
+  "secondes": 61.6,
+  "usage": {
+   "prompt_tokens": 731,
+   "total_tokens": 2526,
+   "completion_tokens": 1795,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1571
+   }
+  },
+  "raisonnement_car": 6480,
+  "essais_rates": []
+ },
+ "AX-09|potentiel": {
+  "coffre": 9.0,
+  "rag": 9.67,
+  "prefere": "rag",
+  "raison": "A includes the same correct limits plus the Developer Edition concurrent-callout limit and the synchronous/asynchronous scope, making it more complete and precise.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 113.0,
+  "usage": {
+   "prompt_tokens": 702,
+   "total_tokens": 4652,
+   "completion_tokens": 3950,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3828
+   }
+  },
+  "raisonnement_car": 14117
+ },
+ "AX-10|potentiel": {
+  "coffre": 9.33,
+  "rag": 8.0,
+  "prefere": "coffre",
+  "raison": "B provides a correct Apex code example, the full list of merge fields with exact names, and the Generate Authorization Header detail, while A is accurate but less complete and has a minor formatting slip in its example.",
+  "erreurs_coffre": [
+   "Minor: 'merge field options' phrasing is slightly vague; the admin setting is to allow Apex to construct headers/body and use merge fields"
+  ],
+  "erreurs_rag": [
+   "Example shows 'callout: My_Named_Credential' with a space after the colon; correct format is 'callout:My_Named_Credential'",
+   "Does not list the actual merge field names or show an Apex code example"
+  ],
+  "A": "rag",
+  "secondes": 43.1,
+  "usage": {
+   "prompt_tokens": 818,
+   "total_tokens": 1968,
+   "completion_tokens": 1150,
+   "completion_tokens_details": {
+    "reasoning_tokens": 926
+   }
+  },
+  "raisonnement_car": 3736,
+  "essais_rates": []
+ },
+ "AX-11|potentiel": {
+  "coffre": 10.0,
+  "rag": 9.0,
+  "prefere": "coffre",
+  "raison": "B includes the same correct core method names and calculation plus the exact Test.startTest/stopTest semantics, making it more complete and precise.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 30.9,
+  "usage": {
+   "prompt_tokens": 655,
+   "total_tokens": 1484,
+   "completion_tokens": 829,
+   "completion_tokens_details": {
+    "reasoning_tokens": 706
+   }
+  },
+  "raisonnement_car": 2859
+ },
+ "AX-12|potentiel": {
+  "coffre": 7.33,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "B is accurate and precise about getGlobalDescribe, describeSObjects overloads, DEFERRED option, and DescribeSObjectResult.getFields(), while A contains a factual error in the fieldSets step.",
+  "erreurs_coffre": [
+   "Schema.SObjectType.Account.fieldSets is already a Map<String, Schema.FieldSet>; calling .getMap() on it is not valid",
+   "Minor: fieldSets access is described as a separate retrieval step rather than a direct map member"
+  ],
+  "erreurs_rag": [
+   "Does not mention getDescribe() on Schema.SObjectField to obtain Schema.DescribeFieldResult, nor fieldSets access"
+  ],
+  "A": "coffre",
+  "secondes": 101.8,
+  "usage": {
+   "prompt_tokens": 708,
+   "total_tokens": 4312,
+   "completion_tokens": 3604,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3376
+   }
+  },
+  "raisonnement_car": 11099
+ },
+ "AX-13|potentiel": {
+  "coffre": 7.33,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A is more precise and complete, covering the polymorphic-field, WHERE-clause, and FLS-error-reporting differences plus getInaccessibleFields(), while B is accurate but shallower and slightly understates the removal/compile-failure status of WITH SECURITY_ENFORCED.",
+  "erreurs_coffre": [
+   "Says WITH SECURITY_ENFORCED is merely 'deprecated' in API v67.0+ rather than removed/failing to compile",
+   "Omits key nuances: polymorphic field handling, SELECT vs WHERE clause processing, first-vs-all FLS errors, and getInaccessibleFields() on QueryException"
+  ],
+  "erreurs_rag": [
+   "Opening meta-statement ('context does not define Security.stripInaccessible') is odd/inconsistent with the detailed answer that follows",
+   "'Removed in API 67.0' vs 'deprecated in API 67.0' wording is ambiguous; docs describe it as deprecated/removed with compile failure at 67.0+"
+  ],
+  "A": "rag",
+  "secondes": 89.0,
+  "usage": {
+   "prompt_tokens": 813,
+   "total_tokens": 3512,
+   "completion_tokens": 2699,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2398
+   }
+  },
+  "raisonnement_car": 8927
+ },
+ "AX-14|potentiel": {
+  "coffre": 5.0,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "B accurately and specifically explains @testSetup, Test.startTest/stopTest, and SeeAllData, while A only reports that the context lacks the needed information.",
+  "erreurs_coffre": [
+   "Does not answer the question; omits the definitions and mechanics of @testSetup, Test.startTest, Test.stopTest, and SeeAllData"
+  ],
+  "erreurs_rag": [
+   "SeeAllData rollback wording is somewhat vague; default-isolation rollback behavior is not fully spelled out"
+  ],
+  "A": "coffre",
+  "secondes": 101.5,
+  "usage": {
+   "prompt_tokens": 750,
+   "total_tokens": 3926,
+   "completion_tokens": 3176,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2990
+   }
+  },
+  "raisonnement_car": 12522,
+  "essais_rates": []
+ },
+ "AX-15|potentiel": {
+  "coffre": 6.67,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A uses the correct getPartition-based API and accurate partition/allocation rules, while B invents a getInstance() method that does not exist in the Cache namespace.",
+  "erreurs_coffre": [
+   "Uses Cache.SessionPartition.getInstance('myPartition') and Cache.OrgPartition.getInstance('myPartition'), which is not the correct API; the correct pattern is Cache.Session.getPartition('name') / Cache.Org.getPartition('name')",
+   "'Default partition: omit the partition name' is vague/imprecise",
+   "Does not mention org cache 2-hour expiration"
+  ],
+  "erreurs_rag": [
+   "Omits org cache entry expiration (org cache entries expire after 2 hours) and does not mention org cache TTL behavior",
+   "Does not mention that cache is not persisted / invalidated on Apex class modification"
+  ],
+  "A": "rag",
+  "secondes": 86.8,
+  "usage": {
+   "prompt_tokens": 929,
+   "total_tokens": 3851,
+   "completion_tokens": 2922,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2647
+   }
+  },
+  "raisonnement_car": 9877
+ },
+ "AX-16|potentiel": {
+  "coffre": 3.0,
+  "rag": 9.67,
+  "prefere": "rag",
+  "raison": "A states the actual Salesforce rules accurately and specifically, while B is vague, omits the core constraints, and includes incorrect claims about optional modifiers.",
+  "erreurs_coffre": [
+   "Claims all modifiers are optional for @InvocableMethod/@InvocableVariable (wrong; methods must be static public/global and variables must be global/public member variables)",
+   "Omits core rules (one method per class, @Deprecated compatibility, at most one List input parameter, supported input/return types, case-sensitive name matching, managed package visibility rules)",
+   "Says List input is only a best practice rather than a required rule",
+   "Lists defaultValue types without the full rule set and leaves limits unaddressed"
+  ],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 67.0,
+  "usage": {
+   "prompt_tokens": 1068,
+   "total_tokens": 3309,
+   "completion_tokens": 2241,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1999
+   }
+  },
+  "raisonnement_car": 7955
+ },
+ "AX-17|potentiel": {
+  "coffre": 5.67,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "A correctly describes custom sharing reasons, naming rules, API reference, share-row update-to-higher-access behavior, and the OWD restriction, while B incorrectly claims custom row causes are unsupported.",
+  "erreurs_coffre": [
+   "Custom row causes ARE supported for custom objects (Apex Sharing Reasons), referenced via Schema.CustomObject__Share.rowCause.ReasonName__c",
+   "RowCause is not a fixed system-managed picklist that cannot be extended"
+  ],
+  "erreurs_rag": [
+   "Shares created via Apex default to RowCause='Apex' (or a custom sharing reason), not 'Manual'; manual shares are the ones deleted on ownership change"
+  ],
+  "A": "rag",
+  "secondes": 92.8,
+  "usage": {
+   "prompt_tokens": 775,
+   "total_tokens": 3626,
+   "completion_tokens": 2851,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2620
+   }
+  },
+  "raisonnement_car": 10591,
+  "essais_rates": []
+ },
+ "AX-18|potentiel": {
+  "coffre": 4.67,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "B describes the correct overall flow and setup without inventing APIs, while A contains fabricated helper methods and an incomplete signature despite being more detailed.",
+  "erreurs_coffre": [
+   "Cases.getCaseIdFromEmailHeaders(headers) is not a real/standard Apex API",
+   "EmailMessages.getRecordIdFromEmail(subject, textBody, htmlBody) is not a real/standard Apex API",
+   "handleInboundEmail signature omitted (should return Messaging.InboundEmailResponse and take InboundEmail + InboundEnvelope)",
+   "HasOptedOutOfEmail usage is vague/unverified"
+  ],
+  "erreurs_rag": [
+   "Does not state the exact handleInboundEmail signature (Messaging.InboundEmailResponse handleInboundEmail(Messaging.InboundEmail email, Messaging.InboundEnvelope envelope))",
+   "Does not list InboundEmail properties or governor limits"
+  ],
+  "A": "coffre",
+  "secondes": 58.2,
+  "usage": {
+   "prompt_tokens": 706,
+   "total_tokens": 2442,
+   "completion_tokens": 1736,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1456
+   }
+  },
+  "raisonnement_car": 5490
+ },
+ "AX-19|potentiel": {
+  "coffre": 8.0,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "A covers the core typed/untyped deserialization APIs plus more edge-case behavior (deserializeStrict, Map key rules, self-referencing objects, JSONParser), while B adds serializePretty and the API 28.0 note but is less precise on untyped deserialization.",
+  "erreurs_coffre": [
+   "deserializeUntyped described as returning only Map<String, Object>; it can also return List<Object> or primitives",
+   "omits deserializeStrict, Map key constraints, self-referencing JSONException, and JSONParser non-serializability"
+  ],
+  "erreurs_rag": [
+   "deserializeUntyped described as returning 'collections of primitive data types'; it actually returns Map<String, Object>, List<Object>, or primitives",
+   "omits serializePretty"
+  ],
+  "A": "rag",
+  "secondes": 89.1,
+  "usage": {
+   "prompt_tokens": 780,
+   "total_tokens": 3812,
+   "completion_tokens": 3032,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2776
+   }
+  },
+  "raisonnement_car": 11005
+ },
+ "AX-20|potentiel": {
+  "coffre": 8.67,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "B states exactly what cacheable=true implies (client-side caching, read-only methods, API 44.0+, no per-action setStorable()) without adding an off-topic general @AuraEnabled statement, while A is nearly identical but includes a non-implication bullet.",
+  "erreurs_coffre": [
+   "The final bullet (only @AuraEnabled methods are exposed to Lightning components) is a true general fact about @AuraEnabled, not an implication of cacheable=true; neither answer mentions that cacheable methods must be static"
+  ],
+  "erreurs_rag": [
+   "Does not mention that cacheable methods must be static; does not note the client-side cache is session/component scoped"
+  ],
+  "A": "coffre",
+  "secondes": 65.0,
+  "usage": {
+   "prompt_tokens": 441,
+   "total_tokens": 2174,
+   "completion_tokens": 1733,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1503
+   }
+  },
+  "raisonnement_car": 5957,
+  "essais_rates": []
+ },
+ "AX-21|potentiel": {
+  "coffre": 8.67,
+  "rag": 4.33,
+  "prefere": "coffre",
+  "raison": "B correctly identifies Database.AllowsCallouts and the per-execute Batch Apex limits (200 SOQL, 50,000 records, 10,000 getQueryLocator records, 20 SOSL, 2,000 SOSL records, discrete transactions), while A omits the required interface and the batch-specific limits and misstates where callouts are allowed.",
+  "erreurs_coffre": [
+   "Slightly imprecise phrasing: callouts in Batch Apex are synchronous HTTP callouts within the execute transaction, not 'asynchronous callouts'",
+   "Does not state the 100-callout-per-transaction limit that also applies per execute"
+  ],
+  "erreurs_rag": [
+   "Never mentions the Database.AllowsCallouts marker interface, which is the actual mechanism required to allow callouts from Batch Apex",
+   "Claims callouts can be made in start/execute/finish; callouts are only supported in the execute method",
+   "Focuses on general callout limits instead of the per-execute Batch Apex governor limits (SOQL/SOSL/records)"
+  ],
+  "A": "rag",
+  "secondes": 61.9,
+  "usage": {
+   "prompt_tokens": 736,
+   "total_tokens": 2463,
+   "completion_tokens": 1727,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1406
+   }
+  },
+  "raisonnement_car": 5389,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "AX-22|potentiel": {
+  "coffre": 9.33,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "B states the 10,000-row limit and both allOrNone behaviors with the exact SaveResult API and rollback/DmlException details, while A is correct but less complete and less precise.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 51.2,
+  "usage": {
+   "prompt_tokens": 525,
+   "total_tokens": 2001,
+   "completion_tokens": 1476,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1342
+   }
+  },
+  "raisonnement_car": 5375,
+  "essais_rates": []
+ },
+ "AX-23|potentiel": {
+  "coffre": 5.0,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "B names the actual trigger context variables and the before/after modification rules accurately, while A is mostly a description of a missing context and omits key API names.",
+  "erreurs_coffre": [
+   "Lists isExecuting as a System.Trigger variable, which is not a standard documented trigger context variable",
+   "Omits Trigger.new, Trigger.old, Trigger.newMap, and Trigger.oldMap from the actual answer",
+   "Does not state the full set of boolean context variables or the exact modification timing rules"
+  ],
+  "erreurs_rag": [
+   "Trigger.new is also modifiable in before undelete contexts, not only insert/update",
+   "'Trigger.new: Cannot be deleted' is vague and not a precise documented rule"
+  ],
+  "A": "coffre",
+  "secondes": 72.0,
+  "usage": {
+   "prompt_tokens": 643,
+   "total_tokens": 2877,
+   "completion_tokens": 2234,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1992
+   }
+  },
+  "raisonnement_car": 7016,
+  "essais_rates": []
+ },
+ "AX-24|potentiel": {
+  "coffre": 6.67,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "B correctly captures transaction-scoped statics, shared class-level copies, and the requirement to keep the flag in a separate class, while A omits the critical separate-class nuance and can mislead about trigger-declared statics.",
+  "erreurs_coffre": [
+   "Does not state that the static variable must live in a separate class rather than in the trigger; a static variable declared in the trigger does not retain its value across different trigger contexts in the same transaction",
+   "Implies the trigger-level static flag persists across all trigger invocations, which is not guaranteed for trigger-declared statics"
+  ],
+  "erreurs_rag": [
+   "Phrase 'selectively fail or skip the first run' misstates the standard pattern (the first run proceeds and subsequent runs are skipped)",
+   "Example class name 'P' is uninformative but not incorrect"
+  ],
+  "A": "coffre",
+  "secondes": 81.4,
+  "usage": {
+   "prompt_tokens": 624,
+   "total_tokens": 2833,
+   "completion_tokens": 2209,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1948
+   }
+  },
+  "raisonnement_car": 8898,
+  "essais_rates": []
+ },
+ "AX-25|potentiel": {
+  "coffre": 6.67,
+  "rag": 9.67,
+  "prefere": "rag",
+  "raison": "A is fully accurate and covers the constructors, chaining, inheritance, and catch-hierarchy details, while B is correct but significantly incomplete.",
+  "erreurs_coffre": [
+   "Omits the chained-exception constructors (Exception(Exception e) and Exception(String message, Exception e))",
+   "Omits inheritance tree / catch hierarchy behavior",
+   "Does not mention that custom exceptions can form an inheritance tree"
+  ],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 29.7,
+  "usage": {
+   "prompt_tokens": 688,
+   "total_tokens": 1484,
+   "completion_tokens": 796,
+   "completion_tokens_details": {
+    "reasoning_tokens": 621
+   }
+  },
+  "raisonnement_car": 2575,
+  "essais_rates": []
+ },
+ "AX-26|potentiel": {
+  "coffre": 4.0,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "B at least states the correct heap size limits (6 MB synchronous, 12 MB asynchronous) with exact numbers, whereas A gives no figures at all; both fail to provide the CPU time limits, so B is the more complete and precise of the two.",
+  "erreurs_coffre": [
+   "Provides no actual heap size or CPU time values, so it does not answer the question",
+   "Relies on unverifiable context claims rather than the documented limits (6 MB/10,000 ms synchronous; 12 MB/60,000 ms asynchronous)"
+  ],
+  "erreurs_rag": [
+   "Omits CPU time limits entirely (synchronous 10,000 ms; asynchronous 60,000 ms)",
+   "Heap values (6 MB sync / 12 MB async) are correct but the claim that the context contains no CPU information is unverifiable and leaves the question half-answered"
+  ],
+  "A": "coffre",
+  "secondes": 87.0,
+  "usage": {
+   "prompt_tokens": 333,
+   "total_tokens": 2607,
+   "completion_tokens": 2274,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2010
+   }
+  },
+  "raisonnement_car": 7897,
+  "essais_rates": []
+ },
+ "AX-27|potentiel": {
+  "coffre": 4.33,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "B uses the correct Iterable<Account>/Database.Batchable<Account> pattern and execute signature, while A invents a non-existent Database.Iterable type and an invalid union signature.",
+  "erreurs_coffre": [
+   "Database.Iterable<SObject> is not a valid Apex type; the correct return type is Iterable<SObject> (or Iterable<T> for Database.Batchable<T>)",
+   "The signature 'public (Database.QueryLocator | Iterable<SObject>) start(...)' is not valid Apex; Apex has no union return types",
+   "Example uses global class/methods inconsistently with the interface's public requirement (minor)"
+  ],
+  "erreurs_rag": [
+   "finish is optional and not required by the Database.Batchable interface, not 'optional but required'",
+   "Minor: 'Iterable<sObject>' casing and the odd 'Name = true' example value are cosmetic, not factual errors"
+  ],
+  "A": "coffre",
+  "secondes": 36.6,
+  "usage": {
+   "prompt_tokens": 871,
+   "total_tokens": 1876,
+   "completion_tokens": 1005,
+   "completion_tokens_details": {
+    "reasoning_tokens": 716
+   }
+  },
+  "raisonnement_car": 2734,
+  "essais_rates": []
+ },
+ "DIEGO-01|realiste": {
+  "coffre": 7.67,
+  "rag": 5.33,
+  "prefere": "coffre",
+  "raison": "A is accurate and complete on factory design, limits, and pitfalls, while B contains a factual misuse of Test.loadData() and irrelevant Test.setMock() guidance.",
+  "erreurs_coffre": [
+   "No concrete code sample provided (conceptual only)",
+   "@isTest annotation on the factory is a valid but debatable pattern; factories are often plain classes so they can be reused outside tests"
+  ],
+  "erreurs_rag": [
+   "Test.loadData() is misused — it loads data from static resources, not for creating records in a factory",
+   "Test.setMock() is for mocking HTTP callouts, not test data creation",
+   "Factory methods return uninserted records, so 'insertAccounts' is a separate step that can be forgotten",
+   "Claims Test.loadData() for complex relationships is inaccurate"
+  ],
+  "A": "coffre",
+  "secondes": 36.8,
+  "usage": {
+   "prompt_tokens": 1034,
+   "total_tokens": 1967,
+   "completion_tokens": 933,
+   "completion_tokens_details": {
+    "reasoning_tokens": 670
+   }
+  },
+  "raisonnement_car": 2515,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "DIEGO-01|potentiel": {
+  "coffre": 3.33,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "B delivers a syntactically valid, runnable Apex factory using correct API names and patterns, while A is vague, provides no implementation, and contains a fabricated namespace claim.",
+  "erreurs_coffre": [
+   "Claims a 'Test class in the Canvas namespace' — Canvas is not an Apex namespace; Test is a System-namespace built-in class",
+   "Does not actually create a test data factory class or provide any code",
+   "Vague guidance (Schema.SObjectType / new SObject('Account')) without concrete implementation",
+   "Mentions @TestSetup but does not explain how it relates to a factory class"
+  ],
+  "erreurs_rag": [
+   "Factory inserts records directly instead of returning them for the caller to insert/use",
+   "Class annotated @isTest but contains no test method and no @TestSetup usage, so it is not a runnable test",
+   "No example of how the factory is invoked from a test class",
+   "No parameterization for other object types (Account/Contact only)"
+  ],
+  "A": "coffre",
+  "secondes": 120.0,
+  "usage": {
+   "prompt_tokens": 651,
+   "total_tokens": 4052,
+   "completion_tokens": 3401,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3092
+   }
+  },
+  "raisonnement_car": 11545,
+  "essais_rates": []
+ },
+ "DIEGO-02|realiste": {
+  "coffre": 8.0,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "B covers the same core bulkification/handler/recursion/limits guidance as A plus trigger context variables, execution order, the 100k-record limit, and practical pitfalls, making it more complete and precise.",
+  "erreurs_coffre": [
+   "Omits trigger context variables (isInsert/isUpdate/isBefore/isAfter) and execution order (Before -> Validation Rules -> After)",
+   "Does not mention the 100,000-record transaction limit or pitfalls like hardcoded IDs/nested loops"
+  ],
+  "erreurs_rag": [
+   "'Undeleteable Records' phrasing is awkward but the underlying claim (no deletes in after insert) is valid",
+   "@future has additional restrictions (single callout per transaction, no chaining) not noted"
+  ],
+  "A": "coffre",
+  "secondes": 41.1,
+  "usage": {
+   "prompt_tokens": 1162,
+   "total_tokens": 2393,
+   "completion_tokens": 1231,
+   "completion_tokens_details": {
+    "reasoning_tokens": 985
+   }
+  },
+  "raisonnement_car": 3791,
+  "essais_rates": []
+ },
+ "DIEGO-02|potentiel": {
+  "coffre": 4.33,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A gives accurate, specific best practices (bulkification, handler delegation, supported events, governor limits) while B is vague and includes a wrong deployment mechanism.",
+  "erreurs_coffre": [
+   "Claims Apex triggers are deployed via Tooling API with ContainerAsyncRequest and ApexTriggerMember — deployment is done via the Metadata API (ApexTrigger metadata); Tooling API ApexTrigger/ApexTriggerMember are not the deployment mechanism",
+   "Change event triggers are for Change Data Capture, not a general solution for complex logic",
+   "No concrete code, patterns, or limits provided"
+  ],
+  "erreurs_rag": [
+   "Minor: triggers can process up to 200 records per transaction, so 'fewer than 100 records' is an odd threshold to cite",
+   "ApexDoc claim is plausible but not a documented trigger-specific spec"
+  ],
+  "A": "rag",
+  "secondes": 62.7,
+  "usage": {
+   "prompt_tokens": 776,
+   "total_tokens": 2460,
+   "completion_tokens": 1684,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1425
+   }
+  },
+  "raisonnement_car": 5483,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "DIEGO-03|realiste": {
+  "coffre": 8.33,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "A is more complete (trigger framework, DML/SOQL limits, metadata, 75% coverage) and only errs on one nonexistent SOAP API name, while B has a wrong 24-hour callout limit and omits trigger/DML/coverage guidance.",
+  "erreurs_coffre": [
+   "'WebServiceCallout' is not a valid Apex API for SOAP callouts (SOAP is called via HttpRequest/HttpResponse; 'WebService' is an annotation, not a callout class)"
+  ],
+  "erreurs_rag": [
+   "24-hour callout limit is 100,000, not 200,000"
+  ],
+  "A": "coffre",
+  "secondes": 98.8,
+  "usage": {
+   "prompt_tokens": 1093,
+   "total_tokens": 4267,
+   "completion_tokens": 3174,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2956
+   }
+  },
+  "raisonnement_car": 10144,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "DIEGO-03|potentiel": {
+  "coffre": 5.33,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "A provides the correct annotation/API pattern, commitTestOnly() behavior, and a concrete example, while B is vaguer, omits key details, and includes a likely wrong release/API version.",
+  "erreurs_coffre": [
+   "Summer ’26 / API 67.0 appears mismatched",
+   "No exact syntax, method signatures, or example code",
+   "Omits commitTestOnly() and scratch-org feature details"
+  ],
+  "erreurs_rag": [
+   "Exact commitTestOnly() runtime error text may not match the documented message"
+  ],
+  "A": "rag",
+  "secondes": 175.0,
+  "usage": {
+   "prompt_tokens": 1088,
+   "total_tokens": 6691,
+   "completion_tokens": 5603,
+   "completion_tokens_details": {
+    "reasoning_tokens": 5409
+   }
+  },
+  "raisonnement_car": 19660,
+  "essais_rates": []
+ },
+ "DIEGO-04|realiste": {
+  "coffre": 4.0,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "A has the correct overall architecture (Batchable + Scheduleable + getQueryLocator + deleteImmediate) and covers permissions/governance, but contains a method-name typo, an incorrect 120-second limit, and an outdated Scheduleable signature, whereas B has multiple compile-breaking errors (invalid cron, wrong API names, wrong return type, wrong scheduling approach).",
+  "erreurs_coffre": [
+   "SObject name missing __c suffix (LeadScoringDetail__c)",
+   "Invalid 7-field cron expression '0 0 0 * * 6? *' (Salesforce uses 6 fields) and wrong day-of-week",
+   "System.schedule requires a Scheduleable instance, not a Batchable",
+   "Database.getQuerySelector does not exist (should be Database.getQueryLocator)",
+   "start() must return Database.QueryLocator, not Database.Selector<SObject>",
+   "No Scheduleable class provided for weekly scheduling"
+  ],
+  "erreurs_rag": [
+   "Method name typo: Database.deleteImmediately should be Database.deleteImmediate",
+   "Wrong transaction limit: batch execute transactions are limited to 10 minutes, not 120 seconds",
+   "Scheduleable interface requires execute(SchedulableContext sc) with global visibility, not execute(String scheduledId)",
+   "The 50,000-record failure threshold is not a real Salesforce limit"
+  ],
+  "A": "rag",
+  "secondes": 193.4,
+  "usage": {
+   "prompt_tokens": 1596,
+   "total_tokens": 7098,
+   "completion_tokens": 5502,
+   "completion_tokens_details": {
+    "reasoning_tokens": 5125
+   }
+  },
+  "raisonnement_car": 18386,
+  "essais_rates": []
+ },
+ "DIEGO-04|potentiel": {
+  "coffre": 5.33,
+  "rag": 6.33,
+  "prefere": "rag",
+  "raison": "B est plus précis (noms d'API exacts comme Limits.getQueryRows()/getDmlRows(), taille de lot de 200, référence aux documents fournis) et plus complet dans sa liste des informations manquantes, même si les deux réponses évitent de fournir le code demandé.",
+  "erreurs_coffre": [
+   "Ne fournit aucun code ni exemple concret malgré la demande de développement de la classe",
+   "Liste des informations manquantes correcte mais peu précise (pas de noms d'API exacts ni de chiffres)"
+  ],
+  "erreurs_rag": [
+   "Ne fournit aucun code malgré la demande de développement de la classe",
+   "Mentionne '200 enregistrements par lot' comme exemple sans le confirmer comme valeur réelle"
+  ],
+  "A": "coffre",
+  "secondes": 26.4,
+  "usage": {
+   "prompt_tokens": 645,
+   "total_tokens": 1166,
+   "completion_tokens": 521,
+   "completion_tokens_details": {
+    "reasoning_tokens": 278
+   }
+  },
+  "raisonnement_car": 1104,
+  "essais_rates": []
+ },
+ "DIEGO-05|realiste": {
+  "coffre": 5.67,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "A has accurate limits/API facts and cleaner structure, while B contains a genuine compile-time bug, an undefined field reference, and dead bulk-processing code.",
+  "erreurs_coffre": [
+   "Compile error: response.get('choices')[0].get('text') — Object cannot be indexed/cast without explicit List/Map casts",
+   "settings.ApiKey__c referenced but ApiKey__c is not among the declared CustomSetting fields (Endpoint__c, Model__c, MaxTokens__c, Temperature__c)",
+   "processBulk chunk loop is dead code — chunks are never processed",
+   "NamedCredential is listed as metadata but never actually used in the code",
+   "Limits.getCallout2HttpRequests() usage is awkward/unnecessary vs standard getCallouts()/getLimitCallouts()"
+  ],
+  "erreurs_rag": [
+   "getAuthToken() returns hardcoded placeholder 'your-token' despite stating never hardcode secrets",
+   "Code does not catch CalloutException (only mentioned as a pitfall)",
+   "No bulk-safe/async pattern implemented in code (only noted as pitfall)",
+   "Named Credential mentioned but not actually used in the code"
+  ],
+  "A": "rag",
+  "secondes": 59.2,
+  "usage": {
+   "prompt_tokens": 1906,
+   "total_tokens": 3633,
+   "completion_tokens": 1727,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1378
+   }
+  },
+  "raisonnement_car": 4617,
+  "essais_rates": []
+ },
+ "DIEGO-05|potentiel": {
+  "coffre": 7.33,
+  "rag": 3.33,
+  "prefere": "coffre",
+  "raison": "B uses the actual embeddedai namespace classes (ApexMap, RecordApexRepresentation) with plausible constructor signatures, while A fabricates a class name, action string, and invocation pattern and leaves the core method unimplemented.",
+  "erreurs_coffre": [
+   "toJSON() signature not explicitly documented; exact return type/behavior unverified",
+   "No example code or limits (record size, field count, nesting depth) provided",
+   "Does not show how the serialized JSON is actually sent to an AI service (no HTTP call), so 'integration' is only partially covered"
+  ],
+  "erreurs_rag": [
+   "Invents EinsteinAgentFinalService and the 'generateAiAgentResponse' custom action string; no evidence this action exists",
+   "Claims embeddedai namespace but never uses embeddedai classes (ApexMap/RecordApexRepresentation)",
+   "Invocable.Action.createCustomAction usage and parameter names (sessionId, userMessage) are unverified/fabricated",
+   "einsteinSendMessage() is left as a stub with no RestRequest parsing or APIResponse mapping",
+   "@InvocableVariable annotations on nested classes are not a valid pattern for this use"
+  ],
+  "A": "rag",
+  "secondes": 44.3,
+  "usage": {
+   "prompt_tokens": 1246,
+   "total_tokens": 2395,
+   "completion_tokens": 1149,
+   "completion_tokens_details": {
+    "reasoning_tokens": 818
+   }
+  },
+  "raisonnement_car": 3113,
+  "essais_rates": []
+ },
+ "DIEGO-06|realiste": {
+  "coffre": 8.0,
+  "rag": 4.0,
+  "prefere": "coffre",
+  "raison": "A implements a valid Database.Batchable + System.Schedulable pair with correct limits and API names, while B's scheduler is not schedulable and its execute is a no-op.",
+  "erreurs_coffre": [
+   "ApexAsyncJobs is not the correct object name (should be AsyncApexJob)",
+   "Concurrent batches limit stated as 10 (correct is 5)",
+   "start() selects all Closed Lost opportunities and filters CloseDate in execute() instead of filtering in the query (inefficient, though correct)",
+   "Suggesting an ApexTrigger to trigger the batch is questionable design"
+  ],
+  "erreurs_rag": [
+   "Scheduler class does not implement System.Schedulable and uses @future instead, so it cannot be scheduled via Setup UI",
+   "execute() performs a no-op update (no field is changed), making the batch pointless",
+   "start() filters StageName NOT IN ('Closed Won','Closed Lost') with LastModifiedDate, i.e. stale open opportunities, not stale Closed Lost ones, and adds a LIMIT 2000",
+   "Claims batch Apex has a 10-minute default / 12-hour Enterprise limit, which is not accurate",
+   "Setup path (Setup Build > Platform Tools > Scheduled Jobs) is questionable",
+   "Database.isBatchProcessing() used inside a @future method is not a valid scheduling guard"
+  ],
+  "A": "coffre",
+  "secondes": 146.8,
+  "usage": {
+   "prompt_tokens": 2099,
+   "total_tokens": 6325,
+   "completion_tokens": 4226,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3839
+   }
+  },
+  "raisonnement_car": 13752,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "DIEGO-06|potentiel": {
+  "coffre": 5.67,
+  "rag": 4.33,
+  "prefere": "rag",
+  "raison": "A actually delivers a concrete batch and scheduling approach (with a real defect on IsClosed and a corrupted limits list), whereas B is honest and mostly accurate but never produces the requested code, so A is the better overall attempt despite its errors.",
+  "erreurs_coffre": [
+   "Does not deliver the requested code — refuses to create the batch and scheduler, only asks for requirements",
+   "'Max 250 tâches planifiées par org' is likely inaccurate (actual limit is 100 scheduled jobs per org)",
+   "Skeleton is generic and not a working implementation",
+   "SOQL limit stated as 50 000 lignes retournées is correct but incomplete (also 100 queries/transaction, 10 000 records per SOQL... actually 50k rows)"
+  ],
+  "erreurs_rag": [
+   "Opportunity.IsClosed is a read-only formula field (derived from StageName) and cannot be set via update — the execute() method would fail at runtime",
+   "The 'Scheduler' is not a System.Schedulable cron job; it uses an @future method to schedule the batch once, which is not the standard scheduler pattern requested",
+   "The limits list is corrupted: dozens of repeated '100 000 records par transaction' entries, a stray 'Limite de 1', and inaccurate/duplicated governor limits",
+   "No finish() method / no reporting or notification",
+   "@future method used for scheduling is an unusual and limited pattern (not a recurring scheduler)"
+  ],
+  "A": "rag",
+  "secondes": 99.9,
+  "usage": {
+   "prompt_tokens": 1735,
+   "total_tokens": 4182,
+   "completion_tokens": 2447,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2047
+   }
+  },
+  "raisonnement_car": 7485,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-01|realiste": {
+  "coffre": 5.67,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "B correctly identifies the 25-index-per-object limit, the encrypted-field indexing restriction, and the >20k-record selectivity concern, while A contains multiple factual errors (support ticket requirement, 100k-record index limit, indexing encrypted fields).",
+  "erreurs_coffre": [
+   "Claims custom indexes require a Salesforce Support ticket for >100k records — false; custom indexes are created via Setup UI (Object Manager > Fields & Relationships > Edit > Index this field)",
+   "Claims 100,000 records per custom index API limit — not a real limit",
+   "Advises indexing SSN__c (encrypted) — custom indexes cannot be created on encrypted fields",
+   "Indexing MedicalRecordNumber__c (encrypted) — also not allowed",
+   "Encrypted fields are indexed by Salesforce for exact-match search, not 'only by Salesforce for search' in a vague sense"
+  ],
+  "erreurs_rag": [
+   "Wrong setup path for custom indexes (Setup > Objects and Fields > Custom Indexes); actual path is Object Manager > Fields & Relationships > Edit > Index this field",
+   "'SOS' is ambiguous/nonstandard term for exact-match search",
+   "'100 custom objects per org (Soft limit)' is loosely stated",
+   "'custom index creation may fail if the object is not selective enough' is vague/unverified"
+  ],
+  "A": "coffre",
+  "secondes": 74.7,
+  "usage": {
+   "prompt_tokens": 1093,
+   "total_tokens": 3337,
+   "completion_tokens": 2244,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1859
+   }
+  },
+  "raisonnement_car": 7438,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-01|potentiel": {
+  "coffre": 6.33,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "A provides a concrete, actionable metadata structure (object, fields, indexes, permission set, package.xml) while B is largely a checklist of what is missing; A's main flaws (redundant index on a unique field, missing encryption) are minor compared to B's lack of specificity.",
+  "erreurs_coffre": [
+   "No concrete API names, field types, or metadata structure provided",
+   "Does not specify how indexes are actually defined (e.g., CustomObject <indexes> element)",
+   "Vague about permission set/FLS mechanics"
+  ],
+  "erreurs_rag": [
+   "Indexing a Unique field (Patient_Identifier__c) is redundant — unique fields are automatically indexed; custom index is unnecessary",
+   "Omits encryption (Shield/Platform Encryption) for PHI fields, a key requirement for PHI",
+   "Index definition details (e.g., index name, field order) not specified"
+  ],
+  "A": "rag",
+  "secondes": 53.5,
+  "usage": {
+   "prompt_tokens": 853,
+   "total_tokens": 2170,
+   "completion_tokens": 1317,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1038
+   }
+  },
+  "raisonnement_car": 4309,
+  "essais_rates": []
+ },
+ "RAJ-02|realiste": {
+  "coffre": 7.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "B uses the standard Lookup-based junction pattern with a sound rationale for why Master-Detail is inappropriate, whereas A is factually accurate but applies Master-Detail (cascade delete, ownership, required layout fields) to a many-to-many junction, which is the wrong tool.",
+  "erreurs_coffre": [
+   "Uses Master-Detail for a junction object, which is not the standard pattern (cascade delete, ownership inheritance, no reparenting); 'Do not check Generate a custom tab' is an arbitrary instruction; ownership claim assumes Training is the first master-detail relationship"
+  ],
+  "erreurs_rag": [
+   "Claims lookup fields are not filterable in list views unless indexed (lookup fields are filterable in list views by default); '100 custom field limit' is outdated (500 per object); API path should use TrainingEnrollment__c"
+  ],
+  "A": "coffre",
+  "secondes": 149.1,
+  "usage": {
+   "prompt_tokens": 1042,
+   "total_tokens": 5489,
+   "completion_tokens": 4447,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4185
+   }
+  },
+  "raisonnement_car": 17276,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-02|potentiel": {
+  "coffre": 3.33,
+  "rag": 5.33,
+  "prefere": "rag",
+  "raison": "A avoids inventing wrong object details and accurately notes the context lacks the answer, while B substitutes an unrelated junction object and gives misleading creation guidance.",
+  "erreurs_coffre": [
+   "Describes ProgramEnrlEligibilityCrit instead of Training Enrollment",
+   "History object and field list are for the wrong junction object",
+   "Creation guidance is not the correct Training Enrollment pattern"
+  ],
+  "erreurs_rag": [
+   "Does not provide any actual Training Enrollment creation steps",
+   "Does not use Salesforce knowledge to answer the question"
+  ],
+  "A": "rag",
+  "secondes": 62.6,
+  "usage": {
+   "prompt_tokens": 521,
+   "total_tokens": 2077,
+   "completion_tokens": 1556,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1361
+   }
+  },
+  "raisonnement_car": 5741,
+  "essais_rates": []
+ },
+ "RAJ-03|realiste": {
+  "coffre": 6.67,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "A is accurate on the Metadata API/Tooling API, tab visibility, and sharing-rule pitfalls, while B contains a factual error about the User Management API and omits tab configuration.",
+  "erreurs_coffre": [
+   "Claims profiles are managed via the User Management API — incorrect; profiles are managed via the Metadata API and Tooling API",
+   "'Gearbox' is not a standard Salesforce deployment tool (likely meant Gearset)",
+   "Does not mention tab visibility, a standard profile configuration area"
+  ],
+  "erreurs_rag": [
+   "Profile limit figure ('1,000+') is approximate and edition-dependent; not a hard documented number"
+  ],
+  "A": "rag",
+  "secondes": 32.1,
+  "usage": {
+   "prompt_tokens": 895,
+   "total_tokens": 1808,
+   "completion_tokens": 913,
+   "completion_tokens_details": {
+    "reasoning_tokens": 690
+   }
+  },
+  "raisonnement_car": 2572,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-03|potentiel": {
+  "coffre": 8.33,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A directly addresses configuring specialized profiles (license types, license pool effects, app access restriction, role hierarchy) with accurate API names and versions, while B is accurate but more focused on API capabilities/restrictions rather than configuration.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 42.2,
+  "usage": {
+   "prompt_tokens": 816,
+   "total_tokens": 2142,
+   "completion_tokens": 1326,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1187
+   }
+  },
+  "raisonnement_car": 5165,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-04|realiste": {
+  "coffre": 7.0,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "B has the correct 2,000-records-per-transaction bulk limit and avoids A's fabricated limits and invalid prior-value syntax, though both have minor design/terminology issues.",
+  "erreurs_coffre": [
+   "'Use a Before trigger' is incorrect terminology for a record-triggered flow (flows are not triggers)",
+   "Maps current date/time and running user as interviewer instead of the actual Interview_Date__c/Interviewer__c from the source record, losing fidelity",
+   "Field name Interview__c (Lookup to Candidate__c) is misleading naming"
+  ],
+  "erreurs_rag": [
+   "Flow limits are wrong: record-triggered flows process up to 2,000 records per transaction (not 100), and there is no documented 25-element or 2-second execution limit",
+   "Prior-value syntax is incorrect: record-triggered flows use $Record__Prior (e.g., $Record__Prior.Interview_Status__c), not $record.Interview_Status__c__old (that is Apex Trigger.oldMap syntax)",
+   "Entry criteria 'equals Completed' combined with a status-change decision is redundant/inconsistent"
+  ],
+  "A": "rag",
+  "secondes": 130.4,
+  "usage": {
+   "prompt_tokens": 1209,
+   "total_tokens": 5180,
+   "completion_tokens": 3971,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3622
+   }
+  },
+  "raisonnement_car": 13150,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ]
+ },
+ "RAJ-04|potentiel": {
+  "coffre": 5.0,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "A gives a concrete, mostly accurate record-triggered flow design with entry criteria, actions, field mapping, and debug/rollback notes, while B is accurate but too vague and provides no actionable configuration.",
+  "erreurs_coffre": [
+   "No exact API names, object names, field names, or flow configuration details",
+   "Generic checklist rather than an actionable flow design",
+   "Does not address trigger type, entry criteria, or debug/rollback behavior"
+  ],
+  "erreurs_rag": [
+   "Unsupported/incorrect claim that the summary/feedback field needs a 10-character minimum 'as per the context's security field example' (no such context exists; 10-char minimum is not a standard Salesforce requirement)",
+   "Does not provide exact API names for the Interview/Interview History objects or field names",
+   "Sequence-number/duplicate-avoidance logic via Get Records is plausible but not a guaranteed pattern"
+  ],
+  "A": "rag",
+  "secondes": 49.7,
+  "usage": {
+   "prompt_tokens": 771,
+   "total_tokens": 1969,
+   "completion_tokens": 1198,
+   "completion_tokens_details": {
+    "reasoning_tokens": 922
+   }
+  },
+  "raisonnement_car": 3685,
+  "essais_rates": []
+ },
+ "RAJ-05|realiste": {
+  "coffre": 8.0,
+  "rag": 7.67,
+  "prefere": "coffre",
+  "raison": "A is more complete and precise (Apex visibility, metadata API, related lists, managed package pitfall) but contains one wrong limit (255 vs 500 fields per object), while B is accurate but thinner and mislabels custom objects as standard objects.",
+  "erreurs_coffre": [
+   "255 fields per object is wrong; Salesforce allows up to 500 custom fields per object"
+  ],
+  "erreurs_rag": [
+   "Labels custom objects as 'Standard Object', which is incorrect; custom objects are not standard objects"
+  ],
+  "A": "coffre",
+  "secondes": 84.7,
+  "usage": {
+   "prompt_tokens": 815,
+   "total_tokens": 3537,
+   "completion_tokens": 2722,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2528
+   }
+  },
+  "raisonnement_car": 9219,
+  "essais_rates": []
+ },
+ "RAJ-05|potentiel": {
+  "coffre": 6.33,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A gives accurate, verifiable guidance (Object Manager UI and Metadata API CustomObject type) without inventing unverifiable specifics, while B relies on specific object names/versions that cannot be confirmed and still fails to provide actual creation steps.",
+  "erreurs_coffre": [
+   "Specific API names/versions (FlowInterview v33.0, FlowInterviewLog v49.0) are asserted without verification and may not match the actual context; neither object is an HR Interview object, so the answer does not actually explain how to create one"
+  ],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 44.4,
+  "usage": {
+   "prompt_tokens": 400,
+   "total_tokens": 1519,
+   "completion_tokens": 1119,
+   "completion_tokens_details": {
+    "reasoning_tokens": 919
+   }
+  },
+  "raisonnement_car": 3678,
+  "essais_rates": []
+ },
+ "RAJ-06|realiste": {
+  "coffre": 7.33,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "B is more accurate and complete on execution mode, entry criteria, and testing, while A contains a wrong bulk limit (25,000 vs 200) and mislabels record-triggered flows as autolaunched.",
+  "erreurs_coffre": [
+   "States the primary metadata type is 'Flow' — record-triggered flows are deployed via FlowDefinition (Type: RecordTriggeredFlow)",
+   "Cites Tooling API /sobjects/Flow for deployment — Flow is not a standard Tooling API object; Metadata API (FlowDefinition) is the correct CI/CD path",
+   "Order of execution phrasing ('before most other automation') is vague — before-save flows run after Apex triggers and before workflow rules/Process Builder"
+  ],
+  "erreurs_rag": [
+   "Bulk limit stated as 25,000 records per transaction — record-triggered flows are limited to 200 records per transaction",
+   "Mislabels Record-Triggered Flow as 'Autolaunched' — autolaunched flows are a separate flow type",
+   "Scheduled Paths described as avoiding 'bulk API timeouts' — they are for asynchronous processing, not bulk API"
+  ],
+  "A": "rag",
+  "secondes": 139.5,
+  "usage": {
+   "prompt_tokens": 1024,
+   "total_tokens": 5612,
+   "completion_tokens": 4588,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4262
+   }
+  },
+  "raisonnement_car": 15555,
+  "essais_rates": []
+ },
+ "RAJ-06|potentiel": {
+  "coffre": 4.33,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "A gives accurate, verifiable UI steps and the correct Manage Flows permission, while B lists unverifiable/likely incorrect metadata field names and admits missing details rather than providing a correct build path.",
+  "erreurs_coffre": [
+   "Flow metadata field names (trigger, triggerEvent, triggerObject, triggerConditions, triggerFilter, triggerWait) do not match the documented Flow metadata type; the actual trigger configuration is represented via triggerType/triggerObjectType-style fields, so these are likely fabricated",
+   "FlowTriggerEvent/FlowTriggerCondition/FlowTriggerFilter/FlowTriggerWait types are unverifiable and appear invented",
+   "'PermissionsCreateEditNonSetupFlow' is not a recognized PermissionSet field (the real gate is the Manage Flows permission)",
+   "Does not explain the actual build steps (UI or metadata deployment), only field names"
+  ],
+  "erreurs_rag": [
+   "Permission name is casually written as 'Manage Flow' (actual permission is 'Manage Flows')",
+   "'Configure Scheduled Paths' wording is loose; the actual element/option is Schedule Path, and it is not a required step",
+   "Example object 'Order' is illustrative, not a universal requirement"
+  ],
+  "A": "rag",
+  "secondes": 81.7,
+  "usage": {
+   "prompt_tokens": 897,
+   "total_tokens": 3079,
+   "completion_tokens": 2182,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1838
+   }
+  },
+  "raisonnement_car": 6804,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "ZARA-01|realiste": {
+  "coffre": 5.33,
+  "rag": 5.33,
+  "prefere": "rag",
+  "raison": "A gets the core design right (lightning-record-form with recordId/objectApiName), while B is more thorough but contains multiple fabricated limits and an incorrect component name, hurting correctness.",
+  "erreurs_coffre": [
+   "Fabricated/incorrect limits: 'max 100 fields per record form', 'max 50 tabs', 'max 20 related lists', 'Apex method 1MB per response' are not real documented limits",
+   "'SOQL query limit: 100 records per query' is wrong (SOQL can return up to 50,000 records; 100 is not a hard limit)",
+   "'lightning-record-view' is not the correct component name (correct is lightning-record-view-form)",
+   "'UTAM' is not a recognized standard Salesforce testing tool",
+   "'lightningRecordPage' interface usage described loosely; getRecordId getter is not how the interface works"
+  ],
+  "erreurs_rag": [
+   "Example JS uses 'this.dataset.recordId', which does not exist in LWC; recordId should be exposed via @api property",
+   "'.object-meta.xml' is the CustomObject metadata filename, not Custom Page metadata (CustomPage lives in customPages/ as .customPage-meta.xml)",
+   "'ui-record-form' is not a valid LWC component (correct is lightning-record-form / lightning-record-edit-form)",
+   "'10,000 record limit' and 'view limit' are vague/unsourced"
+  ],
+  "A": "rag",
+  "secondes": 92.0,
+  "usage": {
+   "prompt_tokens": 1423,
+   "total_tokens": 4048,
+   "completion_tokens": 2625,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2206
+   }
+  },
+  "raisonnement_car": 7786,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "ZARA-01|potentiel": {
+  "coffre": 9.67,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A covers the actual custom Lightning Record Page design mechanics (interfaces, design resource, template interface, best practices) with accurate API names, while B is a narrower/conflated default-record-page workflow.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Steps describe creating a new record page rather than customizing the default record page",
+   "Omits component interfaces, design resource, custom page template interface, and best-practice details"
+  ],
+  "A": "coffre",
+  "secondes": 77.5,
+  "usage": {
+   "prompt_tokens": 774,
+   "total_tokens": 3087,
+   "completion_tokens": 2313,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2135
+   }
+  },
+  "raisonnement_car": 9183,
+  "essais_rates": []
+ },
+ "ZARA-02|realiste": {
+  "coffre": 5.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "B uses correct, standard Salesforce patterns (proper @salesforce/apex import, wire-cache pitfall, bulkification, datatable field-name matching) while A contains internal contradictions, a wrong import path, a phantom adapter file, and unverifiable tooling claims.",
+  "erreurs_coffre": [
+   "Section 2 marks saveAgent/deleteAgent as cacheable=true, contradicting Section 4 which says they must be non-cacheable",
+   "Imports Apex from './agents' — wrong; must use '@salesforce/apex/<Class>.<method>'",
+   "Lists 'agents.js' as a manually created Apex adapter — adapters are auto-generated, not authored",
+   "Claims a standard 'Agent' object exists — no standard Agent object exists in Salesforce",
+   "References unverifiable/hallucinated tooling ('lwc-experts' MCP toolset, 'experience-lwc-test', 'create_lwc_jest_tests')"
+  ],
+  "erreurs_rag": [
+   "'Navigation[PageReference]' is vague — should reference NavigationMixin and pageReference/recordId navigation",
+   "Does not specify the Apex return type/DTO shape or how the modal/create-edit flow is handled",
+   "Minor: 'enable-row-selection' is not a pagination strategy"
+  ],
+  "A": "coffre",
+  "secondes": 93.2,
+  "usage": {
+   "prompt_tokens": 1318,
+   "total_tokens": 3969,
+   "completion_tokens": 2651,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2273
+   }
+  },
+  "raisonnement_car": 8645,
+  "essais_rates": []
+ },
+ "ZARA-02|potentiel": {
+  "coffre": 6.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "Both answers honestly state the context lacks Agent Configuration Dashboard specifics, but B is more structured and identifies the missing components (APIs, data models, LWC structure), while A is accurate but minimal.",
+  "erreurs_coffre": [
+   "No specifics on what the dashboard would require; relies on unverifiable context summary"
+  ],
+  "erreurs_rag": [
+   "'+Widget' menu phrasing is unverified and may not match current UI ('Add Widget')",
+   "Lists 'Agentforce Lead Nurturing' and 'Agent Analytics' as APIs, but these are products/features, not APIs",
+   "No actual code or architecture provided"
+  ],
+  "A": "coffre",
+  "secondes": 30.0,
+  "usage": {
+   "prompt_tokens": 467,
+   "total_tokens": 1229,
+   "completion_tokens": 762,
+   "completion_tokens_details": {
+    "reasoning_tokens": 537
+   }
+  },
+  "raisonnement_car": 2188,
+  "essais_rates": []
+ },
+ "ZARA-03|realiste": {
+  "coffre": 7.67,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A uses the correct uiRecordApi/uiListApi APIs and includes create functionality with error handling, while B has wrong metadata type, wrong SOQL limit, a missing for:each key, and no write capability.",
+  "erreurs_coffre": [
+   "Metadata path is wrong: LWC files belong in force-app/main/default/lwc/attendanceTracker/, not force-app/main/default/attendanceTracker/",
+   "Mutates @api array in place (this.attendanceRecords.push(record)) instead of reassigning (e.g., [...this.attendanceRecords, record]), which can fail to re-render",
+   "Unused import updateRecord",
+   "getList pageSize of 100 is fine but pagination/totalSize handling is only mentioned, not implemented"
+  ],
+  "erreurs_rag": [
+   "for:each template is missing a key attribute (e.g., key={record.Id}), which is required",
+   "Metadata type LightningComponent is wrong for LWC; LWC uses LightningComponentBundle",
+   "SOQL limit stated as 100,000 records is wrong; Apex retrieves max 50,000 records per transaction",
+   "Read-only: no create/update attendance functionality despite the question asking to create an attendance tracker",
+   "Uses raw slds table instead of lightning-datatable",
+   "@track on employeeId is unnecessary (plain property works with @wire)"
+  ],
+  "A": "coffre",
+  "secondes": 75.7,
+  "usage": {
+   "prompt_tokens": 1639,
+   "total_tokens": 3759,
+   "completion_tokens": 2120,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1720
+   }
+  },
+  "raisonnement_car": 5800,
+  "essais_rates": []
+ },
+ "ZARA-03|potentiel": {
+  "coffre": 4.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "Both answers correctly decline to fabricate a component without context, but B is more complete and precise by enumerating the missing inputs (framework, Apex signatures, field API names, SOQL patterns, UI/deployment needs) and referencing the known objects, whereas A offers only a bare refusal.",
+  "erreurs_coffre": [
+   "Provides no actionable path or specifics; does not identify what is missing or what a valid implementation would require"
+  ],
+  "erreurs_rag": [
+   "Field API names (AttendeesCount, AbsenteesCount, AttendanceRate on BenefitSession; SessionsAttendanceRate on ProgramEnrollment) are asserted as referenced but cannot be independently verified; still, they are presented as context-derived rather than invented"
+  ],
+  "A": "coffre",
+  "secondes": 24.2,
+  "usage": {
+   "prompt_tokens": 433,
+   "total_tokens": 1012,
+   "completion_tokens": 579,
+   "completion_tokens_details": {
+    "reasoning_tokens": 338
+   }
+  },
+  "raisonnement_car": 1397,
+  "essais_rates": []
+ },
+ "ZARA-04|realiste": {
+  "coffre": 4.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A uses correct, idiomatic LWC/Apex patterns and custom-object naming, while B contains multiple factual errors (SOQL record cap, Apex timeout, page size, standard Course object).",
+  "erreurs_coffre": [
+   "List<Course> assumes a standard Course object (typically a custom Course__c is used)",
+   "1000 records max per SOQL query is wrong (50,000 records per query)",
+   "100ms Apex call timeout is not a real limit (sync Apex CPU limit is ~10s)",
+   "lightning-pagination default page size is not 100",
+   "connectedCallback + imperative Apex call is less idiomatic than @wire"
+  ],
+  "erreurs_rag": [
+   "6MB limit is the synchronous heap limit (not strictly a response-size limit); filtering in JS is fine for small catalogs but not for very large ones"
+  ],
+  "A": "rag",
+  "secondes": 50.3,
+  "usage": {
+   "prompt_tokens": 938,
+   "total_tokens": 2203,
+   "completion_tokens": 1265,
+   "completion_tokens_details": {
+    "reasoning_tokens": 991
+   }
+  },
+  "raisonnement_car": 3679,
+  "essais_rates": []
+ },
+ "ZARA-04|potentiel": {
+  "coffre": 4.0,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "B gives a concrete, real Salesforce implementation path (Service Catalog Grid in Experience Builder) with steps and permissions, while A only asks for context and provides no implementation, though B's component is limited to featured items rather than a full browser.",
+  "erreurs_coffre": [
+   "Provides no actual implementation or API names; only lists what is needed",
+   "Does not answer the question"
+  ],
+  "erreurs_rag": [
+   "Service Catalog Grid shows featured Service Catalog items, not a full searchable/filterable course catalog browser",
+   "Does not address custom data model (e.g., Course__c) or LWC-based alternatives",
+   "Steps assume a Service Catalog site context that may not match a generic course catalog use case"
+  ],
+  "A": "coffre",
+  "secondes": 29.3,
+  "usage": {
+   "prompt_tokens": 619,
+   "total_tokens": 1255,
+   "completion_tokens": 636,
+   "completion_tokens_details": {
+    "reasoning_tokens": 397
+   }
+  },
+  "raisonnement_car": 1834,
+  "essais_rates": []
+ },
+ "ZARA-05|realiste": {
+  "coffre": 4.67,
+  "rag": 6.33,
+  "prefere": "rag",
+  "raison": "B uses the correct real-time architecture (Platform Events) and mostly valid LWC/Apex patterns, while A's core LMS approach is sound but its API names (module, methods, System.publish) are all wrong, making it less precise and less correct.",
+  "erreurs_coffre": [
+   "Wrong module name: LMS is imported from 'lightning/messageService', not '@salesforce/lightning-message-service'",
+   "Wrong method names: LMS uses subscribe()/unsubscribe(), not subscribeMessage()/unsubscribeMessage()",
+   "Wrong Apex API: System.publish() is for Platform Events; LMS publishing uses Messaging.publish(channelName, message)",
+   "Channel file extension should be .lmsChannel-meta.xml, not .lmsChannel"
+  ],
+  "erreurs_rag": [
+   "Wrong import syntax: Platform Events use 'lightning/empApi' (slash), not 'lightning:empApi'",
+   "Incorrect SOQL limit claim: there is no 100-records-per-query limit; the relevant limits are 100 queries and 50,000 records retrieved per transaction",
+   "Polling via setInterval is a fallback, not a true real-time mechanism; Platform Events are the correct real-time path"
+  ],
+  "A": "coffre",
+  "secondes": 84.7,
+  "usage": {
+   "prompt_tokens": 1095,
+   "total_tokens": 3447,
+   "completion_tokens": 2352,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1995
+   }
+  },
+  "raisonnement_car": 7155,
+  "essais_rates": []
+ },
+ "ZARA-05|potentiel": {
+  "coffre": 6.0,
+  "rag": 6.0,
+  "prefere": "egalite",
+  "raison": "Both answers honestly state that the provided context lacks the implementation details for a Real-Time Conversation Viewer LWC and avoid fabricating API names or limits, but neither actually develops the component, so they are equally incomplete.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "rag",
+  "secondes": 41.2,
+  "usage": {
+   "prompt_tokens": 349,
+   "total_tokens": 1277,
+   "completion_tokens": 928,
+   "completion_tokens_details": {
+    "reasoning_tokens": 789
+   }
+  },
+  "raisonnement_car": 3424,
+  "essais_rates": []
+ },
+ "ZARA-06|realiste": {
+  "coffre": 7.33,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "A directly addresses Lightning page layouts and templates via Lightning Experience Builder and LightningPage/LightningPageTemplate metadata, while B is mostly LWC guidance and omits Lightning page templates.",
+  "erreurs_coffre": [
+   "Template nesting claim is questionable/not a standard documented pattern",
+   "Component limits (100 per page / 10 custom) are not reliably documented and may be inaccurate",
+   "Uses Aura-style lightning:recordForm/lightning:recordView rather than LWC lightning-record-form/lightning-record-view"
+  ],
+  "erreurs_rag": [
+   "Misses Lightning page templates (LightningPageTemplate) and Lightning Experience Builder entirely",
+   "Iteration directive should be lwc:for:each, not for:each",
+   "Conflates Page Layouts with LWC templates rather than designing Lightning pages/templates"
+  ],
+  "A": "coffre",
+  "secondes": 85.2,
+  "usage": {
+   "prompt_tokens": 1064,
+   "total_tokens": 3251,
+   "completion_tokens": 2187,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1918
+   }
+  },
+  "raisonnement_car": 7801,
+  "essais_rates": []
+ },
+ "ZARA-06|potentiel": {
+  "coffre": 8.67,
+  "rag": 2.33,
+  "prefere": "coffre",
+  "raison": "A gives accurate, specific Salesforce guidance (template interfaces, design resources, theme layouts, Experience Builder programming models) while B is a non-answer that supplies no usable content.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Does not answer the question; provides no design guidance, API names, or template details"
+  ],
+  "A": "coffre",
+  "secondes": 54.0,
+  "usage": {
+   "prompt_tokens": 787,
+   "total_tokens": 2433,
+   "completion_tokens": 1646,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1495
+   }
+  },
+  "raisonnement_car": 6007,
+  "essais_rates": []
+ },
+ "ELENA-01|realiste": {
+  "coffre": 7.33,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "A is largely accurate on coverage thresholds, exclusions, parallelism behavior, and pitfalls, while B contains a wrong CLI command and unverified flags despite being more comprehensive.",
+  "erreurs_coffre": [
+   "Incorrect annotation syntax: disabling parallel execution requires @IsTest(isParallel=false), not @IsTest(parallel=true)",
+   "Minor: 75% coverage requirement applies to deployments to production orgs; phrasing is slightly broad"
+  ],
+  "erreurs_rag": [
+   "Incorrect CLI command: should be 'sf apex run test --class-names MyTestClass', not 'sf run apex --test-classes'",
+   "'sf run apex --parallel' is not a valid/standard command path; parallel execution flag is not correctly specified",
+   "'@Test' on methods is correct but the annotation is @IsTest on the class; naming convention is a style guideline, not a requirement"
+  ],
+  "A": "coffre",
+  "secondes": 64.2,
+  "usage": {
+   "prompt_tokens": 1120,
+   "total_tokens": 2903,
+   "completion_tokens": 1783,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1500
+   }
+  },
+  "raisonnement_car": 5524,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=24000",
+   "verdict illisible (pas de JSON), fin=length, jetons=24000"
+  ]
+ },
+ "ELENA-01|potentiel": {
+  "coffre": 7.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "B is more precise and technically accurate (exact Apex.Testing API signatures, Result/Failure methods, synchronous API execution, deprecated testMethod), while A is broadly correct but has imprecise API naming and omits the primary programmatic API.",
+  "erreurs_coffre": [
+   "'ApexTestRun SOAP API' naming is imprecise — the SOAP API exposes runTests(); ApexTestRun is not the canonical SOAP API object",
+   "'up to 200 records via SOAP API or standard set controllers' phrasing is vague/unverified",
+   "does not mention the Apex.Testing API, which is the primary programmatic execution mechanism"
+  ],
+  "erreurs_rag": [
+   "omits deployment-time synchronous/serial execution, UI async/parallel execution, 75% production coverage requirement, and 24-hour test-run limits",
+   "'Application Test Execution' path is correct but the page is also commonly referred to as Apex Test Execution"
+  ],
+  "A": "coffre",
+  "secondes": 83.7,
+  "usage": {
+   "prompt_tokens": 1026,
+   "total_tokens": 3544,
+   "completion_tokens": 2518,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2223
+   }
+  },
+  "raisonnement_car": 8005,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=24000"
+  ]
+ },
+ "ELENA-02|realiste": {
+  "coffre": 7.33,
+  "rag": 3.67,
+  "prefere": "coffre",
+  "raison": "A uses mostly valid Apex APIs and correct best practices (@isTest, startTest/stopTest, bulk testing, dynamic ID queries, isParallel=false), while B contains multiple fabricated/incorrect APIs and misconceptions (@Test, commitTestOnly, seeAllData=true committing data, single-test-per-org limit).",
+  "erreurs_coffre": [
+   "Test.createTestData() does not exist in the Apex Test class — test data must be created via standard DML",
+   "'10,000 records' is ambiguous/imprecise: 10,000 is the DML rows limit; SOQL-retrieved records limit is 50,000",
+   "Test.setTestContext() example passes org ID as both org and user ID, which is not a realistic usage"
+  ],
+  "erreurs_rag": [
+   "@Test annotation is invalid — the correct annotation is @isTest",
+   "commitTestOnly() does not exist in Apex",
+   "seeAllData=true does not commit data to the org; tests always roll back, and seeAllData=true is discouraged (default false is best practice)",
+   "'Only one integration test can run per org at a time' is not a valid Salesforce constraint; tests run in parallel by default",
+   "'Integration tests' is not a distinct Apex test type; standard Apex tests are the norm"
+  ],
+  "A": "coffre",
+  "secondes": 76.2,
+  "usage": {
+   "prompt_tokens": 1012,
+   "total_tokens": 3141,
+   "completion_tokens": 2129,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1747
+   }
+  },
+  "raisonnement_car": 5851,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=24000"
+  ]
+ },
+ "ELENA-02|potentiel": {
+  "coffre": 8.0,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "B is more complete and accurate on annotations, transaction behavior, and limitations, while A contains a wrong API name and misses key details.",
+  "erreurs_coffre": [
+   "API version 67.0 for Summer '26 is likely incorrect (Summer '26 is API 66.0)",
+   "Does not mention enabling the feature or the Tooling API runTestsAsynchronous execution path"
+  ],
+  "erreurs_rag": [
+   "Wrong API name: uses IntegrationTest.commitTestOnly() instead of Test.commitTestOnly()",
+   "Omits @Test annotation required on test methods",
+   "Omits @BeforeClass persistence/auto-commit behavior, coverage exclusion, and sandbox limitation"
+  ],
+  "A": "rag",
+  "secondes": 98.0,
+  "usage": {
+   "prompt_tokens": 853,
+   "total_tokens": 3854,
+   "completion_tokens": 3001,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2774
+   }
+  },
+  "raisonnement_car": 9827,
+  "essais_rates": []
+ },
+ "ELENA-03|realiste": {
+  "coffre": 8.33,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "B couvre correctement la couverture 75%, les types de tests (positifs/négatifs/bulk), les profils/permission sets et les governor limits, alors qu'A contient des erreurs factuelles (@TearDown, un test par org, seeAllData=true).",
+  "erreurs_coffre": [
+   "Commande CLI écrite comme « sf run apex » alors que la commande correcte est « sf apex run »",
+   "LightningComponent est un type de métadonnée legacy (remplacé par Lightning Web Components)"
+  ],
+  "erreurs_rag": [
+   "@TearDown n'existe pas en Apex (les annotations réelles sont @TestSetup/@TestMethod)",
+   "« Limiter à un test par org en raison de la concurrence » est faux : il n'existe pas de limite d'un test par org",
+   "seeAllData=true est déconseillé (meilleure pratique : données de test isolées)",
+   "commitTestOnly() est douteux/non standard pour Agentforce/Data 360"
+  ],
+  "A": "rag",
+  "secondes": 71.7,
+  "usage": {
+   "prompt_tokens": 1081,
+   "total_tokens": 2785,
+   "completion_tokens": 1704,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1391
+   }
+  },
+  "raisonnement_car": 4706,
+  "essais_rates": []
+ },
+ "ELENA-03|potentiel": {
+  "coffre": 6.0,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "A élabore un plan de test et des scénarios UAT concrets et structurés autour d'Agentforce SDR, même si certains noms de variables/étapes sont non vérifiables, tandis que B reste purement générique et ne répond pas à la demande.",
+  "erreurs_coffre": [
+   "Ne répond pas à la question : ne fournit aucun plan de test ni scénario UAT concret",
+   "Liste générique sans lien avec Agentforce SDR",
+   "Ne mentionne pas les outils réels (Testing Center, batch tests, variables de contexte)"
+  ],
+  "erreurs_rag": [
+   "Noms exacts des variables de contexte ('Email Scenario', 'Action cadence Step Tracker ID', 'Record Type') non vérifiables et probablement inventés/imprécis",
+   "'Runtime & Monitoring' et l'ordre des étapes (sélection agent user puis agent SDR) ne correspondent pas à une documentation Salesforce vérifiable",
+   "Format CSV et critères d'évaluation non fournis, donc non validables"
+  ],
+  "A": "rag",
+  "secondes": 36.6,
+  "usage": {
+   "prompt_tokens": 1116,
+   "total_tokens": 1829,
+   "completion_tokens": 713,
+   "completion_tokens_details": {
+    "reasoning_tokens": 406
+   }
+  },
+  "raisonnement_car": 1620,
+  "essais_rates": []
+ },
+ "ELENA-04|realiste": {
+  "erreur": "verdict illisible (pas de JSON), fin=length, jetons=12000 | verdict illisible (pas de JSON), fin=length, jetons=12000 | verdict illisible (pas de JSON), fin=length, jetons=12000"
+ },
+ "ELENA-04|potentiel": {
+  "coffre": 8.67,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "Both are accurate; B adds the compile-success requirement, the deprecated testMethod keyword note, and bulk/positive/negative testing guidance, making it slightly more complete, while A's coverage-calculation detail is a strength but offset by missing deployment/testing guidance.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [],
+  "A": "coffre",
+  "secondes": 28.2,
+  "usage": {
+   "prompt_tokens": 688,
+   "total_tokens": 1392,
+   "completion_tokens": 704,
+   "completion_tokens_details": {
+    "reasoning_tokens": 556
+   }
+  },
+  "raisonnement_car": 2399,
+  "essais_rates": []
+ },
+ "ELENA-05|realiste": {
+  "coffre": 6.33,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "A uses correct, verifiable API names (HttpCalloutMock, Test.setMock, System.commitTestOnly, @Test.tearDown) and accurate limits, while B contains multiple invalid API names and a wrong CPU-time figure.",
+  "erreurs_coffre": [
+   "'Test.HttpCallout' and 'Test.HttpResponse' are not valid Apex test classes — correct API is HttpCalloutMock registered via Test.setMock(HttpCallout.class, ...)",
+   "'Test.startTestBatch' is not a valid Apex test method (only Test.startTest/stopTest)",
+   "'JitterSoft' is not a recognized integration platform (Jitterbit is)",
+   "CPU time limit stated as 10 ms synchronous — actual limit is 10,000 ms (10 seconds) synchronous",
+   "'100,000 callouts per 24 hours' is not a standard documented Apex limit (standard limits are 100 callouts/transaction and 120-second callout timeout)"
+  ],
+  "erreurs_rag": [
+   "Minor redundancy in metadata list (Named Credential listed twice); 'one integration test per org at a time' and 10-minute limit are correct but the Agentforce/Data 360 commitTestOnly guidance is narrowly scoped"
+  ],
+  "A": "rag",
+  "secondes": 89.1,
+  "usage": {
+   "prompt_tokens": 1546,
+   "total_tokens": 4230,
+   "completion_tokens": 2684,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2328
+   }
+  },
+  "raisonnement_car": 7903,
+  "essais_rates": []
+ },
+ "ELENA-05|potentiel": {
+  "coffre": 4.33,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "A gives the correct high-level approach and the key integration-test semantics, while B mixes plausible LWC/Jest details with several unsupported or likely fabricated API/annotation claims.",
+  "erreurs_coffre": [
+   "@TearDown is not a standard Apex annotation",
+   "UTAM/page-object JSON/Java/JavaScript generation details are unverified and likely fabricated",
+   "Sfdc_Checkout/AsyncCartProcessor/CartInventoryValidation/CartPriceCalculations/CartShippingCharges/CartTaxCalculations/startCartProcessAsync details are unverified and likely fabricated",
+   "API version 67.0/Summer '26 pairing is unverified"
+  ],
+  "erreurs_rag": [
+   "Salesforce Classic/Developer Edition applicability is questionable/inaccurate; scratch orgs are not simply 'Developer editions'",
+   "Does not explain how to run integration tests or connect them to external systems"
+  ],
+  "A": "rag",
+  "secondes": 70.1,
+  "usage": {
+   "prompt_tokens": 627,
+   "total_tokens": 2423,
+   "completion_tokens": 1796,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1517
+   }
+  },
+  "raisonnement_car": 6397,
+  "essais_rates": []
+ },
+ "ELENA-06|realiste": {
+  "coffre": 7.0,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "B is more tailored to Salesforce's actual integration testing feature (commitTestOnly, Agentforce/Data 360 exemptions, single-concurrency and 10-minute limits), though it contains annotation/setup errors that A avoids.",
+  "erreurs_coffre": [
+   "TestFactory is not a standard Salesforce class",
+   "Generic approach misses integration-test-specific features (isIntegrationTest annotation, commitTestOnly, single-concurrency limit)"
+  ],
+  "erreurs_rag": [
+   "@IsTest(seeAllData=true) is not the integration test annotation (should be isIntegrationTest=true)",
+   "Test.setup() is not a valid method (should be @TestSetup)",
+   "seeAllData=true does not commit data; commitTestOnly() is required"
+  ],
+  "A": "coffre",
+  "secondes": 141.8,
+  "usage": {
+   "prompt_tokens": 1226,
+   "total_tokens": 5231,
+   "completion_tokens": 4005,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3757
+   }
+  },
+  "raisonnement_car": 14030,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=24000",
+   "verdict illisible (pas de JSON), fin=length, jetons=24000"
+  ]
+ },
+ "ELENA-06|potentiel": {
+  "coffre": 6.33,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "B gives the correct feature name, annotations, commitTestOnly usage, mocking requirement, and limits, while A overstates real HTTP endpoint callouts and is less precise.",
+  "erreurs_coffre": [
+   "Claims real interactions with HTTP endpoints; regular HTTP callouts must be mocked with HttpCalloutMock (only Agentforce and Data 360 are exempt)",
+   "Overstates relaxation of callout restrictions"
+  ],
+  "erreurs_rag": [],
+  "A": "coffre",
+  "secondes": 138.1,
+  "usage": {
+   "prompt_tokens": 714,
+   "total_tokens": 4690,
+   "completion_tokens": 3976,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3799
+   }
+  },
+  "raisonnement_car": 15157,
+  "essais_rates": []
+ },
+ "JORDAN-01|realiste": {
+  "coffre": 7.67,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "B est plus complet (CI/CD, smoke test, ordre de déploiement, dépendances) et ses erreurs sont mineures (syntaxe de flags), tandis qu'A contient une erreur factuelle réelle sur les logs d'erreurs (Audit Trail) et est un peu moins complet.",
+  "erreurs_coffre": [
+   "Logs d'erreurs ne sont pas consultables via Setup > Setup Audit Trail (l'Audit Trail montre les événements d'audit, pas les logs d'erreurs ; il faut Setup > Debug Logs / Apex logs)",
+   "sf scanner run : commande peu documentée/variable selon les versions du CLI"
+  ],
+  "erreurs_rag": [
+   "Syntaxe des flags incorrecte : '--target org' au lieu de '--target-org' (sf project retrieve / sf project deploy)",
+   "'sf project deploy' et 'sf project retrieve' sont des commandes anciennes (remplacées par 'sf project deploy start' / 'sf project retrieve start')",
+   "'Setup > Apex > Apex Classes' : le chemin exact est Setup > Apex Classes"
+  ],
+  "A": "coffre",
+  "secondes": 101.3,
+  "usage": {
+   "prompt_tokens": 1301,
+   "total_tokens": 3875,
+   "completion_tokens": 2574,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2256
+   }
+  },
+  "raisonnement_car": 7885,
+  "essais_rates": []
+ },
+ "JORDAN-01|potentiel": {
+  "coffre": 3.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "B fournit des informations techniques précises et vérifiables sur le déploiement en production sans tests (deployRecentValidation, conditions de validation, couverture 75 %, API 34.0), tandis qu'A ne répond pas à la question.",
+  "erreurs_coffre": [
+   "Ne répond pas à la question ; aucune information technique fournie",
+   "Ne mentionne pas les mécanismes réels de déploiement en production (Change Sets, Metadata API, CLI)"
+  ],
+  "erreurs_rag": [
+   "Ne couvre pas les autres méthodes de déploiement en production (Change Sets, Salesforce CLI, etc.), se limite à deployRecentValidation()"
+  ],
+  "A": "coffre",
+  "secondes": 43.8,
+  "usage": {
+   "prompt_tokens": 677,
+   "total_tokens": 1690,
+   "completion_tokens": 1013,
+   "completion_tokens_details": {
+    "reasoning_tokens": 789
+   }
+  },
+  "raisonnement_car": 3396,
+  "essais_rates": []
+ },
+ "JORDAN-02|realiste": {
+  "coffre": 7.33,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "B provides accurate Bulk API 2.0 endpoints, correct 10,000-record batch size, and a more complete process, while A has materially wrong limits and an invalid metadata type.",
+  "erreurs_coffre": [
+   "500 MB max file size is incorrect (Bulk API 2.0 max is 150 MB per batch)",
+   "CLI command 'sf data run bulkload' is not a valid Salesforce CLI command (correct is sf data bulk upsert/insert/update/delete)",
+   "DataLoaderJob is a metadata type, not an object"
+  ],
+  "erreurs_rag": [
+   "Wrong Bulk API limits: states 2,000 records per batch and 10,000 records per job; actual Bulk API 2.0 limit is 10,000 records per batch",
+   "Metadata type 'DataLoader' is not a valid metadata type (actual metadata types are DataLoaderJob, DataLoaderExternalDataSource, etc.)",
+   "Does not mention Bulk API 2.0 async processing or CLI option"
+  ],
+  "A": "rag",
+  "secondes": 134.2,
+  "usage": {
+   "prompt_tokens": 1073,
+   "total_tokens": 5648,
+   "completion_tokens": 4575,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4276
+   }
+  },
+  "raisonnement_car": 13978,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "JORDAN-02|potentiel": {
+  "coffre": 1.67,
+  "rag": 9.0,
+  "prefere": "rag",
+  "raison": "A accurately and specifically describes the documented Omnichannel Inventory initial production data load (location graph setup, commit, headless Commerce API impex with JSON/GZIP up to 100 MB, Core Connect 10 MB JSON, and operational caveats), while B offers no substantive answer.",
+  "erreurs_coffre": [
+   "Incorrectly claims the context contains no information about loading initial production data; the documented Omnichannel Inventory initial-load procedure (location graph setup, commit, then inventory impex via headless Commerce API) is well-known and directly answers the question.",
+   "Provides no API names, limits, or steps."
+  ],
+  "erreurs_rag": [
+   "Minor uncertainty: exact file-size limits (100 MB headless / 10 MB Core Connect) and the UPDATE-mode assumption should be verified against the current B2C Commerce API Reference, but the overall procedure matches the documented Omnichannel Inventory initial-load flow."
+  ],
+  "A": "rag",
+  "secondes": 32.1,
+  "usage": {
+   "prompt_tokens": 724,
+   "total_tokens": 1550,
+   "completion_tokens": 826,
+   "completion_tokens_details": {
+    "reasoning_tokens": 543
+   }
+  },
+  "raisonnement_car": 2297,
+  "essais_rates": []
+ },
+ "JORDAN-03|realiste": {
+  "coffre": 7.0,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "B covers the actual Salesforce Backup feature, API-based job monitoring, change tracking, and a DR runbook (more complete), but contains two concrete factual errors (wrong metadata property name and wrong retrieve endpoint), whereas A is cleaner but omits the core Backup feature entirely.",
+  "erreurs_coffre": [
+   "Omits Salesforce Backup (BackupJob/BackupRecord) as the primary backup/restore mechanism entirely",
+   "Setup > Data > Data Export path is outdated (now Setup > Data Management > Data Export)",
+   "Weekly export limit claim (Enterprise/Performance/Unlimited/Developer) is correct but Professional/Essentials exclusion wording is imprecise",
+   "Sandbox refresh frequency ('typically once per refresh cycle') is vague; full sandboxes are limited to one refresh per ~29 days"
+  ],
+  "erreurs_rag": [
+   "'CustomField (HistoryTrackable)' is wrong — the metadata property is TrackHistory on CustomField (EnableHistoryTracking on CustomObject)",
+   "'POST /services/soapi/vXX.0/deploy to retrieve metadata' is wrong — deploy is for deployment; retrieval uses retrieveMetadata/Metadata API retrieve, not /deploy",
+   "'BackupJobField' object name is unverified/likely inaccurate; BackupJob is the documented object",
+   "'Backup storage included based on edition' is vague without specifics"
+  ],
+  "A": "coffre",
+  "secondes": 82.0,
+  "usage": {
+   "prompt_tokens": 1386,
+   "total_tokens": 3402,
+   "completion_tokens": 2016,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1641
+   }
+  },
+  "raisonnement_car": 6693,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "JORDAN-03|potentiel": {
+  "coffre": 6.0,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "Both answers honestly state the context lacks backup/DR information, but A is more detailed and names concrete, real Salesforce backup/DR concepts (Salesforce Backup, weekly exports, RTO/RPO, failover, sandbox refreshes), making it more useful and precise than B.",
+  "erreurs_coffre": [
+   "Cannot verify the claimed context contents (EncryptionKeySettings, 256-bit encryption for local authorization files), but no factual errors are asserted"
+  ],
+  "erreurs_rag": [
+   "Cannot verify the claimed context contents (Incident Management, Agentforce IT Service Discovery), but no factual errors are asserted"
+  ],
+  "A": "rag",
+  "secondes": 34.4,
+  "usage": {
+   "prompt_tokens": 392,
+   "total_tokens": 1211,
+   "completion_tokens": 819,
+   "completion_tokens_details": {
+    "reasoning_tokens": 600
+   }
+  },
+  "raisonnement_car": 2611,
+  "essais_rates": []
+ },
+ "JORDAN-04|realiste": {
+  "coffre": 6.67,
+  "rag": 2.67,
+  "prefere": "coffre",
+  "raison": "A covers the correct workflow (explicit manifest, coverage gate, dry-run, rollback) though it contains several invalid CLI command names, while B is internally contradictory, uses wildcards, and includes fabricated/duplicated metadata types with no validation or deployment steps.",
+  "erreurs_coffre": [
+   "sf deploy is not a valid modern CLI command (should be sf project deploy start / sf project deploy validate)",
+   "sf deploy:report --job-id is not a valid command (report is via sf project deploy report)",
+   "sf log tail is not a valid command (use sf apex log tail / sf apex log list)",
+   "sf apex:compile is not a standard command (use sf project deploy validate or sf apex run test)",
+   "sf apex:run-tests is legacy syntax (modern: sf apex run test)",
+   "sf scanner run is not a standard/documented command",
+   "120-minute default timeout and 10,000-component limit are plausible but not verified/standard documented figures"
+  ],
+  "erreurs_rag": [
+   "Contradicts its own guidance by using wildcards (*) for every type instead of explicit component names",
+   "Contains dozens of duplicated QueueItemFieldAccess entries with no real purpose",
+   "QueueItemFieldAccess / QueueItem / QueueItemField appear to be fabricated or non-standard metadata types",
+   "No validation, deployment, or post-deployment steps at all",
+   "No mention of 75% coverage requirement, dry-run validation, or rollback"
+  ],
+  "A": "coffre",
+  "secondes": 57.6,
+  "usage": {
+   "prompt_tokens": 2423,
+   "total_tokens": 3943,
+   "completion_tokens": 1520,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1110
+   }
+  },
+  "raisonnement_car": 3892,
+  "essais_rates": []
+ },
+ "JORDAN-04|potentiel": {
+  "coffre": 6.33,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A aligns with Salesforce production deployment best practices and Metadata API constraints (allowMissingFiles/autoUpdatePackage omitted for production, checkOnly only for validation), while B adds unsupported specifics such as a 10-day validation window and misuses checkOnly/test execution.",
+  "erreurs_coffre": [
+   "'Validation must be completed within 10 days of the production quick deploy' is an unsupported/unverifiable rule",
+   "'Run regression tests ... without saving components' conflates test execution with checkOnly validation, which does not save components",
+   "'API version 34.0 or later' for testLevel/RunLocalTests is not clearly accurate",
+   "'Ant Migration Tool retired with Spring '24' is plausible but not central to the deployment package task"
+  ],
+  "erreurs_rag": [
+   "Step 1 ('Deploy all supporting changes to Production') is ambiguous and could imply deploying supporting changes directly to production rather than validating them first",
+   "'Enable Profile Filtering' is not a standard Metadata API DeployOptions flag and is described without exact API/field detail"
+  ],
+  "A": "rag",
+  "secondes": 194.3,
+  "usage": {
+   "prompt_tokens": 855,
+   "total_tokens": 5174,
+   "completion_tokens": 4319,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4003
+   }
+  },
+  "raisonnement_car": 16702,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=24000"
+  ]
+ },
+ "JORDAN-05|realiste": {
+  "coffre": 7.67,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "B uses accurate API endpoints, correct CLI scanner commands, and the correct 75% Apex coverage rule, while A conflates scratch orgs with sandboxes and has incorrect deploy syntax and refresh-cycle figures.",
+  "erreurs_coffre": [
+   "Sandbox refresh is a PATCH to /sobjects/Sandbox/{id}, not a POST (POST is for creation)",
+   "Partial Copy refresh 'every 2-4 weeks' is approximate; Salesforce allows refresh once every 29 days",
+   "Does not mention sandbox limits/edition caps or Full Copy refresh duration explicitly"
+  ],
+  "erreurs_rag": [
+   "Uses `sf org create` (scratch orgs) for sandbox management instead of the Sandbox API/`sf sandbox` commands",
+   "`sf project deploy` is not the correct command syntax (should be `sf project deploy start`)",
+   "Full Copy refresh cycle stated as 2-3 weeks; Salesforce allows Full Copy refresh once every 29 days",
+   "Mixes Change Sets with CLI deployment without clarifying the deployment path",
+   "Developer sandbox '6 hours active' is per-day active usage, not a hard limit"
+  ],
+  "A": "rag",
+  "secondes": 60.1,
+  "usage": {
+   "prompt_tokens": 1272,
+   "total_tokens": 2955,
+   "completion_tokens": 1683,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1349
+   }
+  },
+  "raisonnement_car": 5015,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "JORDAN-05|potentiel": {
+  "coffre": 7.33,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A is factually accurate (correct sandbox types, Quick Create >1TB Hyperforce details, source tracking support in Developer Edition orgs) while B contains a clear error about Developer Edition orgs and source tracking, though B is more precise on API names.",
+  "erreurs_coffre": [
+   "Claims Developer Edition orgs do not support source tracking; source tracking is supported in Developer Edition orgs, scratch orgs, and sandboxes (not supported in production orgs, Partial Copy sandboxes, and Full sandboxes)"
+  ],
+  "erreurs_rag": [
+   "Metadata movement is described vaguely ('Metadata API deploy command') without naming the actual CLI command (e.g., sf project deploy start) or API method"
+  ],
+  "A": "rag",
+  "secondes": 64.8,
+  "usage": {
+   "prompt_tokens": 949,
+   "total_tokens": 2901,
+   "completion_tokens": 1952,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1718
+   }
+  },
+  "raisonnement_car": 7266,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "JORDAN-06|realiste": {
+  "coffre": 6.33,
+  "rag": 8.33,
+  "prefere": "rag",
+  "raison": "A covers the full deployment lifecycle with accurate, verifiable commands (package.xml, destructiveChanges.xml, --checkonly, Apex test run, retrieve) and correct limits, while B relies on unverified scanner syntax and questionable timeout/security-review claims.",
+  "erreurs_coffre": [
+   "'sf scanner run dfa --target {all_classes}' and '--format junit' are dubious/unverified CLI syntax",
+   "'120-minute timeout for sf deploy' is not a standard documented figure",
+   "AppExchange Security Review is not a general deployment-package requirement",
+   "'Metadata API (deploy())' is vague"
+  ],
+  "erreurs_rag": [
+   "100MB package size limit is not a well-documented/standard limit (10,000 components is the documented figure)",
+   "'Do not include unmanaged packages in production deployments' is an overstated/unclear pitfall"
+  ],
+  "A": "rag",
+  "secondes": 76.1,
+  "usage": {
+   "prompt_tokens": 1055,
+   "total_tokens": 3147,
+   "completion_tokens": 2092,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1812
+   }
+  },
+  "raisonnement_car": 6494,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "JORDAN-06|potentiel": {
+  "coffre": 9.0,
+  "rag": 7.0,
+  "prefere": "coffre",
+  "raison": "A covers the actual package preparation requirements (manifest, limits, base64, test defaults, destructive changes) with accurate API details, while B only describes the deploy/poll mechanics and omits most preparation constraints.",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Omits package limits, destructiveChanges.xml for deletions, testLevel defaults, and base64/size constraints; only covers the deploy/check loop rather than package preparation"
+  ],
+  "A": "coffre",
+  "secondes": 65.1,
+  "usage": {
+   "prompt_tokens": 783,
+   "total_tokens": 2626,
+   "completion_tokens": 1843,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1668
+   }
+  },
+  "raisonnement_car": 6172,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "AISHA-01|realiste": {
+  "coffre": 5.67,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "B is more accurate and precise (correct error names, External ID strategy, correct tooling split, solid pitfalls) while A contains clear factual errors (wrong Bulk API batch size, mislabeled REST endpoint, wrong Data Loader limit).",
+  "erreurs_coffre": [
+   "Mislabels POST /services/data/vXX.x/objects/{objectName} as 'REST Bulk API' — that is the standard REST API sobjects endpoint, not Bulk API",
+   "Bulk API 2.0 batch limit is 10,000 records (150 MB) per batch, not 100,000",
+   "Data Loader limit misstated (it is ~50,000 records per job / 10,000 per batch, not 10,000 per job)",
+   "Bulk API 2.0 job creation endpoint is /jobs/ingest, not plain /jobs"
+  ],
+  "erreurs_rag": [
+   "Data Loader '10,000 record limit per batch' phrasing conflates Data Loader with Bulk API batch limits",
+   "Change Sets are a reasonable but limited metadata-deployment vehicle for large object/picklist deployments (Metadata API deployment is more robust)",
+   "No mention of the 15,000,000 records/24h Bulk API quota or the 150 MB per-batch size cap"
+  ],
+  "A": "coffre",
+  "secondes": 149.5,
+  "usage": {
+   "prompt_tokens": 1162,
+   "total_tokens": 5598,
+   "completion_tokens": 4436,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4077
+   }
+  },
+  "raisonnement_car": 13659,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "AISHA-01|potentiel": {
+  "coffre": 4.33,
+  "rag": 5.67,
+  "prefere": "rag",
+  "raison": "A is more specific and honest about what the context does and does not cover, while B makes an unsupported claim that the context is empty and offers no useful detail.",
+  "erreurs_coffre": [
+   "Claims the context is empty without evidence",
+   "Does not answer the actual migration question",
+   "Provides no useful migration guidance or API references"
+  ],
+  "erreurs_rag": [
+   "Does not answer the actual migration question for Authority_Config, Schema_Template, Medication baseline, MedDRA, or Clinical_Trial seed",
+   "Relies on an unverified description of the provided context"
+  ],
+  "A": "rag",
+  "secondes": 31.3,
+  "usage": {
+   "prompt_tokens": 382,
+   "total_tokens": 1162,
+   "completion_tokens": 780,
+   "completion_tokens_details": {
+    "reasoning_tokens": 575
+   }
+  },
+  "raisonnement_car": 2568,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-02|realiste": {
+  "coffre": 6.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A is more structured and specific (parent-before-child ordering, External IDs, Bulk API vs REST, SOQL validation) but contains a clear batch-size error; B is vaguer with several imprecise tool claims.",
+  "erreurs_coffre": [
+   "Data Loader described as CLI/API; it is primarily a GUI tool (CLI equivalent is sf data import bulk)",
+   "Salesforce Platform Events are not a migration-automation mechanism",
+   "Salesforce Inspector is not a standard migration validation tool",
+   "Lacks exact API names/endpoints and exact limits"
+  ],
+  "erreurs_rag": [
+   "Data Loader batch size stated as 50,000 records per batch, then contradicted by 10,000 records per batch",
+   "Bulk API 2.0 endpoint given as /services/data/v46.0/jobs instead of /jobs/ingest",
+   "API limit figure (100,000/day for Enterprise) is not universal and varies by edition/storage",
+   "Field History Tracking is enabled per object, not a blanket post-migration step"
+  ],
+  "A": "rag",
+  "secondes": 108.9,
+  "usage": {
+   "prompt_tokens": 1139,
+   "total_tokens": 4076,
+   "completion_tokens": 2937,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2626
+   }
+  },
+  "raisonnement_car": 9291,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "AISHA-02|potentiel": {
+  "coffre": 4.33,
+  "rag": 4.67,
+  "prefere": "rag",
+  "raison": "A is honest and avoids fabricating a wrong procedure, while B presents a metadata deployment command as a data migration, which is factually misapplied.",
+  "erreurs_coffre": [
+   "Uses `sf project deploy`, which deploys metadata, not data; data migration requires `sf data import`/Data Loader or sandbox refresh with data",
+   "testLevel/RunLocalTests are metadata deployment options, not data migration controls",
+   "Ant Migration Tool retirement date (Spring '24) is unverified and not central to data migration",
+   "Authentication/permission details (Modify Metadata through Metadata API Functions) apply to metadata deploy, not data load"
+  ],
+  "erreurs_rag": [
+   "Does not actually provide a data migration procedure or command",
+   "Relies on an unspecified 'context' rather than giving executable steps",
+   "Mentions Lightning Knowledge Migration Tool and Omnistudio Migration Assistant, which are narrow/domain-specific tools, not general data migration"
+  ],
+  "A": "rag",
+  "secondes": 86.2,
+  "usage": {
+   "prompt_tokens": 660,
+   "total_tokens": 2706,
+   "completion_tokens": 2046,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1760
+   }
+  },
+  "raisonnement_car": 7218,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-03|realiste": {
+  "coffre": 8.0,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "B is more accurate and detailed (correct Bulk API endpoint, DMLOptions partial success, Batchable chunks of 200, heap/time limits), while A contains a factual governor-limit error and an unsupported time-zone rule.",
+  "erreurs_coffre": [
+   "'10 000 enregistrements par job' — 10,000 records is per batch, not per job; 5,000 jobs/batches is per 24-hour period, not per org",
+   "'Salesforce Scheduler (Apex)' is not a standard product name — Scheduled Apex is the correct term",
+   "'10 Mo par fichier CSV' — 10 MB is per batch, not per file",
+   "'120 secondes de temps d'exécution' is wall-clock limit; CPU time limit is 10s synchronous/60s async"
+  ],
+  "erreurs_rag": [
+   "DML limit stated as '150 records per transaction' — 150 is the DML statements limit; DML rows limit is 10,000 per transaction",
+   "'10,000 records per batch for synchronous' is inaccurate — Bulk API batches are 10,000 records/10MB regardless of sync/async; synchronous REST API is ~200 records per call",
+   "'JitterSoft' is not a standard Salesforce integration tool (likely meant Jitterbit)",
+   "'use dates ≥ the 3rd of the month to avoid time zone shifts' is an unsupported/arbitrary rule",
+   "Bulk API limits described vaguely ('higher for asynchronous')"
+  ],
+  "A": "rag",
+  "secondes": 67.2,
+  "usage": {
+   "prompt_tokens": 1467,
+   "total_tokens": 3349,
+   "completion_tokens": 1882,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1469
+   }
+  },
+  "raisonnement_car": 5096,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-03|potentiel": {
+  "coffre": 3.33,
+  "rag": 6.33,
+  "prefere": "rag",
+  "raison": "A gives accurate, non-fabricated context about the Omnistudio Migration Assistant and its supported components while honestly flagging missing specifics, whereas B offers no useful content at all.",
+  "erreurs_coffre": [
+   "Refuses to answer and provides no migration guidance, API names, or automation approach despite the question being answerable from general Salesforce knowledge"
+  ],
+  "erreurs_rag": [
+   "Does not provide actual CLI commands, script examples, or automation steps; version recommendation (2.0.0-rc.59) is unverifiable and not independently confirmed"
+  ],
+  "A": "rag",
+  "secondes": 28.5,
+  "usage": {
+   "prompt_tokens": 640,
+   "total_tokens": 1356,
+   "completion_tokens": 716,
+   "completion_tokens_details": {
+    "reasoning_tokens": 516
+   }
+  },
+  "raisonnement_car": 2119,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-04|realiste": {
+  "erreur": "verdict illisible (pas de JSON), fin=length, jetons=12000 | verdict illisible (pas de JSON), fin=length, jetons=12000 | verdict illisible (pas de JSON), fin=length, jetons=12000"
+ },
+ "AISHA-04|potentiel": {
+  "coffre": 3.67,
+  "rag": 5.33,
+  "prefere": "rag",
+  "raison": "A gives substantive, structured guidance and honestly flags missing details, while B refuses to answer; A's specifics are unverifiable and should be treated with caution, but it is far more useful than a non-answer.",
+  "erreurs_coffre": [
+   "Fails to answer the question; provides no steps, features, or guidance",
+   "Offers no usable information despite the question being answerable in principle"
+  ],
+  "erreurs_rag": [
+   "Specific feature names ('Code Extension', 'Create From Custom Code', 'Data Transforms' tab) and availability details (February 2026, edition list) are not verifiable and may be inaccurate/fabricated",
+   "No exact API names, compute/memory/volume limits, or deployment steps provided",
+   "Python library usage (scikit-learn, difflib) is asserted without documented support confirmation"
+  ],
+  "A": "rag",
+  "secondes": 49.5,
+  "usage": {
+   "prompt_tokens": 546,
+   "total_tokens": 1729,
+   "completion_tokens": 1183,
+   "completion_tokens_details": {
+    "reasoning_tokens": 914
+   }
+  },
+  "raisonnement_car": 3632,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-05|realiste": {
+  "coffre": 8.33,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A is accurate, complete, and appropriately generic for the question, while B contains concrete factual errors (invalid SOQL, wrong API record limit, unsupported timezone workaround) despite being more specific.",
+  "erreurs_coffre": [
+   "The <100k/>100k Data Loader vs Bulk API split is a heuristic, not a hard Salesforce limit",
+   "No mention of data quality/deduplication beyond unique External IDs"
+  ],
+  "erreurs_rag": [
+   "SOQL query uses 'THIS_MONTH', which is not a valid SOQL literal",
+   "Standard REST API supports up to 200 records per call, not 100",
+   "'StartDate >= 3rd day of the month' timezone workaround is unsupported/unverifiable",
+   "'10 batches per job' for Bulk API 2.0 is likely wrong (documented limit is far higher)",
+   "ForecastingType/Territory 'loading' via migration is questionable (setup objects)"
+  ],
+  "A": "coffre",
+  "secondes": 104.7,
+  "usage": {
+   "prompt_tokens": 1173,
+   "total_tokens": 4292,
+   "completion_tokens": 3119,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2823
+   }
+  },
+  "raisonnement_car": 9527,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-05|potentiel": {
+  "coffre": 6.0,
+  "rag": 4.67,
+  "prefere": "coffre",
+  "raison": "B avoids fabricating unverifiable specifics and correctly identifies the missing context, while A presents plausible-sounding but incoherent/mixed specifics (Data 360 metadata kits + Knowledge article migration) that do not constitute a general data migration strategy.",
+  "erreurs_coffre": [
+   "Does not actually design a strategy; it only enumerates missing details",
+   "No concrete tools, steps, or sequence provided",
+   "Lists missing items but offers no recommended approach or defaults"
+  ],
+  "erreurs_rag": [
+   "Mixes unrelated domains: Data 360 governance metadata migration and Lightning Knowledge Migration Tool (a Knowledge article Classic-to-Lightning tool) are not a general data migration strategy",
+   "'DevOps data kits' for Data 360 governance metadata is not a standard documented mechanism; governance metadata deployment is typically handled via standard metadata deployment/DevOps Center, not 'data kits'",
+   "Missing core strategy elements: source/target systems, data volume, tools, field mapping, object dependencies/order of migration, error handling/rollback, testing/validation",
+   "'Switch to Lightning Experience' as a migration step is not a general migration control",
+   "No record counts, API limits, or timeouts (acknowledged as missing)"
+  ],
+  "A": "rag",
+  "secondes": 86.0,
+  "usage": {
+   "prompt_tokens": 780,
+   "total_tokens": 2859,
+   "completion_tokens": 2079,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1733
+   }
+  },
+  "raisonnement_car": 7151,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "AISHA-06|realiste": {
+  "coffre": 7.67,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A is accurate and uses correct API names and limits, though generic; B attempts a concrete mapping but contains a factual error (Data Loader limit) and unverifiable/mislabeled identifiers.",
+  "erreurs_coffre": [
+   "Does not actually analyze any specific source data or produce a concrete field-level mapping; remains generic guidance"
+  ],
+  "erreurs_rag": [
+   "Data Loader limit stated as 10,000 records per batch — incorrect; Data Loader is ~50,000 records per job, while 10,000 per batch is the Bulk API limit",
+   "Opportunity Revenue labeled with ID 0DbD00000001eQ — Opportunity IDs use the 006 prefix; 0Db is not an Opportunity ID",
+   "User ID 0059900000 is truncated (not a full 15/18-character ID)",
+   "'≥ 3rd of month' timezone mitigation is unverified/unusual and not a documented standard rule",
+   "Specific source-data details (Kevin Bailey, amounts, dates) are unverifiable and appear fabricated"
+  ],
+  "A": "coffre",
+  "secondes": 79.0,
+  "usage": {
+   "prompt_tokens": 1184,
+   "total_tokens": 3328,
+   "completion_tokens": 2144,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1831
+   }
+  },
+  "raisonnement_car": 6497,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "AISHA-06|potentiel": {
+  "coffre": 7.33,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "Answer A actually analyzes the five MI connectors and produces a structured conceptual mapping (with honest acknowledgment of missing API details), whereas Answer B only gives generic Flow UI instructions without analyzing source data or mapping anything.",
+  "erreurs_coffre": [
+   "Connector-specific claims (GA/Beta status, metric lists, Government Cloud availability) are unverifiable and not confirmed by any provided context",
+   "No exact Salesforce object/field API names provided for the mapping",
+   "Mapping is conceptual rather than a concrete field-level mapping"
+  ],
+  "erreurs_rag": [
+   "Does not actually analyze any source data or create a mapping; only describes generic Flow UI steps",
+   "No source/target schema or field-level mapping is produced",
+   "Steps are generic and may not apply to the specific source data in question"
+  ],
+  "A": "coffre",
+  "secondes": 43.7,
+  "usage": {
+   "prompt_tokens": 863,
+   "total_tokens": 1826,
+   "completion_tokens": 963,
+   "completion_tokens_details": {
+    "reasoning_tokens": 710
+   }
+  },
+  "raisonnement_car": 2946,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-01|realiste": {
+  "coffre": 8.0,
+  "rag": 6.67,
+  "prefere": "coffre",
+  "raison": "B is far more comprehensive and specific (knowledge base structure, limits, Trailhead, certifications, CI/CD, maintenance) and only has one clear factual error (DML limit), while A is accurate but narrowly scoped to AI and less complete.",
+  "erreurs_coffre": [
+   "Apex DML statements limit stated as 100; correct limit is 150 DML statements per transaction",
+   "'External Connected Apps' is not a standard Salesforce term (External Client Apps / Connected Apps are the correct names)",
+   "Flow '100,000 records per transaction' is not a well-defined/standard limit (2,000 elements is correct)"
+  ],
+  "erreurs_rag": [
+   "Scope narrowed to AI features only; misses general Salesforce documentation (objects, security, automation, APIs, code)",
+   "Feedback loop claim that thumbs up/down improves model training is not accurate — Salesforce does not train models on user feedback",
+   "Activation path 'Setup > Einstein' is vague/not exact"
+  ],
+  "A": "rag",
+  "secondes": 78.2,
+  "usage": {
+   "prompt_tokens": 1170,
+   "total_tokens": 3178,
+   "completion_tokens": 2008,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1707
+   }
+  },
+  "raisonnement_car": 6357,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "LUCAS-01|potentiel": {
+  "coffre": 6.0,
+  "rag": 6.0,
+  "prefere": "egalite",
+  "raison": "Both answers honestly state the context lacks training/documentation guidance and avoid fabricating specifics, but neither delivers the requested training materials or user documentation and both rely on unverifiable topic lists.",
+  "erreurs_coffre": [
+   "Cannot verify the listed context topics (Agentforce Vibes, Yarn scripts, Experience Builder templates, B2B data deployment) against the actual source; does not actually create training materials or user documentation"
+  ],
+  "erreurs_rag": [
+   "Cannot verify the listed context topics (Document Builder setup, service document PDF generation, translation, employee enablement programs) against the actual source; does not actually create training materials or user documentation"
+  ],
+  "A": "coffre",
+  "secondes": 32.6,
+  "usage": {
+   "prompt_tokens": 315,
+   "total_tokens": 1127,
+   "completion_tokens": 812,
+   "completion_tokens_details": {
+    "reasoning_tokens": 595
+   }
+  },
+  "raisonnement_car": 2653,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-02|realiste": {
+  "coffre": 8.33,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "B is a more complete, concrete, and actionable training plan with mostly accurate Salesforce facts (only a minor governor-limit error), while A contains real API/annotation errors ('Test' annotation, 'TestFactory') and is less specific.",
+  "erreurs_coffre": [
+   "DML statements limit is 150 per transaction, not 100",
+   "'@RemoteAction' is legacy/deprecated (superseded by @AuraEnabled)",
+   "Trailhead module names are approximate (e.g., 'Apex Integration Services')",
+   "'Apex Developer Guide' and 'Apex Developer Center' URLs are identical, suggesting a copy-paste error"
+  ],
+  "erreurs_rag": [
+   "Uses 'Test' annotation instead of the correct '@isTest' annotation",
+   "'TestFactory' is not a valid Apex class/API (correct APIs are Test.startTest()/stopTest() and @isTest)",
+   "'Einstein GPT' naming is imprecise (Einstein GPT is part of Einstein 1/Generative AI; Einstein Discovery is a separate product)",
+   "Metadata 'CustomWalkthrough' is correct but 'LightningComponent' is a legacy/deprecated metadata type"
+  ],
+  "A": "rag",
+  "secondes": 69.6,
+  "usage": {
+   "prompt_tokens": 1315,
+   "total_tokens": 3222,
+   "completion_tokens": 1907,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1564
+   }
+  },
+  "raisonnement_car": 5606,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-02|potentiel": {
+  "coffre": 4.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "Answer A directly and specifically addresses developing training materials for the SDR Agent with accurate, named Salesforce components (Data Library, Agent Builder, test lead setup, Send Initial Outreach Email action), while Answer B is a non-responsive grab-bag of unrelated topics.",
+  "erreurs_coffre": [
+   "Does not answer the question 'Develop training materials'; instead lists unrelated topics (Experience Builder, B2B Data Deployment, Yarn Scripts, Apex deployment, Agentforce Vibes)",
+   "Meta-commentary ('you must first identify the specific topic') instead of providing training material guidance",
+   "No coherent training-material development process is given"
+  ],
+  "erreurs_rag": [
+   "Minor: does not mention any additional training/testing steps beyond the three listed (e.g., no mention of reviewing agent outputs or iterating on files), but no factual errors apparent"
+  ],
+  "A": "rag",
+  "secondes": 40.3,
+  "usage": {
+   "prompt_tokens": 931,
+   "total_tokens": 1967,
+   "completion_tokens": 1036,
+   "completion_tokens_details": {
+    "reasoning_tokens": 763
+   }
+  },
+  "raisonnement_car": 3329,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-03|realiste": {
+  "coffre": 7.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "B is more technically precise (SOQL 100-query governor limit, OLS/FLS, legacy Process Builder vs current Flow, OAuth 2.0) and avoids A's factual error about creating Trailhead modules, though both are solid and B lacks success metrics/tracking.",
+  "erreurs_coffre": [
+   "Claims users can 'Create a Trailhead module' — Trailhead modules are authored by Salesforce/Trailblazer Community, not by end users",
+   "API limit figure (100,000/day Enterprise) is correct but presented without the 24-hour window context",
+   "'Salesforce Survey or Form' is vague — Surveys and Forms are distinct features",
+   "Apex Developer Center URL is plausible but not verified"
+  ],
+  "erreurs_rag": [
+   "'Salesforce Help & Training templates' for a Process Document is vague/uncertain — no standard 'Process Document' template exists in that product",
+   "Change Sets deploy metadata, not training materials/documents — slightly misapplied",
+   "Missing success metrics and attendance/completion tracking (Tasks/Events)"
+  ],
+  "A": "coffre",
+  "secondes": 50.2,
+  "usage": {
+   "prompt_tokens": 1326,
+   "total_tokens": 2732,
+   "completion_tokens": 1406,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1091
+   }
+  },
+  "raisonnement_car": 4157,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "LUCAS-03|potentiel": {
+  "coffre": 3.67,
+  "rag": 8.67,
+  "prefere": "rag",
+  "raison": "B provides a complete, accurate, and specific account of delivering end-user training via Salesforce Enablement (Employee Portal, enrollment, exercises, progress, admin scaling), while A merely notes the absence of context and does not answer the question.",
+  "erreurs_coffre": [
+   "Fails to answer the question; only reports that the provided context lacks training-session content rather than delivering the requested guidance"
+  ],
+  "erreurs_rag": [
+   "Minor risk: exact completion-computation times (5 AM and 8 PM) and notification details are plausible but not independently verifiable; otherwise accurate"
+  ],
+  "A": "coffre",
+  "secondes": 38.7,
+  "usage": {
+   "prompt_tokens": 543,
+   "total_tokens": 1491,
+   "completion_tokens": 948,
+   "completion_tokens_details": {
+    "reasoning_tokens": 743
+   }
+  },
+  "raisonnement_car": 3241,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-04|realiste": {
+  "coffre": 9.0,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B provides concrete, accurate Salesforce-specific details (metadata types, API endpoints, governor limits, CLI commands, coverage requirements) while A is more generic and less precise, though both are broadly accurate.",
+  "erreurs_coffre": [
+   "6MB heap limit applies to synchronous transactions (async has 12MB); 'Apex SOAP Web Services' is redundant phrasing"
+  ],
+  "erreurs_rag": [
+   "'Salesforce Testing Framework' is vague/non-standard naming; A/B testing of AI models is not a native Salesforce feature",
+   "No exact limits, API names, or deployment steps; 'In-App Guidance' path is roughly correct but not fully precise"
+  ],
+  "A": "rag",
+  "secondes": 26.3,
+  "usage": {
+   "prompt_tokens": 1084,
+   "total_tokens": 1788,
+   "completion_tokens": 704,
+   "completion_tokens_details": {
+    "reasoning_tokens": 475
+   }
+  },
+  "raisonnement_car": 1933,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-04|potentiel": {
+  "coffre": 8.0,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A provides concrete, Salesforce-accurate administrator-related steps and exact UI/CLI references, while B is vague and under-inclusive.",
+  "erreurs_coffre": [
+   "Does not actually produce a new administrator guide; it only catalogs existing guides",
+   "Exact CLI command name/version (`org create user`) and some UI labels are not independently verifiable from the prompt"
+  ],
+  "erreurs_rag": [
+   "Overstates that no guide content/instructions exist; ignores the detailed administrator-related steps available",
+   "Vague and non-actionable; does not answer how to create an administrator guide"
+  ],
+  "A": "coffre",
+  "secondes": 57.3,
+  "usage": {
+   "prompt_tokens": 895,
+   "total_tokens": 2402,
+   "completion_tokens": 1507,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1297
+   }
+  },
+  "raisonnement_car": 5411,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-05|realiste": {
+  "coffre": 2.33,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "B est un guide one-page cohérent et factuellement solide (objet, stades, champs, Flow, API, pièges), tandis qu'A mélange objets, rapports et layouts avec de nombreux champs non standard présentés comme exacts.",
+  "erreurs_coffre": [
+   "La section 'Page de layout' liste des dizaines d'objets/rapports/dashboards (Opportunity Task, Opportunity Quote, Opportunity Contract, Opportunity Product2, etc.) présentés comme des 'Page de layout' — faux, ce sont des objets liés, rapports ou vues, pas des layouts de page",
+   "Champs non standard présentés comme exacts (StageDuration, DaysInStage, WinRate, PipelineValue, WeightedAmount, TimeToClose, FollowUpDate, Competitor, LossReason) — ce sont des champs personnalisés à créer, pas des champs standard",
+   "'Opportunity Product2' n'existe pas (Product2 est l'objet standard, pas un layout)",
+   "Le document n'est pas un guide 'Une Page' mais une table géante non structurée",
+   "'Opportunity Kanban', 'Opportunity Pipeline Report', 'Opportunity Stage History' etc. ne sont pas des noms de layouts standard"
+  ],
+  "erreurs_rag": [
+   "Endpoint REST incomplet : devrait être /services/data/vXX.0/sobjects/Opportunity (version obligatoire), pas /services/data/sobjects/Opportunity",
+   "Limite '100 000 appels/jour' est une approximation (dépend de l'édition/licences)",
+   "Stade 'Proposal' n'est pas un stade standard (Prospecting, Qualification, Needs Analysis, Value Proposition, Id. Decision Makers, Perception Analysis, Negotiation/Review, Closed Won/Lost)"
+  ],
+  "A": "coffre",
+  "secondes": 92.7,
+  "usage": {
+   "prompt_tokens": 1988,
+   "total_tokens": 4634,
+   "completion_tokens": 2646,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2153
+   }
+  },
+  "raisonnement_car": 7731,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "LUCAS-05|potentiel": {
+  "coffre": 5.67,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A reconnaît honnêtement l'absence de contexte et ne fabrique aucune donnée, tandis que B invente un guide détaillé présenté comme factuel sans source, avec au moins une affirmation erronée (Classic).",
+  "erreurs_coffre": [],
+  "erreurs_rag": [
+   "Prétend être basé sur un contexte fourni alors qu'aucun contexte n'existe (fabrication)",
+   "Affirme le support Salesforce Classic pour Sales Planning, qui n'est disponible qu'en Lightning Experience",
+   "Détails (permissions, étapes, édition) non vérifiables et présentés comme factuels",
+   "Ne couvre pas la tâche réelle (éditer le guide existant) ni le public cible fondateur/commercial"
+  ],
+  "A": "coffre",
+  "secondes": 54.9,
+  "usage": {
+   "prompt_tokens": 789,
+   "total_tokens": 1904,
+   "completion_tokens": 1115,
+   "completion_tokens_details": {
+    "reasoning_tokens": 874
+   }
+  },
+  "raisonnement_car": 3744,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-06|realiste": {
+  "coffre": 6.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "B is more accurate and avoids the factual errors in A (e.g., Knowledge as a custom object), though A is more detailed and B is less precise on APIs and limits.",
+  "erreurs_coffre": [
+   "Salesforce Knowledge is not a custom object (KnowledgeArticle is a standard object)",
+   "'Salesforce Docs' is not a clearly established product/tool name",
+   "Knowledge API (REST/SOAP) support is not clearly accurate; Knowledge REST API exists but SOAP support is questionable",
+   "'Enterprise allows up to 100,000 articles' and '100,000 API requests per 24 hours' are unverified/edition-dependent figures"
+  ],
+  "erreurs_rag": [
+   "Setup > Walkthroughs path is not fully verified",
+   "Lacks concrete API names, limits, versioning, and feedback/category details",
+   "Metadata types listed are real but not all are required for user documentation"
+  ],
+  "A": "coffre",
+  "secondes": 68.0,
+  "usage": {
+   "prompt_tokens": 1137,
+   "total_tokens": 3106,
+   "completion_tokens": 1969,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1688
+   }
+  },
+  "raisonnement_car": 6452,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "LUCAS-06|potentiel": {
+  "coffre": 3.0,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A delivers a complete, well-structured user documentation for Document Builder with concrete steps, permissions, and mobile requirements, while B refuses to answer and provides no documentation at all.",
+  "erreurs_coffre": [
+   "Fails to answer the question; provides no documentation, no steps, and no usable content"
+  ],
+  "erreurs_rag": [
+   "Minor uncertainty on exact edition list and permission set names (Enterprise/Unlimited/Developer and the three Field Service Document Builder permission sets) — plausible but not verifiable; no API names are cited since this is user-facing documentation rather than an API guide"
+  ],
+  "A": "rag",
+  "secondes": 27.7,
+  "usage": {
+   "prompt_tokens": 1209,
+   "total_tokens": 1895,
+   "completion_tokens": 686,
+   "completion_tokens_details": {
+    "reasoning_tokens": 479
+   }
+  },
+  "raisonnement_car": 2147,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-01|realiste": {
+  "coffre": 5.0,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A correctly identifies the Field Service Inventory Management objects (WorkOrder, WorkOrderLineItem, ProductItem, InventoryItem, InventoryLocation, InventoryAllocation) and the allocation/reservation flow, while B incorrectly ties Work Order Line Items to Product2 and misstates the stock-availability objects.",
+  "erreurs_coffre": [
+   "WorkOrderLineItem links to ProductItem, not Product2 (Product2Id is not the correct field)",
+   "Product2/Product2Inventory are not the Field Service Inventory Management objects; ProductItem/InventoryItem/InventoryLocation/InventoryAllocation are",
+   "'Inventory Adjustment' is not the reservation mechanism for Work Order stock",
+   "'Manage Work Orders'/'Manage Products'/'Manage Inventory' permission names are imprecise"
+  ],
+  "erreurs_rag": [
+   "'Fulfillment' is an Order Management object, not the Field Service mechanism; Inventory Transfer is the relevant Field Service object",
+   "'Inventory Visibility' is a loosely named setting rather than a precise API/object name"
+  ],
+  "A": "rag",
+  "secondes": 70.9,
+  "usage": {
+   "prompt_tokens": 1215,
+   "total_tokens": 3150,
+   "completion_tokens": 1935,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1633
+   }
+  },
+  "raisonnement_car": 7275,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-01|potentiel": {
+  "coffre": 0.33,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "B correctly identifies the Field Service feature and the standard objects (Work Order, Work Order Line Item, Work Type, Product Request, Product Item, Product Transfer, Products Consumed, Shipment, Return Order, Inventory Allocation) and their configuration points, while A fails to answer at all; B's main gap is the absence of concrete numeric limits.",
+  "erreurs_coffre": [
+   "Refuses to answer despite the requirement being fully stated in the question",
+   "Claims the context is empty, which is false",
+   "Identifies no features, objects, configuration points, or limits"
+  ],
+  "erreurs_rag": [
+   "Does not provide actual numeric limits (e.g., record/API/governor limits), only states none are given",
+   "Work Type required-product inheritance is described loosely",
+   "'Products Consumed' naming/API details not fully specified"
+  ],
+  "A": "coffre",
+  "secondes": 57.6,
+  "usage": {
+   "prompt_tokens": 700,
+   "total_tokens": 2301,
+   "completion_tokens": 1601,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1332
+   }
+  },
+  "raisonnement_car": 5631,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-02|realiste": {
+  "coffre": 5.0,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "A correctly models owners (Account/Contact) linked to a custom Property object via lookup, while B omits the property side entirely and relies on ACR for a relationship that is not the core requirement.",
+  "erreurs_coffre": [
+   "Never addresses the properties side of the requirement (no Property object or owner-to-property link)",
+   "ACR limit of 10,000 per account is not the standard documented figure (standard limit is 10,000 contacts per account, not ACR rows)",
+   "Claims ACR lacks referential integrity, which is misleading",
+   "Setup path for enabling ACR is approximate"
+  ],
+  "erreurs_rag": [
+   "API limit figures (100k/day org, 25k/user) are not exact/standard Salesforce limits and vary by edition",
+   "400 lookups per object is a general custom-field-style limit, not a strict lookup-specific figure",
+   "Account Contact Roles availability/enablement details are approximate"
+  ],
+  "A": "rag",
+  "secondes": 66.1,
+  "usage": {
+   "prompt_tokens": 1028,
+   "total_tokens": 2857,
+   "completion_tokens": 1829,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1538
+   }
+  },
+  "raisonnement_car": 5667,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-02|potentiel": {
+  "coffre": 5.67,
+  "rag": 4.67,
+  "prefere": "coffre",
+  "raison": "B's core design (Account/Contact with a custom Property link) is sound and its errors are mostly precision issues, whereas A relies on Salesforce Maps as a data source/import mechanism, which is not a valid Salesforce feature for this purpose.",
+  "erreurs_coffre": [
+   "'Account.Contact' is not a standard lookup field; the standard lookup is Contact.AccountId (Contact.Account), and Account only has a child relationship to Contacts",
+   "No standard Property object exists; properties require a custom object or custom lookup",
+   "Limits are vague and not actually provided"
+  ],
+  "erreurs_rag": [
+   "Salesforce Maps is not a data source or import mechanism; it is a mapping/visualization feature",
+   "'Import property owner data from Salesforce Maps into Contact records' is not a valid configuration",
+   "Account Contact Role is a junction object, not a standard lookup; the standard lookup is Contact.AccountId",
+   "No standard Property object exists; Account is being used as the property, which is a design choice not dictated by the requirement"
+  ],
+  "A": "rag",
+  "secondes": 103.0,
+  "usage": {
+   "prompt_tokens": 729,
+   "total_tokens": 3399,
+   "completion_tokens": 2670,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2361
+   }
+  },
+  "raisonnement_car": 10955,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-03|realiste": {
+  "coffre": 4.67,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A correctly identifies the standard Case/Account model, activity tracking, and Omnichannel linking with mostly accurate configuration points, while B invents a custom object and misuses field history tracking as interaction history.",
+  "erreurs_coffre": [
+   "Recommends creating a custom 'Demande de Service' object instead of the standard Service Request object (ServiceRequest) available in Service Cloud",
+   "Field History Tracking (max 20 fields/object) is not an interaction history; it tracks field changes, not emails/calls/tasks/events",
+   "Conflates 'Relations de Service' with a custom object; does not mention standard Case/Account/ServiceRequest objects or activity tracking",
+   "Does not address sharing, API limits, or Omnichannel/Email-to-Case configuration"
+  ],
+  "erreurs_rag": [
+   "Case.Account is not required by default (it is optional; must be enforced via validation rule/required layout)",
+   "Bulk API batch size is not 100,000 records (Bulk API 2.0 uses 150 records per batch; 100k is not a batch limit)",
+   "Case sharing is configured on Case (sharing rules/criteria), not on Account; 'Read-Only or Private on Account' is muddled"
+  ],
+  "A": "rag",
+  "secondes": 68.8,
+  "usage": {
+   "prompt_tokens": 1169,
+   "total_tokens": 3036,
+   "completion_tokens": 1867,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1516
+   }
+  },
+  "raisonnement_car": 5965,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-03|potentiel": {
+  "coffre": 5.33,
+  "rag": 4.0,
+  "prefere": "coffre",
+  "raison": "A correctly identifies Case with Account/Contact lookups and history tracking as the right direction, while B misapplies IT Service Desk/Employee 360 features to a customer-facing requirement.",
+  "erreurs_coffre": [
+   "No exact API names or numeric limits given (e.g., field history tracking limits, lookup field limits)",
+   "Does not state that Case.AccountId/ContactId are not required by default and must be enforced via validation rule/page layout",
+   "Does not mention standard history objects (e.g., CaseHistory/CaseComment) or related list configuration"
+  ],
+  "erreurs_rag": [
+   "Service Request is an IT Service Desk object tied to employees/assets, not a customer-facing service request; it does not implement linking to the customer",
+   "Employee 360 Insights, Incident Management for IT Services, and Agentforce IT Service Desk are IT Service Desk features, not customer interaction history",
+   "Claims Service Request replaces Case for fulfillment tasks, which is misleading for a customer-linked requirement",
+   "Editions/limits (Unlimited/Enterprise/Performance with Agentforce IT Service) are not verified and do not address the customer-link requirement",
+   "Does not identify Case/Account/Contact as the relevant standard objects"
+  ],
+  "A": "coffre",
+  "secondes": 45.6,
+  "usage": {
+   "prompt_tokens": 841,
+   "total_tokens": 1975,
+   "completion_tokens": 1134,
+   "completion_tokens_details": {
+    "reasoning_tokens": 779
+   }
+  },
+  "raisonnement_car": 3506,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-04|realiste": {
+  "coffre": 5.67,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "A gets the object, field, limit (255), record types, sales process mapping, translations and pitfalls largely right, while B contains a wrong limit and invalid stage categories.",
+  "erreurs_coffre": [
+   "Max stage values is 255 per picklist, not 100",
+   "Stage categories 'Proposal' and 'Negotiation' do not exist; valid categories are Prospecting, Qualification, Needs Analysis, Value Proposition, Perception, Decision, Closed Won, Closed Lost (Proposition should map to Value Proposition, Négociation to Decision)",
+   "API returns the API names you define for the values (e.g., Qualifié), not necessarily English names like Qualified/Demo",
+   "Metadata API CustomFieldType of type Picklist is only applicable to custom fields; Opportunity StageName is a standard field and its values are not deployed as a custom field"
+  ],
+  "erreurs_rag": [
+   "Opportunity is a standard object, not a custom object ('CustomObject: Opportunity' is incorrect)",
+   "'Use the custom object type Picklist' is imprecise/incorrect; picklist values are configured on the standard StageName picklist (Setup UI / Metadata API CustomField values), not via a separate Picklist object",
+   "PicklistValue metadata uses masterLabel (not 'masterValue') for translations",
+   "Default Stage is set on the Sales Process, not directly on the StageName field"
+  ],
+  "A": "rag",
+  "secondes": 105.5,
+  "usage": {
+   "prompt_tokens": 1233,
+   "total_tokens": 4225,
+   "completion_tokens": 2992,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2597
+   }
+  },
+  "raisonnement_car": 10286,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "OLIVIA-04|potentiel": {
+  "coffre": 4.0,
+  "rag": 7.33,
+  "prefere": "rag",
+  "raison": "A correctly identifies the Opportunity object, Stage picklist, Object Manager configuration path, forecast categories and probabilities, while B invents a stage-mapping concept and falsely claims no picklist limit.",
+  "erreurs_coffre": [
+   "Incorrect: custom stages are added directly to the Opportunity Stage picklist, not mapped to standard stages",
+   "Incorrect: there is a hard limit on picklist values (not unlimited)",
+   "Incorrect/misleading: 'Stage Mapping' to standard stages is not a real Salesforce concept",
+   "Metadata API detail is imprecise"
+  ],
+  "erreurs_rag": [
+   "Does not state the actual maximum number of Opportunity Stage picklist values (e.g., the 100-value limit)",
+   "Opportunity History description is vague/imprecise"
+  ],
+  "A": "rag",
+  "secondes": 75.3,
+  "usage": {
+   "prompt_tokens": 922,
+   "total_tokens": 3217,
+   "completion_tokens": 2295,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2041
+   }
+  },
+  "raisonnement_car": 8318,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-05|realiste": {
+  "coffre": 6.67,
+  "rag": 6.0,
+  "prefere": "coffre",
+  "raison": "A uses accurate core API names and standard features with only minor numerical errors, while B adds useful backup/archiving coverage but contains multiple wrong figures and fabricated API/metadata names, making A more trustworthy despite being less complete.",
+  "erreurs_coffre": [
+   "Bulk API batch limit stated as 15,000 records (actual: 10,000 records per batch)",
+   "Setup path for export given as 'Setup > Data > Export' (actual: Setup > Data > Data Export)",
+   "Does not mention Data Export limits, Backup, or Data Archiving",
+   "Does not explicitly cover metadata/schema export for full reversibility"
+  ],
+  "erreurs_rag": [
+   "Data Loader limit stated as 25,000 records per batch (actual: 50,000 per batch)",
+   "Bulk API stated as 10,000 records per request (actual: 10,000 records per batch)",
+   "Metadata/API names listed as DataExport, DataLoader, Backup, DataArchiving, Data Loader API are not real Salesforce metadata/API names",
+   "'Data Loader API' is not a real API",
+   "Data Export limit of 100 MB per export is commonly cited but needs verification"
+  ],
+  "A": "coffre",
+  "secondes": 67.6,
+  "usage": {
+   "prompt_tokens": 1166,
+   "total_tokens": 3030,
+   "completion_tokens": 1864,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1528
+   }
+  },
+  "raisonnement_car": 5510,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "OLIVIA-05|potentiel": {
+  "coffre": 6.0,
+  "rag": 4.67,
+  "prefere": "coffre",
+  "raison": "A actually addresses the requirement with features, objects, configuration points, and limits (though with some inaccurate figures), while B only catalogs missing context and fails to answer the question.",
+  "erreurs_coffre": [
+   "Data Export limit stated as 10 MB per export; actual limit is 10,000 records per export (2 exports per week is correct)",
+   "Data Loader batch size stated as 25,000 records per batch; actual Bulk API/Data Loader batch sizes are typically up to 10,000 records",
+   "'10,000 records per request for synchronous operations' is not a standard documented Data Loader/API limit",
+   "API limit figures (Developer 100k/day, Enterprise 1M/day) are approximate and edition-dependent"
+  ],
+  "erreurs_rag": [
+   "Does not answer the question: no features, standard objects, configuration points, or limits are identified for the project-end portability requirement",
+   "Relies on fragmented context and explicitly declines to provide the answer",
+   "Mentions Weekly Data Export permissions accurately but does not connect them to the requirement"
+  ],
+  "A": "coffre",
+  "secondes": 83.4,
+  "usage": {
+   "prompt_tokens": 942,
+   "total_tokens": 3401,
+   "completion_tokens": 2459,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2143
+   }
+  },
+  "raisonnement_car": 8001,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-06|realiste": {
+  "coffre": 8.0,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "B targets the ContactRequest object and its callback/routing configuration, which matches the requirement more directly, while A answers a generic Contact-creation question.",
+  "erreurs_coffre": [
+   "'Enable ContactRequest in Object Manager' is imprecise; standard objects are configured via page layouts/permissions rather than a true enable toggle",
+   "API v43.0+ and exact field availability should be verified against the org's Salesforce release",
+   "Omni-Channel is only required if callback routing is part of the requirement"
+  ],
+  "erreurs_rag": [
+   "Uses standard Contact object instead of the ContactRequest object implied by 'contact requests'",
+   "API limit figure is approximate and edition-dependent rather than a universal 100,000/day REST limit",
+   "Does not address Omni-Channel/callback routing or ContactRequest-specific fields"
+  ],
+  "A": "rag",
+  "secondes": 69.8,
+  "usage": {
+   "prompt_tokens": 925,
+   "total_tokens": 2767,
+   "completion_tokens": 1842,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1582
+   }
+  },
+  "raisonnement_car": 6315,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "OLIVIA-06|potentiel": {
+  "coffre": 6.67,
+  "rag": 7.0,
+  "prefere": "rag",
+  "raison": "A addresses the interface-based requirement and the relevant features/configuration points, while B is API-centric and misstates the interface path, though B is more precise on API details.",
+  "erreurs_coffre": [
+   "Frames creation as 'through the interface using the create() call', but create() is an API call, not a UI interface path",
+   "Misses the interface/UI features and configuration points (Flow Builder, Experience Cloud, Help Center, Service Console, Omni-Channel)",
+   "Does not address how users create requests in the UI"
+  ],
+  "erreurs_rag": [
+   "Names the object as 'Customer Contact Requests' rather than the standard ContactRequest object",
+   "Provides no API names, limits, or numeric constraints",
+   "Some config/field details are plausible but not fully verified"
+  ],
+  "A": "rag",
+  "secondes": 105.1,
+  "usage": {
+   "prompt_tokens": 873,
+   "total_tokens": 3760,
+   "completion_tokens": 2887,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2634
+   }
+  },
+  "raisonnement_car": 11243,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-01|realiste": {
+  "coffre": 5.33,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "A is broadly sound and correctly structured (standard objects, Master-Detail for sharing inheritance, permission sets, async patterns), while B contains multiple hard factual errors (roll-up summary on a Lookup, cross-object validation rule, invalid OWD value, profile-via-permission-set) that make its design non-viable.",
+  "erreurs_coffre": [
+   "Roll-up Summary on Test__c from TestAttempt__c is impossible — roll-up summaries require a Master-Detail relationship, but TestAttempt__c is a Lookup to Test__c",
+   "Validation rule cannot prevent duplicate attempts per user per test per day — validation rules cannot reference other objects",
+   "'Inherited' is not a valid OWD value; TestAttempt__c (Lookup) needs an explicit OWD",
+   "Profiles cannot be assigned via Permission Sets — permission sets are assigned to users",
+   "Flow cannot update roll-up summary fields (they are read-only)",
+   "TestResult__c Master-Detail to TestAttempt__c is fine, but the OWD/sharing story for it is inconsistent"
+  ],
+  "erreurs_rag": [
+   "Master-Detail child Test__c cannot have its own OWD — sharing inherits from Account, so 'Set Test__c OWD to Private' is invalid",
+   "Sharing rules limit is 50 per object, not 100",
+   "'Flow interview limit is 2,000 records per transaction' is not a documented Salesforce limit",
+   "Change Sets are not a CI/CD strategy (fine for simple sandbox-to-prod, but CLI/Gear is the right CI/CD path)"
+  ],
+  "A": "rag",
+  "secondes": 79.7,
+  "usage": {
+   "prompt_tokens": 1485,
+   "total_tokens": 3795,
+   "completion_tokens": 2310,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1869
+   }
+  },
+  "raisonnement_car": 6963,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-01|potentiel": {
+  "coffre": 6.33,
+  "rag": 5.33,
+  "prefere": "coffre",
+  "raison": "A avoids inventing requirements and correctly identifies the brief as underspecified, while B fabricates concrete objects, fields, and a nonexistent API and recommends deprecated Process Builder.",
+  "erreurs_coffre": [
+   "No actual design delivered — only a list of missing requirements",
+   "Does not propose a default/reference architecture for the stated sandbox-build context"
+  ],
+  "erreurs_rag": [
+   "Fabricates specific objects, fields, and relationships not present in the brief (Support_Ticket__c, Ticket_Line_Item__c, Client_Confidential__c)",
+   "Recommends Process Builder, which is deprecated/retired in favor of Flow",
+   "Cites a nonsensical/fabricated API name ('Cancel Order Item Summaries Preview API')",
+   "Uses Lookup instead of Master-Detail for a detail object, losing cascade delete and roll-up behavior",
+   "'Case standard API' is vague; no real integration is specified",
+   "DevOps Center/CLI validation is asserted without a defined deployment pipeline"
+  ],
+  "A": "coffre",
+  "secondes": 41.1,
+  "usage": {
+   "prompt_tokens": 1032,
+   "total_tokens": 2025,
+   "completion_tokens": 993,
+   "completion_tokens_details": {
+    "reasoning_tokens": 686
+   }
+  },
+  "raisonnement_car": 2922,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-02|realiste": {
+  "coffre": 7.0,
+  "rag": 7.67,
+  "prefere": "rag",
+  "raison": "A is more accurate and focused on Service Cloud design, while B is broader but contains several factual errors (sharing rules, custom duplicates of standard objects, SOQL limits).",
+  "erreurs_coffre": [
+   "Sharing rules on Account/Contact do not grant Case access; Case sharing rules are needed",
+   "Creates custom KnowledgeArticle__c and Asset__c duplicating standard Knowledge/Asset objects",
+   "SOQL '100 records per query without LIMIT' is incorrect (50,000 records per transaction; REST API pages at 2,000)",
+   "ServiceContract__c as Lookup to Account is fine but inconsistent with A's Master-Detail rationale"
+  ],
+  "erreurs_rag": [
+   "Mentions Process Builder as an option though it is deprecated (Flow should be the primary)",
+   "Sharing rules cannot share Cases directly with a Queue (queues are not roles); sharing rules target roles/public groups",
+   "SLA tracking via a custom SLA_Hours__c field is non-standard; Entitlement Processes are the native mechanism"
+  ],
+  "A": "rag",
+  "secondes": 73.9,
+  "usage": {
+   "prompt_tokens": 1682,
+   "total_tokens": 3802,
+   "completion_tokens": 2120,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1809
+   }
+  },
+  "raisonnement_car": 6998,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.2
+ },
+ "MARCUS-02|potentiel": {
+  "coffre": 4.67,
+  "rag": 8.0,
+  "prefere": "rag",
+  "raison": "A delivers a concrete, technically grounded greenfield Service Cloud design (standard objects, relationships, OWD/sharing, licenses, automation stack) while B only requests missing information and provides no design at all.",
+  "erreurs_coffre": [
+   "Does not answer the question — provides no actual design, only a list of questions",
+   "No concrete data model, security model, or automation recommendations",
+   "No API names, object names, or specific configurations"
+  ],
+  "erreurs_rag": [
+   "Omni-Channel is a legacy routing approach being superseded by Agentforce/Service Cloud routing; worth noting",
+   "Unified Knowledge retirement date (Summer '27) is a specific claim that should be verified against current release notes",
+   "No concrete custom object schema, field-level details, or flow specifics provided"
+  ],
+  "A": "rag",
+  "secondes": 41.8,
+  "usage": {
+   "prompt_tokens": 1351,
+   "total_tokens": 2440,
+   "completion_tokens": 1089,
+   "completion_tokens_details": {
+    "reasoning_tokens": 834
+   }
+  },
+  "raisonnement_car": 3426,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-03|realiste": {
+  "coffre": 8.0,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "B matches the portfolio brief and is largely accurate, while A designs an unrelated consultants/assignments model and contains multiple factual errors.",
+  "erreurs_coffre": [
+   "Scheduled Flow sets Status to 'Retard', which is not a valid picklist value (Concept, En cours, Livré)",
+   "Criteria-based sharing rule criteria on Owner.Department is questionable — criteria-based rules cannot traverse to fields on the owner",
+   "'Email Alert Action' is not a standard Flow action name (Send Email is)",
+   "OwnerId listed as a lookup field on PortfolioItem although it is the standard master-detail owner field"
+  ],
+  "erreurs_rag": [
+   "Scheduled Flow sets Assignment__c status to 'Completed', but Assignment__c has no Status__c field (only Role__c, StartDate__c, EndDate__c, Allocation__c)",
+   "Claim that junction-object sharing is controlled by the parent with the highest access level is incorrect — a lookup-based junction is governed by its own OWD and sharing rules",
+   "Name is mandatory on custom objects; the API does not default to the ID when blank — creation fails",
+   "Model (consultants/assignments) does not match the portfolio brief at all"
+  ],
+  "A": "rag",
+  "secondes": 126.2,
+  "usage": {
+   "prompt_tokens": 1966,
+   "total_tokens": 5487,
+   "completion_tokens": 3521,
+   "completion_tokens_details": {
+    "reasoning_tokens": 3164
+   }
+  },
+  "raisonnement_car": 12973,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-03|potentiel": {
+  "coffre": 3.67,
+  "rag": 6.67,
+  "prefere": "rag",
+  "raison": "B delivers a concrete, mostly sound data model, security, and automation design while A provides no design at all, though B contains several unverifiable/fabricated product names that reduce its accuracy.",
+  "erreurs_coffre": [
+   "No design provided; refuses to answer despite a brief being present",
+   "Does not address data model, security, or automation at all"
+  ],
+  "erreurs_rag": [
+   "'Agentblazer' and 'Agent Script specification' appear to be fabricated/unverifiable product names (Salesforce uses Agentforce/Agent Studio)",
+   "'Headless 360 MCP' is not a recognized Salesforce product; MCP integration should be described generically (e.g., Agentforce MCP/tooling)",
+   "'Testing Center (GA May 2026)' is unverifiable and may not exist as stated",
+   "Master-Detail from ProjectTeamMember to Project is questionable (junction objects usually use Lookup to avoid cascade deletes)",
+   "Public Read-Only OWD for Account/Contact/Opportunity is a broad, questionable default",
+   "No mention of sharing model for custom objects beyond role-based rules, no field-level security/FLS detail"
+  ],
+  "A": "coffre",
+  "secondes": 48.0,
+  "usage": {
+   "prompt_tokens": 994,
+   "total_tokens": 2170,
+   "completion_tokens": 1176,
+   "completion_tokens_details": {
+    "reasoning_tokens": 831
+   }
+  },
+  "raisonnement_car": 3063,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-04|realiste": {
+  "coffre": 8.33,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "A covers the full design (data model, sharing, security, automation, limits, pitfalls) with concrete API names and real constraints, while B is a thin outline with unverifiable feature claims and missing security/automation depth, despite A's minor factual slips.",
+  "erreurs_coffre": [
+   "Claims after undelete is not supported for CalibrationDetail__c — Apex after undelete triggers are supported on most custom objects",
+   "Streaming API section is self-contradictory: says Streaming API does not support Calibration__c yet notes custom objects are supported (PushTopic does support custom objects)",
+   "Platform Events: you cannot publish a custom object as an event; a dedicated Platform Event object must be created",
+   "'max 2,000 records per batch' for Flow is imprecise — that figure relates to Batch Apex, not the record-triggered Flow engine",
+   "OmniStudio FlexScripts for record routing is an unusual choice; Flow is the more standard routing mechanism"
+  ],
+  "erreurs_rag": [
+   "Cites a 'Summer \\u201926 Vertical Timeline' feature without specifics — unverifiable/likely fabricated",
+   "CDC 2GB initial-load limit is unverifiable and misstated without confirmation",
+   "No detail on permission sets, role hierarchy, FLS specifics, sharing rule criteria, or automation beyond a single flow",
+   "Master-Detail to Account means deleting an Account cascades to Calibration__c — consequence not flagged for review",
+   "No batch/scheduling, no validation logic beyond a basic validation rule, no events/integration detail beyond a one-liner"
+  ],
+  "A": "coffre",
+  "secondes": 51.5,
+  "usage": {
+   "prompt_tokens": 1720,
+   "total_tokens": 4190,
+   "completion_tokens": 2470,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2030
+   }
+  },
+  "raisonnement_car": 7765,
+  "essais_rates": [
+   "verdict illisible (pas de JSON), fin=length, jetons=12000",
+   "verdict illisible (pas de JSON), fin=length, jetons=12000"
+  ],
+  "temperature": 0.6
+ },
+ "MARCUS-04|potentiel": {
+  "coffre": 8.0,
+  "rag": 5.0,
+  "prefere": "coffre",
+  "raison": "A honestly identifies the missing requirements and asks for the right categories of information without inventing context, while B fabricates details about the brief and adds no design value.",
+  "erreurs_coffre": [
+   "No actual design provided (correctly so given empty context); asks for exact API names/limits that cannot be known without requirements"
+  ],
+  "erreurs_rag": [
+   "Fabricates context contents ('B2C Commerce POD rollout dates and Agentforce model rerouting information') that are not present in the brief",
+   "No actual design provided",
+   "Vague about what is missing"
+  ],
+  "A": "coffre",
+  "secondes": 21.9,
+  "usage": {
+   "prompt_tokens": 778,
+   "total_tokens": 1324,
+   "completion_tokens": 546,
+   "completion_tokens_details": {
+    "reasoning_tokens": 340
+   }
+  },
+  "raisonnement_car": 1373,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-05|realiste": {
+  "coffre": 7.67,
+  "rag": 5.67,
+  "prefere": "coffre",
+  "raison": "A covers the full brief (data model, security/sharing, automation, migration, grid-foresight) with mostly accurate API names and limits, despite a master/detail labeling contradiction and a minor file-size error, while B omits the Modèle object and grid-foresight entirely and contains an invalid sharing-rule construct.",
+  "erreurs_coffre": [
+   "Master/detail labeling is internally contradictory: Calibration__c is labeled 'master' but holds the Lookup to Modèle__c and is described as the detail ('a Calibration cannot exist without a Modèle'); the relationship direction should be stated unambiguously (Modèle__c = master, Calibration__c = detail)",
+   "Bulk API 2.0 file size limit is 150 MB, not 100 MB",
+   "'Modèle__c can only be detail to one master' contradicts the stated 'max 2 per detail object' limit (an object may have up to 2 master-detail relationships)"
+  ],
+  "erreurs_rag": [
+   "Sharing rules cannot be created based on a profile; they are based on roles or criteria (e.g., Account ownership), so 'share with the Local Managers profile' is invalid",
+   "No Modèle__c object is modeled at all — the brief's 'modèles locaux' are reduced to a free-text ModelVersion__c field, losing the master data model",
+   "No grid-foresight component is addressed (no Account field/object, no KPI automation)",
+   "Scheduled Flows do not process records in 'batches'; the '>2,000 records using batches' guidance is inaccurate",
+   "NextDueDate__c as a Formula Date is fine but the daily Scheduled Flow comparing NextDueDate__c = TODAY will miss records due on other days/time zones without a range query"
+  ],
+  "A": "coffre",
+  "secondes": 88.5,
+  "usage": {
+   "prompt_tokens": 1619,
+   "total_tokens": 4280,
+   "completion_tokens": 2661,
+   "completion_tokens_details": {
+    "reasoning_tokens": 2172
+   }
+  },
+  "raisonnement_car": 7638,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-05|potentiel": {
+  "coffre": 5.0,
+  "rag": 6.33,
+  "prefere": "rag",
+  "raison": "A delivers a concrete, mostly technically sound design (standard/custom objects, OWD/sharing/FLS, Flow/BDT/Apex automation) while B only lists missing information and designs nothing; A's main flaw is unverifiable feature claims and invented specifics that should be flagged as assumptions.",
+  "erreurs_coffre": [
+   "Refuses to design despite a brief being provided; provides no actual architecture",
+   "Lists generic missing items but does not attempt a reasonable baseline design",
+   "Overstates emptiness of context — the brief does contain a topic (local model calibration, portfolio grid-foresight)"
+  ],
+  "erreurs_rag": [
+   "Unverifiable/fabricated specifics: 'new default runtime' and 'drift monitoring (Beta)' available May 2026 are asserted without evidence; these may not exist as described",
+   "Invents custom objects (Calibration, CalibrationResult) and their relationships without brief support",
+   "Assumes Account-based local entity and Data 360 predictive models without brief confirmation",
+   "Record-Triggered Flows triggering model retraining is a questionable pattern (retraining is not a standard Flow action)"
+  ],
+  "A": "rag",
+  "secondes": 44.4,
+  "usage": {
+   "prompt_tokens": 1045,
+   "total_tokens": 2098,
+   "completion_tokens": 1053,
+   "completion_tokens_details": {
+    "reasoning_tokens": 717
+   }
+  },
+  "raisonnement_car": 2786,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-06|realiste": {
+  "coffre": 7.0,
+  "rag": 7.33,
+  "prefere": "coffre",
+  "raison": "B follows correct security best practice (with sharing, master-detail cascade/roll-ups, correct 2-master-detail limit) and has fewer substantive errors, while A is more complete but contains a real best-practice violation (Apex without sharing) and an unverifiable Summer '26 feature claim.",
+  "erreurs_coffre": [
+   "'TopicsForObjects' metadata type is not a recognized/standard Metadata API type for enabling Topics",
+   "'after undelete fires only on top-level objects' is questionable — undelete triggers fire on any object with a trigger",
+   "Field-Level Security cannot restrict Status__c to 'Owner or Admin' — owner-based editability requires validation rules/sharing, not FLS",
+   "Data Loader '6-step process' is generic, not a documented Salesforce procedure"
+  ],
+  "erreurs_rag": [
+   "Recommends running all custom Apex 'without sharing' as default and avoiding 'with sharing' on trigger handlers — contradicts Salesforce best practice (with sharing is the default/recommended); with sharing does not bypass sharing",
+   "Flow cannot update rollup summary fields — they are auto-computed and read-only; should be described as automatic computation or Apex-maintained denormalized field",
+   "'Summer '26' Timeline custom-Task-field feature is unverifiable/likely fabricated",
+   "'2 lookups to standard objects' limit is stated loosely; the documented limit is 2 master-detail relationships plus limited standard-object lookups per custom object"
+  ],
+  "A": "rag",
+  "secondes": 135.2,
+  "usage": {
+   "prompt_tokens": 2112,
+   "total_tokens": 6684,
+   "completion_tokens": 4572,
+   "completion_tokens_details": {
+    "reasoning_tokens": 4158
+   }
+  },
+  "raisonnement_car": 16058,
+  "essais_rates": [],
+  "temperature": 0.2
+ },
+ "MARCUS-06|potentiel": {
+  "coffre": 4.67,
+  "rag": 6.33,
+  "prefere": "coffre",
+  "raison": "A avoids inventing facts about a fictional/empty brief but delivers no design, while B produces a plausible-looking design built on fabricated specifics (Headless 360 MCP, Testing Center GA date, AXL) that cannot be verified and are not supported by the brief.",
+  "erreurs_coffre": [
+   "Does not actually design the solution; only lists what is missing",
+   "No data model, security, or automation content delivered"
+  ],
+  "erreurs_rag": [
+   "Fabricates specifics not in the brief: 'Headless 360 MCP', 'Testing Center GA May 2026', 'AXL consumption', named agents (Sophie, Marcus, Diego, Zara, Raj, Jordan)",
+   "Unverifiable/nonstandard API claims (MCP server invocation, AXL)",
+   "No field-level definitions, record counts, or governor-limit analysis",
+   "Mixes fictional project context with real Salesforce features without flagging which is which"
+  ],
+  "A": "coffre",
+  "secondes": 40.3,
+  "usage": {
+   "prompt_tokens": 962,
+   "total_tokens": 1978,
+   "completion_tokens": 1016,
+   "completion_tokens_details": {
+    "reasoning_tokens": 724
+   }
+  },
+  "raisonnement_car": 2626,
+  "essais_rates": [],
+  "temperature": 0.2
+ }
+}
