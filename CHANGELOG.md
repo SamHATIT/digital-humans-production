@@ -5,6 +5,30 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-05 — Mission F4 : questions entre agents et savoir-faire validé (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée ; services dh-ui non redémarrés. Rapport :
+`docs/missions/RAPPORT_F4_SAVOIR_FAIRE.md`. Preuves : `docs/missions/preuves-f4/`.
+
+- **F4.1** (`d3836d1`, `37cecca`) : Emma pose une question groupée à Marcus (mode `answer_question`) par un
+  médiateur que pose l'orchestrateur. Plafonds : 2 tours, 600 crédits, 600 s. Pas d'échange entre projets.
+  L'échange est inscrit dans le fil (`project_conversations`) des deux agents. Une réponse tronquée est refusée,
+  sans arrêter la tâche d'Emma. Rejeu des 29 écarts du 05/12 sur Sonnet : 25 levés, avec citation vérifiée par
+  script.
+- **F2.5 corrigé** (`adf7e58`) : une citation réduite au nom de l'élément ne lève plus un écart.
+- **F4.2** (`08c9a22`, `dbf2e2b`, `42bb721`) : savoir-faire validé (`app/services/savoir_faire.py`).
+  - Origine vérifiée en base.
+  - Généralité contrôlée par script.
+  - Validateur Opus sur critères fixes, avec une citation du coffre vérifiée par script. La décision est prise
+    par le script. Le validateur est un réglage (`modele` | `humain` | `les_deux_si_fort_impact`) et est facturé
+    au compte plateforme.
+  - Non-régression par rejeu sans puis avec la leçon ; un témoin instable donne « non concluant ».
+  - Format agentskills.io versionné et réversible. Chargement par agent, mode et mots clés, avec traçage dans les
+    métadonnées du livrable.
+- **Leçon admise** : `statut-ferme-isclosed` (validée par Opus ; non-régression sur Sonnet : 1222 améliore, 1128
+  et 697 neutres). Leçon nuisible de contrôle : refusée (« degrade »).
+- **Coût Anthropic** : 2,003 $.
+
 ## 2026-12-05 — Mission F2 : un calcul de couverture qui dit vrai (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée ; services dh-ui non redémarrés. Rapport :
