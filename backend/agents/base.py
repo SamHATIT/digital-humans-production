@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # Soft imports — comme dans les agents existants, on tolère un environnement CLI
 # sans le backend complet (les agents peuvent être lancés en standalone via CLI).
 try:
-    from app.services.llm_service import generate_llm_response  # noqa: F401
+    from app.services.llm_service import generate_llm_response, exiger_reponse  # noqa: F401
     _LLM_AVAILABLE = True
 except ImportError:
     _LLM_AVAILABLE = False
@@ -130,6 +130,7 @@ class BaseAgent(ABC):
         call_kwargs.update(kwargs)
 
         response = generate_llm_response(prompt, **call_kwargs)
+        exiger_reponse(response, self.agent_id or "base")  # F1 : un appel en échec n'est jamais un livrable vide
         self._track_cost(response.get("cost_usd", 0.0))
         return (
             response.get("content", ""),

@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
 try:
-    from app.services.llm_service import generate_llm_response, LLMProvider
+    from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
     LLM_SERVICE_AVAILABLE = True
 except ImportError:
     LLM_SERVICE_AVAILABLE = False
@@ -285,6 +285,7 @@ class TrainerAgent(BaseAgent):
         if LLM_SERVICE_AVAILABLE:
             logger.debug("Calling LLM via llm_service")
             response = generate_llm_response(prompt, agent_type="trainer", max_tokens=max_tokens, temperature=0.3, execution_id=execution_id)
+            exiger_reponse(response, "lucas")  # F1 : un appel en échec n'est jamais un livrable vide
             self._total_cost += response.get('cost_usd', 0.0)
             return (
                 response.get('content', ''),
@@ -368,7 +369,7 @@ if __name__ == "__main__":
     # Re-import after sys.path fix (module-level imports may have failed in CLI mode)
     if not LLM_SERVICE_AVAILABLE:
         try:
-            from app.services.llm_service import generate_llm_response, LLMProvider
+            from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
             LLM_SERVICE_AVAILABLE = True
         except ImportError:
             pass

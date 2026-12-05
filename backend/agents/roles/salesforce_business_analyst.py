@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
 try:
-    from app.services.llm_service import generate_llm_response, LLMProvider
+    from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
     LLM_SERVICE_AVAILABLE = True
 except ImportError:
     LLM_SERVICE_AVAILABLE = False
@@ -459,6 +459,7 @@ class BusinessAnalystAgent(BaseAgent):
                 temperature=0.4,
                 execution_id=execution_id,
             )
+            exiger_reponse(response, "olivia")  # F1 : un appel en échec n'est jamais un livrable vide
             cost_usd = response.get("cost_usd", 0.0)
             self._total_cost += cost_usd
             return (
@@ -577,7 +578,7 @@ if __name__ == "__main__":
     # Re-import after sys.path fix (module-level imports may have failed in CLI mode)
     if not LLM_SERVICE_AVAILABLE:
         try:
-            from app.services.llm_service import generate_llm_response, LLMProvider
+            from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
             LLM_SERVICE_AVAILABLE = True
         except ImportError:
             pass

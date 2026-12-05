@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
 try:
-    from app.services.llm_service import generate_llm_response, LLMProvider
+    from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
     LLM_SERVICE_AVAILABLE = True
 except ImportError:
     LLM_SERVICE_AVAILABLE = False
@@ -238,6 +238,7 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
             temperature=0.3,
             execution_id=execution_id
         )
+        exiger_reponse(response, "diego")  # F1 : un appel en échec n'est jamais un livrable vide
         content = response.get('content', '')
         tokens_used = response.get('tokens_used', 0)
         input_tokens = response.get('input_tokens', 0)
@@ -456,6 +457,7 @@ YOU MUST FIX THESE ISSUES IN THIS ATTEMPT.
             temperature=0.2,  # Lower for more deterministic code
             execution_id=execution_id
         )
+        exiger_reponse(response, "diego")  # F1 : un appel en échec n'est jamais un livrable vide
         content = response.get('content', '')
         tokens_used = response.get('tokens_used', 0)
         input_tokens = response.get('input_tokens', 0)

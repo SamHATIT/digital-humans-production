@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
 try:
-    from app.services.llm_service import generate_llm_response, LLMProvider
+    from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
     LLM_SERVICE_AVAILABLE = True
 except ImportError:
     LLM_SERVICE_AVAILABLE = False
@@ -411,6 +411,10 @@ class DevOpsAgent(BaseAgent):
                     temperature=temperature,
                     execution_id=execution_id,
                 )
+                if response.get("success", True) is False:
+                    # F1 : un appel en échec remonte avec sa cause, sans nouvel essai (un délai
+                    # de 600 s dépassé ne se rejoue pas) ; seule la réponse vide est retentée.
+                    exiger_reponse(response, "jordan")
                 self._total_cost += response.get('cost_usd', 0.0)
                 if (response.get('content') or '').strip():
                     return (
@@ -512,7 +516,7 @@ if __name__ == "__main__":
     # Re-import after sys.path fix (module-level imports may have failed in CLI mode)
     if not LLM_SERVICE_AVAILABLE:
         try:
-            from app.services.llm_service import generate_llm_response, LLMProvider
+            from app.services.llm_service import generate_llm_response, LLMProvider, exiger_reponse
             LLM_SERVICE_AVAILABLE = True
         except ImportError:
             pass

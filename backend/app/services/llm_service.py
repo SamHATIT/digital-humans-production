@@ -312,6 +312,33 @@ def _directives_systeme(
     return system_prompt, {**clean_kwargs, "system_prompt_variable": variable}
 
 
+class AppelLLMEchoue(RuntimeError):
+    """Un appel LLM d'agent a échoué ou n'a rien rendu : jamais un livrable vide « réussi »."""
+
+
+def exiger_reponse(response: Dict[str, Any], qui: str) -> Dict[str, Any]:
+    """Mission F1 (05/12) — rend `response` si l'appel a réussi et porte un contenu.
+
+    Sinon lève :class:`AppelLLMEchoue` avec la cause du routeur (règle 6). Constat :
+    au rejeu Bolt de l'exécution 196, un délai dépassé (600 s) est revenu en
+    `success=False` ; l'agent QA a lu `content` sans regarder `success` et a rendu un
+    livrable vide marqué réussi. Aucun des 11 agents ne testait ce drapeau.
+
+    Le chat du studio garde son traitement propre (il lit la réponse en échec pour
+    lever les alertes fournisseur) : ce contrôle est appelé par les agents seulement.
+    """
+    if response.get("success", True) is False:
+        raise AppelLLMEchoue(
+            f"{qui} : appel LLM en échec ({response.get('provider') or '?'}/"
+            f"{response.get('model') or '?'}) : {response.get('error') or 'cause non rendue'}")
+    contenu = response.get("content")
+    if not (contenu.strip() if isinstance(contenu, str) else contenu):
+        raise AppelLLMEchoue(
+            f"{qui} : réponse LLM vide ({response.get('provider') or '?'}/"
+            f"{response.get('model') or '?'}, {response.get('tokens_used', 0)} jetons)")
+    return response
+
+
 def generate_llm_response(
     prompt: str,
     agent_type: str = "worker",

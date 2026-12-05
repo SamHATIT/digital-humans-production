@@ -1,0 +1,26 @@
+2026-12-05 21:06:11,780 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+2026-12-05 21:06:11,913 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+2026-12-05 21:06:11,917 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'apex': Collection [apex_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'apex': Collection [apex_collection] does not exist
+2026-12-05 21:06:11,939 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+2026-12-05 21:06:11,940 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+2026-12-05 21:06:11,956 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+2026-12-05 21:06:11,957 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'technical': Collection [technical_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+2026-12-05 21:06:11,974 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'business': Collection [business_collection] does not exist
+2026-12-05 21:06:11,980 [ERROR] app.services.rag_service: [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'business': Collection [business_collection] does not exist
+ERROR    app.services.rag_service:rag_service.py:425 [RAG] Query failed on collection 'operations': Collection [operations_collection] does not exist
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_exiger_reponse_refuse_un_echec_et_un_contenu_vide
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_controle_negatif_une_reponse_valide_passe
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_expert_dont_l_appel_echoue_ne_rend_pas_un_succes_vide[salesforce_qa_tester-QATesterAgent-spec]
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_expert_dont_l_appel_echoue_ne_rend_pas_un_succes_vide[salesforce_devops-DevOpsAgent-spec]
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_expert_dont_l_appel_echoue_ne_rend_pas_un_succes_vide[salesforce_data_migration-DataMigrationAgent-spec]
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_expert_dont_l_appel_echoue_ne_rend_pas_un_succes_vide[salesforce_trainer-TrainerAgent-sds_strategy]
+FAILED tests/test_f1_1b_appel_llm_en_echec.py::test_chaque_appel_llm_des_agents_est_controle
+7 failed in 0.92s
