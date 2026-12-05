@@ -1,0 +1,300 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Les tâches de construction du
+WBS sont déjà écrites (liste ci-dessous). Produis les tâches TRANSVERSES qui manquent :
+- tests (Elena) : une tâche test_unit par classe Apex et par déclencheur Apex listés plus bas
+  (une tâche peut regrouper une classe et son déclencheur), qui NOMME chaque classe/déclencheur
+  couvert ; des tâches test_integration pour les parcours de flows et pour l'agent Agentforce ;
+- déploiement (Jordan) : préparation du pipeline, déploiement par vagues, validation post-déploiement ;
+- données (Aisha) : chargement des enregistrements de métadonnées personnalisées et données de démarrage ;
+- documentation (Lucas) : documentation technique, guide utilisateur, support de formation.
+
+## TÂCHES DÉJÀ ÉCRITES (id, type, agent, composants)
+- TASK-001 | dev_data_model | Raj | DH_Offre
+- TASK-002 | dev_data_model | Raj | DH_Case_Category
+- TASK-003 | dev_data_model | Raj | Case_Routing_Rule__c
+- TASK-004 | dev_data_model | Raj | SLA_Breach__c
+- TASK-005 | dev_data_model | Raj | AI_Send_Block_Log__c
+- TASK-006 | dev_data_model | Raj | AI_Guardrail_Violation__c
+- TASK-007 | dev_data_model | Raj | GDPR_Anonymization_Log__c
+- TASK-008 | dev_data_model | Raj | Offer_SLA_Setting__mdt
+- TASK-009 | dev_data_model | Raj | Offer_Priority__mdt
+- TASK-010 | dev_data_model | Raj | Parametre_SLA__mdt
+- TASK-011 | dev_data_model | Raj | Support_Queue_Setting__mdt
+- TASK-012 | dev_data_model | Raj | AI_Guardrail_Rule__mdt
+- TASK-013 | dev_data_model | Raj | Lead_Qualification_Settings__mdt
+- TASK-014 | dev_data_model | Raj | DH_Offre, DH_Case_Category
+- TASK-015 | dev_data_model | Raj | Contact.Preferred_Language__c
+- TASK-016 | dev_data_model | Raj | Case
+- TASK-017 | dev_data_model | Raj | Case.Category__c, Case.Offre_Souscrite__c, Case.DH_Project_Id__c, Case.Severity__c, Case.Contact_Match_Status__c, Case.Case_Language__c, Case.Matched_Routing_Rule__c, Case.Routing_Error__c, Case.Routing_Priority__c, Case.Manually_Rerouted__c
+- TASK-018 | dev_data_model | Raj | Case.SLA_To_Verify__c, Case.Is_Blocking_24_7__c, Case.SLA_Warning_Sent__c, Case.SLA_Breached__c, Case.SLA_Breach_Date__c, Case.First_Response_Date__c, Case.First_Response_Time_Hours__c, Case.SLA_Met__c, Case.SLA_Met_Num__c, Case.First_Response_Completed__c
+- TASK-019 | dev_data_model | Raj | Case.AI_Proposed_Response__c, Case.AI_Draft_Status__c, Case.AI_Knowledge_Sources__c, Case.AI_Draft_Generated_Date__c, Case.AI_Draft_Regeneration_Count__c, Case.AI_Proposal_Truncated__c, Case.AI_Original_Proposal_Hash__c, Case.AI_Draft_Modified__c, Case.AI_Draft_Validated_By__c, Case.AI_Draft_Validated_Date__c, Case.AI_Response_Status__c, Case.AI_Response_Status_Date__c, Case.AI_Rejection_Reason__c, Case.AI_Accepted_Num__c, Case.AI_Has_Proposal__c
+- TASK-020 | dev_data_model | Raj | Case.AI_Summary__c, Case.AI_Summary_Date__c, Case.AI_Agent_Context__c, Case.AI_Escalation_Reason__c, Case.AI_Category__c, Case.AI_Priority__c, Case.AI_Classification_Rationale__c, Case.AI_Classification_Status__c, Case.AI_Classification_Date__c, Case.AI_Original_Category__c, Case.AI_Original_Priority__c, Case.AI_Classification_Overridden__c, Case.AI_Classification_Overridden_Num__c, Case.AI_Agent_Topic__c, Case.AI_Previous_Topic__c, Case.AI_Topic_Transition_Count__c, Case.Requires_Human_Decision__c, Case.Forbidden_Request_Count__c
+- TASK-021 | dev_data_model | Raj | Case.Legal_Hold__c, Case.Is_Anonymized__c, Case.Anonymization_Date__c, Case.Anonymization_Due_Date__c
+- TASK-022 | dev_validation | Raj | Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case
+- TASK-023 | dev_data_model | Raj | AI_Guardrail_Violation__c
+- TASK-024 | dev_data_model | Raj | Entitlement.Offre__c, Entitlement.Is_Blocking_Entitlement__c
+- TASK-025 | dev_data_model | Raj | Case.Resolution_Summary__c
+- TASK-026 | config_profiles | Raj | Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade
+- TASK-027 | config_profiles | Raj | DH_Responsable_Support, DH_Agent_Support, Support_Team, Support_Managers, Sales_Team, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_PSG_Support_Agent, DH_PSG_Support_Manager
+- TASK-028 | config_apps | Raj | DH_Support_Console, DH_Support_Admin
+- TASK-029 | config_layouts | Raj | Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail
+- TASK-030 | config_layouts | Raj | DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+- TASK-031 | dev_lwc | Zara | dhAiProposalPanel, dhCaseAlertsBanner
+- TASK-032 | dev_validation | Raj | Lead
+- TASK-033 | dev_data_model | Raj | Entitlement
+- TASK-034 | dev_data_model | Raj | DH_Offre, DH_Case_Category
+- TASK-035 | dev_data_model | Raj | Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt
+- TASK-036 | dev_flow | Raj | DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant
+- TASK-037 | dev_flow | Raj | DH_Case_BeforeInsert_Intake, Entitlement, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt
+- TASK-038 | dev_flow | Raj | DH_Case_BeforeUpdate_Tracking, Entitlement, Offer_SLA_Setting__mdt
+- TASK-039 | dev_apex | Diego | Knowledge__kav, Entitlement, Offer_SLA_Setting__mdt
+- TASK-040 | dev_data_model | Raj | Knowledge__kav
+- TASK-041 | config_profiles | Raj | DH_Responsable_Support, DH_Agent_Support
+- TASK-042 | config_sharing | Raj | Support_Team, Support_Managers, Sales_Team
+- TASK-043 | setup_permissions | Raj | Bypass_GDPR_Validation, Bypass_Offer_Freeze
+- TASK-044 | config_profiles | Raj | Rôles commerciaux existants
+- TASK-045 | config_profiles | Raj | DH_Support_Manager
+- TASK-046 | config_profiles | Raj | DH_Knowledge_Reader
+- TASK-047 | config_profiles | Raj | DH_Knowledge_Author
+- TASK-048 | config_profiles | Raj | DH_Sales_Case_Reader
+- TASK-049 | setup_permissions | Raj | Bypass_Case_Validation
+- TASK-050 | setup_permissions | Raj | DH_Support_Agent
+- TASK-051 | setup_permissions | Raj | Bypass_Lead_Qualification_Lock
+- TASK-052 | setup_permissions | Raj | Validate_AI_Response
+- TASK-053 | setup_permissions | Raj | DH_Bypass_Case_Validation, DH_Lead_Qualification_Bypass
+- TASK-054 | setup_permissions | Raj | DH_Agentforce_Support_Agent
+- TASK-055 | setup_permissions | Raj | DH_GDPR_Batch_Runner
+- TASK-056 | setup_permissions | Raj | DH_Email_To_Case_Context
+- TASK-057 | setup_permissions | Raj | DH_Agentforce_Admin
+- TASK-058 | setup_permissions | Raj | DH_PSG_Support_Agent
+- TASK-059 | setup_permissions | Raj | DH_PSG_Support_Manager
+- TASK-060 | config_profiles | Raj | DH_PSG_Sales_Reader
+- TASK-061 | config_profiles | Raj | DH_PSG_Support_Admin
+- TASK-062 | config_sharing | Raj | Case_Share_Demande_Commerciale_Sales
+- TASK-063 | config_sharing | Raj | Case_Share_Support_Team_Collaboration
+- TASK-064 | config_sharing | Raj | Case_Share_Escalation_Queue_Managers
+- TASK-065 | config_sharing | Raj | Guardrail_Violation_Share_Managers
+- TASK-066 | config_sharing | Raj | Guardrail_Violation_Share_Support_Read
+- TASK-067 | config_sharing | Raj | GDPR_Log_Share_Managers
+- TASK-068 | config_sharing | Raj | Send_Block_Log_Share_Managers
+- TASK-069 | config_sharing | Raj | Support_Facturation
+- TASK-070 | config_sharing | Raj | Support_Incident_Technique
+- TASK-071 | config_sharing | Raj | Support_Question_Produit
+- TASK-072 | config_sharing | Raj | Support_Demande_Commerciale
+- TASK-073 | config_sharing | Raj | Support_General
+- TASK-074 | config_sharing | Raj | Support_Escalade
+- TASK-075 | config_profiles | Raj | DH_Bypass_Case_Validation
+- TASK-076 | setup_permissions | Raj | DH_Agentforce_Agent_User
+- TASK-077 | setup_permissions | Raj | DH_Automation_User
+- TASK-078 | dev_validation | Raj | Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case
+- TASK-079 | dev_validation | Raj | Lead_VR_Protect_Qualification
+- TASK-080 | dev_validation | Raj | Knowledge_VR_Theme_Content_Required
+- TASK-081 | dev_flow | Raj | DH_Case_BeforeInsert_Intake
+- TASK-082 | dev_flow | Raj | DH_Case_BeforeUpdate_Tracking
+- TASK-083 | dev_flow | Raj | DH_Case_AfterInsert_Followup
+- TASK-084 | dev_flow | Raj | DH_Case_AfterUpdate_SLA_Warning
+- TASK-085 | dev_flow | Raj | DH_Case_AfterUpdate_SLA_Breach
+- TASK-086 | dev_flow | Raj | DH_AI_Generate_Draft
+- TASK-087 | dev_flow | Raj | DH_AI_Draft_Request_Subscriber
+- TASK-088 | dev_flow | Raj | DH_Send_Block_Log_Subscriber
+- TASK-089 | dev_flow | Raj | DH_Validate_AI_Response
+- TASK-090 | dev_flow | Raj | DH_Agent_Get_Case_Context
+- TASK-091 | dev_flow | Raj | DH_Agent_Record_Topic
+- TASK-092 | dev_flow | Raj | DH_AI_Forbidden_Commitment_Escalation
+- TASK-093 | dev_flow | Raj | DH_Prompt_Language_Instruction
+- TASK-094 | dev_flow | Raj | DH_Link_Contact_Manually
+- TASK-095 | dev_flow | Raj | DH_Regenerate_AI_Proposal
+- TASK-096 | dev_flow | Raj | DH_Summarize_Case
+- TASK-097 | dev_flow | Raj | DH_AI_Stuck_Draft_Cleanup
+- TASK-098 | dev_data_model | Raj | DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_CaseMilestone_Completion_Tracking
+- TASK-099 | dev_flow | Raj | DH_Case_Offer_Priority_Assignment
+- TASK-100 | dev_apex | Diego | CaseMilestoneCompletionService
+- TASK-101 | dev_apex | Diego | EmailMessageTrigger
+- TASK-102 | dev_apex | Diego | CaseCommentTrigger
+- TASK-103 | dev_apex | Diego | ContentDocumentLinkTrigger
+- TASK-104 | dev_apex | Diego | KnowledgeSearchAction, CustomerOfferAction
+- TASK-105 | dev_apex | Diego | ResponseProposalAction, AIGuardrailValidator, AIProposalHashAction
+- TASK-106 | dev_apex | Diego | CaseClassificationAction
+- TASK-107 | dev_apex | Diego | CaseEmailDefaultsHandler
+- TASK-108 | dev_apex | Diego | CaseAnonymizationBatch, CaseAnonymizationScheduler
+- TASK-109 | dev_data_model | Raj | DH_Send_Block__e
+- TASK-110 | dev_data_model | Raj | DH_AI_Draft_Request__e
+- TASK-111 | dev_flow | Raj | DH_AI_Stuck_Draft_Cleanup
+- TASK-112 | dev_apex | Diego | DH_CaseEntitlementService
+- TASK-113 | dev_apex | Diego | CaseAnonymizationBatch
+- TASK-114 | dev_apex | Diego | CaseAnonymizationScheduler
+- TASK-115 | test_unit | Elena | DH_CaseEntitlementServiceTest
+- TASK-116 | dev_validation | Raj | Case_Closed_Requires_Resolution
+- TASK-117 | dev_flow | Raj | DH_SLA_Alert
+- TASK-118 | dev_flow | Raj | DH_Support_EmailToCase
+- TASK-119 | dev_flow | Raj | DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant
+- TASK-120 | dev_flow | Raj | DH_Case_Summary
+- TASK-121 | dev_flow | Raj | DH_Draft_Reply
+- TASK-122 | dev_flow | Raj | DH_Case_Classification
+- TASK-123 | dev_apex | Diego | Lire_Offre_Client
+- TASK-124 | dev_apex | Diego | Rechercher_Articles_Knowledge
+- TASK-125 | dev_flow | Raj | Recuperer_Contexte_Requete
+- TASK-126 | dev_flow | Raj | Rediger_Proposition
+- TASK-127 | dev_apex | Diego | Enregistrer_Proposition_Reponse
+- TASK-128 | dev_apex | Diego | Escalader_Engagement_Interdit
+- TASK-129 | dev_apex | Diego | Enregistrer_Sujet_Actif
+- TASK-130 | dev_apex | Diego | DH_Topic_Facturation
+- TASK-131 | dev_apex | Diego | DH_Topic_Incident_Technique
+- TASK-132 | dev_apex | Diego | DH_Topic_Question_Produit
+- TASK-133 | dev_apex | Diego | DH_Topic_Demande_Commerciale
+- TASK-134 | dev_apex | Diego | DH_Support_Agent
+- TASK-135 | config_profiles | Raj | DH_Support_Agent_Tests
+- TASK-136 | config_apps | Raj | DH_Support_Console
+- TASK-137 | config_apps | Raj | DH_Support_Admin
+- TASK-138 | config_layouts | Raj | DH_Case_Record_Page, Path, Highlights Panel, dhCaseAlertsBanner, Milestones, Record Detail – section Qualification, Record Detail – section Classification IA, Record Detail – section SLA, Record Detail – section RGPD, Activity / Email Feed, dhAiProposalPanel, Knowledge, Related List – Files, Related List – Case Articles, Related List – SLA_Breach__c, Related List – Case History
+- TASK-139 | config_layouts | Raj | DH_Case_Sales_Record_Page, Highlights Panel, Record Detail (lecture seule), Activity (lecture)
+- TASK-140 | config_apps | Raj | DH_Support_Home
+- TASK-141 | config_layouts | Raj | DH_Case_Routing_Rule_Record_Page
+- TASK-142 | config_layouts | Raj | DH_Knowledge_Record_Page
+- TASK-143 | config_layouts | Raj | DH_AI_Guardrail_Violation_Record_Page
+- TASK-144 | dev_lwc | Zara | dhAiProposalPanel
+- TASK-145 | dev_lwc | Zara | dhCaseAlertsBanner
+- TASK-146 | dev_lwc | Zara | dhAiAdoptionTile
+- TASK-147 | dev_flow | Raj | Case.DH_Validate_AI_Response
+- TASK-148 | dev_flow | Raj | Case.DH_Regenerate_AI_Proposal
+- TASK-149 | dev_flow | Raj | Case.DH_Summarize_Case
+- TASK-150 | dev_flow | Raj | Case.DH_Link_Contact
+- TASK-151 | dev_flow | Raj | Case.SendEmail
+- TASK-152 | config_reports | Raj | DH_Cases_With_Milestones
+- TASK-153 | config_reports | Raj | DH_Cases_With_SLA_Breaches
+- TASK-154 | config_reports | Raj | DH_Guardrail_Violations
+- TASK-155 | config_reports | Raj | DH_Open_Cases_By_Queue_Offer
+- TASK-156 | config_reports | Raj | DH_SLA_Performance_By_Offer
+- TASK-157 | config_reports | Raj | DH_Avg_First_Response_Time
+- TASK-158 | config_reports | Raj | DH_Cases_By_Category_30D
+- TASK-159 | config_reports | Raj | DH_AI_Acceptance_Rate
+- TASK-160 | config_reports | Raj | DH_Routing_Accuracy
+- TASK-161 | config_reports | Raj | DH_Cases_To_Link
+- TASK-162 | config_reports | Raj | DH_SLA_Breaches_By_Offer_Queue
+- TASK-163 | config_reports | Raj | DH_AI_Classification_Accuracy
+- TASK-164 | config_reports | Raj | DH_AI_Guardrail_Violations
+- TASK-165 | config_reports | Raj | DH_AI_Send_Blocks
+- TASK-166 | config_reports | Raj | DH_GDPR_Anonymization_Log
+- TASK-167 | config_reports | Raj | DH_Sales_Requests_Open
+- TASK-168 | config_reports | Raj | DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+- TASK-169 | config_reports | Raj | DH_Support_Dashboard
+- TASK-170 | config_reports | Raj | DH_AI_Compliance_Dashboard
+
+## CLASSES ET DÉCLENCHEURS APEX (chacun doit être nommé par une tâche de test)
+- EmailMessageTrigger (ApexTrigger)
+- CaseCommentTrigger (ApexTrigger)
+- ContentDocumentLinkTrigger (ApexTrigger)
+- CaseMilestoneCompletionService (ApexClass)
+- KnowledgeSearchAction (ApexClass)
+- CustomerOfferAction (ApexClass)
+- ResponseProposalAction (ApexClass)
+- AIGuardrailValidator (ApexClass)
+- CaseClassificationAction (ApexClass)
+- AIProposalHashAction (ApexClass)
+- CaseEmailDefaultsHandler (ApexClass)
+- CaseAnonymizationBatch (ApexClass)
+- CaseAnonymizationScheduler (ApexClass)
+- DH_CaseEntitlementService (ApexClass)
+- DH_CaseEntitlementServiceTest (ApexClass)
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT
+1. "depends_on_tasks" : identifiants TASK-xxx pris dans la liste ci-dessus.
+2. Les tests dépendent des tâches qui construisent ce qu'ils testent ; le déploiement final dépend des tests.
+3. Langue : français ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre)
+{"tasks": [{"local_id": "X1", "name": "...", "task_type": "<type de la table>", "assigned_agent": "<agent>",
+  "components": ["<noms d'API testés ou concernés>"], "depends_on_tasks": ["TASK-..."], "uc_refs": [],
+  "effort_days": 1, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

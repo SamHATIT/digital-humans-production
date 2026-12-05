@@ -11,6 +11,7 @@ Usage : DATABASE_URL=... python cout_par_sds.py
 """
 import json
 import os
+import re
 from pathlib import Path
 from collections import defaultdict
 
@@ -61,6 +62,21 @@ def famille(model):
     return "script"
 
 
+def wbs_borne_basse():
+    """Borne basse d'un WBS découpé sur un modèle qui ne déborde pas : une passe par lot (prompts
+    t0 des 24 lots + transverse, entrée Bolt × RATIO_TOKENIZER) et une sortie égale au WBS
+    finalement gardé, converti en jetons au rapport mesuré sur la réponse Opus
+    (206 471 caractères pour 128 000 jetons). Estimation, pas une mesure."""
+    brut = JOURNAL_BOLT.parent / "brut"
+    if not brut.exists():
+        return None
+    metas = [json.loads(f.read_text()) for f in brut.glob("*_t0.meta.json")
+             if re.fullmatch(r"(lot\d+_[a-z]+|transverse)_t0\.meta\.json", f.name)]
+    tin = sum(m["prompt_tokens"] for m in metas) * RATIO_TOKENIZER
+    car = len((JOURNAL_BOLT.parent / "wbs_bolt.json").read_text())
+    return int(tin), int(car * 128000 / 206471), len(metas)
+
+
 def main():
     c = psycopg2.connect(os.environ["DATABASE_URL"], options="-c default_transaction_read_only=on")
     cur = c.cursor()
@@ -77,9 +93,12 @@ def main():
         lignes.append((ag, mode, famille(model), tin, out, bool(f)))
     fix = substitution_fix()
     wbs = wbs_decoupe()
+    basse = wbs_borne_basse()
     tables = {"aujourd'hui (05/12)": (None, None),
               "proposée, WBS Sonnet découpé": (PROPOSEE, "sonnet"),
               "proposée, WBS Opus découpé": (PROPOSEE, "opus"),
+              "proposée, WBS Sonnet découpé (borne basse)": (PROPOSEE, "sonnet_bas"),
+              "proposée, WBS Opus découpé (borne basse)": (PROPOSEE, "opus_bas"),
               "proposée, WBS Bolt découpé": (PROPOSEE, "bolt")}
     tot = {}
     par = defaultdict(dict)
@@ -93,6 +112,8 @@ def main():
                 if wbs is None:
                     continue
                 m, tin, out = modele_wbs, wbs[0], wbs[1]
+                if m.endswith("_bas"):
+                    m, tin, out = m[:-4], basse[0], basse[1]
                 if m == "bolt":
                     tin, out = 0, 0
             pi, po = PRIX[m]
@@ -102,7 +123,8 @@ def main():
             par[(ag, mode)][nom + "_m"] = m
         tot[nom] = s
     print(f"fix_instructions variante citation : {fix[0]} / {fix[1]} jetons par appel (témoin Sonnet 2368)")
-    print(f"WBS découpé : {wbs} (entrée, sortie au tokenizer Anthropic estimé, nombre d'appels Bolt)\n")
+    print(f"WBS découpé, comportement observé de Bolt : {wbs} (entrée, sortie au tokenizer Anthropic estimé, appels)")
+    print(f"WBS découpé, borne basse : {basse} (entrée, sortie estimées, appels)\n")
     print("# Coût d'un SDS (jetons réels de l'exécution 196, prix publics, sans cache)\n")
     print(f"Appels : {len(lignes)} ; sorties confirmées par la facture : {sum(1 for l in lignes if l[5])}\n")
     print("| tâche | " + " | ".join(tables) + " |")

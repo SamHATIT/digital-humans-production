@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot14_automatisations_t0",
+ "duree_s": 78.3,
+ "finish_reason": "stop",
+ "prompt_tokens": 7644,
+ "completion_tokens": 3387,
+ "max_tokens": 32000
+}

@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot23_interface_t0",
+ "duree_s": 73.5,
+ "finish_reason": "stop",
+ "prompt_tokens": 5571,
+ "completion_tokens": 4167,
+ "max_tokens": 32000
+}

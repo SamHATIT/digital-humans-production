@@ -1,0 +1,11 @@
+{
+ "duree_murale_s": 289.6,
+ "appels": 63,
+ "somme_durees_appels_s": 13608.0,
+ "jetons_entree": 504423,
+ "jetons_sortie": 763372,
+ "tronques": 13,
+ "taches": 240,
+ "aretes_ecartees_ou_cycles": 82,
+ "cout_api_usd": 0.0
+}

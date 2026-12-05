@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot22_interface_t0",
+ "duree_s": 71.1,
+ "finish_reason": "stop",
+ "prompt_tokens": 5404,
+ "completion_tokens": 4153,
+ "max_tokens": 32000
+}

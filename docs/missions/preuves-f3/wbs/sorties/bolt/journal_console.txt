@@ -1,0 +1,115 @@
+24 lots : donnees:8, donnees:8, donnees:3, securite:8, securite:8, securite:8, securite:8, securite:8, securite:2, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, automatisations:8, agentforce:8, agentforce:8, agentforce:1, interface:8, interface:8, interface:8, interface:8, interface:6
+  [lot01_donnees_t0] reprise de la réponse enregistrée
+  [lot03_donnees_t0] reprise de la réponse enregistrée  [lot02_donnees_t0] reprise de la réponse enregistrée  [lot01_donnees] 2 objets JSON à la suite -> fusion + dédoublonnage
+
+  [lot02_donnees] sortie tronquée -> découpage en deux lots
+
+  [lot03_donnees] sortie tronquée -> découpage en deux lots
+  [lot02_donnees_d1a_t0] reprise de la réponse enregistrée
+  [lot03_donnees_d1a_t0] reprise de la réponse enregistrée
+  [lot03_donnees_d1a] JSON invalide (Expecting ',' delimiter: line 1 column 1389 (char 1388)) -> relance  [lot04_securite_t0] reprise de la réponse enregistrée
+  [lot04_securite] manquants après tentative 0 : ['Rôles commerciaux existants']
+  [lot04_securite_t1] reprise de la réponse enregistrée
+  [lot04_securite] JSON invalide (Expecting ',' delimiter: line 1 column 5996 (char 5995)) -> relance
+
+  [lot04_securite_t2] reprise de la réponse enregistrée  [lot03_donnees_d1a_t1] reprise de la réponse enregistrée  [lot02_donnees_d1b_t0] reprise de la réponse enregistrée
+
+
+  [lot03_donnees_d1a] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot02_donnees_d1b] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 47138 (char 47137)) -> relance
+  [lot05_securite_t0] reprise de la réponse enregistrée
+  [lot05_securite] JSON invalide (Expecting ',' delimiter: line 1 column 1140 (char 1139)) -> relance
+  [lot05_securite_t1] reprise de la réponse enregistrée
+  [lot05_securite] sortie tronquée -> découpage en deux lots
+  [lot02_donnees_d1b_t1] reprise de la réponse enregistrée
+  [lot02_donnees_d1b] sortie tronquée -> découpage en deux lots  [lot03_donnees_d1b_t0] reprise de la réponse enregistrée
+
+  [lot03_donnees_d1b] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 19566 (char 19565)) -> relance
+  [lot03_donnees_d1b_t1] reprise de la réponse enregistrée
+  [lot03_donnees_d1b] sortie tronquée -> découpage en deux lots
+  [lot03_donnees_d2ba_t0] reprise de la réponse enregistrée
+  [lot03_donnees_d2ba] JSON invalide (Expecting ',' delimiter: line 1 column 15868 (char 15867)) -> relance
+  [lot02_donnees_d2ba_t0] reprise de la réponse enregistrée
+  [lot02_donnees_d2ba] sortie tronquée -> découpage en deux lots
+  [lot02_donnees_d3baa_t0] reprise de la réponse enregistrée
+  [lot05_securite_d1a_t0] reprise de la réponse enregistrée
+  [lot05_securite_d1a] sortie tronquée -> découpage en deux lots
+  [lot03_donnees_d2ba_t1] reprise de la réponse enregistrée  [lot02_donnees_d3bab_t0] reprise de la réponse enregistrée
+
+  [lot02_donnees_d3bab] un seul composant, sortie tronquée -> tâches complètes récupérées (47919/98659 caractères)
+  [lot02_donnees_d2bb_t0] reprise de la réponse enregistrée
+  [lot03_donnees_d2bb_t0] reprise de la réponse enregistrée  [lot02_donnees_d2bb] JSON invalide (Expecting ',' delimiter: line 1 column 2996 (char 2995)) -> relance
+
+  [lot03_donnees_d2bb] un seul composant, sortie tronquée -> tâches complètes récupérées (3872/113581 caractères)
+  [lot05_securite_d2aa_t0] reprise de la réponse enregistrée
+  [lot05_securite_d2aa] sortie tronquée -> découpage en deux lots  [lot02_donnees_d2bb_t1] reprise de la réponse enregistrée
+
+  [lot06_securite_t0] reprise de la réponse enregistrée
+  [lot06_securite] JSON invalide (Expecting ',' delimiter: line 1 column 8958 (char 8957)) -> relance
+  [lot02_donnees_d2bb] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 4296 (char 4295)) -> relance
+  [lot05_securite_d3aaa_t0] reprise de la réponse enregistrée
+  [lot06_securite_t1] reprise de la réponse enregistrée  [lot02_donnees_d2bb_t2] reprise de la réponse enregistrée
+
+  [lot02_donnees_d2bb] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 14139 (char 14138)) -> relance  [lot07_securite_t0] reprise de la réponse enregistrée
+
+  [lot05_securite_d3aaa] un seul composant, sortie tronquée -> tâches complètes récupérées (5836/109152 caractères)
+  [lot09_securite_t0] reprise de la réponse enregistrée  [lot08_securite_t0] reprise de la réponse enregistrée
+
+  [lot10_automatisations_t0] reprise de la réponse enregistrée
+  [lot10_automatisations] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 1004 (char 1003)) -> relance
+  [lot11_automatisations_t0] reprise de la réponse enregistrée
+  [lot11_automatisations] JSON invalide (Expecting ',' delimiter: line 1 column 24770 (char 24769)) -> relance
+  [lot11_automatisations_t1] reprise de la réponse enregistrée
+  [lot12_automatisations_t0] reprise de la réponse enregistrée
+  [lot10_automatisations_t1] reprise de la réponse enregistrée
+  [lot13_automatisations_t0] reprise de la réponse enregistrée
+  [lot12_automatisations] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 2512 (char 2511)) -> relance  [lot05_securite_d3aab_t0] reprise de la réponse enregistrée
+  [lot14_automatisations_t0] reprise de la réponse enregistrée
+
+  [lot12_automatisations_t1] reprise de la réponse enregistrée
+  [lot05_securite_d3aab] un seul composant, sortie tronquée -> tâches complètes récupérées (1166/107367 caractères)
+  [lot05_securite_d2ab_t0] reprise de la réponse enregistrée
+  [lot16_automatisations_t0] reprise de la réponse enregistrée
+  [lot15_automatisations_t0] reprise de la réponse enregistrée
+  [lot05_securite_d1b_t0] reprise de la réponse enregistrée
+  [lot18_agentforce_t0] reprise de la réponse enregistrée
+  [lot19_agentforce_t0] reprise de la réponse enregistrée
+  [lot17_agentforce_t0] reprise de la réponse enregistrée
+  [lot19_agentforce] 2 objets JSON à la suite -> fusion + dédoublonnage  [lot18_agentforce] JSON invalide (Expecting ',' delimiter: line 1 column 16771 (char 16770)) -> relance
+
+  [lot18_agentforce_t1] reprise de la réponse enregistrée
+  [lot20_interface_t0] reprise de la réponse enregistrée
+  [lot21_interface_t0] reprise de la réponse enregistrée  [lot18_agentforce] 2 objets JSON à la suite -> fusion + dédoublonnage
+
+  [lot20_interface] sortie tronquée -> découpage en deux lots
+  [lot21_interface] JSON invalide (Expecting ',' delimiter: line 1 column 2094 (char 2093)) -> relance
+  [lot22_interface_t0] reprise de la réponse enregistrée
+  [lot20_interface_d1a_t0] reprise de la réponse enregistrée
+  [lot22_interface] JSON invalide (Expecting ',' delimiter: line 1 column 12182 (char 12181)) -> relance
+  [lot21_interface_t1] reprise de la réponse enregistrée  [lot20_interface_d1a] JSON invalide (Expecting ',' delimiter: line 1 column 7917 (char 7916)) -> relance
+
+  [lot22_interface_t1] reprise de la réponse enregistrée
+  [lot21_interface] JSON invalide (Expecting property name enclosed in double quotes: line 1 column 11202 (char 11201)) -> relance
+  [lot21_interface_t2] reprise de la réponse enregistrée
+  [lot23_interface_t0] reprise de la réponse enregistrée
+  [lot23_interface] JSON invalide (Expecting ',' delimiter: line 1 column 12865 (char 12864)) -> relance
+  [lot23_interface_t1] reprise de la réponse enregistrée
+  [lot24_interface_t0] reprise de la réponse enregistrée  [lot23_interface] 2 objets JSON à la suite -> fusion + dédoublonnage
+
+  [lot20_interface_d1a_t1] reprise de la réponse enregistrée
+  [lot24_interface] 2 objets JSON à la suite -> fusion + dédoublonnage
+  [lot20_interface_d1a] JSON invalide (Expecting ',' delimiter: line 1 column 24888 (char 24887)) -> relance
+  [lot20_interface_d1a_t2] reprise de la réponse enregistrée
+  [lot20_interface_d1b_t0] reprise de la réponse enregistrée
+  [transverse_t0] 287.6 s, entrée 6782, sortie 25093, fin=stop
+{
+ "duree_murale_s": 289.6,
+ "appels": 63,
+ "somme_durees_appels_s": 13608.0,
+ "jetons_entree": 504423,
+ "jetons_sortie": 763372,
+ "tronques": 13,
+ "taches": 240,
+ "aretes_ecartees_ou_cycles": 82,
+ "cout_api_usd": 0.0
+}

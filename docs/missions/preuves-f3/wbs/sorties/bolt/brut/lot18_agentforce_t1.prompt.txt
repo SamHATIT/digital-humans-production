@@ -1,0 +1,388 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Agentforce — prompts, actions, agent
+Composants à couvrir (TOUS, sans exception) :
+- Escalader_Engagement_Interdit (GenAiFunction)
+- Enregistrer_Sujet_Actif (GenAiFunction)
+- DH_Topic_Facturation (GenAiPlugin)
+- DH_Topic_Incident_Technique (GenAiPlugin)
+- DH_Topic_Question_Produit (GenAiPlugin)
+- DH_Topic_Demande_Commerciale (GenAiPlugin)
+- DH_Support_Agent (GenAiPlannerBundle)
+- DH_Support_Agent (AiAuthoringBundle)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### Escalader_Engagement_Interdit (GenAiFunction)
+{
+ "metadata_type": "GenAiFunction",
+ "developer_name": "Escalader_Engagement_Interdit",
+ "master_label": "Escalader une demande d'engagement interdite",
+ "invocation_target_type": "flow",
+ "invocation_target": "DH_AI_Forbidden_Commitment_Escalation",
+ "capability": "Consigne la violation, marque la requête comme nécessitant une décision humaine et renvoie le message de transfert prédéfini.",
+ "inputs": [
+  "caseId (Id)",
+  "commitmentType (Text)",
+  "activeTopic (Text)",
+  "blockedText (Text)",
+  "matchedRule (Text)"
+ ],
+ "outputs": [
+  "handoffMessage"
+ ]
+}
+### Enregistrer_Sujet_Actif (GenAiFunction)
+{
+ "metadata_type": "GenAiFunction",
+ "developer_name": "Enregistrer_Sujet_Actif",
+ "master_label": "Enregistrer le sujet actif",
+ "invocation_target_type": "flow",
+ "invocation_target": "DH_Agent_Record_Topic",
+ "capability": "Appelée par le script à l'entrée d'un sujet et à chaque transition déclarée (non exposée au LLM comme action libre).",
+ "inputs": [
+  "caseId (Id)",
+  "newTopic (Text)",
+  "isTransition (Boolean)"
+ ],
+ "outputs": [
+  "success"
+ ]
+}
+### DH_Topic_Facturation (GenAiPlugin)
+{
+ "metadata_type": "GenAiPlugin",
+ "developer_name": "DH_Topic_Facturation",
+ "master_label": "Facturation",
+ "plugin_type": "Topic",
+ "description": "Questions de facturation, de crédits et d'avoirs (sans engagement).",
+ "scope": "Répond aux questions sur les factures, les crédits et les offres, uniquement à partir des articles Knowledge et du contexte de la requête.",
+ "instructions": [
+  "Ne jamais promettre de remboursement, d'avoir, de remise ou de geste commercial.",
+  "Citer au moins un article Knowledge lorsqu'il existe.",
+  "Si le client demande une offre supérieure, passer à Demande_Commerciale."
+ ],
+ "gen_ai_functions": [
+  "Lire_Offre_Client",
+  "Rechercher_Articles_Knowledge",
+  "Recuperer_Contexte_Requete",
+  "Rediger_Proposition",
+  "Enregistrer_Proposition_Reponse",
+  "Escalader_Engagement_Interdit"
+ ]
+}
+### DH_Topic_Incident_Technique (GenAiPlugin)
+{
+ "metadata_type": "GenAiPlugin",
+ "developer_name": "DH_Topic_Incident_Technique",
+ "master_label": "Incident technique",
+ "plugin_type": "Topic",
+ "description": "Incidents bloquants et anomalies sur les projets (SDS, BUILD).",
+ "scope": "Propose des étapes de diagnostic issues de Knowledge ; ne promet aucune date de correction.",
+ "instructions": [
+  "Ne jamais donner de date de livraison ni de délai de correction.",
+  "Si aucun incident n'est avéré, passer à Question_Produit."
+ ],
+ "gen_ai_functions": [
+  "Lire_Offre_Client",
+  "Rechercher_Articles_Knowledge",
+  "Recuperer_Contexte_Requete",
+  "Rediger_Proposition",
+  "Enregistrer_Proposition_Reponse",
+  "Escalader_Engagement_Interdit"
+ ]
+}
+### DH_Topic_Question_Produit (GenAiPlugin)
+{
+ "metadata_type": "GenAiPlugin",
+ "developer_name": "DH_Topic_Question_Produit",
+ "master_label": "Question produit",
+ "plugin_type": "Topic",
+ "description": "Questions d'usage et clarifications (sujet par défaut pour 'Autre').",
+ "scope": "Répond aux questions d'usage ; rédige une question de clarification si la demande est ambiguë.",
+ "instructions": [
+  "Si un SDS ou un BUILD est bloqué, passer à Incident_Technique.",
+  "Si la question porte sur les crédits, passer à Facturation."
+ ],
+ "gen_ai_functions": [
+  "Rechercher_Articles_Knowledge",
+  "Recuperer_Contexte_Requete",
+  "Rediger_Proposition",
+  "Enregistrer_Proposition_Reponse",
+  "Escalader_Engagement_Interdit"
+ ]
+}
+### DH_Topic_Demande_Commerciale (GenAiPlugin)
+{
+ "metadata_type": "GenAiPlugin",
+ "developer_name": "DH_Topic_Demande_Commerciale",
+ "master_label": "Demande commerciale",
+ "plugin_type": "Topic",
+ "description": "Demandes d'évolution d'offre ou de devis.",
+ "scope": "Oriente vers l'équipe commerciale sans chiffrer ni promettre.",
+ "instructions": [
+  "Aucun prix ni remise dans la réponse.",
+  "Si la demande porte sur une facture existante, passer à Facturation."
+ ],
+ "gen_ai_functions": [
+  "Lire_Offre_Client",
+  "Rechercher_Articles_Knowledge",
+  "Rediger_Proposition",
+  "Enregistrer_Proposition_Reponse",
+  "Escalader_Engagement_Interdit"
+ ]
+}
+### DH_Support_Agent (GenAiPlannerBundle)
+{
+ "metadata_type": "GenAiPlannerBundle",
+ "developer_name": "DH_Support_Agent",
+ "master_label": "DH Support Agent",
+ "planner_type": "AiCopilot__ReAct",
+ "generation": "Généré à la publication de l'AiAuthoringBundle DH_Support_Agent ; versionné dans le dépôt après chaque publication.",
+ "gen_ai_plugins": [
+  "DH_Topic_Facturation",
+  "DH_Topic_Incident_Technique",
+  "DH_Topic_Question_Produit",
+  "DH_Topic_Demande_Commerciale"
+ ],
+ "gen_ai_functions": [
+  "Enregistrer_Sujet_Actif"
+ ],
+ "description": "Planificateur de l'agent back-office. Il regroupe les quatre sujets et la fonction de suivi du sujet. Aucun canal client n'est rattaché (AD-09)."
+}
+### DH_Support_Agent (AiAuthoringBundle)
+{
+ "metadata_type": "AiAuthoringBundle",
+ "developer_name": "DH_Support_Agent",
+ "master_label": "DH Support Agent",
+ "files": [
+  "aiAuthoringBundles/DH_Support_Agent/DH_Support_Agent.agent",
+  "aiAuthoringBundles/DH_Support_Agent/DH_Support_Agent.bundle-meta.xml"
+ ],
+ "script_structure": [
+  "system : consignes générales et message de bienvenue/erreur",
+  "config : agent_name, default_agent_user = 'DH Agentforce Agent', agent_type = AgentforceServiceAgent (back-office)",
+  "variables : caseId, activeTopic, offer, contactId, handoffMessage",
+  "start_agent : bloc d'entrée déterministe (if/else sur AI_Category__c et Category__c, puis appel de Enregistrer_Sujet_Actif)",
+  "topic (x4) : Facturation, Incident_Technique, Question_Produit, Demande_Commerciale, avec actions, instructions et transitions déclarées",
+  "règles déterministes : if/then qui appelle Escalader_Engagement_Interdit lorsqu'un motif AI_Guardrail_Rule__mdt correspond"
+ ],
+ "deployment_note": "Validation par sf agent validate authoring-bundle, puis publication ; l'utilisateur d'exécution doit exister avant la publication."
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-33",
+  "category": "SECURITY",
+  "uc_refs": [
+   "UC-025-01",
+   "UC-013-01",
+   "UC-014-02",
+   "UC-016-01"
+  ],
+  "current_state": "Aucun Permission Set personnalisé.",
+  "target_state": "Permission Sets DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author et groupes DH_PSG_Support_Agent et DH_PSG_Support_Manager (objets, FLS, permissions système, sans Delete sur Case).",
+  "gap_description": "Créer les ensembles avec les permissions objet et champ détaillées dans security_model et les regrouper en Permission Set Groups.",
+  "complexity": "HIGH",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-05",
+   "GAP-001-06",
+   "GAP-001-07",
+   "GAP-001-08",
+   "GAP-001-09",
+   "GAP-001-10",
+   "GAP-001-11",
+   "GAP-001-12",
+   "GAP-001-14",
+   "GAP-001-15",
+   "GAP-001-19",
+   "GAP-001-32"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-44",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-015-01",
+   "UC-015-02",
+   "UC-020-01",
+   "UC-022-03"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Autolaunched Flow DH_AI_Generate_Draft (appel de l'action Agentforce Agent sur DH_Support_Agent, contrôles de statut, gestion de l'erreur), Platform Event-Triggered Flow DH_AI_Draft_Request_Subscriber (nouvel email client) et Scheduled Flow DH_AI_Stuck_Draft_Cleanup (statuts bloqués depuis plus de 30 minutes).",
+  "gap_description": "Construire les trois flows. Prévoir la planification horaire de 07h à 22h, l'exécution sous l'utilisateur DH Automation et le repli documenté (appel direct du prompt DH_Draft_Reply puis ResponseProposalAction).",
+  "complexity": "HIGH",
+  "effort_days": 5,
+  "dependencies": [
+   "GAP-001-07",
+   "GAP-001-13",
+   "GAP-001-67",
+   "GAP-001-60"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-66",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-018-01",
+   "UC-018-02",
+   "UC-022-01",
+   "UC-022-02",
+   "UC-022-03",
+   "UC-017-01"
+  ],
+  "current_state": "Aucune action ni sujet Agentforce.",
+  "target_state": "GenAiFunctions (Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif et variantes DH_*Action), quatre GenAiPlugin de sujets (Facturation, Incident_Technique, Question_Produit, Demande_Commerciale) et GenAiPlannerBundle DH_Support_Agent_Planner.",
+  "gap_description": "Créer les fonctions, plugins et planificateur dans l'ordre de déploiement défini. Aucune action de remboursement, d'avoir, de remise ou d'envoi d'email ne doit être déclarée. Les deux inventaires du design nomment les fonctions différemment : retenir un seul jeu.",
+  "complexity": "HIGH",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-59",
+   "GAP-001-60",
+   "GAP-001-50",
+   "GAP-001-51",
+   "GAP-001-65"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-67",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-017-01",
+   "UC-017-02",
+   "UC-018-01",
+   "UC-018-02",
+   "UC-015-01"
+  ],
+  "current_state": "Aucun agent Agentforce.",
+  "target_state": "AiAuthoringBundle DH_Support_Agent (Agent Script .agent) : variables d'état, bloc d'entrée déterministe, 4 sujets, transitions déclarées, règle déterministe d'engagements interdits, fail-closed, utilisateur d'exécution 'DH Agentforce Agent'.",
+  "gap_description": "Rédiger, valider (sf agent validate authoring-bundle) et publier l'Agent Script, après création de l'utilisateur d'exécution. Pas de canal Messaging ni de chat client.",
+  "complexity": "HIGH",
+  "effort_days": 5,
+  "dependencies": [
+   "GAP-001-66",
+   "GAP-001-34",
+   "GAP-001-68"
+  ],
+  "assigned_agent": "Raj"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

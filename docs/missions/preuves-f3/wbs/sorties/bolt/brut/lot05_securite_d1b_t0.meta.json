@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot05_securite_d1b_t0",
+ "duree_s": 50.1,
+ "finish_reason": "stop",
+ "prompt_tokens": 6597,
+ "completion_tokens": 3460,
+ "max_tokens": 32000
+}

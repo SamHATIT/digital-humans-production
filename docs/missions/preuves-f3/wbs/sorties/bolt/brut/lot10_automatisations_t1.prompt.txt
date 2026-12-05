@@ -1,0 +1,705 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Automatisations — flows, Apex, SLA
+Composants à couvrir (TOUS, sans exception) :
+- Case_VR_Qualification_Required (ValidationRule)
+- Case_VR_Offer_Frozen (ValidationRule)
+- Case_VR_AI_Status_Required_On_Close (ValidationRule)
+- Case_VR_AI_Rejection_Reason_Required (ValidationRule)
+- Prevent_Edit_Anonymized_Case (ValidationRule)
+- Lead_VR_Protect_Qualification (ValidationRule)
+- Knowledge_VR_Theme_Content_Required (ValidationRule)
+- DH_Case_BeforeInsert_Intake (Flow)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### Case_VR_Qualification_Required (ValidationRule)
+{
+ "object": "Case",
+ "name": "Case_VR_Qualification_Required",
+ "formula_summary": "ISCHANGED(Status) && ISPICKVAL(PRIORVALUE(Status),'Nouvelle') && NOT(ISPICKVAL(Status,'Nouvelle')) && (ISBLANK(TEXT(Category__c)) || ISBLANK(TEXT(Offre_Souscrite__c)) || ISBLANK(TEXT(Priority)) || ISBLANK(DH_Project_Id__c))",
+ "message": "Renseignez la catégorie, l'offre du client, la priorité et l'identifiant projet Digital·Humans avant de prendre la requête en charge."
+}
+### Case_VR_Offer_Frozen (ValidationRule)
+{
+ "object": "Case",
+ "name": "Case_VR_Offer_Frozen",
+ "formula_summary": "NOT(ISNEW()) && ISCHANGED(Offre_Souscrite__c) && NOT(ISBLANK(PRIORVALUE(Offre_Souscrite__c))) && NOT($Permission.Bypass_Offer_Freeze)",
+ "message": "L'offre du client est figée à la création de la requête et ne peut plus être modifiée."
+}
+### Case_VR_AI_Status_Required_On_Close (ValidationRule)
+{
+ "object": "Case",
+ "name": "Case_VR_AI_Status_Required_On_Close",
+ "rule_name": "Case_VR_AI_Status_Required_On_Close",
+ "formula_summary": "ISCHANGED(Status) && IsClosed && AI_Has_Proposal__c && ISBLANK(TEXT(AI_Response_Status__c)) && NOT($Permission.Bypass_AI_Status_On_Close)",
+ "formula": "AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))",
+ "message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+ "error_message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+ "notes": "Révisée suite au retour client : la règle ne s'évalue plus qu'à la transition de statut vers la clôture (ISCHANGED(Status)), afin de ne pas bloquer les mises à jour techniques de requêtes déjà closes (batch RGPD, reprise de données). Contournement réservé aux administrateurs via la Custom Permission Bypass_AI_Status_On_Close."
+}
+### Case_VR_AI_Rejection_Reason_Required (ValidationRule)
+{
+ "object": "Case",
+ "name": "Case_VR_AI_Rejection_Reason_Required",
+ "rule_name": "Case_VR_AI_Rejection_Reason_Required",
+ "formula_summary": "ISCHANGED(Status) && IsClosed && (ISPICKVAL(AI_Response_Status__c,'Rejetée') || ISPICKVAL(AI_Response_Status__c,'Modifiée substantiellement')) && ISBLANK(AI_Rejection_Reason__c) && NOT($Permission.Bypass_AI_Status_On_Close)",
+ "formula": "AND(ISCHANGED(Status), IsClosed, OR(ISPICKVAL(AI_Response_Status__c,'Rejetée'), ISPICKVAL(AI_Response_Status__c,'Modifiée substantiellement')), ISBLANK(AI_Rejection_Reason__c), NOT($Permission.Bypass_AI_Status_On_Close))",
+ "message": "Saisissez le motif du rejet ou de la modification substantielle de la réponse IA avant de clôturer la requête.",
+ "error_message": "Saisissez le motif du rejet ou de la modification substantielle de la réponse IA avant de clôturer la requête."
+}
+### Prevent_Edit_Anonymized_Case (ValidationRule)
+{
+ "object": "Case",
+ "name": "Prevent_Edit_Anonymized_Case",
+ "formula_summary": "PRIORVALUE(Is_Anonymized__c) && NOT($Permission.Bypass_GDPR_Validation)",
+ "message": "Cette requête a été anonymisée conformément au RGPD et ne peut plus être modifiée ni rouverte."
+}
+### Lead_VR_Protect_Qualification (ValidationRule)
+{
+ "object": "Lead",
+ "name": "Lead_VR_Protect_Qualification",
+ "formula_summary": "(ISCHANGED(Lead_Score__c) || ISCHANGED(Target_Tier__c)) && DATEVALUE(CreatedDate) < $CustomMetadata.Lead_Qualification_Settings__mdt.Default.Project_Go_Live_Date__c && NOT($Permission.Bypass_Lead_Qualification_Lock)",
+ "message": "Le score et le tier visé de cette piste sont protégés : ils ne peuvent pas être modifiés."
+}
+### Knowledge_VR_Theme_Content_Required (ValidationRule)
+{
+ "object": "Knowledge__kav",
+ "name": "Knowledge_VR_Theme_Content_Required",
+ "formula_summary": "ISBLANK(TEXT(Theme__c)) || ISBLANK(Content__c)",
+ "message": "Le thème et le contenu de l'article sont obligatoires."
+}
+### DH_Case_BeforeInsert_Intake (Flow)
+{
+ "api_name": "DH_Case_BeforeInsert_Intake",
+ "label": "Requête – Qualification et routage à la création",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "Before Save (création uniquement)",
+  "condition": "Aucune condition d'entrée (toutes les requêtes). Les blocs de routage par mots-clés ne s'exécutent que si Origin = 'Email' ou si OwnerId est une file. Le rattachement du contact ne s'exécute que si SuppliedEmail n'est pas vide."
+ },
+ "uc_refs": [
+  "UC-002-01",
+  "UC-004-01",
+  "UC-005-01",
+  "UC-005-02",
+  "UC-006-01",
+  "UC-007-01",
+  "UC-007-02",
+  "UC-008-01",
+  "UC-008-02",
+  "UC-009-01",
+  "UC-009-02",
+  "UC-009-03",
+  "UC-010-01",
+  "UC-027-02"
+ ],
+ "elements": [
+  {
+   "type": "Decision",
+   "name": "Dec_Contact_Deja_Rattache",
+   "conditions": [
+    {
+     "label": "Contact_Deja_Present",
+     "criteria": "$Record.ContactId IS NOT NULL (rattachement standard fait par Email-to-Case ou saisie manuelle)"
+    },
+    {
+     "label": "Email_A_Rechercher",
+     "criteria": "$Record.ContactId IS NULL AND $Record.SuppliedEmail IS NOT BLANK"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (requête interne sans email)"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Statut_Unique_Existant",
+   "purpose": "Branche Contact_Deja_Present",
+   "field_assignments": [
+    {
+     "field": "$Record.Contact_Match_Status__c",
+     "value": "Unique"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Contacts_Par_Email",
+   "object": "Contact",
+   "filter": "Email = {!$Record.SuppliedEmail}",
+   "purpose": "Branche Email_A_Rechercher : récupérer tous les contacts portant cette adresse (champs Id, AccountId, Preferred_Language__c). Stocker toutes les lignes dans colContacts."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Compter_Contacts",
+   "field_assignments": [
+    {
+     "field": "varContactCount",
+     "value": "Count(colContacts) via l'opérateur 'Equals Count'"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Resultat_Rattachement",
+   "conditions": [
+    {
+     "label": "Un_Seul_Contact",
+     "criteria": "varContactCount = 1"
+    },
+    {
+     "label": "Plusieurs_Contacts",
+     "criteria": "varContactCount > 1"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (0 contact)"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Rattachement_Unique",
+   "purpose": "Branche Un_Seul_Contact",
+   "field_assignments": [
+    {
+     "field": "$Record.ContactId",
+     "source": "colContacts[0].Id"
+    },
+    {
+     "field": "$Record.AccountId",
+     "source": "colContacts[0].AccountId"
+    },
+    {
+     "field": "$Record.Contact_Match_Status__c",
+     "value": "Unique"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Rattachement_Multiple",
+   "purpose": "Branche Plusieurs_Contacts : aucun rattachement automatique",
+   "field_assignments": [
+    {
+     "field": "$Record.Contact_Match_Status__c",
+     "value": "Multiple"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Rattachement_Aucun",
+   "purpose": "Branche Default : aucun contact n'est créé et SuppliedEmail est conservé",
+   "field_assignments": [
+    {
+     "field": "$Record.Contact_Match_Status__c",
+     "value": "Aucun"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Contact_Langue",
+   "object": "Contact",
+   "filter": "Id = {!$Record.ContactId} (exécuté seulement si ContactId n'est pas nul)",
+   "purpose": "Lire Preferred_Language__c pour fixer la langue de la requête."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Compte_Offre",
+   "object": "Account",
+   "filter": "Id = {!$Record.AccountId} (exécuté seulement si AccountId n'est pas nul)",
+   "purpose": "Lire Account.Offre__c, le champ existant réutilisé (AD-01)."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Offre_Et_Langue",
+   "field_assignments": [
+    {
+     "field": "$Record.Offre_Souscrite__c",
+     "source": "Get_Compte_Offre.Offre__c (vide si pas de compte, sans erreur)"
+    },
+    {
+     "field": "varOffre",
+     "source": "Get_Compte_Offre.Offre__c"
+    },
+    {
+     "field": "$Record.Case_Language__c",
+     "source": "IF(Get_Contact_Langue.Preferred_Language__c = 'en', 'en', 'fr')"
+    },
+    {
+     "field": "$Record.AI_Draft_Status__c",
+     "value": "Non générée"
+    },
+    {
+     "field": "$Record.AI_Classification_Status__c",
+     "value": "En attente"
+    },
+    {
+     "field": "varTexteRecherche",
+     "source": "LOWER({!$Record.Subject} & ' ' & BLANKVALUE({!$Record.Description}, ''))"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Parametre_Offre",
+   "object": "Offer_SLA_Setting__mdt",
+   "filter": "Offer__c = {!varOffre}. Si aucun résultat, un second Get Records lit l'enregistrement dont DeveloperName = 'Free' et positionne varOffreInconnue = true.",
+   "purpose": "Lire Default_Priority__c, Routing_Priority__c, Entitlement_Name__c, Blocking_Entitlement_Name__c et Business_Hours_Name__c."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Regles_Offre",
+   "object": "Case_Routing_Rule__c",
+   "filter": "Is_Active__c = true AND Applicable_Offer__c = {!varOffre} (ignoré si varOffre est vide, c'est-à-dire sans contact ni compte connu), tri par Priority_Order__c croissant",
+   "purpose": "Évaluer d'abord les règles spécifiques à l'offre (BR-008)."
+  },
+  {
+   "type": "Loop",
+   "name": "Loop_Regles_Offre",
+   "purpose": "Parcourir colReglesOffre. Sortir dès la première règle trouvée, l'ordre croissant garantissant que Priority_Order__c le plus bas l'emporte."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_MotCle_Offre",
+   "conditions": [
+    {
+     "label": "MotCle_Trouve",
+     "criteria": "fx_MotCleOffre = CONTAINS({!varTexteRecherche}, LOWER(TRIM({!Loop_Regles_Offre.Keyword__c}))) AND varRegleRetenue IS NULL"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Regle_Offre_Retenue",
+   "field_assignments": [
+    {
+     "field": "varRegleRetenue",
+     "source": "Loop_Regles_Offre (enregistrement courant)"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Regles_Generiques",
+   "object": "Case_Routing_Rule__c",
+   "filter": "Is_Active__c = true AND Applicable_Offer__c IS NULL, tri par Priority_Order__c croissant (exécuté uniquement si varRegleRetenue est nul)",
+   "purpose": "Repli sur les règles génériques."
+  },
+  {
+   "type": "Loop",
+   "name": "Loop_Regles_Generiques",
+   "purpose": "Même logique que Loop_Regles_Offre, avec la Decision Dec_MotCle_Generique et l'Assignment Asg_Regle_Generique_Retenue."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Categorie_Priorite",
+   "field_assignments": [
+    {
+     "field": "$Record.Category__c",
+     "source": "IF(varRegleRetenue IS NULL, 'Autre', varRegleRetenue.Target_Category__c)"
+    },
+    {
+     "field": "$Record.Matched_Routing_Rule__c",
+     "source": "varRegleRetenue.Id"
+    },
+    {
+     "field": "varRangRegle",
+     "source": "CASE(varRegleRetenue.Target_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 0)"
+    },
+    {
+     "field": "varRangOffre",
+     "source": "CASE(Get_Parametre_Offre.Default_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 2)"
+    },
+    {
+     "field": "$Record.Priority",
+     "source": "CASE(MAX(varRangRegle, varRangOffre), 3, 'High', 1, 'Low', 'Medium')"
+    },
+    {
+     "field": "$Record.Routing_Priority__c",
+     "source": "MIN(CASE(varRegleRetenue.Target_Priority__c, 'High', 1, 'Medium', 3, 'Low', 5, 3), BLANKVALUE(Get_Parametre_Offre.Routing_Priority__c, 3))"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Parametre_File",
+   "object": "Support_Queue_Setting__mdt",
+   "filter": "Category__c = {!$Record.Category__c}",
+   "purpose": "Obtenir Queue_Developer_Name__c (ex. Support_Facturation)."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_File_Cible",
+   "object": "Group",
+   "filter": "Type = 'Queue' AND DeveloperName = {!Get_Parametre_File.Queue_Developer_Name__c}",
+   "purpose": "Résoudre la file cible en Id."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_File_Trouvee",
+   "conditions": [
+    {
+     "label": "File_OK",
+     "criteria": "Get_File_Cible.Id IS NOT NULL AND $Record.Category__c <> 'Autre'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (file introuvable ou catégorie 'Autre')"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Proprietaire_File",
+   "purpose": "Branche File_OK",
+   "field_assignments": [
+    {
+     "field": "$Record.OwnerId",
+     "source": "Get_File_Cible.Id"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_File_Repli",
+   "object": "Group",
+   "filter": "Type = 'Queue' AND DeveloperName = (Support_Queue_Setting__mdt où Category__c = 'Autre', Queue_Developer_Name__c = 'Support_General')",
+   "purpose": "Branche Default : file de triage."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Repli_General",
+   "field_assignments": [
+    {
+     "field": "$Record.OwnerId",
+     "source": "Get_File_Repli.Id"
+    },
+    {
+     "field": "$Record.Routing_Error__c",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Incident_Bloquant",
+   "conditions": [
+    {
+     "label": "Enterprise_Bloquant",
+     "criteria": "varOffre = 'Enterprise' AND $Record.Severity__c = 'Bloquant'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Nom_Entitlement",
+   "field_assignments": [
+    {
+     "field": "varNomEntitlement",
+     "source": "IF(Enterprise_Bloquant, Get_Parametre_Offre.Blocking_Entitlement_Name__c, Get_Parametre_Offre.Entitlement_Name__c)"
+    },
+    {
+     "field": "varNomHeuresOuvrees",
+     "source": "IF(Enterprise_Bloquant, 'Support 24/7', Get_Parametre_Offre.Business_Hours_Name__c)"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Entitlement",
+   "object": "Entitlement",
+   "filter": "Name = {!varNomEntitlement} AND Status = 'Active' AND Account.Name = 'Digital·Humans – Référentiel SLA'",
+   "purpose": "Retrouver l'Entitlement de référence (AD-07)."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Heures_Ouvrees",
+   "object": "BusinessHours",
+   "filter": "Name = {!varNomHeuresOuvrees} AND IsActive = true",
+   "purpose": "Heures ouvrées : 'Support Standard' ou 'Support 24/7'."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_SLA",
+   "field_assignments": [
+    {
+     "field": "$Record.EntitlementId",
+     "source": "Get_Entitlement.Id"
+    },
+    {
+     "field": "$Record.BusinessHoursId",
+     "source": "Get_Heures_Ouvrees.Id"
+    },
+    {
+     "field": "$Record.Is_Blocking_24_7__c",
+     "source": "Enterprise_Bloquant (true/false)"
+    },
+    {
+     "field": "$Record.SLA_To_Verify__c",
+     "source": "OR(varOffreInconnue, ISBLANK(varOffre))"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Les Get Records ne lèvent pas d'erreur s'ils ne trouvent rien : chaque résultat nul est testé et dirigé vers un repli (Free, Support_General, 'Autre'). Aucun DML n'est fait dans ce Flow, donc aucun chemin d'erreur ne peut annuler la création d'une requête Email-to-Case. Ce point est indispensable pour garantir 100 % d'emails transformés en requête. Une exception inattendue dans le Flow est remontée par l'email d'erreur Flow, adressé au groupe d'administrateurs DH_Support_Admins (paramètre Process Automation Settings)."
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-19",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-013-01",
+   "UC-014-01",
+   "UC-014-02",
+   "UC-027-01"
+  ],
+  "current_state": "Lightning Knowledge non activé, aucun article.",
+  "target_state": "Lightning Knowledge activé (langue maître fr, traduction en_US), Knowledge__kav avec type d'enregistrement FAQ_Support, champs Theme__c, Content__c (Html 32768) et Applicable_Offers__c (multiselect), groupe de catégories de données 'Support', canal 'Application interne' et règle Knowledge_VR_Theme_Content_Required.",
+  "gap_description": "Activer Knowledge, configurer les langues et les catégories de données, créer le type d'article, ses champs et sa règle de validation. Configurer le composant Knowledge et la liste associée CaseArticle.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-20",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-004-01",
+   "UC-004-02",
+   "UC-005-02"
+  ],
+  "current_state": "Aucune règle de validation personnalisée.",
+  "target_state": "Règles Case_VR_Qualification_Required (Nouvelle → En cours exige Category__c, Offre_Souscrite__c, Priority, DH_Project_Id__c) et Case_VR_Offer_Frozen (gel de Offre_Souscrite__c, contournement par $Permission.Bypass_Offer_Freeze).",
+  "gap_description": "Créer les deux règles avec leurs messages français. L'offre reste saisissable une seule fois si elle était vide à la création.",
+  "complexity": "LOW",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-05",
+   "GAP-001-32"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-21",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-023-02",
+   "UC-026-02"
+  ],
+  "current_state": "Aucune règle de validation personnalisée.",
+  "target_state": "Règles Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required (évaluées à la transition de statut vers la clôture, contournement Bypass_AI_Status_On_Close) et Prevent_Edit_Anonymized_Case (contournement Bypass_GDPR_Validation).",
+  "gap_description": "Créer les trois règles de validation. Elles garantissent la mesure du KPI d'acceptation IA et l'immuabilité des requêtes anonymisées.",
+  "complexity": "LOW",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-07",
+   "GAP-001-09",
+   "GAP-001-32"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-23",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-028-01"
+  ],
+  "current_state": "Lead standard avec Lead_Score__c et Target_Tier__c présumés existants.",
+  "target_state": "Règle Lead_VR_Protect_Qualification (aucun champ ni flow sur Lead), contournement par Bypass_Lead_Qualification_Lock, date issue de Lead_Qualification_Settings__mdt.",
+  "gap_description": "Créer uniquement la règle de protection. Vérifier lors de l'audit que Lead_Score__c et Target_Tier__c existent.",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-17",
+   "GAP-001-32"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-36",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-001-01",
+   "UC-002-01",
+   "UC-004-01",
+   "UC-005-01",
+   "UC-006-01",
+   "UC-007-01",
+   "UC-007-02",
+   "UC-008-01",
+   "UC-008-02",
+   "UC-009-01",
+   "UC-009-02",
+   "UC-009-03",
+   "UC-010-01",
+   "UC-027-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_BeforeInsert_Intake (before save, création, Trigger Order 10) : rattachement du contact par SuppliedEmail, offre figée et langue, valeurs par défaut IA, règles de routage par offre puis génériques, catégorie, priorité, Routing_Priority__c, file cible avec repli Support_General, Entitlement, BusinessHours, Is_Blocking_24_7__c, SLA_To_Verify__c.",
+  "gap_description": "Construire le Flow le plus critique (jusqu'à 9 Get Records, aucun DML ni requête en boucle, repli sur chaque branche). Il doit garantir 100 % d'emails transformés en requêtes et rester sous 50 SOQL pour 200 requêtes. Les champs lus dans Offer_SLA_Setting__mdt doivent être alignés avec le modèle.",
+  "complexity": "HIGH",
+  "effort_days": 8,
+  "dependencies": [
+   "GAP-001-05",
+   "GAP-001-06",
+   "GAP-001-10",
+   "GAP-001-16",
+   "GAP-001-17",
+   "GAP-001-18",
+   "GAP-001-26",
+   "GAP-001-27",
+   "GAP-001-03",
+   "GAP-001-02"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-37",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-007-01",
+   "UC-007-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_Offer_Priority_Assignment (before create, ordre 2 dans Flow Trigger Explorer, condition Priority IS NULL) lisant Offer_Priority__mdt, repli Medium avec SLA_To_Verify__c = true.",
+  "gap_description": "Créer ce filet de sécurité et fixer l'ordre d'exécution derrière DH_Case_BeforeInsert_Intake. Il ne modifie jamais une priorité déjà calculée. Documenter l'exception au principe du Flow unique.",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-36",
+   "GAP-001-16"
+  ],
+  "assigned_agent": "Raj"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

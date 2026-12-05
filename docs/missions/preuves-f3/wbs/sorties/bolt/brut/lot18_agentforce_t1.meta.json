@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot18_agentforce_t1",
+ "duree_s": 183.9,
+ "finish_reason": "stop",
+ "prompt_tokens": 6425,
+ "completion_tokens": 10285,
+ "max_tokens": 32000
+}

@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot02_donnees_d1_t1",
+ "duree_s": 597.0,
+ "finish_reason": "length",
+ "prompt_tokens": 20385,
+ "completion_tokens": 32000,
+ "max_tokens": 32000
+}

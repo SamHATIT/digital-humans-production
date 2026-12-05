@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot20_interface_d1_t0",
+ "duree_s": 33.0,
+ "finish_reason": "stop",
+ "prompt_tokens": 4421,
+ "completion_tokens": 2577,
+ "max_tokens": 32000
+}

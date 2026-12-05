@@ -5,7 +5,8 @@ Bolt reçoit la liste de tous les noms du projet (pour les dépendances) et prod
 pour des composants d'autres lots. Règle : dans les phases 1 à 5 (une par catégorie), une tâche qui
 a au moins un composant de l'inventaire et AUCUN de la catégorie de sa phase
 est retirée ; une tâche sans composant inventorié est gardée et comptée à part. Les dépendances vers une tâche
-retirée sont reportées sur la tâche restante qui porte le même composant, sinon supprimées.
+retirée sont reportées sur la tâche restante qui porte le même composant (jamais vers une
+catégorie postérieure, même règle que l'assembleur), sinon supprimées.
 Tout est journalisé ; rien n'est retiré de la phase transverse.
 
 Usage : python filtrer_hors_lot.py sorties/bolt/wbs_bolt.json sorties/bolt/wbs_bolt_filtre.json
@@ -42,6 +43,7 @@ def main(entree, sortie):
                 garde.append(t)
         ph["tasks"] = garde
     restantes = [t for ph in wbs["phases"] for t in ph["tasks"]]
+    rang = {t["id"]: k for k, ph in enumerate(wbs["phases"]) for t in ph["tasks"]}
     porteur = {}
     for t in restantes:
         for n in t.get("components", []):
@@ -53,8 +55,20 @@ def main(entree, sortie):
             if d not in retirees:
                 nouv.add(d)
                 continue
-            cibles = {porteur[str(n).lower()] for n in retirees[d].get("components", [])
-                      if str(n).lower() in porteur} - {t["id"]}
+            propres = {str(n).lower() for n in t.get("components", [])}
+            comps_d = {str(n).lower() for n in retirees[d].get("components", [])}
+            if propres & comps_d:
+                # la tâche retirée était un doublon de celle-ci (elle porte un même composant) : pas de
+                # report, sinon les tâches sœurs dépendraient l'une de l'autre (cycles)
+                supprimees += 1
+                journal.append(f"{t['id']} : dépendance {d} supprimée (doublon hors lot de cette tâche)")
+                continue
+            cibles = {porteur[n] for n in comps_d if n in porteur} - {t["id"]}
+            # même règle que l'assembleur : pas de dépendance vers une catégorie postérieure
+            tardives = {c for c in cibles if rang[c] > rang[t["id"]]}
+            if tardives:
+                journal.append(f"{t['id']} : report de {d} vers {sorted(tardives)} écarté (catégorie postérieure)")
+            cibles -= tardives
             if cibles:
                 nouv |= cibles
                 reportees += 1

@@ -1,0 +1,2028 @@
+{
+  "tasks": [
+    {
+      "local_id": "X1",
+      "name": "Test unitaire DH_CaseEntitlementService",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_CaseEntitlementService"],
+      "depends_on_tasks": ["TASK-112"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_CaseEntitlementServiceTest",
+        "test_scenarios": [
+          "Test de l'assignation d'entitlement selon l'offre du cas",
+          "Test de la récupération des entitlements actifs pour un contact",
+          "Test de la gestion des entitlements bloquants",
+          "Test de la mise à jour des entitlements lors de la modification du cas"
+        ],
+        "coverage_target": 85,
+        "assertions_per_test": 3
+      },
+      "deliverables": ["Classe de test DH_CaseEntitlementServiceTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_CaseEntitlementService passent avec >85% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X2",
+      "name": "Test unitaire EmailMessageTrigger",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["EmailMessageTrigger"],
+      "depends_on_tasks": ["TASK-101"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "EmailMessageTriggerTest",
+        "test_scenarios": [
+          "Test de création de cas à partir d'un email entrant",
+          "Test de mise à jour de cas existant avec email",
+          "Test de gestion des erreurs de parsing d'email",
+          "Test de la logique de routage par email"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test EmailMessageTriggerTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de EmailMessageTrigger passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X3",
+      "name": "Test unitaire CaseCommentTrigger",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseCommentTrigger"],
+      "depends_on_tasks": ["TASK-102"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseCommentTriggerTest",
+        "test_scenarios": [
+          "Test de création de commentaire sur un cas",
+          "Test de mise à jour de commentaire existant",
+          "Test de suppression de commentaire",
+          "Test de la logique de notification par commentaire"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseCommentTriggerTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseCommentTrigger passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X4",
+      "name": "Test unitaire ContentDocumentLinkTrigger",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["ContentDocumentLinkTrigger"],
+      "depends_on_tasks": ["TASK-103"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "ContentDocumentLinkTriggerTest",
+        "test_scenarios": [
+          "Test de création de lien de document sur un cas",
+          "Test de mise à jour de lien de document existant",
+          "Test de suppression de lien de document",
+          "Test de la logique de gestion des documents"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test ContentDocumentLinkTriggerTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de ContentDocumentLinkTrigger passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X5",
+      "name": "Test unitaire CaseMilestoneCompletionService",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseMilestoneCompletionService"],
+      "depends_on_tasks": ["TASK-100"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseMilestoneCompletionServiceTest",
+        "test_scenarios": [
+          "Test de la complétion d'un jalon SLA",
+          "Test de la création d'un jalon de violation SLA",
+          "Test de la création d'un jalon d'avertissement SLA",
+          "Test de la gestion des dates de jalon"
+        ],
+        "coverage_target": 85,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseMilestoneCompletionServiceTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseMilestoneCompletionService passent avec >85% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X6",
+      "name": "Test unitaire KnowledgeSearchAction",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["KnowledgeSearchAction"],
+      "depends_on_tasks": ["TASK-104"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "KnowledgeSearchActionTest",
+        "test_scenarios": [
+          "Test de recherche d'articles de base de connaissances",
+          "Test de filtrage par catégorie",
+          "Test de gestion des résultats vides",
+          "Test de la logique de recherche par mot-clé"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test KnowledgeSearchActionTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de KnowledgeSearchAction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X7",
+      "name": "Test unitaire CustomerOfferAction",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CustomerOfferAction"],
+      "depends_on_tasks": ["TASK-104"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CustomerOfferActionTest",
+        "test_scenarios": [
+          "Test de récupération des offres client",
+          "Test de filtrage par statut d'offre",
+          "Test de gestion des offres expirées",
+          "Test de la logique de proposition d'offre"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CustomerOfferActionTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CustomerOfferAction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X8",
+      "name": "Test unitaire ResponseProposalAction",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["ResponseProposalAction"],
+      "depends_on_tasks": ["TASK-105"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "ResponseProposalActionTest",
+        "test_scenarios": [
+          "Test de création de proposition de réponse",
+          "Test de mise à jour de proposition existante",
+          "Test de gestion des rejets de proposition",
+          "Test de la logique de validation de proposition"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test ResponseProposalActionTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de ResponseProposalAction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X9",
+      "name": "Test unitaire AIGuardrailValidator",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["AIGuardrailValidator"],
+      "depends_on_tasks": ["TASK-105"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "AIGuardrailValidatorTest",
+        "test_scenarios": [
+          "Test de validation des garde-rails d'IA",
+          "Test de détection des violations de garde-rails",
+          "Test de gestion des engagements interdits",
+          "Test de la logique de validation des contraintes"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test AIGuardrailValidatorTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de AIGuardrailValidator passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X10",
+      "name": "Test unitaire CaseClassificationAction",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseClassificationAction"],
+      "depends_on_tasks": ["TASK-106"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseClassificationActionTest",
+        "test_scenarios": [
+          "Test de classification automatique d'un cas",
+          "Test de mise à jour de la classification existante",
+          "Test de gestion des classifications par défaut",
+          "Test de la logique de catégorisation"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseClassificationActionTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseClassificationAction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X11",
+      "name": "Test unitaire AIProposalHashAction",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["AIProposalHashAction"],
+      "depends_on_tasks": ["TASK-105"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "AIProposalHashActionTest",
+        "test_scenarios": [
+          "Test de génération de hash de proposition",
+          "Test de vérification de l'intégrité du hash",
+          "Test de gestion des collisions de hash",
+          "Test de la logique de traçabilité des propositions"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test AIProposalHashActionTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de AIProposalHashAction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X12",
+      "name": "Test unitaire CaseEmailDefaultsHandler",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseEmailDefaultsHandler"],
+      "depends_on_tasks": ["TASK-107"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseEmailDefaultsHandlerTest",
+        "test_scenarios": [
+          "Test de configuration des valeurs par défaut d'email",
+          "Test de gestion des préférences d'email",
+          "Test de la logique de routage d'email",
+          "Test de la gestion des destinataires"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseEmailDefaultsHandlerTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseEmailDefaultsHandler passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X13",
+      "name": "Test unitaire CaseAnonymizationBatch",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseAnonymizationBatch"],
+      "depends_on_tasks": ["TASK-108"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseAnonymizationBatchTest",
+        "test_scenarios": [
+          "Test de l'exécution du batch d'anonymisation",
+          "Test de la gestion des dates d'anonymisation",
+          "Test de la gestion des cas en hold juridique",
+          "Test de la logique de conformité RGPD"
+        ],
+        "coverage_target": 85,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseAnonymizationBatchTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseAnonymizationBatch passent avec >85% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X14",
+      "name": "Test unitaire CaseAnonymizationScheduler",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["CaseAnonymizationScheduler"],
+      "depends_on_tasks": ["TASK-108"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "CaseAnonymizationSchedulerTest",
+        "test_scenarios": [
+          "Test de la planification du batch d'anonymisation",
+          "Test de la gestion des déclencheurs de planification",
+          "Test de la gestion des erreurs de planification",
+          "Test de la logique de planification"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test CaseAnonymizationSchedulerTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de CaseAnonymizationScheduler passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X15",
+      "name": "Test unitaire DH_CaseEntitlementServiceTest",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_CaseEntitlementServiceTest"],
+      "depends_on_tasks": ["TASK-115"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_CaseEntitlementServiceTest",
+        "test_scenarios": [
+          "Test de l'assignation d'entitlement selon l'offre du cas",
+          "Test de la récupération des entitlements actifs pour un contact",
+          "Test de la gestion des entitlements bloquants",
+          "Test de la mise à jour des entitlements lors de la modification du cas"
+        ],
+        "coverage_target": 85,
+        "assertions_per_test": 3
+      },
+      "deliverables": ["Classe de test DH_CaseEntitlementServiceTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_CaseEntitlementServiceTest passent avec >85% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X16",
+      "name": "Test unitaire Lire_Offre_Client",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["Lire_Offre_Client"],
+      "depends_on_tasks": ["TASK-123"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Lire_Offre_ClientTest",
+        "test_scenarios": [
+          "Test de lecture des offres client",
+          "Test de filtrage par statut d'offre",
+          "Test de gestion des offres expirées",
+          "Test de la logique de récupération d'offre"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test Lire_Offre_ClientTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de Lire_Offre_Client passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X17",
+      "name": "Test unitaire Rechercher_Articles_Knowledge",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["Rechercher_Articles_Knowledge"],
+      "depends_on_tasks": ["TASK-124"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Rechercher_Articles_KnowledgeTest",
+        "test_scenarios": [
+          "Test de recherche d'articles de base de connaissances",
+          "Test de filtrage par catégorie",
+          "Test de gestion des résultats vides",
+          "Test de la logique de recherche par mot-clé"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test Rechercher_Articles_KnowledgeTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de Rechercher_Articles_Knowledge passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X18",
+      "name": "Test unitaire Enregistrer_Proposition_Reponse",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["Enregistrer_Proposition_Reponse"],
+      "depends_on_tasks": ["TASK-127"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Enregistrer_Proposition_ReponseTest",
+        "test_scenarios": [
+          "Test d'enregistrement de proposition de réponse",
+          "Test de mise à jour de proposition existante",
+          "Test de gestion des rejets de proposition",
+          "Test de la logique de validation de proposition"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test Enregistrer_Proposition_ReponseTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de Enregistrer_Proposition_Reponse passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X19",
+      "name": "Test unitaire Escalader_Engagement_Interdit",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["Escalader_Engagement_Interdit"],
+      "depends_on_tasks": ["TASK-128"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Escalader_Engagement_InterditTest",
+        "test_scenarios": [
+          "Test d'escalade d'engagement interdit",
+          "Test de gestion des engagements interdits",
+          "Test de notification d'escalade",
+          "Test de la logique d'escalade"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test Escalader_Engagement_InterditTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de Escalader_Engagement_Interdit passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X20",
+      "name": "Test unitaire Enregistrer_Sujet_Actif",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["Enregistrer_Sujet_Actif"],
+      "depends_on_tasks": ["TASK-129"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Enregistrer_Sujet_ActifTest",
+        "test_scenarios": [
+          "Test d'enregistrement de sujet actif",
+          "Test de gestion des transitions de sujet",
+          "Test de la logique de suivi de sujet",
+          "Test de la gestion des sujets précédents"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test Enregistrer_Sujet_ActifTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de Enregistrer_Sujet_Actif passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X21",
+      "name": "Test unitaire DH_Topic_Facturation",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_Topic_Facturation"],
+      "depends_on_tasks": ["TASK-130"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Topic_FacturationTest",
+        "test_scenarios": [
+          "Test de gestion du sujet facturation",
+          "Test de la logique de routage par sujet",
+          "Test de la gestion des demandes de facturation",
+          "Test de la validation des sujets"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test DH_Topic_FacturationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_Topic_Facturation passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X22",
+      "name": "Test unitaire DH_Topic_Incident_Technique",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_Topic_Incident_Technique"],
+      "depends_on_tasks": ["TASK-131"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Topic_Incident_TechniqueTest",
+        "test_scenarios": [
+          "Test de gestion du sujet incident technique",
+          "Test de la logique de routage par sujet",
+          "Test de la gestion des incidents techniques",
+          "Test de la validation des sujets"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test DH_Topic_Incident_TechniqueTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_Topic_Incident_Technique passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X23",
+      "name": "Test unitaire DH_Topic_Question_Produit",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_Topic_Question_Produit"],
+      "depends_on_tasks": ["TASK-132"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Topic_Question_ProduitTest",
+        "test_scenarios": [
+          "Test de gestion du sujet question produit",
+          "Test de la logique de routage par sujet",
+          "Test de la gestion des questions produit",
+          "Test de la validation des sujets"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test DH_Topic_Question_ProduitTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_Topic_Question_Produit passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X24",
+      "name": "Test unitaire DH_Topic_Demande_Commerciale",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_Topic_Demande_Commerciale"],
+      "depends_on_tasks": ["TASK-133"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Topic_Demande_CommercialeTest",
+        "test_scenarios": [
+          "Test de gestion du sujet demande commerciale",
+          "Test de la logique de routage par sujet",
+          "Test de la gestion des demandes commerciales",
+          "Test de la validation des sujets"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test DH_Topic_Demande_CommercialeTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_Topic_Demande_Commerciale passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X25",
+      "name": "Test unitaire DH_Support_Agent",
+      "task_type": "test_unit",
+      "assigned_agent": "Elena",
+      "components": ["DH_Support_Agent"],
+      "depends_on_tasks": ["TASK-134"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Support_AgentTest",
+        "test_scenarios": [
+          "Test de gestion du agent support",
+          "Test de la logique de routage par agent",
+          "Test de la gestion des permissions d'agent",
+          "Test de la validation des agents"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test DH_Support_AgentTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests unitaires de DH_Support_Agent passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test unitaire Apex avec mock des dépendances"
+    },
+    {
+      "local_id": "X26",
+      "name": "Test d'intégration Flow DH_SLA_Free",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Free"],
+      "depends_on_tasks": ["TASK-036"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_FreeIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec SLA Free",
+          "Test de calcul des dates SLA Free",
+          "Test de la gestion des milestones SLA Free",
+          "Test de la validation des SLA Free"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_FreeIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Free passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X27",
+      "name": "Test d'intégration Flow DH_SLA_Pro",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Pro"],
+      "depends_on_tasks": ["TASK-036"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_ProIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec SLA Pro",
+          "Test de calcul des dates SLA Pro",
+          "Test de la gestion des milestones SLA Pro",
+          "Test de la validation des SLA Pro"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_ProIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Pro passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X28",
+      "name": "Test d'intégration Flow DH_SLA_Team",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Team"],
+      "depends_on_tasks": ["TASK-036"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_TeamIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec SLA Team",
+          "Test de calcul des dates SLA Team",
+          "Test de la gestion des milestones SLA Team",
+          "Test de la validation des SLA Team"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_TeamIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Team passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X29",
+      "name": "Test d'intégration Flow DH_SLA_Enterprise",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Enterprise"],
+      "depends_on_tasks": ["TASK-036"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_EnterpriseIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec SLA Enterprise",
+          "Test de calcul des dates SLA Enterprise",
+          "Test de la gestion des milestones SLA Enterprise",
+          "Test de la validation des SLA Enterprise"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_EnterpriseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Enterprise passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X30",
+      "name": "Test d'intégration Flow DH_SLA_Enterprise_Bloquant",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Enterprise_Bloquant"],
+      "depends_on_tasks": ["TASK-036"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_Enterprise_BloquantIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec SLA Enterprise Bloquant",
+          "Test de calcul des dates SLA Enterprise Bloquant",
+          "Test de la gestion des milestones SLA Enterprise Bloquant",
+          "Test de la validation des SLA Enterprise Bloquant"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_Enterprise_BloquantIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Enterprise_Bloquant passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X31",
+      "name": "Test d'intégration Flow DH_Case_BeforeInsert_Intake",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_BeforeInsert_Intake"],
+      "depends_on_tasks": ["TASK-037"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_BeforeInsert_IntakeIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas avec intake",
+          "Test de la logique de routage initial",
+          "Test de la gestion des entitlements",
+          "Test de la validation des données d'entrée"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_BeforeInsert_IntakeIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_BeforeInsert_Intake passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X32",
+      "name": "Test d'intégration Flow DH_Case_BeforeUpdate_Tracking",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_BeforeUpdate_Tracking"],
+      "depends_on_tasks": ["TASK-038"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_BeforeUpdate_TrackingIntegrationTest",
+        "test_scenarios": [
+          "Test de mise à jour de cas avec tracking",
+          "Test de la logique de suivi des modifications",
+          "Test de la gestion des changements de statut",
+          "Test de la validation des mises à jour"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_BeforeUpdate_TrackingIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_BeforeUpdate_Tracking passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X33",
+      "name": "Test d'intégration Flow DH_Case_AfterInsert_Followup",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_AfterInsert_Followup"],
+      "depends_on_tasks": ["TASK-083"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_AfterInsert_FollowupIntegrationTest",
+        "test_scenarios": [
+          "Test de création de suivi après insertion de cas",
+          "Test de la logique de notification de suivi",
+          "Test de la gestion des tâches de suivi",
+          "Test de la validation des suivis"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_AfterInsert_FollowupIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_AfterInsert_Followup passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X34",
+      "name": "Test d'intégration Flow DH_Case_AfterUpdate_SLA_Warning",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_AfterUpdate_SLA_Warning"],
+      "depends_on_tasks": ["TASK-084"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_AfterUpdate_SLA_WarningIntegrationTest",
+        "test_scenarios": [
+          "Test de création d'avertissement SLA",
+          "Test de la logique de notification d'avertissement",
+          "Test de la gestion des seuils d'avertissement",
+          "Test de la validation des avertissements"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_AfterUpdate_SLA_WarningIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_AfterUpdate_SLA_Warning passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X35",
+      "name": "Test d'intégration Flow DH_Case_AfterUpdate_SLA_Breach",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_AfterUpdate_SLA_Breach"],
+      "depends_on_tasks": ["TASK-085"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_AfterUpdate_SLA_BreachIntegrationTest",
+        "test_scenarios": [
+          "Test de création de violation SLA",
+          "Test de la logique de notification de violation",
+          "Test de la gestion des seuils de violation",
+          "Test de la validation des violations"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_AfterUpdate_SLA_BreachIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_AfterUpdate_SLA_Breach passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X36",
+      "name": "Test d'intégration Flow DH_AI_Generate_Draft",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_AI_Generate_Draft"],
+      "depends_on_tasks": ["TASK-086"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_AI_Generate_DraftIntegrationTest",
+        "test_scenarios": [
+          "Test de génération de brouillon IA",
+          "Test de la logique de génération de réponse",
+          "Test de la gestion des sources de connaissances",
+          "Test de la validation des brouillons"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_AI_Generate_DraftIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_AI_Generate_Draft passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X37",
+      "name": "Test d'intégration Flow DH_AI_Draft_Request_Subscriber",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_AI_Draft_Request_Subscriber"],
+      "depends_on_tasks": ["TASK-087"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_AI_Draft_Request_SubscriberIntegrationTest",
+        "test_scenarios": [
+          "Test de demande de brouillon IA",
+          "Test de la logique de traitement de demande",
+          "Test de la gestion des abonnés",
+          "Test de la validation des demandes"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_AI_Draft_Request_SubscriberIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_AI_Draft_Request_Subscriber passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X38",
+      "name": "Test d'intégration Flow DH_Send_Block_Log_Subscriber",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Send_Block_Log_Subscriber"],
+      "depends_on_tasks": ["TASK-088"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Send_Block_Log_SubscriberIntegrationTest",
+        "test_scenarios": [
+          "Test de journalisation de bloc d'envoi",
+          "Test de la logique de gestion des blocs",
+          "Test de la gestion des abonnés",
+          "Test de la validation des blocs"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Send_Block_Log_SubscriberIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Send_Block_Log_Subscriber passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X39",
+      "name": "Test d'intégration Flow DH_Validate_AI_Response",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Validate_AI_Response"],
+      "depends_on_tasks": ["TASK-089"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Validate_AI_ResponseIntegrationTest",
+        "test_scenarios": [
+          "Test de validation de réponse IA",
+          "Test de la logique de validation",
+          "Test de la gestion des rejets",
+          "Test de la validation des réponses"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Validate_AI_ResponseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Validate_AI_Response passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X40",
+      "name": "Test d'intégration Flow DH_Agent_Get_Case_Context",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Agent_Get_Case_Context"],
+      "depends_on_tasks": ["TASK-090"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Agent_Get_Case_ContextIntegrationTest",
+        "test_scenarios": [
+          "Test de récupération du contexte de cas pour l'agent",
+          "Test de la logique de récupération de contexte",
+          "Test de la gestion des données de contexte",
+          "Test de la validation du contexte"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Agent_Get_Case_ContextIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Agent_Get_Case_Context passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X41",
+      "name": "Test d'intégration Flow DH_Agent_Record_Topic",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Agent_Record_Topic"],
+      "depends_on_tasks": ["TASK-091"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Agent_Record_TopicIntegrationTest",
+        "test_scenarios": [
+          "Test d'enregistrement de sujet pour l'agent",
+          "Test de la logique d'enregistrement de sujet",
+          "Test de la gestion des sujets actifs",
+          "Test de la validation des sujets"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Agent_Record_TopicIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Agent_Record_Topic passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X42",
+      "name": "Test d'intégration Flow DH_AI_Forbidden_Commitment_Escalation",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_AI_Forbidden_Commitment_Escalation"],
+      "depends_on_tasks": ["TASK-092"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_AI_Forbidden_Commitment_EscalationIntegrationTest",
+        "test_scenarios": [
+          "Test d'escalade d'engagement interdit par IA",
+          "Test de la logique d'escalade",
+          "Test de la gestion des engagements interdits",
+          "Test de la validation des escalades"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_AI_Forbidden_Commitment_EscalationIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_AI_Forbidden_Commitment_Escalation passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X43",
+      "name": "Test d'intégration Flow DH_Prompt_Language_Instruction",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Prompt_Language_Instruction"],
+      "depends_on_tasks": ["TASK-093"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Prompt_Language_InstructionIntegrationTest",
+        "test_scenarios": [
+          "Test de configuration des instructions de prompt par langue",
+          "Test de la logique de gestion des langues",
+          "Test de la gestion des préférences linguistiques",
+          "Test de la validation des instructions"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Prompt_Language_InstructionIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Prompt_Language_Instruction passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X44",
+      "name": "Test d'intégration Flow DH_Link_Contact_Manually",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Link_Contact_Manually"],
+      "depends_on_tasks": ["TASK-094"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Link_Contact_ManuallyIntegrationTest",
+        "test_scenarios": [
+          "Test de liaison manuelle de contact",
+          "Test de la logique de liaison de contact",
+          "Test de la gestion des correspondances",
+          "Test de la validation des liaisons"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Link_Contact_ManuallyIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Link_Contact_Manually passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X45",
+      "name": "Test d'intégration Flow DH_Regenerate_AI_Proposal",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Regenerate_AI_Proposal"],
+      "depends_on_tasks": ["TASK-095"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Regenerate_AI_ProposalIntegrationTest",
+        "test_scenarios": [
+          "Test de régénération de proposition IA",
+          "Test de la logique de régénération",
+          "Test de la gestion des compteurs de régénération",
+          "Test de la validation des propositions"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Regenerate_AI_ProposalIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Regenerate_AI_Proposal passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X46",
+      "name": "Test d'intégration Flow DH_Summarize_Case",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Summarize_Case"],
+      "depends_on_tasks": ["TASK-096"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Summarize_CaseIntegrationTest",
+        "test_scenarios": [
+          "Test de résumé de cas",
+          "Test de la logique de résumé",
+          "Test de la gestion des données de résumé",
+          "Test de la validation des résumés"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Summarize_CaseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Summarize_Case passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X47",
+      "name": "Test d'intégration Flow DH_AI_Stuck_Draft_Cleanup",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_AI_Stuck_Draft_Cleanup"],
+      "depends_on_tasks": ["TASK-097"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_AI_Stuck_Draft_CleanupIntegrationTest",
+        "test_scenarios": [
+          "Test de nettoyage des brouillons bloqués",
+          "Test de la logique de nettoyage",
+          "Test de la gestion des brouillons bloqués",
+          "Test de la validation du nettoyage"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_AI_Stuck_Draft_CleanupIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_AI_Stuck_Draft_Cleanup passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X48",
+      "name": "Test d'intégration Flow DH_Case_Offer_Priority_Assignment",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_Offer_Priority_Assignment"],
+      "depends_on_tasks": ["TASK-099"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_Offer_Priority_AssignmentIntegrationTest",
+        "test_scenarios": [
+          "Test d'assignation de priorité d'offre",
+          "Test de la logique d'assignation de priorité",
+          "Test de la gestion des priorités",
+          "Test de la validation des assignations"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_Offer_Priority_AssignmentIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_Offer_Priority_Assignment passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X49",
+      "name": "Test d'intégration Flow DH_SLA_Alert",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_SLA_Alert"],
+      "depends_on_tasks": ["TASK-117"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_SLA_AlertIntegrationTest",
+        "test_scenarios": [
+          "Test de génération d'alerte SLA",
+          "Test de la logique d'alerte",
+          "Test de la gestion des notifications",
+          "Test de la validation des alertes"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_SLA_AlertIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_SLA_Alert passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X50",
+      "name": "Test d'intégration Flow DH_Support_EmailToCase",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Support_EmailToCase"],
+      "depends_on_tasks": ["TASK-118"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Support_EmailToCaseIntegrationTest",
+        "test_scenarios": [
+          "Test de création de cas par email",
+          "Test de la logique de traitement d'email",
+          "Test de la gestion des emails entrants",
+          "Test de la validation des emails"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Support_EmailToCaseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Support_EmailToCase passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X51",
+      "name": "Test d'intégration Flow DH_Case_Summary",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_Summary"],
+      "depends_on_tasks": ["TASK-120"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_SummaryIntegrationTest",
+        "test_scenarios": [
+          "Test de génération de résumé de cas",
+          "Test de la logique de résumé",
+          "Test de la gestion des données de résumé",
+          "Test de la validation des résumés"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_SummaryIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_Summary passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X52",
+      "name": "Test d'intégration Flow DH_Draft_Reply",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Draft_Reply"],
+      "depends_on_tasks": ["TASK-121"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Draft_ReplyIntegrationTest",
+        "test_scenarios": [
+          "Test de génération de brouillon de réponse",
+          "Test de la logique de génération",
+          "Test de la gestion des brouillons",
+          "Test de la validation des brouillons"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Draft_ReplyIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Draft_Reply passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X53",
+      "name": "Test d'intégration Flow DH_Case_Classification",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Case_Classification"],
+      "depends_on_tasks": ["TASK-122"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Case_ClassificationIntegrationTest",
+        "test_scenarios": [
+          "Test de classification de cas",
+          "Test de la logique de classification",
+          "Test de la gestion des catégories",
+          "Test de la validation des classifications"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Case_ClassificationIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Case_Classification passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X54",
+      "name": "Test d'intégration Flow Case.DH_Validate_AI_Response",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["Case.DH_Validate_AI_Response"],
+      "depends_on_tasks": ["TASK-147"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Case_DH_Validate_AI_ResponseIntegrationTest",
+        "test_scenarios": [
+          "Test de validation de réponse IA sur un cas",
+          "Test de la logique de validation",
+          "Test de la gestion des rejets",
+          "Test de la validation des réponses"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration Case_DH_Validate_AI_ResponseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de Case.DH_Validate_AI_Response passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X55",
+      "name": "Test d'intégration Flow Case.DH_Regenerate_AI_Proposal",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["Case.DH_Regenerate_AI_Proposal"],
+      "depends_on_tasks": ["TASK-148"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Case_DH_Regenerate_AI_ProposalIntegrationTest",
+        "test_scenarios": [
+          "Test de régénération de proposition IA sur un cas",
+          "Test de la logique de régénération",
+          "Test de la gestion des compteurs de régénération",
+          "Test de la validation des propositions"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration Case_DH_Regenerate_AI_ProposalIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de Case.DH_Regenerate_AI_Proposal passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X56",
+      "name": "Test d'intégration Flow Case.DH_Summarize_Case",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["Case.DH_Summarize_Case"],
+      "depends_on_tasks": ["TASK-149"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Case_DH_Summarize_CaseIntegrationTest",
+        "test_scenarios": [
+          "Test de résumé de cas",
+          "Test de la logique de résumé",
+          "Test de la gestion des données de résumé",
+          "Test de la validation des résumés"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration Case_DH_Summarize_CaseIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de Case.DH_Summarize_Case passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X57",
+      "name": "Test d'intégration Flow Case.DH_Link_Contact",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["Case.DH_Link_Contact"],
+      "depends_on_tasks": ["TASK-150"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Case_DH_Link_ContactIntegrationTest",
+        "test_scenarios": [
+          "Test de liaison de contact sur un cas",
+          "Test de la logique de liaison de contact",
+          "Test de la gestion des correspondances",
+          "Test de la validation des liaisons"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration Case_DH_Link_ContactIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de Case.DH_Link_Contact passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X58",
+      "name": "Test d'intégration Flow Case.SendEmail",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["Case.SendEmail"],
+      "depends_on_tasks": ["TASK-151"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "Case_SendEmailIntegrationTest",
+        "test_scenarios": [
+          "Test d'envoi d'email depuis un cas",
+          "Test de la logique d'envoi d'email",
+          "Test de la gestion des destinataires",
+          "Test de la validation des emails"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration Case_SendEmailIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de Case.SendEmail passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X59",
+      "name": "Test d'intégration Agentforce DH_Agentforce_Support_Agent",
+      "task_type": "test_integration",
+      "assigned_agent": "Elena",
+      "components": ["DH_Agentforce_Support_Agent"],
+      "depends_on_tasks": ["TASK-054"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "test_class": "DH_Agentforce_Support_AgentIntegrationTest",
+        "test_scenarios": [
+          "Test de configuration de l'agent Agentforce",
+          "Test de la logique de traitement des demandes",
+          "Test de la gestion des sujets Agentforce",
+          "Test de la validation des réponses Agentforce"
+        ],
+        "coverage_target": 80,
+        "assertions_per_test": 4
+      },
+      "deliverables": ["Classe de test d'intégration DH_Agentforce_Support_AgentIntegrationTest avec 4 scénarios de test", "Rapport de couverture de code"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les tests d'intégration de DH_Agentforce_Support_Agent passent avec >80% de couverture",
+        "VERIFIED BY: Déploiement dans un scratch org, exécution de apex:test:run, vérification du rapport de couverture"
+      ],
+      "test_approach": "Test d'intégration Apex avec données de test"
+    },
+    {
+      "local_id": "X60",
+      "name": "Préparation du pipeline de déploiement",
+      "task_type": "deploy_prepare",
+      "assigned_agent": "Jordan",
+      "components": ["Pipeline de déploiement", "Packages de déploiement"],
+      "depends_on_tasks": ["TASK-115", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "X9", "X10", "X11", "X12", "X13", "X14", "X15", "X16", "X17", "X18", "X19", "X20", "X21", "X22", "X23", "X24", "X25", "X26", "X27", "X28", "X29", "X30", "X31", "X32", "X33", "X34", "X35", "X36", "X37", "X38", "X39", "X40", "X41", "X42", "X43", "X44", "X45", "X46", "X47", "X48", "X49", "X50", "X51", "X52", "X53", "X54", "X55", "X56", "X57", "X58", "X59"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "pipeline_steps": [
+          "Création des packages de déploiement par composant",
+          "Configuration des dépendances de déploiement",
+          "Définition des ordres de déploiement",
+          "Configuration des variables d'environnement",
+          "Création des scripts de déploiement"
+        ],
+        "deployment_order": [
+          "1. Objets et champs personnalisés",
+          "2. Métadonnées personnalisées",
+          "3. Règles de validation",
+          "4. Flows",
+          "5. Classes et déclencheurs Apex",
+          "6. LWC",
+          "7. Profils et permissions",
+          "8. Layouts et applications",
+          "9. Rapports et tableaux de bord",
+          "10. Tests"
+        ]
+      },
+      "deliverables": ["Pipeline de déploiement configuré", "Packages de déploiement créés", "Scripts de déploiement"],
+      "validation_criteria": [
+        "DONE WHEN: Pipeline de déploiement configuré avec tous les packages et dépendances",
+        "VERIFIED BY: Vérification de la configuration du pipeline et des packages de déploiement"
+      ],
+      "test_approach": "Vérification de la configuration du pipeline"
+    },
+    {
+      "local_id": "X61",
+      "name": "Déploiement par vagues - Wave 1",
+      "task_type": "deploy_execute",
+      "assigned_agent": "Jordan",
+      "components": ["Objets et champs personnalisés", "Métadonnées personnalisées", "Règles de validation"],
+      "depends_on_tasks": ["X60"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "deployment_wave": "Wave 1 - Objets, champs, métadonnées, validation",
+        "components": [
+          "DH_Offre, DH_Case_Category, Case, Entitlement",
+          "Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt",
+          "Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, Case_Closed_Requires_Resolution"
+        ],
+        "validation_steps": [
+          "Vérification de la création des objets et champs",
+          "Vérification de la création des métadonnées",
+          "Vérification de l'activation des règles de validation"
+        ]
+      },
+      "deliverables": ["Déploiement Wave 1 terminé", "Rapport de déploiement Wave 1"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les composants de Wave 1 déployés avec succès",
+        "VERIFIED BY: Vérification de la présence des objets, champs et règles de validation dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du déploiement Wave 1"
+    },
+    {
+      "local_id": "X62",
+      "name": "Déploiement par vagues - Wave 2",
+      "task_type": "deploy_execute",
+      "assigned_agent": "Jordan",
+      "components": ["Flows", "Classes et déclencheurs Apex"],
+      "depends_on_tasks": ["X61"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "deployment_wave": "Wave 2 - Flows et Apex",
+        "components": [
+          "DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant",
+          "DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach",
+          "DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response",
+          "DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction",
+          "DH_Link_Contact_Manually, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_AI_Stuck_Draft_Cleanup",
+          "DH_Case_Offer_Priority_Assignment, DH_SLA_Alert, DH_Support_EmailToCase",
+          "DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification",
+          "CaseMilestoneCompletionService, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger",
+          "KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler",
+          "CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService",
+          "Lire_Offre_Client, Rechercher_Articles_Knowledge, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif",
+          "DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent"
+        ],
+        "validation_steps": [
+          "Vérification de la création des flows",
+          "Vérification de la création des classes et déclencheurs Apex",
+          "Vérification de la compilation du code Apex"
+        ]
+      },
+      "deliverables": ["Déploiement Wave 2 terminé", "Rapport de déploiement Wave 2"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les composants de Wave 2 déployés avec succès",
+        "VERIFIED BY: Vérification de la présence des flows et classes Apex dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du déploiement Wave 2"
+    },
+    {
+      "local_id": "X63",
+      "name": "Déploiement par vagues - Wave 3",
+      "task_type": "deploy_execute",
+      "assigned_agent": "Jordan",
+      "components": ["LWC", "Profils et permissions", "Layouts et applications"],
+      "depends_on_tasks": ["X62"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "deployment_wave": "Wave 3 - LWC, profils, layouts, applications",
+        "components": [
+          "dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile",
+          "Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade",
+          "DH_Responsable_Support, DH_Agent_Support, Support_Team, Support_Managers, Sales_Team, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_Sales_Case_Reader, DH_Bypass_Case_Validation, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Email_To_Case_Context, DH_Agentforce_Admin, DH_Agentforce_Agent_User, DH_Automation_User, DH_Support_Agent_Tests",
+          "Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Case_Validation, Bypass_Lead_Qualification_Lock, Validate_AI_Response, DH_Bypass_Case_Validation, DH_Lead_Qualification_Bypass, DH_Agentforce_Agent_User, DH_Automation_User, DH_Agentforce_Admin, DH_GDPR_Batch_Runner, DH_Email_To_Case_Context, DH_PSG_Support_Agent, DH_PSG_Support_Manager",
+          "DH_Support_Console, DH_Support_Admin, DH_Support_Home",
+          "Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated, DH_Case_Record_Page, Path, Highlights Panel, dhCaseAlertsBanner, Milestones, Record Detail – section Qualification, Record Detail – section Classification IA, Record Detail – section SLA, Record Detail – section RGPD, Activity / Email Feed, dhAiProposalPanel, Knowledge, Related List – Files, Related List – Case Articles, Related List – SLA_Breach__c, Related List – Case History, DH_Case_Sales_Record_Page, Highlights Panel, Record Detail (lecture seule), Activity (lecture), DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page"
+        ],
+        "validation_steps": [
+          "Vérification de la création des composants LWC",
+          "Vérification de la configuration des profils et permissions",
+          "Vérification de la création des layouts et applications"
+        ]
+      },
+      "deliverables": ["Déploiement Wave 3 terminé", "Rapport de déploiement Wave 3"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les composants de Wave 3 déployés avec succès",
+        "VERIFIED BY: Vérification de la présence des LWC, profils, layouts et applications dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du déploiement Wave 3"
+    },
+    {
+      "local_id": "X64",
+      "name": "Déploiement par vagues - Wave 4",
+      "task_type": "deploy_execute",
+      "assigned_agent": "Jordan",
+      "components": ["Rapports et tableaux de bord", "Tests"],
+      "depends_on_tasks": ["X63"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "deployment_wave": "Wave 4 - Rapports, tableaux de bord et tests",
+        "components": [
+          "DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated, DH_Support_Dashboard, DH_AI_Compliance_Dashboard",
+          "DH_CaseEntitlementServiceTest, EmailMessageTriggerTest, CaseCommentTriggerTest, ContentDocumentLinkTriggerTest, CaseMilestoneCompletionServiceTest, KnowledgeSearchActionTest, CustomerOfferActionTest, ResponseProposalActionTest, AIGuardrailValidatorTest, CaseClassificationActionTest, AIProposalHashActionTest, CaseEmailDefaultsHandlerTest, CaseAnonymizationBatchTest, CaseAnonymizationSchedulerTest, DH_CaseEntitlementServiceTest, Lire_Offre_ClientTest, Rechercher_Articles_KnowledgeTest, Enregistrer_Proposition_ReponseTest, Escalader_Engagement_InterditTest, Enregistrer_Sujet_ActifTest, DH_Topic_FacturationTest, DH_Topic_Incident_TechniqueTest, DH_Topic_Question_ProduitTest, DH_Topic_Demande_CommercialeTest, DH_Support_AgentTest, DH_SLA_FreeIntegrationTest, DH_SLA_ProIntegrationTest, DH_SLA_TeamIntegrationTest, DH_SLA_EnterpriseIntegrationTest, DH_SLA_Enterprise_BloquantIntegrationTest, DH_Case_BeforeInsert_IntakeIntegrationTest, DH_Case_BeforeUpdate_TrackingIntegrationTest, DH_Case_AfterInsert_FollowupIntegrationTest, DH_Case_AfterUpdate_SLA_WarningIntegrationTest, DH_Case_AfterUpdate_SLA_BreachIntegrationTest, DH_AI_Generate_DraftIntegrationTest, DH_AI_Draft_Request_SubscriberIntegrationTest, DH_Send_Block_Log_SubscriberIntegrationTest, DH_Validate_AI_ResponseIntegrationTest, DH_Agent_Get_Case_ContextIntegrationTest, DH_Agent_Record_TopicIntegrationTest, DH_AI_Forbidden_Commitment_EscalationIntegrationTest, DH_Prompt_Language_InstructionIntegrationTest, DH_Link_Contact_ManuallyIntegrationTest, DH_Regenerate_AI_ProposalIntegrationTest, DH_Summarize_CaseIntegrationTest, DH_AI_Stuck_Draft_CleanupIntegrationTest, DH_Case_Offer_Priority_AssignmentIntegrationTest, DH_SLA_AlertIntegrationTest, DH_Support_EmailToCaseIntegrationTest, DH_Case_SummaryIntegrationTest, DH_Draft_ReplyIntegrationTest, DH_Case_ClassificationIntegrationTest, Case_DH_Validate_AI_ResponseIntegrationTest, Case_DH_Regenerate_AI_ProposalIntegrationTest, Case_DH_Summarize_CaseIntegrationTest, Case_DH_Link_ContactIntegrationTest, Case_SendEmailIntegrationTest, DH_Agentforce_Support_AgentIntegrationTest"
+        ],
+        "validation_steps": [
+          "Vérification de la création des rapports et tableaux de bord",
+          "Vérification de l'exécution des tests",
+          "Vérification de la couverture de code"
+        ]
+      },
+      "deliverables": ["Déploiement Wave 4 terminé", "Rapport de déploiement Wave 4"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les composants de Wave 4 déployés avec succès",
+        "VERIFIED BY: Vérification de la présence des rapports, tableaux de bord et tests dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du déploiement Wave 4"
+    },
+    {
+      "local_id": "X65",
+      "name": "Validation post-déploiement",
+      "task_type": "deploy_validate",
+      "assigned_agent": "Jordan",
+      "components": ["Validation post-déploiement"],
+      "depends_on_tasks": ["X64"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "validation_steps": [
+          "Vérification de la création des objets et champs",
+          "Vérification de la création des métadonnées",
+          "Vérification de l'activation des règles de validation",
+          "Vérification de la création des flows",
+          "Vérification de la création des classes et déclencheurs Apex",
+          "Vérification de la compilation du code Apex",
+          "Vérification de la création des composants LWC",
+          "Vérification de la configuration des profils et permissions",
+          "Vérification de la création des layouts et applications",
+          "Vérification de la création des rapports et tableaux de bord",
+          "Vérification de l'exécution des tests",
+          "Vérification de la couverture de code"
+        ],
+        "success_criteria": [
+          "Tous les objets et champs créés avec succès",
+          "Toutes les métadonnées créées avec succès",
+          "Toutes les règles de validation actives",
+          "Tous les flows créés avec succès",
+          "Toutes les classes et déclencheurs Apex compilés avec succès",
+          "Tous les composants LWC créés avec succès",
+          "Tous les profils et permissions configurés avec succès",
+          "Tous les layouts et applications créés avec succès",
+          "Tous les rapports et tableaux de bord créés avec succès",
+          "Tous les tests passent avec succès",
+          "Couverture de code >80%"
+        ]
+      },
+      "deliverables": ["Rapport de validation post-déploiement", "Checklist de validation complétée"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les composants déployés et validés avec succès",
+        "VERIFIED BY: Vérification de la présence et du fonctionnement de tous les composants dans l'organisation cible"
+      ],
+      "test_approach": "Vérification post-déploiement"
+    },
+    {
+      "local_id": "X66",
+      "name": "Chargement des enregistrements de métadonnées personnalisées",
+      "task_type": "data_migration",
+      "assigned_agent": "Aisha",
+      "components": ["Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt"],
+      "depends_on_tasks": ["TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "data_source": "Fichier CSV ou JSON contenant les enregistrements de métadonnées",
+        "mapping": {
+          "Offer_SLA_Setting__mdt": ["DeveloperName, MasterLabel, SLA_Hours, SLA_Business_Hours, SLA_Escalation_Level"],
+          "Offer_Priority__mdt": ["DeveloperName, MasterLabel, Priority_Level, Priority_Color"],
+          "Parametre_SLA__mdt": ["DeveloperName, MasterLabel, Parameter_Value, Parameter_Type"],
+          "Support_Queue_Setting__mdt": ["DeveloperName, MasterLabel, Queue_Name, Queue_Type"],
+          "AI_Guardrail_Rule__mdt": ["DeveloperName, MasterLabel, Rule_Type, Rule_Threshold"],
+          "Lead_Qualification_Settings__mdt": ["DeveloperName, MasterLabel, Qualification_Criteria, Qualification_Threshold"]
+        },
+        "validation_rules": [
+          "Vérification de l'unicité des DeveloperName",
+          "Vérification de la conformité des valeurs",
+          "Vérification de la cohérence des relations"
+        ]
+      },
+      "deliverables": ["Enregistrements de métadonnées personnalisées chargés", "Rapport de chargement des données"],
+      "validation_criteria": [
+        "DONE WHEN: Tous les enregistrements de métadonnées personnalisées chargés avec succès",
+        "VERIFIED BY: Vérification de la présence des enregistrements dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du chargement des données"
+    },
+    {
+      "local_id": "X67",
+      "name": "Chargement des données de démarrage",
+      "task_type": "data_migration",
+      "assigned_agent": "Aisha",
+      "components": ["Données de démarrage"],
+      "depends_on_tasks": ["X66"],
+      "uc_refs": [],
+      "effort_days": 2,
+      "priority": "P1",
+      "implementation_spec": {
+        "data_source": "Fichier CSV ou JSON contenant les données de démarrage",
+        "mapping": {
+          "Données de démarrage": ["Données de test pour les objets personnalisés", "Données de configuration initiale"]
+        },
+        "validation_rules": [
+          "Vérification de la conformité des données",
+          "Vérification de la cohérence des relations",
+          "Vérification de l'intégrité des données"
+        ]
+      },
+      "deliverables": ["Données de démarrage chargées", "Rapport de chargement des données"],
+      "validation_criteria": [
+        "DONE WHEN: Toutes les données de démarrage chargées avec succès",
+        "VERIFIED BY: Vérification de la présence des données dans l'organisation cible"
+      ],
+      "test_approach": "Vérification du chargement des données"
+    },
+    {
+      "local_id": "X68",
+      "name": "Documentation technique",
+      "task_type": "doc_technical",
+      "assigned_agent": "Lucas",
+      "components": ["Documentation technique"],
+      "depends_on_tasks": ["X64"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "documentation_sections": [
+          "Architecture technique",
+          "Modèle de données",
+          "Flux d'automatisation",
+          "Classes et déclencheurs Apex",
+          "Composants LWC",
+          "Configuration des profils et permissions",
+          "Configuration des layouts et applications",
+          "Rapports et tableaux de bord",
+          "Tests et couverture de code",
+          "Déploiement et validation"
+        ],
+        "format": "Markdown",
+        "audience": "Développeurs, administrateurs, architectes"
+      },
+      "deliverables": ["Documentation technique complète"],
+      "validation_criteria": [
+        "DONE WHEN: Documentation technique complète et à jour",
+        "VERIFIED BY: Vérification de la présence et de la qualité de la documentation"
+      ],
+      "test_approach": "Vérification de la documentation"
+    },
+    {
+      "local_id": "X69",
+      "name": "Guide utilisateur",
+      "task_type": "doc_user",
+      "assigned_agent": "Lucas",
+      "components": ["Guide utilisateur"],
+      "depends_on_tasks": ["X68"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "documentation_sections": [
+          "Introduction au système",
+          "Guide d'utilisation des cas",
+          "Guide d'utilisation des SLA",
+          "Guide d'utilisation de l'IA",
+          "Guide d'utilisation des rapports",
+          "Guide d'utilisation des tableaux de bord",
+          "FAQ"
+        ],
+        "format": "Markdown",
+        "audience": "Utilisateurs finaux, agents de support"
+      },
+      "deliverables": ["Guide utilisateur complet"],
+      "validation_criteria": [
+        "DONE WHEN: Guide utilisateur complet et à jour",
+        "VERIFIED BY: Vérification de la présence et de la qualité du guide utilisateur"
+      ],
+      "test_approach": "Vérification du guide utilisateur"
+    },
+    {
+      "local_id": "X70",
+      "name": "Support de formation",
+      "task_type": "doc_training",
+      "assigned_agent": "Lucas",
+      "components": ["Support de formation"],
+      "depends_on_tasks": ["X69"],
+      "uc_refs": [],
+      "effort_days": 3,
+      "priority": "P1",
+      "implementation_spec": {
+        "training_materials": [
+          "Présentations de formation",
+          "Exercices pratiques",
+          "Quiz d'évaluation",
+          "Guides de référence rapide"
+        ],
+        "training_sessions": [
+          "Session 1: Introduction au système",
+          "Session 2: Gestion des cas",
+          "Session 3: Gestion des SLA",
+          "Session 4: Utilisation de l'IA",
+          "Session 5: Rapports et tableaux de bord"
+        ],
+        "audience": "Agents de support, gestionnaires, administrateurs"
+      },
+      "deliverables": ["Support de formation complet", "Matériaux de formation"],
+      "validation_criteria": [
+        "DONE WHEN: Support de formation complet et à jour",
+        "VERIFIED BY: Vérification de la présence et de la qualité du support de formation"
+      ],
+      "test_approach": "Vérification du support de formation"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot21_interface_t0",
+ "duree_s": 281.9,
+ "finish_reason": "stop",
+ "prompt_tokens": 8545,
+ "completion_tokens": 14987,
+ "max_tokens": 32000
+}

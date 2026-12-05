@@ -1,0 +1,447 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Données — modèle de données
+Composants à couvrir (TOUS, sans exception) :
+- Entitlement (StandardObjectExtension)
+- Knowledge__kav (StandardObjectExtension)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### Entitlement (StandardObjectExtension)
+{
+ "api_name": "Entitlement",
+ "label": "Droit",
+ "purpose": "Cinq Entitlements de référence sur le compte technique : 'DH Free' (SLA_Free_72h), 'DH Pro' (SLA_Pro_24h), 'DH Team' (SLA_Team_8h), 'DH Enterprise' (SLA_Enterprise_4h) et 'DH Enterprise Bloquant' (SLA_Enterprise_Bloquant_4h_24x7, heures ouvrées 'Support 24/7'). StartDate est fixée à la date de mise en service, sans EndDate.",
+ "record_types": [],
+ "custom_fields": [
+  {
+   "api_name": "Offre__c",
+   "label": "Offre couverte",
+   "type": "Picklist",
+   "values": [
+    "Free",
+    "Pro",
+    "Team",
+    "Enterprise"
+   ],
+   "required": true,
+   "description": "Offre couverte (Global Value Set DH_Offre). Elle sert de clé de recherche au Flow d'attribution."
+  },
+  {
+   "api_name": "Is_Blocking_Entitlement__c",
+   "label": "Droit incident bloquant",
+   "type": "Checkbox",
+   "required": false,
+   "description": "Vrai uniquement pour 'DH Enterprise Bloquant'."
+  }
+ ]
+}
+### Knowledge__kav (StandardObjectExtension)
+{
+ "api_name": "Knowledge__kav",
+ "label": "Article de connaissance",
+ "purpose": "Type d'article Lightning Knowledge (nom API standard de l'org, sans suffixe __c). Langue maître : français ; anglais (en_US) en langue de traduction. Il couvre les 6 thèmes du brief. Seuls les articles publiés (PublishStatus = 'Online') dans la langue de la requête sont suggérés et utilisés par l'IA.",
+ "record_types": [
+  {
+   "name": "FAQ_Support",
+   "description": "Type d'enregistrement unique des articles du support."
+  }
+ ],
+ "custom_fields": [
+  {
+   "api_name": "Theme__c",
+   "label": "Thème",
+   "type": "Picklist",
+   "values": [
+    "Création de compte",
+    "Consentement et RGPD",
+    "Achat de crédits",
+    "Lecture d'un SDS",
+    "BUILD sur sandbox",
+    "Limites de l'offre Free",
+    "Autre"
+   ],
+   "required": true,
+   "description": "Thème de l'article, obligatoire (règle de validation Knowledge_VR_Theme_Content_Required). Il sert de filtre à KnowledgeSearchAction en lien avec Case.Category__c."
+  },
+  {
+   "api_name": "Content__c",
+   "label": "Contenu",
+   "type": "Html(32768)",
+   "required": true,
+   "description": "Corps de l'article en texte riche, obligatoire. Utilisé pour l'ancrage des prompts."
+  },
+  {
+   "api_name": "Applicable_Offers__c",
+   "label": "Offres concernées",
+   "type": "MultiselectPicklist",
+   "values": [
+    "Free",
+    "Pro",
+    "Team",
+    "Enterprise"
+   ],
+   "required": false,
+   "description": "Offres auxquelles l'article s'applique (ex. 'Limites de l'offre Free'). Vide signifie toutes les offres."
+  }
+ ],
+ "validation_rules": [
+  {
+   "name": "Knowledge_VR_Theme_Content_Required",
+   "formula_summary": "ISBLANK(TEXT(Theme__c)) || ISBLANK(Content__c)",
+   "message": "Le thème et le contenu de l'article sont obligatoires."
+  }
+ ]
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-01",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-005-01",
+   "UC-006-01",
+   "UC-007-01",
+   "UC-008-01"
+  ],
+  "current_state": "Aucun. Developer Edition vierge, sans Global Value Set personnalisé.",
+  "target_state": "Deux Global Value Sets : DH_Offre (Free, Pro, Team, Enterprise, triés par niveau de service) et DH_Case_Category (Facturation et crédits, Incident technique, Question produit, Demande commerciale, Autre).",
+  "gap_description": "Créer les deux listes de valeurs globales, restreintes. Elles sont utilisées par Account.Offre__c, Case.Offre_Souscrite__c, Entitlement.Offre__c, Case_Routing_Rule__c, SLA_Breach__c, Case.Category__c, Case.AI_Category__c et Support_Queue_Setting__mdt.",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-16",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-008-02",
+   "UC-009-01",
+   "UC-007-01",
+   "UC-010-02",
+   "UC-011-01"
+  ],
+  "current_state": "Aucun Custom Metadata Type.",
+  "target_state": "Offer_SLA_Setting__mdt (priorité de routage, noms d'Entitlement standard et bloquant, heures ouvrées, First_Response_Hours__c, Is_Default__c), Offer_Priority__mdt (Offer_Code__c, Default_Priority__c Low/Medium/High/Critical, Is_Active__c) et Parametre_SLA__mdt (Priority__c, Response_Minutes__c, Resolution_Minutes__c, Warning_Threshold_Pct__c), avec leurs 4 enregistrements chacun.",
+  "gap_description": "Créer les trois types et leurs enregistrements (Free/Pro/Team/Enterprise ; Low/Medium/High/Critical). Responsabilités distinctes selon AD-06. Le design cite des noms de champs divergents dans les flows (Business_Hours_Name__c, Warning_Threshold_Percent__c, Target_Minutes__c, Create_Task_On_Warning__c) : à arbitrer avant le BUILD.",
+  "complexity": "MEDIUM",
+  "effort_days": 3,
+  "dependencies": [
+   "GAP-001-01"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-18",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-009-01"
+  ],
+  "current_state": "Entitlement standard sans champ personnalisé.",
+  "target_state": "Entitlement.Offre__c (Picklist DH_Offre, obligatoire) et Entitlement.Is_Blocking_Entitlement__c (Checkbox).",
+  "gap_description": "Créer les champs, ainsi que les mises en page et la FLS. Retirer la restriction du filtre de recherche Case.EntitlementId au compte de la requête (AD-07).",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-01"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-19",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-013-01",
+   "UC-014-01",
+   "UC-014-02",
+   "UC-027-01"
+  ],
+  "current_state": "Lightning Knowledge non activé, aucun article.",
+  "target_state": "Lightning Knowledge activé (langue maître fr, traduction en_US), Knowledge__kav avec type d'enregistrement FAQ_Support, champs Theme__c, Content__c (Html 32768) et Applicable_Offers__c (multiselect), groupe de catégories de données 'Support', canal 'Application interne' et règle Knowledge_VR_Theme_Content_Required.",
+  "gap_description": "Activer Knowledge, configurer les langues et les catégories de données, créer le type d'article, ses champs et sa règle de validation. Configurer le composant Knowledge et la liste associée CaseArticle.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-25",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-01",
+   "UC-009-02",
+   "UC-009-03",
+   "UC-011-01",
+   "UC-012-01"
+  ],
+  "current_state": "Entitlement Management non configuré.",
+  "target_state": "MilestoneType 'Première réponse' (pas de récurrence) et 5 SlaProcess (DH_SLA_Free 4320 min, DH_SLA_Pro 1440, DH_SLA_Team 480, DH_SLA_Enterprise 240, DH_SLA_Enterprise_Bloquant 240 en 24/7) avec avertissement à 80 %, violation à 100 %, critère d'entrée First_Response_Completed__c = false et critère de sortie IsClosed = true. Chaque action comporte en position 1 une action de jalon de type Flow (milestone_flow_actions), suivie d'une mise à jour de champ filet de sécurité.",
+  "gap_description": "Activer Entitlement Management et créer les 5 processus avec leurs déclencheurs temporels statiques. Lier les actions Flow DH_SLA_Milestone_Warning_80 et DH_SLA_Milestone_Violation_Action. Les heures ouvrées du jalon sont celles de la requête.",
+  "complexity": "HIGH",
+  "effort_days": 5,
+  "dependencies": [
+   "GAP-001-06",
+   "GAP-001-24",
+   "GAP-001-41",
+   "GAP-001-40"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-26",
+  "category": "OTHER",
+  "uc_refs": [
+   "UC-009-01",
+   "UC-009-02"
+  ],
+  "current_state": "Aucun compte technique, aucun Entitlement.",
+  "target_state": "Compte technique 'Digital·Humans – Référentiel SLA' portant 5 Entitlements actifs (DH Free, DH Pro, DH Team, DH Enterprise, DH Enterprise Bloquant) avec Offre__c, SlaProcess, BusinessHours et StartDate fixée, sans EndDate.",
+  "gap_description": "Créer ces données de référence par script post-déploiement (les Entitlements ne sont pas déployables par métadonnées). Vérifier l'alignement avec les noms lus dans Offer_SLA_Setting__mdt.",
+  "complexity": "MEDIUM",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-18",
+   "GAP-001-25",
+   "GAP-001-16"
+  ],
+  "assigned_agent": "Aisha"
+ },
+ {
+  "id": "GAP-001-36",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-001-01",
+   "UC-002-01",
+   "UC-004-01",
+   "UC-005-01",
+   "UC-006-01",
+   "UC-007-01",
+   "UC-007-02",
+   "UC-008-01",
+   "UC-008-02",
+   "UC-009-01",
+   "UC-009-02",
+   "UC-009-03",
+   "UC-010-01",
+   "UC-027-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_BeforeInsert_Intake (before save, création, Trigger Order 10) : rattachement du contact par SuppliedEmail, offre figée et langue, valeurs par défaut IA, règles de routage par offre puis génériques, catégorie, priorité, Routing_Priority__c, file cible avec repli Support_General, Entitlement, BusinessHours, Is_Blocking_24_7__c, SLA_To_Verify__c.",
+  "gap_description": "Construire le Flow le plus critique (jusqu'à 9 Get Records, aucun DML ni requête en boucle, repli sur chaque branche). Il doit garantir 100 % d'emails transformés en requêtes et rester sous 50 SOQL pour 200 requêtes. Les champs lus dans Offer_SLA_Setting__mdt doivent être alignés avec le modèle.",
+  "complexity": "HIGH",
+  "effort_days": 8,
+  "dependencies": [
+   "GAP-001-05",
+   "GAP-001-06",
+   "GAP-001-10",
+   "GAP-001-16",
+   "GAP-001-17",
+   "GAP-001-18",
+   "GAP-001-26",
+   "GAP-001-27",
+   "GAP-001-03",
+   "GAP-001-02"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-38",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-002-01",
+   "UC-007-02",
+   "UC-009-03",
+   "UC-012-02",
+   "UC-021-02",
+   "UC-023-01",
+   "UC-024-01"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_BeforeUpdate_Tracking (before save, mise à jour, Trigger Order 10) : horodatage AI_Response_Status_Date__c, correction de classification IA, Manually_Rerouted__c, SLA_Breach_Date__c, bascule Enterprise bloquant 24/7, statut de rattachement Manuel.",
+  "gap_description": "Construire le Flow sans DML. Le test de réaffectation humaine repose sur $Permission.DH_Automation_User. Valider la bascule d'Entitlement qui relance le processus de droits.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-36",
+   "GAP-001-32",
+   "GAP-001-07",
+   "GAP-001-08"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-57",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-008-02",
+   "UC-009-01",
+   "UC-009-03",
+   "UC-007-01"
+  ],
+  "current_state": "Aucune classe Apex.",
+  "target_state": "EntitlementAssignmentService (@InvocableMethod, List<Request>) lisant Offer_Priority__mdt, Parametre_SLA__mdt et Offer_SLA_Setting__mdt via getAll(), conversion Critical → High, Entitlement Enterprise Bloquant, repli Free avec SLA_To_Verify__c et tâche, une seule requête SOQL sur Entitlement ; tests EntitlementAssignmentServiceTest et SlaParameterConsistencyTest.",
+  "gap_description": "Développer la classe et ses deux classes de test. SlaParameterConsistencyTest vérifie au déploiement la cohérence entre Parametre_SLA__mdt.Response_Minutes__c et Offer_SLA_Setting__mdt.First_Response_Hours__c.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-16",
+   "GAP-001-18",
+   "GAP-001-26"
+  ],
+  "assigned_agent": "Diego"
+ },
+ {
+  "id": "GAP-001-59",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-022-01",
+   "UC-022-02",
+   "UC-014-01",
+   "UC-027-01"
+  ],
+  "current_state": "Aucune classe Apex.",
+  "target_state": "Actions invocables KnowledgeSearchAction (SOSL sur Knowledge__kav, PublishStatus Online, langue et thème, 5 résultats maximum, without exception) et CustomerOfferAction (offre figée, niveau de service, validité de l'Entitlement, sans prix), with sharing.",
+  "gap_description": "Développer les deux classes invocables et leurs tests, exposées ensuite comme GenAiFunctions.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-19",
+   "GAP-001-16",
+   "GAP-001-05"
+  ],
+  "assigned_agent": "Diego"
+ },
+ {
+  "id": "GAP-001-80",
+  "category": "OTHER",
+  "uc_refs": [
+   "UC-009-01",
+   "UC-026-01",
+   "UC-001-01",
+   "UC-018-03"
+  ],
+  "current_state": "Aucun pipeline de déploiement.",
+  "target_state": "Pipeline CI/CD vers la sandbox selon l'ordre documenté (Global Value Sets, champs, Custom Metadata, files et groupes, Apex et triggers, flows inactifs, processus d'Entitlement, prompts, agent, pages, activation), script Anonymous Apex post-déploiement (compte référentiel, Entitlements, planification du batch) et check-list manuelle (Email-to-Case, DKIM, Trust Layer).",
+  "gap_description": "Mettre en place le déploiement, les validations et le script post-déploiement. L'équipe client déploie ensuite en production.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [],
+  "assigned_agent": "Jordan"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

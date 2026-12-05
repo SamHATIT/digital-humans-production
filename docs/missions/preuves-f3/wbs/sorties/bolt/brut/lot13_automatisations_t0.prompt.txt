@@ -1,0 +1,763 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Automatisations — flows, Apex, SLA
+Composants à couvrir (TOUS, sans exception) :
+- DH_SLA_Milestone_Violation_Action (Flow)
+- DH_SLA_Milestone_Warning_80 (Flow)
+- DH_Case_Offer_Priority_Assignment (Flow)
+- DH_CaseMilestone_Completion_Tracking (Flow)
+- EmailMessageTrigger (ApexTrigger)
+- CaseCommentTrigger (ApexTrigger)
+- ContentDocumentLinkTrigger (ApexTrigger)
+- CaseMilestoneCompletionService (ApexClass)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### DH_SLA_Milestone_Violation_Action (Flow)
+{
+ "api_name": "DH_SLA_Milestone_Violation_Action",
+ "label": "DH SLA Milestone Violation Action",
+ "type": "Autolaunched Flow",
+ "trigger": {
+  "object": "CaseMilestone",
+  "event": "Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)",
+  "condition": "Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow."
+ },
+ "uc_refs": [
+  "UC-012-01",
+  "UC-012-02"
+ ],
+ "variables": [
+  {
+   "name": "caseId",
+   "type": "Text",
+   "direction": "input"
+  },
+  {
+   "name": "varJournalise",
+   "type": "Boolean",
+   "direction": "output"
+  }
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Case",
+   "object": "Case",
+   "filter": "Id = {!caseId}",
+   "purpose": "Lire IsClosed, IsEscalated, SLA_Breached__c, Offre_Souscrite__c et First_Response_Completed__c.",
+   "field_assignments": [
+    {
+     "field": "varCase",
+     "source": "Enregistrement Case complet (champs ci-dessus)"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Rupture_Existante",
+   "object": "SLA_Breach__c",
+   "filter": "Case__c = {!caseId} AND Milestone_Type__c = 'Première réponse'",
+   "purpose": "Contrôle d'idempotence partagé avec DH_Case_AfterUpdate_SLA_Breach : une seule rupture par requête et par jalon.",
+   "field_assignments": [
+    {
+     "field": "varRuptureExistante",
+     "source": "Premier enregistrement trouvé (nul si aucun)"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Jalon",
+   "object": "CaseMilestone",
+   "filter": "CaseId = {!caseId} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = false",
+   "purpose": "Lire TargetDate pour renseigner Target_Date__c.",
+   "field_assignments": [
+    {
+     "field": "varTargetDate",
+     "source": "Get_Jalon.TargetDate"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Already_Logged",
+   "conditions": [
+    {
+     "label": "Non journalisé",
+     "criteria": "Get_Rupture_Existante IS NULL AND Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (rupture déjà journalisée, requête clôturée ou réponse déjà envoyée : aucune action, varJournalise = false)"
+    }
+   ]
+  },
+  {
+   "type": "Create Records",
+   "name": "Create_SLA_Breach_Milestone",
+   "object": "SLA_Breach__c",
+   "filter": "Branche Non journalisé",
+   "field_assignments": [
+    {
+     "field": "Case__c",
+     "value": "{!caseId}"
+    },
+    {
+     "field": "Milestone_Type__c",
+     "value": "Première réponse"
+    },
+    {
+     "field": "Target_Date__c",
+     "source": "varTargetDate"
+    },
+    {
+     "field": "Breach_Date__c",
+     "value": "{!$Flow.CurrentDateTime}"
+    },
+    {
+     "field": "Offer__c",
+     "source": "Get_Case.Offre_Souscrite__c"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Case_Rupture",
+   "object": "Case",
+   "filter": "Id = {!caseId} AND SLA_Breached__c = false",
+   "field_assignments": [
+    {
+     "field": "SLA_Breached__c",
+     "value": "true"
+    }
+   ],
+   "purpose": "Garantit que SLA_Breached__c est positionné même si la mise à jour de champ du processus est ignorée. Le changement déclenche DH_Case_AfterUpdate_SLA_Breach, qui réutilise la rupture déjà créée (pas de doublon) et porte l'escalade (IsEscalated, Status, OwnerId = Support_Escalade). Ce Flow ne positionne volontairement pas IsEscalated, afin de ne pas court-circuiter Dec_Deja_Escaladee."
+  }
+ ],
+ "error_handling": "Chemin d'erreur sur chaque Create/Update : création d'une Task à priorité haute (WhatId = caseId, sujet 'Violation SLA non journalisée') pour le premier membre de DH_Support_Managers, puis email d'erreur Flow aux administrateurs DH_Support_Admins. L'échec ne bloque pas le processus de droits : la mise à jour de champ SLA_Breached__c du processus reste le filet de sécurité."
+}
+### DH_SLA_Milestone_Warning_80 (Flow)
+{
+ "api_name": "DH_SLA_Milestone_Warning_80",
+ "label": "DH SLA Milestone Warning 80%",
+ "type": "Autolaunched Flow",
+ "trigger": {
+  "object": "CaseMilestone",
+  "event": "Entitlement Process Warning Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Warning_Sent__c)",
+  "condition": "Déclenché à 80 % du temps du jalon 'Première réponse' (3 456 / 1 152 / 384 / 192 min selon l'offre). Variable d'entrée : caseId (Text)."
+ },
+ "uc_refs": [
+  "UC-011-01"
+ ],
+ "variables": [
+  {
+   "name": "caseId",
+   "type": "Text",
+   "direction": "input"
+  },
+  {
+   "name": "varTaskOwnerId",
+   "type": "Text",
+   "direction": "local"
+  }
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Case",
+   "object": "Case",
+   "filter": "Id = {!caseId}",
+   "purpose": "Lire Priority, OwnerId, IsClosed, SLA_Warning_Sent__c, First_Response_Completed__c et CaseNumber."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Parametre_SLA",
+   "object": "Parametre_SLA__mdt",
+   "filter": "Priority__c = {!Get_Case.Priority}",
+   "purpose": "Lire le seuil d'alerte (Warning_Threshold_Percent__c, 80 par défaut) et Create_Task_On_Warning__c. Si aucun enregistrement ne correspond, le Flow retient 80 et ne crée pas de tâche."
+  },
+  {
+   "type": "Decision",
+   "name": "Check_Case_Open",
+   "conditions": [
+    {
+     "label": "Ouvert",
+     "criteria": "Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false AND Get_Case.SLA_Warning_Sent__c = false"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (requête clôturée, réponse déjà envoyée ou alerte déjà émise : sortie sans action)"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Case_Warning",
+   "object": "Case",
+   "filter": "Id = {!caseId}",
+   "field_assignments": [
+    {
+     "field": "SLA_Warning_Sent__c",
+     "value": "true"
+    }
+   ],
+   "purpose": "Le changement déclenche DH_Case_AfterUpdate_SLA_Warning (notification cloche, email DH_SLA_Warning_80). Le Flow ne duplique pas l'envoi des alertes."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Tache_Priorite_Haute",
+   "conditions": [
+    {
+     "label": "Tache_Requise",
+     "criteria": "Get_Parametre_SLA.Create_Task_On_Warning__c = true AND Get_Case.Priority = 'High'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Create Records",
+   "name": "Create_Tache_Suivi_SLA",
+   "object": "Task",
+   "filter": "Branche Tache_Requise ; varTaskOwnerId = IF(LEFT(Get_Case.OwnerId, 3) = '005', Get_Case.OwnerId, premier membre User de DH_Support_Managers)",
+   "field_assignments": [
+    {
+     "field": "WhatId",
+     "value": "{!caseId}"
+    },
+    {
+     "field": "OwnerId",
+     "source": "varTaskOwnerId"
+    },
+    {
+     "field": "Subject",
+     "source": "'SLA à ' & TEXT(Get_Parametre_SLA.Warning_Threshold_Percent__c) & ' % – répondre à la requête ' & Get_Case.CaseNumber"
+    },
+    {
+     "field": "Priority",
+     "value": "High"
+    },
+    {
+     "field": "Status",
+     "value": "Not Started"
+    },
+    {
+     "field": "ActivityDate",
+     "value": "{!$Flow.CurrentDate}"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Chemin d'erreur sur Upd_Case_Warning et Create_Tache_Suivi_SLA : création d'une Task 'Alerte SLA non distribuée' pour le propriétaire (ou pour DH_Support_Managers si le propriétaire est une file) et email d'erreur Flow aux administrateurs. Idempotent : un second appel trouve SLA_Warning_Sent__c = true et sort sans action, ce qui évite toute alerte en double avec la mise à jour de champ du processus."
+}
+### DH_Case_Offer_Priority_Assignment (Flow)
+{
+ "api_name": "DH_Case_Offer_Priority_Assignment",
+ "label": "DH Case Offer Priority Assignment",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "Before Create (before save), ordre d'exécution 2 dans Flow Trigger Explorer, après DH_Case_BeforeInsert_Intake",
+  "condition": "Priority IS NULL (filet de sécurité : la priorité est normalement déjà calculée par DH_Case_BeforeInsert_Intake)"
+ },
+ "uc_refs": [
+  "UC-007-01",
+  "UC-007-02"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Offer_Priority",
+   "object": "Offer_Priority__mdt",
+   "filter": "Offer_Code__c = TEXT({!$Record.Offre_Souscrite__c}) AND Is_Active__c = true (Offre_Souscrite__c est l'offre figée à la création, AD-01 ; le champ standard Type n'est pas utilisé)",
+   "purpose": "Lire Default_Priority__c (High, Medium ou Low) pour l'offre du client."
+  },
+  {
+   "type": "Decision",
+   "name": "Offer_Found",
+   "conditions": [
+    {
+     "label": "Offre trouvée",
+     "criteria": "Get_Offer_Priority IS NOT NULL AND Get_Offer_Priority.Default_Priority__c IS NOT BLANK"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (offre vide ou inconnue)"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Priorite_Offre",
+   "purpose": "Branche Offre trouvée",
+   "field_assignments": [
+    {
+     "field": "$Record.Priority",
+     "value": "{!Get_Offer_Priority.Default_Priority__c}"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Priorite_Defaut",
+   "purpose": "Branche Default : priorité Medium et vérification manuelle du SLA",
+   "field_assignments": [
+    {
+     "field": "$Record.Priority",
+     "value": "Medium"
+    },
+    {
+     "field": "$Record.SLA_To_Verify__c",
+     "value": "true"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Before save : aucun DML ni chemin d'erreur susceptible d'annuler la création d'une requête Email-to-Case. Si Offer_Priority__mdt ne renvoie rien, la branche Default fixe Medium et SLA_To_Verify__c = true, ce qui déclenche la tâche de vérification de DH_Case_AfterInsert_Followup. Une exception inattendue est remontée par l'email d'erreur Flow. Le Flow ne modifie jamais une priorité déjà renseignée."
+}
+### DH_CaseMilestone_Completion_Tracking (Flow)
+{
+ "api_name": "DH_CaseMilestone_Completion_Tracking",
+ "label": "DH CaseMilestone Completion Tracking",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "After Save (mise à jour). Le déclenchement porte sur Case, car CaseMilestone n'est pas disponible comme objet déclencheur de Flow ; la complétion du jalon est détectée via le champ que positionne CaseMilestoneCompletionService.",
+  "condition": "ISCHANGED(First_Response_Completed__c) AND First_Response_Completed__c = true (équivalent fonctionnel de CaseMilestone IsCompleted = true avec PRIORVALUE(IsCompleted) = false)"
+ },
+ "uc_refs": [
+  "UC-009-04",
+  "UC-012-02",
+  "UC-024-02"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Jalon_Complete",
+   "object": "CaseMilestone",
+   "filter": "CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = true",
+   "purpose": "Confirmer la complétion du jalon et lire IsViolated et CompletionDate."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Open_Breach",
+   "object": "SLA_Breach__c",
+   "filter": "Case__c = {!$Record.Id} AND Resolved__c = false",
+   "purpose": "Rechercher la violation ouverte à clore (une seule par requête et par jalon, voir Get_Rupture_Existante)."
+  },
+  {
+   "type": "Decision",
+   "name": "Breach_Exists",
+   "conditions": [
+    {
+     "label": "Violation ouverte",
+     "criteria": "Get_Open_Breach IS NOT NULL AND Get_Jalon_Complete IS NOT NULL"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (réponse dans les délais : aucune violation à clore)"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Close_Breach",
+   "object": "SLA_Breach__c",
+   "filter": "Id = {!Get_Open_Breach.Id}",
+   "field_assignments": [
+    {
+     "field": "Resolved__c",
+     "value": "true"
+    }
+   ],
+   "purpose": "Clore la violation. Actual_Response_Date__c et Delay_Minutes__c sont déjà renseignés par CaseMilestoneCompletionService et ne sont pas réécrits ici."
+  },
+  {
+   "type": "Update Records",
+   "name": "Update_Case_Milestone_Status",
+   "object": "$Record",
+   "field_assignments": [
+    {
+     "field": "IsEscalated",
+     "value": "false"
+    }
+   ],
+   "purpose": "Retirer le drapeau d'escalade une fois la première réponse envoyée (branche Violation ouverte uniquement). SLA_Breached__c et SLA_Breach_Date__c restent inchangés : la violation reste visible dans les rapports. La requête n'est pas réaffectée automatiquement et reste dans sa file."
+  }
+ ],
+ "error_handling": "Chemin d'erreur sur Close_Breach et Update_Case_Milestone_Status : création d'une Task pour DH_Support_Managers ('Violation SLA non clôturée') et email d'erreur Flow. Pas de boucle : la condition d'entrée ne porte que sur le changement de First_Response_Completed__c, et la mise à jour d'IsEscalated ne la réactive pas. CaseMilestoneCompletionService reste la source de vérité des champs de complétion."
+}
+### EmailMessageTrigger (ApexTrigger)
+{
+ "name": "EmailMessageTrigger",
+ "object": "EmailMessage",
+ "events": [
+  "before insert",
+  "after insert"
+ ],
+ "handler_class": "EmailMessageTriggerHandler",
+ "uc_refs": [
+  "UC-001-01",
+  "UC-009-04",
+  "UC-015-01",
+  "UC-016-02",
+  "UC-024-02"
+ ],
+ "logic_summary": "BEFORE INSERT : pour chaque EmailMessage avec Incoming = false et un ParentId de préfixe '500', requête groupée des Case parents (AI_Draft_Status__c, Is_Anonymized__c). L'envoi est bloqué (addError avec un message en français) si (a) AI_Draft_Status__c vaut 'Brouillon généré' ou 'En cours de génération' : 'Une proposition IA est en attente de validation. Validez-la ou rejetez-la avant d'envoyer un email.' ; (b) l'émetteur possède la Custom Permission DH_Agentforce_Agent_User (FeatureManagement.checkPermission) : 'L'agent IA n'est pas autorisé à envoyer des emails.' ; (c) la requête est anonymisée. Pour chaque blocage, un événement DH_Send_Block__e est publié via EventBus.publish (PublishBehavior = PublishImmediately), avec Case_Id__c, User_Id__c, Block_Reason__c et Attempt_Date__c. Les réponses automatiques Email-to-Case, émises par l'utilisateur Automated Process, ne sont pas bloquées. Fail-closed : en cas d'exception lors de la lecture du Case, l'email sortant est bloqué avec le motif 'Contrôle de validation indisponible'. AFTER INSERT : (1) emails sortants : CaseMilestoneCompletionService.completeFirstResponse(setCaseIds, MessageDate), et passage de AI_Draft_Status__c de 'Validé' à 'Envoyé' ; (2) emails entrants sur une requête existante dont AI_Draft_Status__c est 'Envoyé', 'Rejeté' ou 'Erreur' et IsClosed = false : publication de DH_AI_Draft_Request__e (Reason__c = 'Nouvel email client'). Garde anti-récursion statique et traitement entièrement groupé (une requête SOQL, un DML)."
+}
+### CaseCommentTrigger (ApexTrigger)
+{
+ "name": "CaseCommentTrigger",
+ "object": "CaseComment",
+ "events": [
+  "after insert"
+ ],
+ "handler_class": "CaseCommentTriggerHandler",
+ "uc_refs": [
+  "UC-009-04",
+  "UC-024-02"
+ ],
+ "logic_summary": "Filtre IsPublished = true, puis appel de CaseMilestoneCompletionService.completeFirstResponse(setParentIds, CreatedDate). Un trigger est utilisé parce que CaseComment n'est pas pris en charge de façon fiable par les Flows record-triggered. Le trigger est volontairement minimal (aucune autre logique)."
+}
+### ContentDocumentLinkTrigger (ApexTrigger)
+{
+ "name": "ContentDocumentLinkTrigger",
+ "object": "ContentDocumentLink",
+ "events": [
+  "after insert"
+ ],
+ "handler_class": "ContentDocumentLinkTriggerHandler",
+ "uc_refs": [
+  "UC-003-01",
+  "UC-003-02"
+ ],
+ "logic_summary": "Pour chaque lien dont LinkedEntityId a le préfixe '02s' (EmailMessage) : requête groupée des EmailMessage (ParentId) et filtrage des ParentId de préfixe '500'. Les EmailMessage non rattachés à une requête sont ignorés. Une requête sur les ContentDocumentLink existants (LinkedEntityId IN caseIds AND ContentDocumentId IN docIds) sert de contrôle anti-doublon. Insertion des nouveaux liens (LinkedEntityId = CaseId, ShareType = 'V', Visibility = 'InternalUsers') avec Database.insert(list, false). Une garde statique empêche la récursion sur les liens créés. Les pièces jointes d'une réponse (fil existant) suivent la même logique, puisque l'EmailMessage est déjà rattaché à la requête existante."
+}
+### CaseMilestoneCompletionService (ApexClass)
+{
+ "name": "CaseMilestoneCompletionService",
+ "type": "Service + @InvocableMethod",
+ "uc_refs": [
+  "UC-009-04",
+  "UC-012-02",
+  "UC-024-02"
+ ],
+ "logic_summary": "completeFirstResponse(Set<Id> caseIds, Datetime responseDate) : sélectionne les CaseMilestone où CaseId IN caseIds, MilestoneType.Name = 'Première réponse' et IsCompleted = false, puis renseigne CompletionDate = responseDate et met à jour. Elle relit ensuite ActualElapsedTimeInHrs et IsViolated, et met à jour Case.First_Response_Date__c, First_Response_Time_Hours__c, SLA_Met__c = NOT IsViolated et First_Response_Completed__c = true. Si un SLA_Breach__c existe, renseigne Actual_Response_Date__c et Delay_Minutes__c = (responseDate - Target_Date__c) en minutes. Idempotente : sortie immédiate si First_Response_Completed__c = true. with sharing désactivé (without sharing), car elle est appelée depuis des triggers système. Le changement de First_Response_Completed__c déclenche le Flow DH_CaseMilestone_Completion_Tracking."
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-11",
+  "category": "DATA_MODEL",
+  "uc_refs": [
+   "UC-012-01",
+   "UC-012-02"
+  ],
+  "current_state": "Aucun objet de traçabilité des violations SLA.",
+  "target_state": "Objet SLA_Breach__c (ControlledByParent, AutoNumber VSLA-{000000}) : Case__c (MasterDetail, relation SLA_Breaches, reparentage interdit), Milestone_Type__c, Offer__c, Queue_At_Breach__c, Target_Date__c, Breach_Date__c, Actual_Response_Date__c, Delay_Minutes__c, Unique_Key__c (unique, External Id).",
+  "gap_description": "Créer l'objet et ses champs. L'unicité par Unique_Key__c garantit l'idempotence des upserts. Le champ Resolved__c, lu par DH_CaseMilestone_Completion_Tracking, est absent de la définition de l'objet : à arbitrer (voir risques).",
+  "complexity": "MEDIUM",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-01",
+   "GAP-001-04"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-25",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-01",
+   "UC-009-02",
+   "UC-009-03",
+   "UC-011-01",
+   "UC-012-01"
+  ],
+  "current_state": "Entitlement Management non configuré.",
+  "target_state": "MilestoneType 'Première réponse' (pas de récurrence) et 5 SlaProcess (DH_SLA_Free 4320 min, DH_SLA_Pro 1440, DH_SLA_Team 480, DH_SLA_Enterprise 240, DH_SLA_Enterprise_Bloquant 240 en 24/7) avec avertissement à 80 %, violation à 100 %, critère d'entrée First_Response_Completed__c = false et critère de sortie IsClosed = true. Chaque action comporte en position 1 une action de jalon de type Flow (milestone_flow_actions), suivie d'une mise à jour de champ filet de sécurité.",
+  "gap_description": "Activer Entitlement Management et créer les 5 processus avec leurs déclencheurs temporels statiques. Lier les actions Flow DH_SLA_Milestone_Warning_80 et DH_SLA_Milestone_Violation_Action. Les heures ouvrées du jalon sont celles de la requête.",
+  "complexity": "HIGH",
+  "effort_days": 5,
+  "dependencies": [
+   "GAP-001-06",
+   "GAP-001-24",
+   "GAP-001-41",
+   "GAP-001-40"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-37",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-007-01",
+   "UC-007-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_Offer_Priority_Assignment (before create, ordre 2 dans Flow Trigger Explorer, condition Priority IS NULL) lisant Offer_Priority__mdt, repli Medium avec SLA_To_Verify__c = true.",
+  "gap_description": "Créer ce filet de sécurité et fixer l'ordre d'exécution derrière DH_Case_BeforeInsert_Intake. Il ne modifie jamais une priorité déjà calculée. Documenter l'exception au principe du Flow unique.",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-36",
+   "GAP-001-16"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-40",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-011-01"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_AfterUpdate_SLA_Warning (Trigger Order 30 ; notification personnalisée et Email Alert au groupe Support_Managers) et Autolaunched Flow DH_SLA_Milestone_Warning_80 (idempotent, met SLA_Warning_Sent__c, tâche pour priorité High).",
+  "gap_description": "Construire les deux flows de l'alerte à 80 %. Gérer l'idempotence entre l'action de jalon et la mise à jour de champ. Le flow lit Parametre_SLA__mdt pour le seuil.",
+  "complexity": "MEDIUM",
+  "effort_days": 3,
+  "dependencies": [
+   "GAP-001-06",
+   "GAP-001-16",
+   "GAP-001-29",
+   "GAP-001-30"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-41",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-012-01",
+   "UC-012-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_AfterUpdate_SLA_Breach (Trigger Order 40 : création idempotente de SLA_Breach__c, escalade IsEscalated, Status Escaladée, Priority High, OwnerId = Support_Escalade, notification) et Autolaunched Flow DH_SLA_Milestone_Violation_Action (journalisation de la violation et SLA_Breached__c, sans positionner IsEscalated ni OwnerId).",
+  "gap_description": "Construire les deux flows. L'escalade n'est portée que par le premier, pour éviter de court-circuiter la réaffectation. Prévoir les chemins d'erreur (tâche et email d'erreur).",
+  "complexity": "HIGH",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-11",
+   "GAP-001-06",
+   "GAP-001-17",
+   "GAP-001-27",
+   "GAP-001-30"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-42",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-04",
+   "UC-012-02",
+   "UC-024-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_CaseMilestone_Completion_Tracking (sur Case, ISCHANGED(First_Response_Completed__c) = true) : clôture de la violation ouverte et retrait de IsEscalated.",
+  "gap_description": "Créer le Flow après CaseMilestoneCompletionService. Il lit SLA_Breach__c.Resolved__c, absent du modèle : décider de créer ce champ ou d'utiliser un autre critère.",
+  "complexity": "LOW",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-11",
+   "GAP-001-55"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-53",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-001-01",
+   "UC-009-04",
+   "UC-015-01",
+   "UC-016-02",
+   "UC-024-02",
+   "UC-026-02"
+  ],
+  "current_state": "Aucun trigger Apex.",
+  "target_state": "EmailMessageTrigger (before insert, after insert) et EmailMessageTriggerHandler : blocage fail-closed par addError() (proposition en attente, utilisateur agent, requête anonymisée, contrôle indisponible), publication de DH_Send_Block__e en Publish Immediately, complétion du jalon, passage Validé → Envoyé, publication de DH_AI_Draft_Request__e sur nouvel email client.",
+  "gap_description": "Développer le trigger et son handler (une requête SOQL, un DML, garde de récursion) et les tests. Couverture visée ≥ 95 % avec scénarios négatifs. Exempter l'utilisateur Automated Process.",
+  "complexity": "HIGH",
+  "effort_days": 6,
+  "dependencies": [
+   "GAP-001-07",
+   "GAP-001-13",
+   "GAP-001-32",
+   "GAP-001-55"
+  ],
+  "assigned_agent": "Diego"
+ },
+ {
+  "id": "GAP-001-54",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-04",
+   "UC-024-02"
+  ],
+  "current_state": "Aucun trigger Apex.",
+  "target_state": "CaseCommentTrigger (after insert) et CaseCommentTriggerHandler : filtre IsPublished = true puis appel de CaseMilestoneCompletionService.completeFirstResponse.",
+  "gap_description": "Développer le trigger minimal et ses tests. Un commentaire de l'utilisateur de l'agent ne doit pas compléter le jalon.",
+  "complexity": "LOW",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-55"
+  ],
+  "assigned_agent": "Diego"
+ },
+ {
+  "id": "GAP-001-55",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-04",
+   "UC-012-02",
+   "UC-024-02"
+  ],
+  "current_state": "Aucune classe Apex.",
+  "target_state": "Classe CaseMilestoneCompletionService (without sharing, idempotente) : complète le jalon 'Première réponse', met à jour First_Response_Date__c, First_Response_Time_Hours__c, SLA_Met__c, First_Response_Completed__c, ainsi que Actual_Response_Date__c et Delay_Minutes__c de SLA_Breach__c.",
+  "gap_description": "Développer le service en bulk avec ses tests. Il déclenche le Flow DH_CaseMilestone_Completion_Tracking par changement de First_Response_Completed__c.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-06",
+   "GAP-001-11",
+   "GAP-001-25"
+  ],
+  "assigned_agent": "Diego"
+ },
+ {
+  "id": "GAP-001-56",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-003-01",
+   "UC-003-02"
+  ],
+  "current_state": "Aucun trigger Apex.",
+  "target_state": "ContentDocumentLinkTrigger (after insert) et ContentDocumentLinkTriggerHandler : duplication des liens EmailMessage vers le Case parent (ShareType V, Visibility InternalUsers), contrôle anti-doublon, Database.insert partiel, garde de récursion.",
+  "gap_description": "Développer le trigger, le handler et les tests (pièces jointes d'un fil existant incluses).",
+  "complexity": "MEDIUM",
+  "effort_days": 3,
+  "dependencies": [
+   "GAP-001-28"
+  ],
+  "assigned_agent": "Diego"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

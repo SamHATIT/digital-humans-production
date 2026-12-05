@@ -1,0 +1,221 @@
+{
+  "tasks": [
+    {
+      "local_id": "L1",
+      "name": "Configurer la page d'accueil DH_Support_Home avec tableau de bord et vues de liste",
+      "task_type": "config_apps",
+      "assigned_agent": "Raj",
+      "components": [
+        "DH_Support_Home"
+      ],
+      "depends_on_components": [
+        "DH_Support_Dashboard",
+        "DH_Cases_To_Link",
+        "DH_SLA_Breaches_By_Offer_Queue",
+        "DH_AI_Guardrail_Violations"
+      ],
+      "gap_refs": [
+        "GAP-001-72"
+      ],
+      "uc_refs": [
+        "UC-024-01",
+        "UC-002-01",
+        "UC-024-03"
+      ],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "page_name": "DH_Support_Home",
+        "page_type": "Home Page",
+        "layout": "2 régions : tableau de bord Support_Dashboard intégré (gauche) ; vues de liste 'Requêtes à rattacher' (Contact_Match_Status__c IN ('Aucun','Multiple')), 'SLA à vérifier' et 'Décision humaine requise' (droite).",
+        "components": [
+          "Dashboard (Support_Dashboard)",
+          "List View – Requêtes à rattacher",
+          "List View – SLA à vérifier",
+          "List View – Décision humaine requise"
+        ],
+        "actions": [
+          "Créer la page d'accueil personnalisée DH_Support_Home dans le Lightning App Builder.",
+          "Intégrer le composant Dashboard Support_Dashboard dans la région gauche.",
+          "Configurer la vue de liste 'Requêtes à rattacher' avec filtre Contact_Match_Status__c IN ('Aucun','Multiple').",
+          "Configurer la vue de liste 'SLA à vérifier'.",
+          "Configurer la vue de liste 'Décision humaine requise'.",
+          "Affecter la page à l'application Support."
+        ]
+      },
+      "deliverables": [
+        "Page d'accueil DH_Support_Home configurée avec tableau de bord et 3 vues de liste"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La page d'accueil DH_Support_Home existe dans le Lightning App Builder avec le tableau de bord Support_Dashboard et les 3 vues de liste configurées.",
+        "VERIFIED BY: Ouvrir la page d'accueil dans l'application Support et vérifier l'affichage du tableau de bord et des 3 listes."
+      ],
+      "test_approach": "Validation visuelle de l'affichage des composants sur la page d'accueil"
+    },
+    {
+      "local_id": "L2",
+      "name": "Configurer la page d'enregistrement DH_Case_Routing_Rule_Record_Page",
+      "task_type": "config_layouts",
+      "assigned_agent": "Raj",
+      "components": [
+        "DH_Case_Routing_Rule_Record_Page"
+      ],
+      "depends_on_components": [
+        "Case_Routing_Rule__c",
+        "Matched_Routing_Rule__c"
+      ],
+      "gap_refs": [
+        "GAP-001-71"
+      ],
+      "uc_refs": [
+        "UC-001-01",
+        "UC-004-01",
+        "UC-007-01",
+        "UC-009-02",
+        "UC-012-02",
+        "UC-013-01",
+        "UC-014-01",
+        "UC-014-02",
+        "UC-017-03",
+        "UC-025-02",
+        "UC-003-01"
+      ],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "page_name": "DH_Case_Routing_Rule_Record_Page",
+        "page_type": "Record Page",
+        "object": "Case_Routing_Rule__c",
+        "layout": "Une colonne : détails (Keyword__c, Target_Category__c, Applicable_Offer__c, Target_Priority__c, Priority_Order__c, Is_Active__c) et liste associée des requêtes correspondantes (Matched_Routing_Rule__c).",
+        "components": [
+          "Record Detail",
+          "Related List – Cases"
+        ],
+        "actions": [
+          "Créer la page d'enregistrement DH_Case_Routing_Rule_Record_Page pour l'objet Case_Routing_Rule__c.",
+          "Configurer la section détails avec les champs Keyword__c, Target_Category__c, Applicable_Offer__c, Target_Priority__c, Priority_Order__c, Is_Active__c.",
+          "Configurer la liste associée des requêtes correspondantes (Matched_Routing_Rule__c).",
+          "Affecter la page au type d'enregistrement Case_Routing_Rule__c."
+        ]
+      },
+      "deliverables": [
+        "Page d'enregistrement DH_Case_Routing_Rule_Record_Page configurée avec détails et liste associée"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La page d'enregistrement DH_Case_Routing_Rule_Record_Page existe pour l'objet Case_Routing_Rule__c avec les champs détails et la liste associée Matched_Routing_Rule__c.",
+        "VERIFIED BY: Ouvrir un enregistrement Case_Routing_Rule__c et vérifier l'affichage des détails et de la liste associée."
+      ],
+      "test_approach": "Validation visuelle de l'affichage des champs et de la liste associée sur la page d'enregistrement"
+    },
+    {
+      "local_id": "L3",
+      "name": "Configurer la page d'enregistrement DH_Knowledge_Record_Page",
+      "task_type": "config_layouts",
+      "assigned_agent": "Raj",
+      "components": [
+        "DH_Knowledge_Record_Page"
+      ],
+      "depends_on_components": [
+        "Knowledge__kav"
+      ],
+      "gap_refs": [
+        "GAP-001-71"
+      ],
+      "uc_refs": [
+        "UC-001-01",
+        "UC-004-01",
+        "UC-007-01",
+        "UC-009-02",
+        "UC-012-02",
+        "UC-013-01",
+        "UC-014-01",
+        "UC-014-02",
+        "UC-017-03",
+        "UC-025-02",
+        "UC-003-01"
+      ],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "page_name": "DH_Knowledge_Record_Page",
+        "page_type": "Record Page",
+        "object": "Knowledge__kav",
+        "layout": "2 colonnes : contenu (Title, Summary, Content__c, Theme__c) ; versions et traductions, Article Details.",
+        "components": [
+          "Record Detail",
+          "Knowledge Article Versions",
+          "Knowledge Translations"
+        ],
+        "actions": [
+          "Créer la page d'enregistrement DH_Knowledge_Record_Page pour l'objet Knowledge__kav.",
+          "Configurer la colonne gauche avec les champs Title, Summary, Content__c, Theme__c.",
+          "Configurer la colonne droite avec Knowledge Article Versions et Knowledge Translations.",
+          "Affecter la page au type d'enregistrement Knowledge__kav."
+        ]
+      },
+      "deliverables": [
+        "Page d'enregistrement DH_Knowledge_Record_Page configurée avec 2 colonnes et composants de versions/traductions"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La page d'enregistrement DH_Knowledge_Record_Page existe pour l'objet Knowledge__kav avec 2 colonnes et les composants Knowledge Article Versions et Knowledge Translations.",
+        "VERIFIED BY: Ouvrir un article de connaissance et vérifier l'affichage des 2 colonnes et des composants."
+      ],
+      "test_approach": "Validation visuelle de l'affichage des composants sur la page d'enregistrement"
+    },
+    {
+      "local_id": "L4",
+      "name": "Configurer la page d'enregistrement DH_AI_Guardrail_Violation_Record_Page",
+      "task_type": "config_layouts",
+      "assigned_agent": "Raj",
+      "components": [
+        "DH_AI_Guardrail_Violation_Record_Page"
+      ],
+      "depends_on_components": [
+        "AI_Guardrail_Violation__c",
+        "Case"
+      ],
+      "gap_refs": [
+        "GAP-001-71"
+      ],
+      "uc_refs": [
+        "UC-001-01",
+        "UC-004-01",
+        "UC-007-01",
+        "UC-009-02",
+        "UC-012-02",
+        "UC-013-01",
+        "UC-014-01",
+        "UC-014-02",
+        "UC-017-03",
+        "UC-025-02",
+        "UC-003-01"
+      ],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "page_name": "DH_AI_Guardrail_Violation_Record_Page",
+        "page_type": "Record Page",
+        "object": "AI_Guardrail_Violation__c",
+        "layout": "Une colonne : détails (Violation_Type__c, Blocked_Response__c, Matched_Rule__c, Active_Topic__c, Review_Status__c), lien vers la requête.",
+        "components": [
+          "Record Detail",
+          "Related Record – Case"
+        ],
+        "actions": [
+          "Créer la page d'enregistrement DH_AI_Guardrail_Violation_Record_Page pour l'objet AI_Guardrail_Violation__c.",
+          "Configurer la section détails avec les champs Violation_Type__c, Blocked_Response__c, Matched_Rule__c, Active_Topic__c, Review_Status__c.",
+          "Configurer le lien vers la requête (Related Record – Case).",
+          "Affecter la page au type d'enregistrement AI_Guardrail_Violation__c."
+        ]
+      },
+      "deliverables": [
+        "Page d'enregistrement DH_AI_Guardrail_Violation_Record_Page configurée avec détails et lien vers la requête"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La page d'enregistrement DH_AI_Guardrail_Violation_Record_Page existe pour l'objet AI_Guardrail_Violation__c avec les champs détails et le lien vers la requête.",
+        "VERIFIED BY: Ouvrir un enregistrement AI_Guardrail_Violation__c et vérifier l'affichage des détails et du lien vers la requête."
+      ],
+      "test_approach": "Validation visuelle de l'affichage des champs et du lien sur la page d'enregistrement"
+    }
+  ]
+}

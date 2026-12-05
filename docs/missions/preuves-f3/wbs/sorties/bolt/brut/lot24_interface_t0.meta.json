@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot24_interface_t0",
+ "duree_s": 286.1,
+ "finish_reason": "stop",
+ "prompt_tokens": 5498,
+ "completion_tokens": 22958,
+ "max_tokens": 32000
+}

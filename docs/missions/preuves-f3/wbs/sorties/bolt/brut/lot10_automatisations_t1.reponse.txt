@@ -1,0 +1,588 @@
+{
+  "tasks": [
+    {
+      "local_id": "L1",
+      "name": "Créer les 5 règles de validation Case (Qualification, Offre figée, IA statut, IA motif rejet, RGPD)",
+      "task_type": "dev_validation",
+      "assigned_agent": "Raj",
+      "components": [
+        "Case_VR_Qualification_Required",
+        "Case_VR_Offer_Frozen",
+        "Case_VR_AI_Status_Required_On_Close",
+        "Case_VR_AI_Rejection_Reason_Required",
+        "Prevent_Edit_Anonymized_Case"
+      ],
+      "depends_on_components": [
+        "Case",
+        "Offer_SLA_Setting__mdt",
+        "Lead_Qualification_Settings__mdt"
+      ],
+      "gap_refs": [
+        "GAP-001-20",
+        "GAP-001-21"
+      ],
+      "uc_refs": [
+        "UC-004-01",
+        "UC-004-02",
+        "UC-005-02",
+        "UC-023-02",
+        "UC-026-02",
+        "UC-028-01"
+      ],
+      "effort_days": 4,
+      "priority": "P1",
+      "implementation_spec": {
+        "rules": [
+          {
+            "rule_name": "Case_VR_Qualification_Required",
+            "object": "Case",
+            "formula": "ISCHANGED(Status) && ISPICKVAL(PRIORVALUE(Status),'Nouvelle') && NOT(ISPICKVAL(Status,'Nouvelle')) && (ISBLANK(TEXT(Category__c)) || ISBLANK(TEXT(Offre_Souscrite__c)) || ISBLANK(TEXT(Priority)) || ISBLANK(DH_Project_Id__c))",
+            "error_message": "Renseignez la catégorie, l'offre du client, la priorité et l'identifiant projet Digital·Humans avant de prendre la requête en charge.",
+            "active": true
+          },
+          {
+            "rule_name": "Case_VR_Offer_Frozen",
+            "object": "Case",
+            "formula": "NOT(ISNEW()) && ISCHANGED(Offre_Souscrite__c) && NOT(ISBLANK(PRIORVALUE(Offre_Souscrite__c))) && NOT($Permission.Bypass_Offer_Freeze)",
+            "error_message": "L'offre du client est figée à la création de la requête et ne peut plus être modifiée.",
+            "active": true
+          },
+          {
+            "rule_name": "Case_VR_AI_Status_Required_On_Close",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))",
+            "error_message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+            "active": true
+          },
+          {
+            "rule_name": "Case_VR_AI_Rejection_Reason_Required",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Status), IsClosed, OR(ISPICKVAL(AI_Response_Status__c,'Rejetée'), ISPICKVAL(AI_Response_Status__c,'Modifiée substantiellement')), ISBLANK(AI_Rejection_Reason__c), NOT($Permission.Bypass_AI_Status_On_Close))",
+            "error_message": "Saisissez le motif du rejet ou de la modification substantielle de la réponse IA avant de clôturer la requête.",
+            "active": true
+          },
+          {
+            "rule_name": "Prevent_Edit_Anonymized_Case",
+            "object": "Case",
+            "formula": "PRIORVALUE(Is_Anonymized__c) && NOT($Permission.Bypass_GDPR_Validation)",
+            "error_message": "Cette requête a été anonymisée conformément au RGPD et ne peut plus être modifiée ni rouverte.",
+            "active": true
+          }
+        ]
+      },
+      "deliverables": [
+        "5 Validation Rules créées et actives sur Case",
+        "Messages d'erreur en français conformes au design",
+        "Custom Permissions Bypass_Offer_Freeze, Bypass_AI_Status_On_Close, Bypass_GDPR_Validation référencées"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: Les 5 Validation Rules sont créées sur Case avec les formules exactes du design et les messages français",
+        "VERIFIED BY: Vérifier dans Setup > Validation Rules que chaque règle affiche le bon nom, l'objet Case, la formule et le message"
+      ],
+      "test_approach": "Elena valide que chaque règle bloque/autorise selon les scénarios UC-004, UC-005, UC-023, UC-026, UC-028"
+    },
+    {
+      "local_id": "L2",
+      "name": "Créer la règle de validation Lead_VR_Protect_Qualification",
+      "task_type": "dev_validation",
+      "assigned_agent": "Raj",
+      "components": [
+        "Lead_VR_Protect_Qualification"
+      ],
+      "depends_on_components": [
+        "Lead",
+        "Lead_Qualification_Settings__mdt"
+      ],
+      "gap_refs": [
+        "GAP-001-23"
+      ],
+      "uc_refs": [
+        "UC-028-01"
+      ],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "rules": [
+          {
+            "rule_name": "Lead_VR_Protect_Qualification",
+            "object": "Lead",
+            "formula": "(ISCHANGED(Lead_Score__c) || ISCHANGED(Target_Tier__c)) && DATEVALUE(CreatedDate) < $CustomMetadata.Lead_Qualification_Settings__mdt.Default.Project_Go_Live_Date__c && NOT($Permission.Bypass_Lead_Qualification_Lock)",
+            "error_message": "Le score et le tier visé de cette piste sont protégés : ils ne peuvent pas être modifiés.",
+            "active": true
+          }
+        ]
+      },
+      "deliverables": [
+        "1 Validation Rule créée et active sur Lead",
+        "Message d'erreur en français conforme au design",
+        "Custom Permission Bypass_Lead_Qualification_Lock référencée"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La Validation Rule Lead_VR_Protect_Qualification est créée sur Lead avec la formule exacte du design",
+        "VERIFIED BY: Vérifier dans Setup > Validation Rules que la règle affiche le bon nom, l'objet Lead, la formule et le message"
+      ],
+      "test_approach": "Elena valide que la règle bloque la modification de Lead_Score__c et Target_Tier__c après la date de go-live projet"
+    },
+    {
+      "local_id": "L3",
+      "name": "Créer la règle de validation Knowledge_VR_Theme_Content_Required",
+      "task_type": "dev_validation",
+      "assigned_agent": "Raj",
+      "components": [
+        "Knowledge_VR_Theme_Content_Required"
+      ],
+      "depends_on_components": [
+        "Knowledge__kav"
+      ],
+      "gap_refs": [
+        "GAP-001-19"
+      ],
+      "uc_refs": [],
+      "effort_days": 1,
+      "priority": "P1",
+      "implementation_spec": {
+        "rules": [
+          {
+            "rule_name": "Knowledge_VR_Theme_Content_Required",
+            "object": "Knowledge__kav",
+            "formula": "ISBLANK(TEXT(Theme__c)) || ISBLANK(Content__c)",
+            "error_message": "Le thème et le contenu de l'article sont obligatoires.",
+            "active": true
+          }
+        ]
+      },
+      "deliverables": [
+        "1 Validation Rule créée et active sur Knowledge__kav",
+        "Message d'erreur en français conforme au design"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: La Validation Rule Knowledge_VR_Theme_Content_Required est créée sur Knowledge__kav avec la formule exacte du design",
+        "VERIFIED BY: Vérifier dans Setup > Validation Rules que la règle affiche le bon nom, l'objet Knowledge__kav, la formule et le message"
+      ],
+      "test_approach": "Elena valide que la règle bloque l'enregistrement d'un article sans thème ou sans contenu"
+    },
+    {
+      "local_id": "L4",
+      "name": "Créer le Flow DH_Case_BeforeInsert_Intake (qualification et routage à la création)",
+      "task_type": "dev_flow",
+      "assigned_agent": "Raj",
+      "components": [
+        "DH_Case_BeforeInsert_Intake"
+      ],
+      "depends_on_components": [
+        "Case",
+        "Account",
+        "Contact",
+        "Offer_SLA_Setting__mdt",
+        "Case_Routing_Rule__c",
+        "Support_Queue_Setting__mdt",
+        "Entitlement",
+        "BusinessHours",
+        "Group",
+        "Case_Routing_Rule__c"
+      ],
+      "gap_refs": [
+        "GAP-001-36"
+      ],
+      "uc_refs": [
+        "UC-001-01",
+        "UC-002-01",
+        "UC-004-01",
+        "UC-005-01",
+        "UC-006-01",
+        "UC-007-01",
+        "UC-007-02",
+        "UC-008-01",
+        "UC-008-02",
+        "UC-009-01",
+        "UC-009-02",
+        "UC-009-03",
+        "UC-010-01",
+        "UC-027-02"
+      ],
+      "effort_days": 8,
+      "priority": "P1",
+      "implementation_spec": {
+        "flow_api_name": "DH_Case_BeforeInsert_Intake",
+        "label": "Requête – Qualification et routage à la création",
+        "type": "Record-Triggered Flow",
+        "trigger": {
+          "object": "Case",
+          "event": "Before Save (création uniquement)",
+          "condition": "Aucune condition d'entrée (toutes les requêtes)"
+        },
+        "elements_sequence": [
+          {
+            "type": "Decision",
+            "label": "Dec_Contact_Deja_Rattache",
+            "conditions": [
+              {
+                "label": "Contact_Deja_Present",
+                "criteria": "$Record.ContactId IS NOT NULL"
+              },
+              {
+                "label": "Email_A_Rechercher",
+                "criteria": "$Record.ContactId IS NULL AND $Record.SuppliedEmail IS NOT BLANK"
+              },
+              {
+                "label": "Default",
+                "criteria": "Default (requête interne sans email)"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Statut_Unique_Existant",
+            "purpose": "Branche Contact_Deja_Present",
+            "field_assignments": [
+              {
+                "field": "$Record.Contact_Match_Status__c",
+                "value": "Unique"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Contacts_Par_Email",
+            "object": "Contact",
+            "filter": "Email = {!$Record.SuppliedEmail}",
+            "purpose": "Récupérer tous les contacts portant cette adresse (champs Id, AccountId, Preferred_Language__c). Stocker toutes les lignes dans colContacts."
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Compter_Contacts",
+            "field_assignments": [
+              {
+                "field": "varContactCount",
+                "value": "Count(colContacts) via l'opérateur 'Equals Count'"
+              }
+            ]
+          },
+          {
+            "type": "Decision",
+            "label": "Dec_Resultat_Rattachement",
+            "conditions": [
+              {
+                "label": "Un_Seul_Contact",
+                "criteria": "varContactCount = 1"
+              },
+              {
+                "label": "Plusieurs_Contacts",
+                "criteria": "varContactCount > 1"
+              },
+              {
+                "label": "Default",
+                "criteria": "Default (0 contact)"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Rattachement_Unique",
+            "purpose": "Branche Un_Seul_Contact",
+            "field_assignments": [
+              {
+                "field": "$Record.ContactId",
+                "source": "colContacts[0].Id"
+              },
+              {
+                "field": "$Record.AccountId",
+                "source": "colContacts[0].AccountId"
+              },
+              {
+                "field": "$Record.Contact_Match_Status__c",
+                "value": "Unique"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Rattachement_Multiple",
+            "purpose": "Branche Plusieurs_Contacts : aucun rattachement automatique",
+            "field_assignments": [
+              {
+                "field": "$Record.Contact_Match_Status__c",
+                "value": "Multiple"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Rattachement_Aucun",
+            "purpose": "Branche Default : aucun contact n'est créé et SuppliedEmail est conservé",
+            "field_assignments": [
+              {
+                "field": "$Record.Contact_Match_Status__c",
+                "value": "Aucun"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Contact_Langue",
+            "object": "Contact",
+            "filter": "Id = {!$Record.ContactId}",
+            "purpose": "Lire Preferred_Language__c pour fixer la langue de la requête."
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Compte_Offre",
+            "object": "Account",
+            "filter": "Id = {!$Record.AccountId}",
+            "purpose": "Lire Account.Offre__c, le champ existant réutilisé (AD-01)."
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Offre_Et_Langue",
+            "field_assignments": [
+              {
+                "field": "$Record.Offre_Souscrite__c",
+                "source": "Get_Compte_Offre.Offre__c (vide si pas de compte, sans erreur)"
+              },
+              {
+                "field": "varOffre",
+                "source": "Get_Compte_Offre.Offre__c"
+              },
+              {
+                "field": "$Record.Case_Language__c",
+                "source": "IF(Get_Contact_Langue.Preferred_Language__c = 'en', 'en', 'fr')"
+              },
+              {
+                "field": "$Record.AI_Draft_Status__c",
+                "value": "Non générée"
+              },
+              {
+                "field": "$Record.AI_Classification_Status__c",
+                "value": "En attente"
+              },
+              {
+                "field": "varTexteRecherche",
+                "source": "LOWER({!$Record.Subject} & ' ' & BLANKVALUE({!$Record.Description}, ''))"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Parametre_Offre",
+            "object": "Offer_SLA_Setting__mdt",
+            "filter": "Offer__c = {!varOffre}. Si aucun résultat, un second Get Records lit l'enregistrement dont DeveloperName = 'Free' et positionne varOffreInconnue = true.",
+            "purpose": "Lire Default_Priority__c, Routing_Priority__c, Entitlement_Name__c, Blocking_Entitlement_Name__c et Business_Hours_Name__c."
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Regles_Offre",
+            "object": "Case_Routing_Rule__c",
+            "filter": "Is_Active__c = true AND Applicable_Offer__c = {!varOffre} (ignoré si varOffre est vide, c'est-à-dire sans contact ni compte connu), tri par Priority_Order__c croissant",
+            "purpose": "Évaluer d'abord les règles spécifiques à l'offre (BR-008)."
+          },
+          {
+            "type": "Loop",
+            "label": "Loop_Regles_Offre",
+            "purpose": "Parcourir colReglesOffre. Sortir dès la première règle trouvée, l'ordre croissant garantissant que Priority_Order__c le plus bas l'emporte."
+          },
+          {
+            "type": "Decision",
+            "label": "Dec_MotCle_Offre",
+            "conditions": [
+              {
+                "label": "MotCle_Trouve",
+                "criteria": "fx_MotCleOffre = CONTAINS({!varTexteRecherche}, LOWER(TRIM({!Loop_Regles_Offre.Keyword__c}))) AND varRegleRetenue IS NULL"
+              },
+              {
+                "label": "Default",
+                "criteria": "Default"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Regle_Offre_Retenue",
+            "field_assignments": [
+              {
+                "field": "varRegleRetenue",
+                "source": "Loop_Regles_Offre (enregistrement courant)"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Regles_Generiques",
+            "object": "Case_Routing_Rule__c",
+            "filter": "Is_Active__c = true AND Applicable_Offer__c IS NULL, tri par Priority_Order__c croissant (exécuté uniquement si varRegleRetenue est nul)",
+            "purpose": "Repli sur les règles génériques."
+          },
+          {
+            "type": "Loop",
+            "label": "Loop_Regles_Generiques",
+            "purpose": "Même logique que Loop_Regles_Offre, avec la Decision Dec_MotCle_Generique et l'Assignment Asg_Regle_Generique_Retenue."
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Categorie_Priorite",
+            "field_assignments": [
+              {
+                "field": "$Record.Category__c",
+                "source": "IF(varRegleRetenue IS NULL, 'Autre', varRegleRetenue.Target_Category__c)"
+              },
+              {
+                "field": "$Record.Matched_Routing_Rule__c",
+                "source": "varRegleRetenue.Id"
+              },
+              {
+                "field": "varRangRegle",
+                "source": "CASE(varRegleRetenue.Target_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 0)"
+              },
+              {
+                "field": "varRangOffre",
+                "source": "CASE(Get_Parametre_Offre.Default_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 2)"
+              },
+              {
+                "field": "$Record.Priority",
+                "source": "CASE(MAX(varRangRegle, varRangOffre), 3, 'High', 1, 'Low', 'Medium')"
+              },
+              {
+                "field": "$Record.Routing_Priority__c",
+                "source": "MIN(CASE(varRegleRetenue.Target_Priority__c, 'High', 1, 'Medium', 3, 'Low', 5, 3), BLANKVALUE(Get_Parametre_Offre.Routing_Priority__c, 3))"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Parametre_File",
+            "object": "Support_Queue_Setting__mdt",
+            "filter": "Category__c = {!$Record.Category__c}",
+            "purpose": "Obtenir Queue_Developer_Name__c (ex. Support_Facturation)."
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_File_Cible",
+            "object": "Group",
+            "filter": "Type = 'Queue' AND DeveloperName = {!Get_Parametre_File.Queue_Developer_Name__c}",
+            "purpose": "Résoudre la file cible en Id."
+          },
+          {
+            "type": "Decision",
+            "label": "Dec_File_Trouvee",
+            "conditions": [
+              {
+                "label": "File_OK",
+                "criteria": "Get_File_Cible.Id IS NOT NULL AND $Record.Category__c <> 'Autre'"
+              },
+              {
+                "label": "Default",
+                "criteria": "Default (file introuvable ou catégorie 'Autre')"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Proprietaire_File",
+            "purpose": "Branche File_OK",
+            "field_assignments": [
+              {
+                "field": "$Record.OwnerId",
+                "source": "Get_File_Cible.Id"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_File_Repli",
+            "object": "Group",
+            "filter": "Type = 'Queue' AND DeveloperName = (Support_Queue_Setting__mdt où Category__c = 'Autre', Queue_Developer_Name__c = 'Support_General')",
+            "purpose": "Branche Default : file de triage."
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Repli_General",
+            "field_assignments": [
+              {
+                "field": "$Record.OwnerId",
+                "source": "Get_File_Repli.Id"
+              },
+              {
+                "field": "$Record.Routing_Error__c",
+                "value": "true"
+              }
+            ]
+          },
+          {
+            "type": "Decision",
+            "label": "Dec_Incident_Bloquant",
+            "conditions": [
+              {
+                "label": "Enterprise_Bloquant",
+                "criteria": "varOffre = 'Enterprise' AND $Record.Severity__c = 'Bloquant'"
+              },
+              {
+                "label": "Default",
+                "criteria": "Default"
+              }
+            ]
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_Nom_Entitlement",
+            "field_assignments": [
+              {
+                "field": "varNomEntitlement",
+                "source": "IF(Enterprise_Bloquant, Get_Parametre_Offre.Blocking_Entitlement_Name__c, Get_Parametre_Offre.Entitlement_Name__c)"
+              },
+              {
+                "field": "varNomHeuresOuvrees",
+                "source": "IF(Enterprise_Bloquant, 'Support 24/7', Get_Parametre_Offre.Business_Hours_Name__c)"
+              }
+            ]
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Entitlement",
+            "object": "Entitlement",
+            "filter": "Name = {!varNomEntitlement} AND Status = 'Active' AND Account.Name = 'Digital·Humans – Référentiel SLA'",
+            "purpose": "Retrouver l'Entitlement de référence (AD-07)."
+          },
+          {
+            "type": "Get Records",
+            "label": "Get_Heures_Ouvrees",
+            "object": "BusinessHours",
+            "filter": "Name = {!varNomHeuresOuvrees} AND IsActive = true",
+            "purpose": "Heures ouvrées : 'Support Standard' ou 'Support 24/7'."
+          },
+          {
+            "type": "Assignment",
+            "label": "Asg_SLA",
+            "field_assignments": [
+              {
+                "field": "$Record.EntitlementId",
+                "source": "Get_Entitlement.Id"
+              },
+              {
+                "field": "$Record.BusinessHoursId",
+                "source": "Get_Heures_Ouvrees.Id"
+              },
+              {
+                "field": "$Record.Is_Blocking_24_7__c",
+                "source": "Enterprise_Bloquant (true/false)"
+              },
+              {
+                "field": "$Record.SLA_To_Verify__c",
+                "source": "OR(varOffreInconnue, ISBLANK(varOffre))"
+              }
+            ]
+          }
+        ],
+        "fault_path": "Les Get Records ne lèvent pas d'erreur s'ils ne trouvent rien : chaque résultat nul est testé et dirigé vers un repli (Free, Support_General, 'Autre'). Aucun DML n'est fait dans ce Flow, donc aucun chemin d'erreur ne peut annuler la création d'une requête Email-to-Case. Une exception inattendue dans le Flow est remontée par l'email d'erreur Flow, adressé au groupe d'administrateurs DH_Support_Admins (paramètre Process Automation Settings)."
+      },
+      "deliverables": [
+        "Flow DH_Case_BeforeInsert_Intake créé (Record-Triggered, Before Save, création uniquement, Trigger Order 10)",
+        "Tous les éléments du design implémentés dans l'ordre exact",
+        "Aucun DML, repli sur chaque branche Get Records, 100% d'emails transformés en requêtes"
+      ],
+      "validation_criteria": [
+        "DONE WHEN: Le Flow DH_Case_BeforeInsert_Intake est créé avec tous les éléments du design dans l'ordre exact, sans DML, avec repli sur chaque branche",
+        "VERIFIED BY: Vérifier dans Flow Builder que tous les éléments sont présents et que le Flow s'active sur Before Save création de Case"
+      ],
+      "test_approach": "Elena valide le Flow via les UC-001 à UC-010 et UC-027-02, vérifiant le rattachement contact, l'offre, la langue, le routage, la file, l'entitlement et les heures ouvrées"
+    }
+  ]
+}

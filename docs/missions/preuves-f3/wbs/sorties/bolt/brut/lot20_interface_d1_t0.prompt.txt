@@ -1,0 +1,226 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Interface — applications, pages, LWC, rapports
+Composants à couvrir (TOUS, sans exception) :
+- DH_Support_Home (FlexiPage)
+- DH_Case_Routing_Rule_Record_Page (FlexiPage)
+- DH_Knowledge_Record_Page (FlexiPage)
+- DH_AI_Guardrail_Violation_Record_Page (FlexiPage)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### DH_Support_Home (FlexiPage)
+{
+ "name": "DH_Support_Home",
+ "type": "Home Page",
+ "object": "Sans objet",
+ "layout": "2 régions : tableau de bord Support_Dashboard intégré (gauche) ; vues de liste 'Requêtes à rattacher' (Contact_Match_Status__c IN ('Aucun','Multiple')), 'SLA à vérifier' et 'Décision humaine requise' (droite).",
+ "components": [
+  "Dashboard (Support_Dashboard)",
+  "List View – Requêtes à rattacher",
+  "List View – SLA à vérifier",
+  "List View – Décision humaine requise"
+ ]
+}
+### DH_Case_Routing_Rule_Record_Page (FlexiPage)
+{
+ "name": "DH_Case_Routing_Rule_Record_Page",
+ "type": "Record Page",
+ "object": "Case_Routing_Rule__c",
+ "layout": "Une colonne : détails (Keyword__c, Target_Category__c, Applicable_Offer__c, Target_Priority__c, Priority_Order__c, Is_Active__c) et liste associée des requêtes correspondantes (Matched_Routing_Rule__c).",
+ "components": [
+  "Record Detail",
+  "Related List – Cases"
+ ]
+}
+### DH_Knowledge_Record_Page (FlexiPage)
+{
+ "name": "DH_Knowledge_Record_Page",
+ "type": "Record Page",
+ "object": "Knowledge__kav",
+ "layout": "2 colonnes : contenu (Title, Summary, Content__c, Theme__c) ; versions et traductions, Article Details.",
+ "components": [
+  "Record Detail",
+  "Knowledge Article Versions",
+  "Knowledge Translations"
+ ]
+}
+### DH_AI_Guardrail_Violation_Record_Page (FlexiPage)
+{
+ "name": "DH_AI_Guardrail_Violation_Record_Page",
+ "type": "Record Page",
+ "object": "AI_Guardrail_Violation__c",
+ "layout": "Une colonne : détails (Violation_Type__c, Blocked_Response__c, Matched_Rule__c, Active_Topic__c, Review_Status__c), lien vers la requête.",
+ "components": [
+  "Record Detail",
+  "Related Record – Case"
+ ]
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-71",
+  "category": "UI",
+  "uc_refs": [
+   "UC-001-01",
+   "UC-004-01",
+   "UC-007-01",
+   "UC-009-02",
+   "UC-012-02",
+   "UC-013-01",
+   "UC-014-01",
+   "UC-014-02",
+   "UC-017-03",
+   "UC-025-02",
+   "UC-003-01"
+  ],
+  "current_state": "Aucune Lightning Page personnalisée.",
+  "target_state": "Pages DH_Case_Record_Page (Path, Highlights Panel, Milestones, sections Qualification, Classification IA, SLA et RGPD, fil d'activité, dhCaseAlertsBanner, dhAiProposalPanel, Knowledge, listes associées), DH_Case_Sales_Record_Page, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page et DH_AI_Guardrail_Violation_Record_Page.",
+  "gap_description": "Configurer les pages dans le Lightning App Builder avec visibilité dynamique et affectations par application et type d'enregistrement. Prévoir les mises en page et la FLS associées.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-74",
+   "GAP-001-75",
+   "GAP-001-05",
+   "GAP-001-19",
+   "GAP-001-10",
+   "GAP-001-14"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-72",
+  "category": "UI",
+  "uc_refs": [
+   "UC-024-01",
+   "UC-002-01",
+   "UC-024-03"
+  ],
+  "current_state": "Page d'accueil standard.",
+  "target_state": "Home Page DH_Support_Home : tableau de bord Support intégré et vues de liste 'Requêtes à rattacher', 'SLA à vérifier' et 'Décision humaine requise'.",
+  "gap_description": "Configurer la page d'accueil et y intégrer éventuellement le composant dhAiAdoptionTile.",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-78",
+   "GAP-001-73"
+  ],
+  "assigned_agent": "Raj"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

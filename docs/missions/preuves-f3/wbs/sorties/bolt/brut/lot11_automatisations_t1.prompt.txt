@@ -1,0 +1,1146 @@
+Tu es Marcus, architecte technique Salesforce certifié (CTA). Tu produis UNE PARTIE d'un
+Work Breakdown Structure (WBS) : les tâches de construction du lot de composants ci-dessous, et
+seulement celles-là. D'autres lots couvrent les autres composants ; un script assemblera le tout.
+
+## LOT : Automatisations — flows, Apex, SLA
+Composants à couvrir (TOUS, sans exception) :
+- DH_Case_BeforeUpdate_Tracking (Flow)
+- DH_Case_AfterInsert_Followup (Flow)
+- DH_Case_AfterUpdate_SLA_Warning (Flow)
+- DH_Case_AfterUpdate_SLA_Breach (Flow)
+- DH_AI_Generate_Draft (Flow)
+- DH_AI_Draft_Request_Subscriber (Flow)
+- DH_Send_Block_Log_Subscriber (Flow)
+- DH_Validate_AI_Response (Flow)
+
+## CONCEPTION DE CES COMPOSANTS (texte intégral de la conception révisée, fait foi)
+### DH_Case_BeforeUpdate_Tracking (Flow)
+{
+ "api_name": "DH_Case_BeforeUpdate_Tracking",
+ "label": "Requête – Suivi des modifications (avant enregistrement)",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "Before Save (mise à jour uniquement)",
+  "condition": "ISCHANGED(AI_Response_Status__c) OR ISCHANGED(Category__c) OR ISCHANGED(Priority) OR ISCHANGED(OwnerId) OR ISCHANGED(SLA_Breached__c) OR ISCHANGED(Severity__c) OR ISCHANGED(ContactId)"
+ },
+ "uc_refs": [
+  "UC-002-01",
+  "UC-007-02",
+  "UC-009-03",
+  "UC-012-02",
+  "UC-021-02",
+  "UC-023-01",
+  "UC-024-01"
+ ],
+ "elements": [
+  {
+   "type": "Decision",
+   "name": "Dec_Evaluation_IA_Modifiee",
+   "conditions": [
+    {
+     "label": "Evaluation_Changee",
+     "criteria": "ISCHANGED($Record.AI_Response_Status__c) AND NOT ISBLANK($Record.AI_Response_Status__c)"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Date_Evaluation",
+   "field_assignments": [
+    {
+     "field": "$Record.AI_Response_Status_Date__c",
+     "source": "$Flow.CurrentDateTime"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Correction_Classification",
+   "conditions": [
+    {
+     "label": "Ecart_Avec_IA",
+     "criteria": "NOT ISBLANK($Record.AI_Original_Category__c) AND (TEXT($Record.Category__c) <> $Record.AI_Original_Category__c OR TEXT($Record.Priority) <> $Record.AI_Original_Priority__c) AND $Record.AI_Classification_Overridden__c = false"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Classification_Corrigee",
+   "field_assignments": [
+    {
+     "field": "$Record.AI_Classification_Overridden__c",
+     "value": "true"
+    },
+    {
+     "field": "$Record.AI_Classification_Status__c",
+     "value": "Corrigée"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Reaffectation_Manuelle",
+   "conditions": [
+    {
+     "label": "Reaffectee_Par_Humain",
+     "criteria": "ISCHANGED($Record.OwnerId) AND NOT ISCHANGED($Record.SLA_Breached__c) AND NOT $Permission.DH_Automation_User AND $Record__Prior.OwnerId commence par '00G' (le propriétaire précédent était une file)"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Reaffectation",
+   "field_assignments": [
+    {
+     "field": "$Record.Manually_Rerouted__c",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Violation_SLA",
+   "conditions": [
+    {
+     "label": "Viole",
+     "criteria": "ISCHANGED($Record.SLA_Breached__c) AND $Record.SLA_Breached__c = true AND ISBLANK($Record.SLA_Breach_Date__c)"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Date_Violation",
+   "field_assignments": [
+    {
+     "field": "$Record.SLA_Breach_Date__c",
+     "source": "$Flow.CurrentDateTime"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Passage_Bloquant",
+   "conditions": [
+    {
+     "label": "Devient_Bloquant_Enterprise",
+     "criteria": "ISCHANGED($Record.Severity__c) AND TEXT($Record.Severity__c) = 'Bloquant' AND TEXT($Record.Offre_Souscrite__c) = 'Enterprise' AND $Record.First_Response_Completed__c = false"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Entitlement_Bloquant",
+   "object": "Entitlement",
+   "filter": "Name = Offer_SLA_Setting__mdt['Enterprise'].Blocking_Entitlement_Name__c AND Status = 'Active'",
+   "purpose": "Basculer sur le processus 24/7."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_BH_247",
+   "object": "BusinessHours",
+   "filter": "Name = 'Support 24/7'",
+   "purpose": "Calendrier 24/7."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Bascule_247",
+   "field_assignments": [
+    {
+     "field": "$Record.EntitlementId",
+     "source": "Get_Entitlement_Bloquant.Id"
+    },
+    {
+     "field": "$Record.BusinessHoursId",
+     "source": "Get_BH_247.Id"
+    },
+    {
+     "field": "$Record.Is_Blocking_24_7__c",
+     "value": "true"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Rattachement_Manuel",
+   "conditions": [
+    {
+     "label": "Contact_Rattache_Manuellement",
+     "criteria": "ISCHANGED($Record.ContactId) AND NOT ISBLANK($Record.ContactId) AND TEXT($Record__Prior.Contact_Match_Status__c) IN ('Aucun','Multiple')"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Contact_Rattache",
+   "object": "Contact",
+   "filter": "Id = {!$Record.ContactId}",
+   "purpose": "Lire AccountId."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Statut_Manuel",
+   "field_assignments": [
+    {
+     "field": "$Record.Contact_Match_Status__c",
+     "value": "Manuel"
+    },
+    {
+     "field": "$Record.AccountId",
+     "source": "Get_Contact_Rattache.AccountId"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Aucun DML. L'offre figée n'est pas recalculée, même si AccountId change, car le gel est assuré par la règle de validation Case_VR_Offer_Frozen. Les erreurs inattendues sont remontées par l'email d'erreur Flow."
+}
+### DH_Case_AfterInsert_Followup (Flow)
+{
+ "api_name": "DH_Case_AfterInsert_Followup",
+ "label": "Requête – Suivi après création (tâche SLA et IA asynchrone)",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "After Save (création uniquement), avec chemin asynchrone 'Run Asynchronously'",
+  "condition": "Chemin immédiat : SLA_To_Verify__c = true. Chemin asynchrone : Origin = 'Email' AND Subject n'est pas vide."
+ },
+ "uc_refs": [
+  "UC-009-04",
+  "UC-015-01",
+  "UC-021-01"
+ ],
+ "elements": [
+  {
+   "type": "Decision",
+   "name": "Dec_SLA_A_Verifier",
+   "conditions": [
+    {
+     "label": "A_Verifier",
+     "criteria": "$Record.SLA_To_Verify__c = true"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Responsable",
+   "object": "GroupMember",
+   "filter": "Group.DeveloperName = 'DH_Support_Managers' (premier membre de type User)",
+   "purpose": "Destinataire de la tâche de vérification."
+  },
+  {
+   "type": "Create Records",
+   "name": "Create_Tache_SLA",
+   "object": "Task",
+   "field_assignments": [
+    {
+     "field": "WhatId",
+     "source": "$Record.Id"
+    },
+    {
+     "field": "OwnerId",
+     "source": "Get_Responsable.UserOrGroupId"
+    },
+    {
+     "field": "Subject",
+     "value": "Vérifier l'offre et le SLA de la requête"
+    },
+    {
+     "field": "Description",
+     "source": "'Offre absente ou inconnue sur le compte. Entitlement Free appliqué par défaut. Requête ' & $Record.CaseNumber"
+    },
+    {
+     "field": "Priority",
+     "value": "High"
+    },
+    {
+     "field": "Status",
+     "value": "Not Started"
+    },
+    {
+     "field": "ActivityDate",
+     "source": "TODAY()"
+    }
+   ]
+  },
+  {
+   "type": "Action",
+   "name": "Async_Classification_IA",
+   "purpose": "Chemin asynchrone : appel de l'action Apex CaseClassificationAction.classify (recordId = $Record.Id). L'action invoque le prompt DH_Case_Classification, analyse le JSON, contrôle la catégorie par rapport à DH_Case_Category et met à jour AI_Category__c, AI_Priority__c, AI_Classification_Rationale__c, AI_Classification_Status__c, AI_Classification_Date__c, AI_Original_Category__c et AI_Original_Priority__c."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Case_Rafraichi",
+   "object": "Case",
+   "filter": "Id = {!$Record.Id}",
+   "purpose": "Relire la catégorie, l'état de la classification et le propriétaire après la classification."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Appliquer_Categorie_IA",
+   "conditions": [
+    {
+     "label": "Mots_Cles_Sans_Resultat",
+     "criteria": "Get_Case_Rafraichi.Category__c = 'Autre' AND Get_Case_Rafraichi.AI_Classification_Status__c = 'Classée' AND Get_Case_Rafraichi.AI_Category__c <> 'Autre' AND Get_Case_Rafraichi.Routing_Error__c = true"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_File_Categorie_IA",
+   "object": "Group",
+   "filter": "Type = 'Queue' AND DeveloperName = Support_Queue_Setting__mdt[Category__c = AI_Category__c].Queue_Developer_Name__c",
+   "purpose": "Re-router la requête vers la file de la catégorie IA lorsque les mots-clés n'ont rien trouvé."
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Categorie_IA",
+   "object": "Case",
+   "field_assignments": [
+    {
+     "field": "Id",
+     "source": "$Record.Id"
+    },
+    {
+     "field": "Category__c",
+     "source": "Get_Case_Rafraichi.AI_Category__c"
+    },
+    {
+     "field": "OwnerId",
+     "source": "Get_File_Categorie_IA.Id (uniquement si le propriétaire est toujours la file Support_General)"
+    }
+   ]
+  },
+  {
+   "type": "Subflow",
+   "name": "Sub_Generer_Proposition",
+   "purpose": "Appel de DH_AI_Generate_Draft (recordId = $Record.Id, inputReason = 'Création')."
+  }
+ ],
+ "error_handling": "Chemin asynchrone : un chemin d'erreur sur chaque action met à jour Case.AI_Classification_Status__c = 'Erreur' (ou AI_Draft_Status__c = 'Erreur') et AI_Escalation_Reason__c = 'Erreur de classification IA : ' & $Flow.FaultMessage (tronqué à 255 caractères). La requête reste dans sa file humaine et n'est jamais bloquée par l'IA."
+}
+### DH_Case_AfterUpdate_SLA_Warning (Flow)
+{
+ "api_name": "DH_Case_AfterUpdate_SLA_Warning",
+ "label": "Requête – Alerte SLA à 80 %",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "After Save (mise à jour)",
+  "condition": "ISCHANGED(SLA_Warning_Sent__c) AND SLA_Warning_Sent__c = true AND First_Response_Completed__c = false AND IsClosed = false"
+ },
+ "uc_refs": [
+  "UC-011-01"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Groupe_Responsables",
+   "object": "Group",
+   "filter": "DeveloperName = 'DH_Support_Managers' AND Type = 'Regular'",
+   "purpose": "Destinataires de la notification."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Type_Notification",
+   "object": "CustomNotificationType",
+   "filter": "DeveloperName = 'DH_SLA_Alert'",
+   "purpose": "Type de notification personnalisée (cloche Lightning et mobile)."
+  },
+  {
+   "type": "Assignment",
+   "name": "Asg_Destinataires",
+   "field_assignments": [
+    {
+     "field": "colRecipientIds",
+     "source": "Add Get_Groupe_Responsables.Id, puis $Record.OwnerId si celui-ci commence par '005'"
+    }
+   ]
+  },
+  {
+   "type": "Action",
+   "name": "Send_Custom_Notification",
+   "purpose": "Action standard 'Send Custom Notification' : customNotifTypeId = Get_Type_Notification.Id, recipientIds = colRecipientIds, targetId = $Record.Id, title = 'SLA à 80 % – ' & $Record.CaseNumber, body = 'Offre ' & TEXT($Record.Offre_Souscrite__c) & ' : première réponse attendue avant l''échéance du jalon.'"
+  },
+  {
+   "type": "Action",
+   "name": "Email_Alert_Responsable",
+   "purpose": "Alerte email Case.DH_SLA_Warning_80 (modèle Lightning DH_SLA_Warning_FR) envoyée au groupe DH_Support_Managers depuis l'adresse Org-Wide support@digital-humans.fr."
+  }
+ ],
+ "error_handling": "Chemin d'erreur : création d'une Task à priorité haute pour le propriétaire de la requête, avec le sujet 'Alerte SLA non distribuée'. SLA_Warning_Sent__c reste à true, ce qui évite une boucle d'alertes en double."
+}
+### DH_Case_AfterUpdate_SLA_Breach (Flow)
+{
+ "api_name": "DH_Case_AfterUpdate_SLA_Breach",
+ "label": "Requête – Escalade à 100 % du SLA",
+ "type": "Record-Triggered Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "After Save (mise à jour)",
+  "condition": "ISCHANGED(SLA_Breached__c) AND SLA_Breached__c = true"
+ },
+ "uc_refs": [
+  "UC-012-01",
+  "UC-012-02"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Rupture_Existante",
+   "object": "SLA_Breach__c",
+   "filter": "Case__c = {!$Record.Id} AND Milestone_Type__c = 'Première réponse'",
+   "purpose": "Contrôle d'idempotence : une seule rupture par requête et par jalon."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Jalon",
+   "object": "CaseMilestone",
+   "filter": "CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse'",
+   "purpose": "Lire TargetDate."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Creer_Rupture",
+   "conditions": [
+    {
+     "label": "Pas_De_Rupture",
+     "criteria": "Get_Rupture_Existante IS NULL"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Create Records",
+   "name": "Create_SLA_Breach",
+   "object": "SLA_Breach__c",
+   "field_assignments": [
+    {
+     "field": "Case__c",
+     "source": "$Record.Id"
+    },
+    {
+     "field": "Milestone_Type__c",
+     "value": "Première réponse"
+    },
+    {
+     "field": "Target_Date__c",
+     "source": "Get_Jalon.TargetDate"
+    },
+    {
+     "field": "Breach_Date__c",
+     "source": "$Record.SLA_Breach_Date__c"
+    },
+    {
+     "field": "Offer__c",
+     "source": "$Record.Offre_Souscrite__c"
+    }
+   ]
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Deja_Escaladee",
+   "conditions": [
+    {
+     "label": "Non_Escaladee",
+     "criteria": "$Record.IsEscalated = false AND $Record.IsClosed = false"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (aucune nouvelle réaffectation)"
+    }
+   ]
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_File_Escalade",
+   "object": "Group",
+   "filter": "Type = 'Queue' AND DeveloperName = Support_Queue_Setting__mdt[DeveloperName = 'Escalade'].Queue_Developer_Name__c (Support_Escalade)",
+   "purpose": "File d'escalade."
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Escalade",
+   "object": "$Record",
+   "field_assignments": [
+    {
+     "field": "IsEscalated",
+     "value": "true"
+    },
+    {
+     "field": "Status",
+     "value": "Escaladée"
+    },
+    {
+     "field": "Priority",
+     "value": "High"
+    },
+    {
+     "field": "Routing_Priority__c",
+     "value": "1"
+    },
+    {
+     "field": "OwnerId",
+     "source": "Get_File_Escalade.Id"
+    }
+   ]
+  },
+  {
+   "type": "Action",
+   "name": "Send_Custom_Notification_Escalade",
+   "purpose": "Notification DH_SLA_Alert au groupe DH_Support_Managers : 'SLA dépassé – requête escaladée ' & $Record.CaseNumber."
+  }
+ ],
+ "error_handling": "Chemin d'erreur sur Create_SLA_Breach et Upd_Escalade : création d'une Task pour le groupe responsable et email d'erreur Flow aux administrateurs. La case SLA_Breached__c reste cochée, ce qui garde la violation visible dans les rapports même si l'escalade échoue."
+}
+### DH_AI_Generate_Draft (Flow)
+{
+ "api_name": "DH_AI_Generate_Draft",
+ "label": "IA – Générer la proposition de réponse (sous-flow)",
+ "type": "Autolaunched Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "Appelé par DH_Case_AfterInsert_Followup, DH_AI_Draft_Request_Subscriber et DH_Regenerate_AI_Proposal",
+  "condition": "Variables d'entrée : recordId (Text), inputReason (Text), additionalInstruction (Text, facultatif)"
+ },
+ "uc_refs": [
+  "UC-015-01",
+  "UC-015-02",
+  "UC-020-01",
+  "UC-022-03"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Case",
+   "object": "Case",
+   "filter": "Id = {!recordId}",
+   "purpose": "Lire AI_Draft_Status__c, IsClosed, Is_Anonymized__c et Case_Language__c."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Generation_Autorisee",
+   "conditions": [
+    {
+     "label": "Interdite",
+     "criteria": "Get_Case.AI_Draft_Status__c IN ('Validé','En cours de génération') OR Get_Case.IsClosed = true OR Get_Case.Is_Anonymized__c = true"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (autorisée)"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_En_Cours",
+   "object": "Case",
+   "field_assignments": [
+    {
+     "field": "Id",
+     "source": "recordId"
+    },
+    {
+     "field": "AI_Draft_Status__c",
+     "value": "En cours de génération"
+    }
+   ]
+  },
+  {
+   "type": "Action",
+   "name": "Invoke_DH_Support_Agent",
+   "purpose": "Action Flow 'Agentforce Agent' (invocable generateAiAgentResponse) sur l'agent DH_Support_Agent. Message : 'Rédige une proposition de réponse pour la requête ' & recordId & '. Consigne complémentaire : ' & additionalInstruction. Selon l'Agent Script, l'agent appelle Lire_Offre_Client, Recuperer_Contexte_Requete, Rechercher_Articles_Knowledge, le prompt DH_Draft_Reply puis Enregistrer_Proposition_Reponse. L'enregistrement passe toujours par ResponseProposalAction, qui applique AIGuardrailValidator."
+  },
+  {
+   "type": "Get Records",
+   "name": "Get_Case_Apres",
+   "object": "Case",
+   "filter": "Id = {!recordId}",
+   "purpose": "Vérifier que l'action d'enregistrement a bien positionné AI_Draft_Status__c = 'Brouillon généré'."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Proposition_Enregistree",
+   "conditions": [
+    {
+     "label": "OK",
+     "criteria": "Get_Case_Apres.AI_Draft_Status__c = 'Brouillon généré'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (l'agent n'a rien enregistré)"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Erreur_Sans_Proposition",
+   "object": "Case",
+   "field_assignments": [
+    {
+     "field": "Id",
+     "source": "recordId"
+    },
+    {
+     "field": "AI_Draft_Status__c",
+     "value": "Erreur"
+    },
+    {
+     "field": "AI_Escalation_Reason__c",
+     "value": "Aucune proposition enregistrée par l'agent"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Chemin d'erreur sur Invoke_DH_Support_Agent : Update Case AI_Draft_Status__c = 'Erreur', AI_Escalation_Reason__c = LEFT('Erreur de génération : ' & $Flow.FaultMessage, 255). La requête reste traitée par un humain. Le Flow planifié DH_AI_Stuck_Draft_Cleanup rattrape les statuts bloqués à 'En cours de génération'."
+}
+### DH_AI_Draft_Request_Subscriber (Flow)
+{
+ "api_name": "DH_AI_Draft_Request_Subscriber",
+ "label": "IA – Abonné aux demandes de régénération (nouvel email client)",
+ "type": "Platform Event-Triggered Flow",
+ "trigger": {
+  "object": "DH_AI_Draft_Request__e",
+  "event": "Réception d'un événement",
+  "condition": "Aucune"
+ },
+ "uc_refs": [
+  "UC-015-01"
+ ],
+ "elements": [
+  {
+   "type": "Decision",
+   "name": "Dec_Raison",
+   "conditions": [
+    {
+     "label": "Reponse_Client",
+     "criteria": "$Record.Reason__c = 'Nouvel email client'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Subflow",
+   "name": "Sub_Generer",
+   "purpose": "DH_AI_Generate_Draft (recordId = $Record.Case_Id__c, inputReason = $Record.Reason__c)."
+  }
+ ],
+ "error_handling": "Le Flow s'exécute sous l'utilisateur d'automatisation DH Automation (configuration de l'abonné à l'événement de plateforme). En cas d'erreur, le sous-flow positionne AI_Draft_Status__c = 'Erreur'. Les événements non traités sont réessayés par la plateforme, dans la limite de la rétention de 72 h."
+}
+### DH_Send_Block_Log_Subscriber (Flow)
+{
+ "api_name": "DH_Send_Block_Log_Subscriber",
+ "label": "Journalisation des blocages d'envoi",
+ "type": "Platform Event-Triggered Flow",
+ "trigger": {
+  "object": "DH_Send_Block__e",
+  "event": "Réception d'un événement",
+  "condition": "Aucune"
+ },
+ "uc_refs": [
+  "UC-016-02"
+ ],
+ "elements": [
+  {
+   "type": "Create Records",
+   "name": "Create_Block_Log",
+   "object": "AI_Send_Block_Log__c",
+   "field_assignments": [
+    {
+     "field": "Case__c",
+     "source": "$Record.Case_Id__c"
+    },
+    {
+     "field": "User__c",
+     "source": "$Record.User_Id__c"
+    },
+    {
+     "field": "Block_Reason__c",
+     "source": "$Record.Block_Reason__c"
+    },
+    {
+     "field": "Attempt_Date__c",
+     "source": "$Record.Attempt_Date__c"
+    }
+   ]
+  }
+ ],
+ "error_handling": "Chemin d'erreur : email d'erreur Flow aux administrateurs. L'événement est publié en mode Publish Immediately (AD-08), il survit donc à l'annulation de la transaction par addError()."
+}
+### DH_Validate_AI_Response (Flow)
+{
+ "api_name": "DH_Validate_AI_Response",
+ "label": "Valider la réponse IA",
+ "type": "Screen Flow",
+ "trigger": {
+  "object": "Case",
+  "event": "Action rapide Case.DH_Validate_AI_Response",
+  "condition": "Variable d'entrée recordId"
+ },
+ "uc_refs": [
+  "UC-016-01",
+  "UC-023-01"
+ ],
+ "elements": [
+  {
+   "type": "Get Records",
+   "name": "Get_Case",
+   "object": "Case",
+   "filter": "Id = {!recordId}",
+   "purpose": "Lire AI_Proposed_Response__c, AI_Draft_Status__c et AI_Original_Proposal_Hash__c."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Etat_Valide",
+   "conditions": [
+    {
+     "label": "Pas_De_Brouillon",
+     "criteria": "Get_Case.AI_Draft_Status__c <> 'Brouillon généré'"
+    },
+    {
+     "label": "Utilisateur_Agent",
+     "criteria": "$Permission.DH_Agentforce_Agent_User = true"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default"
+    }
+   ]
+  },
+  {
+   "type": "Screen",
+   "name": "Scr_Message_Impossible",
+   "purpose": "Branches Pas_De_Brouillon et Utilisateur_Agent : 'Aucune proposition à valider (statut actuel : …)' ou 'L'agent IA ne peut pas valider ses propres propositions.'"
+  },
+  {
+   "type": "Screen",
+   "name": "Scr_Relecture",
+   "purpose": "Composant Rich Text Area pré-rempli avec AI_Proposed_Response__c (modifiable). Bouton radio Décision (Valider / Rejeter). Liste AI_Response_Status__c (obligatoire). Zone de texte AI_Rejection_Reason__c, visible et obligatoire si Décision = Rejeter ou si l'évaluation vaut 'Modifiée substantiellement'."
+  },
+  {
+   "type": "Action",
+   "name": "Calc_Hash",
+   "purpose": "Action Apex AIProposalHashAction.computeHash (inputText = texte relu), qui renvoie un SHA-256 hexadécimal."
+  },
+  {
+   "type": "Decision",
+   "name": "Dec_Decision",
+   "conditions": [
+    {
+     "label": "Rejet",
+     "criteria": "Décision = 'Rejeter'"
+    },
+    {
+     "label": "Default",
+     "criteria": "Default (Valider)"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Rejet",
+   "object": "Case",
+   "field_assignments": [
+    {
+     "field": "Id",
+     "source": "recordId"
+    },
+    {
+     "field": "AI_Draft_Status__c",
+     "value": "Rejeté"
+    },
+    {
+     "field": "AI_Response_Status__c",
+     "value": "Rejetée"
+    },
+    {
+     "field": "AI_Rejection_Reason__c",
+     "source": "Motif saisi"
+    }
+   ]
+  },
+  {
+   "type": "Update Records",
+   "name": "Upd_Validation",
+   "object": "Case",
+   "field_assignments": [
+    {
+     "field": "Id",
+     "source": "recordId"
+    },
+    {
+     "field": "AI_Proposed_Response__c",
+     "source": "Texte relu"
+    },
+    {
+     "field": "AI_Draft_Status__c",
+     "value": "Validé"
+    },
+    {
+     "field": "AI_Draft_Validated_By__c",
+     "source": "$User.Id"
+    },
+    {
+     "field": "AI_Draft_Validated_Date__c",
+     "source": "$Flow.CurrentDateTime"
+    },
+    {
+     "field": "AI_Draft_Modified__c",
+     "source": "Calc_Hash.hash <> Get_Case.AI_Original_Proposal_Hash__c"
+    },
+    {
+     "field": "AI_Response_Status__c",
+     "source": "Évaluation saisie"
+    },
+    {
+     "field": "AI_Rejection_Reason__c",
+     "source": "Motif saisi (facultatif)"
+    }
+   ]
+  },
+  {
+   "type": "Screen",
+   "name": "Scr_Confirmation",
+   "purpose": "'Proposition validée. Utilisez l'action Email de la console : le corps est pré-rempli avec la proposition validée dans la langue de la requête.'"
+  }
+ ],
+ "error_handling": "Chemin d'erreur : écran affichant $Flow.FaultMessage traduit (par exemple le message de la règle de validation RGPD). Aucun email n'est envoyé par ce Flow : l'envoi reste une action humaine dans le composeur."
+}
+
+## ÉCARTS (analyse d'écarts) QUI CITENT CES COMPOSANTS
+[
+ {
+  "id": "GAP-001-38",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-002-01",
+   "UC-007-02",
+   "UC-009-03",
+   "UC-012-02",
+   "UC-021-02",
+   "UC-023-01",
+   "UC-024-01"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_BeforeUpdate_Tracking (before save, mise à jour, Trigger Order 10) : horodatage AI_Response_Status_Date__c, correction de classification IA, Manually_Rerouted__c, SLA_Breach_Date__c, bascule Enterprise bloquant 24/7, statut de rattachement Manuel.",
+  "gap_description": "Construire le Flow sans DML. Le test de réaffectation humaine repose sur $Permission.DH_Automation_User. Valider la bascule d'Entitlement qui relance le processus de droits.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-36",
+   "GAP-001-32",
+   "GAP-001-07",
+   "GAP-001-08"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-39",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-009-04",
+   "UC-015-01",
+   "UC-021-01"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_AfterInsert_Followup (after save, création, Trigger Order 20, chemin asynchrone) : tâche SLA à vérifier pour le responsable, classification IA via CaseClassificationAction, re-routage par catégorie IA si les mots-clés n'ont rien trouvé, appel du sous-flow DH_AI_Generate_Draft.",
+  "gap_description": "Construire le Flow avec chemins d'erreur (statut Erreur et motif d'escalade). L'IA ne doit jamais bloquer la requête.",
+  "complexity": "MEDIUM",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-36",
+   "GAP-001-44",
+   "GAP-001-61"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-40",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-011-01"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_AfterUpdate_SLA_Warning (Trigger Order 30 ; notification personnalisée et Email Alert au groupe Support_Managers) et Autolaunched Flow DH_SLA_Milestone_Warning_80 (idempotent, met SLA_Warning_Sent__c, tâche pour priorité High).",
+  "gap_description": "Construire les deux flows de l'alerte à 80 %. Gérer l'idempotence entre l'action de jalon et la mise à jour de champ. Le flow lit Parametre_SLA__mdt pour le seuil.",
+  "complexity": "MEDIUM",
+  "effort_days": 3,
+  "dependencies": [
+   "GAP-001-06",
+   "GAP-001-16",
+   "GAP-001-29",
+   "GAP-001-30"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-41",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-012-01",
+   "UC-012-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Record-Triggered Flow DH_Case_AfterUpdate_SLA_Breach (Trigger Order 40 : création idempotente de SLA_Breach__c, escalade IsEscalated, Status Escaladée, Priority High, OwnerId = Support_Escalade, notification) et Autolaunched Flow DH_SLA_Milestone_Violation_Action (journalisation de la violation et SLA_Breached__c, sans positionner IsEscalated ni OwnerId).",
+  "gap_description": "Construire les deux flows. L'escalade n'est portée que par le premier, pour éviter de court-circuiter la réaffectation. Prévoir les chemins d'erreur (tâche et email d'erreur).",
+  "complexity": "HIGH",
+  "effort_days": 4,
+  "dependencies": [
+   "GAP-001-11",
+   "GAP-001-06",
+   "GAP-001-17",
+   "GAP-001-27",
+   "GAP-001-30"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-44",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-015-01",
+   "UC-015-02",
+   "UC-020-01",
+   "UC-022-03"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Autolaunched Flow DH_AI_Generate_Draft (appel de l'action Agentforce Agent sur DH_Support_Agent, contrôles de statut, gestion de l'erreur), Platform Event-Triggered Flow DH_AI_Draft_Request_Subscriber (nouvel email client) et Scheduled Flow DH_AI_Stuck_Draft_Cleanup (statuts bloqués depuis plus de 30 minutes).",
+  "gap_description": "Construire les trois flows. Prévoir la planification horaire de 07h à 22h, l'exécution sous l'utilisateur DH Automation et le repli documenté (appel direct du prompt DH_Draft_Reply puis ResponseProposalAction).",
+  "complexity": "HIGH",
+  "effort_days": 5,
+  "dependencies": [
+   "GAP-001-07",
+   "GAP-001-13",
+   "GAP-001-67",
+   "GAP-001-60"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-45",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-016-02"
+  ],
+  "current_state": "Aucun Flow.",
+  "target_state": "Platform Event-Triggered Flow DH_Send_Block_Log_Subscriber créant AI_Send_Block_Log__c depuis DH_Send_Block__e.",
+  "gap_description": "Créer le flow abonné qui survit au rollback provoqué par addError() (AD-08).",
+  "complexity": "LOW",
+  "effort_days": 1,
+  "dependencies": [
+   "GAP-001-12",
+   "GAP-001-13"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-46",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-016-01",
+   "UC-023-01"
+  ],
+  "current_state": "Aucun Screen Flow.",
+  "target_state": "Screen Flow DH_Validate_AI_Response (action rapide Case.DH_Validate_AI_Response) : relecture et édition de AI_Proposed_Response__c, choix Valider/Rejeter, AI_Response_Status__c, motif, hash SHA-256 via AIProposalHashAction, passage à Validé ou Rejeté.",
+  "gap_description": "Construire le Screen Flow avec ses garde-fous (statut Brouillon généré requis, refus pour l'utilisateur de l'agent). Il n'envoie jamais d'email.",
+  "complexity": "MEDIUM",
+  "effort_days": 3,
+  "dependencies": [
+   "GAP-001-07",
+   "GAP-001-60",
+   "GAP-001-32"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-47",
+  "category": "AUTOMATION",
+  "uc_refs": [
+   "UC-015-02"
+  ],
+  "current_state": "Aucun Screen Flow.",
+  "target_state": "Screen Flow DH_Regenerate_AI_Proposal (action rapide Case.DH_Regenerate_AI_Proposal) : consigne facultative, compteur AI_Draft_Regeneration_Count__c, appel de DH_AI_Generate_Draft.",
+  "gap_description": "Construire le flow. La régénération est bloquée aux statuts Validé, Envoyé et En cours de génération, ou si la requête est clôturée.",
+  "complexity": "MEDIUM",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-44"
+  ],
+  "assigned_agent": "Raj"
+ },
+ {
+  "id": "GAP-001-73",
+  "category": "UI",
+  "uc_refs": [
+   "UC-015-02",
+   "UC-016-01",
+   "UC-019-01",
+   "UC-002-01",
+   "UC-025-02",
+   "UC-006-01"
+  ],
+  "current_state": "Aucune action rapide ni vue de liste personnalisée.",
+  "target_state": "Quick Actions Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail (avec CaseEmailDefaultsHandler) ; vues de liste DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated, plus vues par file.",
+  "gap_description": "Créer les actions, les vues de liste et la mise en page Case associées.",
+  "complexity": "LOW",
+  "effort_days": 2,
+  "dependencies": [
+   "GAP-001-46",
+   "GAP-001-47",
+   "GAP-001-48",
+   "GAP-001-49",
+   "GAP-001-62"
+  ],
+  "assigned_agent": "Raj"
+ }
+]
+
+## NOMS D'API DE TOUT LE PROJET (pour citer tes dépendances, rien d'autre)
+DH_Offre, DH_Case_Category, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, Case, Account, Contact, Lead, Entitlement, Knowledge__kav, DH_Responsable_Support, DH_Agent_Support, Rôles commerciaux existants, Support_Team, Support_Managers, Sales_Team, Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Lead_VR_Protect_Qualification, Knowledge_VR_Theme_Content_Required, DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, CaseAnonymizationScheduler, CaseAnonymizationBatch, DH_AI_Stuck_Draft_Cleanup, DH_Send_Block__e, DH_AI_Draft_Request__e, Case_Closed_Requires_Resolution, DH_SLA_Alert, DH_Support_EmailToCase, DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent, DH_Support_Agent, DH_Support_Agent_Tests, DH_Support_Console, DH_Support_Admin, DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Support_Home, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile, Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact, Case.SendEmail, DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, DH_Support_Dashboard, DH_AI_Compliance_Dashboard, DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## RÈGLES PROPRES À CE LOT (strictes)
+1. Chaque composant du lot figure dans le champ "components" d'UNE tâche exactement, et son nom
+   d'API exact apparaît dans le nom ou l'implementation_spec de cette tâche.
+2. Une tâche couvre 1 à 4 composants de même nature (même task_type). Pas de tâche sans composant du lot.
+3. "depends_on_components" : noms d'API (pris dans la liste du projet) qui doivent exister AVANT
+   cette tâche. Pas d'identifiant de tâche : le script les résout.
+4. N'invente aucun nom : reprends ceux de la conception.
+5. Ne produis PAS de tâche de test, de déploiement, de migration de données ni de documentation :
+   un lot dédié s'en charge.
+6. Langue : français pour les textes ; noms d'API inchangés.
+
+## FORMAT DE SORTIE (JSON STRICT, rien d'autre, pas de balises markdown)
+{"tasks": [{"local_id": "L1", "name": "verbe d'action + composant", "task_type": "<type de la table>",
+  "assigned_agent": "<agent de la table>", "components": ["<nom d'API du lot>"],
+  "depends_on_components": ["<nom d'API du projet>"], "gap_refs": ["GAP-..."], "uc_refs": ["UC-..."],
+  "effort_days": 1.5, "priority": "P1", "implementation_spec": {}, "deliverables": ["..."],
+  "validation_criteria": ["DONE WHEN: ...", "VERIFIED BY: ..."], "test_approach": "..."}]}

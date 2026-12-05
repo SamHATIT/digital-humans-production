@@ -1,0 +1,101 @@
+TASK-022 retirée de donnees : composants ['Case_VR_Qualification_Required', 'Case_VR_Offer_Frozen', 'Case_VR_AI_Status_Required_On_Close', 'Case_VR_AI_Rejection_Reason_Required', 'Prevent_Edit_Anonymized_Case'] (catégories ['automatisations']) — « Créer les règles de validation Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required et Prevent_Edit_Anonymized_Case »
+TASK-026 retirée de donnees : composants ['Support_Facturation', 'Support_Incident_Technique', 'Support_Question_Produit', 'Support_Demande_Commerciale', 'Support_General', 'Support_Escalade'] (catégories ['securite']) — « Créer les files Case, les groupes membres, le canal de service et la configuration de routage Omni-Channel »
+TASK-027 retirée de donnees : composants ['DH_Responsable_Support', 'DH_Agent_Support', 'Support_Team', 'Support_Managers', 'Sales_Team', 'DH_Support_Agent', 'DH_Support_Manager', 'DH_Knowledge_Reader', 'DH_Knowledge_Author', 'DH_PSG_Support_Agent', 'DH_PSG_Support_Manager'] (catégories ['agentforce', 'securite']) — « Créer les rôles, groupes et profils de sécurité »
+TASK-028 retirée de donnees : composants ['DH_Support_Console', 'DH_Support_Admin'] (catégories ['interface']) — « Créer les Lightning Apps DH_Support_Console et DH_Support_Admin »
+TASK-029 retirée de donnees : composants ['Case.DH_Validate_AI_Response', 'Case.DH_Regenerate_AI_Proposal', 'Case.DH_Summarize_Case', 'Case.DH_Link_Contact', 'Case.SendEmail'] (catégories ['interface']) — « Créer les actions rapides Case.DH_Validate_AI_Response, Case.DH_Regenerate_AI_Proposal, Case.DH_Summarize_Case, Case.DH_Link_Contact et Case.SendEmail »
+TASK-030 retirée de donnees : composants ['DH_Cases_To_Link', 'DH_Sales_Requests', 'DH_AI_Pending_Validation', 'DH_Escalated'] (catégories ['interface']) — « Créer les vues de liste Case DH_Cases_To_Link, DH_Sales_Requests, DH_AI_Pending_Validation, DH_Escalated et vues par file »
+TASK-031 retirée de donnees : composants ['dhAiProposalPanel', 'dhCaseAlertsBanner'] (catégories ['interface']) — « Créer les composants LWC dhAiProposalPanel et dhCaseAlertsBanner »
+TASK-036 retirée de donnees : composants ['DH_SLA_Free', 'DH_SLA_Pro', 'DH_SLA_Team', 'DH_SLA_Enterprise', 'DH_SLA_Enterprise_Bloquant'] (catégories ['automatisations']) — « Configurer Entitlement Management avec 5 SlaProcess et MilestoneType »
+TASK-011 : report de TASK-026 vers ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074'] écarté (catégorie postérieure)
+TASK-011 : dépendance TASK-026 supprimée (aucun porteur restant)
+TASK-037 : report de TASK-026 vers ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074'] écarté (catégorie postérieure)
+TASK-037 : dépendance TASK-026 supprimée (aucun porteur restant)
+TASK-041 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-042 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-045 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-046 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-047 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-050 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-058 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-059 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-061 : report de TASK-028 vers ['TASK-136', 'TASK-137'] écarté (catégorie postérieure)
+TASK-061 : dépendance TASK-028 supprimée (aucun porteur restant)
+TASK-062 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-063 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-064 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-064 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-065 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-066 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-067 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-068 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-069 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-069 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-070 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-070 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-071 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-071 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-072 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-072 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-073 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-073 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-074 : dépendance TASK-026 supprimée (doublon hors lot de cette tâche)
+TASK-074 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-078 : dépendance TASK-022 supprimée (doublon hors lot de cette tâche)
+TASK-081 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-082 : dépendance TASK-022 reportée sur ['TASK-078']
+TASK-083 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-085 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-086 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-089 : report de TASK-029 vers ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151'] écarté (catégorie postérieure)
+TASK-089 : dépendance TASK-029 supprimée (aucun porteur restant)
+TASK-094 : dépendance TASK-022 reportée sur ['TASK-078']
+TASK-094 : report de TASK-029 vers ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151'] écarté (catégorie postérieure)
+TASK-094 : dépendance TASK-029 supprimée (aucun porteur restant)
+TASK-095 : report de TASK-029 vers ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151'] écarté (catégorie postérieure)
+TASK-095 : dépendance TASK-029 supprimée (aucun porteur restant)
+TASK-096 : report de TASK-029 vers ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151'] écarté (catégorie postérieure)
+TASK-096 : dépendance TASK-029 supprimée (aucun porteur restant)
+TASK-107 : report de TASK-029 vers ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151'] écarté (catégorie postérieure)
+TASK-107 : dépendance TASK-029 supprimée (aucun porteur restant)
+TASK-115 : dépendance TASK-036 reportée sur ['TASK-119']
+TASK-118 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-119 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)
+TASK-121 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-134 : dépendance TASK-027 supprimée (doublon hors lot de cette tâche)
+TASK-135 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-136 : dépendance TASK-028 supprimée (doublon hors lot de cette tâche)
+TASK-137 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-137 : dépendance TASK-028 supprimée (doublon hors lot de cette tâche)
+TASK-138 : dépendance TASK-022 reportée sur ['TASK-078']
+TASK-138 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-138 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-138 : dépendance TASK-028 reportée sur ['TASK-136', 'TASK-137']
+TASK-138 : dépendance TASK-029 reportée sur ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151']
+TASK-138 : dépendance TASK-030 reportée sur ['TASK-161', 'TASK-168']
+TASK-138 : dépendance TASK-031 supprimée (doublon hors lot de cette tâche)
+TASK-138 : dépendance TASK-036 reportée sur ['TASK-119']
+TASK-139 : dépendance TASK-022 reportée sur ['TASK-078']
+TASK-139 : dépendance TASK-026 reportée sur ['TASK-069', 'TASK-070', 'TASK-071', 'TASK-072', 'TASK-073', 'TASK-074']
+TASK-139 : dépendance TASK-027 reportée sur ['TASK-041', 'TASK-042', 'TASK-045', 'TASK-046', 'TASK-047', 'TASK-050', 'TASK-058', 'TASK-059']
+TASK-139 : dépendance TASK-028 reportée sur ['TASK-136', 'TASK-137']
+TASK-139 : dépendance TASK-029 reportée sur ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151']
+TASK-139 : dépendance TASK-030 reportée sur ['TASK-161', 'TASK-168']
+TASK-139 : dépendance TASK-031 reportée sur ['TASK-138']
+TASK-139 : dépendance TASK-036 reportée sur ['TASK-119']
+TASK-140 : dépendance TASK-030 reportée sur ['TASK-161', 'TASK-168']
+TASK-144 : dépendance TASK-029 reportée sur ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151']
+TASK-144 : dépendance TASK-031 supprimée (doublon hors lot de cette tâche)
+TASK-145 : dépendance TASK-029 reportée sur ['TASK-147', 'TASK-148', 'TASK-149', 'TASK-150', 'TASK-151']
+TASK-145 : dépendance TASK-031 supprimée (doublon hors lot de cette tâche)
+TASK-147 : dépendance TASK-029 supprimée (doublon hors lot de cette tâche)
+TASK-148 : dépendance TASK-029 supprimée (doublon hors lot de cette tâche)
+TASK-149 : dépendance TASK-029 supprimée (doublon hors lot de cette tâche)
+TASK-150 : dépendance TASK-029 supprimée (doublon hors lot de cette tâche)
+TASK-151 : dépendance TASK-029 supprimée (doublon hors lot de cette tâche)
+TASK-161 : dépendance TASK-030 supprimée (doublon hors lot de cette tâche)
+TASK-167 : dépendance TASK-030 reportée sur ['TASK-161', 'TASK-168']
+TASK-196 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)
+TASK-197 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)
+TASK-198 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)
+TASK-199 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)
+TASK-200 : dépendance TASK-036 supprimée (doublon hors lot de cette tâche)

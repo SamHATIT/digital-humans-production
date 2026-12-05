@@ -1,0 +1,8 @@
+{
+ "etiquette": "lot04_securite_t2",
+ "duree_s": 12.1,
+ "finish_reason": "stop",
+ "prompt_tokens": 3305,
+ "completion_tokens": 310,
+ "max_tokens": 32000
+}

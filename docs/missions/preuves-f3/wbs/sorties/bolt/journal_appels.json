@@ -1,0 +1,1692 @@
+[
+ {
+  "etiquette": "lot01_donnees_t0",
+  "duree_s": 347.2,
+  "finish_reason": "stop",
+  "prompt_tokens": 14963,
+  "completion_tokens": 13051,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_t0",
+  "duree_s": 563.5,
+  "finish_reason": "length",
+  "prompt_tokens": 8126,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_t0",
+  "duree_s": 660.8,
+  "finish_reason": "length",
+  "prompt_tokens": 24648,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot01_donnees_t0",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GlobalValueSet DH_Offre avec 4 valeurs",
+  "components": [
+   "dh_offre"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GlobalValueSet DH_Case_Category avec 5 valeurs",
+  "components": [
+   "dh_case_category"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer objet Case_Routing_Rule__c avec 9 champs",
+  "components": [
+   "case_routing_rule__c"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer objet SLA_Breach__c avec 10 champs et relation MasterDetail",
+  "components": [
+   "sla_breach__c"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer objet AI_Send_Block_Log__c avec 6 champs",
+  "components": [
+   "ai_send_block_log__c"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer objet AI_Guardrail_Violation__c avec 10 champs et 2 index",
+  "components": [
+   "ai_guardrail_violation__c"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer objet GDPR_Anonymization_Log__c avec 10 champs et 2 index",
+  "components": [
+   "gdpr_anonymization_log__c"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer CustomMetadataType Offer_SLA_Setting__mdt avec 10 champs",
+  "components": [
+   "offer_sla_setting__mdt"
+  ]
+ },
+ {
+  "etiquette": "lot01_donnees_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot02_donnees_d1a_t0",
+  "duree_s": 60.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 8090,
+  "completion_tokens": 3019,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d1a_t0",
+  "duree_s": 16.2,
+  "finish_reason": "stop",
+  "prompt_tokens": 3705,
+  "completion_tokens": 443,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d1a_t0",
+  "evenement": "controle",
+  "composants": 4,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot04_securite_t0",
+  "duree_s": 37.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 6020,
+  "completion_tokens": 1385,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot04_securite_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": [
+   "Rôles commerciaux existants"
+  ]
+ },
+ {
+  "etiquette": "lot04_securite_t1",
+  "duree_s": 38.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 3305,
+  "completion_tokens": 1869,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot04_securite_t1",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 5996 (char 5995)"
+ },
+ {
+  "etiquette": "lot03_donnees_d1a_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 1389 (char 1388)"
+ },
+ {
+  "etiquette": "lot04_securite_t2",
+  "duree_s": 12.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 3305,
+  "completion_tokens": 310,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d1a_t1",
+  "duree_s": 18.4,
+  "finish_reason": "stop",
+  "prompt_tokens": 3705,
+  "completion_tokens": 791,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d1_t0",
+  "duree_s": 541.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 20385,
+  "completion_tokens": 27525,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d1a_t1",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot03_donnees_d1a",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Configurer les permissions et profils pour Lead_VR_Protect_Qualification",
+  "components": [
+   "lead"
+  ]
+ },
+ {
+  "etiquette": "lot03_donnees_d1a_t1",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot04_securite_t2",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_t0",
+  "duree_s": 135.2,
+  "finish_reason": "stop",
+  "prompt_tokens": 10623,
+  "completion_tokens": 6835,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d1b_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 47138 (char 47137)"
+ },
+ {
+  "etiquette": "lot05_securite_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 1140 (char 1139)"
+ },
+ {
+  "etiquette": "lot05_securite_t1",
+  "duree_s": 591.6,
+  "finish_reason": "length",
+  "prompt_tokens": 10623,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d1_t1",
+  "duree_s": 597.0,
+  "finish_reason": "length",
+  "prompt_tokens": 20385,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d1_t0",
+  "duree_s": 181.2,
+  "finish_reason": "stop",
+  "prompt_tokens": 7641,
+  "completion_tokens": 8327,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d1b_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 19566 (char 19565)"
+ },
+ {
+  "etiquette": "lot03_donnees_d1_t1",
+  "duree_s": 517.6,
+  "finish_reason": "length",
+  "prompt_tokens": 7641,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d2ba_t0",
+  "duree_s": 240.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 6838,
+  "completion_tokens": 12510,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d2ba_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 15868 (char 15867)"
+ },
+ {
+  "etiquette": "lot02_donnees_d2_t0",
+  "duree_s": 529.3,
+  "finish_reason": "length",
+  "prompt_tokens": 18819,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d3baa_t0",
+  "duree_s": 28.8,
+  "finish_reason": "stop",
+  "prompt_tokens": 3931,
+  "completion_tokens": 1108,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d3baa",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer l'enregistrement Default de Lead_Qualification_Settings__mdt",
+  "components": [
+   "lead_qualification_settings__mdt"
+  ]
+ },
+ {
+  "etiquette": "lot02_donnees_d3baa_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_d1_t0",
+  "duree_s": 513.7,
+  "finish_reason": "length",
+  "prompt_tokens": 7614,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d2_t1",
+  "duree_s": 132.2,
+  "finish_reason": "stop",
+  "prompt_tokens": 6838,
+  "completion_tokens": 6911,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d3_t0",
+  "duree_s": 663.7,
+  "finish_reason": "length",
+  "prompt_tokens": 18108,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d2ba",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le compte technique Digital·Humans – Référentiel SLA avec 5 Entitlements",
+  "components": [
+   "entitlement"
+  ]
+ },
+ {
+  "etiquette": "lot03_donnees_d2ba",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Développer la classe Apex EntitlementAssignmentService",
+  "components": [
+   "entitlement",
+   "offer_priority__mdt",
+   "offer_sla_setting__mdt",
+   "parametre_sla__mdt"
+  ]
+ },
+ {
+  "etiquette": "lot03_donnees_d2ba_t1",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot02_donnees_d3bab_t0",
+  "evenement": "tronque_un_composant_recupere",
+  "caracteres_gardes": 47919,
+  "caracteres_total": 98659
+ },
+ {
+  "etiquette": "lot02_donnees_d3bab_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t0",
+  "duree_s": 126.8,
+  "finish_reason": "stop",
+  "prompt_tokens": 6080,
+  "completion_tokens": 5713,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot03_donnees_d2_t0",
+  "duree_s": 528.8,
+  "finish_reason": "length",
+  "prompt_tokens": 4282,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 2996 (char 2995)"
+ },
+ {
+  "etiquette": "lot03_donnees_d2bb_t0",
+  "evenement": "tronque_un_composant_recupere",
+  "caracteres_gardes": 3872,
+  "caracteres_total": 113581
+ },
+ {
+  "etiquette": "lot03_donnees_d2bb_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_d2_t0",
+  "duree_s": 470.6,
+  "finish_reason": "length",
+  "prompt_tokens": 3868,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t1",
+  "duree_s": 243.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 6080,
+  "completion_tokens": 15745,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot06_securite_t0",
+  "duree_s": 203.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 8813,
+  "completion_tokens": 11602,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot06_securite_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 8958 (char 8957)"
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t1",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 4296 (char 4295)"
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa_t0",
+  "duree_s": 444.5,
+  "finish_reason": "length",
+  "prompt_tokens": 3786,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot06_securite_t1",
+  "duree_s": 114.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 8813,
+  "completion_tokens": 6265,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t2",
+  "duree_s": 96.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 6080,
+  "completion_tokens": 6208,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot06_securite",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le PermissionSet DH_Lead_Qualification_Bypass",
+  "components": [
+   "dh_lead_qualification_bypass"
+  ]
+ },
+ {
+  "etiquette": "lot06_securite",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le PermissionSet DH_Bypass_Case_Validation",
+  "components": [
+   "dh_bypass_case_validation"
+  ]
+ },
+ {
+  "etiquette": "lot06_securite_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot07_securite_t0",
+  "duree_s": 57.8,
+  "finish_reason": "stop",
+  "prompt_tokens": 4991,
+  "completion_tokens": 3437,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa_t0",
+  "evenement": "tronque_un_composant_recupere",
+  "caracteres_gardes": 5836,
+  "caracteres_total": 109152
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb_t2",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 14139 (char 14138)"
+ },
+ {
+  "etiquette": "lot02_donnees_d2bb",
+  "evenement": "incomplet_apres_relances",
+  "manquants": [
+   "Account",
+   "Contact"
+  ]
+ },
+ {
+  "etiquette": "lot07_securite_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot09_securite_t0",
+  "duree_s": 20.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 4031,
+  "completion_tokens": 712,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot08_securite_t0",
+  "duree_s": 100.4,
+  "finish_reason": "stop",
+  "prompt_tokens": 6966,
+  "completion_tokens": 3659,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Rattacher Bypass_Lead_Qualification_Lock aux Permission Sets",
+  "components": [
+   "bypass_lead_qualification_lock"
+  ]
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer Permission Set DH_Lead_Qualification_Bypass",
+  "components": [
+   "bypass_lead_qualification_lock"
+  ]
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer Permission Set DH_Sales_Case_Reader",
+  "components": [
+   "bypass_lead_qualification_lock"
+  ]
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Assigner Permission Sets aux profils commerciaux",
+  "components": [
+   "bypass_lead_qualification_lock"
+  ]
+ },
+ {
+  "etiquette": "lot05_securite_d3aaa_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot08_securite_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot10_automatisations_t0",
+  "duree_s": 262.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 10079,
+  "completion_tokens": 14056,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot09_securite_t0",
+  "evenement": "controle",
+  "composants": 2,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot11_automatisations_t0",
+  "duree_s": 164.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 13470,
+  "completion_tokens": 7980,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot11_automatisations_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 24770 (char 24769)"
+ },
+ {
+  "etiquette": "lot10_automatisations_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 1004 (char 1003)"
+ },
+ {
+  "etiquette": "lot11_automatisations_t1",
+  "duree_s": 169.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 13470,
+  "completion_tokens": 8298,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot11_automatisations_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot12_automatisations_t0",
+  "duree_s": 120.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 10111,
+  "completion_tokens": 5719,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot10_automatisations_t1",
+  "duree_s": 110.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 10079,
+  "completion_tokens": 6076,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot10_automatisations_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot13_automatisations_t0",
+  "duree_s": 177.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 11401,
+  "completion_tokens": 8665,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot13_automatisations",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Configurer Entitlement Management avec 5 processus SLA et actions de jalon",
+  "components": [
+   "dh_sla_milestone_violation_action",
+   "dh_sla_milestone_warning_80"
+  ]
+ },
+ {
+  "etiquette": "lot13_automatisations",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le Flow DH_SLA_Milestone_Violation_Action",
+  "components": [
+   "dh_sla_milestone_violation_action"
+  ]
+ },
+ {
+  "etiquette": "lot13_automatisations",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le Flow DH_SLA_Milestone_Warning_80",
+  "components": [
+   "dh_sla_milestone_warning_80"
+  ]
+ },
+ {
+  "etiquette": "lot13_automatisations",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le Flow DH_CaseMilestone_Completion_Tracking",
+  "components": [
+   "dh_casemilestone_completion_tracking"
+  ]
+ },
+ {
+  "etiquette": "lot13_automatisations_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_d3_t0",
+  "duree_s": 489.8,
+  "finish_reason": "length",
+  "prompt_tokens": 3560,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot14_automatisations_t0",
+  "duree_s": 78.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 7644,
+  "completion_tokens": 3387,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot12_automatisations_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 2512 (char 2511)"
+ },
+ {
+  "etiquette": "lot14_automatisations_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot12_automatisations_t1",
+  "duree_s": 109.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 10111,
+  "completion_tokens": 5857,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot05_securite_d3aab_t0",
+  "evenement": "tronque_un_composant_recupere",
+  "caracteres_gardes": 1166,
+  "caracteres_total": 107367
+ },
+ {
+  "etiquette": "lot05_securite_d3aab_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot12_automatisations_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_d2ab_t0",
+  "duree_s": 51.4,
+  "finish_reason": "stop",
+  "prompt_tokens": 7224,
+  "completion_tokens": 3198,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot16_automatisations_t0",
+  "duree_s": 69.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 5813,
+  "completion_tokens": 2858,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot05_securite_d2ab",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer Permission Set Group DH_PSG_Support_Agent",
+  "components": [
+   "dh_support_agent"
+  ]
+ },
+ {
+  "etiquette": "lot05_securite_d2ab_t0",
+  "evenement": "controle",
+  "composants": 2,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot15_automatisations_t0",
+  "duree_s": 93.4,
+  "finish_reason": "stop",
+  "prompt_tokens": 7446,
+  "completion_tokens": 3855,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot16_automatisations_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot15_automatisations",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer Scheduled Job CaseAnonymizationBatch (déjà couvert par L5)",
+  "components": [
+   "caseanonymizationbatch"
+  ]
+ },
+ {
+  "etiquette": "lot15_automatisations_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot05_securite_d1b_t0",
+  "duree_s": 50.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 6597,
+  "completion_tokens": 3460,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot05_securite_d1b_t0",
+  "evenement": "controle",
+  "composants": 4,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot18_agentforce_t0",
+  "duree_s": 102.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 6425,
+  "completion_tokens": 5015,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot19_agentforce_t0",
+  "duree_s": 33.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 3873,
+  "completion_tokens": 1696,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot17_agentforce_t0",
+  "duree_s": 103.9,
+  "finish_reason": "stop",
+  "prompt_tokens": 6577,
+  "completion_tokens": 4754,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot19_agentforce_t0",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot18_agentforce_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 16771 (char 16770)"
+ },
+ {
+  "etiquette": "lot19_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Configurer permissions d'accès à AiEvaluationDefinition",
+  "components": [
+   "dh_support_agent_tests"
+  ]
+ },
+ {
+  "etiquette": "lot19_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer AiEvaluationDefinition DH_Support_Agent_Tests",
+  "components": [
+   "dh_support_agent_tests"
+  ]
+ },
+ {
+  "etiquette": "lot19_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Configurer permissions d'accès à AiEvaluationDefinition",
+  "components": [
+   "dh_support_agent_tests"
+  ]
+ },
+ {
+  "etiquette": "lot19_agentforce_t0",
+  "evenement": "controle",
+  "composants": 1,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot18_agentforce_t1",
+  "duree_s": 183.9,
+  "finish_reason": "stop",
+  "prompt_tokens": 6425,
+  "completion_tokens": 10285,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot17_agentforce_t0",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot20_interface_t0",
+  "duree_s": 660.6,
+  "finish_reason": "length",
+  "prompt_tokens": 5765,
+  "completion_tokens": 32000,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot21_interface_t0",
+  "duree_s": 281.9,
+  "finish_reason": "stop",
+  "prompt_tokens": 8545,
+  "completion_tokens": 14987,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot18_agentforce_t1",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer AiAuthoringBundle DH_Support_Agent",
+  "components": [
+   "dh_support_agent"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiFunction Escalader_Engagement_Interdit",
+  "components": [
+   "escalader_engagement_interdit"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiFunction Enregistrer_Sujet_Actif",
+  "components": [
+   "enregistrer_sujet_actif"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiPlugin DH_Topic_Facturation",
+  "components": [
+   "dh_topic_facturation"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiPlugin DH_Topic_Incident_Technique",
+  "components": [
+   "dh_topic_incident_technique"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiPlugin DH_Topic_Question_Produit",
+  "components": [
+   "dh_topic_question_produit"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiPlugin DH_Topic_Demande_Commerciale",
+  "components": [
+   "dh_topic_demande_commerciale"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer GenAiPlannerBundle DH_Support_Agent",
+  "components": [
+   "dh_support_agent"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer AiAuthoringBundle DH_Support_Agent",
+  "components": [
+   "dh_support_agent"
+  ]
+ },
+ {
+  "etiquette": "lot18_agentforce_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot21_interface_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 2094 (char 2093)"
+ },
+ {
+  "etiquette": "lot22_interface_t0",
+  "duree_s": 71.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 5404,
+  "completion_tokens": 4153,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot20_interface_d1a_t0",
+  "duree_s": 45.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 4988,
+  "completion_tokens": 2372,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot22_interface_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 12182 (char 12181)"
+ },
+ {
+  "etiquette": "lot21_interface_t1",
+  "duree_s": 162.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 8545,
+  "completion_tokens": 7958,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot20_interface_d1a_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 7917 (char 7916)"
+ },
+ {
+  "etiquette": "lot22_interface_t1",
+  "duree_s": 69.3,
+  "finish_reason": "stop",
+  "prompt_tokens": 5404,
+  "completion_tokens": 4069,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot21_interface_t1",
+  "evenement": "json_invalide",
+  "erreur": "Expecting property name enclosed in double quotes: line 1 column 11202 (char 11201)"
+ },
+ {
+  "etiquette": "lot22_interface_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot21_interface_t2",
+  "duree_s": 98.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 8545,
+  "completion_tokens": 4878,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot21_interface_t2",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot23_interface_t0",
+  "duree_s": 73.5,
+  "finish_reason": "stop",
+  "prompt_tokens": 5571,
+  "completion_tokens": 4167,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot23_interface_t0",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 12865 (char 12864)"
+ },
+ {
+  "etiquette": "lot23_interface_t1",
+  "duree_s": 143.6,
+  "finish_reason": "stop",
+  "prompt_tokens": 5571,
+  "completion_tokens": 8501,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot24_interface_t0",
+  "duree_s": 286.1,
+  "finish_reason": "stop",
+  "prompt_tokens": 5498,
+  "completion_tokens": 22958,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot23_interface_t1",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Routing_Accuracy",
+  "components": [
+   "dh_routing_accuracy"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Cases_To_Link",
+  "components": [
+   "dh_cases_to_link"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_SLA_Breaches_By_Offer_Queue",
+  "components": [
+   "dh_sla_breaches_by_offer_queue"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Classification_Accuracy",
+  "components": [
+   "dh_ai_classification_accuracy"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Guardrail_Violations",
+  "components": [
+   "dh_ai_guardrail_violations"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Send_Blocks",
+  "components": [
+   "dh_ai_send_blocks"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_GDPR_Anonymization_Log",
+  "components": [
+   "dh_gdpr_anonymization_log"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Sales_Requests_Open",
+  "components": [
+   "dh_sales_requests_open"
+  ]
+ },
+ {
+  "etiquette": "lot23_interface_t1",
+  "evenement": "controle",
+  "composants": 8,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot20_interface_d1_t1",
+  "duree_s": 124.6,
+  "finish_reason": "stop",
+  "prompt_tokens": 4988,
+  "completion_tokens": 8110,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot24_interface_t0",
+  "evenement": "objets_json_multiples",
+  "nombre": 2
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le type de rapport DH_Cases_With_SLA_Breaches",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le type de rapport DH_Guardrail_Violations",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_SLA_Performance_By_Offer",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Avg_First_Response_Time",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Cases_By_Category_30D",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Acceptance_Rate",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Routing_Accuracy",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_SLA_Breaches_By_Offer_Queue",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Cases_To_Link",
+  "components": [
+   "dh_cases_to_link",
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Send_Blocks",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Classification_Accuracy",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_GDPR_Anonymization_Log",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Sales_Requests_Open",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Support_Reports",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests",
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Support_Compliance",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Sales_Requests",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le tableau de bord DH_Support_Dashboard",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le tableau de bord DH_AI_Compliance_Dashboard",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Cases_To_Link",
+  "components": [
+   "dh_cases_to_link"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Sales_Requests",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_AI_Pending_Validation",
+  "components": [
+   "dh_ai_pending_validation"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Escalated",
+  "components": [
+   "dh_escalated"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le type de rapport DH_Cases_With_Milestones",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le type de rapport DH_Cases_With_SLA_Breaches",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le type de rapport DH_Guardrail_Violations",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Open_Cases_By_Queue_Offer",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_SLA_Performance_By_Offer",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Avg_First_Response_Time",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Cases_By_Category_30D",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Acceptance_Rate",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Routing_Accuracy",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_SLA_Breaches_By_Offer_Queue",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Cases_To_Link",
+  "components": [
+   "dh_cases_to_link",
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Guardrail_Violations",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Send_Blocks",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_AI_Classification_Accuracy",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_GDPR_Anonymization_Log",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le rapport DH_Sales_Requests_Open",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Support_Reports",
+  "components": [
+   "dh_ai_pending_validation",
+   "dh_cases_to_link",
+   "dh_escalated",
+   "dh_sales_requests",
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Support_Compliance",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le dossier DH_Sales_Requests",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le tableau de bord DH_Support_Dashboard",
+  "components": [
+   "dh_support_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer le tableau de bord DH_AI_Compliance_Dashboard",
+  "components": [
+   "dh_ai_compliance_dashboard"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Cases_To_Link",
+  "components": [
+   "dh_cases_to_link"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Sales_Requests",
+  "components": [
+   "dh_sales_requests"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_AI_Pending_Validation",
+  "components": [
+   "dh_ai_pending_validation"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface",
+  "evenement": "tache_doublon_retiree",
+  "nom": "Créer la vue de liste DH_Escalated",
+  "components": [
+   "dh_escalated"
+  ]
+ },
+ {
+  "etiquette": "lot24_interface_t0",
+  "evenement": "controle",
+  "composants": 6,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot20_interface_d1a_t1",
+  "evenement": "json_invalide",
+  "erreur": "Expecting ',' delimiter: line 1 column 24888 (char 24887)"
+ },
+ {
+  "etiquette": "lot20_interface_d1_t2",
+  "duree_s": 70.6,
+  "finish_reason": "stop",
+  "prompt_tokens": 4988,
+  "completion_tokens": 4965,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot20_interface_d1a_t2",
+  "evenement": "controle",
+  "composants": 4,
+  "manquants": []
+ },
+ {
+  "etiquette": "lot20_interface_d1_t0",
+  "duree_s": 33.0,
+  "finish_reason": "stop",
+  "prompt_tokens": 4421,
+  "completion_tokens": 2577,
+  "max_tokens": 32000,
+  "reprise": true
+ },
+ {
+  "etiquette": "lot20_interface_d1b_t0",
+  "evenement": "controle",
+  "composants": 4,
+  "manquants": []
+ },
+ {
+  "etiquette": "transverse_t0",
+  "duree_s": 287.6,
+  "finish_reason": "stop",
+  "prompt_tokens": 6782,
+  "completion_tokens": 25093,
+  "max_tokens": 32000
+ },
+ {
+  "etiquette": "transverse_t0",
+  "evenement": "controle_tests_apex",
+  "manquants": []
+ }
+]
