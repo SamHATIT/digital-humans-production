@@ -29,6 +29,7 @@ from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
+from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
 # LLM imports
@@ -178,7 +179,9 @@ This lets you use your FULL token budget for data model and security detail.
 """
     elif design_focus == "technical":
         import json as _json
-        dm_json = _json.dumps(data_model_context, indent=2, ensure_ascii=False)[:30000] if data_model_context else "{}"
+        # F1.2 : plus de coupe muette à 30 000 caractères ; borne déclarée.
+        dm_json = entree_bornee.borner(_json.dumps(data_model_context, indent=2, ensure_ascii=False),
+                                       250_000, "existing data model") if data_model_context else "{}"
         focus_instruction = f"""
 ## DESIGN FOCUS: TECHNICAL ARCHITECTURE ONLY
 
@@ -278,7 +281,11 @@ Set these sections to EMPTY (they are already generated):
     else:
         # FALLBACK: Use raw Use Cases (old behavior, limited to 15)
         uc_text = ""
-        for uc in use_cases[:15]:  # Limit to avoid token overflow
+        # F1.2 : plus de coupe muette à 15 ; au-delà de 80, les omis sont nommés.
+        ucs_gardes, note_omis = entree_bornee.liste_bornee(use_cases, 80, "use cases")
+        if note_omis:
+            uc_text += note_omis + "\n"
+        for uc in ucs_gardes:
             uc_text += f"\n**{uc.get('id', 'UC-XXX')}: {uc.get('title', 'Untitled')}**\n"
             uc_text += f"- Actor: {uc.get('actor', 'User')}\n"
             sf = uc.get('salesforce_components', {})
@@ -452,17 +459,19 @@ def get_fix_gaps_prompt(current_solution: dict, coverage_gaps: list, uncovered_u
     # Format uncovered UCs
     uncovered_text = ""
     if uncovered_use_cases:
-        for uc in uncovered_use_cases[:15]:
+        # F1.2 : plus de coupe à 15 ; au-delà de 80, les omis sont nommés.
+        gardes, note_omis = entree_bornee.liste_bornee(uncovered_use_cases, 80, "uncovered use cases")
+        for uc in gardes:
             if isinstance(uc, dict):
                 uncovered_text += f"- {uc.get('id', 'UC')}: {uc.get('title', str(uc))}\n"
             else:
                 uncovered_text += f"- {uc}\n"
-        if len(uncovered_use_cases) > 15:
-            uncovered_text += f"... and {len(uncovered_use_cases) - 15} more\n"
+        if note_omis:
+            uncovered_text += note_omis + "\n"
 
     return PROMPT_SERVICE.render("marcus_architect", "fix_gaps", {
         "iteration": str(iteration),
-        "solution_json": solution_json[:50000],
+        "solution_json": entree_bornee.borner(solution_json, 600_000, "current solution"),  # F1.2
         "gap_count": str(len(coverage_gaps)),
         "gaps_text": gaps_text,
         "uncovered_text": uncovered_text if uncovered_text else "None specified",

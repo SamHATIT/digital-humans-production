@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
+from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -233,7 +234,7 @@ class DevOpsAgent(BaseAgent):
 
         # Build prompt - try PromptService first, fallback to constant
         prompt = PROMPT_SERVICE.render("jordan_devops", "spec", {
-            "requirements": input_content[:25000],
+            "requirements": entree_bornee.pour_expert(input_content),  # F1.2
         })
         if rag_context:
             prompt += f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"

@@ -403,7 +403,10 @@ def chat_with_sophie_contextual(
         ).first()
         if not deliverable:
             raise HTTPException(status_code=404, detail="Deliverable not found")
-        deliverable_context = (deliverable.content or "")[:8000]
+        # F1.2 : plus de coupe muette à 8 000 caractères ; borne déclarée.
+        from app.services.entree_bornee import borner, NOTE_DEMANDE_CHAT
+        deliverable_context = borner(deliverable.content or "", 30_000,
+                                     f"deliverable {deliverable.id}", NOTE_DEMANDE_CHAT)
 
     # Load conversation history for this agent only (N92 — chat is per-agent).
     history = db.query(ProjectConversation).filter(

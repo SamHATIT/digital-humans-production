@@ -3899,7 +3899,8 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 "compliance": project.compliance_requirements or ""
             },
             "architecture": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
-            "use_cases": self._get_use_cases(execution_id, 15),
+            # F1.2 : tous les cas d'usage ; la règle écrite (entree_bornee) les compacte par sujet.
+            "use_cases": self._get_use_cases(execution_id),
             "gaps": results["artifacts"].get("GAP", {}).get("content", {}).get("gaps", []),
             "wbs": results["artifacts"].get("WBS", {}).get("content", {})
         }

@@ -17,6 +17,7 @@ import time
 import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
+from app.services import entree_bornee  # Mission F1 — F1.2
 
 logger = logging.getLogger(__name__)
 
@@ -364,12 +365,12 @@ FIX THESE ISSUES.
         if solution_design.get("ui_mockups"):
             sd_text += f"### UI Mockups\n{solution_design['ui_mockups']}\n\n"
         if sd_text:
-            solution_design_section = f"\n\n## SOLUTION DESIGN (Marcus)\n{sd_text[:5000]}\n"
+            solution_design_section = f"\n\n## SOLUTION DESIGN (Marcus)\n{entree_bornee.borner(sd_text, 5000, "solution design")}\n"
 
     # BUG-045: Include GAP context
     gap_context_section = ""
     if gap_context:
-        gap_context_section = f"\n\n## GAP ANALYSIS CONTEXT\n{gap_context[:3000]}\n"
+        gap_context_section = f"\n\n## GAP ANALYSIS CONTEXT\n{entree_bornee.borner(gap_context, 3000, "gap analysis context")}\n"
 
     prompt = PROMPT_SERVICE.render("zara_lwc", "build", {
         "task_id": task_id,
@@ -566,7 +567,7 @@ class LWCDeveloperAgent(BaseAgent):
         if rag_context:
             rag_section = f"\n\n## SALESFORCE LWC BEST PRACTICES (RAG)\n{rag_context[:2000]}\n"
         prompt = PROMPT_SERVICE.render("zara_lwc", "spec", {
-            "requirements": input_content[:25000],
+            "requirements": entree_bornee.borner(input_content, 25000, "requirements"),
             "rag_section": rag_section,
         })
 

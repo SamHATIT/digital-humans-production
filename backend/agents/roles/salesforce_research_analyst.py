@@ -20,10 +20,12 @@ import json
 import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
+from app.services import entree_bornee  # Mission F1 — F1.2
 
 logger = logging.getLogger(__name__)
 
 # LLM imports
+
 try:
     from app.services.llm_service import generate_llm_response, LLMProvider
     LLM_SERVICE_AVAILABLE = True
@@ -767,13 +769,17 @@ class ResearchAnalystAgent(BaseAgent):
         missing_ui_text = '\n'.join(f"- {u}" for u in missing_ui) if missing_ui else "None"
 
         uncovered_text = ""
-        for uc in uncovered_ucs[:15]:
+        # F1.2 : plus de coupe muette à 15 ; au-delà de 60, les omis sont nommés.
+        uncovered_gardes, note_omis = entree_bornee.liste_bornee(uncovered_ucs, 60, "uncovered use cases")
+        for uc in uncovered_gardes:
             uncovered_text += f"- **{uc['id']}**: {uc['title']} (BR: {uc['parent_br']})"
             uncovered_text += f"\n  Objects: {', '.join(uc['sf_objects'][:5])}"
             uncovered_text += f"\n  Automation: {uc['sf_automation']}"
             uncovered_text += f"\n  Flow: {uc['main_flow_summary']}\n"
         if not uncovered_text:
             uncovered_text = "None"
+        elif note_omis:
+            uncovered_text += note_omis + "\n"
 
         return {
             "score": str(prog_report.get('overall_score', 0)),

@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
+from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -332,7 +333,7 @@ class DataMigrationAgent(BaseAgent):
 
         # Build prompt - try PromptService first, fallback to constant
         prompt = PROMPT_SERVICE.render("aisha_data", "spec", {
-            "requirements": input_content[:25000],
+            "requirements": entree_bornee.pour_expert(input_content),  # F1.2
         })
         if rag_context:
             prompt += f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"
@@ -454,11 +455,11 @@ FIX THESE ISSUES.
             if solution_design.get("mappings"):
                 sd_text += f"### Field Mappings\n{solution_design['mappings']}\n\n"
             if sd_text:
-                prompt += f"\n\n## SOLUTION DESIGN (Marcus)\n{sd_text[:5000]}\n"
+                prompt += f"\n\n## SOLUTION DESIGN (Marcus)\n{entree_bornee.borner(sd_text, 5000, "solution design")}\n"
 
         # BUG-045: Include GAP context
         if gap_context:
-            prompt += f"\n\n## GAP ANALYSIS CONTEXT\n{gap_context[:3000]}\n"
+            prompt += f"\n\n## GAP ANALYSIS CONTEXT\n{entree_bornee.borner(gap_context, 3000, "gap analysis context")}\n"
 
         logger.info(f"DataMigrationAgent mode=build, task={task_id}, prompt_size={len(prompt)} chars")
 

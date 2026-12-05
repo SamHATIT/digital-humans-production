@@ -18,6 +18,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
+from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -353,7 +354,7 @@ def get_phase_review_prompt(phase: int, code_content: str, context: dict = None)
     template = PHASE_REVIEW_PROMPTS.get(phase, PHASE_REVIEW_PROMPTS[2])
 
     return template.format(
-        code_content=code_content[:30000],  # Limite pour eviter overflow
+        code_content=entree_bornee.borner(code_content, 30000, "code under test"),  # F1.2 : borne déclarée
         data_model_context=context.get("data_model_context", "Non fourni"),
         apex_context=context.get("apex_context", "Non fourni")
     )
@@ -678,7 +679,7 @@ class QATesterAgent(BaseAgent):
 
         # Build prompt - try PromptService first, fallback to constant
         prompt = PROMPT_SERVICE.render("elena_qa", "spec", {
-            "requirements": input_content[:25000],
+            "requirements": entree_bornee.pour_expert(input_content),  # F1.2
         })
         if rag_context:
             prompt += f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"

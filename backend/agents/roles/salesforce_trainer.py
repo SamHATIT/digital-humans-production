@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
+from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -60,10 +61,11 @@ PROMPT_SERVICE = PromptService()
 def get_sds_strategy_prompt(solution_design: str, use_cases: str, project_info: str = "", wbs: str = "") -> str:
     # Try external prompt first
     return PROMPT_SERVICE.render("lucas_trainer", "sds_strategy", {
-        "solution_design": solution_design[:8000],
-        "use_cases": use_cases[:5000],
-        "project_info": project_info[:2000] if project_info else "",
-        "wbs": wbs[:3000] if wbs else "",
+        # F1.2 : plus de coupe muette ([:8000], [:5000], [:3000]) — bornes déclarées.
+        "solution_design": entree_bornee.borner(solution_design, 120_000, "solution_design"),
+        "use_cases": entree_bornee.borner(use_cases, 80_000, "use_cases"),
+        "project_info": entree_bornee.borner(project_info, 10_000, "project_info") if project_info else "",
+        "wbs": entree_bornee.borner(wbs, 60_000, "wbs") if wbs else "",
     })
 
 
@@ -173,6 +175,12 @@ class TrainerAgent(BaseAgent):
             use_cases = input_data.get('use_cases', '')
             project_info = input_data.get('project', {})
             wbs = input_data.get('wbs', {})
+            if isinstance(solution_design, dict) and input_data.get('focus') in entree_bornee.SECTIONS_EXPERT:
+                # F1.2 : règle écrite par sujet (sections utiles en entier, le reste résumé et déclaré).
+                parties, notes = entree_bornee.parties_expert(input_data, input_data['focus'])
+                solution_design = "INPUT NOTES:\n- " + "\n- ".join(notes) + "\n\n" + json.dumps(
+                    parties["architecture"], ensure_ascii=False, separators=(",", ":"))
+                use_cases, wbs = parties["use_cases"], parties["wbs"]
             # Serialize to strings if needed
             if isinstance(solution_design, (dict, list)):
                 solution_design = json.dumps(solution_design, indent=2, ensure_ascii=False)

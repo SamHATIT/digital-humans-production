@@ -17,6 +17,7 @@ import json
 import time
 import logging
 from typing import Dict, Any, Optional
+from app.services import entree_bornee  # Mission F1 — F1.2
 
 logger = logging.getLogger(__name__)
 
@@ -251,7 +252,7 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
     if rag_context:
         rag_section = f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"
     prompt = PROMPT_SERVICE.render("raj_admin", "spec", {
-        "requirements": requirements[:25000],
+        "requirements": entree_bornee.borner(requirements, 25000, "requirements"),
         "rag_section": rag_section,
     })
 
@@ -349,11 +350,11 @@ FIX THESE ISSUES.
         if solution_design.get("integrations"):
             sd_text += f"### Integrations\n{solution_design['integrations']}\n\n"
         if sd_text:
-            prompt += f"\n\n## SOLUTION DESIGN (Marcus)\n{sd_text[:5000]}\n"
+            prompt += f"\n\n## SOLUTION DESIGN (Marcus)\n{entree_bornee.borner(sd_text, 5000, "solution design")}\n"
 
     # BUG-045: Include GAP context
     if gap_context:
-        prompt += f"\n\n## GAP ANALYSIS CONTEXT\n{gap_context[:3000]}\n"
+        prompt += f"\n\n## GAP ANALYSIS CONTEXT\n{entree_bornee.borner(gap_context, 3000, "gap analysis context")}\n"
 
     logger.info(f"Raj BUILD mode - generating metadata for {task_id}...")
     start_time = time.time()
