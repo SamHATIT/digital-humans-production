@@ -167,6 +167,8 @@ export default function StudioExecutionPage() {
     window.addEventListener('wheel', lacherVraiment, { passive: true });
     window.addEventListener('touchmove', lacherVraiment, { passive: true });
     window.addEventListener('keydown', lacherVraiment);
+    // L'atelier et la salle s'ouvrent en haut, pas à la position laissée par le fil.
+    if (choix.mode !== 'fil') window.scrollTo({ top: 0 });
     const corps = finRef.current?.parentElement;
     const obs = corps ? new ResizeObserver(() => {
       if (epingle.current) window.scrollTo({ top: document.documentElement.scrollHeight });

@@ -47,17 +47,30 @@ const RE_GREENFIELD = [
   /new\s+(?:salesforce\s+)?org\b/i,
 ];
 
-/** Ligne (ou phrase) du brief qui contient la correspondance, sans puce. */
-function extraitAutour(brief: string, index: number): string {
-  const debut = brief.lastIndexOf('\n', index) + 1;
+/**
+ * Phrase du brief qui contient la correspondance (bornée par la ligne et par
+ * une fin de phrase suivie d'un blanc : « support@exemple.fr » ne coupe pas),
+ * sans puce.
+ */
+function extraitAutour(brief: string, index: number, longueur = 0): string {
+  let debut = brief.lastIndexOf('\n', index) + 1;
+  const avant = /[.!?](?=\s)/g;
+  for (let m = avant.exec(brief); m && m.index < index; m = avant.exec(brief)) {
+    if (m.index + 1 > debut) debut = m.index + 1;
+  }
   const finLigne = brief.indexOf('\n', index);
-  return brief.slice(debut, finLigne < 0 ? undefined : finLigne).replace(/^\s*[-*•]\s*/, '').trim();
+  const apres = /[.!?](?=\s|$)/g;
+  apres.lastIndex = index + longueur;
+  const m = apres.exec(brief);
+  let fin = m ? m.index + 1 : brief.length;
+  if (finLigne >= 0 && finLigne < fin) fin = finLigne;
+  return brief.slice(debut, fin).replace(/^\s*[-*•]\s*/, '').trim();
 }
 
 function chercher(brief: string, motifs: RegExp[]): string | null {
   for (const re of motifs) {
     const m = re.exec(brief);
-    if (m) return extraitAutour(brief, m.index);
+    if (m) return extraitAutour(brief, m.index, m[0].length);
   }
   return null;
 }
@@ -84,6 +97,15 @@ export function preremplirCadrage(brief: string): Cadrage {
   if (produit) {
     const connu = PRODUITS.find((p) => produit.valeur.toLowerCase().includes(p.toLowerCase()));
     c.produit = { valeur: connu ?? produit.valeur, extrait: produit.extrait };
+  }
+
+  else {
+    // Produit cité en clair : retenu seulement s'il est le seul cité (sinon,
+    // au client de choisir). « Platform » est exclu : mot trop courant.
+    const cites = PRODUITS.filter((p) => p !== 'Platform')
+      .map((p) => ({ p, m: new RegExp(`\\b${p}\\b`).exec(brief) }))
+      .filter((x): x is { p: string; m: RegExpExecArray } => x.m !== null);
+    if (cites.length === 1) c.produit = { valeur: cites[0].p, extrait: extraitAutour(brief, cites[0].m.index, cites[0].m[0].length) };
   }
 
   const edition = ligneEtiquetee(brief, /[ée]dition\s+salesforce|salesforce\s+edition/);

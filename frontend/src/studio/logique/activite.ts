@@ -156,10 +156,10 @@ export function lignesParActe(
     }
   }
   for (const c of enCours) {
-    if (!c.message) continue;
     const acte = acteA(c.depuis, f) ?? (f.length ? f[f.length - 1].cle : null);
     const g = groupe(acte, c.agent, null);
-    g.lignes.push({ signe: 'en_cours', texte: c.message, detail: c.progression !== null ? `${c.progression} %` : null, at: c.depuis });
+    // Sans message servi, l'état « en cours » reste un fait observé : on le montre.
+    g.lignes.push({ signe: 'en_cours', texte: c.message || (lang === 'fr' ? 'Travaille' : 'Working'), detail: c.progression !== null ? `${c.progression} %` : null, at: c.depuis });
     etendre(g, c.depuis, null);
   }
   return groupes;

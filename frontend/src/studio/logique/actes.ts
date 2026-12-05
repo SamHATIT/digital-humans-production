@@ -25,17 +25,17 @@ export interface DefActe {
 export const ACTES: DefActe[] = [
   { cle: 'brief', numero: 'I', titre: { fr: 'Le brief', en: 'The brief' }, agents: ['pm'], livrables: ['pm_br_extraction'] },
   { cle: 'cas', numero: 'II', titre: { fr: 'Cas d’usage', en: 'Use cases' }, agents: ['ba'], livrables: ['ba_use_cases'] },
-  { cle: 'analyse', numero: 'II', titre: { fr: 'Analyse', en: 'Analysis' }, agents: ['research_analyst'], livrables: ['research_analyst_uc_digest'] },
+  { cle: 'analyse', numero: 'III', titre: { fr: 'Analyse', en: 'Analysis' }, agents: ['research_analyst'], livrables: ['research_analyst_uc_digest'] },
   {
-    cle: 'architecture', numero: 'III', titre: { fr: 'Architecture', en: 'Architecture' }, agents: ['architect', 'research_analyst'],
+    cle: 'architecture', numero: 'IV', titre: { fr: 'Architecture', en: 'Architecture' }, agents: ['architect', 'research_analyst'],
     livrables: ['architect_as_is', 'architect_solution_design', 'research_analyst_coverage_report', 'architect_gap_analysis', 'architect_wbs'],
   },
   {
-    cle: 'experts', numero: 'IV', titre: { fr: 'Spécifications expertes', en: 'Expert specifications' },
+    cle: 'experts', numero: 'V', titre: { fr: 'Spécifications expertes', en: 'Expert specifications' },
     agents: ['qa', 'devops', 'data', 'trainer'],
     livrables: ['qa_qa_specifications', 'devops_devops_specifications', 'data_data_specifications', 'trainer_trainer_specifications'],
   },
-  { cle: 'sds', numero: 'V', titre: { fr: 'Le SDS', en: 'The SDS' }, agents: ['research_analyst'], livrables: ['research_analyst_sds_document'] },
+  { cle: 'sds', numero: 'VI', titre: { fr: 'Le SDS', en: 'The SDS' }, agents: ['research_analyst'], livrables: ['research_analyst_sds_document'] },
 ];
 
 const ORDRE: CleActe[] = ACTES.map((a) => a.cle);

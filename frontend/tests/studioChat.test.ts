@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { construireActes, acteDeEtat, type Transition } from '../src/studio/logique/actes.ts';
+import { ACTES, construireActes, acteDeEtat, type Transition } from '../src/studio/logique/actes.ts';
 import { choisirMode } from '../src/studio/logique/mode.ts';
 import { lignesParActe, libelleMode, libelleLivrable, modeleEnTete, type EvenementActivite } from '../src/studio/logique/activite.ts';
 import { analyserMention, suggestionsMention, destinataire } from '../src/studio/logique/mentions.ts';
@@ -353,4 +353,39 @@ test('livrables des experts : un libellé lisible, jamais le type brut ; inconnu
   assert.equal(libelleLivrable('trainer_trainer_specifications', 'en'), 'Training specifications delivered');
   // Contrôle : un type inconnu reste visible tel quel (pas de libellé deviné).
   assert.equal(libelleLivrable('zz_inconnu', 'fr'), 'Livrable remis : zz_inconnu');
+});
+
+test('lignes d’activité : un agent en cours sans message affiché reste visible (« Travaille »)', () => {
+  const tr: Transition[] = [
+    { at: '2026-12-05T16:28:24', de: 'sds_phase2_5_complete', vers: 'sds_phase3_running' },
+  ];
+  const g = lignesParActe([], tr, [{ agent: 'architect', message: null, progression: null, depuis: '2026-12-05T16:35:42' }], 'fr');
+  const l = g.flatMap((x) => x.lignes).filter((x) => x.signe === 'en_cours');
+  assert.equal(l.length, 1);
+  assert.equal(l[0].texte, 'Travaille');
+  // Contrôle : le message servi est gardé tel quel quand il existe.
+  const g2 = lignesParActe([], tr, [{ agent: 'architect', message: 'Rédige les décisions', progression: 40, depuis: '2026-12-05T16:35:42' }], 'fr');
+  assert.equal(g2.flatMap((x) => x.lignes)[0].texte, 'Rédige les décisions');
+});
+
+test('cadrage : l’extrait cité est la phrase qui fonde la proposition, pas tout le paragraphe', () => {
+  // Brief en un seul paragraphe, comme celui du projet 135.
+  const brief = 'Nous vendons une plateforme SaaS (offres Free, Pro, Team, Enterprise). Aujourd’hui, les demandes arrivent sur support@exemple.fr et sont traitées à la main. Nous voulons gérer tout le support dans Service Cloud, sur l’org existante qui porte déjà les comptes clients et les leads. Le lancement est prévu en mars.';
+  const c = preremplirCadrage(brief);
+  assert.equal(c.depart.valeur, 'existante');
+  assert.equal(c.depart.extrait, 'Nous voulons gérer tout le support dans Service Cloud, sur l’org existante qui porte déjà les comptes clients et les leads.');
+  // Produit cité en clair, une seule fois : pré-rempli, avec la même phrase.
+  assert.equal(c.produit.valeur, 'Service Cloud');
+  assert.match(c.produit.extrait!, /^Nous voulons gérer tout le support dans Service Cloud/);
+});
+
+test('cadrage : plusieurs produits cités en clair, rien n’est choisi à la place du client', () => {
+  const c = preremplirCadrage('Le support passe sur Service Cloud. Les commerciaux restent sur Sales Cloud.');
+  assert.equal(c.produit.valeur, null);
+  // « platform » (mot courant) n'est pas lu comme le produit Platform.
+  assert.equal(preremplirCadrage('Our SaaS platform needs a support desk.').produit.valeur, null);
+});
+
+test('actes : numéros romains uniques, dans l’ordre de la colonne (I à VI)', () => {
+  assert.deepEqual(ACTES.map((a) => a.numero), ['I', 'II', 'III', 'IV', 'V', 'VI']);
 });

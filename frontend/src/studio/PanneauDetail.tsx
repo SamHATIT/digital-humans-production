@@ -19,7 +19,8 @@ function Ligne({ k, v }: { k: string; v: React.ReactNode }) {
 function Corps({ d, ids }: { d: Detail; ids: Record<string, number | null> }) {
   const { t, lang } = useLang();
   const ctx = useStudioCtx();
-  const { ucs } = useUcs(ctx.executionId, d.type === 'uc');
+  const listeCas = d.type === 'livrable' && d.livrableType === 'ba_use_cases';
+  const { ucs } = useUcs(ctx.executionId, d.type === 'uc' || listeCas);
   const idLivrable = d.type === 'br' ? ids.br : d.type === 'ecart' ? ids.couverture : d.type === 'decision' ? ids.conception
     : d.type === 'livrable' ? d.id : null;
   const { data, erreur } = useLivrable(idLivrable);
@@ -47,6 +48,27 @@ function Corps({ d, ids }: { d: Detail; ids: Record<string, number | null> }) {
   if (d.type === 'decision') {
     const dm = isObject(data?.data_model) ? data!.data_model as JsonObject : undefined;
     element = asObjects(dm?.architecture_decisions).find((x) => pickText(x, 'id') === d.id);
+  }
+  // Le livrable des cas d'usage n'est qu'un pointeur vers deliverable_items :
+  // on montre les cas eux-mêmes, chacun ouvrable.
+  if (listeCas) {
+    return (
+      <>
+        <p className="m-0 font-semibold">{libelleLivrable(d.livrableType, lang)}</p>
+        <p className="m-0 text-[12px] text-bone-3">{ucs ? t(`${ucs.length} use cases`, `${ucs.length} cas d’usage`) : '…'}</p>
+        <ul className="m-0 p-0 list-none flex flex-col gap-1">
+          {(ucs || []).map((u) => (
+            <li key={u.id}>
+              <button type="button" onClick={() => ctx.ouvrirDetail({ type: 'uc', id: u.id })}
+                className="w-full text-left flex gap-2 items-baseline py-1 hover:text-bone text-bone-2">
+                <span className="font-mono text-[11px] text-brass shrink-0">{u.id}</span>
+                <span className="text-[13px] leading-snug">{u.titre}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
   }
   if (d.type === 'livrable') {
     return (
