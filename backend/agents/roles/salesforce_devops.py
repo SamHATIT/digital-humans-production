@@ -242,8 +242,11 @@ class DevOpsAgent(BaseAgent):
         logger.info(f"DevOpsAgent mode=spec, prompt_size={len(prompt)} chars")
 
         # Call LLM
+        # F1.1 (05/12/2026) : spec coupée à 16 000 sur l'exécution 196 (ligne 2374, 12.3
+        # « 0 phases ») et 4 fois pile à 16 000 dans dh_ui_db. 64 000 ; une sortie encore
+        # coupée arrête l'exécution (troncature.py).
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-            prompt, max_tokens=16000, temperature=0.3, execution_id=execution_id
+            prompt, max_tokens=64000, temperature=0.3, execution_id=execution_id
         )
 
         execution_time = time.time() - start_time

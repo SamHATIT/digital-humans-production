@@ -201,7 +201,12 @@ class TrainerAgent(BaseAgent):
         logger.info(f"TrainerAgent mode={mode}, prompt_size={len(prompt)} chars")
 
         # Call LLM
-        content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(prompt, execution_id=execution_id)
+        # F1.1 (05/12/2026) : sds_strategy coupé à 16 000 sur l'exécution 196 (ligne 2372 :
+        # sortie = 16 000 exactement, sections 10.1/10.2 à « 0 »). 64 000, comme Elena et
+        # Aisha ; une sortie encore coupée arrête l'exécution (troncature.py).
+        max_out = 64000 if mode == "sds_strategy" else 16000
+        content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
+            prompt, execution_id=execution_id, max_tokens=max_out)
 
         execution_time = time.time() - start_time
         logger.info(
@@ -262,7 +267,7 @@ class TrainerAgent(BaseAgent):
             logger.warning(f"RAG unavailable: {e}")
             return ""
 
-    def _call_llm(self, prompt: str, execution_id: int = 0) -> tuple:
+    def _call_llm(self, prompt: str, execution_id: int = 0, max_tokens: int = 16000) -> tuple:
         """
         Call LLM via llm_service.
 
@@ -271,7 +276,7 @@ class TrainerAgent(BaseAgent):
         """
         if LLM_SERVICE_AVAILABLE:
             logger.debug("Calling LLM via llm_service")
-            response = generate_llm_response(prompt, agent_type="trainer", max_tokens=16000, temperature=0.3, execution_id=execution_id)
+            response = generate_llm_response(prompt, agent_type="trainer", max_tokens=max_tokens, temperature=0.3, execution_id=execution_id)
             self._total_cost += response.get('cost_usd', 0.0)
             return (
                 response.get('content', ''),

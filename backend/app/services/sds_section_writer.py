@@ -39,7 +39,10 @@ IMPORTANT: Only reference these 11 agents by their exact names. Never invent oth
 """
 
 # Sub-batch size for Section 3 (Use Case Specifications)
-UC_BATCH_SIZE = 50  # TRUNC-002: 50 UCs/batch to avoid truncation (was 100, caused 16K overflow + continuations)
+# F1.1 (05/12/2026) : 20 (était 50). Exécution 196 : 57 UC, le lot de 50 a été coupé à
+# 32 000 jetons de sortie (≥ 640 jetons par UC) ; 20 UC ≈ 13-16 K, marge ≈ 2×. Découpage
+# prévu à l'avance (issue « a ») ; un lot encore coupé arrête l'exécution (issue « c »).
+UC_BATCH_SIZE = 20  # TRUNC-002 : était 100 puis 50
 
 
 def get_section_system_prompt(section_name: str = "") -> str:
@@ -172,6 +175,17 @@ Use Cases for this batch:
                     error_message=response.get("error"),
                 )
 
+            from app.services import troncature
+            if troncature.est_tronquee(response.get("stop_reason")):
+                info = {"agent_type": "research", "execution_id": execution_id,
+                        "model": response.get("model"), "max_tokens": 32000,
+                        "tokens_out": response.get("output_tokens"),
+                        "stop_reason": response.get("stop_reason"),
+                        "lot": f"{batch_num}/{total_batches}"}
+                raise troncature.SortieTronqueeError(
+                    troncature.message_client("research_analyst", f"sds_uc_batch {batch_num}/{total_batches}", [info]),
+                    [info])
+
             if response.get("success") is not False and response.get("content"):
                 content = response.get("content", "")
                 if isinstance(content, dict):
@@ -190,16 +204,18 @@ Use Cases for this batch:
                     except Exception:
                         pass
             else:
+                # F1.1 / règle 6 : un lot perdu retirait ses UC de l'annexe A en silence
+                # (« skipping batch »). C'est désormais une erreur qui nomme les UC perdues.
                 error_msg = response.get("error", "Unknown error")
-                logger.warning(
-                    f"[P9] Section 3 batch {batch_num}/{total_batches}: "
-                    f"FAILED — {error_msg}, skipping batch"
+                raise RuntimeError(
+                    f"[P9] Section 3 lot {batch_num}/{total_batches} en échec ({error_msg}) : "
+                    f"UC {batch_idx + 1}-{batch_idx + len(batch)} non rédigées — SDS non finalisé"
                 )
         except Exception as e:
-            logger.warning(
-                f"[P9] Section 3 batch {batch_num}/{total_batches}: "
-                f"EXCEPTION — {e}, skipping batch"
+            logger.error(
+                f"[P9] Section 3 batch {batch_num}/{total_batches}: EXCEPTION — {e}"
             )
+            raise
 
     section_content = "\n\n".join(section_parts)
 

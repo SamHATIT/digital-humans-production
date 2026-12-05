@@ -61,6 +61,7 @@ import logging
 from app.config import settings
 from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
+from app.services import troncature
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
 from app.services.llm_service import credit_owner, reset_credit_owner, set_credit_owner
@@ -2238,12 +2239,38 @@ class PMOrchestratorServiceV2:
         # RAG.
         jeton_execution = poser_execution_courante(execution_id)
         try:
-            return await self._run_agent_interne(
-                agent_id, input_data, execution_id, project_id, mode
-            )
+            # F1.1 : registre des réponses tronquées de cet appel d'agent.
+            with troncature.registre() as troncatures:
+                resultat = await self._run_agent_interne(
+                    agent_id, input_data, execution_id, project_id, mode
+                )
+            if troncatures:
+                self._arreter_sur_troncature(execution_id, agent_id, mode, troncatures)
+            return resultat
         finally:
             reprendre_execution_courante(jeton_execution)
             reset_credit_owner(jeton_credits)
+
+    def _arreter_sur_troncature(
+        self, execution_id: int, agent_id: str, mode: Optional[str], troncatures: List[Dict]
+    ) -> None:
+        """F1.1 (issue c) : alerte admin puis arrêt — la sortie tronquée n'est pas transmise.
+
+        L'exception remonte jusqu'à `execute_workflow`, qui passe l'exécution en échec avec
+        ce message (journal de l'exécution, lu par le studio).
+        """
+        message = troncature.message_client(agent_id, mode, troncatures)
+        try:
+            from app.services import admin_alert_service
+            admin_alert_service.alerter_admin(
+                "Réponse tronquée : exécution arrêtée",
+                f"Exécution {execution_id} : {message} Détail : {troncatures}",
+                cle_deduplication=f"troncature-{execution_id}-{agent_id}-{mode}",
+                execution_id=execution_id,
+            )
+        except Exception as e:  # l'alerte ne doit pas masquer l'arrêt
+            logger.error(f"[F1.1] alerte admin impossible : {e}")
+        raise troncature.SortieTronqueeError(message, troncatures)
 
     def _retour_client(
         self, execution_id: int, agent_id: str, mode: Optional[str], input_data: Dict
@@ -3878,6 +3905,10 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                     mode=agent_mode
                 )
                 return {"agent_id": agent_id, "result": expert_result}
+            except troncature.SortieTronqueeError:
+                # F1.1 : une réponse tronquée arrête l'exécution, elle ne devient pas
+                # un « expert en échec non fatal ».
+                raise
             except Exception as e:
                 return {"agent_id": agent_id, "result": {"success": False, "error": str(e)}}
 
@@ -3889,6 +3920,8 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 # H21: Convert exceptions to failure dicts (non-fatal)
                 processed_results = []
                 for i, result in enumerate(expert_results):
+                    if isinstance(result, troncature.SortieTronqueeError):
+                        raise result  # F1.1 : arrêt, pas de dégradation tolérée
                     if isinstance(result, Exception):
                         agent_id = SDS_EXPERTS[i]
                         logger.warning(f"[Phase 4] ⚠️ {AGENT_CONFIG[agent_id]['display_name']} raised exception: {result}")
@@ -4013,6 +4046,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             # d'`execution_id`. Le proprietaire des credits lui est donc pose
             # explicitement ici, autour de l'appel.
             with credit_owner(self._proprietaire_credits(execution_id)):
+              try:
                 section_3_result = await generate_uc_section_batched(
                     all_ucs=all_use_cases_for_sds,
                     project_name=project.name,
@@ -4025,6 +4059,10 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                     progress_callback=_batch_progress,
                     execution_id=execution_id,  # F1.6
                 )
+              except troncature.SortieTronqueeError as coupe:
+                # F1.1 : alerte admin + arrêt, comme pour les agents.
+                self._arreter_sur_troncature(
+                    execution_id, "research_analyst", "sds_uc_batch", coupe.troncatures)
             uc_section_3_content = section_3_result["content"]
             uc_section_3_tokens = section_3_result["tokens_used"]
             logger.info(

@@ -1312,6 +1312,21 @@ class LLMRouterService:
         response.avis_repli = avis_repli
         self._track_usage(request, response)
 
+        # F1.1 (05/12/2026) : une réponse coupée par la limite de sortie n'est jamais un
+        # simple avertissement — elle est inscrite au registre de l'appel d'agent en
+        # cours (l'orchestrateur arrête alors l'exécution) et journalisée en ERREUR.
+        if response.success:
+            from app.services import troncature
+            if troncature.est_tronquee(response.stop_reason):
+                troncature.signaler({
+                    "agent_type": request.agent_type,
+                    "execution_id": request.execution_id,
+                    "provider": response.provider,
+                    "model": response.model_id,
+                    "max_tokens": request.max_tokens,
+                    "tokens_out": response.tokens_out,
+                    "stop_reason": response.stop_reason,
+                })
         return response
 
     # ------------------------------------------------------------------
