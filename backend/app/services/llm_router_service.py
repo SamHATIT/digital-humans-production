@@ -144,6 +144,14 @@ class LLMRequest:
     system_prompt_variable: Optional[str] = None
 
 
+class ExecutionNonRattacheeError(RuntimeError):
+    """F1.6 (05/12/2026) : appel LLM émis pendant une exécution sans en porter l'`execution_id`
+    (ou avec un autre). Constat n° 21 de l'essai du 05/12 : un appel « research » du SDS
+    (17:47, exécution 196) est parti sans `execution_id` — absent du journal de l'exécution,
+    Opus refusé faute d'exécution. C'est une erreur, pas un cas toléré : on n'attribue pas
+    l'appel à l'exécution courante à la place de l'appelant, on le refuse en le nommant."""
+
+
 @dataclass
 class LLMResponse:
     content: str
@@ -1249,6 +1257,7 @@ class LLMRouterService:
         # B1 : derniere barriere. Aucun appel ne part sans proprietaire de
         # credits declare, ou sans le chemin public explicite.
         self._verifier_proprietaire_credits(request)
+        self._verifier_rattachement_execution(request)
 
         provider_str = self._select_provider(request)
         # GL-22 : un modele a opt-in (Opus) ne part que sur consentement
@@ -1302,11 +1311,27 @@ class LLMRouterService:
 
         response.avis_repli = avis_repli
         self._track_usage(request, response)
+
         return response
 
     # ------------------------------------------------------------------
     # GL-22 — consentement Opus
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _verifier_rattachement_execution(request: LLMRequest) -> None:
+        """F1.6 : pendant une exécution (contexte posé par l'orchestrateur), tout appel
+        porte l'`execution_id` de cette exécution. Hors exécution : rien à vérifier."""
+        from app.services.execution_context import execution_courante
+        courante = execution_courante()
+        if courante is None:
+            return
+        if request.execution_id is None or int(request.execution_id) != int(courante):
+            raise ExecutionNonRattacheeError(
+                f"appel LLM (agent={request.agent_type}, appelant={nommer_appelant(3)}) "
+                f"pendant l'exécution {courante} avec execution_id={request.execution_id} : "
+                f"tout appel lié à une exécution doit porter son execution_id"
+            )
 
     def _appliquer_consentement_opus(self, request: LLMRequest, provider_str: str):
         """Rend (fournisseur, opt_in, avis_repli).

@@ -958,7 +958,7 @@ class ResearchAnalystAgent(BaseAgent):
                 previous_feedback=None,
                 parsed_files=None,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_total=tokens_used,  # F1.6 : total entrée+sortie, le logger en déduit la sortie
                 model=model_used,
                 provider=provider_used,
                 execution_time_seconds=round(execution_time, 2),

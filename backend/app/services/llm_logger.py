@@ -29,14 +29,32 @@ def log_llm_interaction(
     provider: Optional[str] = None,
     execution_time_seconds: Optional[float] = None,
     success: bool = True,
-    error_message: Optional[str] = None
+    error_message: Optional[str] = None,
+    tokens_total: Optional[int] = None,
 ) -> Optional[int]:
     """
     Log an LLM interaction to the database.
-    
+
+    F1.6 (05/12/2026) : `tokens_total` (entrée + sortie, le `tokens_used` des
+    agents) donne `tokens_output = tokens_total - tokens_input`. Les agents
+    passaient ce total comme `tokens_output` : la ligne 2370 portait 269 181
+    pour 64 000 jetons produits. Un total inférieur à l'entrée est refusé
+    (sortie None + motif dans error_message), jamais deviné.
+
     Returns:
         The ID of the created record, or None if logging failed.
     """
+    if tokens_total is not None:
+        if tokens_output is not None:
+            raise ValueError("log_llm_interaction : tokens_output OU tokens_total, pas les deux")
+        entree = int(tokens_input or 0)
+        if int(tokens_total) >= entree:
+            tokens_output = int(tokens_total) - entree
+        else:
+            motif = (f"tokens_total={tokens_total} < tokens_input={tokens_input} : "
+                     f"sortie inconnue, non journalisée")
+            print(f"❌ [LLM Logger] {motif}", flush=True)
+            error_message = f"{error_message} | {motif}" if error_message else motif
     if not DB_AVAILABLE:
         print("⚠️ [LLM Logger] Database not available, skipping log")
         return None

@@ -7,7 +7,13 @@ Used by pm_orchestrator_service_v2.py for SDS generation.
 
 import json
 import logging
-from typing import Dict, List, Any
+import time
+from typing import Dict, List, Any, Optional
+
+try:  # F1.6 : le rédacteur journalise ses appels comme les agents
+    from app.services.llm_logger import log_llm_interaction
+except ImportError:  # pragma: no cover
+    log_llm_interaction = None
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +58,7 @@ async def generate_uc_section_batched(
     project_name: str = "",
     project_context: dict = None,
     progress_callback=None,
+    execution_id: Optional[int] = None,
 ) -> Dict[str, Any]:
     """
     Generate SDS Section 3 (Use Case Specifications) in sub-batches.
@@ -139,12 +146,31 @@ Use Cases for this batch:
 {json.dumps(batch, indent=2, ensure_ascii=False)}
 """
         try:
+            debut = time.time()
+            # F1.6 (05/12/2026) : execution_id transmis — l'appel de 17:47 (exécution 196)
+            # partait sans, absent du journal de l'exécution et privé de son palier.
             response = await generate_llm_response_async(
                 prompt=batch_prompt,
                 agent_type="research",
                 system_prompt=section_system_prompt,
                 max_tokens=32000,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
+                execution_id=execution_id,
             )
+            if log_llm_interaction is not None:
+                log_llm_interaction(
+                    agent_id="emma",
+                    prompt=batch_prompt,
+                    response=str(response.get("content") or ""),
+                    execution_id=execution_id,
+                    agent_mode=f"sds_uc_batch_{batch_num}",
+                    tokens_input=response.get("input_tokens"),
+                    tokens_output=response.get("output_tokens"),
+                    model=response.get("model"),
+                    provider=response.get("provider"),
+                    execution_time_seconds=round(time.time() - debut, 2),
+                    success=response.get("success") is not False,
+                    error_message=response.get("error"),
+                )
 
             if response.get("success") is not False and response.get("content"):
                 content = response.get("content", "")

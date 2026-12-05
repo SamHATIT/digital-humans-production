@@ -290,7 +290,7 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
                 agent_mode="spec",
                 rag_context=rag_context if rag_context else None,
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_total=tokens_used,  # F1.6 : total entrée+sortie, le logger en déduit la sortie
                 model=model_used,
                 provider="anthropic" if LLM_SERVICE_AVAILABLE else "openai",
                 execution_time_seconds=execution_time,
@@ -395,7 +395,7 @@ FIX THESE ISSUES.
                 previous_feedback=previous_feedback if previous_feedback else None,
                 parsed_files={"files": list(files.keys()), "count": len(files)},
                 tokens_input=input_tokens,
-                tokens_output=tokens_used,
+                tokens_total=tokens_used,  # F1.6 : total entrée+sortie, le logger en déduit la sortie
                 model=model_used,
                 provider="anthropic" if "claude" in model_used else "openai",
                 execution_time_seconds=execution_time,
@@ -818,6 +818,7 @@ def generate_build_v2(
         )
         content = response.get('content', '')
         tokens_used = response.get('tokens_used', 0)
+        input_tokens = response.get('input_tokens', 0)  # F1.6
         model_used = response.get('model', 'unknown')
         cost_usd = response.get('cost_usd', 0.0)
     else:
@@ -830,6 +831,7 @@ def generate_build_v2(
         )
         content = resp.choices[0].message.content
         tokens_used = resp.usage.total_tokens
+        input_tokens = resp.usage.prompt_tokens  # F1.6
         model_used = "gpt-4o-mini"
 
     execution_time = round(time.time() - start_time, 2)
@@ -847,7 +849,8 @@ def generate_build_v2(
                 execution_id=execution_id,
                 task_id=target,
                 agent_mode=f"build_v2_phase{phase}",
-                tokens_output=tokens_used,
+                tokens_input=input_tokens,
+                tokens_total=tokens_used,  # F1.6 : total entrée+sortie, le logger en déduit la sortie
                 model=model_used,
                 provider="anthropic",
                 execution_time_seconds=execution_time,
