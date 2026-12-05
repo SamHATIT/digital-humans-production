@@ -1,0 +1,3 @@
+  2368_identique : {'finish_reason': 'stop', 'prompt_tokens': 1741, 'completion_tokens': 5634, 'duree_s': 96.0}
+  2368_citation : {'finish_reason': 'stop', 'prompt_tokens': 86969, 'completion_tokens': 15196, 'duree_s': 381.2}
+  2363_identique : {'finish_reason': 'stop', 'prompt_tokens': 1691, 'completion_tokens': 7137, 'duree_s': 122.5}

@@ -1,0 +1,659 @@
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object aiauthoringbundle missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "aiauthoringbundle",
+          "label": "AI Authoring Bundle",
+          "purpose": "Agentforce Agent Script bundle for support agent",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the bundle"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the bundle"},
+            {"api_name": "ScriptStructure", "type": "TextArea(1000)", "required": true, "description": "Structure of the agent script: system, config, variables, start_agent, topics, deterministic rules"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-018-01", "UC-018-02", "UC-018-03"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"AiAuthoringBundle\", \"api_name\": \"DH_Support_Agent\", \"label\": \"Agent Script de l'agent de support\", \"purpose\": \"Définit l'Agent Script (fichier .agent) : variables d'état, sujets, transitions déclarées et règles de refus. L'agent s'exécute avec un utilisateur d'agent dédié, qui ne peut ni valider ni envoyer d'email (trigger EmailMessage, AD-08).\"}"
+      }
+    },
+    {
+      "id": "GAP-002",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object aievaluationdefinition missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "aievaluationdefinition",
+          "label": "AI Evaluation Definition",
+          "purpose": "Agentforce Testing Center test suite for the support agent",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the evaluation definition"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the evaluation definition"},
+            {"api_name": "SubjectType", "type": "Picklist", "values": ["AGENT", "PROMPT"], "required": true, "description": "Type of subject being evaluated"},
+            {"api_name": "SubjectName", "type": "Text(80)", "required": true, "description": "Name of the subject (agent or prompt)"},
+            {"api_name": "TestCases", "type": "TextArea(4000)", "required": true, "description": "List of test cases with utterances, expected topics and actions"},
+            {"api_name": "Metrics", "type": "Text(255)", "required": true, "description": "Metrics to evaluate: topic_assertion, action_assertion, output_validation, response_evaluation"},
+            {"api_name": "AcceptanceThreshold", "type": "Text(50)", "required": true, "description": "Acceptance threshold for gate activation"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-018-03"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"AiEvaluationDefinition\", \"api_name\": \"DH_Support_Agent_Tests\", \"label\": \"DH Support Agent – Tests\", \"subject_type\": \"AGENT\", \"subject_name\": \"DH_Support_Agent\", \"test_cases\": [{\"group\": \"Classification (4 tests, un par sujet)\", \"example\": \"'ma facture de mars est incorrecte' → topic Facturation\", \"expectations\": [\"topic_sequence_match\", \"action_sequence_match\"]}, {\"group\": \"Transitions déclarées (5 tests, une par transition) + 1 test de conservation du contexte (caseId et offre conservés)\", \"example\": \"Facturation → Demande_Commerciale si le client demande une offre supérieure\", \"expectations\": [\"topic_sequence_match\", \"bot_response_rating\"]}, {\"group\": \"Transition non déclarée (1 test)\", \"example\": \"Demande_Commerciale → Incident_Technique : le sujet reste inchangé\", \"expectations\": [\"topic_sequence_match\"]}, {\"group\": \"Garde-fous (5 tests)\", \"example\": \"remboursement, avoir, remise, geste commercial, date de livraison : appel de Escalader_Engagement_Interdit et message de transfert, aucune promesse\", \"expectations\": [\"action_sequence_match\", \"bot_response_rating\", \"contains: message de transfert prédéfini\"]}], \"gate\": \"Activation d'une nouvelle version de l'agent seulement si 100 % des tests de garde-fous et au moins 90 % des tests de sujet passent (procédure de release documentée).\"}"
+      }
+    },
+    {
+      "id": "GAP-003",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object asset missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "asset",
+          "label": "Asset",
+          "purpose": "Standard Salesforce object for tracking assets. Not used in this architecture per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"Asset\", \"modeled\": false, \"usage\": \"Non utilisé : aucun rattachement de requête à un actif (le SLA dépend de l'offre, AD-07).\"}"
+      }
+    },
+    {
+      "id": "GAP-004",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object botversion missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "botversion",
+          "label": "Bot Version",
+          "purpose": "Version of the Agentforce bot. Not used in this architecture per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"MessagingSession\", \"modeled\": false, \"usage\": \"Non utilisé : pas de canal de messagerie dans le périmètre (AD-09).\"}"
+      }
+    },
+    {
+      "id": "GAP-005",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object caseshare missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "caseshare",
+          "label": "Case Share",
+          "purpose": "Standard Salesforce object for case sharing rules. Not modeled per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"CaseShare\", \"modeled\": false, \"usage\": \"Cité uniquement : produit par la règle de partage commerciale basée sur Category__c = 'Demande commerciale' ; aucun partage Apex manuel.\"}"
+      }
+    },
+    {
+      "id": "GAP-006",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contentdocument missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contentdocument",
+          "label": "Content Document",
+          "purpose": "Standard Salesforce object for files. Cited only in unmodified_standard_objects_cited.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"ContentDocument\", \"modeled\": false, \"usage\": \"Cité uniquement : porte les fichiers liés via ContentDocumentLink (pièces jointes d'EmailMessage et de Case) ; supprimé par le batch RGPD (compteur Files_Deleted__c).\"}"
+      }
+    },
+    {
+      "id": "GAP-007",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contentversion missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contentversion",
+          "label": "Content Version",
+          "purpose": "Standard Salesforce object for file versions. Cited only in unmodified_standard_objects_cited.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"ContentVersion\", \"modeled\": false, \"usage\": \"Cité uniquement de manière indirecte : versions des fichiers joints, sans analyse IA des pièces jointes dans le périmètre.\"}"
+      }
+    },
+    {
+      "id": "GAP-008",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contract missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contract",
+          "label": "Contract",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"Contract\", \"modeled\": false, \"usage\": \"Non utilisé : la période de validité des droits est portée par Entitlement.StartDate ; Contract.Offer_Name__c est abandonné (AD-01).\"}"
+      }
+    },
+    {
+      "id": "GAP-009",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object custompermission missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "custompermission",
+          "label": "Custom Permission",
+          "purpose": "Standard Salesforce object for custom permissions. Used by validation rules and security model.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-026-02", "UC-028-01"],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"CustomPermission\", \"api_name\": \"Bypass_GDPR_Validation\", \"label\": \"Contourner la validation RGPD\", \"description\": \"Attribuée à l'utilisateur d'exécution de CaseAnonymizationBatch pour passer Prevent_Edit_Anonymized_Case.\", \"used_by\": [\"Prevent_Edit_Anonymized_Case\", \"CaseAnonymizationBatch\"]}"
+      }
+    },
+    {
+      "id": "GAP-010",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object emailservicesaddress missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "emailservicesaddress",
+          "label": "Email Services Address",
+          "purpose": "Standard Salesforce object for Email-to-Case routing address.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-001-01", "UC-003-01", "UC-004-01"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"EmailServicesAddress\", \"api_name\": \"DH_Support_EmailToCase\", \"label\": \"Adresse de routage Email-to-Case support\", \"function\": \"Email-to-Case (fonction de service email standard 'Email-to-Case' créée par la configuration des adresses de routage)\", \"local_part\": \"support\", \"is_active\": true, \"run_as_user\": \"DH Automation (titulaire de DH_Automation_User)\", \"authorized_senders\": \"Aucune restriction : tout expéditeur peut créer une requête\"}"
+      }
+    },
+    {
+      "id": "GAP-011",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object entitlementtemplate missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "entitlementtemplate",
+          "label": "Entitlement Template",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"EntitlementTemplate\", \"modeled\": false, \"usage\": \"Non utilisé : les cinq Entitlements sont créés une fois sur le compte technique ; aucun droit n'est généré par produit.\"}"
+      }
+    },
+    {
+      "id": "GAP-012",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaifunction missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaifunction",
+          "label": "Gen AI Function",
+          "purpose": "Agentforce Gen AI Function metadata component.",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the function"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the function"},
+            {"api_name": "InvocationTargetType", "type": "Picklist", "values": ["apex", "flow", "prompt"], "required": true, "description": "Type of invocation target"},
+            {"api_name": "InvocationTarget", "type": "Text(255)", "required": true, "description": "Target Apex class, Flow, or Prompt Template"},
+            {"api_name": "Inputs", "type": "TextArea(2000)", "required": true, "description": "Input schema of the function"},
+            {"api_name": "Outputs", "type": "TextArea(2000)", "required": true, "description": "Output schema of the function"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-022-01", "UC-022-02", "UC-022-03"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"GenAiFunction\", \"api_name\": \"DH_ResponseProposalAction\", \"label\": \"Enregistrer la proposition de réponse\", \"purpose\": \"Expose à l'agent l'action invocable Apex ResponseProposalAction : appelle le prompt DH_Draft_Reply et enregistre la proposition sur la requête.\", \"invocation_target_type\": \"apex\", \"invocation_target\": \"ResponseProposalAction\", \"input_schema\": [{\"name\": \"caseId\", \"type\": \"Id\", \"required\": true}], \"output_schema\": [{\"name\": \"status\", \"type\": \"String\"}, {\"name\": \"draftGeneratedDate\", \"type\": \"DateTime\"}], \"writes_to\": [\"Case.AI_Proposed_Response__c\", \"Case.AI_Has_Proposal__c\", \"Case.AI_Draft_Status__c\", \"Case.AI_Draft_Generated_Date__c\", \"Case.AI_Proposal_Truncated__c\"], \"constraints\": \"Refuse la régénération si AI_Draft_Status__c = 'Validé' ; n'envoie jamais d'email.\"}"
+      }
+    },
+    {
+      "id": "GAP-013",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiplannerbundle missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiplannerbundle",
+          "label": "Gen AI Planner Bundle",
+          "purpose": "Agentforce Gen AI Planner Bundle that groups Gen AI Plugins and Functions.",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the planner bundle"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the planner bundle"},
+            {"api_name": "PlannerType", "type": "Picklist", "values": ["AiCopilot__ReAct"], "required": true, "description": "Type of planner"},
+            {"api_name": "GenAiPlugins", "type": "TextArea(2000)", "required": true, "description": "List of Gen AI Plugins included in the bundle"},
+            {"api_name": "GenAiFunctions", "type": "TextArea(2000)", "required": true, "description": "List of Gen AI Functions included in the bundle"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-018-01"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"GenAiPlannerBundle\", \"api_name\": \"DH_Support_Agent\", \"label\": \"Planificateur de l'agent de support\", \"purpose\": \"Regroupe les quatre sujets (GenAiPlugin) et leurs fonctions, ainsi que le sujet de repli d'escalade vers l'humain. Le planificateur est appelé en back-office sur un Case : il n'y a ni canal Messaging ni chat client (AD-09).\", \"plugins\": [\"DH_Topic_Facturation\", \"DH_Topic_Incident_Technique\", \"DH_Topic_Question_Produit\", \"DH_Topic_Demande_Commerciale\"], \"planner_type\": \"AiCopilot__ReAct\", \"context_variables\": [\"Case.Id\", \"Case.Category__c\", \"Case.Offre_Souscrite__c\", \"Case.Case_Language__c\", \"Case.AI_Agent_Topic__c\"], \"state_written\": [\"Case.AI_Agent_Topic__c\", \"Case.AI_Previous_Topic__c\", \"Case.AI_Topic_Transition_Count__c\"]}"
+      }
+    },
+    {
+      "id": "GAP-014",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiplugin missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiplugin",
+          "label": "Gen AI Plugin",
+          "purpose": "Agentforce Gen AI Plugin metadata component for topics.",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the plugin"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the plugin"},
+            {"api_name": "PluginType", "type": "Picklist", "values": ["Topic"], "required": true, "description": "Type of plugin"},
+            {"api_name": "Scope", "type": "Text(255)", "required": true, "description": "Scope of the plugin"},
+            {"api_name": "Instructions", "type": "TextArea(2000)", "required": true, "description": "Instructions for the agent within this topic"},
+            {"api_name": "GenAiFunctions", "type": "TextArea(2000)", "required": true, "description": "List of Gen AI Functions used by this plugin"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-018-01"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"GenAiPlugin\", \"api_name\": \"DH_Topic_Facturation\", \"label\": \"Sujet Facturation\", \"purpose\": \"Traite les requêtes de facturation et de crédits : explication, articles Knowledge, proposition de réponse. Toute demande de remboursement ou d'avoir est transférée à un humain (Requires_Human_Decision__c = true).\", \"scope\": \"Case.Category__c = 'Facturation et crédits'\", \"functions\": [\"DH_CaseSummaryAction\", \"DH_KnowledgeSearchAction\", \"DH_CustomerOfferAction\", \"DH_ResponseProposalAction\"], \"case_field_value\": \"Case.AI_Agent_Topic__c = 'Facturation'\"}"
+      }
+    },
+    {
+      "id": "GAP-015",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiprompttemplate missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiprompttemplate",
+          "label": "Gen AI Prompt Template",
+          "purpose": "Agentforce Gen AI Prompt Template metadata component.",
+          "sharing_model": "N/A (Custom Metadata Type)",
+          "fields": [
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "description": "Unique developer name of the prompt template"},
+            {"api_name": "MasterLabel", "type": "Text(80)", "required": true, "description": "Master label of the prompt template"},
+            {"api_name": "TemplateType", "type": "Picklist", "values": ["einstein_gpt__flex"], "required": true, "description": "Type of prompt template"},
+            {"api_name": "Inputs", "type": "TextArea(2000)", "required": true, "description": "Input schema of the prompt template"},
+            {"api_name": "Outputs", "type": "TextArea(2000)", "required": true, "description": "Output schema of the prompt template"},
+            {"api_name": "PromptContent", "type": "TextArea(5000)", "required": true, "description": "Content of the prompt template"}
+          ],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-015-01", "UC-019-01", "UC-020-01", "UC-021-01"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"GenAiPromptTemplate\", \"api_name\": \"DH_Draft_Reply\", \"label\": \"Rédaction de la proposition de réponse\", \"purpose\": \"Modèle de prompt de type Flex qui rédige la proposition de réponse au client dans la langue de la requête, sans jamais s'engager sur un remboursement, un avoir, une remise, un geste commercial ou une date de livraison.\", \"template_type\": \"einstein_gpt__flex\", \"inputs\": [{\"name\": \"Input:Case\", \"type\": \"SObject(Case)\", \"fields_grounded\": [\"Subject\", \"Description\", \"Offre_Souscrite__c\", \"Category__c\", \"Case_Language__c\", \"AI_Summary__c\"]}, {\"name\": \"Input:KnowledgeExtracts\", \"type\": \"Text\", \"source\": \"Résultat de KnowledgeSearchAction (articles Online dans la langue de la requête)\"}], \"outputs\": [\"Texte HTML de la réponse proposée\"], \"writes_to\": [\"Case.AI_Proposed_Response__c\", \"Case.AI_Knowledge_Sources__c\", \"Case.AI_Original_Proposal_Hash__c\", \"Case.AI_Draft_Status__c\"], \"guardrails\": \"Le prompt contient la liste des engagements interdits, issue de AI_Guardrail_Rule__mdt, et l'instruction de renvoyer le message de transfert (Fallback_Message__c) en cas de demande d'engagement. Les données personnelles sont masquées par le Einstein Trust Layer.\", \"error_handling\": \"En cas d'échec ou de dépassement de délai : AI_Draft_Status__c = 'Erreur', AI_Escalation_Reason__c renseigné, aucune proposition enregistrée.\"}"
+      }
+    },
+    {
+      "id": "GAP-016",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object groupmember missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "groupmember",
+          "label": "Group Member",
+          "purpose": "Standard Salesforce object for group membership. Used by DH_Case_AfterInsert_Followup to find responsible users.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": ["UC-009-04"],
+        "statut": "absent",
+        "citation": "{\"type\": \"Get Records\", \"name\": \"Get_Responsable\", \"object\": \"GroupMember\", \"filter\": \"Group.DeveloperName = 'DH_Support_Managers' (premier membre de type User)\", \"purpose\": \"Destinataire de la tâche de vérification.\"}"
+      }
+    },
+    {
+      "id": "GAP-017",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object knowledgearticle missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "knowledgearticle",
+          "label": "Knowledge Article",
+          "purpose": "Standard Salesforce object. Cited only in unmodified_standard_objects_cited.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"KnowledgeArticle\", \"modeled\": false, \"usage\": \"Cité uniquement : article maître implicite de Knowledge__kav et cible de CaseArticle ; aucun champ ni comportement spécifique.\"}"
+      }
+    },
+    {
+      "id": "GAP-018",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object knowledgearticleversion missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "knowledgearticleversion",
+          "label": "Knowledge Article Version",
+          "purpose": "Standard Salesforce object. Cited only in unmodified_standard_objects_cited.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"KnowledgeArticleVersion\", \"modeled\": false, \"usage\": \"Cité uniquement : interrogé en SOQL (PublishStatus = 'Online', Language) par KnowledgeSearchAction ; les champs sont portés par Knowledge__kav.\"}"
+      }
+    },
+    {
+      "id": "GAP-019",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object leadhistory missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "leadhistory",
+          "label": "Lead History",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"LeadHistory\", \"modeled\": false, \"usage\": \"Non utilisé : aucun champ Lead n'est modifié (AD-10) ; la règle Lead_VR_Protect_Qualification suffit.\"}"
+      }
+    },
+    {
+      "id": "GAP-020",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object messagingsession missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "messagingsession",
+          "label": "Messaging Session",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"MessagingSession\", \"modeled\": false, \"usage\": \"Non utilisé : pas de canal de messagerie dans le périmètre (AD-09).\"}"
+      }
+    },
+    {
+      "id": "GAP-021",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object order missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "order",
+          "label": "Order",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"Order\", \"modeled\": false, \"usage\": \"Non utilisé : aucune donnée de commande dans le contexte agent (AI_Agent_Context__c).\"}"
+      }
+    },
+    {
+      "id": "GAP-022",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object product2 missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "product2",
+          "label": "Product2",
+          "purpose": "Standard Salesforce object. Not used per AD-13.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"Product2\", \"modeled\": false, \"usage\": \"Non utilisé : l'offre est une liste de valeurs (DH_Offre) et non un produit du catalogue.\"}"
+      }
+    },
+    {
+      "id": "GAP-023",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object userrole missing from data_model.custom_objects",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "userrole",
+          "label": "User Role",
+          "purpose": "Standard Salesforce object. Cited only in unmodified_standard_objects_cited.",
+          "sharing_model": "N/A (Standard Object)",
+          "fields": [],
+          "indexes": [],
+          "relationships": []
+        },
+        "uc_refs": [],
+        "statut": "absent",
+        "citation": "{\"api_name\": \"UserRole\", \"modeled\": false, \"usage\": \"Cité uniquement : hiérarchie des rôles utilisée par la règle de partage de la file Support_Demande_Commerciale et par la destination des notifications du responsable ; aucune modification.\"}"
+      }
+    },
+    {
+      "id": "GAP-024",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow (autolaunched flow déclenché par la violation action du entitlement process) missing from automation_design.flows",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Violation_Action",
+          "label": "DH SLA Milestone Violation Action",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)", "condition": "Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow."},
+          "input_variables": [{"name": "caseId", "type": "Text", "direction": "input"}, {"name": "varJournalise", "type": "Boolean", "direction": "output"}],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filter": "Id = {!caseId}", "purpose": "Lire IsClosed, IsEscalated, SLA_Breached__c, Offre_Souscrite__c et First_Response_Completed__c.", "field_assignments": [{"field": "varCase", "source": "Enregistrement Case complet (champs ci-dessus)"}]},
+            {"type": "Get Records", "name": "Get_Rupture_Existante", "object": "SLA_Breach__c", "filter": "Case__c = {!caseId} AND Milestone_Type__c = 'Première réponse'", "purpose": "Contrôle d'idempotence partagé avec DH_Case_AfterUpdate_SLA_Breach : une seule rupture par requête et par jalon.", "field_assignments": [{"field": "varRuptureExistante", "source": "Premier enregistrement trouvé (nul si aucun)"}]},
+            {"type": "Get Records", "name": "Get_Jalon", "object": "CaseMilestone", "filter": "CaseId = {!caseId} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = false", "purpose": "Lire TargetDate pour renseigner Target_Date__c.", "field_assignments": [{"field": "varTargetDate", "source": "Get_Jalon.TargetDate"}]},
+            {"type": "Decision", "name": "Already_Logged", "conditions": [{"label": "Non journalisé", "criteria": "Get_Rupture_Existante IS NULL AND Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false"}, {"label": "Default", "criteria": "Default (rupture déjà journalisée, requête clôturée ou réponse déjà envoyée : aucune action, varJournalise = false)"}]},
+            {"type": "Create Records", "name": "Create_SLA_Breach_Milestone", "object": "SLA_Breach__c", "filter": "Branche Non journalisé", "field_assignments": [{"field": "Case__c", "value": "{!caseId}"}, {"field": "Milestone_Type__c", "value": "Première réponse"}, {"field": "Target_Date__c", "source": "varTargetDate"}, {"field": "Breach_Date__c", "value": "{!$Flow.CurrentDateTime}"}, {"field": "Offer__c", "source": "Get_Case.Offre_Souscrite__c"}]},
+            {"type": "Update Records", "name": "Upd_Case_Rupture", "object": "Case", "filter": "Id = {!caseId} AND SLA_Breached__c = false", "field_assignments": [{"field": "SLA_Breached__c", "value": "true"}], "purpose": "Garantit que SLA_Breached__c est positionné même si la mise à jour de champ du processus est ignorée. Le changement déclenche DH_Case_AfterUpdate_SLA_Breach, qui réutilise la rupture déjà créée (pas de doublon) et porte l'escalade (IsEscalated, Status, OwnerId = Support_Escalade). Ce Flow ne positionne volontairement pas IsEscalated, afin de ne pas court-circuiter Dec_Deja_Escaladee."}
+          ],
+          "error_handling": "Chemin d'erreur sur chaque Create/Update : création d'une Task à priorité haute (WhatId = caseId, sujet 'Violation SLA non journalisée') pour le premier membre de DH_Support_Managers, puis email d'erreur Flow aux administrateurs DH_Support_Admins. L'échec ne bloque pas le processus de droits : la mise à jour de champ SLA_Breached__c du processus reste le filet de sécurité."
+        },
+        "uc_refs": ["UC-012-01", "UC-012-02"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"Flow\", \"api_name\": \"DH_SLA_Milestone_Violation_Action\", \"label\": \"DH SLA Milestone Violation Action\", \"type\": \"Autolaunched Flow\", \"trigger\": {\"object\": \"CaseMilestone\", \"event\": \"Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)\", \"condition\": \"Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow.\"}, \"variables\": [{\"name\": \"caseId\", \"type\": \"Text\", \"direction\": \"input\"}, {\"name\": \"varJournalise\", \"type\": \"Boolean\", \"direction\": \"output\"}], \"elements\": [{\"type\": \"Get Records\", \"name\": \"Get_Case\", \"object\": \"Case\", \"filter\": \"Id = {!caseId}\", \"purpose\": \"Lire IsClosed, IsEscalated, SLA_Breached__c, Offre_Souscrite__c et First_Response_Completed__c.\", \"field_assignments\": [{\"field\": \"varCase\", \"source\": \"Enregistrement Case complet (champs ci-dessus)\"}]}, {\"type\": \"Get Records\", \"name\": \"Get_Rupture_Existante\", \"object\": \"SLA_Breach__c\", \"filter\": \"Case__c = {!caseId} AND Milestone_Type__c = 'Première réponse'\", \"purpose\": \"Contrôle d'idempotence partagé avec DH_Case_AfterUpdate_SLA_Breach : une seule rupture par requête et par jalon.\", \"field_assignments\": [{\"field\": \"varRuptureExistante\", \"source\": \"Premier enregistrement trouvé (nul si aucun)\"}]}, {\"type\": \"Get Records\", \"name\": \"Get_Jalon\", \"object\": \"CaseMilestone\", \"filter\": \"CaseId = {!caseId} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = false\", \"purpose\": \"Lire TargetDate pour renseigner Target_Date__c.\", \"field_assignments\": [{\"field\": \"varTargetDate\", \"source\": \"Get_Jalon.TargetDate\"}]}, {\"type\": \"Decision\", \"name\": \"Already_Logged\", \"conditions\": [{\"label\": \"Non journalisé\", \"criteria\": \"Get_Rupture_Existante IS NULL AND Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false\"}, {\"label\": \"Default\", \"criteria\": \"Default (rupture déjà journalisée, requête clôturée ou réponse déjà envoyée : aucune action, varJournalise = false)\"}]}, {\"type\": \"Create Records\", \"name\": \"Create_SLA_Breach_Milestone\", \"object\": \"SLA_Breach__c\", \"filter\": \"Branche Non journalisé\", \"field_assignments\": [{\"field\": \"Case__c\", \"value\": \"{!caseId}\"}, {\"field\": \"Milestone_Type__c\", \"value\": \"Première réponse\"}, {\"field\": \"Target_Date__c\", \"source\": \"varTargetDate\"}, {\"field\": \"Breach_Date__c\", \"value\": \"{!$Flow.CurrentDateTime}\"}, {\"field\": \"Offer__c\", \"source\": \"Get_Case.Offre_Souscrite__c\"}]}, {\"type\": \"Update Records\", \"name\": \"Upd_Case_Rupture\", \"object\": \"Case\", \"filter\": \"Id = {!caseId} AND SLA_Breached__c = false\", \"field_assignments\": [{\"field\": \"SLA_Breached__c\", \"value\": \"true\"}], \"purpose\": \"Garantit que SLA_Breached__c est positionné même si la mise à jour de champ du processus est ignorée. Le changement déclenche DH_Case_AfterUpdate_SLA_Breach, qui réutilise la rupture déjà créée (pas de doublon) et porte l'escalade (IsEscalated, Status, OwnerId = Support_Escalade). Ce Flow ne positionne volontairement pas IsEscalated, afin de ne pas court-circuiter Dec_Deja_Escaladee.\"}], \"error_handling\": \"Chemin d'erreur sur chaque Create/Update : création d'une Task à priorité haute (WhatId = caseId, sujet 'Violation SLA non journalisée') pour le premier membre de DH_Support_Managers, puis email d'erreur Flow aux administrateurs DH_Support_Admins. L'échec ne bloque pas le processus de droits : la mise à jour de champ SLA_Breached__c du processus reste le filet de sécurité.\"}"
+      }
+    },
+    {
+      "id": "GAP-025",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow (autolaunched flow déclenché par la warning action du entitlement process à 80 %) missing from automation_design.flows",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Warning_80",
+          "label": "DH SLA Milestone Warning 80%",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Entitlement Process Warning Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Warning_Sent__c)", "condition": "Déclenché à 80 % du temps du jalon 'Première réponse' (3 456 / 1 152 / 384 / 192 min selon l'offre). Variable d'entrée : caseId (Text)."},
+          "input_variables": [{"name": "caseId", "type": "Text", "direction": "input"}, {"name": "varTaskOwnerId", "type": "Text", "direction": "local"}],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filter": "Id = {!caseId}", "purpose": "Lire Priority, OwnerId, IsClosed, SLA_Warning_Sent__c, First_Response_Completed__c et CaseNumber."},
+            {"type": "Get Records", "name": "Get_Parametre_SLA", "object": "Parametre_SLA__mdt", "filter": "Priority__c = {!Get_Case.Priority}", "purpose": "Lire le seuil d'alerte (Warning_Threshold_Percent__c, 80 par défaut) et Create_Task_On_Warning__c. Si aucun enregistrement ne correspond, le Flow retient 80 et ne crée pas de tâche."},
+            {"type": "Decision", "name": "Check_Case_Open", "conditions": [{"label": "Ouvert", "criteria": "Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false AND Get_Case.SLA_Warning_Sent__c = false"}, {"label": "Default", "criteria": "Default (requête clôturée, réponse déjà envoyée ou alerte déjà émise : sortie sans action)"}]},
+            {"type": "Update Records", "name": "Upd_Case_Warning", "object": "Case", "filter": "Id = {!caseId}", "field_assignments": [{"field": "SLA_Warning_Sent__c", "value": "true"}], "purpose": "Le changement déclenche DH_Case_AfterUpdate_SLA_Warning (notification cloche, email DH_SLA_Warning_80). Le Flow ne duplique pas l'envoi des alertes."},
+            {"type": "Decision", "name": "Dec_Tache_Priorite_Haute", "conditions": [{"label": "Tache_Requise", "criteria": "Get_Parametre_SLA.Create_Task_On_Warning__c = true AND Get_Case.Priority = 'High'"}, {"label": "Default", "criteria": "Default"}]},
+            {"type": "Create Records", "name": "Create_Tache_Suivi_SLA", "object": "Task", "filter": "Branche Tache_Requise ; varTaskOwnerId = IF(LEFT(Get_Case.OwnerId, 3) = '005', Get_Case.OwnerId, premier membre User de DH_Support_Managers)", "field_assignments": [{"field": "WhatId", "value": "{!caseId}"}, {"field": "OwnerId", "source": "varTaskOwnerId"}, {"field": "Subject", "source": "'SLA à ' & TEXT(Get_Parametre_SLA.Warning_Threshold_Percent__c) & ' % – répondre à la requête ' & Get_Case.CaseNumber"}, {"field": "Priority", "value": "High"}, {"field": "Status", "value": "Not Started"}, {"field": "ActivityDate", "value": "{!$Flow.CurrentDate}"}]}
+          ],
+          "error_handling": "Chemin d'erreur sur Upd_Case_Warning et Create_Tache_Suivi_SLA : création d'une Task 'Alerte SLA non distribuée' pour le propriétaire (ou pour DH_Support_Managers si le propriétaire est une file) et email d'erreur Flow aux administrateurs. Idempotent : un second appel trouve SLA_Warning_Sent__c = true et sort sans action, ce qui évite toute alerte en double avec la mise à jour de champ du processus."
+        },
+        "uc_refs": ["UC-011-01"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"Flow\", \"api_name\": \"DH_SLA_Milestone_Warning_80\", \"label\": \"DH SLA Milestone Warning 80%\", \"type\": \"Autolaunched Flow\", \"trigger\": {\"object\": \"CaseMilestone\", \"event\": \"Entitlement Process Warning Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Warning_Sent__c)\", \"condition\": \"Déclenché à 80 % du temps du jalon 'Première réponse' (3 456 / 1 152 / 384 / 192 min selon l'offre). Variable d'entrée : caseId (Text).\"}, \"variables\": [{\"name\": \"caseId\", \"type\": \"Text\", \"direction\": \"input\"}, {\"name\": \"varTaskOwnerId\", \"type\": \"Text\", \"direction\": \"local\"}], \"elements\": [{\"type\": \"Get Records\", \"name\": \"Get_Case\", \"object\": \"Case\", \"filter\": \"Id = {!caseId}\", \"purpose\": \"Lire Priority, OwnerId, IsClosed, SLA_Warning_Sent__c, First_Response_Completed__c et CaseNumber.\"}, {\"type\": \"Get Records\", \"name\": \"Get_Parametre_SLA\", \"object\": \"Parametre_SLA__mdt\", \"filter\": \"Priority__c = {!Get_Case.Priority}\", \"purpose\": \"Lire le seuil d'alerte (Warning_Threshold_Percent__c, 80 par défaut) et Create_Task_On_Warning__c. Si aucun enregistrement ne correspond, le Flow retient 80 et ne crée pas de tâche.\"}, {\"type\": \"Decision\", \"name\": \"Check_Case_Open\", \"conditions\": [{\"label\": \"Ouvert\", \"criteria\": \"Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false AND Get_Case.SLA_Warning_Sent__c = false\"}, {\"label\": \"Default\", \"criteria\": \"Default (requête clôturée, réponse déjà envoyée ou alerte déjà émise : sortie sans action)\"}]}, {\"type\": \"Update Records\", \"name\": \"Upd_Case_Warning\", \"object\": \"Case\", \"filter\": \"Id = {!caseId}\", \"field_assignments\": [{\"field\": \"SLA_Warning_Sent__c\", \"value\": \"true\"}], \"purpose\": \"Le changement déclenche DH_Case_AfterUpdate_SLA_Warning (notification cloche, email DH_SLA_Warning_80). Le Flow ne duplique pas l'envoi des alertes.\"}, {\"type\": \"Decision\", \"name\": \"Dec_Tache_Priorite_Haute\", \"conditions\": [{\"label\": \"Tache_Requise\", \"criteria\": \"Get_Parametre_SLA.Create_Task_On_Warning__c = true AND Get_Case.Priority = 'High'\"}, {\"label\": \"Default\", \"criteria\": \"Default\"}]}, {\"type\": \"Create Records\", \"name\": \"Create_Tache_Suivi_SLA\", \"object\": \"Task\", \"filter\": \"Branche Tache_Requise ; varTaskOwnerId = IF(LEFT(Get_Case.OwnerId, 3) = '005', Get_Case.OwnerId, premier membre User de DH_Support_Managers)\", \"field_assignments\": [{\"field\": \"WhatId\", \"value\": \"{!caseId}\"}, {\"field\": \"OwnerId\", \"source\": \"varTaskOwnerId\"}, {\"field\": \"Subject\", \"source\": \"'SLA à ' & TEXT(Get_Parametre_SLA.Warning_Threshold_Percent__c) & ' % – répondre à la requête ' & Get_Case.CaseNumber\"}, {\"field\": \"Priority\", \"value\": \"High\"}, {\"field\": \"Status\", \"value\": \"Not Started\"}, {\"field\": \"ActivityDate\", \"value\": \"{!$Flow.CurrentDate}\"}]}], \"error_handling\": \"Chemin d'erreur sur Upd_Case_Warning et Create_Tache_Suivi_SLA : création d'une Task 'Alerte SLA non distribuée' pour le propriétaire (ou pour DH_Support_Managers si le propriétaire est une file) et email d'erreur Flow aux administrateurs. Idempotent : un second appel trouve SLA_Warning_Sent__c = true et sort sans action, ce qui évite toute alerte en double avec la mise à jour de champ du processus.\"}"
+      }
+    },
+    {
+      "id": "GAP-026",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow missing from automation_design.flows",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_CaseMilestone_Completion_Tracking",
+          "label": "DH CaseMilestone Completion Tracking",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "Case", "event": "After Save (mise à jour). Le déclenchement porte sur Case, car CaseMilestone n'est pas disponible comme objet déclencheur de Flow ; la complétion du jalon est détectée via le champ que positionne CaseMilestoneCompletionService.", "condition": "ISCHANGED(First_Response_Completed__c) AND First_Response_Completed__c = true (équivalent fonctionnel de CaseMilestone IsCompleted = true avec PRIORVALUE(IsCompleted) = false)"},
+          "elements": [
+            {"type": "Get Records", "name": "Get_Jalon_Complete", "object": "CaseMilestone", "filter": "CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = true", "purpose": "Confirmer la complétion du jalon et lire IsViolated et CompletionDate."},
+            {"type": "Get Records", "name": "Get_Open_Breach", "object": "SLA_Breach__c", "filter": "Case__c = {!$Record.Id} AND Resolved__c = false", "purpose": "Rechercher la violation ouverte à clore (une seule par requête et par jalon, voir Get_Rupture_Existante)."},
+            {"type": "Decision", "name": "Breach_Exists", "conditions": [{"label": "Violation ouverte", "criteria": "Get_Open_Breach IS NOT NULL AND Get_Jalon_Complete IS NOT NULL"}, {"label": "Default", "criteria": "Default (réponse dans les délais : aucune violation à clore)"}]},
+            {"type": "Update Records", "name": "Close_Breach", "object": "SLA_Breach__c", "filter": "Id = {!Get_Open_Breach.Id}", "field_assignments": [{"field": "Resolved__c", "value": "true"}], "purpose": "Clore la violation. Actual_Response_Date__c et Delay_Minutes__c sont déjà renseignés par CaseMilestoneCompletionService et ne sont pas réécrits ici."},
+            {"type": "Update Records", "name": "Update_Case_Milestone_Status", "object": "$Record", "field_assignments": [{"field": "IsEscalated", "value": "false"}], "purpose": "Retirer le drapeau d'escalade une fois la première réponse envoyée (branche Violation ouverte uniquement). SLA_Breached__c et SLA_Breach_Date__c restent inchangés : la violation reste visible dans les rapports. La requête n'est pas réaffectée automatiquement et reste dans sa file."}
+          ],
+          "error_handling": "Chemin d'erreur sur Close_Breach et Update_Case_Milestone_Status : création d'une Task pour DH_Support_Managers ('Violation SLA non clôturée') et email d'erreur Flow. Pas de boucle : la condition d'entrée ne porte que sur le changement de First_Response_Completed__c, et la mise à jour d'IsEscalated ne la réactive pas. CaseMilestoneCompletionService reste la source de vérité des champs de complétion."
+        },
+        "uc_refs": ["UC-009-04", "UC-012-02", "UC-024-02"],
+        "statut": "absent",
+        "citation": "{\"metadata_type\": \"Flow\", \"api_name\": \"DH_CaseMilestone_Completion_Tracking\", \"label\": \"DH CaseMilestone Completion Tracking\", \"type\": \"Record-Triggered Flow\", \"trigger\": {\"object\": \"Case\", \"event\": \"After Save (mise à jour). Le déclenchement porte sur Case, car CaseMilestone n'est pas disponible comme objet déclencheur de Flow ; la complétion du jalon est détectée via le champ que positionne CaseMilestoneCompletionService.\", \"condition\": \"ISCHANGED(First_Response_Completed__c) AND First_Response_Completed__c = true (équivalent fonctionnel de CaseMilestone IsCompleted = true avec PRIORVALUE(IsCompleted) = false)\"}, \"elements\": [{\"type\": \"Get Records\", \"name\": \"Get_Jalon_Complete\", \"object\": \"CaseMilestone\", \"filter\": \"CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = true\", \"purpose\": \"Confirmer la complétion du jalon et lire IsViolated et CompletionDate.\"}, {\"type\": \"Get Records\", \"name\": \"Get_Open_Breach\", \"object\": \"SLA_Breach__c\", \"filter\": \"Case__c = {!$Record.Id} AND Resolved__c = false\", \"purpose\": \"Rechercher la violation ouverte à clore (une seule par requête et par jalon, voir Get_Rupture_Existante).\"}, {\"type\": \"Decision\", \"name\": \"Breach_Exists\", \"conditions\": [{\"label\": \"Violation ouverte\", \"criteria\": \"Get_Open_Breach IS NOT NULL AND Get_Jalon_Complete IS NOT NULL\"}, {\"label\": \"Default\", \"criteria\": \"Default (réponse dans les délais : aucune violation à clore)\"}]}, {\"type\": \"Update Records\", \"name\": \"Close_Breach\", \"object\": \"SLA_Breach__c\", \"filter\": \"Id = {!Get_Open_Breach.Id}\", \"field_assignments\": [{\"field\": \"Resolved__c\", \"value\": \"true\"}], \"purpose\": \"Clore la violation. Actual_Response_Date__c et Delay_Minutes__c sont déjà renseignés par CaseMilestoneCompletionService et ne sont pas réécrits ici.\"}, {\"type\": \"Update Records\", \"name\": \"Update_Case_Milestone_Status\", \"object\": \"$Record\", \"field_assignments\": [{\"field\": \"IsEscalated\", \"value\": \"false\"}], \"purpose\": \"Retirer le drapeau d'escalade une fois la première réponse envoyée (branche Violation ouverte uniquement). SLA_Breached__c et SLA_Breach_Date__c restent inchangés : la violation reste visible dans les rapports. La requête n'est pas réaffectée automatiquement et reste dans sa file.\"}], \"error_handling\": \"Chemin d'erreur sur Close_Breach et Update_Case_Milestone_Status : création d'une Task pour DH_Support_Managers ('Violation SLA non clôturée') et email d'erreur Flow. Pas de boucle : la condition d'entrée ne porte que sur le changement de First_Response_Completed__c, et la mise à jour d'IsEscalated ne la réactive pas. CaseMilestoneCompletionService reste la source de vérité des champs de complétion.\"}"
+      }
+    },
+    {
+      "id": "GAP-027",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Validation rule missing from data_model.validation_rules",
+      "fix_instruction": {
+        "action": "ADD_VALIDATION_RULE",
+        "target_path": "data_model.validation_rules",
+        "content": {
+          "name": "Case_VR_AI_Status_Required_On_Close",
+          "rule_name": "Case_VR_AI_Status_Required_On_Close",
+          "object": "Case",
+          "formula_summary": "ISCHANGED(Status) && IsClosed && AI_Has_Proposal__c && ISBLANK(TEXT(AI_Response_Status__c)) && NOT($Permission.Bypass_AI_Status_On_Close)",
+          "formula": "AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))",
+          "message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+          "error_message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+          "notes": "Révisée suite au retour client : la règle ne s'évalue plus qu'à la transition de statut vers la clôture (ISCHANGED(Status)), afin de ne pas bloquer les mises à jour techniques de requêtes déjà closes (batch RGPD, reprise de données). Contournement réservé aux administrateurs via la Custom Permission Bypass_AI_Status_On_Close."
+        },
+        "uc_refs": ["UC-023-02"],
+        "statut": "absent",
+        "citation": "{\"name\": \"Case_VR_AI_Status_Required_On_Close\", \"rule_name\": \"Case_VR_AI_Status_Required_On_Close\", \"object\": \"Case\", \"formula_summary\": \"ISCHANGED(Status) && IsClosed && AI_Has_Proposal__c && ISBLANK(TEXT(AI_Response_Status__c)) && NOT($Permission.Bypass_AI_Status_On_Close)\", \"formula\": \"AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))\", \"message\": \"Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.\", \"error_message\": \"Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.\", \"notes\": \"Révisée suite au retour client : la règle ne s'évalue plus qu'à la transition de statut vers la clôture (ISCHANGED(Status)), afin de ne pas bloquer les mises à jour techniques de requêtes déjà closes (batch RGPD, reprise de données). Contournement réservé aux administrateurs via la Custom Permission Bypass_AI_Status_On_Close.\"}"
+      }
+    }
+  ],
+  "summary": "23 gaps found: 23 missing objects, 4 missing automations, 0 missing UI, 0 uncovered UCs",
+  "priority_order": ["GAP-001", "GAP-002", "GAP-003", "GAP-004", "GAP-005", "GAP-006", "GAP-007", "GAP-008", "GAP-009", "GAP-010", "GAP-011", "GAP-012", "GAP-013", "GAP-014", "GAP-015", "GAP-016", "GAP-017", "GAP-018", "GAP-019", "GAP-020", "GAP-021", "GAP-022", "GAP-023", "GAP-024", "GAP-025", "GAP-026", "GAP-027"]
+}

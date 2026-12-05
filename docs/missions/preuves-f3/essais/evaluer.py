@@ -116,6 +116,14 @@ def defini(nom, texte_conception):
     return re.search(r"(?<![A-Za-z0-9_])" + re.escape(nom) + r"(?![A-Za-z0-9_])", texte_conception, re.I) is not None
 
 
+def champ(x, k):
+    """statut / citation : au premier niveau de l'écart ou dans fix_instruction (Bolt les y a mis)."""
+    if x.get(k) is not None:
+        return x.get(k)
+    fi = x.get("fix_instruction")
+    return fi.get(k) if isinstance(fi, dict) else None
+
+
 def normaliser(s):
     return re.sub(r"\s+", " ", s).strip().lower()
 
@@ -140,7 +148,7 @@ def emma():
         conc = concs[appel]
         meta = ""
         mp = d / fichier.replace(".bolt.txt", ".bolt.meta.json")
-        if mp.exists():
+        if fichier.endswith(".bolt.txt") and mp.exists():
             m = json.load(open(mp))
             meta = f"fin={m['finish_reason']}, entrée {m['prompt_tokens']}, sortie {m['completion_tokens']}, {m['duree_s']} s"
         try:
@@ -157,7 +165,7 @@ def emma():
             if act.startswith("ADD_") and act not in ("ADD_FIELD", "ADD_TRACEABILITY") and api and defini(api, conc):
                 recre.append(f"{x.get('id')} {act} {api}")
             wm = str(x.get("what_is_missing", ""))
-            if MOTS_ABSENCE.search(wm) and (x.get("statut") in (None, "absent", "incomplet")):
+            if MOTS_ABSENCE.search(wm) and (champ(x, "statut") in (None, "absent", "incomplet")):
                 for tok in set(re.findall(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b", wm)):
                     if defini(tok, conc) and re.search(r"sans d[ée]finition|non d[ée]fini|n'est pas d[ée]fini|not defined|no definition", wm, re.I):
                         faux.append(f"{x.get('id')} : {tok}")
@@ -167,11 +175,11 @@ def emma():
         print(f"\n## {appel} — {nom}\n")
         print("Recréations : " + ("; ".join(recre) or "aucune"))
         print("\nFaux « sans définition » : " + ("; ".join(faux) or "aucun"))
-        if any("statut" in x or "citation" in x for x in g):
+        if any(champ(x, "statut") is not None or champ(x, "citation") is not None for x in g):
             cn = normaliser(conc)
-            ok_cit, ko_cit, juste, faux_statut = 0, [], 0, []
+            ok_cit, ko_cit, juste, faux_statut, contradictions = 0, [], 0, [], []
             for x in g:
-                cit = str(x.get("citation") or "")
+                cit = str(champ(x, "citation") or "")
                 if len(cit.strip()) >= 20 and normaliser(cit) in cn:
                     ok_cit += 1
                 else:
@@ -183,14 +191,17 @@ def emma():
                 if not cible:
                     m = re.findall(r"\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b|\b[a-z]{6,}\b", str(x.get("what_is_missing", "")))
                     cible = m[0] if m else None
-                st = x.get("statut")
+                st = champ(x, "statut")
+                if cible and st == "absent" and defini(cible, cit):
+                    contradictions.append(f"{x.get('id')} {cible}")
                 if cible and st in ("absent", "present", "incomplet"):
                     reel = defini(cible, conc)
                     if (st == "absent") == (not reel):
                         juste += 1
                     else:
                         faux_statut.append(f"{x.get('id')} {cible} déclaré {st}, présent dans la conception={reel}")
-            print(f"\nStatuts déclarés : " + ", ".join(f"{s}={sum(1 for x in g if x.get('statut') == s)}" for s in ("absent", "present", "incomplet")))
+            print(f"\nStatuts déclarés : " + ", ".join(f"{s}={sum(1 for x in g if champ(x, 'statut') == s)}" for s in ("absent", "present", "incomplet")))
+            print(f"\nContradictions (statut « absent » alors que la citation fournie contient le nom visé) : {len(contradictions)} — " + "; ".join(contradictions))
             print(f"\nCitations vérifiées à l'identique : {ok_cit}/{len(g)}")
             if ko_cit:
                 print("\nCitations non retrouvées : " + "; ".join(ko_cit[:30]))

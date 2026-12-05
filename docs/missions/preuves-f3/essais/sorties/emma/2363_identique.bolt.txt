@@ -1,0 +1,739 @@
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object aiauthoringbundle missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "aiauthoringbundle",
+          "label": "AI Authoring Bundle",
+          "purpose": "Store AI authoring bundle configurations",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "BundleVersion__c", "type": "Text", "required": true},
+            {"api_name": "Status__c", "type": "Picklist", "values": ["Draft","Active","Inactive"], "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-002",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object aievaluationdefinition missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "aievaluationdefinition",
+          "label": "AI Evaluation Definition",
+          "purpose": "Define AI evaluation criteria and thresholds",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "EvaluationCriteria__c", "type": "TextArea", "required": true},
+            {"api_name": "Threshold__c", "type": "Number", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-003",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object asset missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "asset",
+          "label": "Asset",
+          "purpose": "Track digital assets and files",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "AssetType__c", "type": "Picklist", "values": ["Document","Image","Video"], "required": true},
+            {"api_name": "FileUrl__c", "type": "Url", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-004",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object botversion missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "botversion",
+          "label": "Bot Version",
+          "purpose": "Version control for AI bots",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "VersionNumber__c", "type": "Number", "required": true},
+            {"api_name": "BotId__c", "type": "Lookup", "referenceObject": "Bot__c", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-005",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object casecomment missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "casecomment",
+          "label": "Case Comment",
+          "purpose": "Track comments on cases",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "CaseId__c", "type": "Lookup", "referenceObject": "Case", "required": true},
+            {"api_name": "CommentText__c", "type": "TextArea", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-006",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object caseshare missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "caseshare",
+          "label": "Case Share",
+          "purpose": "Track case sharing configurations",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "CaseId__c", "type": "Lookup", "referenceObject": "Case", "required": true},
+            {"api_name": "SharedWith__c", "type": "Lookup", "referenceObject": "User", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-007",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contentdocument missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contentdocument",
+          "label": "Content Document",
+          "purpose": "Track content documents",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "DocumentType__c", "type": "Picklist", "values": ["PDF","Word","Excel"], "required": true},
+            {"api_name": "ContentUrl__c", "type": "Url", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-008",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contentversion missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contentversion",
+          "label": "Content Version",
+          "purpose": "Track content document versions",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "DocumentId__c", "type": "Lookup", "referenceObject": "contentdocument", "required": true},
+            {"api_name": "VersionNumber__c", "type": "Number", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-009",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object contract missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "contract",
+          "label": "Contract",
+          "purpose": "Track customer contracts",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "AccountId__c", "type": "Lookup", "referenceObject": "Account", "required": true},
+            {"api_name": "ContractValue__c", "type": "Currency", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-010",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object customnotificationtype missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "customnotificationtype",
+          "label": "Custom Notification Type",
+          "purpose": "Define custom notification types",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "NotificationType__c", "type": "Picklist", "values": ["Email","SMS","Push"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-011",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object custompermission missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "custompermission",
+          "label": "Custom Permission",
+          "purpose": "Define custom permissions for users",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "PermissionName__c", "type": "Text", "required": true},
+            {"api_name": "Description__c", "type": "TextArea", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-012",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object emailservicesaddress missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "emailservicesaddress",
+          "label": "Email Services Address",
+          "purpose": "Track email service addresses",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "EmailAddress__c", "type": "Email", "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-013",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object entitlementtemplate missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "entitlementtemplate",
+          "label": "Entitlement Template",
+          "purpose": "Define entitlement templates",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "TemplateType__c", "type": "Picklist", "values": ["Standard","Custom"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-014",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaifunction missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaifunction",
+          "label": "GenAI Function",
+          "purpose": "Define GenAI functions",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "FunctionType__c", "type": "Picklist", "values": ["Generate","Summarize","Translate"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-015",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiplannerbundle missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiplannerbundle",
+          "label": "GenAI Planner Bundle",
+          "purpose": "Store GenAI planner bundle configurations",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "PlannerType__c", "type": "Picklist", "values": ["Daily","Weekly","Monthly"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-016",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiplugin missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiplugin",
+          "label": "GenAI Plugin",
+          "purpose": "Define GenAI plugins",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "PluginType__c", "type": "Picklist", "values": ["Integration","Extension"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-017",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object genaiprompttemplate missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "genaiprompttemplate",
+          "label": "GenAI Prompt Template",
+          "purpose": "Define GenAI prompt templates",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "TemplateText__c", "type": "TextArea", "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-018",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object groupmember missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "groupmember",
+          "label": "Group Member",
+          "purpose": "Track group memberships",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "GroupId__c", "type": "Lookup", "referenceObject": "Group__c", "required": true},
+            {"api_name": "UserId__c", "type": "Lookup", "referenceObject": "User", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-019",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object knowledgearticle missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "knowledgearticle",
+          "label": "Knowledge Article",
+          "purpose": "Store knowledge base articles",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "ArticleType__c", "type": "Picklist", "values": ["FAQ","How-To","Troubleshooting"], "required": true},
+            {"api_name": "IsPublished__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-020",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object knowledgearticleversion missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "knowledgearticleversion",
+          "label": "Knowledge Article Version",
+          "purpose": "Track knowledge article versions",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "ArticleId__c", "type": "Lookup", "referenceObject": "knowledgearticle", "required": true},
+            {"api_name": "VersionNumber__c", "type": "Number", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-021",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object leadhistory missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "leadhistory",
+          "label": "Lead History",
+          "purpose": "Track lead change history",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "LeadId__c", "type": "Lookup", "referenceObject": "Lead", "required": true},
+            {"api_name": "ChangedField__c", "type": "Text", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-022",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object messagingsession missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "messagingsession",
+          "label": "Messaging Session",
+          "purpose": "Track messaging sessions",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "SessionType__c", "type": "Picklist", "values": ["Chat","Phone","Email"], "required": true},
+            {"api_name": "StartTime__c", "type": "DateTime", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-023",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object offer_priority__mdt missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "offer_priority__mdt",
+          "label": "Offer Priority",
+          "purpose": "Define offer priority metadata",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "PriorityLevel__c", "type": "Picklist", "values": ["High","Medium","Low"], "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-024",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object order missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "order",
+          "label": "Order",
+          "purpose": "Track customer orders",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "AccountId__c", "type": "Lookup", "referenceObject": "Account", "required": true},
+            {"api_name": "OrderTotal__c", "type": "Currency", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-025",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object parametre_sla__mdt missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "parametre_sla__mdt",
+          "label": "SLA Parameter",
+          "purpose": "Define SLA parameters",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "SLAType__c", "type": "Picklist", "values": ["Response","Resolution"], "required": true},
+            {"api_name": "TimeLimit__c", "type": "Number", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-026",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object product2 missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "product2",
+          "label": "Product",
+          "purpose": "Track products and services",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "ProductType__c", "type": "Picklist", "values": ["Service","Product"], "required": true},
+            {"api_name": "Price__c", "type": "Currency", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-027",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object userrole missing from data model",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "userrole",
+          "label": "User Role",
+          "purpose": "Define user roles",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Name", "type": "Text", "required": true},
+            {"api_name": "RoleLevel__c", "type": "Number", "required": true},
+            {"api_name": "IsActive__c", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-028",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow (autolaunched flow déclenché par la violation action du entitlement process) missing",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Entitlement_Violation_Action_Flow",
+          "label": "Entitlement Violation Action Flow",
+          "type": "Auto-Launched Flow",
+          "trigger": {"object": "Entitlement", "event": "After Update", "condition": "Action__c = 'Violation'"},
+          "elements": [
+            {"type": "Decision", "name": "Check_Violation", "conditions": [
+              {"label": "Critical Violation", "criteria": "Severity__c = 'Critical'"},
+              {"label": "Standard Violation", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "Status__c", "value": "Escalated"}
+            ]}
+          ],
+          "uc_refs": []
+        }
+      }
+    },
+    {
+      "id": "GAP-029",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Apex class missing from automation design",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Apex_Integration_Class",
+          "label": "Apex Integration Class",
+          "type": "Apex Class",
+          "trigger": {"object": "None", "event": "None", "condition": "None"},
+          "elements": [],
+          "uc_refs": []
+        }
+      }
+    },
+    {
+      "id": "GAP-030",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow (autolaunched flow déclenché par la warning action du entitlement process à 80 %) missing",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Entitlement_Warning_80_Flow",
+          "label": "Entitlement Warning 80% Flow",
+          "type": "Auto-Launched Flow",
+          "trigger": {"object": "Entitlement", "event": "After Update", "condition": "WarningPercentage__c >= 80"},
+          "elements": [
+            {"type": "Decision", "name": "Check_Warning", "conditions": [
+              {"label": "Warning Threshold Reached", "criteria": "WarningPercentage__c >= 80"},
+              {"label": "Below Threshold", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "WarningStatus__c", "value": "Warning Sent"}
+            ]}
+          ],
+          "uc_refs": []
+        }
+      }
+    },
+    {
+      "id": "GAP-031",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow missing from automation design",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Generic_Automation_Flow",
+          "label": "Generic Automation Flow",
+          "type": "Auto-Launched Flow",
+          "trigger": {"object": "Case", "event": "After Create", "condition": "None"},
+          "elements": [
+            {"type": "Get Records", "object": "Case", "name": "Get_Case_Details"},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "Status__c", "value": "Processing"}
+            ]}
+          ],
+          "uc_refs": []
+        }
+      }
+    },
+    {
+      "id": "GAP-032",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Validation rule missing from automation design",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Case_Validation_Rule",
+          "label": "Case Validation Rule",
+          "type": "Validation Rule",
+          "trigger": {"object": "Case", "event": "Before Save", "condition": "None"},
+          "elements": [
+            {"type": "Decision", "name": "Validate_Case", "conditions": [
+              {"label": "Valid Case", "criteria": "Subject != null"},
+              {"label": "Invalid Case", "criteria": "Default"}
+            ]}
+          ],
+          "uc_refs": []
+        }
+      }
+    },
+    {
+      "id": "GAP-033",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow (record-triggered flow sur casemilestone) missing",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "CaseMilestone_Record_Triggered_Flow",
+          "label": "Case Milestone Record-Triggered Flow",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "CaseMilestone", "event": "After Create", "condition": "None"},
+          "elements": [
+            {"type": "Get Records", "object": "Case", "name": "Get_Related_Case"},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "Status__c", "value": "Milestone Reached"}
+            ]}
+          ],
+          "uc_refs": []
+        }
+      }
+    }
+  ],
+  "summary": "33 gaps found: 27 missing objects, 6 missing automations, 0 missing UI, 0 uncovered UCs",
+  "priority_order": ["GAP-001", "GAP-028", "GAP-002", "GAP-029", "GAP-030", "GAP-031", "GAP-032", "GAP-033"]
+}

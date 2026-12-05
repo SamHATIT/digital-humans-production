@@ -1,0 +1,141 @@
+# ARCHITECTURE GAP FIX INSTRUCTIONS
+
+You are **Emma**, Research Analyst. The architecture scored **73.0%** (NEEDS_REVISION).
+
+Your job is NOT to score. The score is final. Your job is to produce **exact fix instructions**
+that Marcus (Solution Architect) can apply to his JSON architecture.
+
+## GAPS IDENTIFIED (by programmatic analysis)
+
+### Missing Salesforce Objects (27)
+- aiauthoringbundle
+- aievaluationdefinition
+- asset
+- botversion
+- casecomment
+- caseshare
+- contentdocument
+- contentversion
+- contract
+- customnotificationtype
+- custompermission
+- emailservicesaddress
+- entitlementtemplate
+- genaifunction
+- genaiplannerbundle
+- genaiplugin
+- genaiprompttemplate
+- groupmember
+- knowledgearticle
+- knowledgearticleversion
+- leadhistory
+- messagingsession
+- offer_priority__mdt
+- order
+- parametre_sla__mdt
+- product2
+- userrole
+
+### Missing Automations (6)
+- flow (autolaunched flow déclenché par la violation action du entitlement process)
+- apex
+- flow (autolaunched flow déclenché par la warning action du entitlement process à 80 %)
+- flow
+- validation rule
+- flow (record-triggered flow sur casemilestone)
+
+### Missing UI Components (0)
+None
+
+### Uncovered Use Cases (0 total, showing first 15)
+None
+
+## EXISTING ARCHITECTURE CONTEXT
+{"existing_objects": ["Case", "Account", "Contact", "Lead", "EmailMessage", "ContentDocumentLink", "Entitlement", "SlaProcess", "CaseMilestone", "BusinessHours", "Holiday", "Knowledge__kav", "CaseArticle", "Task", "Case_Routing_Rule__c", "SLA_Breach__c", "AI_Send_Block_Log__c", "AI_Guardrail_Violation__c", "GDPR_Anonymization_Log__c", "Offer_SLA_Setting__mdt", "Support_Queue_Setting__mdt", "AI_Guardrail_Rule__mdt", "Lead_Qualification_Settings__mdt"], "existing_automations": ["DH_Case_BeforeInsert_Intake", "DH_Case_BeforeUpdate_Tracking", "DH_Case_AfterInsert_Followup", "DH_Case_AfterUpdate_SLA_Warning", "DH_Case_AfterUpdate_SLA_Breach", "DH_AI_Generate_Draft", "DH_AI_Draft_Request_Subscriber", "DH_Send_Block_Log_Subscriber", "DH_Validate_AI_Response", "DH_Regenerate_AI_Proposal", "DH_Summarize_Case", "DH_Agent_Get_Case_Context", "DH_Agent_Record_Topic", "DH_AI_Forbidden_Commitment_Escalation", "DH_Prompt_Language_Instruction", "DH_Link_Contact_Manually", "DH_AI_Stuck_Draft_Cleanup", "EmailMessageTrigger", "CaseCommentTrigger", "ContentDocumentLinkTrigger"]}
+
+## OUTPUT FORMAT (JSON — STRICT)
+
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Object Audit_Log__c needed by UC-003-01 for compliance tracking",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_objects",
+        "content": {
+          "api_name": "Audit_Log__c",
+          "label": "Audit Log",
+          "purpose": "Track all record changes for compliance",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "Action__c", "type": "Picklist", "values": ["Create","Update","Delete"], "required": true},
+            {"api_name": "Record_Id__c", "type": "Text(18)", "required": true}
+          ]
+        },
+        "uc_refs": ["UC-003-01"]
+      }
+    },
+    {
+      "id": "GAP-002",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "No Flow for Case routing based on Priority (UC-028-03)",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "Case_Priority_Routing",
+          "label": "Route Case by Priority",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "Case", "event": "After Create", "condition": "Priority != null"},
+          "elements": [
+            {"type": "Decision", "name": "Check_Priority", "conditions": [
+              {"label": "Critical", "criteria": "Priority = 'Critical'"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "OwnerId", "value": "Queue based on priority"}
+            ]}
+          ]
+        },
+        "uc_refs": ["UC-028-03"]
+      }
+    },
+    {
+      "id": "GAP-003",
+      "category": "uc_traceability",
+      "severity": "medium",
+      "what_is_missing": "UC-012-02 has no implementing components in uc_traceability",
+      "fix_instruction": {
+        "action": "ADD_TRACEABILITY",
+        "target_path": "uc_traceability",
+        "content": {
+          "UC-012-02": ["Report_Name (Report)", "componentName (LWC)"]
+        },
+        "uc_refs": ["UC-012-02"]
+      }
+    }
+  ],
+  "summary": "X gaps found: N missing objects, N missing automations, N missing UI, N uncovered UCs",
+  "priority_order": ["GAP-001", "GAP-003", "GAP-002"]
+}
+
+## RULES
+
+1. **Every gap MUST have a fix_instruction with actual JSON content** — not prose
+2. **fix_instruction.content** must match Marcus's architecture schema exactly
+3. **action** must be one of: ADD_OBJECT, ADD_FIELD, ADD_FLOW, ADD_TRIGGER, ADD_LWC, ADD_INTEGRATION, ADD_PERMISSION_SET, ADD_TRACEABILITY, ADD_REPORT
+4. **target_path** indicates where in Marcus's JSON the content goes
+5. **uc_refs** links each gap to the Use Cases that require it
+6. **Do NOT invent gaps** — only address elements listed above as missing
+7. **Do NOT re-score** — the score is 73.0%, that is final
+8. **Use real Salesforce API names** — no placeholders
+9. **Flows must have elements[]** with types: Decision, Get Records, Create Records, Update Records
+10. **LWC must have api_properties[]** — @api recordId at minimum
+
+---
+
+**Generate fix instructions for ALL gaps listed above. Output ONLY valid JSON.**

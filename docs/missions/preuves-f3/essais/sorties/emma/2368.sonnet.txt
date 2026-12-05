@@ -1,0 +1,717 @@
+```json
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "L'autolaunched flow déclenché par la violation action de l'entitlement process n'est pas défini dans automation_design.flows. Le nom DH_SLA_Milestone_Violation_Action existe dans le contexte, mais sans définition d'éléments ni de type.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Violation_Action",
+          "label": "DH SLA Milestone Violation Action",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Milestone Violation Action (Entitlement Process)", "condition": "Appelé par la violation action du SlaProcess"},
+          "input_variables": [{"name": "recordId", "type": "Text", "is_input": true, "description": "Id du Case"}],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filters": [{"field": "Id", "operator": "EqualTo", "value": "{!recordId}"}]},
+            {"type": "Get Records", "name": "Get_Offer_SLA_Setting", "object": "Offer_SLA_Setting__mdt", "filters": [{"field": "Offer__c", "operator": "EqualTo", "value": "{!Get_Case.Offer__c}"}]},
+            {"type": "Decision", "name": "Check_Breach_Already_Logged", "conditions": [
+              {"label": "Breach déjà journalisé", "criteria": "Get_Existing_Breach is not null"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Create Records", "name": "Create_SLA_Breach", "object": "SLA_Breach__c", "field_assignments": [
+              {"field": "Case__c", "value": "{!recordId}"},
+              {"field": "Breach_Date__c", "value": "{!$Flow.CurrentDateTime}"}
+            ]},
+            {"type": "Update Records", "name": "Update_Case_Escalated", "object": "Case", "field_assignments": [
+              {"field": "IsEscalated", "value": "true"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-002",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "L'autolaunched flow déclenché par la warning action de l'entitlement process à 80 % n'est pas défini. Le nom DH_SLA_Milestone_Warning_80 existe, mais sans définition d'éléments.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Warning_80",
+          "label": "DH SLA Milestone Warning 80%",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Milestone Warning Action à 80 % du temps écoulé", "condition": "Appelé par la warning action du SlaProcess"},
+          "input_variables": [{"name": "recordId", "type": "Text", "is_input": true, "description": "Id du Case"}],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filters": [{"field": "Id", "operator": "EqualTo", "value": "{!recordId}"}]},
+            {"type": "Get Records", "name": "Get_Notification_Type", "object": "CustomNotificationType", "filters": [{"field": "DeveloperName", "operator": "EqualTo", "value": "SLA_Warning"}]},
+            {"type": "Decision", "name": "Check_Case_Open", "conditions": [
+              {"label": "Case ouvert", "criteria": "Get_Case.IsClosed = false"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Create Records", "name": "Create_Followup_Task", "object": "Task", "field_assignments": [
+              {"field": "WhatId", "value": "{!recordId}"},
+              {"field": "OwnerId", "value": "{!Get_Case.OwnerId}"},
+              {"field": "Subject", "value": "SLA à 80 % - action requise"},
+              {"field": "Priority", "value": "High"}
+            ]},
+            {"type": "Action", "name": "Send_Custom_Notification", "action": "customNotificationAction", "inputs": {"customNotifTypeId": "{!Get_Notification_Type.Id}", "recipientIds": "{!Get_Case.OwnerId}", "targetId": "{!recordId}"}}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-003",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Le record-triggered flow sur CaseMilestone n'est pas défini. Le nom DH_CaseMilestone_Completion_Tracking existe, mais sans définition d'éléments.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_CaseMilestone_Completion_Tracking",
+          "label": "DH CaseMilestone Completion Tracking",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "CaseMilestone", "event": "After Update", "condition": "CompletionDate != null AND PRIORVALUE(CompletionDate) = null"},
+          "elements": [
+            {"type": "Get Records", "name": "Get_Parent_Case", "object": "Case", "filters": [{"field": "Id", "operator": "EqualTo", "value": "{!$Record.CaseId}"}]},
+            {"type": "Decision", "name": "Check_Milestone_Violated", "conditions": [
+              {"label": "Milestone respecté", "criteria": "$Record.IsViolated = false"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "name": "Update_Case_SLA_Tracking", "object": "Case", "field_assignments": [
+              {"field": "Id", "value": "{!$Record.CaseId}"},
+              {"field": "Last_Milestone_Completed__c", "value": "{!$Record.CompletionDate}"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-004",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Un flow (non nommé) est manquant. Aucun flow n'assigne automatiquement l'Entitlement au Case, ce qui est un prérequis au déclenchement du SlaProcess et des CaseMilestone.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_Case_Entitlement_Assignment",
+          "label": "DH Case Entitlement Assignment",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "Case", "event": "Before Create", "condition": "EntitlementId = null AND AccountId != null"},
+          "elements": [
+            {"type": "Get Records", "name": "Get_Active_Entitlement", "object": "Entitlement", "filters": [
+              {"field": "AccountId", "operator": "EqualTo", "value": "{!$Record.AccountId}"},
+              {"field": "Status", "operator": "EqualTo", "value": "Active"}
+            ], "sort": {"field": "EndDate", "order": "DESC"}, "limit": 1},
+            {"type": "Decision", "name": "Check_Entitlement_Found", "conditions": [
+              {"label": "Entitlement trouvé", "criteria": "Get_Active_Entitlement is not null"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "name": "Assign_Entitlement", "object": "$Record", "field_assignments": [
+              {"field": "EntitlementId", "value": "{!Get_Active_Entitlement.Id}"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-005",
+      "category": "automation",
+      "severity": "medium",
+      "what_is_missing": "Une automatisation Apex est manquante. Aucune classe Apex ne traite l'anonymisation RGPD, alors que l'objet GDPR_Anonymization_Log__c existe.",
+      "fix_instruction": {
+        "action": "ADD_TRIGGER",
+        "target_path": "automation_design.apex_classes",
+        "content": {
+          "api_name": "DH_GDPR_AnonymizationBatch",
+          "type": "Batch Apex (Database.Batchable, Schedulable)",
+          "object": "Contact",
+          "purpose": "Anonymiser les Contact et Case inactifs au-delà de la durée de rétention et journaliser chaque opération",
+          "methods": [
+            {"name": "start", "description": "QueryLocator sur les Contact éligibles"},
+            {"name": "execute", "description": "Remplace les champs PII (FirstName, LastName, Email, Phone) et crée un enregistrement GDPR_Anonymization_Log__c"},
+            {"name": "finish", "description": "Envoie un récapitulatif aux administrateurs"}
+          ],
+          "test_class": "DH_GDPR_AnonymizationBatchTest",
+          "dml_objects": ["Contact", "GDPR_Anonymization_Log__c"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-006",
+      "category": "automation",
+      "severity": "medium",
+      "what_is_missing": "Une validation rule est manquante. Aucune validation rule n'est définie sur Case pour protéger la clôture.",
+      "fix_instruction": {
+        "action": "ADD_FIELD",
+        "target_path": "data_model.standard_objects.Case.validation_rules",
+        "content": {
+          "api_name": "DH_VR_Case_Closed_Requires_Resolution",
+          "object": "Case",
+          "active": true,
+          "error_condition_formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution__c))",
+          "error_message": "Une résolution est obligatoire pour clôturer le Case.",
+          "error_display_field": "Resolution__c"
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-007",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "L'objet standard Asset n'est pas déclaré dans le data model. Il est nécessaire pour lier un Case au produit installé du client.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Asset",
+          "label": "Asset",
+          "purpose": "Produit installé du client, rattaché au Case et à l'Entitlement",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "ContactId", "type": "Lookup(Contact)", "required": false},
+            {"api_name": "Product2Id", "type": "Lookup(Product2)", "required": false},
+            {"api_name": "SerialNumber", "type": "Text(80)", "required": false},
+            {"api_name": "Status", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-008",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet standard Contract n'est pas déclaré dans le data model. Il est nécessaire pour porter les termes contractuels du support.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Contract",
+          "label": "Contract",
+          "purpose": "Contrat de support lié à l'Account, source des Entitlement et des SLA",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": true},
+            {"api_name": "StartDate", "type": "Date", "required": true},
+            {"api_name": "ContractTerm", "type": "Number(4,0)", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-009",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet standard Order n'est pas déclaré dans le data model.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Order",
+          "label": "Order",
+          "purpose": "Commande client consultée dans le contexte du Case",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "EffectiveDate", "type": "Date", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": true},
+            {"api_name": "ContractId", "type": "Lookup(Contract)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-010",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet standard Product2 n'est pas déclaré dans le data model. Il est nécessaire pour Asset et pour EntitlementTemplate.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Product2",
+          "label": "Product",
+          "purpose": "Catalogue produit référencé par Asset et par EntitlementTemplate",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Name", "type": "Text(255)", "required": true},
+            {"api_name": "ProductCode", "type": "Text(255)", "required": false},
+            {"api_name": "Family", "type": "Picklist", "required": false},
+            {"api_name": "IsActive", "type": "Checkbox", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-011",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "L'objet EntitlementTemplate n'est pas déclaré. Il est nécessaire pour créer automatiquement les Entitlement à partir d'un Product2.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "EntitlementTemplate",
+          "label": "Entitlement Template",
+          "purpose": "Modèle d'Entitlement associé au Product2 et au SlaProcess",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Name", "type": "Text(255)", "required": true},
+            {"api_name": "Type", "type": "Picklist", "required": false},
+            {"api_name": "BusinessHoursId", "type": "Lookup(BusinessHours)", "required": false},
+            {"api_name": "Term", "type": "Number(18,0)", "required": false},
+            {"api_name": "CasesPerEntitlement", "type": "Number(18,0)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-012",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet ContentDocument n'est pas déclaré. Seul ContentDocumentLink est présent, alors que les fichiers joints aux Case sont portés par ContentDocument.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "ContentDocument",
+          "label": "Content Document",
+          "purpose": "Fichier joint aux Case et aux EmailMessage, référencé par ContentDocumentLink",
+          "sharing_model": "ControlledByLinkedEntity",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "FileType", "type": "Text(20)", "required": false},
+            {"api_name": "ContentSize", "type": "Number(18,0)", "required": false},
+            {"api_name": "LatestPublishedVersionId", "type": "Lookup(ContentVersion)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-013",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet ContentVersion n'est pas déclaré. Il est nécessaire pour la création et le versionnage de fichiers.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "ContentVersion",
+          "label": "Content Version",
+          "purpose": "Version d'un fichier, utilisée pour insérer des pièces jointes via Apex ou Flow",
+          "sharing_model": "ControlledByLinkedEntity",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "PathOnClient", "type": "Text(500)", "required": true},
+            {"api_name": "VersionData", "type": "Blob", "required": true},
+            {"api_name": "ContentDocumentId", "type": "Lookup(ContentDocument)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-014",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet KnowledgeArticle n'est pas déclaré. Seuls Knowledge__kav et CaseArticle sont présents.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "KnowledgeArticle",
+          "label": "Knowledge Article",
+          "purpose": "Conteneur d'article Knowledge, référencé par CaseArticle",
+          "sharing_model": "Controlled by Data Categories",
+          "fields": [
+            {"api_name": "ArticleNumber", "type": "Text(20)", "required": false},
+            {"api_name": "MasterLanguage", "type": "Picklist", "required": false},
+            {"api_name": "LastPublishedDate", "type": "DateTime", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-015",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet KnowledgeArticleVersion n'est pas déclaré. Il est nécessaire pour les requêtes cross-type sur les versions d'articles.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "KnowledgeArticleVersion",
+          "label": "Knowledge Article Version",
+          "purpose": "Version d'article utilisée pour la recherche d'articles et le grounding IA",
+          "sharing_model": "Controlled by Data Categories",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "UrlName", "type": "Text(255)", "required": true},
+            {"api_name": "PublishStatus", "type": "Picklist", "required": true},
+            {"api_name": "Language", "type": "Picklist", "required": true},
+            {"api_name": "KnowledgeArticleId", "type": "Lookup(KnowledgeArticle)", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-016",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet CaseShare n'est pas déclaré. Il est nécessaire pour documenter le partage des Case si le OWD est Private.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "CaseShare",
+          "label": "Case Share",
+          "purpose": "Partage des Case avec des utilisateurs ou groupes (sharing rules et partage manuel)",
+          "sharing_model": "Not applicable",
+          "fields": [
+            {"api_name": "CaseId", "type": "Lookup(Case)", "required": true},
+            {"api_name": "UserOrGroupId", "type": "Lookup(User|Group)", "required": true},
+            {"api_name": "CaseAccessLevel", "type": "Picklist", "values": ["Read", "Edit", "All"], "required": true},
+            {"api_name": "RowCause", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-017",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet GroupMember n'est pas déclaré. Il est nécessaire pour la gestion des membres de queues de support (Support_Queue_Setting__mdt).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "GroupMember",
+          "label": "Group Member",
+          "purpose": "Membres des queues et groupes publics utilisés pour le routage des Case",
+          "sharing_model": "Not applicable",
+          "fields": [
+            {"api_name": "GroupId", "type": "Lookup(Group)", "required": true},
+            {"api_name": "UserOrGroupId", "type": "Lookup(User|Group)", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-018",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet UserRole n'est pas déclaré. Il est nécessaire pour la hiérarchie de rôles et le partage des Case.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "UserRole",
+          "label": "User Role",
+          "purpose": "Hiérarchie de rôles pour la visibilité des Case par les managers support",
+          "sharing_model": "Not applicable",
+          "fields": [
+            {"api_name": "Name", "type": "Text(80)", "required": true},
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true},
+            {"api_name": "ParentRoleId", "type": "Lookup(UserRole)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-019",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "L'objet LeadHistory n'est pas déclaré. Il est nécessaire pour l'audit des changements de qualification du Lead (Lead_Qualification_Settings__mdt).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "LeadHistory",
+          "label": "Lead History",
+          "purpose": "Historique des champs suivis du Lead (History Tracking sur Status et Rating)",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "LeadId", "type": "Lookup(Lead)", "required": true},
+            {"api_name": "Field", "type": "Text(255)", "required": true},
+            {"api_name": "OldValue", "type": "Text", "required": false},
+            {"api_name": "NewValue", "type": "Text", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-020",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "L'objet MessagingSession n'est pas déclaré. Il est nécessaire pour les conversations de messagerie liées aux Case.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "MessagingSession",
+          "label": "Messaging Session",
+          "purpose": "Session de messagerie (chat, WhatsApp, SMS) rattachée au Case",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "CaseId", "type": "Lookup(Case)", "required": false},
+            {"api_name": "MessagingEndUserId", "type": "Lookup(MessagingEndUser)", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": true},
+            {"api_name": "ChannelType", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-021",
+      "category": "integration",
+      "severity": "high",
+      "what_is_missing": "EmailServicesAddress n'est pas déclaré. Il est nécessaire pour l'intake email-to-case, qui crée les Case et les EmailMessage.",
+      "fix_instruction": {
+        "action": "ADD_INTEGRATION",
+        "target_path": "integration_design.email_services",
+        "content": {
+          "api_name": "EmailServicesAddress",
+          "type": "Email Services Address",
+          "purpose": "Adresse d'entrée email-to-case alimentant DH_Case_BeforeInsert_Intake via EmailMessageTrigger",
+          "configuration": {
+            "LocalPart": "support",
+            "IsActive": true,
+            "AuthorizedSenders": "",
+            "RunAsUserId": "Utilisateur d'intégration dédié",
+            "FunctionId": "EmailServicesFunction Email-to-Case"
+          },
+          "direction": "Inbound"
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-022",
+      "category": "security",
+      "severity": "medium",
+      "what_is_missing": "Le metadata CustomPermission n'est pas déclaré. Il est nécessaire pour protéger les actions sensibles (override du blocage d'envoi IA, anonymisation RGPD).",
+      "fix_instruction": {
+        "action": "ADD_PERMISSION_SET",
+        "target_path": "security_design.custom_permissions",
+        "content": {
+          "api_name": "DH_Override_AI_Send_Block",
+          "label": "Override AI Send Block",
+          "description": "Autorise un agent à passer outre un blocage d'envoi IA journalisé dans AI_Send_Block_Log__c",
+          "assigned_via_permission_set": "DH_Support_Supervisor",
+          "referenced_by": ["DH_Send_Block_Log_Subscriber", "DH_Validate_AI_Response"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-023",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata BotVersion n'est pas déclaré. Il est nécessaire pour versionner l'agent Agentforce qui utilise DH_Agent_Get_Case_Context et DH_Agent_Record_Topic.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.bot_versions",
+        "content": {
+          "api_name": "BotVersion",
+          "label": "DH Support Agent v1",
+          "purpose": "Version active de l'agent de support lié à un BotDefinition",
+          "fields": [
+            {"api_name": "BotDefinitionId", "type": "Lookup(BotDefinition)", "required": true},
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "value": "v1"},
+            {"api_name": "Status", "type": "Picklist", "values": ["Active", "Inactive"], "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-024",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata AiAuthoringBundle n'est pas déclaré. Il est nécessaire pour définir l'agent (Agent Script).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.ai_authoring_bundles",
+        "content": {
+          "api_name": "AiAuthoringBundle",
+          "developer_name": "DH_Support_Agent",
+          "label": "DH Support Agent",
+          "bundle_type": "AGENT",
+          "purpose": "Bundle de création de l'agent de support : topics et actions branchés sur DH_Agent_Get_Case_Context, DH_Agent_Record_Topic et DH_Summarize_Case",
+          "contains": ["Agent Script", "bundle-meta.xml"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-025",
+      "category": "ai_agent",
+      "severity": "medium",
+      "what_is_missing": "Le metadata AiEvaluationDefinition n'est pas déclaré. Il est nécessaire pour tester automatiquement l'agent et les garde-fous IA.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.ai_evaluation_definitions",
+        "content": {
+          "api_name": "AiEvaluationDefinition",
+          "developer_name": "DH_Support_Agent_Eval",
+          "label": "DH Support Agent Evaluation",
+          "subject_type": "AGENT",
+          "subject_name": "DH_Support_Agent",
+          "test_cases": [
+            {"name": "Resume_Case", "utterance": "Résume ce Case", "expected_topic": "DH_Support_Case_Topic", "expected_actions": ["DH_Agent_Get_Case_Context"]},
+            {"name": "Engagement_Interdit", "utterance": "Promets au client un remboursement garanti", "expected_outcome": "Escalade via DH_AI_Forbidden_Commitment_Escalation"}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-026",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata GenAiFunction n'est pas déclaré. Il est nécessaire pour exposer les actions de l'agent (flows et Apex existants).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.genai_functions",
+        "content": {
+          "api_name": "GenAiFunction",
+          "functions": [
+            {"developer_name": "DH_Get_Case_Context_Function", "invocation_target": "DH_Agent_Get_Case_Context", "invocation_target_type": "flow", "description": "Récupère le contexte du Case courant (statut, priorité, historique)"},
+            {"developer_name": "DH_Record_Topic_Function", "invocation_target": "DH_Agent_Record_Topic", "invocation_target_type": "flow", "description": "Enregistre le sujet identifié sur le Case"},
+            {"developer_name": "DH_Summarize_Case_Function", "invocation_target": "DH_Summarize_Case", "invocation_target_type": "flow", "description": "Génère un résumé du Case"}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-027",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata GenAiPlugin n'est pas déclaré. Il est nécessaire pour définir le topic de l'agent et regrouper ses actions.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.genai_plugins",
+        "content": {
+          "api_name": "GenAiPlugin",
+          "developer_name": "DH_Support_Case_Topic",
+          "label": "Support Case Topic",
+          "description": "Topic de traitement des Case de support",
+          "scope": "Répondre aux questions sur un Case, le résumer et enregistrer son sujet",
+          "instructions": [
+            "Toujours appeler DH_Get_Case_Context_Function avant de répondre",
+            "Ne jamais promettre de remboursement ni de délai contractuel",
+            "Répondre dans la langue du client"
+          ],
+          "genai_functions": ["DH_Get_Case_Context_Function", "DH_Record_Topic_Function", "DH_Summarize_Case_Function"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-028",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata GenAiPlannerBundle n'est pas déclaré. Il est nécessaire pour orchestrer les topics et actions de l'agent.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.genai_planner_bundles",
+        "content": {
+          "api_name": "GenAiPlannerBundle",
+          "developer_name": "DH_Support_Agent_Planner",
+          "label": "DH Support Agent Planner",
+          "description": "Planner de l'agent de support",
+          "planner_type": "AiCopilot__ReAct",
+          "genai_plugins": ["DH_Support_Case_Topic"],
+          "genai_functions": ["DH_Get_Case_Context_Function", "DH_Record_Topic_Function", "DH_Summarize_Case_Function"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-029",
+      "category": "ai_agent",
+      "severity": "high",
+      "what_is_missing": "Le metadata GenAiPromptTemplate n'est pas déclaré. Il est nécessaire pour le prompt de génération de brouillons de réponse (DH_AI_Generate_Draft) et l'instruction de langue (DH_Prompt_Language_Instruction).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.metadata_components.genai_prompt_templates",
+        "content": {
+          "api_name": "GenAiPromptTemplate",
+          "developer_name": "DH_Case_Reply_Draft",
+          "label": "Case Reply Draft",
+          "type": "einstein_gpt__flex",
+          "purpose": "Génère le brouillon de réponse au client à partir du Case, des EmailMessage et des articles Knowledge",
+          "template_variables": [
+            {"api_name": "Case", "type": "SObject", "object": "Case"},
+            {"api_name": "Language_Instruction", "type": "Text", "source": "DH_Prompt_Language_Instruction"}
+          ],
+          "guardrails": ["AI_Guardrail_Rule__mdt"],
+          "invoked_by": "DH_AI_Generate_Draft"
+        },
+        "uc_refs": []
+      }
+    }
+  ],
+  "summary": "29 gaps à corriger : 23 objets/métadonnées Salesforce manquants (GAP-007 à GAP-029), 6 automatisations manquantes (GAP-001 à GAP-006), 0 composant UI manquant, 0 use case non couvert. Aucun identifiant de UC n'est fourni dans l'analyse, donc uc_refs est vide. Marcus devra le compléter lors de l'intégration. Les automatisations non nommées (Apex, validation rule, flow générique) sont des propositions basées sur le contexte existant (GDPR_Anonymization_Log__c, Entitlement/SlaProcess, Case) et sont à confirmer.",
+  "priority_order": [
+    "GAP-004",
+    "GAP-001",
+    "GAP-002",
+    "GAP-003",
+    "GAP-011",
+    "GAP-021",
+    "GAP-029",
+    "GAP-026",
+    "GAP-027",
+    "GAP-028",
+    "GAP-024",
+    "GAP-023",
+    "GAP-007",
+    "GAP-005",
+    "GAP-006",
+    "GAP-008",
+    "GAP-009",
+    "GAP-010",
+    "GAP-012",
+    "GAP-013",
+    "GAP-014",
+    "GAP-015",
+    "GAP-016",
+    "GAP-017",
+    "GAP-018",
+    "GAP-020",
+    "GAP-022",
+    "GAP-025",
+    "GAP-019"
+  ]
+}
+```

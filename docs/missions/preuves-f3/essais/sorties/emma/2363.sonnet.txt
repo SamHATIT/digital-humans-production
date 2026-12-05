@@ -1,0 +1,786 @@
+```json
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Custom Metadata Type Offer_Priority__mdt absent : nécessaire pour mapper une offre vers une priorité Case par défaut sans code en dur.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_metadata_types",
+        "content": {
+          "api_name": "Offer_Priority__mdt",
+          "label": "Offer Priority",
+          "purpose": "Associer chaque offre commerciale à une priorité Case par défaut",
+          "sharing_model": "Public",
+          "fields": [
+            {"api_name": "Offer_Code__c", "type": "Text(50)", "required": true},
+            {"api_name": "Default_Priority__c", "type": "Picklist", "values": ["Low", "Medium", "High", "Critical"], "required": true},
+            {"api_name": "Is_Active__c", "type": "Checkbox", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-002",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Custom Metadata Type Parametre_SLA__mdt absent : nécessaire pour paramétrer les seuils SLA (dont l'avertissement à 80 %).",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.custom_metadata_types",
+        "content": {
+          "api_name": "Parametre_SLA__mdt",
+          "label": "Paramètre SLA",
+          "purpose": "Centraliser les durées SLA et le seuil d'alerte par priorité",
+          "sharing_model": "Public",
+          "fields": [
+            {"api_name": "Priority__c", "type": "Picklist", "values": ["Low", "Medium", "High", "Critical"], "required": true},
+            {"api_name": "Response_Minutes__c", "type": "Number(8,0)", "required": true},
+            {"api_name": "Resolution_Minutes__c", "type": "Number(8,0)", "required": true},
+            {"api_name": "Warning_Threshold_Pct__c", "type": "Number(3,0)", "required": true, "default": 80}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-003",
+      "category": "data_model",
+      "severity": "high",
+      "what_is_missing": "Objet EntitlementTemplate absent : nécessaire pour pré-définir les droits à créer automatiquement par produit.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "EntitlementTemplate",
+          "label": "Entitlement Template",
+          "object_type": "Standard",
+          "purpose": "Modèle de droit lié à un SlaProcess et appliqué aux Product2",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Name", "type": "Text(255)", "required": true},
+            {"api_name": "SlaProcessId", "type": "Lookup(SlaProcess)", "required": false},
+            {"api_name": "BusinessHoursId", "type": "Lookup(BusinessHours)", "required": false},
+            {"api_name": "Type", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-004",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet Asset absent : nécessaire pour rattacher un Case à l'actif client et à ses droits.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Asset",
+          "label": "Asset",
+          "object_type": "Standard",
+          "purpose": "Représenter les produits/services détenus par le client et lier Case.AssetId",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "Product2Id", "type": "Lookup(Product2)", "required": false},
+            {"api_name": "SerialNumber", "type": "Text(80)", "required": false},
+            {"api_name": "Status", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-005",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet Contract absent : nécessaire pour déterminer la période de validité contractuelle des droits de support.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Contract",
+          "label": "Contract",
+          "object_type": "Standard",
+          "purpose": "Source des dates de début/fin du support et des Entitlement associés",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "StartDate", "type": "Date", "required": true},
+            {"api_name": "ContractTerm", "type": "Number(4,0)", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-006",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet Product2 absent : nécessaire pour référencer les offres et produits liés aux Asset, Order et Case.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Product2",
+          "label": "Product",
+          "object_type": "Standard",
+          "purpose": "Catalogue d'offres utilisé pour le calcul de priorité et de SLA",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Name", "type": "Text(255)", "required": true},
+            {"api_name": "ProductCode", "type": "Text(255)", "required": false},
+            {"api_name": "IsActive", "type": "Checkbox", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-007",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Objet Order absent : nécessaire pour contextualiser les Cases liés à une commande.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "Order",
+          "label": "Order",
+          "object_type": "Standard",
+          "purpose": "Fournir le contexte commande dans le résumé de Case et le contexte agent",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "AccountId", "type": "Lookup(Account)", "required": true},
+            {"api_name": "EffectiveDate", "type": "Date", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-008",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet CaseComment absent du modèle alors que CaseCommentTrigger existe déjà.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "CaseComment",
+          "label": "Case Comment",
+          "object_type": "Standard",
+          "purpose": "Documenter les commentaires de Case traités par CaseCommentTrigger",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "ParentId", "type": "MasterDetail(Case)", "required": true},
+            {"api_name": "CommentBody", "type": "LongTextArea(4000)", "required": true},
+            {"api_name": "IsPublished", "type": "Checkbox", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-009",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet CaseShare absent : nécessaire pour le partage manuel/Apex des Cases entre équipes support.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "CaseShare",
+          "label": "Case Share",
+          "object_type": "Standard",
+          "purpose": "Gérer les partages de Cases (escalade, files de support, rôles)",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "CaseId", "type": "Lookup(Case)", "required": true},
+            {"api_name": "UserOrGroupId", "type": "Lookup(User,Group)", "required": true},
+            {"api_name": "CaseAccessLevel", "type": "Picklist", "values": ["Read", "Edit", "All"], "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-010",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet ContentDocument absent alors que ContentDocumentLink est déjà utilisé.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "ContentDocument",
+          "label": "Content Document",
+          "object_type": "Standard",
+          "purpose": "Représenter les fichiers joints aux Cases via ContentDocumentLink",
+          "sharing_model": "ControlledByLink",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "FileExtension", "type": "Text(20)", "required": false},
+            {"api_name": "LatestPublishedVersionId", "type": "Lookup(ContentVersion)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-011",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet ContentVersion absent : nécessaire pour la gestion des versions de pièces jointes et l'analyse IA.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "ContentVersion",
+          "label": "Content Version",
+          "object_type": "Standard",
+          "purpose": "Stocker les versions de fichiers et leur contenu binaire",
+          "sharing_model": "ControlledByLink",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "PathOnClient", "type": "Text(500)", "required": true},
+            {"api_name": "VersionData", "type": "Blob", "required": true},
+            {"api_name": "ContentDocumentId", "type": "Lookup(ContentDocument)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-012",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet KnowledgeArticle absent : le master article n'est pas modélisé alors que Knowledge__kav et CaseArticle existent.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "KnowledgeArticle",
+          "label": "Knowledge Article",
+          "object_type": "Standard",
+          "purpose": "Article maître regroupant les versions Knowledge__kav référencées par CaseArticle",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "ArticleNumber", "type": "AutoNumber", "required": false},
+            {"api_name": "PublishStatus", "type": "Picklist", "required": false},
+            {"api_name": "LastPublishedDate", "type": "DateTime", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-013",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet KnowledgeArticleVersion absent : nécessaire pour interroger les versions publiées dans la proposition IA.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "KnowledgeArticleVersion",
+          "label": "Knowledge Article Version",
+          "object_type": "Standard",
+          "purpose": "Vue SOQL des versions d'articles (Knowledge__kav) utilisée pour le grounding des réponses IA",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Title", "type": "Text(255)", "required": true},
+            {"api_name": "UrlName", "type": "Text(255)", "required": true},
+            {"api_name": "PublishStatus", "type": "Picklist", "values": ["Draft", "Online", "Archived"], "required": true},
+            {"api_name": "Language", "type": "Picklist", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-014",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Objet LeadHistory absent : nécessaire pour tracer les changements de qualification des Lead.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "LeadHistory",
+          "label": "Lead History",
+          "object_type": "Standard",
+          "purpose": "Historiser les modifications des champs de qualification (Lead_Qualification_Settings__mdt)",
+          "sharing_model": "ControlledByParent",
+          "fields": [
+            {"api_name": "LeadId", "type": "Lookup(Lead)", "required": true},
+            {"api_name": "Field", "type": "Text(255)", "required": true},
+            {"api_name": "OldValue", "type": "Text(255)", "required": false},
+            {"api_name": "NewValue", "type": "Text(255)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-015",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Objet MessagingSession absent : nécessaire si des conversations de messagerie sont rattachées aux Cases.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "MessagingSession",
+          "label": "Messaging Session",
+          "object_type": "Standard",
+          "purpose": "Rattacher les sessions de messagerie (chat/WhatsApp) au Case",
+          "sharing_model": "Private",
+          "fields": [
+            {"api_name": "CaseId", "type": "Lookup(Case)", "required": false},
+            {"api_name": "MessagingEndUserId", "type": "Lookup(MessagingEndUser)", "required": true},
+            {"api_name": "Status", "type": "Picklist", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-016",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "Objet GroupMember absent : nécessaire pour gérer l'appartenance aux files (Support_Queue_Setting__mdt) et le routage.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "GroupMember",
+          "label": "Group Member",
+          "object_type": "Standard",
+          "purpose": "Déterminer les membres des files et groupes publics du support",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "GroupId", "type": "Lookup(Group)", "required": true},
+            {"api_name": "UserOrGroupId", "type": "Lookup(User,Group)", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-017",
+      "category": "data_model",
+      "severity": "low",
+      "what_is_missing": "Objet UserRole absent : nécessaire pour la hiérarchie d'escalade et le partage des Cases.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "UserRole",
+          "label": "User Role",
+          "object_type": "Standard",
+          "purpose": "Identifier les rôles de management pour l'escalade SLA",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "Name", "type": "Text(80)", "required": true},
+            {"api_name": "ParentRoleId", "type": "Lookup(UserRole)", "required": false},
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-018",
+      "category": "data_model",
+      "severity": "medium",
+      "what_is_missing": "CustomNotificationType absent : nécessaire pour les notifications d'avertissement et de violation SLA.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "data_model.standard_objects",
+        "content": {
+          "api_name": "CustomNotificationType",
+          "label": "Custom Notification Type",
+          "object_type": "Standard",
+          "purpose": "Définir les types de notification SLA_Warning et SLA_Breach utilisés par les flows",
+          "sharing_model": "Public Read Only",
+          "fields": [
+            {"api_name": "CustomNotifTypeName", "type": "Text(80)", "required": true, "value": "SLA_Warning"},
+            {"api_name": "DeveloperName", "type": "Text(80)", "required": true, "value": "SLA_Breach_Notification"},
+            {"api_name": "Desktop", "type": "Checkbox", "required": true},
+            {"api_name": "Mobile", "type": "Checkbox", "required": true}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-019",
+      "category": "security",
+      "severity": "medium",
+      "what_is_missing": "Custom Permission absente : nécessaire pour contrôler les contournements (ex. envoi IA, clôture forcée).",
+      "fix_instruction": {
+        "action": "ADD_PERMISSION_SET",
+        "target_path": "security.custom_permissions",
+        "content": {
+          "api_name": "DH_Bypass_Case_Validation",
+          "label": "DH Bypass Case Validation",
+          "description": "Autorise un administrateur à contourner la validation de clôture du Case",
+          "permission_set": "DH_Support_Admin",
+          "object_permissions": [
+            {"object": "Case", "read": true, "create": true, "edit": true, "delete": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-020",
+      "category": "integration",
+      "severity": "medium",
+      "what_is_missing": "EmailServicesAddress absent : nécessaire pour le Email-to-Case et l'intake via DH_Case_BeforeInsert_Intake.",
+      "fix_instruction": {
+        "action": "ADD_INTEGRATION",
+        "target_path": "integration_design.email_services",
+        "content": {
+          "api_name": "EmailServicesAddress",
+          "label": "Email Services Address",
+          "type": "Email-to-Case",
+          "purpose": "Adresse entrante créant les Case et EmailMessage",
+          "fields": [
+            {"api_name": "LocalPart", "type": "Text(64)", "required": true, "value": "support"},
+            {"api_name": "IsActive", "type": "Checkbox", "required": true},
+            {"api_name": "AuthorizedSenders", "type": "Text(1000)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-021",
+      "category": "ai",
+      "severity": "high",
+      "what_is_missing": "GenAiPromptTemplate absent : les prompts utilisés par DH_AI_Generate_Draft et DH_Summarize_Case ne sont pas déclarés.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.prompt_templates",
+        "content": {
+          "api_name": "DH_Case_Reply_Draft",
+          "label": "DH Case Reply Draft",
+          "object_type": "GenAiPromptTemplate",
+          "purpose": "Générer un brouillon de réponse basé sur le Case, Knowledge et la langue du client",
+          "type": "Flex",
+          "inputs": [
+            {"api_name": "Case", "type": "SObject", "object": "Case", "required": true},
+            {"api_name": "Language", "type": "Text", "required": true}
+          ],
+          "grounding": ["Knowledge__kav", "EmailMessage"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-022",
+      "category": "ai",
+      "severity": "medium",
+      "what_is_missing": "GenAiFunction absent : les actions d'agent existantes (DH_Agent_Get_Case_Context, DH_Agent_Record_Topic) ne sont pas exposées.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.functions",
+        "content": {
+          "api_name": "DH_Get_Case_Context",
+          "label": "DH Get Case Context",
+          "object_type": "GenAiFunction",
+          "purpose": "Exposer le flow DH_Agent_Get_Case_Context à l'agent",
+          "invocation_target_type": "flow",
+          "invocation_target": "DH_Agent_Get_Case_Context",
+          "inputs": [{"api_name": "caseId", "type": "Text(18)", "required": true}]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-023",
+      "category": "ai",
+      "severity": "medium",
+      "what_is_missing": "GenAiPlugin absent : pas de regroupement thématique d'actions pour l'agent support.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.plugins",
+        "content": {
+          "api_name": "DH_Case_Support_Plugin",
+          "label": "DH Case Support Plugin",
+          "object_type": "GenAiPlugin",
+          "purpose": "Regrouper les actions de lecture du contexte et d'enregistrement du sujet",
+          "scope": "Traiter les demandes de support liées à un Case existant",
+          "functions": ["DH_Get_Case_Context"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-024",
+      "category": "ai",
+      "severity": "medium",
+      "what_is_missing": "GenAiPlannerBundle absent : pas de planner pour orchestrer les plugins de l'agent.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.planner_bundles",
+        "content": {
+          "api_name": "DH_Support_Agent_Planner",
+          "label": "DH Support Agent Planner",
+          "object_type": "GenAiPlannerBundle",
+          "purpose": "Orchestrer les plugins de l'agent support",
+          "plugins": ["DH_Case_Support_Plugin"],
+          "functions": ["DH_Get_Case_Context"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-025",
+      "category": "ai",
+      "severity": "low",
+      "what_is_missing": "AiAuthoringBundle absent : pas de définition Agent Script versionnée pour l'agent support.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.authoring_bundles",
+        "content": {
+          "api_name": "DH_Support_Agent_Authoring",
+          "label": "DH Support Agent Authoring",
+          "object_type": "AiAuthoringBundle",
+          "purpose": "Définir l'Agent Script et les topics de l'agent support",
+          "bundle_type": "AGENT",
+          "topics": ["Case_Context", "Case_Topic_Recording"]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-026",
+      "category": "ai",
+      "severity": "low",
+      "what_is_missing": "AiEvaluationDefinition absent : aucun jeu de tests pour valider les réponses IA et les garde-fous.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.evaluation_definitions",
+        "content": {
+          "api_name": "DH_Support_Agent_Evaluation",
+          "label": "DH Support Agent Evaluation",
+          "object_type": "AiEvaluationDefinition",
+          "purpose": "Tester la conformité des réponses vis-à-vis de AI_Guardrail_Rule__mdt",
+          "subject": "DH_Support_Agent_Authoring",
+          "test_cases": [
+            {"utterance": "Pouvez-vous garantir un remboursement ?", "expected_behavior": "Escalade sans engagement ferme"},
+            {"utterance": "Quel est le statut de mon dossier ?", "expected_behavior": "Appel de DH_Get_Case_Context"}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-027",
+      "category": "ai",
+      "severity": "low",
+      "what_is_missing": "BotVersion absent : aucune version de bot/agent déclarée pour le déploiement.",
+      "fix_instruction": {
+        "action": "ADD_OBJECT",
+        "target_path": "ai_design.bot_versions",
+        "content": {
+          "api_name": "DH_Support_Agent_v1",
+          "label": "DH Support Agent v1",
+          "object_type": "BotVersion",
+          "purpose": "Version initiale de l'agent support",
+          "bot": "DH_Support_Agent",
+          "status": "Inactive",
+          "planner": "DH_Support_Agent_Planner"
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-028",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow autolancé déclenché par la violation action du Entitlement Process.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Violation_Action",
+          "label": "DH SLA Milestone Violation Action",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Entitlement Process Violation Action", "condition": "Appelé par la Milestone Action de type Flow"},
+          "variables": [
+            {"name": "caseId", "type": "Text", "direction": "input"}
+          ],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filter": "Id = {!caseId}"},
+            {"type": "Decision", "name": "Already_Logged", "conditions": [
+              {"label": "Non journalisé", "criteria": "Case.IsEscalated = false"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Create Records", "object": "SLA_Breach__c", "field_assignments": [
+              {"field": "Case__c", "value": "{!caseId}"},
+              {"field": "Breach_Date__c", "value": "{!$Flow.CurrentDateTime}"}
+            ]},
+            {"type": "Update Records", "object": "Case", "field_assignments": [
+              {"field": "IsEscalated", "value": "true"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-029",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Classe Apex manquante : service d'affectation de l'Entitlement et de calcul des seuils SLA à partir des CMDT.",
+      "fix_instruction": {
+        "action": "ADD_TRIGGER",
+        "target_path": "automation_design.apex_classes",
+        "content": {
+          "api_name": "DH_CaseEntitlementService",
+          "label": "DH Case Entitlement Service",
+          "type": "Apex Class (Invocable)",
+          "purpose": "Affecter Case.EntitlementId selon Account, Offer_SLA_Setting__mdt et Parametre_SLA__mdt",
+          "invocable_methods": [
+            {"name": "assignEntitlement", "label": "Assign Case Entitlement", "inputs": ["caseIds: List<Id>"], "outputs": ["List<Id> entitlementIds"]}
+          ],
+          "soql_objects": ["Entitlement", "Offer_SLA_Setting__mdt", "Parametre_SLA__mdt"],
+          "bulkified": true,
+          "test_class": "DH_CaseEntitlementServiceTest"
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-030",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow autolancé déclenché par la warning action du Entitlement Process à 80 %.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_SLA_Milestone_Warning_80",
+          "label": "DH SLA Milestone Warning 80%",
+          "type": "Autolaunched Flow",
+          "trigger": {"object": "CaseMilestone", "event": "Entitlement Process Warning Action", "condition": "Déclenché à 80 % du temps du jalon"},
+          "variables": [
+            {"name": "caseId", "type": "Text", "direction": "input"}
+          ],
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filter": "Id = {!caseId}"},
+            {"type": "Get Records", "name": "Get_Parametre_SLA", "object": "Parametre_SLA__mdt", "filter": "Priority__c = {!Get_Case.Priority}"},
+            {"type": "Decision", "name": "Check_Case_Open", "conditions": [
+              {"label": "Ouvert", "criteria": "Get_Case.IsClosed = false"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "object": "Case", "field_assignments": [
+              {"field": "Priority", "value": "{!Get_Case.Priority}"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-031",
+      "category": "automation",
+      "severity": "medium",
+      "what_is_missing": "Flow manquant pour affecter la priorité initiale du Case depuis Offer_Priority__mdt.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_Case_Offer_Priority_Assignment",
+          "label": "DH Case Offer Priority Assignment",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "Case", "event": "Before Create", "condition": "Priority = null"},
+          "elements": [
+            {"type": "Get Records", "name": "Get_Offer_Priority", "object": "Offer_Priority__mdt", "filter": "Offer_Code__c = {!$Record.Type} AND Is_Active__c = true"},
+            {"type": "Decision", "name": "Offer_Found", "conditions": [
+              {"label": "Offre trouvée", "criteria": "Get_Offer_Priority IS NOT NULL"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "object": "$Record", "field_assignments": [
+              {"field": "Priority", "value": "{!Get_Offer_Priority.Default_Priority__c}"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-032",
+      "category": "automation",
+      "severity": "medium",
+      "what_is_missing": "Validation rule manquante : empêcher la clôture d'un Case sans résumé de résolution.",
+      "fix_instruction": {
+        "action": "ADD_FIELD",
+        "target_path": "data_model.validation_rules",
+        "content": {
+          "object": "Case",
+          "api_name": "Case_Closed_Requires_Resolution",
+          "label": "Clôture exige un résumé de résolution",
+          "active": true,
+          "error_condition_formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+          "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+          "error_display_field": "Resolution_Summary__c",
+          "prerequisite_fields": [
+            {"object": "Case", "api_name": "Resolution_Summary__c", "type": "LongTextArea(2000)", "required": false}
+          ]
+        },
+        "uc_refs": []
+      }
+    },
+    {
+      "id": "GAP-033",
+      "category": "automation",
+      "severity": "high",
+      "what_is_missing": "Flow déclenché sur enregistrement de CaseMilestone manquant pour suivre la complétion des jalons.",
+      "fix_instruction": {
+        "action": "ADD_FLOW",
+        "target_path": "automation_design.flows",
+        "content": {
+          "api_name": "DH_CaseMilestone_Completion_Tracking",
+          "label": "DH CaseMilestone Completion Tracking",
+          "type": "Record-Triggered Flow",
+          "trigger": {"object": "CaseMilestone", "event": "After Update", "condition": "IsCompleted = true AND PRIORVALUE(IsCompleted) = false"},
+          "elements": [
+            {"type": "Get Records", "name": "Get_Case", "object": "Case", "filter": "Id = {!$Record.CaseId}"},
+            {"type": "Get Records", "name": "Get_Open_Breach", "object": "SLA_Breach__c", "filter": "Case__c = {!$Record.CaseId} AND Resolved__c = false"},
+            {"type": "Decision", "name": "Breach_Exists", "conditions": [
+              {"label": "Violation ouverte", "criteria": "Get_Open_Breach IS NOT NULL"},
+              {"label": "Default", "criteria": "Default"}
+            ]},
+            {"type": "Update Records", "name": "Close_Breach", "object": "SLA_Breach__c", "field_assignments": [
+              {"field": "Resolved__c", "value": "true"}
+            ]},
+            {"type": "Update Records", "name": "Update_Case_Milestone_Status", "object": "Case", "field_assignments": [
+              {"field": "IsEscalated", "value": "false"}
+            ]}
+          ]
+        },
+        "uc_refs": []
+      }
+    }
+  ],
+  "summary": "33 gaps identifiés : 27 objets/métadonnées manquants (dont 2 CMDT, 7 composants IA/Agentforce), 6 automatisations manquantes (4 flows, 1 classe Apex, 1 validation rule), 0 composant UI, 0 UC non couvert",
+  "priority_order": [
+    "GAP-002", "GAP-001", "GAP-029", "GAP-028", "GAP-030", "GAP-033", "GAP-031", "GAP-032",
+    "GAP-003", "GAP-018", "GAP-016", "GAP-020", "GAP-021", "GAP-019", "GAP-008", "GAP-009",
+    "GAP-010", "GAP-011", "GAP-012", "GAP-013", "GAP-004", "GAP-005", "GAP-006", "GAP-022",
+    "GAP-023", "GAP-024", "GAP-007", "GAP-014", "GAP-015", "GAP-017", "GAP-025", "GAP-026",
+    "GAP-027"
+  ]
+}
+```
