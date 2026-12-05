@@ -1,0 +1,11 @@
+
+/root/workspace/wt-ui-adaptative/frontend/src/services/api.ts
+  363:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  380:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  534:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  541:40  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  575:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 5 problems (5 errors, 0 warnings)
+
+code=1
