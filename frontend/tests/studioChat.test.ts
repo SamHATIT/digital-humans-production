@@ -287,3 +287,20 @@ test('construireFil : séparateur par acte commencé, livrables et messages à l
   // Pas de séparateur pour un acte non commencé.
   assert.ok(!fil.some((e) => e.acte === 'experts'));
 });
+
+test('les heures sans fuseau (state_history) sont lues en UTC, comme celles de llm_interactions', async () => {
+  const { instant } = await import('../src/studio/logique/actes.ts');
+  assert.equal(instant('2026-12-05T16:28:24'), Date.parse('2026-12-05T16:28:24Z'));
+  assert.equal(instant('2026-12-05T16:28:24+00:00'), Date.parse('2026-12-05T16:28:24Z'));
+  assert.equal(instant('2026-12-05T17:28:24+01:00'), Date.parse('2026-12-05T16:28:24Z'));
+  // Rangement : un appel d’Olivia fini à 16:20:00+00:00 reste dans les cas d’usage (16:07 → 16:25 UTC) même si le
+  // navigateur est à Paris ; lu en heure locale, l’historique glisserait d’une heure et l’appel tomberait en architecture.
+  const { lignesParActe: l } = await import('../src/studio/logique/activite.ts');
+  const tzAvant = process.env.TZ;
+  process.env.TZ = 'Europe/Paris';
+  try {
+    const appel = { ...EV[1], agent: 'ba', agent_brut: 'olivia', mode: 'generate_uc', debut: '2026-12-05T16:19:00+00:00', fin: '2026-12-05T16:20:00+00:00' } as EvenementActivite;
+    const g = l([appel], H196, []);
+    assert.equal(g[0].acte, 'cas');
+  } finally { process.env.TZ = tzAvant; }
+});

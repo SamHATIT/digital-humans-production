@@ -8,7 +8,7 @@
  * Les tours de chat (`chat_*`) ne sont pas de l'activité : ce sont les messages
  * du fil. Les recherches RAG ne sont pas journalisées : aucune ligne n'en parle.
  */
-import { acteA, fenetres, formatDuree, type CleActe, type Transition } from './actes.ts';
+import { acteA, fenetres, formatDuree, instant, type CleActe, type Transition } from './actes.ts';
 
 export type EvenementActivite =
   | {
@@ -109,8 +109,8 @@ export function lignesParActe(
     return g;
   };
   const etendre = (g: GroupeActivite, debut: string | null, fin: string | null) => {
-    if (debut && (!g.debut || Date.parse(debut) < Date.parse(g.debut))) g.debut = debut;
-    if (fin && (!g.fin || Date.parse(fin) > Date.parse(g.fin))) g.fin = fin;
+    if (debut && (!g.debut || instant(debut) < instant(g.debut))) g.debut = debut;
+    if (fin && (!g.fin || instant(fin) > instant(g.fin))) g.fin = fin;
   };
 
   for (const e of evenements) {

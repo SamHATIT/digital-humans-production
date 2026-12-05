@@ -4,7 +4,7 @@
  * et les messages échangés avec les agents. Rien n'est inventé : un acte non
  * commencé n'a pas de séparateur ; un message sans heure va en fin de fil.
  */
-import { ACTES, acteA, fenetres, type CleActe, type Transition } from './actes.ts';
+import { ACTES, acteA, fenetres, instant, type CleActe, type Transition } from './actes.ts';
 import type { GroupeActivite } from './activite.ts';
 
 export interface LivrableBref { id: number; type: string; at: string | null }
@@ -45,7 +45,7 @@ export function construireFil(e: {
   const f = fenetres(e.transitions);
   const ordreActe = (a: CleActe | null) => (a ? ACTES.findIndex((x) => x.cle === a) : 99);
   const entrees: (EntreeFil & { rang: number })[] = [];
-  const t = (at: string | null) => (at ? Date.parse(at) : Number.POSITIVE_INFINITY);
+  const t = (at: string | null) => (at ? instant(at) : Number.POSITIVE_INFINITY);
 
   for (const w of f) entrees.push({ type: 'separateur', acte: w.cle, at: w.debut, rang: 0 });
   for (const l of e.livrables) {

@@ -69,7 +69,12 @@ const PORTE: Record<string, CleActe> = {
   waiting_sds_validation: 'sds',
 };
 
-const secondes = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 1000;
+/** Instant d'une heure servie : sans fuseau (`state_history`), elle est en UTC, comme les autres. */
+export function instant(at: string): number {
+  return Date.parse(/(?:[zZ]|[+-]\d\d:?\d\d)$/.test(at) ? at : `${at}Z`);
+}
+
+const secondes = (a: string, b: string) => (instant(b) - instant(a)) / 1000;
 
 export function construireActes(
   statut: { status?: string | null; execution_state?: string | null },
@@ -122,15 +127,15 @@ export function fenetres(transitions: Transition[]): { cle: CleActe; debut: stri
     if (!a) continue;
     if (!out.some((x) => x.cle === a)) out.push({ cle: a, debut: t.at });
   }
-  return out.sort((x, y) => Date.parse(x.debut) - Date.parse(y.debut));
+  return out.sort((x, y) => instant(x.debut) - instant(y.debut));
 }
 
 /** Acte en cours à l'instant `at` (le dernier commencé avant), ou null avant le premier. */
 export function acteA(at: string | null | undefined, f: { cle: CleActe; debut: string }[]): CleActe | null {
   if (!at) return null;
-  const t = Date.parse(at);
+  const t = instant(at);
   let r: CleActe | null = null;
-  for (const x of f) if (Date.parse(x.debut) <= t) r = x.cle;
+  for (const x of f) if (instant(x.debut) <= t) r = x.cle;
   return r;
 }
 
