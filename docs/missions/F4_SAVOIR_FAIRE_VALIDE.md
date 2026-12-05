@@ -3,7 +3,7 @@
 Rédigée le 05/12/2026 à la demande de Sam, qui veut retrouver dans Digital·Humans trois fonctions d'Hermes (Nous Research,
 licence MIT) : la mémoire commune (traitée par F1.4, mémoire de projet), la communication entre agents, l'apprentissage
 par création de compétences. À lancer **après F1 et F2** : une chaîne fiable d'abord. Même cadre que F1 §0. Budget
-Anthropic : à fixer avec Sam au lancement.
+Anthropic : 3 $ au plus (validateur Opus compris). Lancée par enchaînement automatique après F2, le 05/12 au soir.
 
 ## 1. Questions entre agents
 - Un agent peut poser une question à un autre agent pendant sa tâche (ex. Emma à Marcus : « où est le modèle de prompt de
