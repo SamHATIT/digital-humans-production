@@ -1,0 +1,1212 @@
+[
+ {
+  "categorie": "donnees",
+  "type": "GlobalValueSet",
+  "api_name": "DH_Offre",
+  "section": "data_model.global_value_sets",
+  "id": "C001"
+ },
+ {
+  "categorie": "donnees",
+  "type": "GlobalValueSet",
+  "api_name": "DH_Case_Category",
+  "section": "data_model.global_value_sets",
+  "id": "C002"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomObject",
+  "api_name": "Case_Routing_Rule__c",
+  "section": "data_model.custom_objects",
+  "id": "C003"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomObject",
+  "api_name": "SLA_Breach__c",
+  "section": "data_model.custom_objects",
+  "id": "C004"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomObject",
+  "api_name": "AI_Send_Block_Log__c",
+  "section": "data_model.custom_objects",
+  "id": "C005"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomObject",
+  "api_name": "AI_Guardrail_Violation__c",
+  "section": "data_model.custom_objects",
+  "id": "C006"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomObject",
+  "api_name": "GDPR_Anonymization_Log__c",
+  "section": "data_model.custom_objects",
+  "id": "C007"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "Offer_SLA_Setting__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C008"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "Offer_Priority__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C009"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "Parametre_SLA__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C010"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "Support_Queue_Setting__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C011"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "AI_Guardrail_Rule__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C012"
+ },
+ {
+  "categorie": "donnees",
+  "type": "CustomMetadataType",
+  "api_name": "Lead_Qualification_Settings__mdt",
+  "section": "data_model.custom_objects",
+  "id": "C013"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Case",
+  "section": "data_model.standard_objects",
+  "id": "C014"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Account",
+  "section": "data_model.standard_objects",
+  "id": "C015"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Contact",
+  "section": "data_model.standard_objects",
+  "id": "C016"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Lead",
+  "section": "data_model.standard_objects",
+  "id": "C017"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Entitlement",
+  "section": "data_model.standard_objects",
+  "id": "C018"
+ },
+ {
+  "categorie": "donnees",
+  "type": "StandardObjectExtension",
+  "api_name": "Knowledge__kav",
+  "section": "data_model.standard_objects",
+  "id": "C019"
+ },
+ {
+  "categorie": "securite",
+  "type": "Role",
+  "api_name": "DH_Responsable_Support",
+  "section": "security_model.role_hierarchy",
+  "id": "C020"
+ },
+ {
+  "categorie": "securite",
+  "type": "Role",
+  "api_name": "DH_Agent_Support",
+  "section": "security_model.role_hierarchy",
+  "id": "C021"
+ },
+ {
+  "categorie": "securite",
+  "type": "Role",
+  "api_name": "Rôles commerciaux existants",
+  "section": "security_model.role_hierarchy",
+  "id": "C022"
+ },
+ {
+  "categorie": "securite",
+  "type": "PublicGroup",
+  "api_name": "Support_Team",
+  "section": "security_model.public_groups",
+  "id": "C023"
+ },
+ {
+  "categorie": "securite",
+  "type": "PublicGroup",
+  "api_name": "Support_Managers",
+  "section": "security_model.public_groups",
+  "id": "C024"
+ },
+ {
+  "categorie": "securite",
+  "type": "PublicGroup",
+  "api_name": "Sales_Team",
+  "section": "security_model.public_groups",
+  "id": "C025"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "Bypass_GDPR_Validation",
+  "section": "security_model.custom_permissions",
+  "autres_sections": [
+   "automation_design.custom_permissions"
+  ],
+  "id": "C026"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "Bypass_Offer_Freeze",
+  "section": "security_model.custom_permissions",
+  "autres_sections": [
+   "automation_design.custom_permissions"
+  ],
+  "id": "C027"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "Bypass_Lead_Qualification_Lock",
+  "section": "security_model.custom_permissions",
+  "id": "C028"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "Validate_AI_Response",
+  "section": "security_model.custom_permissions",
+  "id": "C029"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "Bypass_Case_Validation",
+  "section": "security_model.custom_permissions",
+  "id": "C030"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Support_Agent",
+  "section": "security_model.permission_sets",
+  "id": "C031"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Support_Manager",
+  "section": "security_model.permission_sets",
+  "id": "C032"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Knowledge_Reader",
+  "section": "security_model.permission_sets",
+  "id": "C033"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Knowledge_Author",
+  "section": "security_model.permission_sets",
+  "id": "C034"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Sales_Case_Reader",
+  "section": "security_model.permission_sets",
+  "id": "C035"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Agentforce_Support_Agent",
+  "section": "security_model.permission_sets",
+  "id": "C036"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_GDPR_Batch_Runner",
+  "section": "security_model.permission_sets",
+  "id": "C037"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Lead_Qualification_Bypass",
+  "section": "security_model.permission_sets",
+  "id": "C038"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Email_To_Case_Context",
+  "section": "security_model.permission_sets",
+  "id": "C039"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Bypass_Case_Validation",
+  "section": "security_model.permission_sets",
+  "id": "C040"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSet",
+  "api_name": "DH_Agentforce_Admin",
+  "section": "security_model.permission_sets",
+  "id": "C041"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSetGroup",
+  "api_name": "DH_PSG_Support_Agent",
+  "section": "security_model.permission_set_groups",
+  "id": "C042"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSetGroup",
+  "api_name": "DH_PSG_Support_Manager",
+  "section": "security_model.permission_set_groups",
+  "id": "C043"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSetGroup",
+  "api_name": "DH_PSG_Sales_Reader",
+  "section": "security_model.permission_set_groups",
+  "id": "C044"
+ },
+ {
+  "categorie": "securite",
+  "type": "PermissionSetGroup",
+  "api_name": "DH_PSG_Support_Admin",
+  "section": "security_model.permission_set_groups",
+  "id": "C045"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Case_Share_Demande_Commerciale_Sales",
+  "section": "security_model.sharing_rules",
+  "id": "C046"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Case_Share_Support_Team_Collaboration",
+  "section": "security_model.sharing_rules",
+  "id": "C047"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Case_Share_Escalation_Queue_Managers",
+  "section": "security_model.sharing_rules",
+  "id": "C048"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Guardrail_Violation_Share_Managers",
+  "section": "security_model.sharing_rules",
+  "id": "C049"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Guardrail_Violation_Share_Support_Read",
+  "section": "security_model.sharing_rules",
+  "id": "C050"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "GDPR_Log_Share_Managers",
+  "section": "security_model.sharing_rules",
+  "id": "C051"
+ },
+ {
+  "categorie": "securite",
+  "type": "SharingRule",
+  "api_name": "Send_Block_Log_Share_Managers",
+  "section": "security_model.sharing_rules",
+  "id": "C052"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_Facturation",
+  "section": "queues",
+  "id": "C053"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_Incident_Technique",
+  "section": "queues",
+  "id": "C054"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_Question_Produit",
+  "section": "queues",
+  "id": "C055"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_Demande_Commerciale",
+  "section": "queues",
+  "id": "C056"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_General",
+  "section": "queues",
+  "id": "C057"
+ },
+ {
+  "categorie": "securite",
+  "type": "Queue",
+  "api_name": "Support_Escalade",
+  "section": "queues",
+  "id": "C058"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "DH_Bypass_Case_Validation",
+  "section": "automation_design.custom_permissions",
+  "id": "C059"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "DH_Agentforce_Agent_User",
+  "section": "automation_design.custom_permissions",
+  "id": "C060"
+ },
+ {
+  "categorie": "securite",
+  "type": "CustomPermission",
+  "api_name": "DH_Automation_User",
+  "section": "automation_design.custom_permissions",
+  "id": "C061"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Case_VR_Qualification_Required",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C062"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Case_VR_Offer_Frozen",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C063"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Case_VR_AI_Status_Required_On_Close",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C064"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Case_VR_AI_Rejection_Reason_Required",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C065"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Prevent_Edit_Anonymized_Case",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C066"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Lead_VR_Protect_Qualification",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C067"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Knowledge_VR_Theme_Content_Required",
+  "section": "data_model.standard_objects.validation_rules",
+  "id": "C068"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_BeforeInsert_Intake",
+  "section": "automation_design.flows",
+  "id": "C069"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_BeforeUpdate_Tracking",
+  "section": "automation_design.flows",
+  "id": "C070"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_AfterInsert_Followup",
+  "section": "automation_design.flows",
+  "id": "C071"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_AfterUpdate_SLA_Warning",
+  "section": "automation_design.flows",
+  "id": "C072"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_AfterUpdate_SLA_Breach",
+  "section": "automation_design.flows",
+  "id": "C073"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_AI_Generate_Draft",
+  "section": "automation_design.flows",
+  "id": "C074"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_AI_Draft_Request_Subscriber",
+  "section": "automation_design.flows",
+  "id": "C075"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Send_Block_Log_Subscriber",
+  "section": "automation_design.flows",
+  "id": "C076"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Validate_AI_Response",
+  "section": "automation_design.flows",
+  "id": "C077"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Regenerate_AI_Proposal",
+  "section": "automation_design.flows",
+  "id": "C078"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Summarize_Case",
+  "section": "automation_design.flows",
+  "id": "C079"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Agent_Get_Case_Context",
+  "section": "automation_design.flows",
+  "id": "C080"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Agent_Record_Topic",
+  "section": "automation_design.flows",
+  "id": "C081"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_AI_Forbidden_Commitment_Escalation",
+  "section": "automation_design.flows",
+  "id": "C082"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Prompt_Language_Instruction",
+  "section": "automation_design.flows",
+  "id": "C083"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Link_Contact_Manually",
+  "section": "automation_design.flows",
+  "id": "C084"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_AI_Stuck_Draft_Cleanup",
+  "section": "automation_design.flows",
+  "id": "C085"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_SLA_Milestone_Violation_Action",
+  "section": "automation_design.flows",
+  "id": "C086"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_SLA_Milestone_Warning_80",
+  "section": "automation_design.flows",
+  "id": "C087"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_Case_Offer_Priority_Assignment",
+  "section": "automation_design.flows",
+  "id": "C088"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "Flow",
+  "api_name": "DH_CaseMilestone_Completion_Tracking",
+  "section": "automation_design.flows",
+  "id": "C089"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexTrigger",
+  "api_name": "EmailMessageTrigger",
+  "section": "automation_design.apex_triggers",
+  "id": "C090"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexTrigger",
+  "api_name": "CaseCommentTrigger",
+  "section": "automation_design.apex_triggers",
+  "id": "C091"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexTrigger",
+  "api_name": "ContentDocumentLinkTrigger",
+  "section": "automation_design.apex_triggers",
+  "id": "C092"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CaseMilestoneCompletionService",
+  "section": "automation_design.apex_classes",
+  "id": "C093"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "KnowledgeSearchAction",
+  "section": "automation_design.apex_classes",
+  "id": "C094"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CustomerOfferAction",
+  "section": "automation_design.apex_classes",
+  "id": "C095"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "ResponseProposalAction",
+  "section": "automation_design.apex_classes",
+  "id": "C096"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "AIGuardrailValidator",
+  "section": "automation_design.apex_classes",
+  "id": "C097"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CaseClassificationAction",
+  "section": "automation_design.apex_classes",
+  "id": "C098"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "AIProposalHashAction",
+  "section": "automation_design.apex_classes",
+  "id": "C099"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CaseEmailDefaultsHandler",
+  "section": "automation_design.apex_classes",
+  "id": "C100"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CaseAnonymizationBatch",
+  "section": "automation_design.apex_classes",
+  "id": "C101"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "CaseAnonymizationScheduler",
+  "section": "automation_design.apex_classes",
+  "id": "C102"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "DH_CaseEntitlementService",
+  "section": "automation_design.apex_classes",
+  "id": "C103"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ApexClass",
+  "api_name": "DH_CaseEntitlementServiceTest",
+  "section": "automation_design.apex_classes",
+  "id": "C104"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ScheduledJob",
+  "api_name": "CaseAnonymizationScheduler",
+  "section": "automation_design.scheduled_jobs",
+  "id": "C105"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ScheduledJob",
+  "api_name": "CaseAnonymizationBatch",
+  "section": "automation_design.scheduled_jobs",
+  "id": "C106"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ScheduledJob",
+  "api_name": "DH_AI_Stuck_Draft_Cleanup",
+  "section": "automation_design.scheduled_jobs",
+  "id": "C107"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "PlatformEvent",
+  "api_name": "DH_Send_Block__e",
+  "section": "automation_design.platform_events",
+  "id": "C108"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "PlatformEvent",
+  "api_name": "DH_AI_Draft_Request__e",
+  "section": "automation_design.platform_events",
+  "id": "C109"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "ValidationRule",
+  "api_name": "Case_Closed_Requires_Resolution",
+  "section": "automation_design.validation_rules",
+  "id": "C110"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "CustomNotificationType",
+  "api_name": "DH_SLA_Alert",
+  "section": "automation_design.custom_notification_types",
+  "id": "C111"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EmailServicesAddress",
+  "api_name": "DH_Support_EmailToCase",
+  "section": "automation_design.email_services_addresses",
+  "id": "C112"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EntitlementProcess",
+  "api_name": "DH_SLA_Free",
+  "section": "automation_design.entitlement_configuration",
+  "id": "C113"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EntitlementProcess",
+  "api_name": "DH_SLA_Pro",
+  "section": "automation_design.entitlement_configuration",
+  "id": "C114"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EntitlementProcess",
+  "api_name": "DH_SLA_Team",
+  "section": "automation_design.entitlement_configuration",
+  "id": "C115"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EntitlementProcess",
+  "api_name": "DH_SLA_Enterprise",
+  "section": "automation_design.entitlement_configuration",
+  "id": "C116"
+ },
+ {
+  "categorie": "automatisations",
+  "type": "EntitlementProcess",
+  "api_name": "DH_SLA_Enterprise_Bloquant",
+  "section": "automation_design.entitlement_configuration",
+  "id": "C117"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPromptTemplate",
+  "api_name": "DH_Case_Summary",
+  "section": "automation_design.agentforce_metadata.gen_ai_prompt_templates",
+  "id": "C118"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPromptTemplate",
+  "api_name": "DH_Draft_Reply",
+  "section": "automation_design.agentforce_metadata.gen_ai_prompt_templates",
+  "id": "C119"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPromptTemplate",
+  "api_name": "DH_Case_Classification",
+  "section": "automation_design.agentforce_metadata.gen_ai_prompt_templates",
+  "id": "C120"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Lire_Offre_Client",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C121"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Rechercher_Articles_Knowledge",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C122"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Recuperer_Contexte_Requete",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C123"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Rediger_Proposition",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C124"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Enregistrer_Proposition_Reponse",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C125"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Escalader_Engagement_Interdit",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C126"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiFunction",
+  "api_name": "Enregistrer_Sujet_Actif",
+  "section": "automation_design.agentforce_metadata.gen_ai_functions",
+  "id": "C127"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPlugin",
+  "api_name": "DH_Topic_Facturation",
+  "section": "automation_design.agentforce_metadata.gen_ai_plugins",
+  "id": "C128"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPlugin",
+  "api_name": "DH_Topic_Incident_Technique",
+  "section": "automation_design.agentforce_metadata.gen_ai_plugins",
+  "id": "C129"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPlugin",
+  "api_name": "DH_Topic_Question_Produit",
+  "section": "automation_design.agentforce_metadata.gen_ai_plugins",
+  "id": "C130"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPlugin",
+  "api_name": "DH_Topic_Demande_Commerciale",
+  "section": "automation_design.agentforce_metadata.gen_ai_plugins",
+  "id": "C131"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "GenAiPlannerBundle",
+  "api_name": "DH_Support_Agent",
+  "section": "automation_design.agentforce_metadata.gen_ai_planner_bundle",
+  "id": "C132"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "AiAuthoringBundle",
+  "api_name": "DH_Support_Agent",
+  "section": "automation_design.agentforce_metadata.ai_authoring_bundle",
+  "id": "C133"
+ },
+ {
+  "categorie": "agentforce",
+  "type": "AiEvaluationDefinition",
+  "api_name": "DH_Support_Agent_Tests",
+  "section": "automation_design.agentforce_metadata.ai_evaluation_definition",
+  "id": "C134"
+ },
+ {
+  "categorie": "interface",
+  "type": "LightningApp",
+  "api_name": "DH_Support_Console",
+  "section": "ui_components.lightning_apps",
+  "id": "C135"
+ },
+ {
+  "categorie": "interface",
+  "type": "LightningApp",
+  "api_name": "DH_Support_Admin",
+  "section": "ui_components.lightning_apps",
+  "id": "C136"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_Case_Record_Page",
+  "section": "ui_components.lightning_pages",
+  "id": "C137"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_Case_Sales_Record_Page",
+  "section": "ui_components.lightning_pages",
+  "id": "C138"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_Support_Home",
+  "section": "ui_components.lightning_pages",
+  "id": "C139"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_Case_Routing_Rule_Record_Page",
+  "section": "ui_components.lightning_pages",
+  "id": "C140"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_Knowledge_Record_Page",
+  "section": "ui_components.lightning_pages",
+  "id": "C141"
+ },
+ {
+  "categorie": "interface",
+  "type": "FlexiPage",
+  "api_name": "DH_AI_Guardrail_Violation_Record_Page",
+  "section": "ui_components.lightning_pages",
+  "id": "C142"
+ },
+ {
+  "categorie": "interface",
+  "type": "LWC",
+  "api_name": "dhAiProposalPanel",
+  "section": "ui_components.lwc_components",
+  "id": "C143"
+ },
+ {
+  "categorie": "interface",
+  "type": "LWC",
+  "api_name": "dhCaseAlertsBanner",
+  "section": "ui_components.lwc_components",
+  "id": "C144"
+ },
+ {
+  "categorie": "interface",
+  "type": "LWC",
+  "api_name": "dhAiAdoptionTile",
+  "section": "ui_components.lwc_components",
+  "id": "C145"
+ },
+ {
+  "categorie": "interface",
+  "type": "QuickAction",
+  "api_name": "Case.DH_Validate_AI_Response",
+  "section": "ui_components.quick_actions",
+  "id": "C146"
+ },
+ {
+  "categorie": "interface",
+  "type": "QuickAction",
+  "api_name": "Case.DH_Regenerate_AI_Proposal",
+  "section": "ui_components.quick_actions",
+  "id": "C147"
+ },
+ {
+  "categorie": "interface",
+  "type": "QuickAction",
+  "api_name": "Case.DH_Summarize_Case",
+  "section": "ui_components.quick_actions",
+  "id": "C148"
+ },
+ {
+  "categorie": "interface",
+  "type": "QuickAction",
+  "api_name": "Case.DH_Link_Contact",
+  "section": "ui_components.quick_actions",
+  "id": "C149"
+ },
+ {
+  "categorie": "interface",
+  "type": "QuickAction",
+  "api_name": "Case.SendEmail",
+  "section": "ui_components.quick_actions",
+  "id": "C150"
+ },
+ {
+  "categorie": "interface",
+  "type": "ReportType",
+  "api_name": "DH_Cases_With_Milestones",
+  "section": "reporting.custom_report_types",
+  "id": "C151"
+ },
+ {
+  "categorie": "interface",
+  "type": "ReportType",
+  "api_name": "DH_Cases_With_SLA_Breaches",
+  "section": "reporting.custom_report_types",
+  "id": "C152"
+ },
+ {
+  "categorie": "interface",
+  "type": "ReportType",
+  "api_name": "DH_Guardrail_Violations",
+  "section": "reporting.custom_report_types",
+  "id": "C153"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Open_Cases_By_Queue_Offer",
+  "section": "reporting.reports",
+  "id": "C154"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_SLA_Performance_By_Offer",
+  "section": "reporting.reports",
+  "id": "C155"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Avg_First_Response_Time",
+  "section": "reporting.reports",
+  "id": "C156"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Cases_By_Category_30D",
+  "section": "reporting.reports",
+  "id": "C157"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_AI_Acceptance_Rate",
+  "section": "reporting.reports",
+  "id": "C158"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Routing_Accuracy",
+  "section": "reporting.reports",
+  "id": "C159"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Cases_To_Link",
+  "section": "reporting.reports",
+  "id": "C160"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_SLA_Breaches_By_Offer_Queue",
+  "section": "reporting.reports",
+  "id": "C161"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_AI_Classification_Accuracy",
+  "section": "reporting.reports",
+  "id": "C162"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_AI_Guardrail_Violations",
+  "section": "reporting.reports",
+  "id": "C163"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_AI_Send_Blocks",
+  "section": "reporting.reports",
+  "id": "C164"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_GDPR_Anonymization_Log",
+  "section": "reporting.reports",
+  "id": "C165"
+ },
+ {
+  "categorie": "interface",
+  "type": "Report",
+  "api_name": "DH_Sales_Requests_Open",
+  "section": "reporting.reports",
+  "id": "C166"
+ },
+ {
+  "categorie": "interface",
+  "type": "Dashboard",
+  "api_name": "DH_Support_Dashboard",
+  "section": "reporting.dashboards",
+  "id": "C167"
+ },
+ {
+  "categorie": "interface",
+  "type": "Dashboard",
+  "api_name": "DH_AI_Compliance_Dashboard",
+  "section": "reporting.dashboards",
+  "id": "C168"
+ },
+ {
+  "categorie": "interface",
+  "type": "ListView",
+  "api_name": "DH_Cases_To_Link",
+  "section": "reporting.list_views",
+  "id": "C169"
+ },
+ {
+  "categorie": "interface",
+  "type": "ListView",
+  "api_name": "DH_Sales_Requests",
+  "section": "reporting.list_views",
+  "id": "C170"
+ },
+ {
+  "categorie": "interface",
+  "type": "ListView",
+  "api_name": "DH_AI_Pending_Validation",
+  "section": "reporting.list_views",
+  "id": "C171"
+ },
+ {
+  "categorie": "interface",
+  "type": "ListView",
+  "api_name": "DH_Escalated",
+  "section": "reporting.list_views",
+  "id": "C172"
+ }
+]
