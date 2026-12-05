@@ -142,7 +142,11 @@ def test_palier_resolu_pour_les_tours_openui(client, db_session, interrupteur):
 
 
 def test_interrupteur_coupe_ni_partie_variable_ni_palier_ni_contexte(client, db_session, interrupteur):
-    """Contrôle négatif : interrupteur coupé, le chat reste celui d'avant (référence du lot B)."""
+    """Contrôle négatif : interrupteur coupé, pas de découpage cache ni de palier (lot B2).
+
+    Mission F1 — F1.5 (05/12/2026) : le contexte du projet borné est désormais donné à
+    tous les agents, interrupteur coupé compris (fin du prompt système, pas de partie
+    variable) ; il n'entre jamais dans le prompt utilisateur."""
     t = _tenant(db_session, "b2-off")
     _projet_avec_donnees(db_session, t)
     _authentifier(t["user"])
@@ -150,7 +154,7 @@ def test_interrupteur_coupe_ni_partie_variable_ni_palier_ni_contexte(client, db_
     assert _chat(client, t, "sophie", "Bonjour Sophie", llm).status_code == 200
     appel = _appel(llm)
     assert "system_prompt_variable" not in appel and "subscription_tier" not in appel
-    assert "BR-001" not in appel["system_prompt"] and "PME de formation" not in appel["system_prompt"]
+    assert "BR-001" in appel["system_prompt"] and "PME de formation" in appel["system_prompt"]
     assert "BR-001" not in appel["prompt"]
 
 

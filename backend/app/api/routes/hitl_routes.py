@@ -214,6 +214,13 @@ def _tour_agent(
     except ValueError as exc:  # valeur inconnue de DH_OPENUI_CHAT : refusée, pas devinée
         raise _refus_openui(exc)
     options_llm: dict = {}
+    if not openui:
+        # F1.5 : tout agent du chat reçoit l'état réel, les faits établis et la consigne
+        # « je ne sais pas » — pas seulement Sophie et Marcus avec l'interrupteur OpenUI.
+        from app.services import contexte_projet_chat
+
+        contexte = contexte_projet_chat.construire(db, project, execution_id, agent_id)
+        system_prompt = f"{system_prompt}\n\n## {openui_chat.ENTETE_CONTEXTE}\n{contexte.texte}"
     if openui:
         # Avant l'appel LLM : une réponse qu'on ne pourrait pas contrôler ne se facture pas.
         try:

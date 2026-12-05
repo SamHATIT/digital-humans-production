@@ -42,6 +42,22 @@ CARACTERES_PAR_JETON = 4
 
 LIVRABLE_CONCEPTION = "architect_solution_design"
 
+# ── F1.5 (mission F1, 05/12/2026) : chat ancré pour TOUS les agents ─────────
+ENTETE_ETAT = "ÉTAT RÉEL DE L'EXÉCUTION"
+AUCUNE_DEGRADATION = "Dégradations tracées : aucune."
+CONSIGNE_JE_NE_SAIS_PAS = (
+    "Consigne : réponds uniquement à partir de l'état réel et du contexte ci-dessus. Si une "
+    "information n'y figure pas, réponds « je ne sais pas » ou « je n'ai pas cette information » ; "
+    "ne déduis pas, n'invente ni état, ni résultat, ni problème, ni absence de problème."
+)
+PLAFOND_FAITS = 6000
+#: Agent du chat → clé de l'agent dans le pipeline (`agent_execution_status`).
+AGENT_PIPELINE = {
+    "sophie": "pm", "olivia": "ba", "emma": "research_analyst", "marcus": "architect",
+    "diego": "apex", "zara": "lwc", "raj": "admin", "elena": "qa", "jordan": "devops",
+    "aisha": "data", "lucas": "trainer",
+}
+
 
 @dataclass
 class ContexteProjet:
@@ -139,7 +155,16 @@ def _conception(db: Session, execution_id: int, troncatures: list[str]) -> str:
         parties.append(f"Titre : {_couper(contenu['title'], 200)}")
     parties.append(f"Objets standard : {_objets(modele.get('standard_objects'))}")
     parties.append(f"Objets personnalisés : {_objets(modele.get('custom_objects'))}")
-    decisions = [d for d in (contenu.get("design_principles") or []) if isinstance(d, str)]
+    # F1.5 : les décisions d'architecture (AD-xx) n'arrivaient jamais au chat, et
+    # `design_principles` était lu à la racine alors qu'il est sous `automation_design`.
+    ads = [a for a in (modele.get("architecture_decisions") or []) if isinstance(a, dict)]
+    if ads:
+        parties.append("Décisions d'architecture :")
+        parties += [f"- {a.get('id', '?')} {a.get('topic', '')} : "
+                    f"{_couper(str(a.get('decision', '')), LONGUEUR_DECISION)}" for a in ads]
+    principes = contenu.get("design_principles") or (contenu.get("automation_design") or {}).get(
+        "design_principles") or []
+    decisions = [d for d in principes if isinstance(d, str)]
     if decisions:
         parties.append("Décisions de conception :")
         parties += [f"- {_couper(d, LONGUEUR_DECISION)}" for d in decisions]
@@ -157,16 +182,78 @@ def _conception(db: Session, execution_id: int, troncatures: list[str]) -> str:
     return texte
 
 
+def _etat(db: Session, execution_id: int, agent_id: str) -> str:
+    """F1.5 — état réel de l'exécution, lu en base au moment du tour."""
+    from datetime import datetime, timezone
+
+    from app.models.execution import Execution
+
+    ex = db.query(Execution).filter(Execution.id == execution_id).first()
+    if ex is None:
+        return f"{ENTETE_ETAT} : exécution {execution_id} introuvable — état inconnu."
+    statut = getattr(ex.status, "value", ex.status)
+    lignes = [
+        f"{ENTETE_ETAT} {execution_id} (lu en base le "
+        f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC) :",
+        f"- statut : {statut} ; état : {ex.execution_state or 'inconnu'} ; agent en cours : "
+        f"{ex.current_agent or 'aucun'} ; progression : {ex.progress if ex.progress is not None else '?'} % ; "
+        f"dernière phase terminée : {ex.last_completed_phase or 'aucune'}",
+    ]
+    statuts = ex.agent_execution_status or {}
+    soi = AGENT_PIPELINE.get(agent_id)
+    if statuts:
+        lignes.append("- agents :")
+        for cle, st in statuts.items():
+            if not isinstance(st, dict):
+                continue
+            marque = " (toi)" if cle == soi else ""
+            message = f" — « {_couper(str(st.get('message') or ''), 160)} »" if st.get("message") else ""
+            lignes.append(f"  - {cle}{marque} : {st.get('state', '?')}, {st.get('progress', '?')} %{message}")
+    else:
+        lignes.append("- agents : aucun statut enregistré.")
+    if soi and soi not in statuts:
+        lignes.append(f"- toi ({soi}) : aucun statut enregistré pour cette exécution.")
+    if ex.pending_validation:
+        porte = ex.pending_validation.get("gate") if isinstance(ex.pending_validation, dict) else None
+        lignes.append(f"- validation en attente : {porte or 'oui'}")
+    degradations = [d for d in (ex.degraded or []) if isinstance(d, dict)]
+    if degradations:
+        lignes.append("- dégradations tracées :")
+        lignes += [f"  - {d.get('motif')} : {_couper(str(d.get('detail') or ''), 300)}" for d in degradations]
+    else:
+        lignes.append(f"- {AUCUNE_DEGRADATION}")
+    return "\n".join(lignes)
+
+
+def _faits(db: Session, project, execution_id: int, troncatures: list[str]) -> str:
+    """F1.4/F1.5 — faits établis du projet (registre), retours du client compris."""
+    from app.services import registre_projet
+
+    bloc = registre_projet.bloc_prompt(
+        registre_projet.construire(db, project.id, execution_id), avec_retours_client=True)
+    if not bloc:
+        return f"{registre_projet.ENTETE} : aucun fait établi pour ce projet."
+    if len(bloc) > PLAFOND_FAITS:
+        reste = len(bloc) - PLAFOND_FAITS
+        troncatures.append(f"faits établis : {reste} caractères sur {len(bloc)} non montrés")
+        bloc = bloc[:PLAFOND_FAITS] + f"\n[… faits tronqués : {reste} caractères sur {len(bloc)} non montrés]"
+    return bloc
+
+
 def construire(db: Session, project, execution_id: int, agent_id: str) -> ContexteProjet:
-    """Contexte borné et mesuré pour ``agent_id`` (sophie ou marcus)."""
+    """Contexte borné et mesuré pour ``agent_id`` (tout agent du chat, F1.5)."""
     troncatures: list[str] = []
     if agent_id == "sophie":
         parties = [_brief(project, troncatures), _exigences(db, project.id, execution_id, troncatures)]
     elif agent_id == "marcus":
         parties = [_exigences(db, project.id, execution_id, troncatures),
                    _conception(db, execution_id, troncatures)]
+    elif agent_id in AGENT_PIPELINE:
+        parties = [_brief(project, troncatures), _exigences(db, project.id, execution_id, troncatures)]
     else:
         raise ValueError(f"contexte du projet non défini pour l'agent {agent_id!r}")
+    parties += [_etat(db, execution_id, agent_id), _faits(db, project, execution_id, troncatures),
+                CONSIGNE_JE_NE_SAIS_PAS]
     texte = "\n\n".join(parties)
     caracteres = len(texte)
     contexte = ContexteProjet(

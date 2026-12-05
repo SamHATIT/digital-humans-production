@@ -180,10 +180,29 @@ def _scenarios(client, db, t, llm_factory):
 # 1. Contrôle négatif : interrupteur coupé → prompt identique à l'octet
 # --------------------------------------------------------------------------
 
+#: Mission F1 — F1.5 (05/12/2026) : le chat est ancré pour tous les agents, interrupteur
+#: coupé compris (état réel, faits établis, consigne « je ne sais pas »). Ce bloc est
+#: AJOUTÉ à la fin du prompt système ; tout ce qui le précède reste identique à
+#: l'octet à la référence du lot B, et il ne contient rien d'OpenUI.
+SEPARATEUR_F15 = "\n\n## CONTEXTE DU PROJET\n"
+
+
+def _sans_ancrage_f15(sorties: dict) -> dict:
+    from app.services import contexte_projet_chat as cpc
+    propres = {}
+    for cle, s in sorties.items():
+        avant, sep, bloc = s["system_prompt"].partition(SEPARATEUR_F15)
+        assert sep, f"{cle} : bloc F1.5 absent"
+        assert cpc.ENTETE_ETAT in bloc and cpc.CONSIGNE_JE_NE_SAIS_PAS in bloc
+        assert "openui" not in bloc.lower()
+        propres[cle] = dict(s, system_prompt=avant)
+    return propres
+
+
 def test_interrupteur_coupe_prompt_identique_a_l_octet_a_la_reference(client, db_session, interrupteur):
     t = _tenant(db_session, "ref")
     _authentifier(t["user"])
-    sorties = _scenarios(client, db_session, t, lambda: _LLM("Réponse simple."))
+    sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
     if os.environ.get("LOTB_ECRIRE_REFERENCE") == "1":
         REFERENCE.parent.mkdir(exist_ok=True)
         REFERENCE.write_text(json.dumps(sorties, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -201,7 +220,7 @@ def test_valeurs_explicites_de_coupure_donnent_la_reference(client, db_session, 
     interrupteur(valeur)
     t = _tenant(db_session, f"off{valeur or 'vide'}")
     _authentifier(t["user"])
-    sorties = _scenarios(client, db_session, t, lambda: _LLM("Réponse simple."))
+    sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
     assert sorties == json.loads(REFERENCE.read_text(encoding="utf-8"))
 
 
