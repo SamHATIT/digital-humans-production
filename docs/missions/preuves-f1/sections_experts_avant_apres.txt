@@ -1,0 +1,68 @@
+# F1 — sections des experts : avant (livrables d'origine de 196) et après (rejeu Sonnet de Jordan)
+# outil : docs/missions/preuves-f1/sections_expert.py (analyse le JSON dans le markdown)
+
+=== rejeu/avant_1226_data_data_specifications.json
+sections de premier niveau : 10
+  artifact_id                              str    8
+  title                                    str    55
+  hypotheses_et_points_a_confirmer         list   6
+  data_assessment                          dict   2
+  migration_strategy                       dict   3
+  field_mapping                            list   9
+  data_cleansing_rules                     list   11
+  validation_plan                          dict   2
+  rollback_strategy                        dict   3
+  integration_specs                        list   8
+valeurs vides ou à 0 : 14
+   $.data_assessment.target_objects[0].load_order 0
+   $.migration_strategy.phases[0].phase 0
+   $.field_mapping[6].mappings[1].notes ''
+   $.field_mapping[6].mappings[9].notes ''
+   $.field_mapping[6].mappings[16].notes ''
+   $.field_mapping[7].mappings[1].notes ''
+   $.field_mapping[7].mappings[2].notes ''
+   $.field_mapping[7].mappings[4].notes ''
+   $.field_mapping[7].mappings[5].notes ''
+   $.field_mapping[8].mappings[0].notes ''
+   $.validation_plan.post_migration[1].expected '0'
+   $.validation_plan.post_migration[7].expected '0'
+
+=== rejeu/avant_1227_trainer_trainer_specifications.json
+sections de premier niveau : 2
+  raw_content                              str    34577
+  parse_error                              bool   True
+valeurs vides ou à 0 : 0
+
+=== rejeu/avant_1228_qa_qa_specifications.json
+sections de premier niveau : 9
+  artifact_id                              str    6
+  title                                    str    85
+  input_limitations                        dict   3
+  test_strategy                            dict   4
+  traceability_matrix                      list   37
+  test_cases                               list   57
+  test_data_strategy                       dict   3
+  automation_plan                          dict   3
+  risk_assessment                          list   20
+valeurs vides ou à 0 : 0
+
+=== rejeu/avant_1229_devops_devops_specifications.json
+JSON NON ANALYSABLE : Expecting ',' delimiter: line 196 column 6 (char 16152)
+
+=== sonnet/expert_devops.json
+sections de premier niveau : 13
+  artifact_id                              str    10
+  title                                    str    102
+  hypotheses_et_perimetre                  dict   5
+  environment_strategy                     dict   2
+  metadata_inventory                       list   30
+  deployment_sequence                      list   11
+  post_deployment_steps                    list   6
+  manual_steps                             list   8
+  ci_cd_pipeline                           dict   6
+  rollback_plan                            dict   4
+  monitoring                               dict   2
+  open_issues_impacting_deployment         list   12
+  missing_inputs                           list   7
+valeurs vides ou à 0 : 1
+   $.deployment_sequence[0].phase 0

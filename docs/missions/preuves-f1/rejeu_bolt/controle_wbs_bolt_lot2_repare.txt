@@ -1,0 +1,12 @@
+# Rejeu Bolt du WBS (exécution 196), 2026-12-05 UTC
+# Code de production : ÉCHEC « lot 2 illisible », le WBS n'est pas assemblé (issue c, voulu).
+# Cause : JSON du lot 2 mal formé par Bolt ; il manque un } (ligne 233, col. 13 : « Expecting ',' delimiter »).
+# Mesure ANNEXE, hors code de production : le } est ajouté à la main dans une copie, puis assembler() et tools/controle_wbs.py --fichiers.
+
+WBS : 168 tâches, 28 phases
+  flow                    21/21 
+  Apex class/trigger      15/15 
+  prompt template          3/3  
+  LWC                      3/3  
+  Agentforce metadata     13/13 
+COMPLET

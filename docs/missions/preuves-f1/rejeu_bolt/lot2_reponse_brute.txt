@@ -1,0 +1,612 @@
+{
+  "artifact_id": "WBS-LOT2-001",
+  "title": "Work Breakdown Structure — Lot 2 : Fondations — Modèle de sécurité, files et intégrations",
+  "phases": [
+    {
+      "id": "PHASE-L2-01",
+      "name": "Fondations — Modèle de données et sécurité",
+      "duration_weeks": 2,
+      "entry_criteria": "Scratch Org provisionné, projet SFDX initialisé",
+      "exit_criteria": "Tous les objets déployés, les requêtes SOQL retournent le schéma attendu",
+      "tasks": [
+        {
+          "id": "L2-001",
+          "name": "Créer l'objet Case_Routing_Rule__c avec ses champs de routage",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-001-01", "UC-003-01", "UC-003-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "label": "Règle de routage de requête",
+            "sharing_model": "Public Read Only",
+            "fields": [
+              {"api_name": "Keyword__c", "type": "Text(255)", "required": true},
+              {"api_name": "Target_Category__c", "type": "Picklist", "values": ["Facturation et crédits", "Incident technique", "Question produit", "Demande commerciale", "Autre"], "required": true},
+              {"api_name": "Target_Queue__c", "type": "Text(255)", "required": true},
+              {"api_name": "Target_Priority__c", "type": "Number", "required": true},
+              {"api_name": "Applicable_Offer__c", "type": "Text(255)", "required": false},
+              {"api_name": "Priority_Order__c", "type": "Number", "required": true},
+              {"api_name": "Is_Active__c", "type": "Checkbox", "required": true}
+            ],
+            "indexes": [],
+            "page_layout": "Default avec regroupement des champs par section"
+          },
+          "deliverables": ["Objet Case_Routing_Rule__c déployé avec 7 champs", "Page layout configuré"],
+          "validation_criteria": [
+            "DONE WHEN: Case_Routing_Rule__c visible dans Object Manager avec les 7 champs et types attendus",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL"
+        },
+        {
+          "id": "L2-002",
+          "name": "Créer l'objet SLA_Breach__c pour le suivi des violations SLA",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-012-01", "UC-016-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "SLA_Breach__c",
+            "label": "Violation SLA",
+            "sharing_model": "Controlled by Parent",
+            "fields": [
+              {"api_name": "Case__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Breach_Type__c", "type": "Picklist", "values": ["Première réponse", "Résolution", "Escalade"], "required": true},
+              {"api_name": "Breach_Date__c", "type": "DateTime", "required": true},
+              {"api_name": "Is_Resolved__c", "type": "Checkbox", "required": true}
+            ],
+            "indexes": [],
+            "page_layout": "Default avec regroupement des champs par section"
+          },
+          "deliverables": ["Objet SLA_Breach__c déployé avec 4 champs", "Page layout configuré"],
+          "validation_criteria": [
+            "DONE WHEN: SLA_Breach__c visible dans Object Manager avec les 4 champs et types attendus",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL"
+        },
+        {
+          "id": "L2-003",
+          "name": "Créer l'objet AI_Send_Block_Log__c pour le journal des blocages d'envoi",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-016-01", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Send_Block_Log__c",
+            "label": "Journal de blocage d'envoi IA",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "Case__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Block_Reason__c", "type": "Text(255)", "required": true},
+              {"api_name": "Blocked_At__c", "type": "DateTime", "required": true},
+              {"api_name": "Blocked_By__c", "type": "Text(255)", "required": true}
+            ],
+            "indexes": [],
+            "page_layout": "Default avec regroupement des champs par section"
+          },
+          "deliverables": ["Objet AI_Send_Block_Log__c déployé avec 4 champs", "Page layout configuré"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Send_Block_Log__c visible dans Object Manager avec les 4 champs et types attendus",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL"
+        },
+        {
+          "id": "L2-004",
+          "name": "Créer l'objet AI_Guardrail_Violation__c pour les violations de garde-fous",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-017-03", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Guardrail_Violation__c",
+            "label": "Violation de garde-fous IA",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "Case__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Violation_Type__c", "type": "Picklist", "values": ["Données personnelles", "Engagement interdit", "Promesse non tenable", "Autre"], "required": true},
+              {"api_name": "Blocked_Response__c", "type": "LongTextArea(32000)", "required": true},
+              {"api_name": "Review_Status__c", "type": "Picklist", "values": ["À revoir", "Approuvé", "Rejeté"], "required": true},
+              {"api_name": "Reviewed_By__c", "type": "Lookup(User)", "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "Default avec regroupement des champs par section"
+          },
+          "deliverables": ["Objet AI_Guardrail_Violation__c déployé avec 5 champs", "Page layout configuré"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Guardrail_Violation__c visible dans Object Manager avec les 5 champs et types attendus",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL"
+        },
+        {
+          "id": "L2-005",
+          "name": "Créer l'objet GDPR_Anonymization_Log__c pour le journal d'anonymisation RGPD",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GDPR_Anonymization_Log__c",
+            "label": "Journal d'anonymisation RGPD",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "Case__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Anonymized_At__c", "type": "DateTime", "required": true},
+              {"api_name": "Anonymized_By__c", "type": "Lookup(User)", "required": true},
+              {"api_name": "Status__c", "type": "Picklist", "values": ["En cours", "Terminé", "Échec"], "required": true}
+            ],
+            "indexes": [],
+            "page_layout": "Default avec regroupement des champs par section"
+          },
+          "deliverables": ["Objet GDPR_Anonymization_Log__c déployé avec 4 champs", "Page layout configuré"],
+          "validation_criteria": [
+            "DONE WHEN: GDPR_Anonymization_Log__c visible dans Object Manager avec les 4 champs et types attendus",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL"
+        },
+        {
+          "id": "L2-006",
+          "name": "Créer les Custom Metadata Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-001-01", "UC-012-01", "UC-016-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L2-001", "L2-002"],
+          "priority": "P1",
+          "implementation_spec": {
+            "custom_metadata_types": [
+              {"api_name": "Offer_Priority__mdt", "label": "Priorité d'offre", "fields": [{"api_name": "Priority__c", "type": "Number"}, {"api_name": "Offer__c", "type": "Text(255)"}]},
+              {"api_name": "Parametre_SLA__mdt", "label": "Paramètre SLA", "fields": [{"api_name": "SLA_Type__c", "type": "Text(255)"}, {"api_name": "Hours__c", "type": "Number"}]},
+              {"api_name": "Support_Queue_Setting__mdt", "label": "Paramètre file support", "fields": [{"api_name": "Queue_Name__c", "type": "Text(255)"}, {"api_name": "Category__c", "type": "Text(255)"}]},
+              {"api_name": "AI_Guardrail_Rule__mdt", "label": "Règle de garde-fous IA", "fields": [{"api_name": "Rule_Name__c", "type": "Text(255)"}, {"api_name": "Pattern__c", "type": "Text(255)"}]},
+              {"api_name": "Lead_Qualification_Settings__mdt", "label": "Paramètres qualification piste", "fields": [{"api_name": "Threshold__c", "type": "Number"}, {"api_name": "Tier__c", "type": "Text(255)"}]}
+            ],
+            "indexes": [],
+            "page_layout": "Default"
+          },
+          "deliverables": ["5 types de métadonnées personnalisés déployés avec leurs champs", "Valeurs de jeu initiales configurées"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les Custom Metadata Types visibles dans Setup avec les champs définis",
+            "VERIFIED BY: force:source:retrieve, vérification du XML de métadonnées"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-007",
+          "name": "Configurer les rôles DH_Responsable_Support et DH_Agent_Support",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-31"],
+          "uc_refs": ["UC-025-01", "UC-025-02", "UC-006-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "roles": [
+              {"api_name": "DH_Responsable_Support", "label": "Responsable du support", "parent": "Rôle de direction existant (à confirmer lors de l'audit de l'org)"},
+              {"api_name": "DH_Agent_Support", "label": "Agent de support", "parent": "DH_Responsable_Support"}
+            ],
+            "description": "Hiérarchie de rôles pour le support. Le responsable voit et modifie les requêtes de ses agents via la hiérarchie (Grant Access Using Hierarchies activé sur Case)."
+          },
+          "deliverables": ["2 rôles créés dans la hiérarchie", "DH_Agent_Support parent de DH_Responsable_Support"],
+          "validation_criteria": [
+            "DONE WHEN: Les 2 rôles existent dans Setup > Gérer > Rôles avec la hiérarchie correcte",
+            "VERIFIED BY: Vérification de la hiérarchie des rôles dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-008",
+          "name": "Créer les groupes publics Support_Team, Support_Managers et Sales_Team",
+          "task_type": "config_sharing",
+          "gap_refs": ["GAP-001-31"],
+          "uc_refs": ["UC-025-01", "UC-025-02", "UC-006-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "public_groups": [
+              {"api_name": "Support_Team", "label": "Équipe support", "members": ["Rôle DH_Agent_Support", "Rôle DH_Responsable_Support"]},
+              {"api_name": "Support_Managers", "label": "Responsables du support", "members": ["Rôle DH_Responsable_Support"]},
+              {"api_name": "Sales_Team", "label": "Équipe commerciale", "members": ["Rôles commerciaux existants (avec subordonnés)"]
+            ],
+            "description": "Groupes publics pour la collaboration support, l'escalade et la lecture commerciale."
+          },
+          "deliverables": ["3 groupes publics créés avec les membres définis"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 groupes publics existent dans Setup > Gérer > Groupes publics avec les membres corrects",
+            "VERIFIED BY: Vérification des membres de chaque groupe dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-009",
+          "name": "Configurer les OWD Case, Account, Contact et objets personnalisés",
+          "task_type": "config_sharing",
+          "gap_refs": ["GAP-001-31"],
+          "uc_refs": ["UC-025-01", "UC-025-02", "UC-006-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "owd_settings": [
+              {"object": "Case", "internal": "Private", "external": "Private", "grant_access_using_hierarchies": true},
+              {"object": "Account", "internal": "Inchangé (valeur existante de l'org, à documenter lors de l'audit)", "external": "Private", "grant_access_using_hierarchies": true},
+              {"object": "Contact", "internal": "Controlled by Parent", "external": "Controlled by Parent", "grant_access_using_hierarchies": true},
+              {"object": "Case_Routing_Rule__c", "internal": "Public Read Only", "external": "Private", "grant_access_using_hierarchies": true},
+              {"object": "SLA_Breach__c", "internal": "Controlled by Parent", "external": "Controlled by Parent", "grant_access_using_hierarchies": true},
+              {"object": "AI_Send_Block_Log__c", "internal": "Private", "external": "Private", "grant_access_using_hierarchies": true},
+              {"object": "AI_Guardrail_Violation__c", "internal": "Private", "external": "Private", "grant_access_using_hierarchies": true},
+              {"object": "GDPR_Anonymization_Log__c", "internal": "Private", "external": "Private", "grant_access_using_hierarchies": true}
+            ],
+            "description": "Configuration des OWD selon l'architecture de sécurité. Documenter l'OWD réel de Account et le rôle de direction parent lors de l'audit."
+          },
+          "deliverables": ["OWD configuré pour tous les objets", "Documentation de l'OWD Account et rôle parent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les OWD configurés selon le spécimen, OWD Account documenté",
+            "VERIFIED BY: Vérification des paramètres de partage dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-010",
+          "name": "Créer les 7 règles de partage de requêtes",
+          "task_type": "config_sharing",
+          "gap_refs": ["GAP-001-35"],
+          "uc_refs": ["UC-025-02", "UC-017-02", "UC-026-01", "UC-028-01", "UC-001-01", "UC-023-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L2-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "sharing_rules": [
+              {"name": "Case_Share_Demande_Commerciale_Sales", "object": "Case", "type": "Criteria-Based", "criteria": "Category__c EQUALS 'Demande commerciale'", "shared_with": "Public Group: Sales_Team", "access": "Read Only"},
+              {"name": "Case_Share_Support_Team_Collaboration", "object": "Case", "type": "Owner-Based", "criteria": "Propriétaire membre du rôle DH_Agent_Support", "shared_with": "Public Group: Support_Team", "access": "Read/Write"},
+              {"name": "Case_Share_Escalation_Queue_Managers", "object": "Case", "type": "Owner-Based", "criteria": "Propriétaire = file Support_Escalade", "shared_with": "Public Group: Support_Managers", "access": "Read/Write"},
+              {"name": "Guardrail_Violation_Share_Managers", "object": "AI_Guardrail_Violation__c", "type": "Criteria-Based", "criteria": "Violation_Type__c NOT EQUAL TO null", "shared_with": "Public Group: Support_Managers", "access": "Read/Write"},
+              {"name": "Guardrail_Violation_Share_Support_Read", "object": "AI_Guardrail_Violation__c", "type": "Criteria-Based", "criteria": "Violation_Type__c NOT EQUAL TO null", "shared_with": "Public Group: Support_Team", "access": "Read Only"},
+              {"name": "GDPR_Log_Share_Managers", "object": "GDPR_Anonymization_Log__c", "type": "Criteria-Based", "criteria": "Status__c NOT EQUAL TO null", "shared_with": "Public Group: Support_Managers", "access": "Read Only"},
+              {"name": "Send_Block_Log_Share_Managers", "object": "AI_Send_Block_Log__c", "type": "Criteria-Based", "criteria": "Block_Reason__c NOT EQUAL TO null", "shared_with": "Public Group: Support_Managers", "access": "Read Only"}
+            ],
+            "description": "Création des règles basées sur critères ou sur propriétaire. Le partage commercial repose sur Category__c = 'Demande commerciale' (AD-02), sans partage Apex."
+          },
+          "deliverables": ["7 règles de partage créées avec les critères et niveaux d'accès définis"],
+          "validation_criteria": [
+            "DONE WHEN: Les 7 règles de partage existent dans Setup > Partage et sécurité > Règles de partage avec les critères corrects",
+            "VERIFIED BY: Vérification de chaque règle de partage dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-011",
+          "name": "Créer les profils DH Support Utilisateur, DH Integration Utilisateur et Einstein Agent User",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-31"],
+          "uc_refs": ["UC-025-01", "UC-025-02", "UC-006-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "profiles": [
+              {"name": "DH Support Utilisateur", "description": "Clone de 'Minimum Access - Salesforce' pour les 2 agents et le responsable. Il fixe le type d'enregistrement Case par défaut DH_Support et l'application 'DH Support Console' par défaut. Aucune permission objet n'est portée par le profil.", "license": "Salesforce"},
+              {"name": "DH Integration Utilisateur", "description": "Clone de 'Minimum Access - API Only Integrations' pour l'exécution du batch RGPD et des traitements planifiés. Ses droits sont complétés par DH_GDPR_Batch_Runner.", "license": "Salesforce Integration"},
+              {"name": "Einstein Agent User", "description": "Profil standard de l'utilisateur d'exécution de l'agent Agentforce (Agentforce Service Agent / employee agent en back-office). Ses droits sont complétés par DH_Agentforce_Support_Agent.", "license": "Einstein Agent"}
+            ],
+            "description": "Configuration des profils selon l'architecture de sécurité. Le profil commercial existant est conservé sans modification."
+          },
+          "deliverables": ["3 profils créés avec les licences et descriptions définies"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 profils existent dans Setup > Gérer > Profils avec les licences correctes",
+            "VERIFIED BY: Vérification des profils dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-012",
+          "name": "Créer les Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-32"],
+          "uc_refs": ["UC-005-02", "UC-016-01", "UC-023-02", "UC-026-02", "UC-028-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-011"],
+          "priority": "P1",
+          "implementation_spec": {
+            "custom_permissions": [
+              {"api_name": "Bypass_GDPR_Validation", "label": "Contourner le verrou RGPD", "description": "Autorise la modification d'une requête anonymisée (utilisateur d'intégration du batch et administrateur uniquement)."},
+              {"api_name": "Bypass_Offer_Freeze", "label": "Contourner le gel de l'offre", "description": "Autorise la correction exceptionnelle de Case.Offre_Souscrite__c (responsable et administrateur)."},
+              {"api_name": "Bypass_Lead_Qualification_Lock", "label": "Contourner la protection des pistes", "description": "Autorise la modification du score et du tier des pistes antérieures à la mise en service (administrateur commercial)."},
+              {"api_name": "Validate_AI_Response", "label": "Valider une proposition IA", "description": "Requise par le Screen Flow 'Valider la réponse' et vérifiée par le trigger EmailMessage. Jamais attribuée à l'utilisateur de l'agent Agentforce."},
+              {"api_name": "Bypass_Case_Validation", "label": "Contourner la validation de clôture du Case", "description": "Autorise un administrateur à clôturer une requête (Status = Closed) malgré la règle de validation de clôture (champs obligatoires, décision humaine en attente, réponse IA non traitée). Évaluée par la formule de la règle de validation via $Permission.Bypass_Case_Validation. Portée uniquement par le Permission Set DH_Bypass_Case_Validation. Jamais attribuée aux agents, au responsable, aux commerciaux ni à l'utilisateur de l'agent Agentforce."},
+              {"api_name": "DH_Bypass_Case_Validation", "label": "DH Bypass Case Validation", "description": "Autorise un administrateur à contourner la validation de clôture du Case. Il porte uniquement la Custom Permission Bypass_Case_Validation, lue par la règle de validation de clôture via $Permission.Bypass_Case_Validation. Il est inclus dans le Permission Set Group DH_PSG_Support_Admin, qui correspond au regroupement 'DH_Support_Admin' de la demande. Attribution nominative aux administrateurs, jamais via un profil. Aucun droit de suppression ni de visibilité globale, et aucun accès à EmailMessage : le contournement de clôture ne permet pas d'envoyer une réponse. Chaque usage reste tracé par l'historique de champ sur Case.Status."},
+              {"api_name": "DH_Agentforce_Agent_User", "label": "DH Utilisateur Agentforce", "description": "Utilisateur d'exécution de l'agent Agentforce."},
+              {"api_name": "DH_Automation_User", "label": "DH Utilisateur automatisation", "description": "Utilisateur d'automatisation pour les traitements planifiés."}
+            ],
+            "description": "Création des Custom Permissions selon l'architecture. Les noms Bypass_Case_Validation / DH_Bypass_Case_Validation apparaissent sous deux formes dans le design : arbitrer."
+          },
+          "deliverables": ["9 Custom Permissions créées avec les libellés et descriptions définis"],
+          "validation_criteria": [
+            "DONE WHEN: Les 9 Custom Permissions existent dans Setup > Gérer > Permissions > Custom Permissions",
+            "VERIFIED BY: Vérification des Custom Permissions dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-013",
+          "name": "Créer les Permission Sets DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-34"],
+          "uc_refs": ["UC-025-02", "UC-017-02", "UC-026-01", "UC-028-01", "UC-001-01", "UC-023-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 4,
+          "dependencies": ["L2-012"],
+          "priority": "P1",
+          "implementation_spec": {
+            "permission_sets": [
+              {"api_name": "DH_Sales_Case_Reader", "label": "DH – Commercial lecteur des requêtes", "description": "Lecture seule sur Case. Les enregistrements visibles se limitent à ceux partagés par la règle Case_Share_Demande_Commerciale_Sales (Category__c = 'Demande commerciale'). Les champs IA internes, RGPD et SLA techniques sont masqués. Aucune modification, création ou suppression.", "object_permissions": [{"object": "Case", "create": false, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}, {"object": "Account", "create": false, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}, {"object": "Contact", "create": false, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}], "field_permissions": [{"object": "Case", "field": "Category__c", "readable": true, "editable": false}, {"object": "Case", "field": "Offre_Souscrite__c", "readable": true, "editable": false}, {"object": "Case", "field": "DH_Project_Id__c", "readable": true, "editable": false}, {"object": "Case", "field": "Case_Language__c", "readable": true, "editable": false}, {"object": "Case", "field": "AI_Summary__c", "readable": true, "editable": false}, {"object": "Case", "field": "AI_Proposed_Response__c", "readable": false, "editable": false}, {"object": "Case", "field": "AI_Agent_Context__c", "readable": false, "editable": false}, {"object": "Case", "field": "AI_Rejection_Reason__c", "readable": false, "editable": false}, {"object": "Case", "field": "Legal_Hold__c", "readable": false, "editable": false}, {"object": "Account", "field": "Offre__c", "readable": true, "editable": false}]},
+              {"api_name": "DH_Agentforce_Support_Agent", "label": "DH – Utilisateur d'exécution de l'agent Agentforce", "description": "Attribué uniquement à l'utilisateur Einstein Agent User de l'agent de support. Il donne la lecture du contexte (requête, compte, contact, historique, Knowledge, Entitlement) et l'écriture limitée aux champs IA de Case et à la création des violations de garde-fous. AUCUN droit sur EmailMessage en création et pas de 'Send Email' : l'agent ne peut jamais envoyer de réponse. Aucun accès aux objets Order, Contract ou Opportunity en écriture, et aucune action de remboursement, d'avoir ou de remise n'est exposée. Accès aux classes Apex invocables : KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, GuardrailValidationService.", "object_permissions": [{"object": "Case", "create": false, "read": true, "edit": true, "delete": false, "view_all": false, "modify_all": false}, {"object": "Account", "create": false, "read": true, "edit": false, "view_all": false, "modify_all": false}, {"object": "Contact", "create": false, "read": true, "edit": false, "view_all": false, "modify_all": false}, {"object": "Entitlement", "create": false, "read": true, "edit": false, "view_all": false, "modify_all": false}, {"object": "Knowledge__kav", "create": false, "read": true, "edit": false, "view_all": false, "modify_all": false}, {"object": "AI_Guardrail_Violation__c", "create": true, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}, {"object": "Case_Routing_Rule__c", "create": false, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}], "field_permissions": [{"object": "Case", "field": "AI_Proposed_Response__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Draft_Status__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Knowledge_Sources__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Draft_Generated_Date__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Proposal_Truncated__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Original_Proposal_Hash__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Has_Proposal__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Summary__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Agent_Context__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Agent_Topic__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Previous_Topic__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Topic_Transition_Count__c", "readable": true, "editable": true}, {"object": "Case", "field": "Requires_Human_Decision__c", "readable": true, "editable": true}, {"object": "Case", "field": "Forbidden_Request_Count__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Escalation_Reason__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Response_Status__c", "readable": false, "editable": false}, {"object": "Case", "field": "AI_Draft_Validated_By__c", "readable": true, "editable": false}, {"object": "Case", "field": "Offre_Souscrite__c", "readable": true, "editable": false}, {"object": "Case", "field": "Category__c", "readable": true, "editable": false}, {"object": "Case", "field": "DH_Project_Id__c", "readable": true, "editable": false}, {"object": "Case", "field": "Case_Language__c", "readable": true, "editable": false}, {"object": "Account", "field": "Offre__c", "readable": true, "editable": false}, {"object": "Contact", "field": "Preferred_Language__c", "readable": true, "editable": false}]},
+              {"api_name": "DH_GDPR_Batch_Runner", "label": "DH – Exécution du batch RGPD", "description": "Attribué uniquement à l'utilisateur d'intégration qui planifie CaseAnonymizationScheduler. Il couvre la modification et l'anonymisation des requêtes clôturées, la suppression des EmailMessage, CaseComment et Fichiers liés, ainsi que la journalisation. Custom Permission Bypass_GDPR_Validation. Permission système 'Modify All Data' interdite : seuls des droits ciblés sont accordés.", "object_permissions": [{"object": "Case", "create": false, "read": true, "edit": true, "delete": false, "view_all": true, "modify_all": true}, {"object": "GDPR_Anonymization_Log__c", "create": true, "read": true, "edit": true, "delete": false, "view_all": true, "modify_all": false}, {"object": "AI_Guardrail_Violation__c", "create": false, "read": true, "edit": true, "delete": false, "view_all": true, "modify_all": true}, {"object": "AI_Send_Block_Log__c", "create": false, "read": true, "edit": true, "delete": true, "view_all": true, "modify_all": true}], "field_permissions": [{"object": "Case", "field": "Is_Anonymized__c", "readable": true, "editable": true}, {"object": "Case", "field": "Anonymization_Date__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Proposed_Response__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Summary__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Agent_Context__c", "readable": true, "editable": true}, {"object": "Case", "field": "Legal_Hold__c", "readable": true, "editable": false}, {"object": "AI_Guardrail_Violation__c", "field": "Blocked_Response__c", "readable": true, "editable": true}]},
+              {"api_name": "DH_Lead_Qualification_Bypass", "label": "DH – Contournement de la protection des pistes", "description": "Accorde uniquement la Custom Permission Bypass_Lead_Qualification_Lock à l'administrateur commercial désigné. Aucune autre permission objet ou champ.", "object_permissions": [], "field_permissions": []},
+              {"api_name": "DH_Email_To_Case_Context", "label": "DH – Contexte de création Email-to-Case", "description": "Attribué à l'utilisateur de contexte automatisé (Automated Case User) défini dans les paramètres de support. Il permet aux Flows before-save, s'exécutant dans ce contexte, de lire Contact, Account, Case_Routing_Rule__c, Entitlement et les Custom Metadata, et d'écrire les champs de qualification et de routage de Case.", "object_permissions": [{"object": "Case", "create": true, "read": true, "edit": true, "delete": false, "view_all": false, "modify_all": false}, {"object": "Contact", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}, {"object": "Account", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}, {"object": "Entitlement", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}, {"object": "Case_Routing_Rule__c", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}], "field_permissions": [{"object": "Case", "field": "Category__c", "readable": true, "editable": true}, {"object": "Case", "field": "Offre_Souscrite__c", "readable": true, "editable": true}, {"object": "Case", "field": "Contact_Match_Status__c", "readable": true, "editable": true}, {"object": "Case", "field": "Case_Language__c", "readable": true, "editable": true}, {"object": "Case", "field": "Matched_Routing_Rule__c", "readable": true, "editable": true}, {"object": "Case", "field": "Routing_Error__c", "readable": true, "editable": true}, {"object": "Case", "field": "Routing_Priority__c", "readable": true, "editable": true}, {"object": "Case", "field": "SLA_To_Verify__c", "readable": true, "editable": true}, {"object": "Case", "field": "Is_Blocking_24_7__c", "readable": true, "editable": true}, {"object": "Account", "field": "Offre__c", "readable": true, "editable": false}]},
+              {"api_name": "DH_Bypass_Case_Validation", "label": "DH Bypass Case Validation", "description": "Autorise un administrateur à contourner la validation de clôture du Case. Il porte uniquement la Custom Permission Bypass_Case_Validation, lue par la règle de validation de clôture via $Permission.Bypass_Case_Validation. Il est inclus dans le Permission Set Group DH_PSG_Support_Admin, qui correspond au regroupement 'DH_Support_Admin' de la demande. Attribution nominative aux administrateurs, jamais via un profil. Aucun droit de suppression ni de visibilité globale, et aucun accès à EmailMessage : le contournement de clôture ne permet pas d'envoyer une réponse. Chaque usage reste tracé par l'historique de champ sur Case.Status.", "custom_permissions": ["Bypass_Case_Validation"], "object_permissions": [{"object": "Case", "create": true, "read": true, "edit": true, "delete": false, "view_all": false, "modify_all": false}], "field_permissions": [{"object": "Case", "field": "Requires_Human_Decision__c", "readable": true, "editable": true}, {"object": "Case", "field": "AI_Response_Status__c", "readable": true, "editable": false}, {"object": "Case", "field": "Legal_Hold__c", "readable": true, "editable": false}, {"object": "Case", "field": "Is_Anonymized__c", "readable": true, "editable": false}]},
+              {"api_name": "DH_Agentforce_Admin", "label": "DH – Administration des métadonnées Agentforce", "description": "Répond au retour client sur les métadonnées Agentforce. Il est réservé aux administrateurs et inclus dans DH_PSG_Support_Admin. Il couvre le déploiement et la maintenance de GenAiPromptTemplate (DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification), GenAiFunction, GenAiPlugin, GenAiPlannerBundle, AiAuthoringBundle (Agent Script) et AiEvaluationDefinition. Il couvre aussi la gestion de EmailServicesAddress (Email-to-Case) et de CustomNotificationType (alertes SLA), ainsi que la maintenance des Custom Metadata Offer_Priority__mdt et Parametre_SLA__mdt. Permissions système : 'Customize Application', 'View Setup and Configuration', 'Manage Prompt Templates', 'Run Flows', 'Manage Custom Permissions'. Accès Apex : KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, GuardrailValidationService et la classe d'affectation des droits (entitlement). Aucun droit de lecture sur le contenu des requêtes au-delà de la supervision, et pas de 'Modify All Data'. Il n'attribue jamais Validate_AI_Response à l'utilisateur de l'agent.", "object_permissions": [{"object": "Case", "create": false, "read": true, "edit": false, "delete": false, "view_all": false, "modify_all": false}, {"object": "Entitlement", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}, {"object": "AI_Guardrail_Violation__c", "create": false, "read": true, "edit": true, "delete": false, "view_all": true, "modify_all": false}, {"object": "AI_Send_Block_Log__c", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}, {"object": "SLA_Breach__c", "create": false, "read": true, "edit": false, "delete": false, "view_all": true, "modify_all": false}], "field_permissions": [{"object": "Case", "field": "AI_Classification_Status__c", "readable": true, "editable": false}, {"object": "Case", "field": "AI_Agent_Topic__c", "readable": true, "editable": false}, {"object": "Case", "field": "AI_Escalation_Reason__c", "readable": true, "editable": false}, {"object": "Case", "field": "SLA_Breached__c", "readable": true, "editable": false}, {"object": "AI_Guardrail_Violation__c", "field": "Review_Status__c", "readable": true, "editable": true}]}
+            ],
+            "description": "Création des Permission Sets avec les accès Apex invocables (dont la classe GuardrailValidationService citée mais non définie, à clarifier). Aucun Modify All Data. Attribution nominative des contournements."
+          },
+          "deliverables": ["7 Permission Sets créés avec les permissions objets et champs définies"],
+          "validation_criteria": [
+            "DONE WHEN: Les 7 Permission Sets existent dans Setup > Gérer > Permissions > Ensembles d'autorisations avec les permissions correctes",
+            "VERIFIED BY: Vérification des Permission Sets dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-014",
+          "name": "Créer les Permission Set Groups DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-34"],
+          "uc_refs": ["UC-025-02", "UC-017-02", "UC-026-01", "UC-028-01", "UC-001-01", "UC-023-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-013"],
+          "priority": "P1",
+          "implementation_spec": {
+            "permission_set_groups": [
+              {"api_name": "DH_PSG_Support_Agent", "label": "Groupe – Agent de support", "permission_sets": ["DH_Support_Agent", "DH_Knowledge_Reader"], "description": "Attribué aux 2 agents de support (avec la licence Service Cloud et la licence complémentaire Knowledge User)."},
+              {"api_name": "DH_PSG_Support_Manager", "label": "Groupe – Responsable du support", "permission_sets": ["DH_Support_Agent", "DH_Support_Manager", "DH_Knowledge_Author"], "description": "Attribué au responsable du support."},
+              {"api_name": "DH_PSG_Sales_Reader", "label": "Groupe – Commercial lecteur des requêtes", "permission_sets": ["DH_Sales_Case_Reader"], "description": "Attribué à l'équipe commerciale."},
+              {"api_name": "DH_PSG_Support_Admin", "label": "Groupe – Administrateur du support", "permission_sets": ["DH_Bypass_Case_Validation", "DH_Agentforce_Admin"], "description": "Correspond au regroupement 'DH_Support_Admin' visé par la correction. Attribué nominativement aux administrateurs en plus du profil System Administrator. Il regroupe le contournement de la validation de clôture et l'administration des métadonnées Agentforce, ce qui évite toute attribution directe au profil."}
+            ],
+            "description": "Création des Permission Set Groups selon l'architecture de sécurité."
+          },
+          "deliverables": ["4 Permission Set Groups créés avec les Permission Sets associés"],
+          "validation_criteria": [
+            "DONE WHEN: Les 4 Permission Set Groups existent dans Setup > Gérer > Permissions > Groupes d'ensembles d'autorisations",
+            "VERIFIED BY: Vérification des Permission Set Groups dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-015",
+          "name": "Configurer Email-to-Case, l'adresse de routage et l'adresse Org-Wide",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-28"],
+          "uc_refs": ["UC-001-01", "UC-003-01", "UC-003-02", "UC-004-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L2-014"],
+          "priority": "P1",
+          "implementation_spec": {
+            "email_to_case_settings": {
+              "email_service_address": "DH_Support_Email_To_Case",
+              "local_part": "support",
+              "origin_email": "Origin Email",
+              "owner": "Support_General",
+              "run_as_user": "DH Automation",
+              "lightning_threading": true,
+              "attachments_to_files": true,
+              "org_wide_email_address": "support@digital-humans.fr",
+              "over_email_limit": "Requeue",
+              "unauthorized_sender": "Bounce"
+            },
+            "description": "Configurer Email-to-Case, l'adresse de routage et l'adresse Org-Wide. La règle de transfert du serveur de messagerie, la vérification de l'adresse et DKIM/SPF sont manuels et sortent du déploiement par métadonnées."
+          },
+          "deliverables": ["Email-to-Case configuré avec l'adresse de service DH_Support_Email_To_Case", "Adresse Org-Wide support@digital-humans.fr configurée", "Paramètres Over Email Limit = Requeue et Unauthorized Sender = Bounce"],
+          "validation_criteria": [
+            "DONE WHEN: Email-to-Case configuré avec l'adresse de service DH_Support_Email_To_Case, l'adresse Org-Wide support@digital-humans.fr, Over Email Limit = Requeue et Unauthorized Sender = Bounce",
+            "VERIFIED BY: Vérification des paramètres Email-to-Case dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-016",
+          "name": "Créer les files Omni-Channel Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade",
+          "task_type": "config_apps",
+          "gap_refs": [],
+          "uc_refs": ["UC-019-02", "UC-015-01", "UC-017-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L2-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "queues": [
+              {"name": "Support_Facturation", "label": "Facturation et crédits", "object": "Case", "members_type": "Public Group", "members": ["Support_Team"], "queue_email": "Aucun (notifications via Omni-Channel)", "routing_configuration": "DH_Case_Routing (Omni-Channel, routage par priorité Routing_Priority__c puis ancienneté, capacité de 5 requêtes par agent)", "description": "Questions de facturation, factures, achat ou consommation de crédits. Catégorie 'Facturation et crédits'."},
+              {"name": "Support_Incident_Technique", "label": "Incident technique (SDS ou BUILD bloqué)", "object": "Case", "members_type": "Public Group", "members": ["Support_Team"], "routing_configuration": "DH_Case_Routing", "description": "Génération SDS en échec, BUILD bloqué, erreur de déploiement sur sandbox. Catégorie 'Incident technique'. Les incidents bloquants Enterprise y arrivent avec Routing_Priority__c = 1 et le calendrier 24/7."},
+              {"name": "Support_Question_Produit", "label": "Question produit", "object": "Case", "members_type": "Public Group", "members": ["Support_Team"], "routing_configuration": "DH_Case_Routing", "description": "Utilisation de la plateforme, lecture d'un SDS, limites des offres, RGPD. Catégorie 'Question produit'."},
+              {"name": "Support_Demande_Commerciale", "label": "Demande commerciale", "object": "Case", "members_type": "Public Group", "members": ["Support_Team"], "routing_configuration": "DH_Case_Routing", "description": "Quatrième file du brief : passage à une offre supérieure, devis, Enterprise. Catégorie 'Demande commerciale'. Traitée par le support ; l'équipe commerciale (Sales_Team) n'est pas membre et y accède en lecture seule par la règle de partage."},
+              {"name": "Support_General", "label": "Triage support", "object": "Case", "members_type": "Public Group", "members": ["Support_Team"], "routing_configuration": "DH_Case_Routing", "description": "File de repli : catégorie 'Autre', aucune règle de mot-clé correspondante ou file cible introuvable (Routing_Error__c = true). C'est aussi le propriétaire par défaut d'Email-to-Case avant l'exécution du routage."},
+              {"name": "Support_Escalade", "label": "Escalade SLA", "object": "Case", "members_type": "Public Group", "members": ["Support_Managers"], "routing_configuration": "Hors Omni-Channel (prise en charge manuelle par le responsable)", "description": "Requêtes dont le jalon 'Première réponse' est violé (IsEscalated = true, Status = 'Escaladée', Priority = 'High'). Pas de réaffectation si la requête est déjà escaladée."}
+            ],
+            "description": "Configuration des files Omni-Channel selon l'architecture. Support_Escalade est hors Omni-Channel (prise en charge manuelle par le responsable)."
+          },
+          "deliverables": ["6 files Omni-Channel créées avec les membres et configurations de routage définies"],
+          "validation_criteria": [
+            "DONE WHEN: Les 6 files Omni-Channel existent dans Setup > Omni-Channel > Files avec les membres et configurations correctes",
+            "VERIFIED BY: Vérification des files dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-017",
+          "name": "Activer Einstein Generative AI, Agentforce et Trust Layer",
+          "task_type": "setup_environment",
+          "gap_refs": ["GAP-001-68"],
+          "uc_refs": ["UC-019-02", "UC-015-01", "UC-017-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L2-011"],
+          "priority": "P1",
+          "implementation_spec": {
+            "einstein_settings": {
+              "einstein_generative_ai": "Activé",
+              "agentforce": "Activé",
+              "trust_layer": {
+                "pii_masking": "Activé (noms, emails, téléphones, IBAN)",
+                "zero_data_retention": "Activé",
+                "audit_log": "Activé"
+              },
+              "prompt_template_user": "Attribué aux agents humains et à l'utilisateur agent",
+              "credits_verification": "Vérifier la disponibilité des crédits Einstein et Agentforce dans l'édition"
+            },
+            "description": "Activer et paramétrer les fonctionnalités IA et créer l'utilisateur Einstein Agent User. Vérifier la disponibilité des crédits Einstein et Agentforce dans l'édition."
+          },
+          "deliverables": ["Einstein Generative AI activé", "Agentforce activé", "Trust Layer configuré (masquage PII, zéro rétention, journal d'audit)", "Utilisateur Einstein Agent User créé"],
+          "validation_criteria": [
+            "DONE WHEN: Einstein Generative AI et Agentforce activés, Trust Layer configuré avec masquage PII, zéro rétention et journal d'audit, utilisateur Einstein Agent User créé",
+            "VERIFIED BY: Vérification des paramètres Einstein et Agentforce dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-018",
+          "name": "Créer les Custom Notification Types pour les alertes SLA",
+          "task_type": "config_apps",
+          "gap_refs": [],
+          "uc_refs": ["UC-012-01", "UC-016-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-009"],
+          "priority": "P2",
+          "implementation_spec": {
+            "custom_notification_types": [
+              {"api_name": "DH_SLA_Warning_80", "label": "Alerte SLA 80%", "description": "Notification envoyée lorsque le jalon SLA atteint 80%"},
+              {"api_name": "DH_SLA_Breach", "label": "Violation SLA", "description": "Notification envoyée en cas de violation SLA"}
+            ],
+            "description": "Création des Custom Notification Types pour les alertes SLA selon l'architecture."
+          },
+          "deliverables": ["2 Custom Notification Types créés"],
+          "validation_criteria": [
+            "DONE WHEN: Les 2 Custom Notification Types existent dans Setup > Notifications > Custom Notification Types",
+            "VERIFIED BY: Vérification des Custom Notification Types dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-019",
+          "name": "Créer les applications Lightning DH Support Console",
+          "task_type": "config_apps",
+          "gap_refs": [],
+          "uc_refs": ["UC-001-01", "UC-003-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L2-009"],
+          "priority": "P2",
+          "implementation_spec": {
+            "lightning_apps": [
+              {"name": "DH Support Console", "label": "Console support DH", "description": "Application par défaut pour les agents et responsables du support. Contient les objets Case, Contact, Account, Entitlement, Knowledge, Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c."}
+            ],
+            "description": "Création de l'application Lightning DH Support Console selon l'architecture."
+          },
+          "deliverables": ["Application Lightning DH Support Console créée"],
+          "validation_criteria": [
+            "DONE WHEN: L'application DH Support Console existe dans Setup > Applications > Applications Lightning",
+            "VERIFIED BY: Vérification de l'application dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-020",
+          "name": "Créer les rapports et tableaux de bord support",
+          "task_type": "config_reports",
+          "gap_refs": [],
+          "uc_refs": ["UC-012-01", "UC-016-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L2-009"],
+          "priority": "P2",
+          "implementation_spec": {
+            "reports": [
+              {"name": "DH_Case_Status_Report", "type": "Tabular", "object": "Case", "grouping": ["Status", "Category__c"], "filters": ["Created_Date LAST_N_MONTHS:6"], "charts": ["Pie chart par statut"]},
+              {"name": "DH_SLA_Breach_Report", "type": "Tabular", "object": "SLA_Breach__c", "grouping": ["Breach_Type__c", "Case__c"], "filters": ["Created_Date LAST_N_MONTHS:6"], "charts": ["Bar chart par type de violation"]},
+              {"name": "DH_AI_Guardrail_Report", "type": "Tabular", "object": "AI_Guardrail_Violation__c", "grouping": ["Violation_Type__c", "Review_Status__c"], "filters": ["Created_Date LAST_N_MONTHS:6"], "charts": ["Bar chart par type de violation"]}
+            ],
+            "description": "Création des rapports et tableaux de bord pour le suivi du support, des SLA et des violations de garde-fous."
+          },
+          "deliverables": ["3 rapports créés avec les filtres et graphiques définis", "Tableaux de bord configurés"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 rapports existent dans Setup > Rapports et tableaux de bord avec les filtres et graphiques corrects",
+            "VERIFIED BY: Vérification des rapports dans Setup"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L2-021",
+          "name": "Créer les documents techniques et utilisateurs",
+          "task_type": "doc_technical",
+          "gap_refs": [],
+          "uc_refs": [],
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["L2-014"],
+          "priority": "P2",
+          "implementation_spec": {
+            "documents": [
+              {"name": "Guide technique du modèle de sécurité", "description": "Documentation technique du modèle de sécurité, des rôles, groupes, profils, Permission Sets et règles de partage."},
+              {"name": "Guide utilisateur de la console support", "description": "Guide utilisateur pour les agents et responsables du support."},
+              {"name": "Guide de configuration Email-to-Case", "description": "Guide de configuration d'Email-to-Case, de l'adresse de routage et de l'adresse Org-Wide."}
+            ],
+            "description": "Création de la documentation technique et utilisateur pour le modèle de sécurité et les intégrations."
+          },
+          "deliverables": ["3 documents créés"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 documents existent dans le repository de documentation",
+            "VERIFIED BY: Vérification de l'existence des documents"
+          ],
+          "test_approach": "Vérification manuelle"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {"id": "MS-L2-01", "name": "Modèle de sécurité et intégrations terminé", "target_date": "Fin de la phase L2-01", "criteria": "Tous les objets, rôles, groupes, Permission Sets, Email-to-Case et files Omni-Channel configurés"}
+  ],
+  "critical_path": ["L2-001", "L2-009", "L2-014", "L2-015"],
+  "risks_and_mitigations": [
+    {"risk": "La classe GuardrailValidationService citée dans l'architecture n'est pas définie", "probability": "Medium", "impact": "High", "mitigation": "Clarifier avec l'équipe de développement avant la création des Permission Sets qui y font référence"},
+    {"risk": "La règle de transfert du serveur de messagerie et la vérification DKIM/SPF sont manuelles", "probability": "High", "impact": "Medium", "mitigation": "Documenter ces étapes manuelles et planifier leur exécution après le déploiement par métadonnées"},
+    {"risk": "Les crédits Einstein et Agentforce peuvent être insuffisants", "probability": "Medium", "impact": "High", "mitigation": "Vérifier la disponibilité des crédits avant l'activation et planifier l'achat si nécessaire"}
+  ]
+}

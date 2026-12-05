@@ -1,0 +1,41 @@
+20:56:20 base jetable f1_rejeu_anthropic_1796504180 profil cloud
+20:56:24 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+20:56:37 CHAT Emma « pas de souci majeur ? » → HTTP 200
+20:56:37   réponse : Non, il y a des points importants à traiter. Le rapport de couverture en vigueur (livrable 1223) donne un verdict **NEEDS_REVISION**, avec un score de 74,8 %.
+
+**Scores par catégorie**
+- `automation` : 0,0
+- `data_model` : 48,9
+- `ui_components` : 100
+- `uc_traceability` : 100
+
+La méthode est `programmatic_only`. Le score mesure donc la présence des éléments dans la conception, pas leur qualité.
+
+**Manques critiques : 29 au total.** Je n'en vois que 17 dans le rapport tronqué, je ne peux pas décrire les 12 autres.
+
+- **Automatisation (priorité haute) :**
+  - GAP-001 : le flow `DH_SLA_Milestone_Violation_Action` est nommé mais non défini.
+  - GAP-002 : le flow `DH_SLA_Milestone_Warning_80` est nommé mais non défini.
+  - GAP-003 : le flow `DH_CaseMilestone_Completion_Tracking` est nommé mais non défini.
+  - GAP-004 : aucun flow n'assigne l'Entitlement au Case. Sans lui, le SlaProcess et les CaseMilestone ne se déclenchent pas, ce qui touche directement vos alertes à 80 % et l'escalade à 100 %.
+- **Automatisation (priorité moyenne) :**
+  - GAP-005 : aucune classe Apex pour l'anonymisation RGPD.
+  - GAP-006 : aucune règle de validation à la clôture du Case.
+- **Modèle de données :** `EntitlementTemplate` n'est pas déclaré (GAP-011, priorité haute). Les autres manques listés concernent surtout des objets standard (Asset, Contract, Product2, Order, Content*, KnowledgeArticle*, CaseShare, GroupMember).
+
+**Votre retour du 5 décembre.** Vous demandez de ne pas modéliser les objets sta
+20:56:46 CHAT Emma « Combien de tâches compte le WBS et est-il complet ? » → HTTP 200
+20:56:46   réponse : **Sur votre question précédente :** si, il y a des points importants. Les 29 manques du rapport de couverture et le conflit sur AD-06 restent ouverts.
+
+**WBS : je n'ai pas le nombre de tâches.** Le livrable 1225 (`architect_wbs`) est référencé comme version en vigueur, mais je n'ai pas accès à son contenu. Je ne peux donc ni chiffrer les tâches ni confirmer sa complétude.
+
+Ce que je sais de son état :
+- L'architecte est en cours d'exécution, à 74 %, avec le message « Creating work breakdown... ». Le WBS est donc probablement en cours d'élaboration, mais je ne peux pas dire s'il est finalisé.
+- Les agents `data`, `apex`, `lwc` et `admin` sont encore en attente, à 0 %.
+- Mon rapport de couverture (livrable 1223) évalue la conception (livrable 1222), pas le WBS. Il ne permet pas de conclure sur sa complétude.
+
+Je n'ai pas non plus d'information sur la prise en compte de vos retours du 5 décembre dans le WBS. Cela concerne les métadonnées Agentforce, les flows de jalons, la classe d'affectation des droits, `EmailServicesAddress`, `CustomNotificationType`, la permission personnalisée et la règle de validation à la clôture.
+
+Pour avoir une réponse fiable, il faut attendre la fin de l'exécution de l'architecte, puis relire le livrable 1225 ou une nouvelle version. Je pourrai alors vérifier sa cohérence avec les gaps identifiés.
+20:56:46 COÛT TOTAL du rejeu : 0.0000 USD sur 0 appels ; sans execution_id : 0
+20:56:46 base jetable détruite f1_rejeu_anthropic_1796504180

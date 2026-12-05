@@ -5,6 +5,37 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-05 — Mission F1 : la chaîne ne perd plus rien (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée ; les services dh-ui n'ont pas été redémarrés. Rapport :
+`docs/missions/RAPPORT_CHAINE_F1.md`. Preuves : `docs/missions/preuves-f1/`.
+
+- **F1.8** (`be3efb0`) : un 401 sur `/api/auth/login` affiche « Identifiants incorrects » ; seul un 401 sur une
+  route authentifiée renvoie vers `/login`.
+- **F1.7(c)** (`d2c7891`) : visionneuse `sandbox="allow-scripts allow-modals"` sans `allow-same-origin`. Les
+  diagrammes s'affichent, le bouton imprime, et le document n'accède ni au `localStorage` ni aux cookies (Playwright).
+- **F1.6** (`7949931`) : `tokens_output` exact. 16 sites passaient le total entrée + sortie, ce qui explique les
+  269 181 jetons de l'appel 2370. Le routeur refuse tout appel d'exécution sans son `execution_id`.
+- **F1.1** (`87fc485`, `464a4f4`) : une réponse tronquée arrête l'exécution, avec message et alerte admin. Le WBS est
+  produit par lots de sections, puis contrôlé par script (`tools/controle_wbs.py`). Le rédacteur SDS travaille par
+  lots de 20 UC.
+- **F1.3** (`e6b4cb5`) : une seule règle donne la conception en vigueur (`version_en_vigueur`). Le SDS inclut le WBS.
+- **F1.2** (`cae4545`) : les entrées des experts sont bornées par une règle écrite par sujet, et ce qui est omis est
+  déclaré (`entree_bornee`). Elles passaient de 25 000 caractères aveugles à 116 000–315 000 caractères choisis.
+- **F1.4** (`3a56431`) : registre des faits établis du projet (fusions, réintroductions, versions, état), lu par
+  tous les agents. Une réintroduction non déclarée est tracée et signalée.
+- **F1.5** (`b633e3e`, `4484e28`) : chat ancré pour les 11 agents, avec l'état réel, les faits établis, la consigne
+  « je ne sais pas » et le rapport de couverture réel pour Emma, Sophie et Marcus.
+- **F1.7(a)(b)** (`5b23686`) : .docx produit depuis le HTML structuré par pandoc, sans balise ; PDF produit côté
+  serveur par Chrome (130 pages) ; route `/sds-pdf`.
+- **F1.1 (suite)** (`feaf73a`) : un appel LLM en échec ne devient plus un livrable vide « réussi » (constat du
+  rejeu Bolt : l'expert QA était vide et marqué réussi). `exiger_reponse` est appelé après les 17 appels LLM des agents.
+- **Rejeux sur 196** : sur Bolt, le code refuse d'assembler le WBS (lot 2 mal formé, issue c) ; réparé à la main hors
+  production, le WBS fait 168 tâches et passe le contrôle (55/55). Sur Sonnet : 2 lots Agentforce complets, et Jordan
+  complet, sans section vide.
+- **Suite complète** : `1618 passed, 29 skipped, 7 xfailed`. Référence `d97ba1d` : `1 failed, 1512 passed`.
+- **Coût Anthropic** : ≤ 1,82 $ (1,7116 $ mesurés, plus une borne de 0,11 $ pour deux tours de chat non tracés).
+
 ## 2026-12-05 — Le coffre Salesforce derrière un interrupteur, comparé au RAG (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_COFFRE_INTERRUPTEUR.md`.

@@ -1,0 +1,44 @@
+=== expert_qa (Bolt)
+JSON NON ANALYSABLE : Expecting value: line 1 column 1 (char 0)
+=== expert_devops (Bolt)
+sections de premier niveau : 8
+  artifact_id                              str    10
+  title                                    str    38
+  environment_strategy                     dict   1
+  metadata_inventory                       list   40
+  deployment_sequence                      list   10
+  ci_cd_pipeline                           dict   3
+  rollback_plan                            dict   3
+  monitoring                               dict   2
+valeurs vides ou à 0 : 1
+   $.metadata_inventory[25].components []
+=== expert_data (Bolt)
+sections de premier niveau : 9
+  artifact_id                              str    8
+  title                                    str    43
+  data_assessment                          dict   2
+  migration_strategy                       dict   3
+  field_mapping                            list   25
+  data_cleansing_rules                     list   7
+  validation_plan                          dict   2
+  rollback_strategy                        dict   3
+  integration_specs                        list   4
+valeurs vides ou à 0 : 6
+   $.data_assessment.target_objects[8].estimated_records '0'
+   $.data_assessment.target_objects[9].estimated_records '0'
+   $.data_assessment.target_objects[10].estimated_records '0'
+   $.data_assessment.target_objects[11].estimated_records '0'
+   $.data_assessment.target_objects[13].estimated_records '0'
+   $.data_assessment.target_objects[24].estimated_records '0'
+=== expert_trainer (Bolt)
+sections de premier niveau : 9
+  artifact_id                              str    9
+  title                                    str    28
+  audience_analysis                        dict   2
+  curriculum                               list   6
+  training_approach                        dict   3
+  adoption_plan                            dict   4
+  resource_requirements                    dict   3
+  timeline                                 dict   2
+  risks                                    list   5
+valeurs vides ou à 0 : 0

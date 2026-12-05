@@ -1,0 +1,18 @@
+20:23:21 base jetable f1_rejeu_bolt_1796502200 profil test_gpu_complet
+20:23:25 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+20:52:26 WBS : ÉCHEC lot 2 illisible (JSON non analysable ou sans `phases`) : le WBS n'est pas assemblé 1741.1 s troncatures 0
+21:02:27 Expert qa : succès 600.8 s troncatures 0 sections vides ['raw_markdown'] taille 20
+21:02:27 Expert devops : succès 307.9 s troncatures 0 sections vides [] taille 26947
+21:02:27 Expert data : succès 442.6 s troncatures 0 sections vides [] taille 62940
+21:02:27 Expert trainer : succès 352.9 s troncatures 0 sections vides [] taille 21323
+21:02:29 contrôle WBS (en vigueur) :
+WBS : 23 tâches, 3 phases
+  flow                     6/21  manquants : DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_Case_Offer_Priority_Assignment
+  Apex class/trigger       6/15  manquants : KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler
+  prompt template          0/3   manquants : DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification
+  LWC                      0/3   manquants : dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile
+  Agentforce metadata      0/13  manquants : DH_Support_Agent, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent_Tests
+INCOMPLET
+21:02:55 SDS : html 664497 car. ; docx et pdf écrits dans /tmp/f1sess/rejeu/bolt
+21:02:55 COÛT TOTAL du rejeu : 0.0000 USD sur 14 appels ; sans execution_id : 0
+21:02:55 base jetable détruite f1_rejeu_bolt_1796502200
