@@ -271,6 +271,10 @@ commentaires ancrés ni diff à appliquer. La fiche demandait la réutilisation,
   le test de descente de la migration 023c (DependentObjectsStillExist). Je l'ai vue dans la suite complète, pas
   avant. Corrigé dans `8874bd9` : le test suit l'ordre de la chaîne Alembic (030s descend avant 023c). Aucune
   migration n'est modifiée et l'assertion est inchangée.
+- Nettoyage : un `pkill -f` sur le motif de mon Vite a aussi tué le shell qui le lançait, parce que sa propre ligne
+  de commande contenait le motif. Vérifié ensuite : seuls mon Vite 3023 et ce shell ont été arrêtés. Le Vite de
+  dh-ui-frontend (pid 1493255) et les unités dh-ui-backend, dh-ui-worker et dh-ui-frontend sont restés actifs.
+  Mon 8023 a été arrêté par son pid réel, et `/tmp/uis_8023.env` (secrets) a été détruit avec `shred -u`.
 - Mesure de référence pytest : trois tentatives ratées avant la bonne.
   1. Mauvais mot de passe de base.
   2. Arrêt à la limite de 10 min.
