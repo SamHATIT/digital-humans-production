@@ -21,6 +21,7 @@ from app.models.user import User
 from app.services.studio_activite import construire_activite
 from app.services.studio_consentement import (
     ComplementRefuse,
+    ComplementsIndisponibles,
     enregistrer_complement,
     lire_consommation,
 )
@@ -68,6 +69,8 @@ def consentement_complementaire(execution_id: int, corps: ComplementDemande,
                                        corps.credits_supplementaires, corps.texte_version)
     except ComplementRefuse as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ComplementsIndisponibles as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {"id": ligne.id, "decision": ligne.decision,
             "credits_supplementaires": ligne.credits_supplementaires,
             "consommes_au_moment": ligne.consommes_au_moment,

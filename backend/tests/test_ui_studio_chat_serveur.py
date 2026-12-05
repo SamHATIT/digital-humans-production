@@ -294,3 +294,33 @@ def test_alerte_quand_le_prochain_appel_ne_tient_plus_meme_sous_80_pour_cent(cli
     d = client.get(f"/api/studio/executions/{e.id}/consommation-opus").json()
     assert d["ratio"] < 0.8
     assert d["alerte"] is True
+
+
+def test_table_des_complements_absente_le_dit_sans_planter(client, db_session, connecte):
+    """Base où la migration 030s n'est pas appliquée (cas mesuré sur dh_ui_db le
+    05/12) : la lecture rend la consommation et dit que les compléments sont
+    indisponibles ; l'écriture est refusée en 503 avec le motif. Jamais de 500."""
+    from app.models.consentement_opus_complement import ConsentementOpusComplement
+    from app.services import studio_consentement
+
+    u = _compte(db_session)
+    e = _execution(db_session, u)
+    _consentement(db_session, u, e)
+    _charge(db_session, u, e, 5884)
+    connecte(u)
+    ConsentementOpusComplement.__table__.drop(db_session.get_bind())
+    studio_consentement.table_complements_presente.cache_clear()
+    try:
+        r = client.get(f"/api/studio/executions/{e.id}/consommation-opus")
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert d["consommes"] == 5884 and d["alerte"] is True
+        assert d["complements"] is None
+        assert "030s" in d["complements_indisponibles"]
+        r = client.post(f"/api/studio/executions/{e.id}/consentement-complementaire",
+                        json={"decision": "bascule_sonnet", "credits_supplementaires": 0, "texte_version": "v"})
+        assert r.status_code == 503, r.text
+        assert "030s" in r.json()["detail"]
+    finally:
+        ConsentementOpusComplement.__table__.create(db_session.get_bind())
+        studio_consentement.table_complements_presente.cache_clear()

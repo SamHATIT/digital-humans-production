@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, inspect
 from sqlalchemy.orm import Session
 
 from app.models.consentement_opus import DECISION_ACCEPTE, ConsentementOpus
@@ -49,6 +49,31 @@ class ComplementRefuse(ValueError):
     """Complément impossible (pas de consentement accepté pour ce compte)."""
 
 
+class ComplementsIndisponibles(RuntimeError):
+    """La table des compléments n'existe pas dans cette base : dit, pas tu."""
+
+
+MOTIF_SANS_TABLE = ("table opus_consent_complements absente : migration 030s_studio_complement_opus "
+                    "non appliquée sur cette base")
+
+
+_cache_presence: dict = {}
+
+
+def table_complements_presente(bind) -> bool:
+    """Vrai si la table existe dans la base de ``bind``. Mis en cache par moteur
+    (``table_complements_presente.cache_clear()`` pour les tests) : appliquer la
+    migration demande un redémarrage, comme toute migration."""
+    moteur = getattr(bind, "engine", bind)
+    cle = id(moteur)
+    if cle not in _cache_presence:
+        _cache_presence[cle] = inspect(moteur).has_table(ConsentementOpusComplement.__tablename__)
+    return _cache_presence[cle]
+
+
+table_complements_presente.cache_clear = _cache_presence.clear  # type: ignore[attr-defined]
+
+
 def _consentement(db: Session, execution_id: int) -> Optional[ConsentementOpus]:
     return (db.query(ConsentementOpus)
             .filter(ConsentementOpus.execution_id == execution_id)
@@ -72,9 +97,10 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
                 "ratio": None, "alerte": False, "bascule_sonnet": False,
                 "supplement_propose": 0, "seuil": SEUIL_ALERTE,
                 "texte_version": TEXTE_VERSION_CARTE}
+    disponibles = table_complements_presente(db.get_bind())
     complements = (db.query(ConsentementOpusComplement)
                    .filter(ConsentementOpusComplement.consentement_id == c.id)
-                   .order_by(ConsentementOpusComplement.id).all())
+                   .order_by(ConsentementOpusComplement.id).all()) if disponibles else []
     accepte = c.decision == DECISION_ACCEPTE
     plafond = (int(c.credits_estimes) if accepte else 0) + sum(
         x.credits_supplementaires for x in complements if x.decision == DECISION_SUPPLEMENT)
@@ -91,12 +117,13 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
                          "credits_presentes": int(c.credits_presentes),
                          "texte_version": c.texte_version,
                          "at": c.created_at.isoformat() if c.created_at else None},
-        "complements": [{"decision": x.decision,
+        "complements": None if not disponibles else [{"decision": x.decision,
                          "credits_supplementaires": x.credits_supplementaires,
                          "consommes_au_moment": x.consommes_au_moment,
                          "plafond_avant": x.plafond_avant,
                          "at": x.created_at.isoformat() if x.created_at else None}
                         for x in complements],
+        "complements_indisponibles": None if disponibles else MOTIF_SANS_TABLE,
         "plafond": plafond,
         "consommes": consommes,
         "reste": max(plafond - consommes, 0),
@@ -120,6 +147,8 @@ def enregistrer_complement(db: Session, user_id: int, execution_id: int, decisio
         raise ValueError("un supplément accepté porte un montant positif")
     if decision == DECISION_BASCULE and credits_supplementaires != 0:
         raise ValueError("une bascule sur Sonnet ne porte aucun montant")
+    if not table_complements_presente(db.get_bind()):
+        raise ComplementsIndisponibles(MOTIF_SANS_TABLE)
     c = _consentement(db, execution_id)
     if c is None or c.decision != DECISION_ACCEPTE:
         raise ComplementRefuse("aucun consentement Opus accepté pour cette exécution")
