@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Loader2, ArrowRight } from 'lucide-react';
 import { auth } from '../services/api';
+import { messageEchecConnexion } from '../lib/authRedirect.ts';
 import { LangProvider, useLang } from '../contexts/LangContext';
 import LangToggle from '../components/layout/LangToggle';
 
@@ -23,11 +24,7 @@ function LoginInner() {
       await auth.login(email, password);
       navigate('/');
     } catch (err) {
-      const message = err instanceof Error ? err.message : t(
-        'Login failed. Please check your credentials.',
-        'Échec de connexion. Vérifiez vos identifiants.',
-      );
-      setError(message);
+      setError(messageEchecConnexion(err, t));
     } finally {
       setIsLoading(false);
     }

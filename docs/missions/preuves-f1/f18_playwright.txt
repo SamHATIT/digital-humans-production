@@ -1,0 +1,9 @@
+# Avant correctif (code de 6760703), port 3022 :
+cas1 statut=401 rechargements_apres_clic=1 message_identifiants_incorrects=false
+cas2 url_finale=/login token_restant=jeton-invalide
+RESULTAT: ROUGE
+# Après correctif :
+cas1 statut=401 rechargements_apres_clic=0 message_identifiants_incorrects=true
+cas2 url_finale=/login token_restant=jeton-invalide
+RESULTAT: VERT
+# (token_restant : l'addInitScript du test repose le jeton à chaque navigation ; le critère est l'URL finale.)

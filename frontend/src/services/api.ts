@@ -2,6 +2,7 @@
  * API Service - Centralized API calls using native fetch
  */
 import { parseApiError } from '../lib/apiContracts';
+import { renvoieVersLogin } from '../lib/authRedirect.ts';
 import type { Annotation as ReviewAnnotation } from '../components/deliverables/reviewState';
 import { buildStartBody, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 
@@ -39,7 +40,10 @@ async function apiCall(endpoint: string, options: RequestInit = {}) {
     headers,
   });
 
-  if (response.status === 401) {
+  // F1.8 (05/12/2026) : un 401 sur la route de connexion veut dire « identifiants
+  // incorrects » ; il remonte en ApiError (status 401) jusqu'à la page. Seul un
+  // 401 sur une route authentifiée est une session expirée.
+  if (renvoieVersLogin(endpoint, response.status)) {
     localStorage.removeItem('token');
     clearTokenCookie();
     window.location.href = '/login';
