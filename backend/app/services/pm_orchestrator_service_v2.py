@@ -2323,6 +2323,17 @@ class PMOrchestratorServiceV2:
             self._tracer_degradation(execution_id, "registre_projet_illisible", str(e))
             return None
 
+    def _savoir_faire(self, agent_id: str, mode: Optional[str], texte_tache: str, execution_id: int) -> list:
+        """F4.2 — leçons admises pour cet agent, ce mode et cette tâche. Un dépôt illisible
+        n'arrête pas l'agent, mais il est tracé sur l'exécution (jamais en silence)."""
+        from app.services import savoir_faire
+        try:
+            return savoir_faire.lecons_pour(agent_id, mode, texte_tache)
+        except Exception as e:
+            logger.error(f"[F4.2] savoir-faire illisible : {e}")
+            self._tracer_degradation(execution_id, "savoir_faire_illisible", str(e))
+            return []
+
     def _controler_faits_projet(self, execution_id: int) -> None:
         """F1.4 — une conception qui réintroduit sans le dire un élément fusionné est
         tracée sur l'exécution et signalée à l'admin. Le défaut de 196 était que ce
@@ -2433,7 +2444,11 @@ class PMOrchestratorServiceV2:
             # agents, au même point d'injection que le retour client. Sans fait
             # établi, le prompt reste identique à l'octet près.
             faits = self._faits_projet(execution_id, project_id)
-            bloc = "\n\n".join(x for x in (faits, retour) if x)
+            # F4.2 : leçons admises du savoir-faire, choisies par agent, mode et tâche. Sans
+            # leçon admise qui s'applique, le prompt reste identique à l'octet près.
+            lecons = self._savoir_faire(agent_id, mode, task_data["input_content"], execution_id)
+            from app.services import savoir_faire
+            bloc = "\n\n".join(x for x in (faits, savoir_faire.bloc_prompt(lecons), retour) if x)
             if bloc:
                 task_data["retour_client"] = bloc
 
@@ -2446,6 +2461,9 @@ class PMOrchestratorServiceV2:
             )
 
             if output_data.get("success"):
+                if lecons:   # F4.2 : où chaque leçon a servi (métadonnées du livrable sauvegardé)
+                    output_data.setdefault("metadata", {})["savoir_faire"] = [
+                        {"nom": l.nom, "version": l.version} for l in lecons]
                 return {"success": True, "output": output_data}
             else:
                 error_msg = output_data.get("error", "Agent returned failure")

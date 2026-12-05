@@ -112,6 +112,18 @@ def credits_estimes_appel(pricing, max_tokens: int, caracteres_entree: int = 0) 
     return _credits_for_tokens(pricing, entree, int(max_tokens))
 
 
+def compte_plateforme() -> Optional[int]:
+    """F4.2 — compte de la plateforme (appels qui ne concernent aucun client, ex. le validateur
+    du savoir-faire). ``DH_COMPTE_PLATEFORME_ID`` absent : None ; valeur non entière : erreur."""
+    import os
+    v = (os.environ.get("DH_COMPTE_PLATEFORME_ID") or "").strip()
+    if not v:
+        return None
+    if not v.isdigit():
+        raise ConsentementOpusConfigError(f"DH_COMPTE_PLATEFORME_ID illisible : {v!r}")
+    return int(v)
+
+
 def fournisseur_repli(router, provider_str: str) -> Optional[str]:
     profil = (router.config.get("profiles") or {}).get(router.profile) or {}
     return (profil.get("repli_sans_consentement") or {}).get(provider_str)

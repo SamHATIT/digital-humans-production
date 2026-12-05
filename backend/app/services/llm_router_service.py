@@ -133,6 +133,10 @@ class LLMRequest:
     execution_id: Optional[int] = None
     user_id: Optional[int] = None                   # B1 : proprietaire des credits. Obligatoire sauf sans_compte.
     sans_compte: bool = False                       # B1 : chemin public explicite (concierge). Aucun debit, jamais None implicite.
+    # F4.2 : appel de la plateforme elle-meme (motif, ex. « validation savoir-faire »), hors de
+    # toute execution client. Seul le compte DH_COMPTE_PLATEFORME_ID peut le porter ; il est
+    # debite normalement, et aucun consentement client n'est en jeu (voir _appliquer_consentement_opus).
+    appel_plateforme: Optional[str] = None
     subscription_tier: Optional[str] = None         # Phase 3.4 : free/pro/team/enterprise. None = ignore tier_overrides.
     cache_system: bool = False                       # Phase 3.5 : Anthropic prompt caching on system prompt
     metadata: Dict[str, Any] = field(default_factory=dict)
@@ -1364,6 +1368,20 @@ class LLMRouterService:
         from app.database import SessionLocal
         from app.services.credit_service import CreditService, UnknownModelError
         from app.services import consentement_opus_service as consentement
+
+        if request.appel_plateforme:
+            # F4.2 : le consentement Opus protège un client ; un appel de la plateforme n'en a
+            # pas. Il n'est admis que pour le compte plateforme déclaré, hors exécution.
+            compte = consentement.compte_plateforme()
+            if compte is None or request.user_id != compte or request.execution_id is not None:
+                raise consentement.ConsentementOpusConfigError(
+                    f"appel plateforme « {request.appel_plateforme} » refusé : compte plateforme "
+                    f"{'non configuré (DH_COMPTE_PLATEFORME_ID)' if compte is None else compte}, "
+                    f"user_id={request.user_id}, execution_id={request.execution_id} — réservé au compte "
+                    f"plateforme, jamais sur une exécution client.")
+            logger.info("[CONSENTEMENT-OPUS] appel plateforme « %s » (compte %s) : aucun client concerné, "
+                        "%s servi sans consentement client", request.appel_plateforme, compte, provider_str)
+            return provider_str, True, None
 
         model_id = self._get_model_id(provider_str)
         db = SessionLocal()
