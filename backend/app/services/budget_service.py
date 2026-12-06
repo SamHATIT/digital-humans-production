@@ -10,6 +10,7 @@ Keys are indexed both by provider/alias (e.g. "anthropic/claude-opus") and by
 resolved model_id (e.g. "claude-opus-4-6") so callers can pass either form.
 """
 import logging
+import math
 import os
 from pathlib import Path
 from typing import Dict, Optional
@@ -110,11 +111,19 @@ def _limite_execution_usd() -> float:
     """Plafond de cout LLM par execution. Atelier 28/11 (exec. 27, omnichannel sur Anthropic avec
     Opus sans plafond) : 32,08 $ > 30 $ → passe WBS de Marcus et trois experts refuses. Le plafond
     reste 30 $ par defaut ; DH_BUDGET_EXECUTION_USD le surcharge (tests « sans limite », Sam 28/11)."""
-    try:
-        return float(os.environ.get("DH_BUDGET_EXECUTION_USD", "30"))
-    except ValueError:
-        logger.warning("DH_BUDGET_EXECUTION_USD illisible : 30 $ retenu")
+    brut = os.environ.get("DH_BUDGET_EXECUTION_USD")
+    if brut is None:
         return 30.0
+    # Fusion 06/12 : une valeur illisible n'est plus remplacee par 30 $ (regle 6) — un plafond
+    # mal saisi (« 60$ ») refusait silencieusement les appels au-dela de 30 $. Le module est lu au
+    # demarrage du backend et du worker : la levee les arrete et dit pourquoi.
+    try:
+        valeur = float(brut)
+    except ValueError:
+        valeur = None
+    if valeur is None or not math.isfinite(valeur) or valeur <= 0:
+        raise ValueError(f"DH_BUDGET_EXECUTION_USD={brut!r} : montant en dollars attendu (nombre > 0).")
+    return valeur
 
 
 DEFAULT_EXECUTION_LIMIT_USD = _limite_execution_usd()  # mod37 : 30 $ par defaut

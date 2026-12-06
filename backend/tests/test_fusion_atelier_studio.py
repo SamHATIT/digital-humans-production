@@ -474,3 +474,25 @@ def test_parcours_instance_inconnue_refusee(tmp_path):
     p = _script_parcours()
     with pytest.raises(SystemExit, match="instance inconnue"):
         p.configurer("prod", env_file=_env(tmp_path, DATABASE_URL="postgresql://u@h/dh_ui_db"))
+
+
+# --------------------------------------------------------------------------
+# 9. Budget par exécution (atelier) : valeur illisible refusée, plus de 30 $ deviné
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("valeur,attendu", [(None, 30.0), ("60", 60.0), ("200.5", 200.5)])
+def test_budget_par_execution_lu(monkeypatch, valeur, attendu):
+    from app.services import budget_service
+    if valeur is None:
+        monkeypatch.delenv("DH_BUDGET_EXECUTION_USD", raising=False)
+    else:
+        monkeypatch.setenv("DH_BUDGET_EXECUTION_USD", valeur)
+    assert budget_service._limite_execution_usd() == attendu
+
+
+@pytest.mark.parametrize("valeur", ["60$", "soixante", "", "-5", "0", "nan", "inf"])
+def test_budget_par_execution_illisible_refuse(monkeypatch, valeur):
+    from app.services import budget_service
+    monkeypatch.setenv("DH_BUDGET_EXECUTION_USD", valeur)
+    with pytest.raises(ValueError, match="DH_BUDGET_EXECUTION_USD"):
+        budget_service._limite_execution_usd()
