@@ -458,7 +458,8 @@ class LLMRouterService:
                 self.providers[f"gpu_{nom}"] = {
                     "type": ProviderType.LOCAL,
                     "base_url": g.get(url_cle, ""),
-                    "timeout": g.get("timeout_seconds", 600),
+                    # G3 : un modèle peut déclarer son propre délai (Bolt : sortie lente).
+                    "timeout": (modeles[nom] or {}).get("timeout_seconds", g.get("timeout_seconds", 600)),
                     "models": {nom: modeles[nom]},
                 }
                 logger.info(f"[LLM] Fournisseur GPU '{nom}' sur {g.get(url_cle)}")
@@ -1731,6 +1732,13 @@ class LLMRouterService:
     # Sync + legacy wrappers
     # ----------------------------------------------------------------------
 
+    def attente_synchrone_s(self) -> float:
+        """G3 : attente maximale d'un appel synchrone lancé depuis une boucle active. Elle était
+        fixée à 600 s, sous le délai d'un modèle lent : un appel légitime était coupé ici avant
+        que le fournisseur n'ait répondu. Deux délais (appel puis repli éventuel) plus une marge."""
+        plus_long = max([float(p.get("timeout") or 0) for p in self.providers.values()] + [600.0])
+        return 2 * plus_long + 60
+
     def complete_sync(self, request: LLMRequest) -> LLMResponse:
         """Sync wrapper for complete() — handles being inside an async context."""
         try:
@@ -1742,7 +1750,7 @@ class LLMRouterService:
             import concurrent.futures
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(asyncio.run, self.complete(request))
-                return future.result(timeout=600)
+                return future.result(timeout=self.attente_synchrone_s())
         return asyncio.run(self.complete(request))
 
     def generate(

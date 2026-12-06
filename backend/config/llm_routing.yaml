@@ -433,6 +433,10 @@ providers:
         supports_temperature: true
         port: 18084
         reasoning: false
+        # G3 (06/12) : délai propre. ~42 jetons/s mesurés (19/08) : 64 000 jetons
+        # (plafond d'un lot de WBS) demandent ~1 520 s. Le délai du bloc (600 s)
+        # a coupé Elena à 600,7 s au rejeu F1.
+        timeout_seconds: 2400
       muse:
         model_id: "muse-glimmer"           # alias servi par llama-server sur le Spark (calibration 15/09)
         display_name: "Muse Glimmer 30B Q8_0 (Spark, local, llama.cpp)"

@@ -1,0 +1,3 @@
+FAILED tests/test_g3_delai_modele_local.py::test_bolt_a_son_propre_delai_tire_du_yaml
+FAILED tests/test_g3_delai_modele_local.py::test_l_attente_synchrone_couvre_le_plus_long_delai_declare
+2 failed, 24 warnings in 0.36s
