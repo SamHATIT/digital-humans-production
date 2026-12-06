@@ -31,6 +31,7 @@ import os
 import json
 import asyncio
 import subprocess
+import time
 import tempfile
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Any, Optional
@@ -505,10 +506,38 @@ VALIDATION_GATES = [
 
 # ORCH-02: Parallel execution configuration
 # Set to True to run agents in parallel, False for sequential
+# Mission F5 — CAL-10 : la phase 4 ne lit plus ce drapeau ; son parallelisme est
+# borne par `concurrence_experts()` (1 = serie).
 PARALLEL_MODE = {
-    "sds_experts": False,    # Phase 4: Elena, Jordan, Lucas, Aisha (no dependencies)
     "build_agents": False,  # Phase BUILD: Sequential for now (sandbox 2-user limit)
 }
+
+#: Mission F5 — CAL-10 : nombre maximal d'experts de la phase 4 en meme temps,
+#: par defaut. Quatre = les quatre experts (Elena, Jordan, Aisha, Lucas) ensemble.
+CONCURRENCE_EXPERTS_DEFAUT = 4
+
+
+def concurrence_experts() -> int:
+    """Plafond de concurrence des experts de la phase 4 (`DH_EXPERTS_CONCURRENCE`, defaut 4).
+
+    Mission F5 — CAL-10. Les experts tournaient en serie depuis `555bb2f` (13/06, « Event loop
+    is closed » : client async partage entre les boucles des threads). La cause est corrigee
+    depuis le 15/11 (`62d7166`, un client par boucle). Un fournisseur qui ne supporte pas
+    quatre requetes simultanees se regle ici, sans toucher au code ; 1 redonne la serie.
+
+    Raises:
+        ValueError: valeur non entiere ou inferieure a 1 (regle 6 : rien n'est devine).
+    """
+    brut = os.environ.get("DH_EXPERTS_CONCURRENCE", "").strip()
+    if not brut:
+        return CONCURRENCE_EXPERTS_DEFAUT
+    try:
+        valeur = int(brut)
+    except ValueError:
+        raise ValueError(f"DH_EXPERTS_CONCURRENCE={brut!r} : entier attendu") from None
+    if valeur < 1:
+        raise ValueError(f"DH_EXPERTS_CONCURRENCE={brut!r} : au moins 1")
+    return valeur
 
 # BR-FOOTGUN-FIX : le brief DOIT vivre dans `business_requirements`.
 # En-dessous de ce seuil, `description` n'est pas considéré comme un brief.
@@ -4089,27 +4118,36 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 return {"agent_id": agent_id, "result": {"success": False, "error": str(e)}}
 
         if SDS_EXPERTS:
-            if PARALLEL_MODE.get("sds_experts", False):
-                logger.info(f"[Phase 4] Running {len(SDS_EXPERTS)} SDS experts in PARALLEL")
-                tasks = [run_sds_expert(agent_id) for agent_id in SDS_EXPERTS]
-                expert_results = await asyncio.gather(*tasks, return_exceptions=True)
-                # H21: Convert exceptions to failure dicts (non-fatal)
-                processed_results = []
-                for i, result in enumerate(expert_results):
-                    if isinstance(result, troncature.SortieTronqueeError):
-                        raise result  # F1.1 : arrêt, pas de dégradation tolérée
-                    if isinstance(result, Exception):
-                        agent_id = SDS_EXPERTS[i]
-                        logger.warning(f"[Phase 4] ⚠️ {AGENT_CONFIG[agent_id]['display_name']} raised exception: {result}")
-                        processed_results.append({"agent_id": agent_id, "result": {"success": False, "error": str(result)}})
-                    else:
-                        processed_results.append(result)
-                expert_results = processed_results
-            else:
-                logger.info(f"[Phase 4] Running {len(SDS_EXPERTS)} SDS experts sequentially")
-                expert_results = []
-                for agent_id in SDS_EXPERTS:
-                    result = await run_sds_expert(agent_id)
+            # Mission F5 — CAL-10 : en parallele sous un plafond. Chaque expert est
+            # isole : son exception devient un echec trace (plus bas) sans arreter
+            # les autres ; seule une reponse tronquee arrete l'execution (F1.1).
+            plafond = concurrence_experts()
+            logger.info(
+                f"[Phase 4] {len(SDS_EXPERTS)} SDS experts, {min(plafond, len(SDS_EXPERTS))} "
+                f"a la fois (DH_EXPERTS_CONCURRENCE={plafond})"
+            )
+            semaphore = asyncio.Semaphore(plafond)
+
+            async def run_sds_expert_borne(agent_id: str) -> dict:
+                async with semaphore:
+                    return await run_sds_expert(agent_id)
+
+            debut_phase4 = time.monotonic()
+            bruts = await asyncio.gather(
+                *(run_sds_expert_borne(agent_id) for agent_id in SDS_EXPERTS),
+                return_exceptions=True,
+            )
+            logger.info(f"[Phase 4] experts termines en {time.monotonic() - debut_phase4:.1f} s")
+            expert_results = []
+            for agent_id, result in zip(SDS_EXPERTS, bruts):
+                if isinstance(result, troncature.SortieTronqueeError):
+                    raise result  # F1.1 : arrêt, pas de dégradation tolérée
+                if isinstance(result, asyncio.CancelledError):
+                    raise result  # l'annulation du job n'est pas l'echec d'un expert
+                if isinstance(result, BaseException):
+                    logger.warning(f"[Phase 4] ⚠️ {AGENT_CONFIG[agent_id]['display_name']} raised exception: {result}")
+                    expert_results.append({"agent_id": agent_id, "result": {"success": False, "error": str(result)}})
+                else:
                     expert_results.append(result)
 
             for item in expert_results:

@@ -1,0 +1,15 @@
+E       AssertionError: plafond 4 : 1 experts simultanés
+E       assert 1 == 4
+E       AssertionError: plafond 2 : 1 experts simultanés
+E       assert 1 == 2
+E       AttributeError: module 'app.services.pm_orchestrator_service_v2' has no attribute 'concurrence_experts'
+E           AttributeError: module 'app.services.pm_orchestrator_service_v2' has no attribute 'concurrence_experts'
+E           AttributeError: module 'app.services.pm_orchestrator_service_v2' has no attribute 'concurrence_experts'
+E           AttributeError: module 'app.services.pm_orchestrator_service_v2' has no attribute 'concurrence_experts'
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_les_experts_tournent_sous_le_plafond[4-4]
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_les_experts_tournent_sous_le_plafond[2-2]
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_le_plafond_par_defaut_est_quatre
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_un_plafond_illisible_est_refuse[beaucoup]
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_un_plafond_illisible_est_refuse[0]
+FAILED tests/test_f5_cal10_experts_paralleles.py::test_un_plafond_illisible_est_refuse[-1]
+6 failed, 2 passed, 24 warnings in 4.10s

@@ -104,7 +104,9 @@ def test_phase4_un_expert_tronque_arrete_au_lieu_d_etre_ignore(monkeypatch, para
     non fatal » ; Lucas et Jordan coupés à 16 000 auraient été simplement absents."""
     from app.services import pm_orchestrator_service_v2 as orch
     service = orch.PMOrchestratorServiceV2(MagicMock())
-    monkeypatch.setitem(orch.PARALLEL_MODE, "sds_experts", parallele)
+    # Mission F5 — CAL-10 : le parallelisme de la phase 4 se regle par
+    # DH_EXPERTS_CONCURRENCE (1 = serie) ; PARALLEL_MODE["sds_experts"] n'existe plus.
+    monkeypatch.setenv("DH_EXPERTS_CONCURRENCE", "4" if parallele else "1")
     monkeypatch.setattr(service, "decide_sds_experts",
                         lambda execution, artifacts_source=None: {"selected": ["qa", "trainer"], "excluded": {}})
     monkeypatch.setattr(service, "_get_use_cases", lambda *a, **k: [])
