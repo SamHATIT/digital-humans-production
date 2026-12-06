@@ -211,6 +211,66 @@ class CapabilityResolver:
         return {}
 
 
+def _famille_large(model_id: Optional[str]) -> Optional[str]:
+    """claude-<famille>-… → famille (y compris une famille que le routeur ne connaît pas)."""
+    import re
+    m = re.match(r"^claude-([a-z]+)-", model_id or "")
+    return m.group(1) if m else None
+
+
+def _alerter(sujet: str, corps: str, cle: str) -> None:
+    try:
+        from app.services import admin_alert_service
+        admin_alert_service.alerter_admin(sujet, corps, cle_deduplication=cle, categorie="modeles")
+    except Exception as exc:  # une alerte ne fait jamais échouer le démarrage
+        logger.error("[MOD40] alerte admin impossible (%s) : %s — %s", exc, sujet, corps)
+
+
+def _lister_openai_compatible(base_url: str, timeout: float = 3.0) -> List[str]:
+    import httpx
+    r = httpx.get(base_url.rstrip("/") + "/models", timeout=timeout)
+    r.raise_for_status()
+    return [m.get("id") for m in (r.json().get("data") or []) if isinstance(m, dict) and m.get("id")]
+
+
+def inventorier_locaux(providers_cfg: Dict[str, Any], *, lister=None, mode: Optional[str] = None
+                       ) -> Dict[str, Dict[str, Any]]:
+    """G6 — modèles servis par les fournisseurs locaux actifs (API compatible OpenAI).
+
+    Pour chaque base_url distincte : GET /models. Un modèle configuré que rien ne sert est
+    signalé à l'admin (une URL déclarée sans serveur derrière est une panne différée).
+    Même interrupteur que MOD40 (off → rien).
+    """
+    mode = mode or resolver_mode()
+    if mode == MODE_OFF:
+        return {}
+    lister = lister or _lister_openai_compatible
+    resultat: Dict[str, Dict[str, Any]] = {}
+    for nom, pc in (providers_cfg or {}).items():
+        if nom in ("anthropic", "openai") or not isinstance(pc, dict) or not pc.get("enabled"):
+            continue
+        modeles = pc.get("models") or {}
+        urls = {pc.get(f"base_url_{cle}") or pc.get("base_url") for cle in modeles} - {None, ""}
+        servis: List[str] = []
+        erreurs = {}
+        for url in sorted(urls):
+            try:
+                servis += [i for i in lister(url) if i not in servis]
+            except Exception as exc:
+                erreurs[url] = f"{type(exc).__name__}: {exc}"
+        attendus = [m.get("model_id") or cle for cle, m in modeles.items() if isinstance(m, dict)]
+        non_servis = [i for i in attendus if i not in servis]
+        resultat[nom] = {"servis": servis, "non_servis": non_servis, "erreurs": erreurs}
+        logger.info("[MOD40] %s : modèles servis %s ; configurés non servis %s",
+                    nom, servis or "(aucun)", non_servis or "(aucun)")
+        if non_servis:
+            corps = (f"Fournisseur {nom} : configurés mais non servis : {', '.join(non_servis)}."
+                     + (f"\nErreurs : {erreurs}" if erreurs else "")
+                     + "\nUn appel routé vers eux échouera.")
+            _alerter(f"Modèles locaux : {len(non_servis)} configuré(s) non servi(s)", corps, f"modeles_{nom}")
+    return resultat
+
+
 def warm_anthropic_capabilities(
     client: Any,
     models_cfg: Dict[str, Dict[str, Any]],
@@ -246,21 +306,42 @@ def warm_anthropic_capabilities(
         logger.warning("[MOD40] /v1/models injoignable (%s) — conservation des valeurs YAML", exc)
         return models_cfg
 
+    # G6 (06/12) : l'inventaire est dit au démarrage, et une version plus récente qu'un modèle
+    # configuré ALERTE l'admin (journal, audit, Telegram si configuré). Jamais de bascule.
+    logger.info("[MOD40] modèles disponibles sur l'API Anthropic : %s",
+                ", ".join(m["id"] for m in models if m.get("id")) or "(aucun)")
+    obsoletes = []
+    familles_configurees = set()
     for key, cfg in models_cfg.items():
         if not isinstance(cfg, dict):
             continue
         fam = _FAMILY_BY_KEY.get(key) or _family_from_model_id(cfg.get("model_id"))
         if not fam:
             continue
+        familles_configurees.add(fam)
         pinned = cfg.get("model_id")
         latest = resolver.latest_model_for_family(fam, models)
         if latest and pinned and latest != pinned:
+            obsoletes.append((key, pinned, latest))
             logger.warning(
                 "[MOD40] pin YAML obsolète pour %s : épinglé=%s, dernier disponible=%s "
                 "(bascule volontairement manuelle — décision Sam).",
                 key, pinned, latest,
             )
+    if obsoletes:
+        autres = sorted({f for f in (_famille_large(m.get("id")) for m in models) if f}
+                        - familles_configurees)
+        corps = "\n".join(f"- {k} : configuré {p}, plus récent disponible {l}" for k, p, l in obsoletes)
+        if autres:
+            corps += "\nFamilles disponibles non configurées : " + ", ".join(autres)
+        corps += ("\nAucune bascule automatique : un changement de modèle change la qualité et le "
+                  "prix ; il se décide puis s'applique dans config/llm_routing.yaml (et les tarifs).")
+        _alerter("Modèles : version plus récente disponible", corps, "modeles_anthropic")
 
+    for key, cfg in models_cfg.items():
+        pinned = cfg.get("model_id") if isinstance(cfg, dict) else None
+        if not (_FAMILY_BY_KEY.get(key) or _family_from_model_id(pinned)):
+            continue   # même périmètre qu'avant G6 : les seules familles connues
         if mode != MODE_APPLY or not pinned:
             continue
         try:

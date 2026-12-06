@@ -14,7 +14,9 @@ Env var : DH_DEPLOYMENT_PROFILE = cloud | on-premise | freemium (default: cloud)
 Version: 2.0.0 (session3 — Agent C)
 """
 
+import functools
 import os
+import re
 import time
 import asyncio
 import logging
@@ -300,6 +302,17 @@ class LLMRouterService:
         # configuration ne doit pas empecher le demarrage, mais ne doit pas non
         # plus passer inapercue.
         self.verifier_coherence_routage()
+
+        # G6 (06/12) : inventaire des modèles locaux servis (même interrupteur que MOD40),
+        # dans un fil à part : un serveur local lent ne retarde pas le démarrage.
+        try:
+            from app.services.capability_resolver import inventorier_locaux, resolver_mode, MODE_OFF
+            if resolver_mode() != MODE_OFF:
+                import threading
+                threading.Thread(target=inventorier_locaux, args=(self.config.get("providers", {}),),
+                                 name="inventaire-modeles-locaux", daemon=True).start()
+        except Exception as _inv_exc:  # défensif : ne bloque jamais le démarrage
+            logger.warning("[MOD40] inventaire local ignoré : %s", _inv_exc)
 
     # ----------------------------------------------------------------------
     # Config loading
@@ -1843,6 +1856,52 @@ def _response_to_dict(response: LLMResponse) -> Dict[str, Any]:
         "continuations": response.continuations,
         "avis_repli": getattr(response, "avis_repli", None),
     }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# G6 (06/12) — famille du modèle montrée au client (« Opus », « Sonnet », « Modèle local »).
+# Une seule source : la clé `famille` de chaque modèle dans llm_routing.yaml. La charte
+# interdit d'afficher un numéro de version. Lecture du fichier seul (sans initialiser les
+# fournisseurs) : la fonction sert aussi aux routes de lecture.
+# ─────────────────────────────────────────────────────────────────────────────
+@functools.lru_cache(maxsize=1)
+def _familles_declarees() -> tuple:
+    chemin = LLMRouterService._get_default_config_path(None)  # type: ignore[arg-type]
+    with open(chemin, "r") as f:
+        cfg = yaml.safe_load(f) or {}
+    exactes: Dict[str, Dict[str, str]] = {}
+    par_mot: Dict[str, Dict[str, str]] = {}
+    for fournisseur, pc in (cfg.get("providers") or {}).items():
+        for cle, m in ((pc or {}).get("models") or {}).items():
+            fam = (m or {}).get("famille")
+            if not fam:
+                continue
+            lib = {"fr": str(fam), "en": str(fam)} if isinstance(fam, str) else {
+                "fr": str(fam["fr"]), "en": str(fam["en"])}
+            exactes[str(cle)] = lib
+            if m.get("model_id"):
+                exactes[str(m["model_id"])] = lib
+            if fournisseur == "anthropic" and isinstance(fam, str):
+                par_mot[fam.lower()] = lib
+    return exactes, par_mot
+
+
+def famille_modele(model_id: Optional[str]) -> Optional[Dict[str, str]]:
+    """{"fr", "en"} de la famille, ou None si le modèle n'est pas déclaré.
+
+    Un identifiant Anthropic ancien encore en base (ex. claude-sonnet-4-5-20250929) est
+    rattaché à la famille déclarée de même nom (« claude-<famille>-… ») ; toute autre
+    valeur inconnue rend None : elle est dite inconnue, pas devinée.
+    """
+    if not model_id:
+        return None
+    exactes, par_mot = _familles_declarees()
+    if model_id in exactes:
+        return dict(exactes[model_id])
+    m = re.match(r"^claude-([a-z]+)-\d", model_id)
+    if m and m.group(1) in par_mot:
+        return dict(par_mot[m.group(1)])
+    return None
 
 
 # Singleton

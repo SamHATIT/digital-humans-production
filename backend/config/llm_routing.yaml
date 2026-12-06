@@ -442,6 +442,7 @@ providers:
       # reasoning: false conserve : le Free repond sans bloc de reflexion.
       nemotron:
         model_id: "nemotron-bolt"           # id EXACT retourne par /v1/models
+        famille: {fr: "Modèle local", en: "Local model"}   # G6 : affiché au client, jamais la version
         display_name: "Nemotron 3.5 Bolt 74B-A9B (Spark, local)"
         context_length: 131072
         supports_temperature: true
@@ -453,6 +454,7 @@ providers:
         timeout_seconds: 2400
       muse:
         model_id: "muse-glimmer"           # alias servi par llama-server sur le Spark (calibration 15/09)
+        famille: {fr: "Modèle local", en: "Local model"}   # G6 : affiché au client, jamais la version
         display_name: "Muse Glimmer 30B Q8_0 (Spark, local, llama.cpp)"
         context_length: 65536
         supports_temperature: true
@@ -460,6 +462,7 @@ providers:
         reasoning: true
       dsv4pro:
         model_id: "deepseek-v4-pro-ga-260813"
+        famille: {fr: "Modèle ouvert hébergé", en: "Hosted open model"}
         display_name: "DeepSeek V4 Pro GA (ModelArk)"
         context_length: 262144
         supports_temperature: true
@@ -467,6 +470,7 @@ providers:
         reasoning: true
       dsv4flash:
         model_id: "deepseek-v4-flash-ga-260731"
+        famille: {fr: "Modèle ouvert hébergé", en: "Hosted open model"}
         display_name: "DeepSeek V4 Flash GA (ModelArk)"
         context_length: 262144
         supports_temperature: true
@@ -474,6 +478,7 @@ providers:
         reasoning: true
       glm53:
         model_id: "glm-5-3-flash-260828"
+        famille: {fr: "Modèle ouvert hébergé", en: "Hosted open model"}
         display_name: "GLM 5.3 Flash (ModelArk)"
         context_length: 262144
         supports_temperature: true
@@ -526,12 +531,14 @@ providers:
     models:
       claude-haiku:
         model_id: "claude-haiku-4-5-20251001"
+        famille: Haiku
         display_name: "Claude Haiku 4.5"
       claude-sonnet:
         # 05/11/2026 : Sonnet 5 -> Sonnet 5.5, decision Sam (ecart de qualite).
         # Verifie via GET /v1/models/claude-sonnet-5-5 (cree le 28/09/2026).
         # Tarif credits : migration 025 (meme tarif que Sonnet 5).
         model_id: "claude-sonnet-5-5"
+        famille: Sonnet
         supports_temperature: false   # mod41 (2026-07-02) : temperature deprecee depuis Sonnet 5 (400 si envoyee) ; regime conserve en 5.5. Thinking adaptatif laisse ON.
         display_name: "Claude Sonnet 5.5"
       claude-opus:
@@ -542,6 +549,7 @@ providers:
         # Verifie via GET /v1/models/claude-opus-5-5 (cree le 21/09/2026).
         # Tarif credits et opt-in GL-22 : migration 025 (comme Opus 5).
         model_id: "claude-opus-5-5"
+        famille: Opus
         supports_temperature: false   # mod39 : Opus 4.x+ — sampling params (temperature/top_p/top_k) deprecies (400 si envoyes)
         display_name: "Claude Opus 5.5"
 
@@ -572,13 +580,17 @@ providers:
 # et ×~1.7 sur output, soit $5/$25. Migré 4.6→4.7 sans changement de prix.
 # =============================================================================
 pricing:
-  # Anthropic — prix réels vérifiés 2026-04-18
+  # Anthropic — prix publics vérifiés en ligne le 06/12/2026 (G6), tarif standard sans cache :
+  # https://platform.claude.com/docs/en/about-claude/pricing — « Claude Opus 5.5 | $4 / MTok … | $20 / MTok »,
+  # « Claude Sonnet 5.5 | $2 / MTok … | $10 / MTok », « Claude Haiku 4.5 | $1 / MTok … | $5 / MTok ».
+  # Avant : 5/25 et 3/15 (tarifs 4.x, « vérifiés 2026-04-18 ») — coût interne surestimé (F3).
+  # Ce bloc donne le coût interne en USD ; les crédits facturés au client viennent de model_pricing.
   "anthropic/claude-opus":
-    input:  5.0
-    output: 25.0
+    input:  4.0
+    output: 20.0
   "anthropic/claude-sonnet":
-    input:  3.0
-    output: 15.0
+    input:  2.0
+    output: 10.0
   "anthropic/claude-haiku":
     input:  1.0
     output: 5.0

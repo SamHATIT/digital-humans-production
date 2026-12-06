@@ -1,0 +1,15 @@
+14 failed, 1 passed, 24 warnings in 0.40s
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[claude-opus-5-5-attendu0]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[claude-sonnet-5-5-attendu1]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[claude-haiku-4-5-20251001-attendu2]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[nemotron-bolt-attendu3]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[claude-sonnet-4-5-20250929-attendu4]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_du_modele[claude-opus-5-attendu5]
+FAILED tests/test_g6_famille_roles_inventaire.py::test_famille_inconnue_refusee_pas_devinee
+FAILED tests/test_g6_famille_roles_inventaire.py::test_chaque_modele_des_fournisseurs_actifs_declare_sa_famille
+FAILED tests/test_g6_famille_roles_inventaire.py::test_l_activite_du_studio_porte_la_famille
+FAILED tests/test_g6_famille_roles_inventaire.py::test_libelles_releves_corriges_dans_le_registre
+FAILED tests/test_g6_famille_roles_inventaire.py::test_le_front_lit_les_roles_generes_depuis_le_registre
+FAILED tests/test_g6_famille_roles_inventaire.py::test_version_plus_recente_alerte_l_admin_sans_basculer
+FAILED tests/test_g6_famille_roles_inventaire.py::test_modeles_locaux_servis_listes_et_non_servis_signales
+FAILED tests/test_g6_famille_roles_inventaire.py::test_tarifs_du_routeur_a_jour

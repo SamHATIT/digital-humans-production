@@ -39,6 +39,7 @@ from app.models.credit import (
     CreditTransaction,
 )
 from app.services.consentement_opus_service import APPELS_MARCUS_MAX
+from app.services.llm_router_service import famille_modele
 
 SEUIL_ALERTE = 0.8
 APPELS_SUPPLEMENT = 2
@@ -113,6 +114,7 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     return {
         "execution_id": execution_id,
         "consentement": {"decision": c.decision, "modele": c.model_name,
+                         "famille": famille_modele(c.model_name),
                          "credits_acceptes": int(c.credits_estimes),
                          "credits_presentes": int(c.credits_presentes),
                          "texte_version": c.texte_version,

@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from app.models.agent_deliverable import AgentDeliverable
 from app.models.execution import Execution
 from app.models.llm_interaction import LLMInteraction
+from app.services.llm_router_service import famille_modele
 
 #: Prénom (``llm_interactions.agent_id``) → identifiant studio (frontend
 #: ``lib/agents.ts``). Les deux familles de noms existent en base.
@@ -112,6 +113,7 @@ def construire_activite(db: Session, execution: Execution) -> dict[str, Any]:
             "mode": a.agent_mode,
             "objet": titre_du_prompt(a.prompt),
             "modele": a.model,
+            "famille": famille_modele(a.model),  # G6 : ce que le client lit (jamais la version)
             "jetons_entree": a.tokens_input,
             "jetons_sortie": a.tokens_output,
             "duree_s": duree,
