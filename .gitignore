@@ -126,3 +126,6 @@ backend/.env.*
 # Harnais de rendu Chromium (vague 1 / file D) — artefact de build
 frontend/tests/harness/dist-harness/
 frontend/dist-harness/
+
+# Parcours de l atelier : journaux et SDS téléchargés (fusion 06/12/2026)
+backend/scripts/atelier/runs/
