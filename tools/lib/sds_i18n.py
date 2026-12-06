@@ -13,8 +13,9 @@ Le gabarit (docs/sds/templates) écrit chaque texte fixe en anglais, dans
   ``_("…")`` des gabarits a son entrée.
 - ``_v`` (valeur de donnée : verdict, catégorie, sévérité) : traduite si elle
   est connue, rendue telle quelle sinon — c'est une donnée, on la montre.
-- Langues : ``fr`` et ``en``. Une autre langue de projet est rendue en anglais
-  et le dit au journal (WARNING) : pas de catalogue pour elle.
+- Langues : ``fr`` et ``en`` ; sans langue renseignée, ``fr`` (mission F5). Une
+  autre langue de projet est rendue en anglais et le dit au journal (WARNING) :
+  pas de catalogue pour elle.
 """
 from __future__ import annotations
 
@@ -34,8 +35,13 @@ class TraductionManquante(KeyError):
     """Texte fixe du gabarit sans traduction dans la langue demandée."""
 
 
+#: Mission F5 — GL-12 : langue d'un projet sans langue renseignée. `projects.language` vaut `fr`
+#: par défaut ; le rendu repartait pourtant en anglais quand la valeur était absente.
+LANGUE_PAR_DEFAUT = "fr"
+
+
 def langue_du_projet(langue: Optional[str]) -> str:
-    code = (langue or "en").strip().lower().split("-")[0].split("_")[0]
+    code = (langue or LANGUE_PAR_DEFAUT).strip().lower().split("-")[0].split("_")[0]
     if code not in LANGUES:
         logger.warning("[SDS i18n] langue de projet '%s' sans catalogue : rendu en anglais", langue)
         return "en"

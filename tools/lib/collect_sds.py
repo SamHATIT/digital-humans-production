@@ -174,7 +174,8 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
             "name": row["name"],
             "description": row["description"] or "",
             "business_requirements": row["business_requirements"] or "",
-            "language": (row["language"] or "en").lower(),
+            # Mission F5 — GL-12 : français par défaut, comme `projects.language`.
+            "language": (row["language"] or "fr").lower(),
         },
     }
 

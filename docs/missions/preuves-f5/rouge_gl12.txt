@@ -1,0 +1,9 @@
+E       AssertionError: assert 'en' == 'fr'
+E         - fr
+E         + en
+E       AssertionError: assert 'en' == 'fr'
+E         - fr
+E         + en
+FAILED tests/test_f5_gl12_francais_par_defaut.py::test_sans_langue_le_sds_est_en_francais
+FAILED tests/test_f5_gl12_francais_par_defaut.py::test_la_collecte_rend_fr_pour_un_projet_sans_langue
+2 failed, 1 passed, 24 warnings in 0.22s
