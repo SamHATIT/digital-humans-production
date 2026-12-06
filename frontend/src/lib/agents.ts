@@ -7,6 +7,8 @@
  * les pages Studio doivent consommer ce module.
  */
 
+import { ROLES_AGENTS } from './rolesAgents.generated.ts';
+
 export type StudioAct = 'I' | 'II' | 'III' | 'IV' | 'V';
 
 /**
@@ -34,7 +36,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'pm',
     name: { en: 'Sophie', fr: 'Sophie' },
-    role: { en: 'Project Manager · Direction', fr: 'Cheffe de projet · Direction' },
+    role: ROLES_AGENTS['pm'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Holds the baton, sets the tempo.',
       fr: 'Tient la baguette, donne le tempo.',
@@ -47,7 +49,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'ba',
     name: { en: 'Olivia', fr: 'Olivia' },
-    role: { en: 'Business Analyst · Visionary', fr: 'Business Analyste · Visionnaire' },
+    role: ROLES_AGENTS['ba'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Listens to the brief, names the truth.',
       fr: 'Écoute le brief, nomme la vérité.',
@@ -59,7 +61,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'research_analyst',
     name: { en: 'Emma', fr: 'Emma' },
-    role: { en: 'Research Analyst · Visionary', fr: 'Analyste recherche · Visionnaire' },
+    role: ROLES_AGENTS['research_analyst'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Maps the use cases, validates coverage.',
       fr: 'Cartographie les cas d’usage, valide la couverture.',
@@ -71,7 +73,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'architect',
     name: { en: 'Marcus', fr: 'Marcus' },
-    role: { en: 'Solution Architect · Visionary', fr: 'Architecte solution · Visionnaire' },
+    role: ROLES_AGENTS['architect'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Draws the structure, foresees the load.',
       fr: 'Dessine la structure, anticipe la charge.',
@@ -84,7 +86,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'apex',
     name: { en: 'Diego', fr: 'Diego' },
-    role: { en: 'Apex Developer · Builder', fr: 'Développeur Apex · Bâtisseur' },
+    role: ROLES_AGENTS['apex'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Forges the back-end logic in Apex.',
       fr: 'Forge la logique back-end en Apex.',
@@ -96,7 +98,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'lwc',
     name: { en: 'Zara', fr: 'Zara' },
-    role: { en: 'LWC Developer · Builder', fr: 'Développeuse LWC · Bâtisseuse' },
+    role: ROLES_AGENTS['lwc'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Composes the Lightning interface.',
       fr: 'Compose l’interface Lightning.',
@@ -108,7 +110,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'admin',
     name: { en: 'Raj', fr: 'Raj' },
-    role: { en: 'Administrator · Builder', fr: 'Administrateur · Bâtisseur' },
+    role: ROLES_AGENTS['admin'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Configures objects, flows and rules.',
       fr: 'Configure objets, flows et règles.',
@@ -121,7 +123,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'qa',
     name: { en: 'Elena', fr: 'Elena' },
-    role: { en: 'QA Engineer · Guardian', fr: 'Ingénieure QA · Gardienne' },
+    role: ROLES_AGENTS['qa'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Asks: does it hold under pressure?',
       fr: 'Vérifie que tout tient sous pression.',
@@ -133,7 +135,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'devops',
     name: { en: 'Jordan', fr: 'Jordan' },
-    role: { en: 'DevOps Engineer · Guardian', fr: 'Ingénieur DevOps · Gardien' },
+    role: ROLES_AGENTS['devops'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Wires the pipeline, guards the deploy.',
       fr: 'Câble la pipeline, garde le déploiement.',
@@ -146,7 +148,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'data',
     name: { en: 'Aisha', fr: 'Aisha' },
-    role: { en: 'Data Migration · Stage', fr: 'Spécialiste migration · Scène' },
+    role: ROLES_AGENTS['data'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Moves the data without losing a row.',
       fr: 'Migre la donnée sans perdre une ligne.',
@@ -158,7 +160,7 @@ export const STUDIO_ENSEMBLE: StudioAgent[] = [
   {
     id: 'trainer',
     name: { en: 'Lucas', fr: 'Lucas' },
-    role: { en: 'Trainer · Stage', fr: 'Formateur · Scène' },
+    role: ROLES_AGENTS['trainer'],  // G6 : agents_registry.yaml
     tagline: {
       en: 'Hands the keys to the people on stage.',
       fr: 'Remet les clés aux personnes en scène.',

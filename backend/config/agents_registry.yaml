@@ -24,7 +24,10 @@ agents:
   sophie:
     name: Sophie
     role: Project Manager
-    role_fr: Project Manager
+    role_fr: Cheffe de projet
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Project Manager · Direction", fr: "Cheffe de projet · Direction"}
     agent_type: pm
     aliases: [pm, pm_orchestrator]
     script: salesforce_pm.py
@@ -58,7 +61,10 @@ agents:
   olivia:
     name: Olivia
     role: Business Analyst
-    role_fr: Business Analyst
+    role_fr: Analyste fonctionnelle
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Business Analyst · Visionary", fr: "Analyste fonctionnelle · Visionnaire"}
     agent_type: ba
     aliases: [ba, business_analyst]
     script: salesforce_business_analyst.py
@@ -85,7 +91,10 @@ agents:
   marcus:
     name: Marcus
     role: Solution Architect
-    role_fr: Solution Architect
+    role_fr: Architecte solution
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Solution Architect · Visionary", fr: "Architecte solution · Visionnaire"}
     agent_type: architect
     aliases: [architect, solution_architect]
     script: salesforce_solution_architect.py
@@ -116,7 +125,10 @@ agents:
   emma:
     name: Emma
     role: Research Analyst
-    role_fr: Research Analyst
+    role_fr: Chargée de recherche
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Research Analyst · Visionary", fr: "Chargée de recherche · Visionnaire"}
     agent_type: research_analyst
     aliases: [research_analyst]
     script: salesforce_research_analyst.py
@@ -145,7 +157,10 @@ agents:
   diego:
     name: Diego
     role: Apex Developer
-    role_fr: Apex Developer
+    role_fr: Développeur Apex
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Apex Developer · Builder", fr: "Développeur Apex · Bâtisseur"}
     agent_type: apex
     aliases: [apex, apex_developer, developer_apex]
     script: salesforce_developer_apex.py
@@ -172,7 +187,10 @@ agents:
   zara:
     name: Zara
     role: LWC Developer
-    role_fr: LWC Developer
+    role_fr: Développeuse LWC
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "LWC Developer · Builder", fr: "Développeuse LWC · Bâtisseuse"}
     agent_type: lwc
     aliases: [lwc, lwc_developer, developer_lwc]
     script: salesforce_developer_lwc.py
@@ -199,7 +217,10 @@ agents:
   raj:
     name: Raj
     role: Salesforce Admin
-    role_fr: Admin Config
+    role_fr: Administrateur Salesforce
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Administrator · Builder", fr: "Administrateur Salesforce · Bâtisseur"}
     agent_type: admin
     aliases: [admin]
     script: salesforce_admin.py
@@ -226,7 +247,10 @@ agents:
   elena:
     name: Elena
     role: QA Engineer
-    role_fr: QA Engineer
+    role_fr: Ingénieure qualité
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "QA Engineer · Guardian", fr: "Ingénieure qualité · Gardienne"}
     agent_type: qa
     aliases: [qa, qa_tester, qa_engineer]
     script: salesforce_qa_tester.py
@@ -253,7 +277,10 @@ agents:
   jordan:
     name: Jordan
     role: DevOps Engineer
-    role_fr: DevOps / CI-CD
+    role_fr: Ingénieur DevOps
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "DevOps Engineer · Guardian", fr: "Ingénieur DevOps · Gardien"}
     agent_type: devops
     aliases: [devops]
     script: salesforce_devops.py
@@ -280,7 +307,10 @@ agents:
   aisha:
     name: Aisha
     role: Data Migration Specialist
-    role_fr: Data Migration
+    role_fr: Spécialiste des données
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Data Migration · Stage", fr: "Spécialiste des données · Scène"}
     agent_type: data
     aliases: [data, data_migration]
     script: salesforce_data_migration.py
@@ -307,7 +337,10 @@ agents:
   lucas:
     name: Lucas
     role: Trainer
-    role_fr: Trainer
+    role_fr: Formateur
+    # G6 (06/12) : libellé montré dans le studio, seule source (front généré par
+    # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
+    libelle_role: {en: "Trainer · Stage", fr: "Formateur · Scène"}
     agent_type: trainer
     aliases: [trainer]
     script: salesforce_trainer.py
