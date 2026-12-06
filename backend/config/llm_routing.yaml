@@ -157,6 +157,10 @@ max_tokens:
     # Validation humaine dans la boucle : commentaire court.
     hitl:                    1500
 
+    # G3 (06/12) : un appel de la spec QA découpée d'Elena (socle, ou lot de 10 UC).
+    # Sortie mesurée par lot : voir RAPPORT_MISSION_G.md (rejeu Bolt de 196).
+    qa_spec_lot:            32000
+
 # =============================================================================
 # Routage par TÂCHE — mission G (06/12/2026)
 # =============================================================================

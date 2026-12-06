@@ -1,0 +1,3 @@
+ERROR tests/test_g3_elena_decoupe.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+24 warnings, 1 error in 0.30s

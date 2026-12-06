@@ -661,7 +661,8 @@ class QATesterAgent(BaseAgent):
                 return {"success": False, "error": f"Unhandled mode: {mode}"}
         except Exception as e:
             logger.error(f"QATesterAgent error in mode '{mode}': {e}", exc_info=True)
-            return {"success": False, "error": str(e)}
+            # G3 : l'arrêt est nommé (ex. ElenaIncompleteError, SortieTronqueeError).
+            return {"success": False, "error": f"{type(e).__name__}: {e}"}
 
     # ------------------------------------------------------------------
     # SPEC MODE
@@ -674,6 +675,16 @@ class QATesterAgent(BaseAgent):
     ) -> Dict[str, Any]:
         """Execute spec mode: generate QA/testing specifications for SDS."""
         start_time = time.time()
+
+        # G3 (06/12) : avec le contexte de l'orchestrateur, la spec est découpée (socle + lots
+        # d'UC), contrôlée par script et assemblée. Sinon (entrée texte) : appel unique d'avant.
+        try:
+            contexte = json.loads(input_content) if isinstance(input_content, str) else input_content
+        except (json.JSONDecodeError, TypeError):
+            contexte = None
+        from app.services import elena_decoupe
+        if elena_decoupe.est_contexte_decoupable(contexte):
+            return self._executer_spec_par_lots(contexte, execution_id, project_id, start_time)
 
         # Get RAG context for spec mode only
         rag_context = self._get_rag_context(project_id=project_id)
@@ -728,6 +739,118 @@ class QATesterAgent(BaseAgent):
                 "provider": provider_used,
                 "execution_time_seconds": round(execution_time, 2),
                 "content_length": len(content),
+                "generated_at": datetime.now().isoformat(),
+            },
+        }
+
+    # ------------------------------------------------------------------
+    # G3 — SPEC découpée : socle + lots de cas d'usage, complétude par script
+    # ------------------------------------------------------------------
+    def _appel_partie(self, nom: str, prompt: str, execution_id: int, cles, cumul: dict,
+                      reprises: list, rag_context: str = "") -> dict:
+        """Un appel ; illisible → redemandé UNE fois avec la cause ; tronqué → arrêt."""
+        from app.services import elena_decoupe, troncature
+        from app.services.llm_router_service import get_llm_router
+        limite = get_llm_router().get_max_tokens_for_agent("qa_spec_lot")
+        for essai in (1, 2):
+            avant = troncature.nombre_signalees()
+            debut = time.time()
+            content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
+                prompt, max_tokens=limite, temperature=0.3, execution_id=execution_id)
+            self._log_interaction(
+                mode=f"spec_{nom}" + ("_reprise" if essai == 2 else ""), prompt=prompt, content=content,
+                execution_id=execution_id, input_tokens=input_tokens, tokens_used=tokens_used,
+                model_used=model_used, provider_used=provider_used, execution_time=time.time() - debut,
+                rag_context=rag_context)
+            cumul["tokens_used"] += tokens_used or 0
+            cumul["model"], cumul["provider"] = model_used, provider_used
+            if troncature.nombre_signalees() > avant:
+                raise troncature.SortieTronqueeError(
+                    f"Elena : la partie {nom} a atteint la limite de sortie ; les suivantes ne sont pas appelées")
+            partie = elena_decoupe.lire_json(content)
+            cause = elena_decoupe.cause_illisible(partie, cles)
+            if cause is None:
+                return partie
+            if essai == 2:
+                raise elena_decoupe.ElenaIncompleteError(
+                    f"partie {nom} illisible deux fois ({reprises[-1]['cause']} ; puis {cause})")
+            logger.warning(f"[G3] Elena, partie {nom} illisible ({cause}) : redemandée une fois")
+            reprises.append({"partie": nom, "cause": cause})
+            prompt = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER WAS ILLISIBLE (unusable)\nCause: {cause}\n"
+                      "Answer again with ONE complete and valid JSON object, with the required keys only.")
+        raise AssertionError("inatteignable")
+
+    def _executer_spec_par_lots(self, contexte: dict, execution_id: int, project_id: int,
+                                start_time: float) -> Dict[str, Any]:
+        from app.services import elena_decoupe as ed
+        rag_context = self._get_rag_context(project_id=project_id)
+        retour = getattr(self, "_retour_client", None)
+
+        def prompt_de(entree: str, bloc: str) -> str:
+            p = PROMPT_SERVICE.render("elena_qa", "spec", {"requirements": entree}) + bloc
+            if rag_context:
+                p += f"\n\n## BEST PRACTICES\n{rag_context[:2000]}\n"
+            return ajouter_retour_client(p, retour)
+
+        cumul = {"tokens_used": 0, "model": "", "provider": ""}
+        reprises: list = []
+        ucs = contexte["use_cases"]
+        lots = ed.decouper_ucs(ucs)
+        logger.info(f"[G3] Elena spec en 1 socle + {len(lots)} lots de {ed.UCS_PAR_LOT} UC au plus ({len(ucs)} UC)")
+        socle = self._appel_partie("socle", prompt_de(ed.entree_socle(contexte), ed.bloc_socle()),
+                                   execution_id, ed.SECTIONS_SOCLE, cumul, reprises, rag_context)
+        parties = []
+        for i, lot in enumerate(lots, 1):
+            parties.append(self._appel_partie(
+                f"lot_{i}", prompt_de(ed.entree_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
+                execution_id, ed.SECTIONS_LOT, cumul, reprises))
+        doc, renommes = ed.assembler(socle, parties)
+        manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
+        complement = False
+        if manque:
+            logger.warning(f"[G3] Elena : UC sans cas de test après les lots : {manque} — appel de complément")
+            lot_c = [u for u in ucs if ed._id(u) in set(manque)]
+            parties.append(self._appel_partie(
+                "complement", prompt_de(ed.entree_lot(contexte, lot_c), ed.bloc_lot(0, 0, lot_c, complement=True)),
+                execution_id, ed.SECTIONS_LOT, cumul, reprises))
+            doc, renommes = ed.assembler(socle, parties)
+            manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
+            complement = True
+        if manque:
+            raise ed.ElenaIncompleteError(
+                "spécification QA incomplète après un appel de complément ; UC sans cas de test : " + ", ".join(manque))
+        n_ac = {ed._id(u): len(u.get("acceptance_criteria") or []) for u in ucs}
+        n_tc: Dict[str, int] = {}
+        for t in doc["test_cases"]:
+            n_tc[str(t.get("uc_ref"))] = n_tc.get(str(t.get("uc_ref")), 0) + 1
+        sous_couverts = sorted(u for u, n in n_ac.items() if n_tc.get(u, 0) < n)
+        execution_time = time.time() - start_time
+        logger.info(f"[G3] Elena spec complète : {len(doc['test_cases'])} cas de test, {len(parties) + 1} appels "
+                    f"(+{len(reprises)} reprises), {execution_time:.1f}s")
+        return {
+            "success": True,
+            "agent_id": "elena",
+            "agent_name": "Elena (QA Engineer)",
+            "mode": "spec",
+            "execution_id": str(execution_id),
+            "deliverable_type": "qa_specification",
+            "content": {"raw_markdown": "```json\n" + json.dumps(doc, ensure_ascii=False, indent=1) + "\n```"},
+            "metadata": {
+                "tokens_used": cumul["tokens_used"],
+                "cost_usd": getattr(self, '_total_cost', 0.0),
+                "model": cumul["model"],
+                "provider": cumul["provider"],
+                "execution_time_seconds": round(execution_time, 2),
+                "appels": len(parties) + 1 + len(reprises),
+                "lots": len(lots),
+                "reprises": reprises,
+                "ids_renommes": renommes,
+                "controle_completude": {
+                    "ucs": len(ucs), "ucs_sans_cas": manque, "complement": complement,
+                    "cas_de_test": len(doc["test_cases"]),
+                    # Mesuré, non bloquant : UC dont le nombre de cas est inférieur au nombre de critères.
+                    "ucs_moins_de_cas_que_de_criteres": sous_couverts,
+                },
                 "generated_at": datetime.now().isoformat(),
             },
         }
