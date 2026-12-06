@@ -123,7 +123,9 @@ def test_sans_mesure_l_estimation_reste_disponible(db_session, execution):
     service = BudgetService(db_session)
     cout = service.record_cost(execution.id, "anthropic/claude-sonnet",
                                input_tokens=1_000_000, output_tokens=0)
-    assert cout == pytest.approx(3.0)
+    # G6 (06/12) : Sonnet 5.5 à 2 $ / million en entrée (llm_routing.yaml, vérifié en ligne
+    # sur platform.claude.com/docs/en/about-claude/pricing) ; 3 $ était le tarif 4.x.
+    assert cout == pytest.approx(2.0)
 
 
 # ─────────────────────────────────────────────────────────────────────

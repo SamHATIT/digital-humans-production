@@ -141,7 +141,13 @@ def test_les_experts_recoivent_l_entree_reglee(contexte_196, monkeypatch, module
     agent.run({"mode": "spec", "input_content": json.dumps(entree, ensure_ascii=False),
                "execution_id": 196, "project_id": 1})
     assert vus, "le LLM a été appelé"
-    attendu = eb.entree_expert(entree, focus)
+    if module == "salesforce_qa_tester":
+        # G3 (06/12) : la spec d'Elena est découpée ; son premier appel reçoit l'entrée
+        # « socle » déclarée par elena_decoupe (les lots reçoivent entree_lot).
+        from app.services import elena_decoupe
+        attendu = elena_decoupe.entree_socle(entree)
+    else:
+        attendu = eb.entree_expert(entree, focus)
     assert attendu in vus[0]
 
 
