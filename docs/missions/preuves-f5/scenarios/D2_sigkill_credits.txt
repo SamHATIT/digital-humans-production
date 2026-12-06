@@ -1,0 +1,36 @@
+01:08:59
+(202, {'execution_id': 197, 'status': 'resumed', 'message': 'Execution resumed from phase2_5. Use the progress endpoint to track status.'})
+01:10:17
+réservation vue ; kill -9 1723236
+ id  | created_at | transaction_type | credits_consumed 
+-----+------------+------------------+------------------
+ 562 | 01:04:28   | reservation      |               39
+ 563 | 01:10:17   | reservation      |               77
+(2 rows)
+
+used_credits|142
+01:10:21
+Dec 06 01:10:21 srv1064321 python3[1724089]: 01:10:21: Starting worker for 6 functions: execute_sds_task, resume_architecture_task, execute_build_task, cron:purge_chat_logs_task, cron:purge_conversations_projet_task, cron:reconcilier_battem
+Dec 06 01:10:22 srv1064321 python3[1724089]: 01:10:22: [Startup] Execution 197 laissee intacte : job exec197-50cfe66c9fe4 bat
+Dec 06 01:11:07 srv1064321 python3[1724089]: 01:11:07:   1.00s → cron:reconcilier_battements_task()
+Dec 06 01:11:07 srv1064321 python3[1724089]: 01:11:07:   0.02s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 1}
+Dec 06 01:12:07 srv1064321 python3[1724089]: 01:12:07:   1.01s → cron:reconcilier_battements_task()
+Dec 06 01:12:07 srv1064321 python3[1724089]: 01:12:07: [Startup] Execution 197 → FAILED : [Battement] Le job exec197-50cfe66c9fe4 a cesse de battre sans se terminer (worker arrete brutalement) — execution close en echec, aucune relance 
+Dec 06 01:12:07 srv1064321 python3[1724089]: 01:12:07: [Battement] 1 execution(s) orpheline(s) close(s)
+Dec 06 01:12:07 srv1064321 python3[1724089]: 01:12:07:   0.17s ← cron:reconcilier_battements_task ● {'echouees': 1, 'examinees': 1}
+ id  | created_at | transaction_type | credits_consumed |                                        left                                         
+-----+------------+------------------+------------------+-------------------------------------------------------------------------------------
+ 559 | 00:59:15   | charge           |                4 | réservation : max_tokens=64000 ; réglée : 4 crédits mesurés
+ 560 | 01:02:43   | charge           |                4 | réservation : max_tokens=64000 ; réglée : 4 crédits mesurés
+ 561 | 01:03:43   | charge           |                5 | réservation : max_tokens=64000 ; réglée : 5 crédits mesurés
+ 562 | 01:04:28   | release          |                0 | réservation : max_tokens=32000 ; libérée : execution 197 orpheline (worker disparu)
+ 563 | 01:10:17   | release          |                0 | réservation : max_tokens=64000 ; libérée : execution 197 orpheline (worker disparu)
+(5 rows)
+
+used_credits|26
+FAILED|failed
+== nettoyage du job orphelin exec197-50cfe66c9fe4
+1
+3
+file dh-ui :
+

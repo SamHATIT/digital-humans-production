@@ -1,0 +1,7 @@
+E           AssertionError: réservation de l'orphelin non rendue
+E           assert 'reservation' == 'release'
+E             - release
+E             + reservation
+2026-12-06 01:07:50,762 [INFO] app.services.execution_state: [StateMachine] Execution 1: sds_phase3_running → failed
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 1: sds_phase3_running → failed
+1 failed, 7 deselected, 26 warnings in 2.08s

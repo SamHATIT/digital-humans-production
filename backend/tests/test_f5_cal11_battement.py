@@ -180,3 +180,38 @@ def test_la_verification_periodique_est_planifiee():
     from app.workers.worker import WorkerSettings
     noms = [c.name for c in WorkerSettings.cron_jobs]
     assert any("reconcilier_battements" in n for n in noms), noms
+
+
+@pytest.mark.asyncio
+async def test_un_orphelin_clos_rend_ses_credits_reserves(db_session, projet):
+    """Constat du scénario D (06/12, studio, exécution 197) : le worker tué par SIGKILL pendant un
+    appel de Marcus a laissé une réservation de 39 crédits jamais réglée ni libérée ; l'exécution a
+    été close (`worker_disparu`) mais le client restait débité. Une exécution orpheline close rend
+    ses réservations en cours ; celles d'une autre exécution ne sont pas touchées."""
+    from app.models.credit import CreditBalance, CreditTransaction
+    from app.workers.worker import reconcilier_battements_task
+
+    ex = _execution(db_session, projet, "f5-orphelin-credits")
+    autre = _execution(db_session, projet, "f5-autre-credits")
+    db_session.add(CreditBalance(user_id=projet.user_id, included_credits=1000, used_credits=50))
+    for e, n in ((ex, 39), (autre, 11)):
+        db_session.add(CreditTransaction(user_id=projet.user_id, transaction_type="reservation",
+                                         model_used="nemotron-bolt", credits_consumed=n,
+                                         execution_id=e.id, project_id=projet.id))
+    db_session.commit()
+    pool = await get_redis_pool()
+    await _poser(pool, "f5-orphelin-credits", vivant=False)
+    await _poser(pool, "f5-autre-credits")
+    try:
+        comptes = await reconcilier_battements_task({"redis": pool})
+        assert comptes["echouees"] == 1
+        db_session.expire_all()
+        lignes = {t.execution_id: t for t in db_session.query(CreditTransaction).filter(
+            CreditTransaction.user_id == projet.user_id)}
+        assert lignes[ex.id].transaction_type == "release", "réservation de l'orphelin non rendue"
+        assert lignes[ex.id].credits_consumed == 0
+        assert lignes[autre.id].transaction_type == "reservation", "réservation d'une autre exécution rendue"
+        solde = db_session.query(CreditBalance).filter(CreditBalance.user_id == projet.user_id).one()
+        assert solde.used_credits == 11
+    finally:
+        await _purger(pool, "f5-orphelin-credits", "f5-autre-credits")

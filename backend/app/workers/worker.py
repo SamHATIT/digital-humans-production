@@ -73,6 +73,25 @@ def _marquer_echouee(db, execution, job_id: str, statut, motif: str = None) -> N
                    detail=motif)
     db.commit()
     logger.warning(f"[Startup] Execution {execution.id} → FAILED : {motif}")
+    _rendre_reservations(db, execution.id)
+
+
+def _rendre_reservations(db, execution_id: int) -> None:
+    """Mission F5 — CAL-02 : une exécution orpheline n'a plus de processus pour régler ou
+    libérer ses réservations de crédits (worker tué pendant un appel). Elles sont rendues ici ;
+    un échec est journalisé et la réservation reste visible (`list_pending_reservations`)."""
+    from app.models.credit import TRANSACTION_TYPE_RESERVATION, CreditTransaction
+    from app.services.credit_service import CreditService
+
+    ids = [t.id for t in db.query(CreditTransaction.id).filter(
+        CreditTransaction.execution_id == execution_id,
+        CreditTransaction.transaction_type == TRANSACTION_TYPE_RESERVATION)]
+    for rid in ids:
+        try:
+            CreditService(db).release(rid, reason=f"execution {execution_id} orpheline (worker disparu)")
+        except Exception as e:
+            logger.error(f"[Credits] Reservation {rid} de l'execution {execution_id} "
+                         f"NON rendue : {e}")
 
 
 async def _reconcilier_executions_actives(ctx: dict, redis) -> dict:
