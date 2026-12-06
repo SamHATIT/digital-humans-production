@@ -18,6 +18,12 @@ Deroule :
 
 Une passe en echec est rejouee une fois ; si elle echoue encore, le WBS est
 produit sans elle et le dit (metadata.passes_en_echec), jamais en silence.
+
+Fusion atelier → studio (06/12/2026) : ce module n'est PLUS appele par
+l'orchestrateur. La regle du studio (decision du 05-06/12) l'emporte : le WBS
+passe par Marcus en mode « wbs », par lots, avec controle de completude et
+routage G2 (local sur Bolt). Le module et les modes wbs_squelette / wbs_lot de
+Marcus sont gardes pour memoire ; les rebrancher est une decision de Sam.
 """
 from __future__ import annotations
 
