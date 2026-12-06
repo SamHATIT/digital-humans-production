@@ -1,0 +1,9 @@
+# G1 sur le studio redémarré (8022, profil cloud), compte de test 19, exécution 186 — Sun Dec  6 14:21:35 UTC 2026
+## llm_interactions (2 dernières)
+2389|sophie|chat_cr|claude-sonnet-5-5|anthropic/claude-sonnet|1627|564|t
+2388|sophie|chat_openui|claude-sonnet-5-5|anthropic/claude-sonnet|86|1640|t
+## décision refuser → 200 {statut: refusee, cr_id: null} ; seconde décision valider → 409
+## change_requests de l'exécution 186
+0
+## coût recalculé au tarif Sonnet 5.5 (2 $/10 $ par million)
+0.016572 + 0.008894 = 0.025466 USD
