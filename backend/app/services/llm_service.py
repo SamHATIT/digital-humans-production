@@ -421,7 +421,7 @@ def generate_llm_response(
             system_prompt=system_prompt,
             max_tokens=clean_kwargs.pop("max_tokens", 16000),
             temperature=clean_kwargs.pop("temperature", 0.7),
-            **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable", "tache")},
+            **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable", "tache", "force_tier")},
         )
 
         # Budget tracking post-call
@@ -500,7 +500,7 @@ async def generate_llm_response_async(
         system_prompt=system_prompt,
         max_tokens=clean_kwargs.pop("max_tokens", 16000),
         temperature=clean_kwargs.pop("temperature", 0.7),
-        **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable", "tache")},
+        **{k: v for k, v in clean_kwargs.items() if k in ("project_id", "execution_id", "user_id", "sans_compte", "subscription_tier", "cache_system", "system_prompt_variable", "tache", "force_tier")},
     )
 
 

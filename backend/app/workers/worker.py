@@ -247,6 +247,13 @@ async def startup(ctx: dict):
     from app.services import coffre_service
     if coffre_service.verifier_source_connaissance()["mode"] != "rag":
         ctx["coffre_prechauffage"] = asyncio.create_task(asyncio.to_thread(coffre_service.prechauffer))
+    # Atelier 28/11 : nomic et le reranker sont charges une fois, en tache de fond,
+    # plutot que par la premiere execution qui interroge le RAG (voir rag_service).
+    try:
+        from app.services.rag_service import precharger_modeles_rag
+        ctx["prechargement_rag"] = asyncio.create_task(asyncio.to_thread(precharger_modeles_rag))
+    except Exception as e:
+        logger.warning(f"[Startup] Prechargement RAG impossible (non fatal) : {e}")
 
     redis: ArqRedis = ctx.get("redis") or ctx.get("pool")
     if not redis:

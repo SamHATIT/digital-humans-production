@@ -43,6 +43,9 @@ IMPORTANT: Only reference these 11 agents by their exact names. Never invent oth
 # 32 000 jetons de sortie (≥ 640 jetons par UC) ; 20 UC ≈ 13-16 K, marge ≈ 2×. Découpage
 # prévu à l'avance (issue « a ») ; un lot encore coupé arrête l'exécution (issue « c »).
 UC_BATCH_SIZE = 20  # TRUNC-002 : était 100 puis 50
+# Plafond de sortie d'un lot de UC. Atelier 28/11 (exec. 22-24, Sonnet 5.5) : 32 000 coupait les
+# réponses ; Sonnet 5.5 accepte 128 000. Une sortie qui l'atteint quand même arrête l'exécution (F1.1).
+MAX_TOKENS_LOT_UC = 64000
 
 
 def get_section_system_prompt(section_name: str = "") -> str:
@@ -80,6 +83,7 @@ async def generate_uc_section_batched(
         Dict with keys: content (str), tokens_used (int), batch_count (int)
     """
     from app.services.llm_service import generate_llm_response_async
+    from app.services.llm_router_service import MARQUEUR_CACHE
 
     total_ucs = len(all_ucs)
     total_batches = (total_ucs + UC_BATCH_SIZE - 1) // UC_BATCH_SIZE
@@ -128,7 +132,9 @@ async def generate_uc_section_batched(
                 "Maintain consistent formatting and numbering with previous batches."
             )
 
-        batch_prompt = f"""{context_block}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
+        # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
+        prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
+        batch_prompt = f"""{context_block}{prefixe_cache}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
 {f"Project: {project_name}" if project_name else ""}
 
 This batch covers Use Cases {batch_idx + 1} to {batch_idx + len(batch)} out of {total_ucs} total.
@@ -156,7 +162,8 @@ Use Cases for this batch:
                 prompt=batch_prompt,
                 agent_type="research",
                 system_prompt=section_system_prompt,
-                max_tokens=32000,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
+                # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 32 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
+                max_tokens=MAX_TOKENS_LOT_UC,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
                 execution_id=execution_id,
             )
             if log_llm_interaction is not None:
@@ -178,7 +185,7 @@ Use Cases for this batch:
             from app.services import troncature
             if troncature.est_tronquee(response.get("stop_reason")):
                 info = {"agent_type": "research", "execution_id": execution_id,
-                        "model": response.get("model"), "max_tokens": 32000,
+                        "model": response.get("model"), "max_tokens": MAX_TOKENS_LOT_UC,
                         "tokens_out": response.get("output_tokens"),
                         "stop_reason": response.get("stop_reason"),
                         "lot": f"{batch_num}/{total_batches}"}

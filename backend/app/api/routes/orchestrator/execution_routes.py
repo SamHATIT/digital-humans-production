@@ -805,6 +805,44 @@ def download_sds_document(
     )
 
 
+@router.get("/execute/{execution_id}/sds-editable")
+def download_sds_editable(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_from_token_or_header),
+):
+    """Version editable (.docx) du SDS, exportee depuis la version en ligne.
+
+    Le livrable de reference est le PDF. Cette version est produite par
+    conversion automatique : la mise en page peut contenir des erreurs a
+    verifier — le document le dit en tete, l'interface le repete avant le
+    telechargement, et l'en-tete `X-SDS-Avertissement` le porte aussi.
+    """
+    from app.services.sds_export import AVERTISSEMENT_EDITABLE, chemin_editable_associe
+
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    chemin_doc = (execution.sds_document_path or "").strip()
+    if not chemin_doc or Path(chemin_doc).suffix.lower() != ".pdf":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Aucune version editable pour ce SDS (export anterieur au livrable PDF).",
+        )
+    chemin = Path(chemin_editable_associe(chemin_doc))
+    if not chemin.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Version editable introuvable sur le disque ({chemin.name}) : l'export est a refaire.",
+        )
+    project = db.query(Project).filter(Project.id == execution.project_id).first()
+    filename = f"SDS_{project.name.replace(' ', '_')}_{execution.id}_editable.docx"
+    return FileResponse(
+        path=str(chemin),
+        filename=filename,
+        media_type=TYPES_MIME_LIVRABLE[".docx"],
+        headers={"X-SDS-Avertissement": "mise-en-page-a-verifier"},
+    )
+
+
 @router.get("/execute/{execution_id}/sds-html", response_class=HTMLResponse)
 def get_sds_live_preview(
     execution_id: int,

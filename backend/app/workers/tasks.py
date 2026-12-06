@@ -29,6 +29,16 @@ def _clore_en_echec(db, execution_id: int, motif: str, code: str = None,
     from app.services.journal_execution import ajouter_entree
     from app.services.execution_state import ExecutionStateMachine
 
+    # Le job peut echouer sur une erreur de base (flush rejete) : la session
+    # est alors en attente de rollback et toute lecture leve
+    # PendingRollbackError. Sans ce rollback, l'execution restait RUNNING
+    # (atelier 27/11, executions 1 et 2). Le travail non valide de la session
+    # est de toute facon perdu ; on repart d'une transaction propre.
+    try:
+        db.rollback()
+    except Exception:
+        pass
+
     try:
         execution = db.query(Execution).get(execution_id)
         if execution is None:

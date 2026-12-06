@@ -1398,9 +1398,8 @@ class PMOrchestratorServiceV2:
             
             # --- Call 1: Core architecture (data model, security, queues, reporting) ---
             logger.info("[Phase 3.2a] Marcus designing CORE architecture (data model + security)...")
-            core_result = await self._run_agent(
-                agent_id="architect",
-                mode="design",
+            core_result = await self._run_design_until_parsed(
+                "3.2a",
                 input_data={**design_input_base, "design_focus": "core"},
                 execution_id=execution_id,
                 project_id=project_id
@@ -1432,9 +1431,8 @@ class PMOrchestratorServiceV2:
                 self._update_progress(execution, "architect", "running", 60, "Designing automation, integrations & UI...")
                 logger.info("[Phase 3.2b] Marcus designing TECHNICAL architecture (automation + UI)...")
                 
-                tech_result = await self._run_agent(
-                    agent_id="architect",
-                    mode="design",
+                tech_result = await self._run_design_until_parsed(
+                    "3.2b",
                     input_data={
                         **design_input_base,
                         "design_focus": "technical",
@@ -1870,6 +1868,10 @@ class PMOrchestratorServiceV2:
                 # ========================================
                 self._update_progress(execution, "architect", "running", 74, "Creating work breakdown...")
                 
+                # Fusion atelier/studio (06/12) : le WBS reste celui du studio (F1.1a par lots de
+                # sections, contrôle de complétude, G2 routé par tâche — décision de Sam du 05/12,
+                # « lent et bien »). Les passes par destinataire de l'atelier
+                # (app/services/wbs_par_destinataire.py) ne sont pas branchées ici.
                 wbs_result = await self._run_agent(
                     agent_id="architect",
                     mode="wbs",
@@ -2277,6 +2279,38 @@ class PMOrchestratorServiceV2:
         
         return summary
 
+    async def _run_design_until_parsed(self, phase: str, input_data: dict,
+                                       execution_id: int, project_id: int,
+                                       attempts: int = 2) -> dict:
+        """Appel de conception de Marcus (3.2a / 3.2b) dont la réponse doit être lisible.
+
+        Un JSON illisible revient de l'agent en succès avec un contenu
+        `{"raw", "parse_error"}` ; la fusion core + tech le prenait alors pour une
+        conception technique vide (exécution 8 : automation_design perdu, score 85,0).
+        On refait l'appel une fois ; si la réponse reste illisible, l'appel est
+        rendu en échec pour que les replis existants (single-shot, core seul)
+        s'appliquent au lieu d'une fusion silencieuse.
+        """
+        result = {"success": False, "error": "not run"}
+        for attempt in range(1, attempts + 1):
+            result = await self._run_agent(
+                agent_id="architect",
+                mode="design",
+                input_data=input_data,
+                execution_id=execution_id,
+                project_id=project_id
+            )
+            if not result.get("success"):
+                return result
+            content = (result.get("output") or {}).get("content")
+            if not (isinstance(content, dict) and "parse_error" in content and "raw" in content):
+                return result
+            logger.warning(
+                f"[Phase {phase}] ⚠️ Design response unparseable (attempt {attempt}/{attempts}): "
+                f"{str(content.get('parse_error'))[:200]}"
+            )
+        return {"success": False, "error": f"Phase {phase}: design response unparseable after {attempts} attempts"}
+
     async def _run_agent(
         self,
         agent_id: str,
@@ -2463,7 +2497,9 @@ class PMOrchestratorServiceV2:
         if agent_id == "research_analyst":
             timeout_seconds = 3600  # 60 min for all Emma modes (large projects)
         elif agent_id == "architect":
-            timeout_seconds = 900  # 15 min for architecture
+            # Atelier 28/11 (exec. 25, Opus 5.5) : un appel de 128 000 jetons a dure 913 s et a ete
+            # abandonne a 900 s. Les appels « design » durent 10-11 min : marge portee a 30 min.
+            timeout_seconds = 1800  # 30 min for architecture
         elif agent_id in ("qa", "data", "trainer", "devops"):
             # ELENA-TIMEOUT-001 : Phase 4 SDS experts (Elena/Aisha/Lucas/Jordan)
             # produisent de grosses sections avec un large contexte. STREAM-001 a
@@ -2472,6 +2508,21 @@ class PMOrchestratorServiceV2:
             # asyncio.wait_for externe est independant du streaming et coupait
             # toujours a 600s. On l'aligne sur les autres agents a gros contexte.
             timeout_seconds = 1200  # 20 min for SDS expert sections
+
+        # AGENT-TIMEOUT-002 (28/11/2026, atelier) : l'enveloppe ne doit jamais
+        # couper avant le delai de lecture du fournisseur. Sur Inkling (gpu_local,
+        # 1 800 s), l'architecte etait coupe a 900 s alors que l'appel aboutissait :
+        # conception 3.2a et WBS 3.5 perdues sur les executions 7, 8 et 9, et le
+        # fil continuait de charger le Spark. Marge de 120 s pour la preparation
+        # du prompt et l'analyse du JSON. Inchange quand le transport ne depasse pas
+        # l'enveloppe (cas Anthropic, 600 s).
+        try:
+            from app.services.llm_router_service import get_llm_router
+            transport_s = get_llm_router().get_transport_timeout_for_agent(agent_id)
+            if transport_s > timeout_seconds:
+                timeout_seconds = transport_s + 120
+        except Exception as e:
+            logger.warning(f"[AGENT-TIMEOUT-002] transport timeout lookup failed: {e}")
 
         try:
             from app.services.agent_executor import MIGRATED_AGENTS
@@ -3260,6 +3311,20 @@ class PMOrchestratorServiceV2:
         output_dir = str(settings.OUTPUT_DIR)
         os.makedirs(output_dir, exist_ok=True)
 
+        # Depuis l'iteration 8, Emma rend le SDS en HTML (build_sds) : il ne doit
+        # plus passer par le convertisseur Markdown, qui ecrivait le code source
+        # HTML ligne a ligne dans le .docx (~480 pages illisibles, vu par Sam le
+        # 28/11). Livrable client : le PDF imprime depuis le rendu Studio ; la
+        # version editable (.docx, avec avertissement) est rangee a cote.
+        # Un echec du PDF remonte a l'appelant (phase 6), qui le journalise.
+        if sds_markdown:
+            from app.services.sds_export import est_html, exporter_sds_html
+            if est_html(sds_markdown):
+                chemin_pdf = f"{output_dir}/SDS_Exec{execution_id}.pdf"
+                pdf, editable = await asyncio.to_thread(exporter_sds_html, sds_markdown, chemin_pdf)
+                logger.info(f"✅ SDS exporte en PDF : {pdf} (version editable : {editable or 'non produite'})")
+                return pdf
+
         # If Emma provided markdown, convert to DOCX
         if sds_markdown:
             try:
@@ -3636,6 +3701,37 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             logger.info(f"[Phase 4] {raison}")
 
         return choix
+
+    def _sds_approuve_a_reprendre(self, execution: Execution):
+        """Le SDS deja approuve a la porte `after_sds_generation`, s'il existe.
+
+        Rend ``(livrable, markdown)`` quand la derniere decision de cette porte
+        est une approbation et que le dernier livrable `sds_document`, ecrit
+        avant elle, porte le document complet. Sinon ``None`` : la phase 5
+        ecrit le document (premiere passe, ou relance apres un rejet).
+        """
+        decisions = [d for d in (execution.validation_history or [])
+                     if isinstance(d, dict) and d.get("gate") == "after_sds_generation"]
+        if not decisions or not decisions[-1].get("approved"):
+            return None
+        livrable = (
+            self.db.query(AgentDeliverable)
+            .filter(AgentDeliverable.execution_id == execution.id,
+                    AgentDeliverable.deliverable_type == "research_analyst_sds_document")
+            .order_by(AgentDeliverable.id.desc())
+            .first()
+        )
+        if livrable is None or not livrable.content:
+            return None
+        try:
+            contenu = livrable.content if isinstance(livrable.content, dict) else json.loads(livrable.content)
+        except (TypeError, ValueError):
+            return None
+        corps = contenu.get("content") if isinstance(contenu, dict) else None
+        markdown = corps.get("sds_markdown_final") if isinstance(corps, dict) else None
+        if not markdown:
+            return None
+        return contenu, markdown
 
     def render_expert_coverage(self, execution: Execution) -> str:
         """Section de couverture des experts, destinee au SDS.
@@ -4200,17 +4296,37 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         # ========================================
         from app.services.validation_gate_service import ValidationGateService
         gate_service = ValidationGateService(self.db)
-        expert_summary = {
-            "completed_experts": [
-                item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
-                if item.get("result", {}).get("success")
-            ],
-            "failed_experts": [
-                item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
-                if not item.get("result", {}).get("success")
-            ],
-            "phase": "Phase 4 — Expert Specifications",
-        }
+        if skip_phase4:
+            # Reprise en phase5 : les experts ne sont pas rejoues, leurs
+            # livrables viennent d'etre relus en base. Le resume soumis a la
+            # porte doit decrire ces livrables-la ; construit sur une liste
+            # vide, il changeait d'empreinte, la porte deja approuvee se
+            # reposait aussitot et l'execution tournait en boucle sur
+            # `after_expert_specs` sans jamais ecrire le SDS.
+            experts_relus = list(selection.get("selected") or [])
+            expert_summary = {
+                "completed_experts": [
+                    a for a in experts_relus
+                    if f"{a.upper()}_SPECS" in results["artifacts"]
+                ],
+                "failed_experts": [
+                    a for a in experts_relus
+                    if f"{a.upper()}_SPECS" not in results["artifacts"]
+                ],
+                "phase": "Phase 4 — Expert Specifications",
+            }
+        else:
+            expert_summary = {
+                "completed_experts": [
+                    item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
+                    if item.get("result", {}).get("success")
+                ],
+                "failed_experts": [
+                    item["agent_id"] for item in (expert_results if SDS_EXPERTS else [])
+                    if not item.get("result", {}).get("success")
+                ],
+                "phase": "Phase 4 — Expert Specifications",
+            }
         # PROD-06 : le livrable est passe a `should_pause`, qui refuse de
         # reposer une porte deja approuvee pour ce meme contenu.
         if gate_service.should_pause(execution_id, "after_expert_specs", expert_summary):
@@ -4230,159 +4346,185 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         # PHASE 5: Emma Write_SDS - Generate Professional SDS Document
         # ========================================
         sds_markdown = ""
-        logger.info("[Phase 5] Emma Research Analyst - Writing SDS Document")
-        self._update_progress(execution, "research_analyst", "running", 85, "Writing SDS Document...")
-        try:
-            sm.transition_to("sds_phase5_running")
-        except Exception as e:
-            logger.warning(f"[StateMachine] transition failed: {e}")
-
-        wbs_artifact = results["artifacts"].get("WBS", {})
-        wbs_content = wbs_artifact.get("content", {})
-        if wbs_content:
-            logger.info(f"[Phase 5] WBS has {len(wbs_content.get('phases', []))} phases")
-        else:
-            logger.warning("[Phase 5] WBS content is EMPTY!")
-
-        all_use_cases_for_sds = self._get_use_cases(execution_id, limit=None)
         uc_section_3_content = ""
-        uc_section_3_tokens = 0
-
-        # H13: Sub-batch Section 3 if UCs exceed threshold
-        if len(all_use_cases_for_sds) > UC_BATCH_SIZE:
-            logger.info(
-                f"[Phase 5] {len(all_use_cases_for_sds)} UCs exceed batch size "
-                f"({UC_BATCH_SIZE}), generating Section 3 in sub-batches"
-            )
-            self._update_progress(
-                execution, "research_analyst", "running", 86,
-                f"Generating UC specs in batches ({len(all_use_cases_for_sds)} UCs)..."
-            )
-
-            # BUG-014: Progress callback for per-batch visibility (86% → 89%)
-            def _batch_progress(batch_num, total_batches):
-                pct = 86 + int((batch_num / total_batches) * 3)  # 86-89%
-                self._update_progress(
-                    execution, "research_analyst", "running", pct,
-                    f"UC batch {batch_num}/{total_batches} done"
-                )
-
-            # B1 : `generate_uc_section_batched` est le seul appel LLM de
-            # l'orchestrateur qui ne passe pas par `_run_agent` et ne porte pas
-            # d'`execution_id`. Le proprietaire des credits lui est donc pose
-            # explicitement ici, autour de l'appel.
-            with credit_owner(self._proprietaire_credits(execution_id)):
-              try:
-                section_3_result = await generate_uc_section_batched(
-                    all_ucs=all_use_cases_for_sds,
-                    project_name=project.name,
-                    project_context={
-                        "name": project.name,
-                        "description": project.description or "",
-                        "salesforce_product": getattr(project, 'salesforce_product', '') or "",
-                        "organization_type": getattr(project, 'project_type', 'existing') or "existing",
-                    },
-                    progress_callback=_batch_progress,
-                    execution_id=execution_id,  # F1.6
-                )
-              except troncature.SortieTronqueeError as coupe:
-                # F1.1 : alerte admin + arrêt, comme pour les agents.
-                self._arreter_sur_troncature(
-                    execution_id, "research_analyst", "sds_uc_batch", coupe.troncatures)
-            uc_section_3_content = section_3_result["content"]
-            uc_section_3_tokens = section_3_result["tokens_used"]
-            logger.info(
-                f"[Phase 5] Section 3 pre-generated: {section_3_result['batch_count']} batches, "
-                f"{len(uc_section_3_content)} chars, {uc_section_3_tokens} tokens"
-            )
-
-        emma_write_input = {
-            "agent_list": DIGITAL_HUMANS_AGENTS,
-            "project_info": {
-                "name": project.name,
-                "description": project.description or "",
-                "client_name": getattr(project, 'client_name', '') or "",
-                "objectives": project.architecture_notes or ""
-            },
-            "business_requirements": self._get_business_requirements_for_sds(execution_id),
-            "uc_digest": results["artifacts"].get("UC_DIGEST", {}).get("content", {}),
-            "solution_design": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
-            "coverage_report": results["artifacts"].get("COVERAGE", {}).get("content", {}),
-            "gap_analysis": results["artifacts"].get("GAP", {}).get("content", {}),
-            "wbs": results["artifacts"].get("WBS", {}).get("content", {}),
-            "qa_plan": results["agent_outputs"].get("qa", {}).get("content", {}) if results["agent_outputs"].get("qa") else {},
-            "devops_plan": results["agent_outputs"].get("devops", {}).get("content", {}) if results["agent_outputs"].get("devops") else {},
-            "training_plan": results["agent_outputs"].get("trainer", {}).get("content", {}) if results["agent_outputs"].get("trainer") else {},
-            "data_migration_plan": results["agent_outputs"].get("data", {}).get("content", {}) if results["agent_outputs"].get("data") else {}
-        }
-
-        if uc_section_3_content:
-            emma_write_input["use_cases"] = []
-            # UCs are too large for inline — move to Annex A.
-            # Emma writes a brief Section 3 referencing the annex.
-            emma_write_input["section_3_instruction"] = (
-                "For Section 3 (Use Case Specifications), write a brief summary paragraph stating: "
-                f"'This project includes {len(all_use_cases_for_sds)} use cases organized by business requirement. "
-                "The complete Use Case Specifications are provided in Annexe A at the end of this document.' "
-                "Then include a high-level summary table listing the BR names and the count of UCs per BR. "
-                "Do NOT generate individual use case details. Continue with Section 4."
-            )
-        else:
-            emma_write_input["use_cases"] = all_use_cases_for_sds
-
-        # BUG-014: progress update before the main LLM call
-        self._update_progress(execution, "research_analyst", "running", 90, "Emma generating SDS document...")
-
-        emma_write_result = await self._run_agent(
-            agent_id="research_analyst",
-            mode="write_sds",
-            input_data=emma_write_input,
-            execution_id=execution_id,
-            project_id=project_id
-        )
-
-        emma_write_tokens = 0
-        if emma_write_result.get("success"):
-            emma_output = emma_write_result["output"]
-            emma_write_tokens = emma_output.get("metadata", {}).get("tokens_used", 0)
-            sds_markdown = emma_output.get("content", {}).get("raw_markdown", "") or emma_output.get("content", {}).get("document", "")
-
-            # VAGUE 3 / §4, contrainte 3 — un expert ecarte est justifie dans le
-            # SDS, pas absent.
-            #
-            # « Une absence justifiee est une couverture explicite : le client
-            # voit que le volet a ete analyse et ecarte, pas oublie. Un silence
-            # ne dit rien et ressemble a un oubli. » (Sam)
-            #
-            # La section est ajoutee ici plutot que confiee au prompt d'Emma :
-            # la couverture est un fait de l'execution, pas une redaction. Elle
-            # ne doit pas dependre de ce que le LLM a bien voulu reprendre.
-            couverture = self.render_expert_coverage(execution)
-            if couverture:
-                sds_markdown += "\n\n---\n\n" + couverture
-                logger.info("[Phase 5] Section de couverture des specialistes ajoutee")
-
-            # H13: Append pre-generated UCs as Annexe A
-            if uc_section_3_content:
-                annexe_header = "\n\n---\n\n# Annexe A — Use Case Specifications\n\n"
-                sds_markdown += annexe_header + uc_section_3_content
-                logger.info(
-                    f"[Phase 5] Annexe A appended: {len(uc_section_3_content)} chars, "
-                    f"{len(all_use_cases_for_sds)} UCs"
-                )
-
-            emma_write_tokens += uc_section_3_tokens
-            self._save_deliverable(execution_id, "research_analyst", "sds_document", emma_output)
+        # Atelier finition SDS : approuver la porte `after_sds_generation` reprend
+        # en phase 5. Reecrire ici le document (annexe A regeneree par le LLM)
+        # exportait un SDS que personne n'avait valide, et sa longueur changee
+        # faisait reposer la porte deja approuvee. Le document approuve est repris.
+        sds_approuve = self._sds_approuve_a_reprendre(execution)
+        if sds_approuve is not None:
+            emma_output, sds_markdown = sds_approuve
+            annexe_presente = bool(emma_output["content"].get("annexe_a_presente"))
             results["artifacts"]["SDS"] = emma_output
-            results["metrics"]["tokens_by_agent"]["research_analyst"] = results["metrics"]["tokens_by_agent"].get("research_analyst", 0) + emma_write_tokens
-            results["metrics"]["total_tokens"] += emma_write_tokens
-            logger.info(f"[Phase 5] ✅ Emma SDS Document generated ({len(sds_markdown)} chars)")
+            try:
+                sm.transition_to("sds_phase5_running")
+            except Exception as e:
+                logger.warning(f"[StateMachine] transition failed: {e}")
+            logger.info(
+                f"[Phase 5] SDS deja approuve repris tel quel ({len(sds_markdown)} chars), "
+                f"aucune reecriture"
+            )
         else:
-            error_msg = emma_write_result.get('error', 'Unknown error')
-            logger.error(f"[Phase 5] ❌ Emma write_sds failed: {error_msg}")
-            self._update_progress(execution, "research_analyst", "failed", 92, f"Write SDS failed: {error_msg[:50]}")
-            raise Exception(f"SDS Document generation failed: {error_msg}")
+            logger.info("[Phase 5] Emma Research Analyst - Writing SDS Document")
+            self._update_progress(execution, "research_analyst", "running", 85, "Writing SDS Document...")
+            try:
+                sm.transition_to("sds_phase5_running")
+            except Exception as e:
+                logger.warning(f"[StateMachine] transition failed: {e}")
 
+            wbs_artifact = results["artifacts"].get("WBS", {})
+            wbs_content = wbs_artifact.get("content", {})
+            if wbs_content:
+                logger.info(f"[Phase 5] WBS has {len(wbs_content.get('phases', []))} phases")
+            else:
+                logger.warning("[Phase 5] WBS content is EMPTY!")
+
+            all_use_cases_for_sds = self._get_use_cases(execution_id, limit=None)
+            uc_section_3_content = ""
+            uc_section_3_tokens = 0
+
+            # H13: Sub-batch Section 3 if UCs exceed threshold
+            if len(all_use_cases_for_sds) > UC_BATCH_SIZE:
+                logger.info(
+                    f"[Phase 5] {len(all_use_cases_for_sds)} UCs exceed batch size "
+                    f"({UC_BATCH_SIZE}), generating Section 3 in sub-batches"
+                )
+                self._update_progress(
+                    execution, "research_analyst", "running", 86,
+                    f"Generating UC specs in batches ({len(all_use_cases_for_sds)} UCs)..."
+                )
+
+                # BUG-014: Progress callback for per-batch visibility (86% → 89%)
+                def _batch_progress(batch_num, total_batches):
+                    pct = 86 + int((batch_num / total_batches) * 3)  # 86-89%
+                    self._update_progress(
+                        execution, "research_analyst", "running", pct,
+                        f"UC batch {batch_num}/{total_batches} done"
+                    )
+
+                # B1 : `generate_uc_section_batched` est le seul appel LLM de
+                # l'orchestrateur qui ne passe pas par `_run_agent` et ne porte pas
+                # d'`execution_id`. Le proprietaire des credits lui est donc pose
+                # explicitement ici, autour de l'appel.
+                with credit_owner(self._proprietaire_credits(execution_id)):
+                    try:
+                        section_3_result = await generate_uc_section_batched(
+                            all_ucs=all_use_cases_for_sds,
+                            project_name=project.name,
+                            project_context={
+                                "name": project.name,
+                                "description": project.description or "",
+                                "salesforce_product": getattr(project, 'salesforce_product', '') or "",
+                                "organization_type": getattr(project, 'project_type', 'existing') or "existing",
+                            },
+                            progress_callback=_batch_progress,
+                            execution_id=execution_id,  # F1.6
+                        )
+                    except troncature.SortieTronqueeError as coupe:
+                        # F1.1 : alerte admin + arrêt, comme pour les agents.
+                        self._arreter_sur_troncature(
+                            execution_id, "research_analyst", "sds_uc_batch", coupe.troncatures)
+                uc_section_3_content = section_3_result["content"]
+                uc_section_3_tokens = section_3_result["tokens_used"]
+                logger.info(
+                    f"[Phase 5] Section 3 pre-generated: {section_3_result['batch_count']} batches, "
+                    f"{len(uc_section_3_content)} chars, {uc_section_3_tokens} tokens"
+                )
+
+            emma_write_input = {
+                "agent_list": DIGITAL_HUMANS_AGENTS,
+                "project_info": {
+                    "name": project.name,
+                    "description": project.description or "",
+                    "client_name": getattr(project, 'client_name', '') or "",
+                    "objectives": project.architecture_notes or ""
+                },
+                "business_requirements": self._get_business_requirements_for_sds(execution_id),
+                "uc_digest": results["artifacts"].get("UC_DIGEST", {}).get("content", {}),
+                "solution_design": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
+                "coverage_report": results["artifacts"].get("COVERAGE", {}).get("content", {}),
+                "gap_analysis": results["artifacts"].get("GAP", {}).get("content", {}),
+                "wbs": results["artifacts"].get("WBS", {}).get("content", {}),
+                "qa_plan": results["agent_outputs"].get("qa", {}).get("content", {}) if results["agent_outputs"].get("qa") else {},
+                "devops_plan": results["agent_outputs"].get("devops", {}).get("content", {}) if results["agent_outputs"].get("devops") else {},
+                "training_plan": results["agent_outputs"].get("trainer", {}).get("content", {}) if results["agent_outputs"].get("trainer") else {},
+                "data_migration_plan": results["agent_outputs"].get("data", {}).get("content", {}) if results["agent_outputs"].get("data") else {}
+            }
+
+            if uc_section_3_content:
+                emma_write_input["use_cases"] = []
+                # UCs are too large for inline — move to Annex A.
+                # Emma writes a brief Section 3 referencing the annex.
+                emma_write_input["section_3_instruction"] = (
+                    "For Section 3 (Use Case Specifications), write a brief summary paragraph stating: "
+                    f"'This project includes {len(all_use_cases_for_sds)} use cases organized by business requirement. "
+                    "The complete Use Case Specifications are provided in Annexe A at the end of this document.' "
+                    "Then include a high-level summary table listing the BR names and the count of UCs per BR. "
+                    "Do NOT generate individual use case details. Continue with Section 4."
+                )
+            else:
+                emma_write_input["use_cases"] = all_use_cases_for_sds
+
+            # BUG-014: progress update before the main LLM call
+            self._update_progress(execution, "research_analyst", "running", 90, "Emma generating SDS document...")
+
+            emma_write_result = await self._run_agent(
+                agent_id="research_analyst",
+                mode="write_sds",
+                input_data=emma_write_input,
+                execution_id=execution_id,
+                project_id=project_id
+            )
+
+            emma_write_tokens = 0
+            if emma_write_result.get("success"):
+                emma_output = emma_write_result["output"]
+                emma_write_tokens = emma_output.get("metadata", {}).get("tokens_used", 0)
+                sds_markdown = emma_output.get("content", {}).get("raw_markdown", "") or emma_output.get("content", {}).get("document", "")
+
+                # VAGUE 3 / §4, contrainte 3 — un expert ecarte est justifie dans le
+                # SDS, pas absent.
+                #
+                # « Une absence justifiee est une couverture explicite : le client
+                # voit que le volet a ete analyse et ecarte, pas oublie. Un silence
+                # ne dit rien et ressemble a un oubli. » (Sam)
+                #
+                # La section est ajoutee ici plutot que confiee au prompt d'Emma :
+                # la couverture est un fait de l'execution, pas une redaction. Elle
+                # ne doit pas dependre de ce que le LLM a bien voulu reprendre.
+                couverture = self.render_expert_coverage(execution)
+                if couverture:
+                    sds_markdown += "\n\n---\n\n" + couverture
+                    logger.info("[Phase 5] Section de couverture des specialistes ajoutee")
+
+                # H13: Append pre-generated UCs as Annexe A
+                if uc_section_3_content:
+                    annexe_header = "\n\n---\n\n# Annexe A — Use Case Specifications\n\n"
+                    sds_markdown += annexe_header + uc_section_3_content
+                    logger.info(
+                        f"[Phase 5] Annexe A appended: {len(uc_section_3_content)} chars, "
+                        f"{len(all_use_cases_for_sds)} UCs"
+                    )
+
+                emma_write_tokens += uc_section_3_tokens
+                # Document complet tel que presente a la porte `after_sds_generation`
+                # (couverture des specialistes et annexe A comprises) : c'est lui qui
+                # sera exporte une fois approuve, sans etre reecrit.
+                if isinstance(emma_output.get("content"), dict):
+                    emma_output["content"]["sds_markdown_final"] = sds_markdown
+                    emma_output["content"]["annexe_a_presente"] = bool(uc_section_3_content)
+                self._save_deliverable(execution_id, "research_analyst", "sds_document", emma_output)
+                results["artifacts"]["SDS"] = emma_output
+                results["metrics"]["tokens_by_agent"]["research_analyst"] = results["metrics"]["tokens_by_agent"].get("research_analyst", 0) + emma_write_tokens
+                results["metrics"]["total_tokens"] += emma_write_tokens
+                logger.info(f"[Phase 5] ✅ Emma SDS Document generated ({len(sds_markdown)} chars)")
+            else:
+                error_msg = emma_write_result.get('error', 'Unknown error')
+                logger.error(f"[Phase 5] ❌ Emma write_sds failed: {error_msg}")
+                self._update_progress(execution, "research_analyst", "failed", 92, f"Write SDS failed: {error_msg[:50]}")
+                raise Exception(f"SDS Document generation failed: {error_msg}")
+
+            annexe_presente = bool(uc_section_3_content)
         self._update_progress(execution, "research_analyst", "completed", 92, "SDS Document written")
         self._save_checkpoint(execution, "phase5_write_sds")
 
@@ -4391,9 +4533,32 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         # ========================================
         sds_summary = {
             "sds_length": len(sds_markdown),
-            "has_annexe": bool(uc_section_3_content),
+            "has_annexe": annexe_presente,
             "phase": "Phase 5 — SDS Document Generation",
         }
+
+        # Porte de qualite par juge expert (decision de Sam du 29/11) : le SDS tel que presente a
+        # l'approbation est evalue sur la grille de Sam ; le resultat accompagne la porte. Elle
+        # informe, ne bloque pas, et sa panne n'empeche jamais la presentation du SDS.
+        from app.services import porte_qualite_sds
+        if porte_qualite_sds.active():
+            self._update_progress(execution, "research_analyst", "running", 93, "Revue qualité du SDS...")
+            try:
+                revue = await asyncio.to_thread(porte_qualite_sds.evaluer_sds, sds_markdown)
+                self._save_deliverable(execution_id, "research_analyst", "quality_review",
+                                       {"success": True, "content": revue})
+                sds_summary["porte_qualite"] = {
+                    "verdict": revue["verdict"], "moyenne": revue["moyenne"],
+                    "erreurs_bloquantes": revue["erreurs_bloquantes"],
+                    "erreurs": len(revue.get("erreurs", [])), "modele": revue["modele"],
+                    "cout_usd": revue["cout_usd"],
+                }
+                logger.info(f"[Phase 5] Porte qualite : {revue['verdict']} ({revue['moyenne']}/10, "
+                            f"{revue['erreurs_bloquantes']} bloquante(s), {revue['cout_usd']} $)")
+            except Exception as e:
+                sds_summary["porte_qualite"] = {"erreur": f"{type(e).__name__}: {str(e)[:200]}"}
+                logger.warning(f"[Phase 5] Porte qualite indisponible (SDS presente quand meme) : {e}")
+
         if gate_service.should_pause(execution_id, "after_sds_generation", sds_summary):
             gate_service.pause_for_validation(
                 execution_id=execution_id,
@@ -4814,6 +4979,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
 
         # Phase 3.5: WBS
         self._update_progress(execution, "architect", "running", 74, "Creating work breakdown...")
+        # Fusion atelier/studio (06/12) : WBS du studio (F1.1a/G2), voir la phase 3.5 ci-dessus.
         wbs_result = await self._run_agent(
             agent_id="architect",
             mode="wbs",

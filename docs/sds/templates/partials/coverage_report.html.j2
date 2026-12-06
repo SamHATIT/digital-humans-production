@@ -47,8 +47,11 @@
 </tr></thead>
 <tbody>
 {% for cg in coverage.critical_gaps %}<tr>
-<td><strong>{{ cg.id }}</strong></td>
-<td>{{ cg.what_is_missing }}</td>
+{# Atelier 29/11 : le rapport de couverture programmatique decrit un manque par
+   element_type / element_value, sans id ni what_is_missing (SDS exec. 16 :
+   tableau aux colonnes vides, releve par Sam). Les deux formes sont rendues. #}
+<td><strong>{{ cg.id or ('GAP-%02d' % loop.index) }}</strong></td>
+<td>{% if cg.what_is_missing %}{{ cg.what_is_missing }}{% else %}{% if cg.element_type %}{{ _v(cg.element_type) }} : {% endif %}<code>{{ cg.element_value }}</code>{% endif %}</td>
 <td><strong>{{ _v(cg.severity) }}</strong></td>
 <td>{{ _v(cg.category) }}</td>
 </tr>

@@ -80,6 +80,21 @@ def get_sds_versions(
     )
 
 
+def _type_mime_sds(chemin: str) -> str:
+    """Type annonce selon le fichier reellement servi.
+
+    Depuis le 28/11 le livrable SDS est un PDF ; les versions anterieures sont
+    des .docx. Annoncer du Word pour un PDF ferait enregistrer au client un
+    fichier que Word refuse d'ouvrir.
+    """
+    return {
+        ".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".md": "text/markdown; charset=utf-8",
+        ".html": "text/html; charset=utf-8",
+    }.get(Path(chemin).suffix.lower(), "application/octet-stream")
+
+
 # IMPORTANT: /current routes MUST be defined BEFORE /{version_number} routes
 # otherwise FastAPI will try to parse "current" as an integer
 
@@ -113,12 +128,12 @@ def download_current_sds(
     if not version.file_path or not os.path.exists(version.file_path):
         raise HTTPException(status_code=404, detail="SDS file not found")
     
-    filename = version.file_name or f"SDS_v{current_version}.docx"
+    filename = version.file_name or f"SDS_v{current_version}{Path(version.file_path).suffix}"
     
     return FileResponse(
         path=version.file_path,
         filename=filename,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        media_type=_type_mime_sds(version.file_path),
     )
 
 
@@ -184,12 +199,12 @@ def download_sds_version(
     if not version.file_path or not os.path.exists(version.file_path):
         raise HTTPException(status_code=404, detail="SDS file not found")
     
-    filename = version.file_name or f"SDS_v{version_number}.docx"
+    filename = version.file_name or f"SDS_v{version_number}{Path(version.file_path).suffix}"
     
     return FileResponse(
         path=version.file_path,
         filename=filename,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        media_type=_type_mime_sds(version.file_path),
     )
 
 

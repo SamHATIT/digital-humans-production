@@ -48,6 +48,15 @@ _METADONNEES = (
     "escalation rule", "auto response rule", "omni channel routing",
     "routing configuration", "service channel", "presence status",
     "named credential", "custom metadata type", "custom setting", "platform event",
+    # Un dossier de rapports, tableaux de bord, modèles ou documents est un
+    # conteneur de plateforme, pas un objet du modèle de données à concevoir.
+    "folder", "folders", "report folder", "dashboard folder",
+    "email template folder", "document folder",
+    # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : configuration et objets systeme
+    # cites par les UC, jamais concus dans le modele de donnees.
+    "flexipage", "flexi page", "duplicate rule", "matching rule", "connected app",
+    "connected application", "custom notification type", "permission set assignment",
+    "login history", "identity resolution ruleset", "activation target",
 )
 #: Suffixes qui font d'un nom propre une métadonnée (``Case_Escalation_Flow``,
 #: ``Sales Report``, ``Support Queue``, ``Lead Assignment Rule``). Comparés en
@@ -138,6 +147,12 @@ def est_metadonnee(nom: str) -> bool:
     """Flow, Report, Queue… ne sont pas des objets. Un ``__c`` en est un."""
     if re.search(r"__c$", (nom or "").strip(), flags=re.IGNORECASE):
         return False
+    # Table de partage generee par la plateforme (``Vehicle__Share``).
+    if re.search(r"__share$", (nom or "").strip(), flags=re.IGNORECASE):
+        return True
+    # « Named Credential (Veeva_API) », « Flow : ... » : le qualificatif ne
+    # change pas la nature de la reference (atelier 28/11, exec. 24).
+    nom = re.split(r"\(|\s?:\s", nom or "", maxsplit=1)[0]
     cle = " ".join(_mots_bruts(nom))
     if cle in _METADONNEES:
         return True
