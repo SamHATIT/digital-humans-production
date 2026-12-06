@@ -1,0 +1,48 @@
+[Phase 4] Selection d'experts relue en base (decidee par user) : ['data', 'trainer', 'qa', 'devops'] — ecartes : []
+[Phase 4] SDS Expert Agents to execute: ['data', 'trainer', 'qa', 'devops']
+[Phase 4] 4 SDS experts, 1 a la fois (DH_EXPERTS_CONCURRENCE=1)
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'technical' est injoignable — execution 196.\nCause : NotFoundError: Collection [technical_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'operations' est injoignable — execution 196.\nCause : NotFoundError: Collection [operations_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+LLM Request: agent=data_migration, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'business' est injoignable — execution 196.\nCause : NotFoundError: Collection [business_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+LLM Request: agent=trainer, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:technical:196)
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'apex' est injoignable — execution 196.\nCause : NotFoundError: Collection [apex_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+LLM Request: agent=qa_tester, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[F1.1] Réponse tronquée à max_tokens=64000 (agent=qa_tester, modèle=nemotron-bolt, stop_reason=length, execution=196) — transmission bloquée
+[ALERTE ADMIN] Réponse tronquée : exécution arrêtée — Exécution 196 : Étape interrompue : la réponse de l'agent qa (mode spec) a atteint la limite de sortie du modèle (64000 jetons, modèle nemotron-bolt). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée. Détail : [{'agent_type': 'qa_tester', 'execution_id': 196, 'provider': 'gpu_nemotron', 'model': 'nemotron-bolt', 'max_tokens': 64000, 'tokens_out': 38624, 'stop_reason': 'length'}]
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:technical:196)
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+LLM Request: agent=devops, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[Phase 4] experts termines en 1298.9 s
+[Phase 4] Selection d'experts relue en base (decidee par user) : ['data', 'trainer', 'qa', 'devops'] — ecartes : []
+[Phase 4] SDS Expert Agents to execute: ['data', 'trainer', 'qa', 'devops']
+[Phase 4] 4 SDS experts, 4 a la fois (DH_EXPERTS_CONCURRENCE=4)
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'technical' est injoignable — execution 196.\nCause : NotFoundError: Collection [technical_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'operations' est injoignable — execution 196.\nCause : NotFoundError: Collection [operations_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+LLM Request: agent=data_migration, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'business' est injoignable — execution 196.\nCause : NotFoundError: Collection [business_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:technical:196)
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+LLM Request: agent=trainer, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[ALERTE ADMIN] RAG indisponible — La collection RAG 'apex' est injoignable — execution 196.\nCause : NotFoundError: Collection [apex_collection] does not exist\nLes agents poursuivent SANS corpus documentaire ; l'execution est marquee degraded=rag_unavailable et peut etre rejouee une fois le service retabli.
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+LLM Request: agent=qa_tester, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:technical:196)
+[ALERTE ADMIN] RAG indisponible — déjà signalée dans les 900 dernières secondes, pas de nouvel envoi (clé rag_unavailable:operations:196)
+LLM Request: agent=devops, profile=test_gpu_complet, provider=gpu_nemotron/nemotron
+[F1.1] Réponse tronquée à max_tokens=64000 (agent=qa_tester, modèle=nemotron-bolt, stop_reason=length, execution=196) — transmission bloquée
+[ALERTE ADMIN] Réponse tronquée : exécution arrêtée — Exécution 196 : Étape interrompue : la réponse de l'agent qa (mode spec) a atteint la limite de sortie du modèle (64000 jetons, modèle nemotron-bolt). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée. Détail : [{'agent_type': 'qa_tester', 'execution_id': 196, 'provider': 'gpu_nemotron', 'model': 'nemotron-bolt', 'max_tokens': 64000, 'tokens_out': 38624, 'stop_reason': 'length'}]
+[ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+[Phase 4] experts termines en 531.3 s

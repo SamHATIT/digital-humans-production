@@ -1,0 +1,14 @@
+00:20:16 base jetable f5_rejeu_1796516415 profil test_gpu_complet (Bolt)
+00:20:20 jeu 196 chargé ; model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+00:42:00 PLAFOND 1 : ÉCHEC SortieTronqueeError: Étape interrompue : la réponse de l'agent qa (mode spec) a atteint la limite de sortie du modèle (64000 jetons, modèle nemotron-bolt). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée. — phase 4 en 1299.0 s ; 3 appels LLM
+00:42:00     aisha spec nemotron-bolt sortie 12134 00:23:13 ok
+00:42:00     lucas sds_strategy nemotron-bolt sortie 5647 00:24:46 ok
+00:42:00     elena spec nemotron-bolt sortie 38624 00:31:59 ok
+00:42:00     états des experts : {'data': 'running', 'trainer': 'running', 'qa': 'running', 'devops': 'running'} ; dégradations : ['opus_repli_sonnet claude-opus-5-5 non servi (plafond) : Marcus et les agents concernes sont servis par claude-sonnet-5-5.', 'rag_unavailable collection technical : NotFoundError: Collection [technical_collection] does not exist', 'rag_unavailable collection operations : NotFoundError: Collection [operations_collection] does not exist', 'rag_unavailable collection business : NotFoundError: Collection [business_collection] does not exist', 'rag_unavailable collection apex : NotFoundError: Collection [apex_collection] does not exist']
+00:50:51 PLAFOND 4 : ÉCHEC SortieTronqueeError: Étape interrompue : la réponse de l'agent qa (mode spec) a atteint la limite de sortie du modèle (64000 jetons, modèle nemotron-bolt). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée. — phase 4 en 531.4 s ; 4 appels LLM
+00:50:51     jordan spec nemotron-bolt sortie 6847 00:44:41 ok
+00:50:51     lucas sds_strategy nemotron-bolt sortie 8084 00:45:32 ok
+00:50:51     aisha spec nemotron-bolt sortie 13394 00:46:37 ok
+00:50:51     elena spec nemotron-bolt sortie 38624 00:50:51 ok
+00:50:51     états des experts : {'data': 'running', 'trainer': 'running', 'qa': 'running', 'devops': 'running'} ; dégradations : ['opus_repli_sonnet claude-opus-5-5 non servi (plafond) : Marcus et les agents concernes sont servis par claude-sonnet-5-5.', 'rag_unavailable collection technical : NotFoundError: Collection [technical_collection] does not exist', 'rag_unavailable collection operations : NotFoundError: Collection [operations_collection] does not exist', 'rag_unavailable collection business : NotFoundError: Collection [business_collection] does not exist', 'rag_unavailable collection apex : NotFoundError: Collection [apex_collection] does not exist']
+00:50:51 base jetable détruite f5_rejeu_1796516415

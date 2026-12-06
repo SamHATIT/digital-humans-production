@@ -1,0 +1,45 @@
+{
+ "plafond": "4",
+ "duree_s": 531.4,
+ "issue": "ÉCHEC SortieTronqueeError: Étape interrompue : la réponse de l'agent qa (mode spec) a atteint la limite de sortie du modèle (64000 jetons, modèle nemotron-bolt). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée.",
+ "etats": {
+  "data": "running",
+  "trainer": "running",
+  "qa": "running",
+  "devops": "running"
+ },
+ "appels": [
+  [
+   "jordan",
+   "spec",
+   "nemotron-bolt",
+   6847,
+   "2026-12-06T00:44:41.193452+00:00",
+   true
+  ],
+  [
+   "lucas",
+   "sds_strategy",
+   "nemotron-bolt",
+   8084,
+   "2026-12-06T00:45:32.199869+00:00",
+   true
+  ],
+  [
+   "aisha",
+   "spec",
+   "nemotron-bolt",
+   13394,
+   "2026-12-06T00:46:37.479941+00:00",
+   true
+  ],
+  [
+   "elena",
+   "spec",
+   "nemotron-bolt",
+   38624,
+   "2026-12-06T00:50:51.510165+00:00",
+   true
+  ]
+ ]
+}
