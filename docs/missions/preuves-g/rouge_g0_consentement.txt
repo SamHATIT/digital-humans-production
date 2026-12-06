@@ -1,0 +1,8 @@
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_g0_consentement_complement_routeur.py::test_supplement_accepte_releve_le_plafond_du_routeur
+FAILED tests/test_g0_consentement_complement_routeur.py::test_bascule_choisie_dans_le_fil_coupe_opus
+2 failed, 24 warnings in 5.88s

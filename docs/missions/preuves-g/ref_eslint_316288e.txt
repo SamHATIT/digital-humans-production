@@ -1,0 +1,198 @@
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/ArchitectureReviewPanel.tsx
+   33:112  error  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+   34:84   error  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+   66:18   error  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+   84:14   error  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+  252:21   error  Unexpected any. Specify a different type                               @typescript-eslint/no-explicit-any
+  264:7    error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/ChatSidebar.tsx
+   96:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  104:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  105:52  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  156:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/DeliverableViewer.tsx
+   88:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  112:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/MermaidRenderer.tsx
+  186:21  error  Unexpected any. Specify a different type                                                                                        @typescript-eslint/no-explicit-any
+  334:10  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/ProjectSettingsModal.tsx
+   68:6   warning  React Hook useEffect has a missing dependency: 'loadSettings'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  109:21  error    Unexpected any. Specify a different type                                                                         @typescript-eslint/no-explicit-any
+  143:21  error    Unexpected any. Specify a different type                                                                         @typescript-eslint/no-explicit-any
+  166:21  error    Unexpected any. Specify a different type                                                                         @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/StructuredRenderer.tsx
+   70:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   81:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   97:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  114:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  133:65  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  146:27  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  162:40  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  165:38  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  178:30  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  192:46  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  200:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  216:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  231:40  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  238:35  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  247:26  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  261:42  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  276:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  289:47  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  305:29  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  342:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/SubscriptionBadge.tsx
+  207:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/ValidationGatePanel.tsx
+   90:34  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  132:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/onboarding/WelcomeBanner.tsx
+  50:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/onboarding/WelcomeBanner.tsx:50:7
+  48 |     const flag = sessionStorage.getItem('onboarding:justSignedUp');
+  49 |     if (flag && flag in TIER_COPY) {
+> 50 |       setTier(flag);
+     |       ^^^^^^^ Avoid calling setState() directly within an effect
+  51 |       // Clear immediately so a refresh / re-mount won't show it again.
+  52 |       sessionStorage.removeItem('onboarding:justSignedUp');
+  53 |     }  react-hooks/set-state-in-effect
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/studio/ChatSidebarStudio.tsx
+   98:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  106:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  107:53  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  164:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/studio/CurtainOverlay.tsx
+  31:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/root/workspace/wt-ui-adaptative/frontend/src/components/studio/CurtainOverlay.tsx:31:5
+  29 |     const seen = window.sessionStorage.getItem(`curtain-seen-${storageKey}`);
+  30 |     if (seen) return;
+> 31 |     setVisible(true);
+     |     ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  32 |     const id = window.setTimeout(() => {
+  33 |       setVisible(false);
+  34 |       window.sessionStorage.setItem(`curtain-seen-${storageKey}`, 'true');  react-hooks/set-state-in-effect
+
+/root/workspace/wt-ui-adaptative/frontend/src/contexts/ExecutionTrackerContext.tsx
+  45:17  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  53:17  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/root/workspace/wt-ui-adaptative/frontend/src/contexts/LangContext.tsx
+  56:17  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/root/workspace/wt-ui-adaptative/frontend/src/hooks/useExecutionProgress.ts
+   68:7   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/root/workspace/wt-ui-adaptative/frontend/src/hooks/useExecutionProgress.ts:68:7
+  66 |     const token = localStorage.getItem('token');
+  67 |     if (!token) {
+> 68 |       setError('No authentication token');
+     |       ^^^^^^^^ Avoid calling setState() directly within an effect
+  69 |       return;
+  70 |     }
+  71 |  react-hooks/set-state-in-effect
+  127:14  error  'e' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             @typescript-eslint/no-unused-vars
+
+/root/workspace/wt-ui-adaptative/frontend/src/hooks/useExecutionStream.ts
+  148:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/AgentTesterPage.tsx
+   85:6   warning  React Hook useEffect has a missing dependency: 'fetchAgents'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  149:19  error    Unexpected any. Specify a different type                                                                        @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/BuildMonitoringPage.tsx
+   76:14  error    Unexpected any. Specify a different type                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  187:19  error    Unexpected any. Specify a different type                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  232:9   warning  The 'tasksByAgent' logical expression could make the dependencies of useMemo Hook (at line 266) change on every render. To fix this, wrap the initialization of 'tasksByAgent' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  274:19  error    Unexpected any. Specify a different type                                                                                                                                                                  @typescript-eslint/no-explicit-any
+  287:19  error    Unexpected any. Specify a different type                                                                                                                                                                  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/ExecutionMonitoringPage.tsx
+  225:50  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  336:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  354:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/ExecutionPage.tsx
+  170:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  194:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/Pricing.tsx
+  114:23  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/ProjectDetailPage.tsx
+  152:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/ProjectWizard.tsx
+  166:6  warning  React Hook useEffect has a missing dependency: 'intentIndustry'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/Projects.tsx
+   62:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   66:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  103:14  error  'err' is defined but never used           @typescript-eslint/no-unused-vars
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/SignupPage.tsx
+  46:3  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unused-vars')
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/StudioChatPage.tsx
+  61:20  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/VerifySignupPage.tsx
+  31:7  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/root/workspace/wt-ui-adaptative/frontend/src/pages/VerifySignupPage.tsx:31:7
+  29 |   useEffect(() => {
+  30 |     if (!token) {
+> 31 |       setStatus('error');
+     |       ^^^^^^^^^ Avoid calling setState() directly within an effect
+  32 |       setErrorKind('invalid');
+  33 |       return;
+  34 |     }  react-hooks/set-state-in-effect
+
+/root/workspace/wt-ui-adaptative/frontend/src/services/api.ts
+  363:24  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  380:43  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  534:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  541:40  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  575:61  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 80 problems (75 errors, 5 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+

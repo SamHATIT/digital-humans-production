@@ -216,6 +216,21 @@ def enregistrer_decision(db: Session, user_id: int, execution_id: int,
     return ligne
 
 
+def _complements(db: Session, consentement_id: int) -> Tuple[int, bool]:
+    """(suppléments acceptés dans le fil, dernière décision = bascule sur Sonnet)."""
+    from app.models.consentement_opus_complement import (
+        DECISION_BASCULE, DECISION_SUPPLEMENT, ConsentementOpusComplement)
+    from app.services.studio_consentement import table_complements_presente
+
+    if not table_complements_presente(db.get_bind()):
+        return 0, False
+    lignes = (db.query(ConsentementOpusComplement)
+              .filter(ConsentementOpusComplement.consentement_id == consentement_id)
+              .order_by(ConsentementOpusComplement.id).all())
+    supplement = sum(x.credits_supplementaires for x in lignes if x.decision == DECISION_SUPPLEMENT)
+    return supplement, bool(lignes) and lignes[-1].decision == DECISION_BASCULE
+
+
 def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optional[int],
                         model_name: str, estimation_appel: int) -> Tuple[bool, str, str]:
     """(autorisé, code, motif). Autorisé seulement sur consentement accepté, de
@@ -232,13 +247,21 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
         return False, "autre_compte", "consentement donné par un autre compte"
     if ligne.decision != DECISION_ACCEPTE:
         return False, "refuse", "Opus refusé par l'utilisateur"
+    # G0 : les décisions prises dans le fil (carte de consentement, UI-S S7) comptent
+    # ici, au seul endroit où le routeur décide. Sans la table (migration 030s non
+    # appliquée), l'écriture est déjà refusée en 503 : il n'y a aucun complément à lire.
+    supplement, bascule = _complements(db, ligne.id)
+    if bascule:
+        return False, "bascule_client", "le client a choisi Sonnet dans le fil pour la suite"
+    plafond = int(ligne.credits_estimes) + supplement
     cumul = (db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
              .filter(CreditTransaction.execution_id == execution_id,
                      CreditTransaction.model_used == model_name,
                      CreditTransaction.transaction_type.in_(
                          (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
              .scalar()) or 0
-    if cumul + estimation_appel > ligne.credits_estimes:
+    if cumul + estimation_appel > plafond:
         return False, "plafond", (f"montant accepté atteint ({int(cumul)} crédits consommés + "
-                       f"{estimation_appel} estimés > {ligne.credits_estimes} acceptés)")
+                       f"{estimation_appel} estimés > {plafond} acceptés"
+                       + (f", dont {supplement} acceptés dans le fil" if supplement else "") + ")")
     return True, "accepte", "consentement accepté"
