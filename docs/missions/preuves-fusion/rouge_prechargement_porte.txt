@@ -1,0 +1,13 @@
+### Avant le correctif (worker de la fusion d8554c1 : préchargement inconditionnel)
+FAILED tests/test_fusion_atelier_studio.py::test_worker_sans_prechargement_quand_desactive
+FAILED tests/test_fusion_atelier_studio.py::test_valeur_inconnue_du_prechargement_refusee[oui]
+FAILED tests/test_fusion_atelier_studio.py::test_valeur_inconnue_du_prechargement_refusee[]
+FAILED tests/test_fusion_atelier_studio.py::test_valeur_inconnue_du_prechargement_refusee[Off ]
+4 failed, 21 passed, 24 warnings in 7.01s
+### Après : réglage DH_RAG_PRECHARGEMENT + .env.test (fusion + tests du studio et de l atelier qui échouaient)
+  logger.debug(f"Notification failed (non-critical): {e}")
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+    logger.debug(f"Notification failed (non-critical): {e}")
+38 passed, 59 warnings in 26.36s

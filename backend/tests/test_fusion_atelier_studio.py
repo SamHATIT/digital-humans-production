@@ -268,3 +268,124 @@ def test_detail_d_ecriture_lu_depuis_la_reponse_anthropic(monkeypatch):
     req = LLMRequest(prompt=f"A{MARQUEUR_CACHE}B", agent_type="architect", max_tokens=100)
     asyncio.run(r._call_anthropic(req, "claude-opus-5-5", "anthropic/claude-opus"))
     assert vus[0]["cache_create"] == 500 and vus[0]["cache_create_1h"] == 300
+
+
+# --------------------------------------------------------------------------
+# 5. Préchargement RAG du worker (atelier) : réglable, actif par défaut
+# --------------------------------------------------------------------------
+
+@pytest.fixture
+def espion_prechargement(monkeypatch):
+    appels = []
+    monkeypatch.setattr(rag_service, "precharger_modeles_rag", lambda: appels.append(1))
+    for v in ("DH_SOURCE_CONNAISSANCE", "DH_CONNAISSANCE"):
+        monkeypatch.delenv(v, raising=False)
+    return appels
+
+
+@pytest.mark.asyncio
+async def test_worker_precharge_le_rag_par_defaut(espion_prechargement, monkeypatch):
+    from app.workers.worker import startup
+    monkeypatch.delenv("DH_RAG_PRECHARGEMENT", raising=False)
+    ctx = {}
+    await startup(ctx)
+    await ctx["prechargement_rag"]
+    assert espion_prechargement == [1]
+
+
+@pytest.mark.asyncio
+async def test_worker_sans_prechargement_quand_desactive(espion_prechargement, monkeypatch):
+    from app.workers.worker import startup
+    monkeypatch.setenv("DH_RAG_PRECHARGEMENT", "off")
+    ctx = {}
+    await startup(ctx)
+    assert "prechargement_rag" not in ctx and espion_prechargement == []
+
+
+@pytest.mark.parametrize("valeur", ["oui", "", "Off "])
+def test_valeur_inconnue_du_prechargement_refusee(monkeypatch, valeur):
+    from app.workers import worker
+    monkeypatch.setenv("DH_RAG_PRECHARGEMENT", valeur)
+    with pytest.raises(ValueError, match="DH_RAG_PRECHARGEMENT"):
+        worker.prechargement_rag_actif()
+
+
+# --------------------------------------------------------------------------
+# 6. Porte de qualité du SDS (atelier) en phase 5, juge bouchonné
+# --------------------------------------------------------------------------
+
+from tests.test_vague3_selection_phase4 import _artefacts_sans_migration, contexte  # noqa: E402,F401
+
+
+async def _phase5_resume(db_session, contexte, monkeypatch):
+    """Joue la phase 4-5 avec agents bouchonnés ; rend le résumé présenté à la porte d'approbation."""
+    from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
+    from app.services.validation_gate_service import ValidationGateService
+
+    class _Arret(Exception):
+        pass
+
+    resumes = []
+
+    async def _run(self, agent_id, mode=None, input_data=None, **kwargs):
+        if agent_id == "research_analyst" and mode == "write_sds":
+            return {"success": True, "output": {"content": {"raw_markdown": "# SDS\n\nCorps.\n"},
+                                                "metadata": {"tokens_used": 1}}}
+        return {"success": True, "output": {"content": {"specs": []}, "metadata": {"tokens_used": 1}}}
+
+    def _should_pause(self, execution_id, gate, resume=None, *a, **k):
+        if gate == "after_sds_generation":
+            resumes.append(resume)
+            raise _Arret()
+        return False
+
+    monkeypatch.setattr(PMOrchestratorServiceV2, "_run_agent", _run)
+    monkeypatch.setattr(ValidationGateService, "should_pause", _should_pause)
+    service = PMOrchestratorServiceV2(db_session)
+    execution = contexte["execution"]
+    results = {"execution_id": execution.id, "project_id": contexte["project"].id,
+               "artifacts": dict(_artefacts_sans_migration()), "agent_outputs": {},
+               "metrics": {"total_tokens": 0, "tokens_by_agent": {}, "execution_times": {}}}
+    with pytest.raises(_Arret):
+        await service._execute_from_phase4(project=contexte["project"], execution=execution,
+                                           execution_id=execution.id, project_id=contexte["project"].id,
+                                           results=results, selected_agents=execution.selected_agents)
+    return resumes[0]
+
+
+REVUE = {"verdict": "à réviser", "moyenne": 6.1, "erreurs_bloquantes": 0, "erreurs": [{"gravite": "majeure"}],
+         "modele": "claude-opus-5-5", "cout_usd": 0.42}
+
+
+@pytest.mark.asyncio
+async def test_porte_qualite_active_accompagne_la_porte_d_approbation(db_session, contexte, monkeypatch):
+    from app.services import porte_qualite_sds
+    lus = []
+    monkeypatch.setenv("DH_PORTE_QUALITE", "on")
+    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds: lus.append(sds) or dict(REVUE))
+    resume = await _phase5_resume(db_session, contexte, monkeypatch)
+    assert lus and lus[0].startswith("# SDS")
+    assert resume["porte_qualite"] == {"verdict": "à réviser", "moyenne": 6.1, "erreurs_bloquantes": 0,
+                                       "erreurs": 1, "modele": "claude-opus-5-5", "cout_usd": 0.42}
+
+
+@pytest.mark.asyncio
+async def test_porte_qualite_en_panne_est_dite_et_ne_bloque_pas(db_session, contexte, monkeypatch):
+    from app.services import porte_qualite_sds
+
+    def _panne(sds):
+        raise RuntimeError("juge injoignable")
+    monkeypatch.setenv("DH_PORTE_QUALITE", "on")
+    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", _panne)
+    resume = await _phase5_resume(db_session, contexte, monkeypatch)
+    assert resume["porte_qualite"] == {"erreur": "RuntimeError: juge injoignable"}
+
+
+@pytest.mark.asyncio
+async def test_porte_qualite_coupee_n_appelle_pas_le_juge(db_session, contexte, monkeypatch):
+    from app.services import porte_qualite_sds
+    lus = []
+    monkeypatch.setenv("DH_PORTE_QUALITE", "off")
+    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds: lus.append(sds) or dict(REVUE))
+    resume = await _phase5_resume(db_session, contexte, monkeypatch)
+    assert lus == [] and "porte_qualite" not in resume

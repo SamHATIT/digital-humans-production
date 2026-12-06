@@ -3,6 +3,7 @@
 Run with: python -m arq app.workers.worker.WorkerSettings
 """
 import asyncio
+import os
 import logging
 from datetime import timezone as _dt_timezone
 from arq import cron, func
@@ -229,6 +230,16 @@ async def reconcilier_battements_task(ctx: dict) -> dict:
     return comptes
 
 
+def prechargement_rag_actif() -> bool:
+    """DH_RAG_PRECHARGEMENT : ``on`` (defaut, variable absente) ou ``off``. Autre valeur : refus."""
+    valeur = os.environ.get("DH_RAG_PRECHARGEMENT")
+    if valeur is None or valeur == "on":
+        return True
+    if valeur == "off":
+        return False
+    raise ValueError(f"DH_RAG_PRECHARGEMENT={valeur!r} : valeur inconnue, refusee (attendu : on, off).")
+
+
 async def startup(ctx: dict):
     """Reconcilie les executions actives avec les jobs reellement presents.
 
@@ -249,11 +260,16 @@ async def startup(ctx: dict):
         ctx["coffre_prechauffage"] = asyncio.create_task(asyncio.to_thread(coffre_service.prechauffer))
     # Atelier 28/11 : nomic et le reranker sont charges une fois, en tache de fond,
     # plutot que par la premiere execution qui interroge le RAG (voir rag_service).
-    try:
-        from app.services.rag_service import precharger_modeles_rag
-        ctx["prechargement_rag"] = asyncio.create_task(asyncio.to_thread(precharger_modeles_rag))
-    except Exception as e:
-        logger.warning(f"[Startup] Prechargement RAG impossible (non fatal) : {e}")
+    # Fusion 06/12 : reglable (DH_RAG_PRECHARGEMENT, actif par defaut) ; .env.test le coupe,
+    # le chargement telechargeant le modele (reseau refuse pendant les tests).
+    if prechargement_rag_actif():
+        try:
+            from app.services import rag_service
+            ctx["prechargement_rag"] = asyncio.create_task(asyncio.to_thread(rag_service.precharger_modeles_rag))
+        except Exception as e:
+            logger.warning(f"[Startup] Prechargement RAG impossible (non fatal) : {e}")
+    else:
+        logger.info("[Startup] Prechargement RAG coupe (DH_RAG_PRECHARGEMENT=off)")
 
     redis: ArqRedis = ctx.get("redis") or ctx.get("pool")
     if not redis:
