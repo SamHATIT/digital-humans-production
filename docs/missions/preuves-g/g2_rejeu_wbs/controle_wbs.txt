@@ -1,0 +1,7 @@
+WBS : 195 tâches, 29 phases
+  flow                    21/21 
+  Apex class/trigger      15/15 
+  prompt template          3/3  
+  LWC                      3/3  
+  Agentforce metadata     13/13 
+COMPLET

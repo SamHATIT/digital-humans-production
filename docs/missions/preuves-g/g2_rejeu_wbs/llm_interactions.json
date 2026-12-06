@@ -1,0 +1,112 @@
+[
+ {
+  "id": 1,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_1",
+  "execution_id": 196,
+  "tokens_input": 32643,
+  "tokens_output": 16702,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 2,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_2",
+  "execution_id": 196,
+  "tokens_input": 16380,
+  "tokens_output": 25428,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 3,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_3",
+  "execution_id": 196,
+  "tokens_input": 21602,
+  "tokens_output": 29618,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 4,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_4",
+  "execution_id": 196,
+  "tokens_input": 15328,
+  "tokens_output": 15926,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 5,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_5",
+  "execution_id": 196,
+  "tokens_input": 6125,
+  "tokens_output": 6302,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 6,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_6",
+  "execution_id": 196,
+  "tokens_input": 6677,
+  "tokens_output": 5095,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 7,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_7",
+  "execution_id": 196,
+  "tokens_input": 7958,
+  "tokens_output": 8406,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 8,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_8",
+  "execution_id": 196,
+  "tokens_input": 6915,
+  "tokens_output": 7681,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 9,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_9",
+  "execution_id": 196,
+  "tokens_input": 12088,
+  "tokens_output": 19709,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 10,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_10",
+  "execution_id": 196,
+  "tokens_input": 12612,
+  "tokens_output": 12596,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ }
+]

@@ -1,0 +1,16 @@
+13:29:02 base jetable f1_rejeu_cloud_sans_anthropic_1796563742 profil cloud
+13:29:08 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+13:29:09 ROUTAGE marcus/wbs en profil cloud -> gpu_nemotron/nemotron | anthropic enregistré : False
+13:59:27 WBS : succès 1818.2 s troncatures 0
+13:59:27   appels 10 tâches 195 contrôle {'attendus': {'flow': 21, 'apex': 15, 'modele_prompt': 3, 'lwc': 3, 'agentforce': 13}, 'manquants': {}, 'complement': False}
+13:59:27   WBS enregistré, livrable 1230
+13:59:27 contrôle WBS (en vigueur, base jetable) — code 0 :
+WBS : 195 tâches, 29 phases
+  flow                    21/21 
+  Apex class/trigger      15/15 
+  prompt template          3/3  
+  LWC                      3/3  
+  Agentforce metadata     13/13 
+COMPLET
+13:59:27 COÛT TOTAL du rejeu : 0.0000 USD sur 10 appels ; sans execution_id : 0
+13:59:27 base jetable détruite f1_rejeu_cloud_sans_anthropic_1796563742
