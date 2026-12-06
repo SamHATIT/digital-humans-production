@@ -675,7 +675,7 @@ class LWCDeveloperAgent(BaseAgent):
             input_tokens = response.get("input_tokens", 0)
             model_used = response.get("model", "unknown")
             self._total_cost += response.get("cost_usd", 0.0)
-            return content, tokens_used, input_tokens, model_used, "anthropic"
+            return content, tokens_used, input_tokens, model_used, response.get("provider", "")  # G7 : le vrai fournisseur
 
         # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
         # consentement et facturation). Sans llm_service, l'appel échoue et le dit.

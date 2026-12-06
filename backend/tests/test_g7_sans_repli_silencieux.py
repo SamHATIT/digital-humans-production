@@ -103,3 +103,16 @@ def test_le_journal_garde_le_prompt_et_la_reponse_complets(monkeypatch):
     assert lignes[0].prompt == prompt  # rejouable tel quel
     assert lignes[0].response == reponse
     assert len(lignes[0].rag_context) == 60_000
+
+
+@pytest.mark.parametrize("module, classe", [(salesforce_qa_tester, "QATesterAgent"),
+                                            (salesforce_data_migration, "DataMigrationAgent"),
+                                            (salesforce_developer_lwc, "LWCDeveloperAgent")])
+def test_le_fournisseur_rapporte_est_celui_qui_a_servi(monkeypatch, module, classe):
+    """Un appel servi par Bolt n'est pas journalisé « anthropic »."""
+    monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", True)
+    monkeypatch.setattr(module, "generate_llm_response", lambda **kw: {
+        "success": True, "content": "x", "tokens_used": 3, "input_tokens": 1,
+        "model": "nemotron-bolt", "provider": "gpu_nemotron", "cost_usd": 0.0}, raising=False)
+    sortie = getattr(module, classe)()._call_llm(prompt="p")
+    assert sortie[3:5] == ("nemotron-bolt", "gpu_nemotron")
