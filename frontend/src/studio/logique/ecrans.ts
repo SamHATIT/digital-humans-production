@@ -67,9 +67,11 @@ export function ecranDecisions(conception: JsonObject | null | undefined): { dec
 const RANG: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 
 export interface EcartEmma { id: string; categorie: string; severite: string; manque: string; action: string }
+/** G4 : écart levé par une citation vérifiée dans la conception (F2.5, ou Marcus en F4.1). */
+export interface EcartLeve { id: string; element: string; type: string; citation: string; source: string; ucs: string[] }
 
 export function ecranEcartsEmma(rapport: JsonObject | null | undefined) {
-  if (!isObject(rapport)) return { score: null, verdict: '', ecarts: [] as EcartEmma[], nonCouverts: [] as string[] };
+  if (!isObject(rapport)) return { score: null, verdict: '', ecarts: [] as EcartEmma[], leves: [] as EcartLeve[], nonCouverts: [] as string[] };
   const score = typeof rapport.overall_coverage_score === 'number' ? rapport.overall_coverage_score : null;
   const ecarts: EcartEmma[] = asObjects(rapport.critical_gaps).map((g) => ({
     id: pickText(g, 'id'),
@@ -78,10 +80,36 @@ export function ecranEcartsEmma(rapport: JsonObject | null | undefined) {
     manque: pickText(g, 'what_is_missing', 'gap', 'description'),
     action: isObject(g.fix_instruction) ? pickText(g.fix_instruction, 'action') : '',
   })).sort((a, b) => (RANG[a.severite] ?? 9) - (RANG[b.severite] ?? 9) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  // G4 : les levées sont montrées à part, repliées, avec la citation (le calcul de F2 est inchangé :
+  // `critical_gaps` = écarts restants après levées, `ecarts_leves` = levées vérifiées).
+  const leves: EcartLeve[] = asObjects(rapport.ecarts_leves).map((l) => ({
+    id: pickText(l, 'id'),
+    element: pickText(l, 'element_value', 'element'),
+    type: pickText(l, 'element_type'),
+    citation: pickText(l, 'citation'),
+    source: pickText(l, 'source') || 'emma',
+    ucs: asArray(l.uc_refs).map(String),
+  }));
   return {
     score,
     verdict: pickText(rapport, 'verdict'),
     ecarts,
+    leves,
     nonCouverts: asArray(rapport.uncovered_use_cases).map(String),
   };
+}
+
+/** G4 : la phrase de l'écran — les confirmés d'abord, les levés ensuite et seulement s'il y en a. */
+export function phraseCouverture(e: { score: number | null; ecarts: unknown[]; leves: unknown[] }, lang: 'fr' | 'en'): string {
+  const n = e.ecarts.length;
+  const l = e.leves.length;
+  const score = e.score === null ? '?' : lang === 'fr' ? String(e.score).replace('.', ',') : String(e.score);
+  if (lang === 'fr') {
+    const conf = n === 0 ? 'Aucun écart confirmé' : `${n} écart${n > 1 ? 's' : ''} confirmé${n > 1 ? 's' : ''} à arbitrer`;
+    const lev = l === 0 ? '' : ` ; ${l} autre${l > 1 ? 's' : ''} levé${l > 1 ? 's' : ''} par une citation de la conception, replié${l > 1 ? 's' : ''} plus bas`;
+    return `Couverture de la conception : ${score} %. ${conf}${lev}.`;
+  }
+  const conf = n === 0 ? 'No confirmed gap' : `${n} confirmed gap${n > 1 ? 's' : ''} to settle`;
+  const lev = l === 0 ? '' : `; ${l} other${l > 1 ? 's' : ''} cleared by a quote from the design, folded below`;
+  return `Design coverage: ${score} %. ${conf}${lev}.`;
 }

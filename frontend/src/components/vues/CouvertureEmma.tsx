@@ -9,6 +9,7 @@
  * l'écart : sinon la vue le dit.
  */
 import { useMemo } from 'react';
+import { ecranEcartsEmma } from '../../studio/logique/ecrans';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import ReadableValue from '../deliverables/ReadableValue';
@@ -71,6 +72,7 @@ export default function CouvertureEmma({
   const avecScoreUc = parBr.some((b) => b.score !== null);
   const verdict = asText(cov.verdict) || asText(isObject(cov.coverage_report) ? cov.coverage_report.status : undefined);
   const garder = { br: brChoisie || undefined, source: source || undefined };
+  const leves = useMemo(() => ecranEcartsEmma(cov).leves, [cov]);
 
   if (!couverture && !ecartsMarcus.length) {
     return <p className="text-sm text-bone-4 italic" data-vue="couverture">{t('No coverage report and no gap analysis for this execution.', "Aucun rapport de couverture ni analyse d'écarts pour cette exécution.")}</p>;
@@ -277,6 +279,25 @@ export default function CouvertureEmma({
               );
             })}
           </ul>
+        )}
+        {leves.length > 0 && (
+          // G4 : écarts levés par une citation vérifiée, à part et repliés, avec la citation.
+          <details className="mt-3 border border-bone/10 rounded-lg px-3 py-2" data-testid="ecarts-leves">
+            <summary className="text-xs text-bone-3 cursor-pointer">
+              {t(`Cleared by a quote from the design (${leves.length}) — not counted as gaps`,
+                `Levés par une citation de la conception (${leves.length}) — non comptés comme écarts`)}
+            </summary>
+            <ul className="mt-2 space-y-1.5 text-xs">
+              {leves.map((l) => (
+                <li key={`${l.source}-${l.id}-${l.element}`}>
+                  <span className="font-mono text-bone-2">{l.element}</span>
+                  {l.ucs.length > 0 && <span className="text-bone-4"> · {l.ucs.join(', ')}</span>}
+                  {l.source === 'marcus' && <span className="text-bone-4"> · {t('answered by Marcus', 'répondu par Marcus')}</span>}
+                  <span className="block text-bone-3">« {l.citation} »</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </Rubrique>
     </div>

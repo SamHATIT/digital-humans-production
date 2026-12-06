@@ -10,7 +10,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { executions, files } from '../services/api';
 import { useLivrable } from './donnees';
-import { ecranCouverture, ecranDecisions, ecranEcartsEmma, ecranExigences } from './logique/ecrans';
+import { ecranCouverture, ecranDecisions, ecranEcartsEmma, ecranExigences, phraseCouverture } from './logique/ecrans';
 import { libelleLivrable } from './logique/activite';
 import { Bouton, Carte, MentionRepli, Pastille } from './ui';
 import { libelleCategorie, useStudioCtx, useUcs } from './commun';
@@ -196,7 +196,7 @@ function EcranConception({ id }: { id: number }) {
 const TON_SEVERITE: Record<string, 'rouge' | 'laiton' | 'neutre'> = { critical: 'rouge', high: 'rouge', medium: 'laiton', low: 'neutre' };
 
 function EcranEcarts({ id }: { id: number }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const ctx = useStudioCtx();
   const { data, erreur, charge } = useLivrable(id);
   const e = useMemo(() => ecranEcartsEmma(data), [data]);
@@ -204,13 +204,10 @@ function EcranEcarts({ id }: { id: number }) {
   if (!charge) return <Chargement />;
   return (
     <>
-      <Phrase>{t(
-        `Coverage of the design: ${e.score ?? '?'} %, ${e.ecarts.length} gaps to settle.`,
-        `Couverture de la conception : ${e.score ?? '?'} %, ${e.ecarts.length} écarts à arbitrer.`,
-      )}</Phrase>
+      <Phrase>{phraseCouverture(e, lang === 'fr' ? 'fr' : 'en')}</Phrase>
       <Carte>
         <div className="flex justify-between items-baseline gap-3 flex-wrap">
-          <span className="font-semibold">{t('Gaps found by Emma', 'Écarts relevés par Emma')}</span>
+          <span className="font-semibold">{t('Confirmed gaps', 'Écarts confirmés')}</span>
           {e.verdict && <span className="font-mono text-[12px] text-warning">{e.verdict}</span>}
         </div>
         {e.ecarts.slice(0, 5).map((g) => (
@@ -224,6 +221,23 @@ function EcranEcarts({ id }: { id: number }) {
               className="text-[12px] text-bone-3 hover:text-bone shrink-0">{t('Settle', 'Arbitrer')}</button>
           </div>
         ))}
+        {e.leves.length > 0 && (
+          // G4 : les écarts levés par citation, à part et repliés, avec la citation qui les lève.
+          <details className="rounded-lg border border-[#2C2C31] px-3 py-2" data-testid="ecarts-leves">
+            <summary className="cursor-pointer text-[13px] text-bone-3 hover:text-bone">
+              {t(`${e.leves.length} cleared by a quote from the design`, `${e.leves.length} levé${e.leves.length > 1 ? 's' : ''} par une citation de la conception`)}
+            </summary>
+            <ul className="mt-2 flex flex-col gap-2 text-[13px]">
+              {e.leves.map((l) => (
+                <li key={`${l.source}-${l.id}-${l.element}`} className="leading-snug">
+                  <span className="font-mono text-[12px] text-bone-2">{l.element}</span>
+                  {l.source === 'marcus' && <span className="text-bone-4 text-[12px]"> · {t('answered by Marcus', 'répondu par Marcus')}</span>}
+                  <span className="block text-bone-3">« {l.citation} »</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <div className="flex gap-2.5 flex-wrap">
           <Link to={`/execution/${ctx.executionId}/vues?vue=couverture`}
             className="h-10 px-4 rounded-[10px] border border-[#3A3A40] text-bone hover:border-bone-3 inline-flex items-center text-[14px]">
