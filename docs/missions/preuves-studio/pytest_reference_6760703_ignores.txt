@@ -1,0 +1,43 @@
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:171: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:178: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:185: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [5] tests/test_lot_c_injection_commandes.py:195: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:208: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:220: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:244: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:283: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [8] tests/test_lot_c_injection_commandes.py:291: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:308: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:318: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:334: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [4] tests/test_lot_c_injection_commandes.py:378: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [2] tests/test_ui_lot_b2_contexte_cache.py:104: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:134: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:157: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:174: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:189: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:220: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:237: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:249: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:430: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:453: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:471: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:486: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:497: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [2] tests/test_ui_lot_b_openui_chat.py:220: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:254: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:284: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:301: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:318: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:367: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:391: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:417: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:434: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:452: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:477: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:495: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:515: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_wbs_task_types.py:181: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+SKIPPED [1] tests/test_wizard_phase5.py:183: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+1485 passed, 57 skipped, 7 xfailed, 1175 warnings in 1289.38s (0:21:29)
+exit=0

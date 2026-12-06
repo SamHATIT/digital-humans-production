@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Studio — exécution en cours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+a{color:#C8A97E}a:hover{color:#E2C9A3}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1320px; background: #0A0A0B; color: #F5F2EC; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="height: 52px; display: flex; align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid #232327; flex-wrap: wrap">
+<span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: #F5F2EC">Digital·Humans</span>
+<span style="color: #9A958A">/</span>
+<span style="font-weight: 500">Support client Digital·Humans dans Salesforce</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9A958A; letter-spacing: 0.06em">SDS · EXÉCUTION 196</span>
+<div style="flex-grow: 1"></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B5B0A4">Opus 5.5</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B5B0A4">32 min 53 s</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C8A97E">89 593 crédits</span>
+<button aria-label="Compte" style="width: 32px; height: 32px; border-radius: 16px; border: 1px solid #33333A; background: #141416; color: #B5B0A4">S</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex-grow: 1">
+
+<nav aria-label="Actes de l'exécution" style="flex: 0 0 260px; border-right: 1px solid #232327; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+<p style="margin: 0 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A958A">LA PARTITION</p>
+<sc-for list="{{actes}}" as="a" hint-placeholder-count="6">
+<button style="display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 10px 8px; border-radius: 8px; border: 1px solid {{a.bord}}; background: {{a.fond}}; color: #F5F2EC; width: 100%">
+<span style="width: 22px; height: 22px; flex: 0 0 22px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; background: {{a.pastille}}; color: {{a.pastilleTexte}}">{{a.signe}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 500; color: {{a.titreCouleur}}">{{a.titre}}</span>
+<span style="font-size: 12px; color: #9A958A">{{a.detail}}</span>
+</span>
+</button>
+</sc-for>
+<div style="flex-grow: 1"></div>
+<p style="margin: 16px 8px 0; font-size: 12px; line-height: 1.5; color: #9A958A">Cliquez un acte terminé pour relire son fil et son livrable.</p>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="flex-grow: 1; padding: 28px 24px 12px; display: flex; flex-direction: column; gap: 22px; max-width: 820px; width: 100%; margin: 0 auto; box-sizing: border-box">
+
+<div style="display: flex; align-items: center; gap: 12px; color: #9A958A; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em"><span style="flex-grow: 1; height: 1px; background: #232327"></span>ACTE II · CAS D'USAGE · OLIVIA · 16:05 → 16:25<span style="flex-grow: 1; height: 1px; background: #232327"></span></div>
+
+<div style="display: flex; gap: 14px">
+<div aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 17px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600">O</div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0; flex-grow: 1">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px">Olivia</span> <span style="color: #9A958A; font-size: 12px">· Business Analyst</span></p>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">J'ai traduit les 28 exigences en 57 cas d'usage. Chaque exigence en a au moins un. Les trois plus denses sont l'agent Agentforce (BR-015 à 018), le routage et les SLA.</p>
+<div style="border: 1px solid #33333A; border-radius: 12px; background: #141416; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<span style="font-weight: 600">Couverture des exigences</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7FA878">28 / 28 couvertes · 57 cas</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{categories}}" as="c" hint-placeholder-count="6">
+<div style="border: 1px solid #26262A; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between">
+<span style="color: #B5B0A4; font-size: 13px">{{c.nom}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">{{c.n}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #9A958A">Exemple : BR-018 — l'agent décrit en Agent Script</p>
+<sc-for list="{{cas}}" as="u" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; border-radius: 8px; background: #1A1A1D">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C8A97E; flex: 0 0 auto">{{u.id}}</span>
+<span style="flex-grow: 1; line-height: 1.45">{{u.titre}}</span>
+<span style="font-size: 12px; color: #9A958A; flex: 0 0 auto">{{u.acteur}}</span>
+</div>
+</sc-for>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button style="height: 40px; padding: 0 16px; border-radius: 8px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Valider les cas d'usage</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #3A3A40; background: transparent; color: #F5F2EC">Ouvrir les 57 cas</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #3A3A40; background: transparent; color: #F5F2EC">Commenter un cas</button>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; color: #9A958A; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em"><span style="flex-grow: 1; height: 1px; background: #232327"></span>ACTE II · ARCHITECTURE · MARCUS · DEPUIS 16:28<span style="flex-grow: 1; height: 1px; background: #232327"></span></div>
+
+<div style="display: flex; gap: 14px">
+<div aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 17px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600">M</div>
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0; flex-grow: 1">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px">Marcus</span> <span style="color: #9A958A; font-size: 12px">· Solution Architect · en cours</span></p>
+<div style="border-left: 1px solid #33333A; padding: 2px 0 2px 14px; display: flex; flex-direction: column; gap: 8px">
+<button style="align-self: flex-start; background: none; border: none; padding: 0; color: #B5B0A4; font-size: 13px">Activité · 6 étapes · 7 min ▾</button>
+<sc-for list="{{activite}}" as="l" hint-placeholder-count="6">
+<div style="display: flex; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5">
+<span style="color: {{l.couleur}}; flex: 0 0 14px">{{l.signe}}</span>
+<span style="color: {{l.texteCouleur}}">{{l.texte}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; justify-content: flex-end">
+<div style="max-width: 520px; background: #1C1C1F; border: 1px solid #2C2C31; border-radius: 12px; padding: 12px 14px; line-height: 1.55">L'agent sera bien décrit en Agent Script, avec les quatre sujets ?</div>
+</div>
+
+<div style="display: flex; gap: 14px">
+<div aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 17px; background: #2A2030; color: #D9B8D3; display: flex; align-items: center; justify-content: center; font-weight: 600">M</div>
+<p style="margin: 6px 0 0; line-height: 1.6; color: #E5E1D8">Oui. BR-018 et ses trois cas (UC-018-01 à 03) sont dans ma conception : les quatre sujets, les règles de passage de l'un à l'autre, et les interdits écrits comme règles. Je vous montre la section dès qu'elle est écrite, d'ici quelques minutes.</p>
+</div>
+
+</div>
+
+<div style="padding: 12px 24px 24px; max-width: 820px; width: 100%; margin: 0 auto; box-sizing: border-box">
+<label for="message" style="display: block; font-size: 12px; color: #9A958A; margin-bottom: 6px">Marcus continue de travailler pendant que vous écrivez.</label>
+<div style="display: flex; gap: 10px; align-items: flex-end; border: 1px solid #3A3A40; border-radius: 14px; background: #141416; padding: 10px 10px 10px 16px">
+<textarea id="message" rows="2" placeholder="Écrire à Marcus…" style="flex-grow: 1; resize: none; background: transparent; border: none; color: #F5F2EC; font: inherit; line-height: 1.5; outline: none"></textarea>
+<button aria-label="Envoyer" style="width: 40px; height: 40px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-size: 18px">↑</button>
+</div>
+</div>
+</main>
+
+<aside aria-label="Détail" style="flex: 0 0 300px; border-left: 1px solid #232327; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #9A958A">DÉTAIL</span>
+<button aria-label="Fermer le détail" style="background: none; border: none; color: #9A958A; font-size: 16px">×</button>
+</div>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C8A97E">UC-018-02</p>
+<p style="margin: 0; font-weight: 600; line-height: 1.45">Transition explicite d'un sujet à un autre en cours de conversation</p>
+<dl style="margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 8px 10px; font-size: 13px; line-height: 1.45">
+<dt style="color: #9A958A">Exigence</dt><dd style="margin: 0">BR-018 · Agent Script</dd>
+<dt style="color: #9A958A">Acteurs</dt><dd style="margin: 0">Client final, agent Agentforce</dd>
+<dt style="color: #9A958A">Couverture</dt><dd style="margin: 0; color: #7FA878">dans la conception de Marcus</dd>
+</dl>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #9A958A">Ce panneau n'apparaît que lorsqu'on clique un élément : un cas, un objet, un écart.</p>
+</aside>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fait = { bord: 'transparent', fond: 'transparent', pastille: '#1E2A1D', pastilleTexte: '#9CC294', titreCouleur: '#E5E1D8', signe: '✓' };
+    const avenir = { bord: 'transparent', fond: 'transparent', pastille: '#1C1C1F', pastilleTexte: '#9A958A', titreCouleur: '#9A958A' };
+    return {
+      actes: [
+        { ...fait, titre: 'Le brief · Sophie', detail: '28 exigences · 1 min 28' },
+        { ...fait, titre: "Cas d'usage · Olivia", detail: '57 cas · 20 min' },
+        { ...fait, titre: 'Analyse · Emma', detail: 'synthèse des cas · 3 min' },
+        { bord: '#5A4357', fond: '#1D171D', pastille: '#9B6E94', pastilleTexte: '#0A0A0B', titreCouleur: '#F5F2EC', signe: '●', titre: 'Architecture · Marcus', detail: 'en cours · 7 min' },
+        { ...avenir, signe: '5', titre: 'Spécifications expertes', detail: 'Elena, Jordan, Aisha, Lucas' },
+        { ...avenir, signe: '6', titre: 'Le SDS · Emma', detail: 'document final' }
+      ],
+      categories: [
+        { nom: 'Automatisation', n: '13' }, { nom: 'Modèle de données', n: '6' }, { nom: 'Sécurité', n: '4' },
+        { nom: 'Intégration', n: '2' }, { nom: 'Interface', n: '2' }, { nom: 'Reporting', n: '1' }
+      ],
+      cas: [
+        { id: 'UC-018-01', titre: "Classer la demande vers l'un des quatre sujets", acteur: 'Client, agent IA' },
+        { id: 'UC-018-02', titre: "Passer d'un sujet à un autre en cours de conversation", acteur: 'Client, agent IA' },
+        { id: 'UC-018-03', titre: "Valider et tester l'Agent Script avant activation", acteur: 'Administrateur' }
+      ],
+      activite: [
+        { signe: '✓', couleur: '#7FA878', texteCouleur: '#B5B0A4', texte: "Lit les 28 exigences et les 57 cas d'usage" },
+        { signe: '✓', couleur: '#7FA878', texteCouleur: '#B5B0A4', texte: "Org : greenfield, part du modèle Salesforce standard" },
+        { signe: '✓', couleur: '#7FA878', texteCouleur: '#B5B0A4', texte: 'Cherche dans la base : Email-to-Case, routage Omni-Channel' },
+        { signe: '✓', couleur: '#7FA878', texteCouleur: '#B5B0A4', texte: 'Cherche dans la base : Entitlements et Milestones' },
+        { signe: '✓', couleur: '#7FA878', texteCouleur: '#B5B0A4', texte: 'Modèle de données rédigé' },
+        { signe: '◌', couleur: '#C8A97E', texteCouleur: '#F5F2EC', texte: 'Rédige les automatisations, les intégrations et l’interface…' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

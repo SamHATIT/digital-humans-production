@@ -1,0 +1,284 @@
+/**
+ * Mission UI-S, S4 — les livrables arrivent dans le fil, sous la forme qui
+ * convient. Chaque écran est construit depuis le livrable réel
+ * (`logique/ecrans.ts`) et porte les gestes de l'étape. La phrase d'en-tête est
+ * un constat chiffré tiré du livrable, pas une parole prêtée à l'agent.
+ * Types sans écran dédié : vue lisible existante (`ReadableValue`), dite comme repli.
+ */
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { useLang } from '../contexts/LangContext';
+import { executions, files } from '../services/api';
+import { useLivrable } from './donnees';
+import { ecranCouverture, ecranDecisions, ecranEcartsEmma, ecranExigences } from './logique/ecrans';
+import { libelleLivrable } from './logique/activite';
+import { Bouton, Carte, MentionRepli, Pastille } from './ui';
+import { libelleCategorie, useStudioCtx, useUcs } from './commun';
+
+function Erreur({ texte }: { texte: string }) {
+  const { t } = useLang();
+  return <p className="m-0 text-[13px] text-error">{t('Could not read this deliverable', 'Lecture du livrable impossible')} : {texte}</p>;
+}
+function Chargement() {
+  const { t } = useLang();
+  return <p className="m-0 text-[13px] text-bone-4">{t('Reading the deliverable…', 'Lecture du livrable…')}</p>;
+}
+function Phrase({ children }: { children: React.ReactNode }) {
+  return <p className="m-0 leading-relaxed text-bone-2">{children}</p>;
+}
+
+// ---------------------------------------------------------------- Sophie : exigences
+
+function EcranExigences({ id }: { id: number }) {
+  const { t, lang } = useLang();
+  const ctx = useStudioCtx();
+  const { data, erreur, charge } = useLivrable(id);
+  const e = useMemo(() => ecranExigences(data), [data]);
+  if (erreur) return <Erreur texte={erreur} />;
+  if (!charge) return <Chargement />;
+  return (
+    <>
+      <Phrase>{t(`${e.total} requirements extracted from the brief, in ${e.categories.length} categories.`,
+        `${e.total} exigences extraites du brief, en ${e.categories.length} catégories.`)}</Phrase>
+      <Carte>
+        <div className="flex justify-between items-baseline gap-3 flex-wrap">
+          <span className="font-semibold">{t('Business requirements', 'Exigences métier')}</span>
+          <span className="font-mono text-[12px] text-bone-3">{e.total} BR</span>
+        </div>
+        <GrilleCategories categories={e.categories} />
+        <div className="flex flex-col gap-2">
+          {e.exigences.slice(0, 4).map((b) => (
+            <button key={b.id} type="button" onClick={() => ctx.ouvrirDetail({ type: 'br', id: b.id })}
+              className="text-left flex gap-3 items-baseline px-3 py-2.5 rounded-lg bg-[#1A1A1D] hover:bg-[#202024]">
+              <span className="font-mono text-[12px] text-brass shrink-0">{b.id}</span>
+              <span className="flex-1 leading-snug">{b.titre}</span>
+              <span className="text-[12px] text-bone-3 shrink-0">{libelleCategorie(b.categorie, lang)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2.5 flex-wrap">
+          <Bouton variante="plein" onClick={() => ctx.ouvrirAtelier('exigences')}>
+            {t(`Open the ${e.total} requirements`, `Ouvrir les ${e.total} exigences`)}
+          </Bouton>
+          <Bouton onClick={() => ctx.preparer('@Sophie ')}>{t('Correct a requirement', 'Corriger une exigence')}</Bouton>
+        </div>
+      </Carte>
+    </>
+  );
+}
+
+function GrilleCategories({ categories }: { categories: { cle: string; n: number }[] }) {
+  const { lang } = useLang();
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      {categories.map((c) => (
+        <div key={c.cle} className="border border-[#26262A] rounded-lg px-3 py-2.5 flex justify-between gap-2">
+          <span className="text-bone-3 text-[13px]">{libelleCategorie(c.cle, lang)}</span>
+          <span className="font-mono text-[13px]">{c.n}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Olivia : couverture et cas
+
+function EcranCasUsage({ brLivrableId }: { brLivrableId: number | null }) {
+  const { t } = useLang();
+  const ctx = useStudioCtx();
+  const { ucs, erreur } = useUcs(ctx.executionId);
+  const br = useLivrable(brLivrableId);
+  const exig = useMemo(() => ecranExigences(br.data), [br.data]);
+  const cov = useMemo(() => ecranCouverture(ucs || [], exig.exigences.map((x) => x.id)), [ucs, exig]);
+  if (erreur) return <Erreur texte={erreur} />;
+  if (!ucs || (brLivrableId !== null && !br.charge)) return <Chargement />;
+  const dense = [...cov.parBr].sort((a, b) => b.cas - a.cas)[0];
+  const exemples = dense ? ucs.filter((u) => u.br === dense.br).slice(0, 3) : [];
+  const titreBr = exig.exigences.find((x) => x.id === dense?.br)?.titre;
+  return (
+    <>
+      <Phrase>{t(
+        `${cov.totalCas} use cases for ${cov.totalExigences} requirements; ${cov.trous.length ? `${cov.trous.length} without any use case.` : 'each requirement has at least one.'}`,
+        `${cov.totalCas} cas d’usage pour ${cov.totalExigences} exigences ; ${cov.trous.length ? `${cov.trous.length} sans aucun cas.` : 'chaque exigence en a au moins un.'}`,
+      )}</Phrase>
+      <Carte>
+        <div className="flex justify-between items-baseline gap-3 flex-wrap">
+          <span className="font-semibold">{t('Requirement coverage', 'Couverture des exigences')}</span>
+          <span className={`font-mono text-[12px] ${cov.trous.length ? 'text-warning' : 'text-[#7FA878]'}`}>
+            {cov.couvertes} / {cov.totalExigences} {t('covered', 'couvertes')} · {cov.totalCas} {t('cases', 'cas')}
+          </span>
+        </div>
+        <GrilleCategories categories={exig.categories} />
+        {cov.trous.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 items-center">
+            <span className="text-[12px] text-bone-3">{t('Gaps:', 'Trous :')}</span>
+            {cov.trous.map((b) => <Pastille key={b} ton="rouge">{b}</Pastille>)}
+          </div>
+        )}
+        {cov.sansExigence > 0 && (
+          <p className="m-0 text-[12px] text-warning">
+            {t(`${cov.sansExigence} use case(s) without a parent requirement.`, `${cov.sansExigence} cas sans exigence parente.`)}
+          </p>
+        )}
+        {dense && (
+          <>
+            <p className="m-0 text-[12px] text-bone-3">
+              {t('Densest requirement', 'Exigence la plus dense')} : {dense.br}{titreBr ? ` — ${titreBr}` : ''}
+            </p>
+            {exemples.map((u) => (
+              <button key={u.id} type="button" onClick={() => ctx.ouvrirDetail({ type: 'uc', id: u.id })}
+                className="text-left flex gap-3 items-baseline px-3 py-2.5 rounded-lg bg-[#1A1A1D] hover:bg-[#202024]">
+                <span className="font-mono text-[12px] text-brass shrink-0">{u.id}</span>
+                <span className="flex-1 leading-snug">{u.titre}</span>
+                <span className="text-[12px] text-bone-3 shrink-0">{u.acteur}</span>
+              </button>
+            ))}
+          </>
+        )}
+        <div className="flex gap-2.5 flex-wrap">
+          <Bouton variante="plein" disabled={ctx.envoiEnCours}
+            onClick={() => void ctx.envoyer(t(`I validate the ${cov.totalCas} use cases.`, `Je valide les ${cov.totalCas} cas d’usage.`), 'ba')}>
+            {t('Validate the use cases', 'Valider les cas d’usage')}
+          </Bouton>
+          <Bouton onClick={() => ctx.ouvrirAtelier('cas')}>{t(`Open the ${cov.totalCas} cases`, `Ouvrir les ${cov.totalCas} cas`)}</Bouton>
+          <Bouton onClick={() => ctx.preparer('@Olivia ')}>{t('Comment on a case', 'Commenter un cas')}</Bouton>
+        </div>
+      </Carte>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Marcus : décisions
+
+function EcranConception({ id }: { id: number }) {
+  const { t } = useLang();
+  const ctx = useStudioCtx();
+  const { data, erreur, charge } = useLivrable(id);
+  const d = useMemo(() => ecranDecisions(data), [data]);
+  if (erreur) return <Erreur texte={erreur} />;
+  if (!charge) return <Chargement />;
+  return (
+    <>
+      <Phrase>{t(`Design delivered: ${d.decisions.length} architecture decisions, ${d.risques.length} risks.`,
+        `Conception remise : ${d.decisions.length} décisions d’architecture, ${d.risques.length} risques.`)}</Phrase>
+      <Carte>
+        <span className="font-semibold">{t('Architecture decisions to settle', 'Choix d’architecture à trancher')}</span>
+        {d.decisions.length === 0 && <p className="m-0 text-[13px] text-bone-3">{t('The design states no decision.', 'La conception n’énonce aucune décision.')}</p>}
+        {d.decisions.slice(0, 5).map((x) => (
+          <div key={x.id || x.sujet} className="flex flex-col gap-1.5 px-3 py-2.5 rounded-lg bg-[#1A1A1D]">
+            <div className="flex gap-3 items-baseline">
+              <span className="font-mono text-[12px] text-brass shrink-0">{x.id}</span>
+              <button type="button" onClick={() => ctx.ouvrirDetail({ type: 'decision', id: x.id })}
+                className="flex-1 text-left font-medium hover:text-brass">{x.sujet}</button>
+              <button type="button" onClick={() => ctx.preparer(`@Marcus ${t('about', 'à propos de')} ${x.id} : `)}
+                className="text-[12px] text-bone-3 hover:text-bone shrink-0">{t('Discuss', 'Discuter')}</button>
+            </div>
+            <p className="m-0 text-[13px] text-bone-3 leading-snug line-clamp-2">{x.decision}</p>
+          </div>
+        ))}
+        {d.decisions.length > 5 && (
+          <p className="m-0 text-[12px] text-bone-3">{t(`+ ${d.decisions.length - 5} more in the design.`, `+ ${d.decisions.length - 5} autres dans la conception.`)}</p>
+        )}
+        <div className="flex gap-2.5 flex-wrap">
+          <Bouton variante="plein" onClick={() => ctx.ouvrirAtelier('conception')}>{t('Open the design', 'Ouvrir la conception')}</Bouton>
+          <Link to={`/execution/${ctx.executionId}/vues?vue=schema`}
+            className="h-10 px-4 rounded-[10px] border border-[#3A3A40] text-bone hover:border-bone-3 inline-flex items-center text-[14px]">
+            {t('See the schema', 'Voir le schéma')}
+          </Link>
+        </div>
+      </Carte>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Emma : écarts
+
+const TON_SEVERITE: Record<string, 'rouge' | 'laiton' | 'neutre'> = { critical: 'rouge', high: 'rouge', medium: 'laiton', low: 'neutre' };
+
+function EcranEcarts({ id }: { id: number }) {
+  const { t } = useLang();
+  const ctx = useStudioCtx();
+  const { data, erreur, charge } = useLivrable(id);
+  const e = useMemo(() => ecranEcartsEmma(data), [data]);
+  if (erreur) return <Erreur texte={erreur} />;
+  if (!charge) return <Chargement />;
+  return (
+    <>
+      <Phrase>{t(
+        `Coverage of the design: ${e.score ?? '?'} %, ${e.ecarts.length} gaps to settle.`,
+        `Couverture de la conception : ${e.score ?? '?'} %, ${e.ecarts.length} écarts à arbitrer.`,
+      )}</Phrase>
+      <Carte>
+        <div className="flex justify-between items-baseline gap-3 flex-wrap">
+          <span className="font-semibold">{t('Gaps found by Emma', 'Écarts relevés par Emma')}</span>
+          {e.verdict && <span className="font-mono text-[12px] text-warning">{e.verdict}</span>}
+        </div>
+        {e.ecarts.slice(0, 5).map((g) => (
+          <div key={g.id} className="flex gap-3 items-start px-3 py-2.5 rounded-lg bg-[#1A1A1D]">
+            <Pastille ton={TON_SEVERITE[g.severite] ?? 'neutre'}>{g.severite || '—'}</Pastille>
+            <button type="button" onClick={() => ctx.ouvrirDetail({ type: 'ecart', id: g.id, source: 'emma' })}
+              className="flex-1 text-left text-[13px] leading-snug hover:text-brass">
+              <span className="font-mono text-[12px] text-brass mr-2">{g.id}</span>{g.manque}
+            </button>
+            <button type="button" onClick={() => ctx.preparer(`@Emma ${g.id} : `)}
+              className="text-[12px] text-bone-3 hover:text-bone shrink-0">{t('Settle', 'Arbitrer')}</button>
+          </div>
+        ))}
+        <div className="flex gap-2.5 flex-wrap">
+          <Link to={`/execution/${ctx.executionId}/vues?vue=couverture`}
+            className="h-10 px-4 rounded-[10px] border border-[#3A3A40] text-bone hover:border-bone-3 inline-flex items-center text-[14px]">
+            {t(`See all ${e.ecarts.length} gaps`, `Voir les ${e.ecarts.length} écarts`)}
+          </Link>
+        </div>
+      </Carte>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- SDS
+
+function EcranSds() {
+  const { t } = useLang();
+  const ctx = useStudioCtx();
+  return (
+    <>
+      <Phrase>{t('The SDS is assembled from all deliverables.', 'Le SDS est assemblé à partir de tous les livrables.')}</Phrase>
+      <Carte>
+        <span className="font-semibold">{t('Solution Design Specification', 'Spécification de conception (SDS)')}</span>
+        <div className="flex gap-2.5 flex-wrap">
+          <Bouton variante="plein" onClick={() => void executions.openSdsHtml(ctx.executionId)}>{t('Read', 'Lire')}</Bouton>
+          <Bouton onClick={() => void executions.openSdsHtml(ctx.executionId)}>{t('Print (from the reader)', 'Imprimer (depuis la lecture)')}</Bouton>
+          <Bouton onClick={() => void files.downloadAuthenticated(`/api/pm-orchestrator/execute/${ctx.executionId}/sds-html`, `SDS_execution_${ctx.executionId}.html`)}>
+            {t('Download', 'Télécharger')}
+          </Bouton>
+        </div>
+      </Carte>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- repli
+
+function EcranGenerique({ id, type }: { id: number; type: string }) {
+  const { t, lang } = useLang();
+  const ctx = useStudioCtx();
+  return (
+    <>
+      <Phrase>{libelleLivrable(type, lang)}.</Phrase>
+      {/* Pas d'écran construit pour ce livrable : bouton vers la vue fixe, et le repli est dit. */}
+      <div className="flex gap-3 flex-wrap items-center">
+        <Bouton onClick={() => ctx.ouvrirDetail({ type: 'livrable', id, livrableType: type })}>{t('Read', 'Lire')}</Bouton>
+        <MentionRepli />
+      </div>
+    </>
+  );
+}
+
+export default function EcranLivrable({ id, type, brLivrableId }: { id: number; type: string; brLivrableId: number | null }) {
+  if (type === 'pm_br_extraction') return <EcranExigences id={id} />;
+  if (type === 'ba_use_cases') return <EcranCasUsage brLivrableId={brLivrableId} />;
+  if (/^architect_solution_design(_revised|_rev\d+)?$/.test(type)) return <EcranConception id={id} />;
+  if (type === 'research_analyst_coverage_report') return <EcranEcarts id={id} />;
+  if (type === 'research_analyst_sds_document') return <EcranSds />;
+  return <EcranGenerique id={id} type={type} />;
+}

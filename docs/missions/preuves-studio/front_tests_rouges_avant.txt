@@ -1,0 +1,5 @@
+#     throw new ERR_MODULE_NOT_FOUND(
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/workspace/wt-studio/frontend/src/studio/logique/actes.ts' imported from /root/workspace/wt-studio/frontend/tests/studioChat.test.ts
+#   code: 'ERR_MODULE_NOT_FOUND',
+# pass 0
+# fail 1

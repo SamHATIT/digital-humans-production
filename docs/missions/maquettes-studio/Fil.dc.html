@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction B — Le fil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0B}
+button{font:inherit;cursor:pointer}
+a{color:#C8A97E}a:hover{color:#E2C9A3}
+</style>
+</helmet>
+<div style="min-height: 1100px; background: radial-gradient(1200px 500px at 50% -10%, #17140F 0%, #0A0A0B 60%); color: #F5F2EC; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 18px; padding: 14px 24px; flex-wrap: wrap">
+<span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px">Digital·Humans</span>
+<nav aria-label="Actes" style="display: flex; gap: 6px; flex-grow: 1; justify-content: center; flex-wrap: wrap">
+<sc-for list="{{actes}}" as="a" hint-placeholder-count="6">
+<button style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{a.bord}}; background: {{a.fond}}; color: {{a.couleur}}; font-size: 12px">{{a.nom}}</button>
+</sc-for>
+</nav>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #C8A97E">100 000 crédits</span>
+</header>
+
+<main style="flex-grow: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+
+<div style="display: flex; gap: 12px">
+<span aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 12px; background: #1B1F2E; color: #AEB8E0; display: flex; align-items: center; justify-content: center; font-weight: 600">S</span>
+<div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-width: 0">
+<p style="margin: 0"><span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px">Sophie</span> <span style="font-size: 12px; color: #9A958A">· Direction du projet</span></p>
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">J'ai lu votre brief sur le support client. Avant de lancer l'équipe, confirmez-moi ces quelques points : je les ai pré-remplis d'après le document.</p>
+
+<form style="border: 1px solid #2A2A2F; border-radius: 16px; background: #121214; padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #1A1A1D">
+<span aria-hidden="true" style="width: 32px; height: 38px; border-radius: 6px; background: #2B2419; color: #C8A97E; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px">PDF</span>
+<span style="flex-grow: 1">brief-support-client.pdf <span style="color: #9A958A; font-size: 12px">· 4 pages · lu</span></span>
+<button type="button" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #33333A; background: transparent; color: #B5B0A4; font-size: 12px">Ajouter un document</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9A958A">Nom du projet
+<input value="Support client Digital·Humans" style="height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: #0E0E10; color: #F5F2EC; padding: 0 12px; font: inherit; font-size: 14px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9A958A">Produit Salesforce
+<select style="height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: #0E0E10; color: #F5F2EC; padding: 0 10px; font: inherit; font-size: 14px"><option>Service Cloud + Agentforce</option></select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #9A958A">Org cible
+<select style="height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: #0E0E10; color: #F5F2EC; padding: 0 10px; font: inherit; font-size: 14px"><option>sandbox-build (connectée)</option></select>
+</label>
+<fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-size: 12px; color: #9A958A; padding: 0; margin-bottom: 6px">Point de départ</legend>
+<div style="display: flex; gap: 6px">
+<button type="button" style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid #C8A97E; background: #1F1A12; color: #F5F2EC">Org existante</button>
+<button type="button" style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid #2A2A2F; background: transparent; color: #9A958A">Greenfield</button>
+</div>
+</fieldset>
+<p style="grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5; color: #C8A97E">Votre brief dit « sur l'org existante qui porte déjà les comptes clients » : je propose « org existante », pour que Marcus analyse ce qui est déjà là.</p>
+<div style="grid-column: 1 / -1; display: flex; gap: 8px">
+<button type="button" style="height: 40px; padding: 0 18px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Confirmer le cadrage</button>
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Corriger en discutant</button>
+</div>
+</form>
+</div>
+</div>
+
+<div style="display: flex; gap: 12px">
+<span aria-hidden="true" style="width: 34px; height: 34px; flex: 0 0 34px; border-radius: 12px; background: #1B1F2E; color: #AEB8E0; display: flex; align-items: center; justify-content: center; font-weight: 600">S</span>
+<div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<p style="margin: 0; line-height: 1.6; color: #E5E1D8">Dernière chose : ce projet mérite Opus pour l'architecture et la rédaction du SDS. Voici ce que je prévois.</p>
+<div style="border: 1px solid #2A2A2F; border-radius: 16px; background: #121214; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="border-radius: 12px; background: #1A1A1D; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Opus · architecture et SDS</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 16px">≈ 9 000</p></div>
+<div style="border-radius: 12px; background: #1A1A1D; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Sonnet · le reste</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 16px">[À MESURER]</p></div>
+<div style="border-radius: 12px; background: #1A1A1D; padding: 12px"><p style="margin: 0; font-size: 12px; color: #9A958A">Total estimé</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 16px; color: #C8A97E">[ESTIMATION]</p></div>
+</div>
+<p style="margin: 0; font-size: 12px; color: #9A958A; line-height: 1.5">Si l'estimation est dépassée, je vous le dirai ici avant de changer quoi que ce soit.</p>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B; font-weight: 600">Accepter et lancer</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #F5F2EC">Tout en Sonnet</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<footer style="position: sticky; bottom: 0; padding: 12px 20px 22px; background: linear-gradient(transparent, #0A0A0B 30%)">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{agents}}" as="g" hint-placeholder-count="6">
+<button style="height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid #2A2A2F; background: #121214; color: {{g.couleur}}; font-size: 12px">@{{g.nom}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px; align-items: flex-end; border: 1px solid #33333A; border-radius: 18px; background: #121214; padding: 10px 10px 10px 16px">
+<label for="msgB" style="position: absolute; left: -9999px">Message</label>
+<textarea id="msgB" rows="2" placeholder="Répondre à Sophie, joindre un document, ou @ un agent…" style="flex-grow: 1; resize: none; background: transparent; border: none; color: #F5F2EC; font: inherit; outline: none"></textarea>
+<button aria-label="Joindre" style="width: 38px; height: 38px; border-radius: 10px; border: 1px solid #33333A; background: transparent; color: #B5B0A4">+</button>
+<button aria-label="Envoyer" style="width: 38px; height: 38px; border-radius: 10px; border: none; background: #C8A97E; color: #0A0A0B">↑</button>
+</div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const avenir = { bord: '#26262A', fond: 'transparent', couleur: '#9A958A' };
+    return {
+      actes: [
+        { bord: '#6E7DB8', fond: '#1B1F2E', couleur: '#F5F2EC', nom: 'I · Le brief' },
+        { ...avenir, nom: "II · Cas d'usage" },
+        { ...avenir, nom: 'Couverture' },
+        { ...avenir, nom: 'Architecture' },
+        { ...avenir, nom: 'IV · Experts' },
+        { ...avenir, nom: 'V · Le SDS' }
+      ],
+      agents: [
+        { nom: 'Sophie', couleur: '#AEB8E0' }, { nom: 'Olivia', couleur: '#D9B8D3' }, { nom: 'Emma', couleur: '#D9B8D3' },
+        { nom: 'Marcus', couleur: '#D9B8D3' }, { nom: 'Elena', couleur: '#A9C3A3' }, { nom: 'Lucas', couleur: '#D9B98A' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

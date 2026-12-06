@@ -1,0 +1,15 @@
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_ui_studio_chat_serveur.py::test_activite_rend_les_evenements_enregistres_sans_le_prompt
+FAILED tests/test_ui_studio_chat_serveur.py::test_consommation_signale_l_approche_du_montant_accepte
+FAILED tests/test_ui_studio_chat_serveur.py::test_consommation_sans_alerte_loin_du_plafond
+FAILED tests/test_ui_studio_chat_serveur.py::test_consommation_sans_consentement_le_dit
+FAILED tests/test_ui_studio_chat_serveur.py::test_supplement_accepte_trace_et_releve_le_plafond
+FAILED tests/test_ui_studio_chat_serveur.py::test_bascule_sonnet_tracee_sans_credits
+FAILED tests/test_ui_studio_chat_serveur.py::test_valeurs_inconnues_refusees[corps0-422]
+FAILED tests/test_ui_studio_chat_serveur.py::test_valeurs_inconnues_refusees[corps1-422]
+FAILED tests/test_ui_studio_chat_serveur.py::test_valeurs_inconnues_refusees[corps2-422]
+FAILED tests/test_ui_studio_chat_serveur.py::test_valeurs_inconnues_refusees[corps3-422]
+FAILED tests/test_ui_studio_chat_serveur.py::test_complement_refuse_sans_consentement_accepte
+11 failed, 2 passed, 24 warnings in 41.03s

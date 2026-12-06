@@ -102,6 +102,34 @@ Branche `ui/interface-adaptative`, non poussée, non déployée ; les services d
 - **Suite complète** : `1618 passed, 29 skipped, 7 xfailed`. Référence `d97ba1d` : `1 failed, 1512 passed`.
 - **Coût Anthropic** : ≤ 1,82 $ (1,7116 $ mesurés, plus une borne de 0,11 $ pour deux tours de chat non tracés).
 
+## 2026-12-05 — Le studio devient une interface de conversation (mission UI-S, session autonome)
+
+Branche `ui/studio-chat`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_UI_STUDIO_CHAT.md`.
+
+- **S1–S3** (`da7b6c8`, `7fead2a`) : `/execution/:id/monitor` devient un fil de conversation central. Il comporte
+  une seule colonne d'actes cliquable, un en-tête mince, des lignes d'activité réelles, et une saisie toujours
+  ouverte (@ des 11 agents, pièce jointe). L'ancien écran reste sur `/execution/:id/theatre`.
+- **S2 / S7 serveur** (`31e52c7`, `5e308e5`) : `GET /api/studio/executions/{id}/activite` (appels journalisés,
+  livrables, transitions, agents en cours ; le RAG est déclaré non observable). Lecture de la consommation Opus et
+  consentement complémentaire tracé (table `opus_consent_complements`, migration `030s` **non appliquée** : 503 dit
+  tant qu'elle manque).
+- **S4–S6** : les livrables arrivent dans le fil comme écrans construits sur le livrable réel, avec un repli dit comme
+  tel. L'atelier (tableau filtrable, gestes envoyés à l'agent) s'ouvre sur demande. La salle s'ouvre aux portes BR et
+  architecture (`ArchitectureReviewPanel`, `ElementReview`).
+- **S7** : la carte de consentement Opus est dans le fil, sans bandeau. La pause d'exécution et la lecture du
+  supplément par le routeur sont décrites, pas branchées.
+- **S8** : `/projects/new` commence par Sophie. Le formulaire est prérempli depuis le brief, chaque valeur avec la
+  phrase source, et les contradictions sont relevées (cas du 05/12 : « org existante » enregistrée en greenfield ; cause
+  préexistante : `wizardPayload.ts` code `organization_type` en dur).
+- **Preuve** :
+  - 13 captures sur 3023 (`docs/missions/captures-studio/`) : 0 erreur console, polices seules en externe ;
+  - `node --test` 118/118 (référence 92) ;
+  - `tsc` 0 ;
+  - ESLint identique à la référence (75/5) ;
+  - pytest `1528 passed, 29 skipped, 7 xfailed` (référence `6760703` : `1485 / 57 / 7` ; écart expliqué dans le rapport,
+    dont une régression de ma part sur le test de descente de 023c, corrigée en `8874bd9`).
+- **0 $ Anthropic** : la seule génération est passée par `nemotron-bolt`.
+
 ## 2026-12-05 — Le coffre Salesforce derrière un interrupteur, comparé au RAG (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_COFFRE_INTERRUPTEUR.md`.
