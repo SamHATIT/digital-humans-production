@@ -1,0 +1,27 @@
+$ python -c 'import app.main' (DH_ENV_FILE=.env.test, HEAD=8ca6913)
+  4. redemarrer et verifier ;
+  5. alors seulement, DEBUG=False.
+app.main importé : FastAPI 30 entrées de routes
+rc=0
+$ python -c 'from app.workers.worker import WorkerSettings'
+ANTHROPIC_API_KEY not set, Anthropic disabled
+ANTHROPIC_API_KEY not set, Anthropic disabled
+ANTHROPIC_API_KEY not set, Anthropic disabled
+WorkerSettings importé : fonctions = ['execute_sds_task', 'resume_architecture_task', 'execute_build_task'] | queue = digital-humans | startup = startup
+source de connaissance (env de test) : {'mode': 'rag'}
+profil cloud chargé ; architect -> anthropic/claude-opus
+profil test_gpu_complet chargé ; architect -> gpu_nemotron/nemotron
+profil atelier_inkling chargé ; architect -> gpu_inkling/inkling
+$ python -c "import app.main as m; print('app.main importé :', type(m.app).__name__)"  -> rc=0
+app.main importé : FastAPI
+$ python -c "from app.workers.worker import WorkerSettings as W, startup; print('WorkerSettings importé :', [f.__name__ if callable(f) else f for f in W.functions], W.on_startup.__name__)"  -> rc=0
+WorkerSettings importé : [Function(name='execute_sds_task', coroutine=<function execute_sds_task at 0x7aa5a966aca0>, timeout_s=7200, keep_result_s=None, keep_result_forever=None, max_tries=1), Function(name='resume_architecture_task', coroutine=<function resume_architecture_task at 0x7aa5a966ad40>, timeout_s=7200, keep_result_s=None, keep_result_forever=None, max_tries=1), Function(name='execute_build_task', coroutine=<function execute_build_task at 0x7aa5a966ade0>, timeout_s=7200, keep_result_s=None, keep_result_forever=None, max_tries=1)] startup
+# Note : le « rc=0 » de la première mesure ci-dessus est celui de tail, pas de Python ; les deux mesures suivantes donnent le code de sortie de Python.
+
+== Remesure sur HEAD 6e280ee (06/12 21:06)
+app.main importé : FastAPI
+rc=0
+rc=1
+# worker : rc=1 sans DATABASE_URL (document_generator l'exige à l'import, GL-11) ; remesure avec DATABASE_URL = URL de la base de TEST (valeur non affichée) :
+WorkerSettings importé : ['execute_sds_task', 'resume_architecture_task', 'execute_build_task'] startup
+rc=0

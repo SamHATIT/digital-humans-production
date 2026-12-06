@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-06 — Mission FUSION : atelier/finition-sds dans la branche du studio (session autonome)
+
+Branche `fusion/atelier-dans-ui` (partie de `22f7510`), non poussée, non déployée. Rapport :
+`docs/missions/RAPPORT_FUSION_ATELIER.md`. Preuves : `docs/missions/preuves-fusion/`.
+
+- **Fusion** (`d8554c1`) : `git merge --no-ff` des 29 commits de l'atelier ; 20 conflits arbitrés (WBS du studio
+  rebranché, git ayant pris celui de l'atelier en silence ; coffre unique avec `DH_CONNAISSANCE=coffre+rag` ;
+  routage par tâche + délai de transport ; partie variable du système plus écrasée par le cache de l'atelier).
+- **Alembic** (`85cd0b1`) : `029_pricing_inkling` repris, `031_fusion_atelier_studio` → une seule tête.
+- **Config / tests** (`1fc2566`, `d6ecd56`, `9f49a11`) : profil `atelier_inkling` ; préchargement RAG réglable,
+  porte de qualité coupée en test ; tests de garde de la fusion (l'atelier n'en avait aucun).
+- **Correctifs** (`6625851`, `8ca6913`) : enveloppe du WBS sur Bolt alignée sur son délai de transport (2 520 s) ;
+  `DH_BUDGET_EXECUTION_USD` illisible refusé.
+- **Export SDS** (`6e280ee`) : phase 6 = .docx structuré du studio (F1.7a, plus récent) ; `/sds-editable` de l'atelier
+  le sert ; PDF par `/sds-pdf`.
+- **Parcours** (`8d265db`, `b51dae5`) : `parcours_sds.py` et `briefs.json` repris à l'identique ; `--instance studio`.
+- **Coût Anthropic** : 0 $.
+
+---
+
 ## 2026-12-06 — Mission G : intégration, prêt pour le test complet (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_MISSION_G.md`.

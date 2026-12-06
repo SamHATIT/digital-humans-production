@@ -1,0 +1,809 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+..................................................................x..... [ 26%]
+....sssssssssss..ssssssssssss...........ssss............................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+......................s.....s........................................... [ 94%]
+............................................................xx..xxxx.... [ 98%]
+.............................                                            [100%]
+=============================== warnings summary ===============================
+app/config.py:23
+  /tmp/wt-ref-studio/backend/app/config.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Settings(BaseSettings):
+
+app/database.py:28
+  /tmp/wt-ref-studio/backend/app/database.py:28: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+app/schemas/user.py:70
+  /tmp/wt-ref-studio/backend/app/schemas/user.py:70: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class UserInDB(UserBase):
+
+app/schemas/project.py:60
+  /tmp/wt-ref-studio/backend/app/schemas/project.py:60: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectInDB(ProjectBase):
+
+app/schemas/agent.py:31
+  /tmp/wt-ref-studio/backend/app/schemas/agent.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentInDB(AgentBase):
+
+app/schemas/execution.py:40
+  /tmp/wt-ref-studio/backend/app/schemas/execution.py:40: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionInDB(BaseModel):
+
+app/schemas/output.py:24
+  /tmp/wt-ref-studio/backend/app/schemas/output.py:24: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class OutputInDB(OutputBase):
+
+app/schemas/artifact.py:78
+  /tmp/wt-ref-studio/backend/app/schemas/artifact.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ArtifactResponse(ArtifactBase):
+
+app/schemas/artifact.py:124
+  /tmp/wt-ref-studio/backend/app/schemas/artifact.py:124: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class GateResponse(GateBase):
+
+app/schemas/artifact.py:170
+  /tmp/wt-ref-studio/backend/app/schemas/artifact.py:170: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class QuestionResponse(QuestionBase):
+
+app/api/routes/projects.py:95
+  /tmp/wt-ref-studio/backend/app/api/routes/projects.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectResponse(BaseModel):
+
+app/api/routes/projects.py:118
+  /tmp/wt-ref-studio/backend/app/api/routes/projects.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionSummary(BaseModel):
+
+app/api/routes/agent_tester.py:125
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/wt-ref-studio/backend/app/api/routes/agent_tester.py:125: SyntaxWarning: invalid escape sequence '\`'
+    """
+
+app/schemas/business_requirement.py:43
+  /tmp/wt-ref-studio/backend/app/schemas/business_requirement.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BusinessRequirementResponse(BusinessRequirementBase):
+
+app/schemas/project_conversation.py:17
+  /tmp/wt-ref-studio/backend/app/schemas/project_conversation.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChatMessageResponse(BaseModel):
+
+app/schemas/sds_version.py:23
+  /tmp/wt-ref-studio/backend/app/schemas/sds_version.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SDSVersionResponse(SDSVersionBase):
+
+app/api/routes/__init__.py:2
+  /tmp/wt-ref-studio/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+    from . import business_requirements, project_chat, sds_versions, change_requests
+
+app/schemas/change_request.py:53
+  /tmp/wt-ref-studio/backend/app/schemas/change_request.py:53: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChangeRequestResponse(ChangeRequestBase):
+
+app/api/routes/hitl_routes.py:128
+  /tmp/wt-ref-studio/backend/app/api/routes/hitl_routes.py:128: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class VersionEntry(BaseModel):
+
+app/schemas/deliverable.py:31
+  /tmp/wt-ref-studio/backend/app/schemas/deliverable.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentDeliverableResponse(AgentDeliverableBase):
+
+app/api/audit.py:1
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/wt-ref-studio/backend/app/api/audit.py:1: SyntaxWarning: invalid escape sequence '\|'
+    """
+
+app/api/audit.py:55
+  /tmp/wt-ref-studio/backend/app/api/audit.py:55: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AuditLogResponse(BaseModel):
+
+app/main.py:280
+  /tmp/wt-ref-studio/backend/app/main.py:280: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+app/main.py:386
+  /tmp/wt-ref-studio/backend/app/main.py:386: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+tests/test_auth.py: 2 warnings
+tests/test_lot_a_bis_sse_auth.py: 4 warnings
+tests/test_lot_a_ter_sse_pool.py: 1 warning
+tests/test_lot_b_cloisonnement.py: 20 warnings
+tests/test_lot_g_db_sessions.py: 3 warnings
+tests/test_mot_de_passe_oublie.py: 1 warning
+tests/test_vague1_a_sec12_inscription_et_conversations.py: 1 warning
+tests/test_vague1_d_bill06_dialogue_sans_projet.py: 9 warnings
+tests/test_vague1_d_bill11_refus_de_credits.py: 2 warnings
+tests/test_vague1_d_gl18_compteurs_execution.py: 7 warnings
+tests/test_vague2_a_prod09_upload_borne.py: 13 warnings
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 24 warnings
+tests/test_vague2_a_sec04_rag_cloisonnement.py: 4 warnings
+tests/test_vague2_b_gl25_alertes_fournisseurs.py: 11 warnings
+tests/test_vague2_b_sec18_dependances.py: 1 warning
+tests/test_vague_b_b1_credits.py: 1 warning
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 6 warnings
+tests/test_vague_b_b3_consentement.py: 1 warning
+tests/test_vague_b_b4_droits_rgpd.py: 13 warnings
+  /tmp/wt-ref-studio/backend/app/utils/auth.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+tests/test_exigences_derniere_execution.py::test_tout_valider_ne_touche_pas_les_executions_abandonnees
+  /tmp/wt-ref-studio/backend/app/api/routes/business_requirements.py:307: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_exigences_derniere_execution.py::test_exigence_ajoutee_a_la_main_rattachee_a_l_execution_courante
+  /tmp/wt-ref-studio/backend/app/api/routes/business_requirements.py:187: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    validated_at=datetime.utcnow(),
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/wt-ref-studio/backend/app/services/budget_service.py:297: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/wt-ref-studio/backend/app/services/budget_service.py:314: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_arq_ne_rejoue_pas_un_job_de_reprise_interrompu
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_controle_le_meme_job_au_premier_essai_s_execute
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py: 1 warning
+tests/test_f5_cal02_delai_depasse.py: 2 warnings
+tests/test_f5_cal11_battement.py: 1 warning
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 3 warnings
+tests/test_vague1_c_injection_de_panne.py: 1 warning
+tests/test_vague1_c_prod05_reprise_checkpoint.py: 3 warnings
+  /tmp/wt-ref-studio/backend/app/workers/tasks.py:157: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_laisse_l_annulation_remonter
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/wt-ref-studio/backend/app/workers/tasks.py:33: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 3 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/wt-ref-studio/backend/app/services/execution_state.py:221: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    execution.state_updated_at = datetime.utcnow()
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 3 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/wt-ref-studio/backend/app/services/execution_state.py:232: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "at": datetime.utcnow().isoformat(),
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_f5_cal02_delai_depasse.py::test_un_code_inconnu_n_est_pas_servi_au_client
+  /tmp/wt-ref-studio/backend/tests/test_f5_cal02_delai_depasse.py:62: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/resume]
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/retry]
+  /tmp/wt-ref-studio/backend/tests/test_f5_cal03_reprise_inconnue.py:82: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(ex.id).status == ExecutionStatus.FAILED
+
+tests/test_f5_cal07_file_environnement.py::test_start_build_enfile_sur_la_file_de_l_environnement_avec_un_job_identifie
+  /tmp/wt-ref-studio/backend/tests/test_f5_cal07_file_environnement.py:108: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal11_battement.py::test_demarrage_job_en_cours_mais_battement_expire_est_orphelin
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_rattrape_un_redemarrage_rapide
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_ne_juge_que_sur_le_battement
+  /tmp/wt-ref-studio/backend/tests/test_f5_cal11_battement.py:52: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db.query(Execution).get(ex.id)
+
+tests/test_flow_steps.py::test_step_by_step
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_flow_steps.py::test_step_by_step returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_01_imports
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_01_imports returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_02_database
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_02_database returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_03_agents_executable
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_03_agents_executable returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_04_sfdx_connection
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_04_sfdx_connection returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_05_llm_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_05_llm_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_06_db_tables
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_06_db_tables returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_07_orchestrator_init
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_07_orchestrator_init returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_08_phased_build_executor
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_08_phased_build_executor returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/wt-ref-studio/backend/app/api/routes/analytics.py:41: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_ago = datetime.utcnow() - timedelta(days=7)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/wt-ref-studio/backend/app/api/routes/analytics.py:101: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_start = datetime.utcnow() - timedelta(weeks=week_offset+1)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/wt-ref-studio/backend/app/api/routes/analytics.py:102: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_end = datetime.utcnow() - timedelta(weeks=week_offset)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_un_type_que_personne_ne_relira
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_une_approbation_avec_elements_a_modifier
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:328: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:247: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_enregistre_les_annotations
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_sans_annotation_trace_une_decision_vide
+tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_revise_enregistre_les_annotations
+tests/test_vague1_c_prod05_reprise_checkpoint.py::test_resume_apres_validation_des_br_reste_en_phase_2
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:304: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_l_export_ne_rattache_pas_la_conversation_d_un_tiers
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_controle_negatif_sa_propre_conversation_reste_rattachee
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_revendiquer_sa_session_la_rattache_puis_l_exporte
+tests/test_vague_b_b4_droits_rgpd.py::test_export_contient_les_projets_et_les_transactions
+tests/test_vague_b_b4_droits_rgpd.py::test_export_ne_contient_pas_les_donnees_d_un_autre_compte
+tests/test_vague_b_b4_droits_rgpd.py::test_controle_negatif_le_second_compte_est_intact
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "genere_le": datetime.utcnow().isoformat(),
+
+tests/test_vague1_b_bill04_stripe_robuste.py: 12 warnings
+  /tmp/wt-ref-studio/backend/tests/test_vague1_b_bill04_stripe_robuste.py:171: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(User).get(utilisateur.id).subscription_tier
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py: 5 warnings
+tests/test_vague2_c_gl22_consentement_opus.py: 2 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 3 warnings
+  /tmp/wt-ref-studio/backend/app/services/budget_service.py:265: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py: 2 warnings
+tests/test_vague2_c_gl22_consentement_opus.py: 2 warnings
+tests/test_vague_b_b1_credits.py: 5 warnings
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 3 warnings
+  /tmp/wt-ref-studio/backend/app/services/budget_service.py:209: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_track_tokens_n_ajoute_plus_de_cout
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:71: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_accumulate_cost_n_ecrit_plus_rien
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:102: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_un_cout_mesure_a_zero_ne_devient_pas_une_estimation
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_une_annulation_est_enregistree_sur_l_execution
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_l_orchestrateur_s_arrete_entre_deux_phases
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:278: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:90: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+tests/test_vague3_reprise_phases.py::test_phase2_5_rappelle_bien_emma
+  /tmp/wt-ref-studio/backend/app/services/pm_orchestrator_service_v2.py:2821: RuntimeWarning: coroutine 'Pool._maintain_min_size' was never awaited
+    logger.debug(f"Notification failed (non-critical): {e}")
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:148: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_la_prise_de_job_ne_journalise_plus_de_transition_refusee
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:212: RuntimeWarning: coroutine 'test_la_prise_de_job_ne_journalise_plus_de_transition_refusee.<locals>._arret' was never awaited
+    await service.execute_workflow(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_accepte_au_bon_montant_trace_le_consentement
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_refuse_trace_et_annonce_le_repli
+tests/test_vague2_c_gl22_consentement_opus.py::test_controle_negatif_sans_opt_in_aucune_decision_demandee
+  /tmp/wt-ref-studio/backend/app/api/routes/orchestrator/execution_routes.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    started_at=datetime.utcnow(),
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague1_c_enfilage_identifie.py::test_resume_reprend_sur_la_file_memorisee
+tests/test_vague1_c_enfilage_identifie.py::test_resume_sans_file_memorisee_prend_celle_du_worker
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_enfilage_identifie.py:91: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(eid)
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_enfilage_identifie.py:134: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_enfilage_identifie.py:176: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_enfilage_identifie.py:259: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_enfilage_identifie.py:277: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_une_panne_rag_marque_l_execution_degradee
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_gl10_rag_degrade.py:98: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_cent_requetes_en_panne_ne_font_pas_cent_alertes
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_gl10_rag_degrade.py:153: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_sans_panne_rien_n_est_signale
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_gl10_rag_degrade.py:209: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_une_panne_laisse_l_execution_failed_avec_un_message
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_injection_de_panne.py:269: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_le_checkpoint_ne_recule_jamais
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_injection_de_panne.py:293: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_injection_de_panne.py:355: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(vivante.id).status == ExecutionStatus.RUNNING, (
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_injection_de_panne.py:359: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(morte.id).status == ExecutionStatus.FAILED, (
+
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_dont_le_job_tourne_ailleurs
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_en_file_et_garde_son_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_decide_pas_sans_identifiant_de_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod04_demarrage_worker.py:119: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:188: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:221: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod06_portes_hitl.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:216: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod06_portes_hitl.py:150: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod06_portes_hitl.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod06_portes_hitl.py:236: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:142: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/wt-ref-studio/backend/app/services/validation_gate_service.py:146: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    project = self.db.query(Project).get(execution.project_id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_non_persiste_est_signale
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod07_succes_partiel.py:84: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_persiste_ne_signale_rien
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod07_succes_partiel.py:104: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_expert_en_echec_est_trace
+  /tmp/wt-ref-studio/backend/tests/test_vague1_c_prod07_succes_partiel.py:151: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_de_soumission_dit_au_client_que_les_credits_manquent
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_restitue_le_repli_quand_il_a_servi
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py::test_l_analyse_d_impact_d_une_cr_facture_l_utilisateur_appelant
+  /tmp/wt-ref-studio/backend/app/api/routes/change_requests.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    cr.submitted_at = datetime.utcnow()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_au_dela_du_plafond_refuse_avant_lecture_du_corps
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/wt-ref-studio/backend/app/api/routes/documents.py:133: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+  /tmp/wt-ref-studio/backend/app/api/routes/documents.py:152: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/wt-ref-studio/backend/app/api/routes/documents.py:323: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_prod09_upload_borne.py:254: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d1 = db.query(ProjectDocument).get(r1.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_prod09_upload_borne.py:255: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d2 = db.query(ProjectDocument).get(r2.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_docx_dont_le_contenu_decompresse_depasse_la_borne_refuse
+  /tmp/wt-ref-studio/backend/app/api/routes/documents.py:246: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return _extraire_docx(file_path)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_texte_extrait_au_dela_de_la_borne_refuse_sans_aucun_embedding
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_d_octets_du_projet_refuse_l_upload_suivant
+  /tmp/wt-ref-studio/backend/app/api/routes/documents.py:324: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    _verifier_quota(project_id, taille, db)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_de_documents_du_projet
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:482: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:487: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:141: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    utilisateur = db.query(User).get(a["user"].id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_d_un_projet_par_le_crud_purge_chroma_et_fichiers
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:118: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(b["user"].id).is_active
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:280: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:284: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    self.db.query(User).get(effacement.user_id) if effacement.user_id else None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 10 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 14 warnings
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:438: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes[nom] = {"fait": True, "detail": detail, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:465: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes["base"] = {"fait": True, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:468: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    effacement.termine_le = datetime.utcnow()
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:165: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).email.endswith("anonymised.invalid")
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:166: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = db.query(EffacementCompte).get(effacement.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:174: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    AccountService(db).supprimer(db.query(User).get(a["user"].id))
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:177: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:199: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:213: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:227: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_document_en_echec_chroma_conserve_ligne_et_fichier
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:260: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(ProjectDocument).get(doc.id) is not None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:303: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/wt-ref-studio/backend/app/services/account_service.py:308: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:334: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relu = db.query(EffacementCompte).get(orphelin.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/wt-ref-studio/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:338: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(valide.id).statut == "termine"
+
+tests/test_wbs_task_types.py::test_wbs_task_type_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_type_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_wbs_task_executor_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_executor_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_config
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_config returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_inference
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_inference returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_automatable_filtering
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_automatable_filtering returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_execution_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_execution_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_marcus_wbs_prompt
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_marcus_wbs_prompt returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_project_model_fields
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_project_model_fields returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_encryption_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_encryption_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_environment_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_environment_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_wizard_routes_registered
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_wizard_routes_registered returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_connection_validator_integration
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_connection_validator_integration returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1865 passed, 29 skipped, 7 xfailed, 1238 warnings in 1780.17s (0:29:40)
+--- Logging error ---
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+ValueError: I/O operation on closed file.
+Call stack:
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1847, in call_exception_handler
+    self.default_exception_handler(context)
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1821, in default_exception_handler
+    logger.error('\n'.join(log_lines), exc_info=exc_info)
+Message: "Task was destroyed but it is pending!\ntask: <Task pending name='Task-3822' coro=<PMOrchestratorServiceV2._async_notify_progress() running at /tmp/wt-ref-studio/backend/app/services/pm_orchestrator_service_v2.py:2812> wait_for=<Future pending cb=[BaseSelectorEventLoop._sock_write_done(339, handle=<Handle BaseS....0.1', 5432))>)(), Task.task_wakeup()]>>"
+Arguments: ()
+--- Logging error ---
+Traceback (most recent call last):
+  File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/asyncpg/pool.py", line 496, in _async__init__
+    await self._initialize()
+GeneratorExit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/wt-ref-studio/backend/app/services/notification_service.py", line 43, in initialize
+    self._pool = await asyncpg.create_pool(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/asyncpg/pool.py", line 507, in _async__init__
+    self._schedule_min_size_maintenance()
+  File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/asyncpg/pool.py", line 547, in _schedule_min_size_maintenance
+    self._maintenance_task = self._loop.create_task(
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 456, in create_task
+    self._check_closed()
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 541, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/logging/__init__.py", line 1163, in emit
+    stream.write(msg + self.terminator)
+ValueError: I/O operation on closed file.
+Call stack:
+  File "/tmp/wt-ref-studio/backend/app/services/notification_service.py", line 51, in initialize
+    logger.error(f"NotificationService: Failed to create pool: {e}")
+Message: 'NotificationService: Failed to create pool: Event loop is closed'
+Arguments: ()
+/tmp/wt-ref-studio/backend/app/services/pm_orchestrator_service_v2.py:2821: RuntimeWarning: coroutine 'Pool._maintain_min_size' was never awaited
+  logger.debug(f"Notification failed (non-critical): {e}")
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+EXIT=0 DUREE=1790s HEAD=22f7510

@@ -1,0 +1,827 @@
+TAP version 13
+# Subtest: la mention de dialogue existe en francais et en anglais
+ok 1 - la mention de dialogue existe en francais et en anglais
+  ---
+  duration_ms: 1.680643
+  type: 'test'
+  ...
+# Subtest: la mention de dialogue dit qu'on s'adresse a une IA
+ok 2 - la mention de dialogue dit qu'on s'adresse a une IA
+  ---
+  duration_ms: 0.278574
+  type: 'test'
+  ...
+# Subtest: la mention de livrable nomme le contenu genere par IA
+ok 3 - la mention de livrable nomme le contenu genere par IA
+  ---
+  duration_ms: 0.179742
+  type: 'test'
+  ...
+# Subtest: les deux mentions sont distinctes
+ok 4 - les deux mentions sont distinctes
+  ---
+  duration_ms: 0.234943
+  type: 'test'
+  ...
+# Subtest: une langue inconnue ne rend jamais une mention vide
+ok 5 - une langue inconnue ne rend jamais une mention vide
+  ---
+  duration_ms: 0.252342
+  type: 'test'
+  ...
+# Subtest: la mention de dialogue reste courte assez pour tenir dans un bandeau
+ok 6 - la mention de dialogue reste courte assez pour tenir dans un bandeau
+  ---
+  duration_ms: 0.210703
+  type: 'test'
+  ...
+# Subtest: une erreur de palier conserve son code, son palier et son URL
+ok 7 - une erreur de palier conserve son code, son palier et son URL
+  ---
+  duration_ms: 1.268677
+  type: 'test'
+  ...
+# Subtest: une erreur de quota conserve ses chiffres
+ok 8 - une erreur de quota conserve ses chiffres
+  ---
+  duration_ms: 0.241384
+  type: 'test'
+  ...
+# Subtest: un detail textuel reste le message
+ok 9 - un detail textuel reste le message
+  ---
+  duration_ms: 0.182222
+  type: 'test'
+  ...
+# Subtest: une erreur de validation FastAPI (liste) reste lisible
+ok 10 - une erreur de validation FastAPI (liste) reste lisible
+  ---
+  duration_ms: 0.208042
+  type: 'test'
+  ...
+# Subtest: un corps illisible ne produit pas un message vide
+ok 11 - un corps illisible ne produit pas un message vide
+  ---
+  duration_ms: 0.308294
+  type: 'test'
+  ...
+# Subtest: la reponse de Sophie est lue sous le nom que le backend envoie
+ok 12 - la reponse de Sophie est lue sous le nom que le backend envoie
+  ---
+  duration_ms: 0.193852
+  type: 'test'
+  ...
+# Subtest: une reponse de chat vide ne devient pas une bulle vide
+ok 13 - une reponse de chat vide ne devient pas une bulle vide
+  ---
+  duration_ms: 0.220543
+  type: 'test'
+  ...
+# Subtest: le statut de CR vient de la reponse, pas d une constante
+ok 14 - le statut de CR vient de la reponse, pas d une constante
+  ---
+  duration_ms: 0.207444
+  type: 'test'
+  ...
+# Subtest: un statut de CR absent retombe sur la valeur demandee, pas sur un statut invente
+ok 15 - un statut de CR absent retombe sur la valeur demandee, pas sur un statut invente
+  ---
+  duration_ms: 0.351685
+  type: 'test'
+  ...
+# Subtest: un 401 sur la route de connexion ne renvoie pas vers /login
+ok 16 - un 401 sur la route de connexion ne renvoie pas vers /login
+  ---
+  duration_ms: 1.114404
+  type: 'test'
+  ...
+# Subtest: contrôle négatif : un 401 sur une route authentifiée renvoie vers /login
+ok 17 - contrôle négatif : un 401 sur une route authentifiée renvoie vers /login
+  ---
+  duration_ms: 0.216824
+  type: 'test'
+  ...
+# Subtest: les autres statuts ne renvoient jamais vers /login
+ok 18 - les autres statuts ne renvoient jamais vers /login
+  ---
+  duration_ms: 0.163923
+  type: 'test'
+  ...
+# Subtest: le message d’un 401 de connexion dit « identifiants incorrects », dans les deux langues
+ok 19 - le message d’un 401 de connexion dit « identifiants incorrects », dans les deux langues
+  ---
+  duration_ms: 0.428246
+  type: 'test'
+  ...
+# Subtest: un autre échec garde le message du serveur (compte inactif, 429…)
+ok 20 - un autre échec garde le message du serveur (compte inactif, 429…)
+  ---
+  duration_ms: 0.303234
+  type: 'test'
+  ...
+# Subtest: mode revue : N OK, N à modifier, N sans avis sur les BR présentes
+ok 21 - mode revue : N OK, N à modifier, N sans avis sur les BR présentes
+  ---
+  duration_ms: 1.649863
+  type: 'test'
+  ...
+# Subtest: une BR annotée puis supprimée ne compte plus
+ok 22 - une BR annotée puis supprimée ne compte plus
+  ---
+  duration_ms: 1.48598
+  type: 'test'
+  ...
+# Subtest: l'annotation d'une BR supprimée n'est pas envoyée
+ok 23 - l'annotation d'une BR supprimée n'est pas envoyée
+  ---
+  duration_ms: 0.232644
+  type: 'test'
+  ...
+# Subtest: un « à modifier » sans commentaire sur une BR supprimée ne bloque plus l'envoi
+ok 24 - un « à modifier » sans commentaire sur une BR supprimée ne bloque plus l'envoi
+  ---
+  duration_ms: 0.198772
+  type: 'test'
+  ...
+# Subtest: contrôle négatif : toutes les BR présentes annotées → 0 sans avis, jamais négatif
+ok 25 - contrôle négatif : toutes les BR présentes annotées → 0 sans avis, jamais négatif
+  ---
+  duration_ms: 0.274673
+  type: 'test'
+  ...
+# Subtest: 1217 : 8 écarts confirmés en tête, 6 levés à part avec leur citation
+ok 26 - 1217 : 8 écarts confirmés en tête, 6 levés à part avec leur citation
+  ---
+  duration_ms: 9.48756
+  type: 'test'
+  ...
+# Subtest: la phrase dit les confirmés, puis les levés à part
+ok 27 - la phrase dit les confirmés, puis les levés à part
+  ---
+  duration_ms: 0.429685
+  type: 'test'
+  ...
+# Subtest: sans levée : rien de replié, et la phrase ne parle pas de levées
+ok 28 - sans levée : rien de replié, et la phrase ne parle pas de levées
+  ---
+  duration_ms: 0.378795
+  type: 'test'
+  ...
+# Subtest: une levée obtenue de Marcus dit sa source
+ok 29 - une levée obtenue de Marcus dit sa source
+  ---
+  duration_ms: 0.183723
+  type: 'test'
+  ...
+# Subtest: le motif d echec sert par /progress est lu
+ok 30 - le motif d echec sert par /progress est lu
+  ---
+  duration_ms: 1.101594
+  type: 'test'
+  ...
+# Subtest: aucun motif invente quand le backend n en donne pas
+ok 31 - aucun motif invente quand le backend n en donne pas
+  ---
+  duration_ms: 0.158932
+  type: 'test'
+  ...
+# Subtest: un refus de credits ne propose pas de rejouer
+ok 32 - un refus de credits ne propose pas de rejouer
+  ---
+  duration_ms: 0.190943
+  type: 'test'
+  ...
+# Subtest: un echec pour une autre cause reste rejouable
+ok 33 - un echec pour une autre cause reste rejouable
+  ---
+  duration_ms: 0.156062
+  type: 'test'
+  ...
+# Subtest: une execution qui n a pas echoue ne propose pas de rejouer
+ok 34 - une execution qui n a pas echoue ne propose pas de rejouer
+  ---
+  duration_ms: 0.195063
+  type: 'test'
+  ...
+# Subtest: ligne d'activité : la famille servie, sans version
+ok 35 - ligne d'activité : la famille servie, sans version
+  ---
+  duration_ms: 30.011639
+  type: 'test'
+  ...
+# Subtest: famille inconnue : dite inconnue, pas devinée ni affichée en identifiant brut
+ok 36 - famille inconnue : dite inconnue, pas devinée ni affichée en identifiant brut
+  ---
+  duration_ms: 0.290463
+  type: 'test'
+  ...
+# Subtest: en-tête : famille du dernier appel LLM
+ok 37 - en-tête : famille du dernier appel LLM
+  ---
+  duration_ms: 1.592031
+  type: 'test'
+  ...
+# Subtest: carte de consentement : la famille, pas l'identifiant
+ok 38 - carte de consentement : la famille, pas l'identifiant
+  ---
+  duration_ms: 0.250705
+  type: 'test'
+  ...
+# Subtest: plus de mention « Repli : la vue fixe… » ni de numéro de version calculé dans le studio
+ok 39 - plus de mention « Repli : la vue fixe… » ni de numéro de version calculé dans le studio
+  ---
+  duration_ms: 0.968652
+  type: 'test'
+  ...
+# Subtest: un 409 consentement_opus_requis rend l’estimation à afficher
+ok 40 - un 409 consentement_opus_requis rend l’estimation à afficher
+  ---
+  duration_ms: 1.773023
+  type: 'test'
+  ...
+# Subtest: un 409 montant périmé rend la nouvelle estimation
+ok 41 - un 409 montant périmé rend la nouvelle estimation
+  ---
+  duration_ms: 0.218383
+  type: 'test'
+  ...
+# Subtest: contrôle négatif : un autre refus n’est pas un consentement à demander
+ok 42 - contrôle négatif : un autre refus n’est pas un consentement à demander
+  ---
+  duration_ms: 0.244274
+  type: 'test'
+  ...
+# Subtest: accepter envoie le montant affiché, refuser n’en envoie aucun ; les deux envoient la version du texte
+ok 43 - accepter envoie le montant affiché, refuser n’en envoie aucun ; les deux envoient la version du texte
+  ---
+  duration_ms: 0.378765
+  type: 'test'
+  ...
+# Subtest: le texte de l’écran dit le coût, le modèle de repli et la portée, en FR et en EN
+ok 44 - le texte de l’écran dit le coût, le modèle de repli et la portée, en FR et en EN
+  ---
+  duration_ms: 15.585882
+  type: 'test'
+  ...
+# Subtest: le repli annoncé sur l’exécution est lu depuis `degraded`, et seulement lui
+ok 45 - le repli annoncé sur l’exécution est lu depuis `degraded`, et seulement lui
+  ---
+  duration_ms: 0.669649
+  type: 'test'
+  ...
+# Subtest: reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la réponse affichée
+ok 46 - reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la réponse affichée
+  ---
+  duration_ms: 0.333965
+  type: 'test'
+  ...
+# Subtest: la carte reprend ce qui change, l’impact et les deux coûts, sans les recalculer
+ok 47 - la carte reprend ce qui change, l’impact et les deux coûts, sans les recalculer
+  ---
+  duration_ms: 1.890826
+  type: 'test'
+  ...
+# Subtest: une proposition décidée n’est plus décidable et dit son numéro de CR
+ok 48 - une proposition décidée n’est plus décidable et dit son numéro de CR
+  ---
+  duration_ms: 0.426415
+  type: 'test'
+  ...
+# Subtest: statut inconnu ou forme incomplète : pas de carte inventée
+ok 49 - statut inconnu ou forme incomplète : pas de carte inventée
+  ---
+  duration_ms: 0.160512
+  type: 'test'
+  ...
+# Subtest: la réponse du chat donne le message de l’agent, puis la carte
+ok 50 - la réponse du chat donne le message de l’agent, puis la carte
+  ---
+  duration_ms: 1.642542
+  type: 'test'
+  ...
+# Subtest: un evenement entier dans un seul chunk
+ok 51 - un evenement entier dans un seul chunk
+  ---
+  duration_ms: 2.049948
+  type: 'test'
+  ...
+# Subtest: un evenement coupe entre deux chunks n est pas perdu
+ok 52 - un evenement coupe entre deux chunks n est pas perdu
+  ---
+  duration_ms: 0.468326
+  type: 'test'
+  ...
+# Subtest: une coupure au milieu du prefixe data: n est pas perdue
+ok 53 - une coupure au milieu du prefixe data: n est pas perdue
+  ---
+  duration_ms: 0.224913
+  type: 'test'
+  ...
+# Subtest: une coupure sur le retour a la ligne n est pas perdue
+ok 54 - une coupure sur le retour a la ligne n est pas perdue
+  ---
+  duration_ms: 0.427986
+  type: 'test'
+  ...
+# Subtest: plusieurs evenements dans un seul chunk
+ok 55 - plusieurs evenements dans un seul chunk
+  ---
+  duration_ms: 0.339565
+  type: 'test'
+  ...
+# Subtest: un caractere multi-octets coupe entre deux chunks est recompose
+ok 56 - un caractere multi-octets coupe entre deux chunks est recompose
+  ---
+  duration_ms: 0.263223
+  type: 'test'
+  ...
+# Subtest: les lignes qui ne sont pas des donnees sont ignorees
+ok 57 - les lignes qui ne sont pas des donnees sont ignorees
+  ---
+  duration_ms: 0.350635
+  type: 'test'
+  ...
+# Subtest: un JSON reellement invalide est signale, pas avale
+ok 58 - un JSON reellement invalide est signale, pas avale
+  ---
+  duration_ms: 0.424895
+  type: 'test'
+  ...
+# Subtest: flush ne rend rien quand le tampon est vide
+ok 59 - flush ne rend rien quand le tampon est vide
+  ---
+  duration_ms: 0.453747
+  type: 'test'
+  ...
+# Subtest: flush rend le dernier evenement quand le flux se ferme sans ligne vide
+ok 60 - flush rend le dernier evenement quand le flux se ferme sans ligne vide
+  ---
+  duration_ms: 0.524797
+  type: 'test'
+  ...
+# Subtest: acteDeEtat : sds_phase2_5 est l’analyse d’Emma, pas les cas d’usage
+ok 61 - acteDeEtat : sds_phase2_5 est l’analyse d’Emma, pas les cas d’usage
+  ---
+  duration_ms: 1.51232
+  type: 'test'
+  ...
+# Subtest: construireActes : exécution terminée, six actes faits avec leurs heures réelles
+ok 62 - construireActes : exécution terminée, six actes faits avec leurs heures réelles
+  ---
+  duration_ms: 1.342159
+  type: 'test'
+  ...
+# Subtest: construireActes : en cours sur l’architecture, la suite est à venir
+ok 63 - construireActes : en cours sur l’architecture, la suite est à venir
+  ---
+  duration_ms: 0.231553
+  type: 'test'
+  ...
+# Subtest: construireActes : porte d’architecture et échec
+ok 64 - construireActes : porte d’architecture et échec
+  ---
+  duration_ms: 0.201472
+  type: 'test'
+  ...
+# Subtest: choisirMode : la salle aux deux portes, l’atelier à la demande, le fil par défaut
+ok 65 - choisirMode : la salle aux deux portes, l’atelier à la demande, le fil par défaut
+  ---
+  duration_ms: 0.334594
+  type: 'test'
+  ...
+# Subtest: lignesParActe : appels et livrables rangés dans l’acte de leur heure ; les tours de chat ne sont pas de l’activité
+ok 66 - lignesParActe : appels et livrables rangés dans l’acte de leur heure ; les tours de chat ne sont pas de l’activité
+  ---
+  duration_ms: 15.844067
+  type: 'test'
+  ...
+# Subtest: lignesParActe : la progression en cours devient la dernière ligne, en cours
+ok 67 - lignesParActe : la progression en cours devient la dernière ligne, en cours
+  ---
+  duration_ms: 0.351415
+  type: 'test'
+  ...
+# Subtest: libelleMode : modes connus traduits, inconnu rendu tel quel
+ok 68 - libelleMode : modes connus traduits, inconnu rendu tel quel
+  ---
+  duration_ms: 0.154323
+  type: 'test'
+  ...
+# Subtest: analyserMention : @prénom n’importe où, insensible à la casse et aux accents
+ok 69 - analyserMention : @prénom n’importe où, insensible à la casse et aux accents
+  ---
+  duration_ms: 1.40663
+  type: 'test'
+  ...
+# Subtest: suggestionsMention et destinataire
+ok 70 - suggestionsMention et destinataire
+  ---
+  duration_ms: 0.578667
+  type: 'test'
+  ...
+# Subtest: carteConsentement : seulement sur alerte, avec les chiffres servis
+ok 71 - carteConsentement : seulement sur alerte, avec les chiffres servis
+  ---
+  duration_ms: 0.333095
+  type: 'test'
+  ...
+# Subtest: preremplirCadrage : chaque valeur pré-remplie cite son extrait ; l’inconnu reste vide
+ok 72 - preremplirCadrage : chaque valeur pré-remplie cite son extrait ; l’inconnu reste vide
+  ---
+  duration_ms: 1.46205
+  type: 'test'
+  ...
+# Subtest: contradictionsCadrage : cas du 05/12, brief « org existante » saisi en greenfield
+ok 73 - contradictionsCadrage : cas du 05/12, brief « org existante » saisi en greenfield
+  ---
+  duration_ms: 3.086813
+  type: 'test'
+  ...
+# Subtest: ecranExigences : comptes par catégorie depuis le livrable de Sophie
+ok 74 - ecranExigences : comptes par catégorie depuis le livrable de Sophie
+  ---
+  duration_ms: 0.512597
+  type: 'test'
+  ...
+# Subtest: ecranCouverture : les exigences sans cas sont les trous, rien n’est déduit du nom
+ok 75 - ecranCouverture : les exigences sans cas sont les trous, rien n’est déduit du nom
+  ---
+  duration_ms: 0.280444
+  type: 'test'
+  ...
+# Subtest: ecranDecisions : décisions d’architecture de Marcus, telles qu’écrites
+ok 76 - ecranDecisions : décisions d’architecture de Marcus, telles qu’écrites
+  ---
+  duration_ms: 0.208802
+  type: 'test'
+  ...
+# Subtest: ecranEcartsEmma : score, verdict et écarts triés par sévérité
+ok 77 - ecranEcartsEmma : score, verdict et écarts triés par sévérité
+  ---
+  duration_ms: 0.341605
+  type: 'test'
+  ...
+# Subtest: construireFil : séparateur par acte commencé, livrables et messages à leur heure
+ok 78 - construireFil : séparateur par acte commencé, livrables et messages à leur heure
+  ---
+  duration_ms: 0.674499
+  type: 'test'
+  ...
+# Subtest: les heures sans fuseau (state_history) sont lues en UTC, comme celles de llm_interactions
+ok 79 - les heures sans fuseau (state_history) sont lues en UTC, comme celles de llm_interactions
+  ---
+  duration_ms: 0.572028
+  type: 'test'
+  ...
+# Subtest: etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne
+ok 80 - etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne
+  ---
+  duration_ms: 3.236743
+  type: 'test'
+  ...
+# Subtest: en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat
+ok 81 - en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat
+  ---
+  duration_ms: 0.329145
+  type: 'test'
+  ...
+# Subtest: livrables des experts : un libellé lisible, jamais le type brut ; inconnu dit comme tel
+ok 82 - livrables des experts : un libellé lisible, jamais le type brut ; inconnu dit comme tel
+  ---
+  duration_ms: 0.110121
+  type: 'test'
+  ...
+# Subtest: lignes d’activité : un agent en cours sans message affiché reste visible (« Travaille »)
+ok 83 - lignes d’activité : un agent en cours sans message affiché reste visible (« Travaille »)
+  ---
+  duration_ms: 0.293014
+  type: 'test'
+  ...
+# Subtest: cadrage : l’extrait cité est la phrase qui fonde la proposition, pas tout le paragraphe
+ok 84 - cadrage : l’extrait cité est la phrase qui fonde la proposition, pas tout le paragraphe
+  ---
+  duration_ms: 0.955294
+  type: 'test'
+  ...
+# Subtest: cadrage : plusieurs produits cités en clair, rien n’est choisi à la place du client
+ok 85 - cadrage : plusieurs produits cités en clair, rien n’est choisi à la place du client
+  ---
+  duration_ms: 0.137352
+  type: 'test'
+  ...
+# Subtest: actes : numéros romains uniques, dans l’ordre de la colonne (I à VI)
+ok 86 - actes : numéros romains uniques, dans l’ordre de la colonne (I à VI)
+  ---
+  duration_ms: 0.094161
+  type: 'test'
+  ...
+# Subtest: un tier absent de la reponse API n affiche pas « Illimité »
+ok 87 - un tier absent de la reponse API n affiche pas « Illimité »
+  ---
+  duration_ms: 6.493149
+  type: 'test'
+  ...
+# Subtest: des credits nuls dans la reponse ne deviennent pas « Illimité »
+ok 88 - des credits nuls dans la reponse ne deviennent pas « Illimité »
+  ---
+  duration_ms: 0.221853
+  type: 'test'
+  ...
+# Subtest: les credits presents sont rendus avec leur rythme
+ok 89 - les credits presents sont rendus avec leur rythme
+  ---
+  duration_ms: 51.550124
+  type: 'test'
+  ...
+# Subtest: un prix absent reste « sur devis », jamais zero
+ok 90 - un prix absent reste « sur devis », jamais zero
+  ---
+  duration_ms: 0.517297
+  type: 'test'
+  ...
+# Subtest: chaque ligne du tableau nomme une cle de la matrice serveur
+ok 91 - chaque ligne du tableau nomme une cle de la matrice serveur
+  ---
+  duration_ms: 0.387086
+  type: 'test'
+  ...
+# Subtest: le Free ne se voit pas attribuer le SDS ni la phase BUILD
+ok 92 - le Free ne se voit pas attribuer le SDS ni la phase BUILD
+  ---
+  duration_ms: 0.220733
+  type: 'test'
+  ...
+# Subtest: le Pro ne se voit pas attribuer BUILD, SFDX ni Git
+ok 93 - le Pro ne se voit pas attribuer BUILD, SFDX ni Git
+  ---
+  duration_ms: 0.231973
+  type: 'test'
+  ...
+# Subtest: une cle absente de la reponse n est pas rendue comme incluse
+ok 94 - une cle absente de la reponse n est pas rendue comme incluse
+  ---
+  duration_ms: 0.113833
+  type: 'test'
+  ...
+# Subtest: une limite numerique est rendue telle quelle
+ok 95 - une limite numerique est rendue telle quelle
+  ---
+  duration_ms: 0.510277
+  type: 'test'
+  ...
+# Subtest: une limite explicitement nulle est « illimité », une limite absente ne l est pas
+ok 96 - une limite explicitement nulle est « illimité », une limite absente ne l est pas
+  ---
+  duration_ms: 0.428415
+  type: 'test'
+  ...
+# Subtest: les quatre paliers du backend sont connus
+ok 97 - les quatre paliers du backend sont connus
+  ---
+  duration_ms: 1.839386
+  type: 'test'
+  ...
+# Subtest: team est ordonne entre pro et enterprise
+ok 98 - team est ordonne entre pro et enterprise
+  ---
+  duration_ms: 0.197943
+  type: 'test'
+  ...
+# Subtest: premium est un alias historique de pro, pas un palier
+ok 99 - premium est un alias historique de pro, pas un palier
+  ---
+  duration_ms: 0.208963
+  type: 'test'
+  ...
+# Subtest: un palier inconnu retombe sur free, jamais sur une erreur muette
+ok 100 - un palier inconnu retombe sur free, jamais sur une erreur muette
+  ---
+  duration_ms: 0.125052
+  type: 'test'
+  ...
+# Subtest: un compte team a acces a ce qui exige pro
+ok 101 - un compte team a acces a ce qui exige pro
+  ---
+  duration_ms: 0.148212
+  type: 'test'
+  ...
+# Subtest: un compte pro n a pas acces a ce qui exige team
+ok 102 - un compte pro n a pas acces a ce qui exige team
+  ---
+  duration_ms: 0.157632
+  type: 'test'
+  ...
+# Subtest: un compte encore marque premium a les droits de pro
+ok 103 - un compte encore marque premium a les droits de pro
+  ---
+  duration_ms: 0.206802
+  type: 'test'
+  ...
+# Subtest: les libelles couvrent les quatre paliers
+ok 104 - les libelles couvrent les quatre paliers
+  ---
+  duration_ms: 0.73133
+  type: 'test'
+  ...
+# Subtest: le payload de FeatureAccessError est lu tel que le backend l envoie
+ok 105 - le payload de FeatureAccessError est lu tel que le backend l envoie
+  ---
+  duration_ms: 0.453555
+  type: 'test'
+  ...
+# Subtest: un payload deja deballe est accepte
+ok 106 - un payload deja deballe est accepte
+  ---
+  duration_ms: 0.438697
+  type: 'test'
+  ...
+# Subtest: une erreur qui n est pas un refus de palier rend null
+ok 107 - une erreur qui n est pas un refus de palier rend null
+  ---
+  duration_ms: 0.229173
+  type: 'test'
+  ...
+# Subtest: un required_tier absent du payload retombe sur pro
+ok 108 - un required_tier absent du payload retombe sur pro
+  ---
+  duration_ms: 0.175523
+  type: 'test'
+  ...
+# Subtest: lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+ok 109 - lireUcs : BR, acteur, objets des deux familles, UC non parsé gardé
+  ---
+  duration_ms: 3.984085
+  type: 'test'
+  ...
+# Subtest: lireUcs : parent_br du contenu quand parent_ref manque
+ok 110 - lireUcs : parent_br du contenu quand parent_ref manque
+  ---
+  duration_ms: 0.239333
+  type: 'test'
+  ...
+# Subtest: cleObjet : casse et suffixe descriptif ignorés
+ok 111 - cleObjet : casse et suffixe descriptif ignorés
+  ---
+  duration_ms: 0.314874
+  type: 'test'
+  ...
+# Subtest: filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+ok 112 - filtrerUcs : acteur, objet, BR, texte, et leur combinaison
+  ---
+  duration_ms: 0.992694
+  type: 'test'
+  ...
+# Subtest: optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+ok 113 - optionsCarte : valeurs distinctes comptées, objets regroupés par clé
+  ---
+  duration_ms: 8.928721
+  type: 'test'
+  ...
+# Subtest: indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+ok 114 - indicateursCarte : UC par BR, non parsés, écart annoncé / lu
+  ---
+  duration_ms: 0.824692
+  type: 'test'
+  ...
+# Subtest: objetsDuModele : personnalisés et standard, champs des deux conventions
+ok 115 - objetsDuModele : personnalisés et standard, champs des deux conventions
+  ---
+  duration_ms: 0.407775
+  type: 'test'
+  ...
+# Subtest: relationsDeObjet : parent ou enfant, polymorphe scindé
+ok 116 - relationsDeObjet : parent ou enfant, polymorphe scindé
+  ---
+  duration_ms: 0.426857
+  type: 'test'
+  ...
+# Subtest: automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+ok 117 - automationsDeObjet : champs explicites, déclencheur texte en mot entier, sans faux positif
+  ---
+  duration_ms: 1.43075
+  type: 'test'
+  ...
+# Subtest: ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+ok 118 - ucsCitantObjet : les UC qui citent l'objet, et eux seuls
+  ---
+  duration_ms: 0.570387
+  type: 'test'
+  ...
+# Subtest: identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+ok 119 - identDepuisIdNoeud : identifiant d'entité Mermaid 11 (mesuré : « <id>-entity-<nom>-<n> »)
+  ---
+  duration_ms: 0.301514
+  type: 'test'
+  ...
+# Subtest: sectionDe : catégorie ou chemin cible vers une section de Marcus
+ok 120 - sectionDe : catégorie ou chemin cible vers une section de Marcus
+  ---
+  duration_ms: 0.195613
+  type: 'test'
+  ...
+# Subtest: ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+ok 121 - ecartsEmma F1 : UC du correctif, BR déduites des UC, objets explicites ou cités
+  ---
+  duration_ms: 0.849362
+  type: 'test'
+  ...
+# Subtest: ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+ok 122 - ecartsEmma F2 et F3 : element_value, champ « Objet.Champ », uc_id
+  ---
+  duration_ms: 0.407787
+  type: 'test'
+  ...
+# Subtest: ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+ok 123 - ecartsMarcus : sévérité seulement si priority, section depuis la catégorie
+  ---
+  duration_ms: 0.365516
+  type: 'test'
+  ...
+# Subtest: trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+ok 124 - trierEcarts : critiques en tête, sévérité inconnue en dernier, puis identifiant
+  ---
+  duration_ms: 0.500347
+  type: 'test'
+  ...
+# Subtest: scoreGlobal et scoresParSection : trois familles
+ok 125 - scoreGlobal et scoresParSection : trois familles
+  ---
+  duration_ms: 0.259064
+  type: 'test'
+  ...
+# Subtest: couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+ok 126 - couvertureParBr : écarts, pire sévérité, UC non couvertes, score moyen des UC (F2 seulement)
+  ---
+  duration_ms: 2.686557
+  type: 'test'
+  ...
+# Subtest: choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+ok 127 - choisirLivrables : conception complète la plus récente d'abord, patchs exclus
+  ---
+  duration_ms: 0.73469
+  type: 'test'
+  ...
+# Subtest: le nom est transmis nettoye
+ok 128 - le nom est transmis nettoye
+  ---
+  duration_ms: 1.359118
+  type: 'test'
+  ...
+# Subtest: l'edition n'est plus transformee en produit
+ok 129 - l'edition n'est plus transformee en produit
+  ---
+  duration_ms: 0.281355
+  type: 'test'
+  ...
+# Subtest: l'edition choisie suit le projet au lieu d'etre perdue
+ok 130 - l'edition choisie suit le projet au lieu d'etre perdue
+  ---
+  duration_ms: 0.313634
+  type: 'test'
+  ...
+# Subtest: le secteur choisi au premier acte ne disparait pas
+ok 131 - le secteur choisi au premier acte ne disparait pas
+  ---
+  duration_ms: 0.242224
+  type: 'test'
+  ...
+# Subtest: le brief, les objectifs et les contraintes sont tous transmis
+ok 132 - le brief, les objectifs et les contraintes sont tous transmis
+  ---
+  duration_ms: 0.219872
+  type: 'test'
+  ...
+# Subtest: le corps envoye ne contient que des champs que le schema accepte
+ok 133 - le corps envoye ne contient que des champs que le schema accepte
+  ---
+  duration_ms: 0.259353
+  type: 'test'
+  ...
+# Subtest: aucun champ de fichier ni de priorite ne subsiste
+ok 134 - aucun champ de fichier ni de priorite ne subsiste
+  ---
+  duration_ms: 0.164582
+  type: 'test'
+  ...
+# Subtest: les champs obligatoires du schema sont toujours presents
+ok 135 - les champs obligatoires du schema sont toujours presents
+  ---
+  duration_ms: 0.176753
+  type: 'test'
+  ...
+# Subtest: un produit inconnu ne devient pas un produit invente
+ok 136 - un produit inconnu ne devient pas un produit invente
+  ---
+  duration_ms: 0.403776
+  type: 'test'
+  ...
+1..136
+# tests 136
+# suites 0
+# pass 136
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 829.600491
+EXIT=0
