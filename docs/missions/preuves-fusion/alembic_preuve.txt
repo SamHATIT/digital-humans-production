@@ -1,0 +1,137 @@
+== REF. base VIDE -> upgrade head [studio 22f7510] (mesure, échec attendu préexistant ?)
+$ alembic upgrade head   [studio 22f7510]  rc=1
+      File "/tmp/wt-ref-studio/backend/alembic/env.py", line 90, in <module>
+        run_migrations_online()
+      File "/tmp/wt-ref-studio/backend/alembic/env.py", line 84, in run_migrations_online
+        context.run_migrations()
+      File "<string>", line 8, in run_migrations
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/alembic/runtime/environment.py", line 939, in run_migrations
+        self.get_context().run_migrations(**kw)
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/alembic/runtime/migration.py", line 624, in run_migrations
+        step.migration_fn(**kw)
+      File "/tmp/wt-ref-studio/backend/alembic/versions/007_backfill_project_conversations_agent_id.py", line 34, in upgrade
+        existing_columns = {c["name"] for c in inspector.get_columns("project_conversations")}
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/engine/reflection.py", line 859, in get_columns
+        col_defs = self.dialect.get_columns(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "<string>", line 2, in get_columns
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/engine/reflection.py", line 97, in cache
+        ret = fn(self, con, *args, **kw)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/base.py", line 3484, in get_columns
+        return self._value_or_raise(data, table_name, schema)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/base.py", line 3452, in _value_or_raise
+        raise exc.NoSuchTableError(
+    sqlalchemy.exc.NoSuchTableError: project_conversations
+    => échec alembic ('upgrade', 'head')
+== REF. base VIDE -> upgrade head [fusion] (mesure, échec attendu préexistant ?)
+$ alembic upgrade head   [fusion]  rc=1
+      File "/root/workspace/wt-fusion-atelier/backend/alembic/env.py", line 90, in <module>
+        run_migrations_online()
+      File "/root/workspace/wt-fusion-atelier/backend/alembic/env.py", line 84, in run_migrations_online
+        context.run_migrations()
+      File "<string>", line 8, in run_migrations
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/alembic/runtime/environment.py", line 939, in run_migrations
+        self.get_context().run_migrations(**kw)
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/alembic/runtime/migration.py", line 624, in run_migrations
+        step.migration_fn(**kw)
+      File "/root/workspace/wt-fusion-atelier/backend/alembic/versions/007_backfill_project_conversations_agent_id.py", line 34, in upgrade
+        existing_columns = {c["name"] for c in inspector.get_columns("project_conversations")}
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/engine/reflection.py", line 859, in get_columns
+        col_defs = self.dialect.get_columns(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "<string>", line 2, in get_columns
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/engine/reflection.py", line 97, in cache
+        ret = fn(self, con, *args, **kw)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/base.py", line 3484, in get_columns
+        return self._value_or_raise(data, table_name, schema)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/sqlalchemy/dialects/postgresql/base.py", line 3452, in _value_or_raise
+        raise exc.NoSuchTableError(
+    sqlalchemy.exc.NoSuchTableError: project_conversations
+    => échec alembic ('upgrade', 'head')
+
+== A. schéma create_all (code fusionné) + stamp 026 -> upgrade head (fusion)
+$ schema_initial.py [fusion] rc=0
+    schéma créé : 39 tables (create_all), enum sans WAITING_EXPERT/SDS/BUILD, tarif Lightning posé
+$ alembic stamp 026_cache_tokens   [fusion]  rc=0
+$ alembic upgrade head   [fusion]  rc=0
+    INFO  [alembic.runtime.migration] Running upgrade 026_cache_tokens -> 027_pricing_nemotron_bolt, Tarif credits de Nemotron 3.5 Bolt (remplace Lightning sur le Spark).
+    INFO  [alembic.runtime.migration] Running upgrade 027_pricing_nemotron_bolt -> 028_prospects_site, Suivi des prospects du site (emails recueillis par Sophie) vers Salesforce.
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_pricing_inkling, Tarif credits d'Inkling 2 Mini (atelier de finition SDS).
+    INFO  [alembic.runtime.migration] Running upgrade 029_pricing_inkling -> 030_executionstatus_portes, Valeurs manquantes de l'enum PostgreSQL `executionstatus` (portes P2-Full).
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_statuts_portes_validation, Statuts manquants des portes de validation configurables.
+    INFO  [alembic.runtime.migration] Running upgrade 029_statuts_portes_validation -> 030s_studio_complement_opus, UI-S / S7 : consentement Opus complémentaire donné dans le fil du studio
+    INFO  [alembic.runtime.migration] Running upgrade 030s_studio_complement_opus, 030_executionstatus_portes -> 031_fusion_atelier_studio, Fusion des têtes Alembic de l'atelier de finition SDS et du studio.
+    alembic_version : [('031_fusion_atelier_studio',)]
+    executionstatus WAITING_* : [('WAITING_ARCHITECTURE_VALIDATION',), ('WAITING_BR_VALIDATION',), ('WAITING_BUILD_VALIDATION',), ('WAITING_EXPERT_VALIDATION',), ('WAITING_SDS_VALIDATION',)]
+    doublons d'enum : []
+    model_pricing inkling2-mini : [('inkling2-mini', Decimal('0.200'), Decimal('1.000')), ('nemotron-bolt', Decimal('0.200'), Decimal('1.000'))]
+    table opus_consent_complements : [(1,)]
+$ alembic current   [fusion]  rc=0
+    031_fusion_atelier_studio (head) (mergepoint)
+
+== B. schéma create_all (studio 22f7510) + stamp 026 -> upgrade head (STUDIO) = état de dh_ui_db -> upgrade head (fusion)
+$ schema_initial.py [studio 22f7510] rc=0
+    schéma créé : 39 tables (create_all), enum sans WAITING_EXPERT/SDS/BUILD, tarif Lightning posé
+$ alembic stamp 026_cache_tokens   [studio 22f7510]  rc=0
+$ alembic upgrade head   [studio 22f7510]  rc=0
+    INFO  [alembic.runtime.migration] Running upgrade 026_cache_tokens -> 027_pricing_nemotron_bolt, Tarif credits de Nemotron 3.5 Bolt (remplace Lightning sur le Spark).
+    INFO  [alembic.runtime.migration] Running upgrade 027_pricing_nemotron_bolt -> 028_prospects_site, Suivi des prospects du site (emails recueillis par Sophie) vers Salesforce.
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_statuts_portes_validation, Statuts manquants des portes de validation configurables.
+    INFO  [alembic.runtime.migration] Running upgrade 029_statuts_portes_validation -> 030s_studio_complement_opus, UI-S / S7 : consentement Opus complémentaire donné dans le fil du studio
+$ alembic current   [studio 22f7510]  rc=0
+    030s_studio_complement_opus (head)
+    alembic_version : [('030s_studio_complement_opus',)]
+    executionstatus WAITING_* : [('WAITING_ARCHITECTURE_VALIDATION',), ('WAITING_BR_VALIDATION',), ('WAITING_BUILD_VALIDATION',), ('WAITING_EXPERT_VALIDATION',), ('WAITING_SDS_VALIDATION',)]
+    doublons d'enum : []
+    model_pricing inkling2-mini : [('nemotron-bolt', Decimal('0.200'), Decimal('1.000'))]
+    table opus_consent_complements : [(1,)]
+$ alembic upgrade head   [fusion]  rc=0
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_pricing_inkling, Tarif credits d'Inkling 2 Mini (atelier de finition SDS).
+    INFO  [alembic.runtime.migration] Running upgrade 029_pricing_inkling -> 030_executionstatus_portes, Valeurs manquantes de l'enum PostgreSQL `executionstatus` (portes P2-Full).
+    INFO  [alembic.runtime.migration] Running upgrade 030s_studio_complement_opus, 030_executionstatus_portes -> 031_fusion_atelier_studio, Fusion des têtes Alembic de l'atelier de finition SDS et du studio.
+    alembic_version : [('031_fusion_atelier_studio',)]
+    executionstatus WAITING_* : [('WAITING_ARCHITECTURE_VALIDATION',), ('WAITING_BR_VALIDATION',), ('WAITING_BUILD_VALIDATION',), ('WAITING_EXPERT_VALIDATION',), ('WAITING_SDS_VALIDATION',)]
+    doublons d'enum : []
+    model_pricing inkling2-mini : [('inkling2-mini', Decimal('0.200'), Decimal('1.000')), ('nemotron-bolt', Decimal('0.200'), Decimal('1.000'))]
+    table opus_consent_complements : [(1,)]
+$ alembic current   [fusion]  rc=0
+    031_fusion_atelier_studio (head) (mergepoint)
+
+== C. schéma create_all (fusion) + stamp 026 -> upgrade 030_executionstatus_portes (état de dh_atelier_db) -> upgrade head
+$ schema_initial.py [fusion] rc=0
+    schéma créé : 39 tables (create_all), enum sans WAITING_EXPERT/SDS/BUILD, tarif Lightning posé
+$ alembic stamp 026_cache_tokens   [fusion]  rc=0
+$ alembic upgrade 030_executionstatus_portes   [fusion]  rc=0
+    INFO  [alembic.runtime.migration] Running upgrade 026_cache_tokens -> 027_pricing_nemotron_bolt, Tarif credits de Nemotron 3.5 Bolt (remplace Lightning sur le Spark).
+    INFO  [alembic.runtime.migration] Running upgrade 027_pricing_nemotron_bolt -> 028_prospects_site, Suivi des prospects du site (emails recueillis par Sophie) vers Salesforce.
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_pricing_inkling, Tarif credits d'Inkling 2 Mini (atelier de finition SDS).
+    INFO  [alembic.runtime.migration] Running upgrade 029_pricing_inkling -> 030_executionstatus_portes, Valeurs manquantes de l'enum PostgreSQL `executionstatus` (portes P2-Full).
+    alembic_version : [('030_executionstatus_portes',)]
+    executionstatus WAITING_* : [('WAITING_ARCHITECTURE_VALIDATION',), ('WAITING_BR_VALIDATION',), ('WAITING_BUILD_VALIDATION',), ('WAITING_EXPERT_VALIDATION',), ('WAITING_SDS_VALIDATION',)]
+    doublons d'enum : []
+    model_pricing inkling2-mini : [('inkling2-mini', Decimal('0.200'), Decimal('1.000')), ('nemotron-bolt', Decimal('0.200'), Decimal('1.000'))]
+    table opus_consent_complements : [(0,)]
+$ alembic upgrade head   [fusion]  rc=0
+    INFO  [alembic.runtime.migration] Running upgrade 028_prospects_site -> 029_statuts_portes_validation, Statuts manquants des portes de validation configurables.
+    INFO  [alembic.runtime.migration] Running upgrade 029_statuts_portes_validation -> 030s_studio_complement_opus, UI-S / S7 : consentement Opus complémentaire donné dans le fil du studio
+    INFO  [alembic.runtime.migration] Running upgrade 030s_studio_complement_opus, 030_executionstatus_portes -> 031_fusion_atelier_studio, Fusion des têtes Alembic de l'atelier de finition SDS et du studio.
+    alembic_version : [('031_fusion_atelier_studio',)]
+    executionstatus WAITING_* : [('WAITING_ARCHITECTURE_VALIDATION',), ('WAITING_BR_VALIDATION',), ('WAITING_BUILD_VALIDATION',), ('WAITING_EXPERT_VALIDATION',), ('WAITING_SDS_VALIDATION',)]
+    doublons d'enum : []
+    model_pricing inkling2-mini : [('inkling2-mini', Decimal('0.200'), Decimal('1.000')), ('nemotron-bolt', Decimal('0.200'), Decimal('1.000'))]
+    table opus_consent_complements : [(1,)]
+$ alembic current   [fusion]  rc=0
+    031_fusion_atelier_studio (head) (mergepoint)
+
+== D. heads (code fusionné)
+$ alembic heads   [fusion]  rc=0
+    031_fusion_atelier_studio (head)
+
+bases jetables détruites : ['digital_humans_test_fusion_r1_da03f5', 'digital_humans_test_fusion_r2_4367ac', 'digital_humans_test_fusion_a_5c62c6', 'digital_humans_test_fusion_b_0d1c41', 'digital_humans_test_fusion_c_e88e5e']
+restantes : []
