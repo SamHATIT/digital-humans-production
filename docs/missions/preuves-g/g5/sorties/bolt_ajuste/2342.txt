@@ -1,0 +1,56 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-005",
+      "use_cases": [
+        {
+          "id": "UC-005-01",
+          "title": "L'offre souscrite est figée sur la requête lors de sa création",
+          "actor": "Client",
+          "trigger": "Le client crée une requête de service depuis son compte",
+          "main_flow": [
+            "Le client crée une nouvelle requête de service liée à son compte",
+            "Le système copie automatiquement la valeur du champ Offre du compte sur le champ Offre de la requête",
+            "La requête est enregistrée avec l'offre figée à ce moment précis",
+            "L'offre de la requête ne change plus même si l'offre du compte est modifiée ultérieurement"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un compte avec une offre active et une requête créée par le client",
+            "WHEN la requête est enregistrée",
+            "THEN l'offre de la requête correspond à l'offre du compte au moment de la création et reste inchangée par la suite"
+          ],
+          "sf_objects": ["Account", "Case"],
+          "sf_fields": ["Account.Offre__c", "Case.Offre__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-006",
+      "use_cases": [
+        {
+          "id": "UC-006-01",
+          "title": "Le support utilise quatre files d'attente distinctes pour trier les demandes",
+          "actor": "Agent du support",
+          "trigger": "Le support traite une demande client et doit la classer dans la bonne file d'attente",
+          "main_flow": [
+            "L'agent du support identifie le type de demande du client",
+            "L'agent sélectionne la file d'attente appropriée parmi les quatre définies",
+            "La demande est classée dans la file : Facturation et crédits, Incident technique, Question produit ou Demande commerciale",
+            "L'agent traite la demande selon les processus de sa file d'attente"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN une demande client et quatre files d'attente configurées",
+            "WHEN l'agent du support classe la demande",
+            "THEN la demande est affectée à l'une des quatre files : Facturation et crédits, Incident technique (SDS ou BUILD bloqué), Question produit ou Demande commerciale"
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Case.FileAttente__c"],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

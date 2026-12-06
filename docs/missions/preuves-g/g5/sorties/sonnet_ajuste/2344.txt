@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-007",
+      "use_cases": [
+        {
+          "id": "UC-007-01",
+          "title": "Obtenir une prise en charge de ma requête par la bonne équipe dès réception de mon email",
+          "actor": "Client (émetteur de l'email)",
+          "trigger": "Le client envoie un email au support et une requête (Case) est créée via Email-to-Case",
+          "main_flow": [
+            "Le client envoie un email au support en décrivant son besoin dans l'objet et dans le corps du message.",
+            "Le système crée la requête avec l'objet de l'email dans Case.Subject et le corps dans Case.Description.",
+            "Le système analyse l'objet et le corps de l'email pour y chercher les mots-clés de routage définis par le métier.",
+            "Le système identifie la file dont les mots-clés correspondent à l'email.",
+            "Le système affecte la requête à cette file en renseignant Case.OwnerId.",
+            "La requête apparaît dans la file concernée, prête à être prise en charge par un agent du support."
+          ],
+          "alt_flows": [
+            "Aucun mot-clé ne correspond : la requête est affectée à une file par défaut de qualification manuelle.",
+            "Les mots-clés de plusieurs files sont présents : la requête est affectée à la file de plus haute priorité selon l'ordre de routage défini par le métier.",
+            "Le mot-clé n'apparaît que dans le corps de l'email : le routage s'applique de la même façon que pour un mot-clé présent dans l'objet."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une règle de routage associant un mot-clé à une file WHEN un email contenant ce mot-clé dans l'objet crée une requête THEN la requête est affectée à la file correspondante.",
+            "GIVEN une règle de routage associant un mot-clé à une file WHEN un email contenant ce mot-clé uniquement dans le corps crée une requête THEN la requête est affectée à la même file correspondante.",
+            "GIVEN un email sans aucun mot-clé reconnu WHEN la requête est créée THEN elle est affectée à la file par défaut de qualification."
+          ],
+          "sf_objects": ["Case", "Group"],
+          "sf_fields": ["Case.Subject", "Case.Description", "Case.Origin", "Case.OwnerId"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-007-02",
+          "title": "Disposer d'une catégorie de requête cohérente avec la file de routage",
+          "actor": "Agent du support",
+          "trigger": "Une requête est routée automatiquement vers une file à partir des mots-clés de l'email",
+          "main_flow": [
+            "Le système détermine la file cible à partir des mots-clés présents dans l'objet et le corps de l'email.",
+            "Le système identifie la catégorie associée à la règle de routage qui a été appliquée.",
+            "Le système renseigne la catégorie sur la requête en même temps que l'affectation à la file.",
+            "L'agent du support ouvre la requête et voit une catégorie cohérente avec la file dans laquelle il l'a trouvée."
+          ],
+          "alt_flows": [
+            "Aucune règle ne correspond : la catégorie est renseignée avec la valeur « Autre » et la requête reste à qualifier par un agent.",
+            "L'agent change la catégorie manuellement après lecture de la requête : la valeur saisie est conservée et n'est pas écrasée par le routage."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une règle de routage liée à une catégorie WHEN une requête est routée par cette règle THEN Case.Categorie__c est renseigné avec la catégorie associée à la règle.",
+            "GIVEN un email sans mot-clé reconnu WHEN la requête est créée THEN Case.Categorie__c vaut « Autre ».",
+            "GIVEN une requête déjà catégorisée automatiquement WHEN un agent modifie la catégorie THEN la valeur saisie par l'agent est conservée."
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Case.Categorie__c", "Case.Subject", "Case.Description", "Case.OwnerId"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-008",
+      "use_cases": [
+        {
+          "id": "UC-008-01",
+          "title": "Voir ma requête orientée vers l'équipe adaptée à mon offre",
+          "actor": "Client titulaire d'une offre",
+          "trigger": "Une requête est créée par email pour un client rattaché à un compte (Account) ayant une offre",
+          "main_flow": [
+            "Le système crée la requête et la rattache au compte du client via Case.AccountId.",
+            "Le système lit l'offre du client dans Account.Offre__c.",
+            "Le système combine l'offre du client avec les mots-clés de l'email pour sélectionner la file de routage.",
+            "Le système affecte la requête à la file correspondant à cette combinaison offre et mots-clés.",
+            "L'agent de la file voit la requête avec le compte et l'offre du client."
+          ],
+          "alt_flows": [
+            "La requête n'est rattachée à aucun compte : le routage s'appuie uniquement sur les mots-clés.",
+            "L'offre du compte est vide ou ne correspond à aucune règle : le routage s'appuie uniquement sur les mots-clés."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un compte dont l'offre est associée à une file dédiée et un email contenant un mot-clé reconnu WHEN la requête est créée THEN elle est affectée à la file correspondant à l'offre et au mot-clé.",
+            "GIVEN deux clients d'offres différentes envoyant un email avec le même mot-clé WHEN les requêtes sont créées THEN chacune est routée selon l'offre de son client.",
+            "GIVEN une requête sans compte rattaché WHEN elle est créée THEN elle est routée uniquement selon les mots-clés."
+          ],
+          "sf_objects": ["Case", "Account", "Group"],
+          "sf_fields": ["Case.AccountId", "Case.OwnerId", "Case.Subject", "Case.Description", "Account.Offre__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-008-02",
+          "title": "Faire traiter ma requête avec une priorité adaptée à mon offre",
+          "actor": "Responsable du support",
+          "trigger": "Une requête est créée pour un client dont le compte porte une offre",
+          "main_flow": [
+            "Le système lit l'offre du compte rattaché à la requête dans Account.Offre__c.",
+            "Le système détermine la priorité à appliquer à partir de l'offre du client et des mots-clés de l'email.",
+            "Le système renseigne Case.Priority avec la priorité déterminée.",
+            "Les agents voient la requête classée selon cette priorité dans la file."
+          ],
+          "alt_flows": [
+            "Aucune règle de priorité ne s'applique : la priorité par défaut « Medium » est conservée.",
+            "La requête n'est rattachée à aucun compte : la priorité est déterminée uniquement à partir des mots-clés, sinon la priorité par défaut est conservée."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une offre associée à une priorité haute WHEN une requête est créée pour un compte de cette offre THEN Case.Priority est positionnée à la priorité haute.",
+            "GIVEN un compte dont l'offre n'est associée à aucune règle de priorité WHEN une requête est créée THEN Case.Priority conserve la valeur par défaut.",
+            "GIVEN une requête sans compte rattaché WHEN elle est créée THEN la priorité est déterminée sans tenir compte de l'offre."
+          ],
+          "sf_objects": ["Case", "Account"],
+          "sf_fields": ["Case.Priority", "Case.AccountId", "Account.Offre__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

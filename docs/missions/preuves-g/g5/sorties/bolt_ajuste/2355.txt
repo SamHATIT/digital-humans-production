@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-021",
+      "use_cases": [
+        {
+          "id": "UC-021-01",
+          "title": "Classer et prioriser une requête client via le modèle de prompt dédié",
+          "actor": "Agent IA",
+          "trigger": "Une requête client est créée dans le système",
+          "main_flow": [
+            "Le modèle de prompt dédié analyse le contenu de la requête client",
+            "Le modèle attribue une catégorie à la requête selon les critères définis",
+            "Le modèle estime le niveau de priorité de la requête",
+            "Le résultat de la classification et de l'estimation de priorité est retourné au système"
+          ],
+          "alt_flows": [
+            "Si le contenu de la requête est ambigu, le modèle applique la catégorie par défaut",
+            "Si les données d'entrée sont incomplètes, le modèle retourne une erreur de traitement"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête client contenant un contenu textuel WHEN le modèle de prompt dédié est exécuté THEN la requête est classée dans une catégorie appropriée",
+            "GIVEN une requête client WHEN le modèle de prompt dédié est exécuté THEN une priorité est estimée et attribuée à la requête"
+          ],
+          "sf_objects": [
+            "Case",
+            "PromptTemplate"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Case.Category__c",
+            "Case.Priority"
+          ],
+          "sf_automation": [
+            "PromptTemplate"
+          ]
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-022",
+      "use_cases": [
+        {
+          "id": "UC-022-01",
+          "title": "Rechercher des articles de connaissance pour répondre à une requête",
+          "actor": "Agent IA",
+          "trigger": "L'agent IA doit répondre à une requête client",
+          "main_flow": [
+            "L'agent IA invoque l'action de recherche d'articles de connaissance",
+            "L'action recherche des articles pertinents dans la base de connaissances",
+            "L'agent IA récupère les articles de connaissance correspondants",
+            "L'agent IA utilise les informations des articles pour formuler sa réponse"
+          ],
+          "alt_flows": [
+            "Si aucun article de connaissance n'est trouvé, l'agent IA signale l'absence de contenu",
+            "Si la recherche échoue, l'agent IA retourne une erreur technique"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête client WHEN l'agent IA invoque l'action de recherche THEN des articles de connaissance pertinents sont retournés",
+            "GIVEN une requête client WHEN l'agent IA utilise les articles de connaissance THEN la réponse proposée s'appuie sur le contenu des articles"
+          ],
+          "sf_objects": [
+            "Knowledge",
+            "Case"
+          ],
+          "sf_fields": [
+            "Knowledge.Title",
+            "Knowledge.Body",
+            "Knowledge.Language",
+            "Case.Subject",
+            "Case.Description"
+          ],
+          "sf_automation": [
+            "Flow"
+          ]
+        },
+        {
+          "id": "UC-022-02",
+          "title": "Lire l'offre du client pour adapter la réponse",
+          "actor": "Agent IA",
+          "trigger": "L'agent IA doit répondre à une requête client",
+          "main_flow": [
+            "L'agent IA invoque l'action de lecture de l'offre du client",
+            "L'action récupère les détails de l'offre associée au client",
+            "L'agent IA analyse les conditions et les termes de l'offre",
+            "L'agent IA adapte sa réponse en fonction de l'offre du client"
+          ],
+          "alt_flows": [
+            "Si aucune offre n'est associée au client, l'agent IA utilise une réponse standard",
+            "Si l'offre est expirée, l'agent IA signale l'obsolescence de l'offre"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête client WHEN l'agent IA invoque l'action de lecture THEN les détails de l'offre du client sont récupérés",
+            "GIVEN une offre client WHEN l'agent IA analyse l'offre THEN la réponse proposée est adaptée aux conditions de l'offre"
+          ],
+          "sf_objects": [
+            "Opportunity",
+            "Account",
+            "Case"
+          ],
+          "sf_fields": [
+            "Opportunity.Name",
+            "Opportunity.StageName",
+            "Opportunity.CloseDate",
+            "Account.Name",
+            "Case.Subject"
+          ],
+          "sf_automation": [
+            "Flow"
+          ]
+        },
+        {
+          "id": "UC-022-03",
+          "title": "Enregistrer la proposition de réponse sur la requête",
+          "actor": "Agent IA",
+          "trigger": "L'agent IA a formulé une réponse à une requête client",
+          "main_flow": [
+            "L'agent IA invoque l'action d'enregistrement de la proposition de réponse",
+            "L'action associe la proposition de réponse à la requête client",
+            "La proposition de réponse est enregistrée sur la requête",
+            "La requête est mise à jour avec le statut de la proposition"
+          ],
+          "alt_flows": [
+            "Si la requête est déjà fermée, l'enregistrement est refusé",
+            "Si l'action d'enregistrement échoue, une erreur est retournée à l'agent IA"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête client et une proposition de réponse WHEN l'agent IA invoque l'action d'enregistrement THEN la proposition est associée à la requête",
+            "GIVEN une requête client WHEN la proposition de réponse est enregistrée THEN la requête affiche la proposition et son statut"
+          ],
+          "sf_objects": [
+            "Case",
+            "Case__c"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Case.ResponseProposal__c",
+            "Case.Status"
+          ],
+          "sf_automation": [
+            "Flow"
+          ]
+        }
+      ]
+    }
+  ]
+}

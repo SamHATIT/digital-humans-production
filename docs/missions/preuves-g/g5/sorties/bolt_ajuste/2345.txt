@@ -1,0 +1,97 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-009",
+      "use_cases": [
+        {
+          "id": "UC-009-01",
+          "title": "Le client soumet une demande de support et le système calcule le délai de première réponse selon son offre",
+          "actor": "Client",
+          "trigger": "Le client crée une demande de support via le portail",
+          "main_flow": [
+            "Le client soumet une demande de support",
+            "Le système identifie l'offre du client (Free, Pro, Team ou Enterprise)",
+            "Le système calcule le délai de première réponse selon l'offre : Free 72 h ouvrées, Pro 24 h ouvrées, Team 8 h ouvrées, Enterprise 4 h",
+            "Le système stocke le délai calculé sur la demande"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN une demande de support soumise par un client Free WHEN le délai de première réponse est calculé THEN il est de 72 h ouvrées",
+            "GIVEN une demande de support soumise par un client Pro WHEN le délai de première réponse est calculé THEN il est de 24 h ouvrées",
+            "GIVEN une demande de support soumise par un client Enterprise WHEN l'incident est bloquant THEN le délai de première réponse est de 4 h 7j/7"
+          ],
+          "sf_objects": [
+            "Case",
+            "Account"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "Case.FirstResponseDeadline__c",
+            "Account.SubscriptionPlan__c",
+            "Account.IsEnterprise__c"
+          ],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-009-02",
+          "title": "L'agent du support vérifie le respect du délai de première réponse avant de traiter la demande",
+          "actor": "Agent du support",
+          "trigger": "L'agent du support ouvre une demande de support pour traitement",
+          "main_flow": [
+            "L'agent du support ouvre la demande de support",
+            "Le système affiche le délai de première réponse calculé",
+            "L'agent du support vérifie si le délai est respecté",
+            "L'agent du support traite la demande dans le délai imparti"
+          ],
+          "alt_flows": [
+            "Si le délai est dépassé : l'agent du support escalade la demande selon la procédure d'escalade"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une demande de support dont le délai de première réponse est dépassé WHEN l'agent du support l'ouvre THEN une notification d'escalade est affichée"
+          ],
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case.FirstResponseDeadline__c",
+            "Case.Status",
+            "Case.EscalationLevel__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-010",
+      "use_cases": [
+        {
+          "id": "UC-010-01",
+          "title": "L'administrateur configure les heures ouvrées et le calendrier pour le calcul des délais de première réponse",
+          "actor": "Administrateur",
+          "trigger": "L'administrateur accède à la configuration des heures ouvrées",
+          "main_flow": [
+            "L'administrateur définit les plages horaires ouvrées",
+            "L'administrateur définit les jours ouvrés",
+            "L'administrateur définit les jours fériés",
+            "L'administrateur active le calendrier 7j/7 pour les incidents bloquants Enterprise"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN des heures ouvrées définies WHEN un calcul de délai est effectué THEN les heures non ouvrées sont exclues",
+            "GIVEN un calendrier 7j/7 activé pour Enterprise WHEN un incident bloquant est créé THEN le délai de 4 h s'applique 7j/7"
+          ],
+          "sf_objects": [
+            "BusinessHours",
+            "Holiday"
+          ],
+          "sf_fields": [
+            "BusinessHours.Name",
+            "BusinessHours.IsActive",
+            "Holiday.HolidayDate"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    }
+  ]
+}

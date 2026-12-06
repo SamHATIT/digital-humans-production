@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-005",
+      "use_cases": [
+        {
+          "id": "UC-005-01",
+          "title": "Snapshot Offer on Request Creation",
+          "actor": "Business User",
+          "trigger": "Request record creation",
+          "main_flow": [
+            "User creates a new Request record.",
+            "System triggers an after-create Flow on the Request object.",
+            "Flow reads the current Offer value from the related Account record.",
+            "Flow populates the Request's Offer field with the Account's Offer value.",
+            "Flow saves the Request record."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Account has an Offer value populated.",
+            "WHEN: A Request is created related to that Account.",
+            "THEN: The Request's Offer field is populated with the Account's Offer value at creation time."
+          ],
+          "sf_objects": ["Request__c", "Account"],
+          "sf_fields": ["Request__c.Offer__c", "Account.Offer__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-006",
+      "use_cases": [
+        {
+          "id": "UC-006-01",
+          "title": "Define Support Queue Picklist Values",
+          "actor": "System Administrator",
+          "trigger": "Data Model Configuration",
+          "main_flow": [
+            "Administrator navigates to the Case object fields.",
+            "Administrator edits the Queue field (picklist).",
+            "Administrator adds four values: 'Facturation et crédits', 'Incident technique', 'Question produit', 'Demande commerciale'.",
+            "Administrator saves the field configuration."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Case object exists with a Queue field.",
+            "WHEN: Administrator configures the picklist.",
+            "THEN: The four specified queue values are available for selection."
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Case.Queue__c"],
+          "sf_automation": "None"
+        }
+      ]
+    }
+  ]
+}

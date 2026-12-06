@@ -1,0 +1,175 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-027",
+      "use_cases": [
+        {
+          "id": "UC-027-01",
+          "title": "Configure Knowledge Base Article Translation Workflow",
+          "actor": "Knowledge Manager",
+          "trigger": "New French knowledge article is created and requires English translation for anglophone clients",
+          "main_flow": [
+            "Knowledge Manager creates a new Knowledge Article in French using the French language template",
+            "Knowledge Manager marks the article as 'Translation Required' using the custom status field",
+            "System creates a related Knowledge Article Translation record linking the French source to the English target",
+            "Translator opens the English translation record and enters the translated content",
+            "Translator marks the translation as 'Complete' and links it back to the source article",
+            "Knowledge Manager publishes the English article for anglophone client consumption"
+          ],
+          "alt_flows": [
+            "If the French article is updated, the system flags the linked English translation as 'Outdated' for review",
+            "If no translator is available, the article remains in 'Translation Required' status and is queued for review"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "A French knowledge article exists in the system",
+            "WHEN": "A translation workflow is initiated for an anglophone audience",
+            "THEN": "An English translation record is created, populated, and published successfully"
+          },
+          "sf_objects": [
+            "Knowledge__kav",
+            "KnowledgeArticleTranslation__c"
+          ],
+          "sf_fields": [
+            "Knowledge__kav.Language__c",
+            "Knowledge__kav.Status__c",
+            "KnowledgeArticleTranslation__c.SourceArticleId__c",
+            "KnowledgeArticleTranslation__c.TargetLanguage__c",
+            "KnowledgeArticleTranslation__c.TranslationStatus__c"
+          ],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-027-02",
+          "title": "Configure Email Template Language Fallback Logic",
+          "actor": "Salesforce Administrator",
+          "trigger": "A support agent attempts to send an email template to a client with a specific language preference",
+          "main_flow": [
+            "System checks the client's language preference stored on the Account record",
+            "If the client's language is French, the system selects the French email template",
+            "If the client's language is English or any other language, the system selects the English email template",
+            "If no specific language is found on the Account, the system defaults to the French template as the primary language",
+            "The selected email template is populated with merge fields and sent to the client",
+            "The system logs the template language used in the Email Message record for reporting"
+          ],
+          "alt_flows": [
+            "If the French template is missing, the system falls back to the English template and logs a warning",
+            "If the client language is neither French nor English, the system defaults to French"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An Account record with a language preference exists",
+            "WHEN": "An email is sent using a template with language fallback logic",
+            "THEN": "The correct language template is selected based on client preference or default fallback"
+          },
+          "sf_objects": [
+            "Account",
+            "EmailTemplate",
+            "EmailMessage"
+          ],
+          "sf_fields": [
+            "Account.Language__c",
+            "EmailTemplate.Language__c",
+            "EmailMessage.TemplateLanguageUsed__c"
+          ],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-027-03",
+          "title": "Configure Client Language Preference on Account",
+          "actor": "Support Agent",
+          "trigger": "A new client is onboarded or an existing client's language preference needs to be updated",
+          "main_flow": [
+            "Support Agent opens the Account record for the client",
+            "Agent selects the client's preferred language from the Language picklist (French or English)",
+            "Agent saves the Account record to persist the language preference",
+            "System validates that the selected language is supported for knowledge articles and email templates",
+            "System updates the Account record with the selected language value",
+            "System confirms the update with a success message to the agent"
+          ],
+          "alt_flows": [
+            "If the selected language is not supported, the system displays an error message and prevents saving",
+            "If the language field is left blank, the system defaults to French as the primary language"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An Account record exists for a client",
+            "WHEN": "A language preference is selected and saved",
+            "THEN": "The Account record is updated with the selected language and validated for support"
+          },
+          "sf_objects": [
+            "Account"
+          ],
+          "sf_fields": [
+            "Account.Language__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-028",
+      "use_cases": [
+        {
+          "id": "UC-028-01",
+          "title": "Protect Existing Lead Qualification Data from Modification",
+          "actor": "Salesforce Administrator",
+          "trigger": "An attempt is made to update the Lead Score or Lead Tier on an existing Lead record",
+          "main_flow": [
+            "System identifies that the Lead record already exists in the system",
+            "System checks if the Lead Score or Lead Tier fields are being modified",
+            "If modifications are detected, the system prevents the update and displays an error message",
+            "System informs the user that existing lead qualification data cannot be modified by the project",
+            "System allows the update only if the Lead record is newly created (does not exist yet)",
+            "System logs the attempted modification attempt for audit purposes"
+          ],
+          "alt_flows": [
+            "If the Lead record is new, the system allows the qualification data to be set normally",
+            "If the modification is attempted via Data Loader or API, the system rejects the update at the platform level"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An existing Lead record with qualification data exists",
+            "WHEN": "An attempt is made to modify the Lead Score or Lead Tier",
+            "THEN": "The modification is blocked and an error message is displayed"
+          },
+          "sf_objects": [
+            "Lead"
+          ],
+          "sf_fields": [
+            "Lead.Score__c",
+            "Lead.Tier__c"
+          ],
+          "sf_automation": "Validation Rule"
+        },
+        {
+          "id": "UC-028-02",
+          "title": "Prevent Lead Qualification Overwrite via Integration",
+          "actor": "Integration Administrator",
+          "trigger": "An external system attempts to update Lead Score or Lead Tier via API or Data Loader",
+          "main_flow": [
+            "Integration request is received by Salesforce to update Lead qualification fields",
+            "System checks if the Lead record already exists in the database",
+            "If the Lead exists, the system rejects the update to Score__c and Tier__c fields",
+            "System allows the update only for non-qualification fields on existing Leads",
+            "System allows full updates including qualification fields only for new Lead records",
+            "System returns an error response to the external system indicating the restriction"
+          ],
+          "alt_flows": [
+            "If the integration is marked as 'Initial Load' mode, the system allows qualification data to be set",
+            "If the Lead record does not exist, the system creates it with the provided qualification data"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An external integration attempts to update Lead qualification fields",
+            "WHEN": "The Lead record already exists in Salesforce",
+            "THEN": "The update to Score__c and Tier__c is rejected and an error is returned"
+          },
+          "sf_objects": [
+            "Lead"
+          ],
+          "sf_fields": [
+            "Lead.Score__c",
+            "Lead.Tier__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

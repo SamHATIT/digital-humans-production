@@ -1,0 +1,2 @@
+Copie de docs/missions/preuves-f3/essais/sorties/olivia/<id>.(opus.txt|bolt.txt|bolt.meta.json), branche f3/routeur-par-tache, commit b9b639df5c26490a232e6565ff5650c7a8042eb8.
+opus = réponse d'Opus 5.5 du 05/12 (exécution 196, référence) ; bolt = rejeu F3 sur Bolt, prompt système d'origine (« brut »).

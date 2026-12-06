@@ -1,0 +1,221 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-013",
+      "use_cases": [
+        {
+          "id": "UC-013-01",
+          "title": "Créer un article de base de connaissances sur la création de compte",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter la procédure de création de compte dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Création de compte'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur la création de compte THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-02",
+          "title": "Créer un article de base de connaissances sur le consentement et le RGPD",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter la procédure de consentement et RGPD dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Consentement et RGPD'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur le consentement et le RGPD THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-03",
+          "title": "Créer un article de base de connaissances sur l'achat de crédits",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter la procédure d'achat de crédits dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Achat de crédits'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur l'achat de crédits THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-04",
+          "title": "Créer un article de base de connaissances sur la lecture d'un SDS",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter la procédure de lecture d'un SDS dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Lecture d'un SDS'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur la lecture d'un SDS THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-05",
+          "title": "Créer un article de base de connaissances sur le lancement d'un BUILD sur sandbox",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter la procédure de lancement d'un BUILD sur sandbox dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Lancement d'un BUILD sur sandbox'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur le lancement d'un BUILD sur sandbox THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-013-06",
+          "title": "Créer un article de base de connaissances sur les limites de l'offre Free",
+          "actor": "Utilisateur métier",
+          "trigger": "L'utilisateur métier souhaite documenter les limites de l'offre Free dans la base de connaissances",
+          "main_flow": [
+            "L'utilisateur métier accède à l'application Knowledge Base",
+            "L'utilisateur métier sélectionne le thème 'Limites de l'offre Free'",
+            "L'utilisateur métier saisit le contenu de l'article en français",
+            "L'utilisateur métier publie l'article",
+            "L'article est visible dans la base de connaissances"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN un utilisateur métier authentifié WHEN il publie un article sur les limites de l'offre Free THEN l'article est publié et visible dans la base de connaissances"
+          ],
+          "sf_objects": [
+            "Knowledge__c",
+            "KnowledgeCategory__c"
+          ],
+          "sf_fields": [
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "Knowledge__c:Category__c",
+            "Knowledge__c:Language__c",
+            "Knowledge__c:IsPublished__c"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-014",
+      "use_cases": [
+        {
+          "id": "UC-014-01",
+          "title": "Suggérer des articles de base de connaissances pertinents sur la requête",
+          "actor": "Agent du support",
+          "trigger": "L'agent du support consulte une requête client et souhaite accéder aux articles de base de connaissances pertinents",
+          "main_flow": [
+            "L'agent du support ouvre la requête client",
+            "Le système analyse le contenu de la requête",
+            "Le système affiche les articles de base de connaissances pertinents directement sur la requête",
+            "L'agent du support sélectionne un article suggéré pour le consulter",
+            "L'agent du support utilise l'article pour répondre au client"
+          ],
+          "alt_flows": [
+            "Si aucun article pertinent n'est trouvé, le système affiche un message indiquant qu'aucun article n'est disponible"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête client contenant du texte WHEN l'agent du support ouvre la requête THEN des articles de base de connaissances pertinents sont suggérés directement sur la requête"
+          ],
+          "sf_objects": [
+            "Case",
+            "Knowledge__c",
+            "KnowledgeSuggestion__c"
+          ],
+          "sf_fields": [
+            "Case:Subject",
+            "Case:Description",
+            "Knowledge__c:Title__c",
+            "Knowledge__c:Content__c",
+            "KnowledgeSuggestion__c:Case__c",
+            "KnowledgeSuggestion__c:Knowledge__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

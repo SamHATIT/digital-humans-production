@@ -1,0 +1,127 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-025",
+      "use_cases": [
+        {
+          "id": "UC-025-01",
+          "title": "Un agent de support traite une requête",
+          "actor": "Agent de support",
+          "trigger": "L'agent de support sélectionne une requête dans sa liste de tâches pour la traiter.",
+          "main_flow": [
+            "L'agent de support accède à l'objet Requête et consulte les détails de la requête sélectionnée.",
+            "L'agent de support vérifie qu'il dispose des droits de lecture et d'écriture sur la requête via son profil ou sa permission set.",
+            "L'agent de support modifie le statut, ajoute un commentaire ou assigne la requête à un autre agent si nécessaire.",
+            "L'agent de support enregistre les modifications pour clôturer ou faire progresser la requête."
+          ],
+          "alt_flows": [
+            "Si la requête est verrouillée par un autre utilisateur, l'agent de support ne peut pas modifier les données et un message d'erreur s'affiche."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un agent de support authentifié, WHEN il ouvre une requête, THEN il peut consulter et modifier les champs de la requête.",
+            "GIVEN un agent de support, WHEN il enregistre une modification sur une requête, THEN la modification est persistée et le statut est mis à jour."
+          ],
+          "sf_objects": [
+            "Requete__c"
+          ],
+          "sf_fields": [
+            "Statut__c",
+            "Commentaire__c",
+            "Assigne_a__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-025-02",
+          "title": "Le responsable du support gère les requêtes de son équipe",
+          "actor": "Responsable du support",
+          "trigger": "Le responsable du support accède à la liste des requêtes pour superviser l'activité de son équipe.",
+          "main_flow": [
+            "Le responsable du support consulte la liste de toutes les requêtes, quelle que soit leur catégorie.",
+            "Le responsable du support vérifie les droits d'accès sur chaque requête pour s'assurer qu'il peut traiter ou réassignée toute demande.",
+            "Le responsable du support modifie le statut, la priorité ou l'assignation d'une requête pour gérer la charge de travail de l'équipe."
+          ],
+          "alt_flows": [
+            "Si une requête est en statut 'En cours' et qu'un agent est assigné, le responsable peut réassignée la requête à un autre agent."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un responsable du support authentifié, WHEN il consulte la liste des requêtes, THEN il voit toutes les requêtes sans restriction de catégorie.",
+            "GIVEN un responsable du support, WHEN il modifie une requête, THEN la modification est enregistrée et visible pour toute l'équipe."
+          ],
+          "sf_objects": [
+            "Requete__c"
+          ],
+          "sf_fields": [
+            "Statut__c",
+            "Priorite__c",
+            "Assigne_a__c",
+            "Categorie__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-025-03",
+          "title": "Un commercial consulte une requête de catégorie Demande commerciale",
+          "actor": "Commercial",
+          "trigger": "Un commercial accède à la liste des requêtes pour consulter les demandes de sa catégorie.",
+          "main_flow": [
+            "Le commercial accède à l'objet Requête et filtre ou consulte la liste des requêtes.",
+            "Le système affiche uniquement les requêtes dont la catégorie est 'Demande commerciale'.",
+            "Le commercial consulte les détails de la requête sélectionnée en mode lecture seule."
+          ],
+          "alt_flows": [
+            "Si le commercial tente de modifier une requête, le système bloque la modification et affiche un message d'accès refusé."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un commercial authentifié, WHEN il consulte la liste des requêtes, THEN il voit uniquement les requêtes de catégorie 'Demande commerciale'.",
+            "GIVEN un commercial, WHEN il tente de modifier une requête, THEN le système refuse la modification et affiche un message d'accès refusé."
+          ],
+          "sf_objects": [
+            "Requete__c"
+          ],
+          "sf_fields": [
+            "Categorie__c",
+            "Statut__c",
+            "Sujet__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-026",
+      "use_cases": [
+        {
+          "id": "UC-026-01",
+          "title": "Une requête clôturée est conservée 3 ans puis anonymisée",
+          "actor": "Responsable du support",
+          "trigger": "Une requête passe en statut 'Clôturée' et le processus de conservation RGPD est déclenché.",
+          "main_flow": [
+            "Le système détecte le changement de statut de la requête vers 'Clôturée'.",
+            "Le système stocke la requête et ses données personnelles dans une archive sécurisée pour une durée de 3 ans.",
+            "Après 3 ans, le système anonymise automatiquement les données personnelles de la requête.",
+            "La requête anonymisée est conservée pour des fins de reporting ou d'audit."
+          ],
+          "alt_flows": [
+            "Si la requête est rouverte avant la fin du délai de 3 ans, le compteur de conservation est réinitialisé."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête clôturée, WHEN le système détecte le statut 'Clôturée', THEN la requête est archivée pour 3 ans.",
+            "GIVEN une requête archivée depuis 3 ans, WHEN la période expire, THEN les données personnelles sont anonymisées automatiquement."
+          ],
+          "sf_objects": [
+            "Requete__c",
+            "ArchiveRGPD__c"
+          ],
+          "sf_fields": [
+            "Statut__c",
+            "DateCloture__c",
+            "DonneesPersonnelles__c",
+            "DateAnonymisation__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-019",
+      "use_cases": [
+        {
+          "id": "UC-019-01",
+          "title": "Generate Case Summary Prompt for Human Agent",
+          "actor": "Customer Support Agent",
+          "trigger": "Agent opens a Case record in the Service Console",
+          "main_flow": [
+            "Agent selects the Case record requiring a summary.",
+            "Agent clicks the 'Generate Summary' action on the Case page layout.",
+            "Prompt Builder retrieves the Case subject, description, and related Account history.",
+            "LLM generates a concise summary of the customer request and history.",
+            "System displays the summary in a dedicated text area on the Case record."
+          ],
+          "alt_flows": [
+            "If Account history is missing, the summary includes only Case details."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: A Case record with related Account data exists.",
+            "WHEN: The agent triggers the summary generation action.",
+            "THEN: A summary of the request and customer history is displayed."
+          ],
+          "sf_objects": ["Case", "Account"],
+          "sf_fields": ["Case:Subject__c", "Case:Description__c", "Account:CustomerHistory__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-019-02",
+          "title": "Generate Case Summary Prompt for AI Agent",
+          "actor": "AI Agent (Einstein Bot)",
+          "trigger": "AI Agent initiates a conversation with a customer",
+          "main_flow": [
+            "AI Agent receives a customer message.",
+            "Prompt Builder fetches the current Case context and Account history.",
+            "LLM generates a contextual summary for the AI to maintain conversation continuity.",
+            "AI Agent uses the summary to respond to the customer."
+          ],
+          "alt_flows": [
+            "If no Case is linked, the AI uses generic customer profile data."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: An active conversation session exists.",
+            "WHEN: The AI Agent requires context to respond.",
+            "THEN: A summary of the case and history is provided to the AI."
+          ],
+          "sf_objects": ["Case", "Account"],
+          "sf_fields": ["Case:Subject__c", "Account:InteractionHistory__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-020",
+      "use_cases": [
+        {
+          "id": "UC-020-01",
+          "title": "Generate Brand-Tone Response (French Default)",
+          "actor": "Customer Support Agent",
+          "trigger": "Agent needs to respond to a customer inquiry in French",
+          "main_flow": [
+            "Agent selects the 'Draft Response' action on the Case record.",
+            "Prompt Builder applies the Digital·Humans brand tone guidelines.",
+            "LLM drafts the response in French based on the case details.",
+            "Agent reviews and edits the drafted response.",
+            "Agent sends the response to the customer."
+          ],
+          "alt_flows": [
+            "If the agent modifies the tone, the system saves the preference for future prompts."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: A Case record exists and the agent is drafting a response.",
+            "WHEN: The agent triggers the response generation in French.",
+            "THEN: The response is drafted in French using the Digital·Humans brand tone."
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Case:Subject__c", "Case:Description__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-020-02",
+          "title": "Generate Brand-Tone Response (English for Anglophone)",
+          "actor": "Customer Support Agent",
+          "trigger": "Agent needs to respond to a customer inquiry in English",
+          "main_flow": [
+            "Agent selects the 'Draft Response' action and sets language to English.",
+            "Prompt Builder applies the Digital·Humans brand tone guidelines.",
+            "LLM drafts the response in English based on the case details.",
+            "Agent reviews and edits the drafted response.",
+            "Agent sends the response to the customer."
+          ],
+          "alt_flows": [
+            "If the customer's language is detected as English automatically, the system defaults to English."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: A Case record exists and the agent is drafting a response.",
+            "WHEN: The agent triggers the response generation in English.",
+            "THEN: The response is drafted in English using the Digital·Humans brand tone."
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Case:Subject__c", "Case:Description__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

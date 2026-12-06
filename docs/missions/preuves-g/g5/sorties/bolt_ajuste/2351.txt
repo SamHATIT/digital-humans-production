@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-017",
+      "use_cases": [
+        {
+          "id": "UC-017-01",
+          "title": "L'agent IA refuse toute promesse de remboursement, de geste commercial ou de date de livraison",
+          "actor": "Agent IA",
+          "trigger": "Le client demande un remboursement, un geste commercial ou une date de livraison lors d'une conversation avec l'agent IA",
+          "main_flow": [
+            "L'agent IA reçoit la demande du client concernant un remboursement, un geste commercial ou une date de livraison",
+            "L'agent IA évalue la demande contre les règles contraignantes configurées",
+            "L'agent IA refuse catégoriquement toute promesse de remboursement, de geste commercial ou de date de livraison",
+            "L'agent IA redirige la conversation vers une solution alternative autorisée"
+          ],
+          "alt_flows": [
+            "Si le client insiste sur un remboursement, l'agent IA maintient le refus et ne fait aucune promesse",
+            "Si le client demande une date de livraison, l'agent IA indique qu'il ne peut pas fournir cette information"
+          ],
+          "acceptance_criteria": [
+            "GIVEN un client demande un remboursement à l'agent IA WHEN l'agent IA traite la demande THEN l'agent IA refuse catégoriquement toute promesse de remboursement",
+            "GIVEN un client demande un geste commercial à l'agent IA WHEN l'agent IA traite la demande THEN l'agent IA refuse catégoriquement toute promesse de geste commercial",
+            "GIVEN un client demande une date de livraison à l'agent IA WHEN l'agent IA traite la demande THEN l'agent IA refuse catégoriquement toute promesse de date de livraison"
+          ],
+          "sf_objects": [
+            "AgentScript",
+            "AgentScriptTopic",
+            "AgentScriptRule"
+          ],
+          "sf_fields": [
+            "AgentScriptRule.RuleType__c",
+            "AgentScriptRule.Action__c",
+            "AgentScriptRule.Condition__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-018",
+      "use_cases": [
+        {
+          "id": "UC-018-01",
+          "title": "L'agent IA gère les quatre sujets avec des règles de passage explicites",
+          "actor": "Agent IA",
+          "trigger": "Le client initie une conversation nécessitant un sujet parmi facturation, incident technique, question produit ou demande commerciale",
+          "main_flow": [
+            "L'agent IA identifie le sujet de la demande du client parmi les quatre sujets définis",
+            "L'agent IA active le sujet approprié (facturation, incident technique, question produit ou demande commerciale)",
+            "L'agent IA applique les règles explicites de passage d'un sujet à l'autre selon le contexte de la conversation",
+            "L'agent IA reste dans le sujet actif jusqu'à résolution ou passage à un autre sujet selon les règles définies"
+          ],
+          "alt_flows": [
+            "Si la demande ne correspond à aucun des quatre sujets, l'agent IA redirige vers le sujet le plus proche",
+            "Si le client change de sujet pendant la conversation, l'agent IA applique la règle de passage correspondante"
+          ],
+          "acceptance_criteria": [
+            "GIVEN un client demande une question sur la facturation WHEN l'agent IA traite la demande THEN l'agent IA active le sujet facturation",
+            "GIVEN un client signale un incident technique WHEN l'agent IA traite la demande THEN l'agent IA active le sujet incident technique",
+            "GIVEN un client pose une question produit WHEN l'agent IA traite la demande THEN l'agent IA active le sujet question produit",
+            "GIVEN un client fait une demande commerciale WHEN l'agent IA traite la demande THEN l'agent IA active le sujet demande commerciale"
+          ],
+          "sf_objects": [
+            "AgentScript",
+            "AgentScriptTopic",
+            "AgentScriptTransitionRule"
+          ],
+          "sf_fields": [
+            "AgentScriptTopic.TopicName__c",
+            "AgentScriptTransitionRule.FromTopic__c",
+            "AgentScriptTransitionRule.ToTopic__c",
+            "AgentScriptTransitionRule.Condition__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

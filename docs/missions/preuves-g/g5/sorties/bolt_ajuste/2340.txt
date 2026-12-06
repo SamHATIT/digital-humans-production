@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-003",
+      "use_cases": [
+        {
+          "id": "UC-003-01",
+          "title": "L'agent du support conserve les pièces jointes de l'email entrant sur la requête créée",
+          "actor": "Agent du support",
+          "trigger": "L'agent du support crée une requête à partir d'un email entrant contenant des pièces jointes",
+          "main_flow": [
+            "L'agent du support sélectionne l'email entrant dans l'interface de gestion des emails",
+            "L'agent du support déclenche la création de la requête depuis l'email",
+            "Le système conserve les pièces jointes de l'email sur l'enregistrement de la requête",
+            "L'agent du support accède aux pièces jointes depuis la fiche de la requête créée"
+          ],
+          "alt_flows": [
+            "Si l'email ne contient pas de pièce jointe, la requête est créée sans fichier joint",
+            "Si l'email contient plusieurs pièces jointes, toutes sont conservées sur la requête"
+          ],
+          "acceptance_criteria": [
+            "GIVEN un email entrant avec pièce jointe WHEN la requête est créée THEN la pièce jointe est liée à la requête",
+            "GIVEN une requête créée depuis un email avec pièce jointe WHEN l'agent consulte la requête THEN les pièces jointes sont accessibles depuis la fiche de la requête"
+          ],
+          "sf_objects": [
+            "EmailMessage",
+            "Attachment",
+            "Case"
+          ],
+          "sf_fields": [
+            "EmailMessage:Attachments",
+            "Case:Attachments"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-004",
+      "use_cases": [
+        {
+          "id": "UC-004-01",
+          "title": "L'agent du support saisit les informations obligatoires lors de la création d'une requête",
+          "actor": "Agent du support",
+          "trigger": "L'agent du support crée une nouvelle requête",
+          "main_flow": [
+            "L'agent du support sélectionne la catégorie de la requête",
+            "L'agent du support saisit l'offre du client au moment de la demande",
+            "L'agent du support définit la priorité de la requête",
+            "L'agent du support saisit l'identifiant du projet Digital·Humans concerné",
+            "L'agent du support indique le statut de la réponse proposée par l'agent",
+            "Le système valide la présence de toutes les informations obligatoires avant l'enregistrement"
+          ],
+          "alt_flows": [
+            "Si un champ obligatoire est vide, le système empêche l'enregistrement et affiche un message d'erreur",
+            "Si l'identifiant du projet Digital·Humans est saisi en format incorrect, le système refuse l'enregistrement"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête en cours de création WHEN tous les champs obligatoires sont saisis THEN l'enregistrement est autorisé",
+            "GIVEN une requête en cours de création WHEN un champ obligatoire est vide THEN l'enregistrement est bloqué avec message d'erreur"
+          ],
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case:Category__c",
+            "Case:ClientOffer__c",
+            "Case:Priority__c",
+            "Case:DigitalHumansProjectId__c",
+            "Case:AgentResponseStatus__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

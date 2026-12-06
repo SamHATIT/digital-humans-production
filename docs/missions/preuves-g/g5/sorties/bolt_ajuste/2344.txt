@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-007",
+      "use_cases": [
+        {
+          "id": "UC-007-01",
+          "title": "Router automatiquement une requête vers la bonne file selon les mots-clés de l'objet et du corps de l'email",
+          "actor": "Utilisateur métier",
+          "trigger": "Création d'une requête via email avec un objet et un corps contenant des mots-clés",
+          "main_flow": [
+            "L'utilisateur crée une requête en envoyant un email avec un objet et un corps contenant des mots-clés spécifiques.",
+            "Le système analyse automatiquement l'objet et le corps de l'email pour identifier les mots-clés pertinents.",
+            "Le système route la requête vers la file appropriée en fonction des mots-clés détectés.",
+            "Le système assigne la catégorie correspondante à la requête en fonction des mots-clés identifiés."
+          ],
+          "alt_flows": [
+            "Si aucun mot-clé n'est détecté, la requête est routée vers la file par défaut et la catégorie est laissée vide ou assignée à la catégorie par défaut."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un email avec un objet et un corps contenant des mots-clés spécifiques, WHEN la requête est créée, THEN la requête est routée vers la file correspondante et la catégorie est assignée en fonction des mots-clés."
+          ],
+          "sf_objects": ["Case", "EmailMessage"],
+          "sf_fields": ["Case.Subject", "Case.Description", "Case.Category__c", "Case.RoutingQueue__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-008",
+      "use_cases": [
+        {
+          "id": "UC-008-01",
+          "title": "Router et prioriser une requête en tenant compte de l'offre du client et des mots-clés",
+          "actor": "Utilisateur métier",
+          "trigger": "Création d'une requête pour un client avec une offre spécifique et des mots-clés dans l'objet et le corps de l'email",
+          "main_flow": [
+            "L'utilisateur crée une requête pour un client disposant d'une offre spécifique.",
+            "Le système identifie l'offre du client associée à la requête.",
+            "Le système analyse les mots-clés dans l'objet et le corps de l'email.",
+            "Le système route la requête vers la file appropriée en fonction des mots-clés et de l'offre du client.",
+            "Le système priorise la requête en fonction de l'offre du client et des mots-clés détectés."
+          ],
+          "alt_flows": [
+            "Si l'offre du client n'est pas identifiable, la requête est routée et priorisée uniquement en fonction des mots-clés."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un client avec une offre spécifique et un email contenant des mots-clés, WHEN la requête est créée, THEN la requête est routée vers la file appropriée et priorisée en fonction de l'offre du client et des mots-clés."
+          ],
+          "sf_objects": ["Case", "Account", "Opportunity"],
+          "sf_fields": ["Case.Subject", "Case.Description", "Case.Category__c", "Case.RoutingQueue__c", "Case.Priority", "Account.Offer__c", "Opportunity.StageName"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

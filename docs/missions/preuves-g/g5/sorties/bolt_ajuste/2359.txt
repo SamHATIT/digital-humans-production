@@ -1,0 +1,131 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-027",
+      "use_cases": [
+        {
+          "id": "UC-027-01",
+          "title": "Un agent du support consulte un article de connaissance en français pour répondre à un client francophone",
+          "actor": "Agent du support",
+          "trigger": "Le client francophone pose une question et l'agent recherche la réponse dans la base de connaissances",
+          "main_flow": [
+            "L'agent accède à l'application de gestion de la connaissance (Knowledge) depuis la console Salesforce.",
+            "L'agent sélectionne la langue française dans le sélecteur de langue de l'article de connaissance.",
+            "L'agent recherche l'article par mot-clé ou catégorie.",
+            "L'agent lit l'article en français et transmet la réponse au client."
+          ],
+          "alt_flows": [
+            "Si l'article n'existe pas en français, l'agent affiche la version anglaise en fallback et signale le besoin de traduction au rédacteur."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un article de connaissance publié en français, WHEN l'agent sélectionne la langue française, THEN l'article s'affiche en français.",
+            "GIVEN un client francophone, WHEN l'agent consulte l'article, THEN la réponse fournie est en français."
+          ],
+          "sf_objects": [
+            "Knowledge",
+            "ArticleTranslation",
+            "Language"
+          ],
+          "sf_fields": [
+            "Language__c",
+            "Title__c",
+            "Body__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-027-02",
+          "title": "Un agent du support envoie un email de réponse en français à un client francophone",
+          "actor": "Agent du support",
+          "trigger": "L'agent doit répondre à un client francophone par email après avoir résolu son problème",
+          "main_flow": [
+            "L'agent ouvre le dossier de cas (Case) du client francophone.",
+            "L'agent sélectionne le modèle d'email (Email Template) associé à la résolution du cas.",
+            "Le système pré-remplit le corps de l'email en français depuis le modèle.",
+            "L'agent vérifie le contenu, ajoute les pièces jointes si nécessaire et envoie l'email."
+          ],
+          "alt_flows": [
+            "Si le modèle d'email n'existe pas en français, l'agent utilise le modèle anglais par défaut et traduit le contenu manuellement avant l'envoi."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un modèle d'email en français, WHEN l'agent sélectionne le modèle, THEN le corps de l'email est en français.",
+            "GIVEN un client francophone, WHEN l'email est envoyé, THEN le client reçoit un email en français."
+          ],
+          "sf_objects": [
+            "Case",
+            "EmailTemplate",
+            "EmailMessage"
+          ],
+          "sf_fields": [
+            "Language__c",
+            "Subject",
+            "HtmlBody"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-027-03",
+          "title": "Un agent du support envoie un email de réponse en anglais à un client anglophone",
+          "actor": "Agent du support",
+          "trigger": "L'agent doit répondre à un client anglophone par email après avoir résolu son problème",
+          "main_flow": [
+            "L'agent ouvre le dossier de cas (Case) du client anglophone.",
+            "L'agent sélectionne le modèle d'email (Email Template) associé à la résolution du cas.",
+            "Le système pré-remplit le corps de l'email en anglais depuis le modèle.",
+            "L'agent vérifie le contenu, ajoute les pièces jointes si nécessaire et envoie l'email."
+          ],
+          "alt_flows": [
+            "Si le modèle d'email n'existe pas en anglais, l'agent utilise le modèle français par défaut et traduit le contenu manuellement avant l'envoi."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un modèle d'email en anglais, WHEN l'agent sélectionne le modèle, THEN le corps de l'email est en anglais.",
+            "GIVEN un client anglophone, WHEN l'email est envoyé, THEN le client reçoit un email en anglais."
+          ],
+          "sf_objects": [
+            "Case",
+            "EmailTemplate",
+            "EmailMessage"
+          ],
+          "sf_fields": [
+            "Language__c",
+            "Subject",
+            "HtmlBody"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-028",
+      "use_cases": [
+        {
+          "id": "UC-028-01",
+          "title": "Un commercial crée un nouveau lead sans modifier les leads existants",
+          "actor": "Commercial",
+          "trigger": "Le commercial saisit les informations d'un nouveau prospect dans le formulaire de création de lead",
+          "main_flow": [
+            "Le commercial accède à l'objet Lead depuis la console Salesforce.",
+            "Le commercial clique sur Nouveau pour créer un lead.",
+            "Le commercial remplit les champs obligatoires (nom, email, entreprise, etc.).",
+            "Le commercial enregistre le nouveau lead."
+          ],
+          "alt_flows": [
+            "Si le commercial tente de modifier un lead existant, le système bloque la modification et affiche un message d'erreur indiquant que les leads existants ne peuvent pas être modifiés."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un nouveau lead, WHEN le commercial enregistre le lead, THEN le lead est créé sans affecter les leads existants.",
+            "GIVEN un lead existant, WHEN le commercial tente de modifier le lead, THEN la modification est bloquée par une règle de validation."
+          ],
+          "sf_objects": [
+            "Lead"
+          ],
+          "sf_fields": [
+            "LeadScore__c",
+            "LeadTier__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

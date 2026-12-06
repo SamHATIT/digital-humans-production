@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-011",
+      "use_cases": [
+        {
+          "id": "UC-011-01",
+          "title": "Trigger SLA Warning Alert at 80% Threshold",
+          "actor": "System (Automated Flow)",
+          "trigger": "Case record updated where SLA Deadline is not null and First Response Date is null and elapsed time since Case Created Date reaches 80% of SLA duration.",
+          "main_flow": [
+            "1. Scheduled Flow evaluates all open Cases with a defined SLA Deadline.",
+            "2. Decision element checks if First Response Date is empty and elapsed time >= 80% of SLA duration.",
+            "3. If true, Flow retrieves the Case Owner (Support Manager).",
+            "4. Flow sends an Email Alert to the Support Manager with Case details and remaining SLA time.",
+            "5. Flow logs the alert event in a custom tracking object for audit purposes.",
+            "6. Flow completes without modifying the Case status."
+          ],
+          "alt_flows": [
+            "1. If Case Owner is inactive, send alert to Owner's Manager instead.",
+            "2. If email fails, log error in system log and continue."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Case with SLA Deadline set and no First Response Date.",
+            "WHEN: Time reaches 80% of SLA duration.",
+            "THEN: Support Manager receives an email alert."
+          ],
+          "sf_objects": ["Case", "User", "Custom_Alert_Log__c"],
+          "sf_fields": ["Case:SLA_Deadline__c", "Case:First_Response_Date__c", "Case:CreatedDate", "Case:OwnerId"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-012",
+      "use_cases": [
+        {
+          "id": "UC-012-01",
+          "title": "Escalate Case and Log SLA Breach at 100% Threshold",
+          "actor": "System (Automated Flow)",
+          "trigger": "Case record updated where SLA Deadline is not null and First Response Date is null and elapsed time since Case Created Date reaches 100% of SLA duration.",
+          "main_flow": [
+            "1. Scheduled Flow evaluates all open Cases with a defined SLA Deadline.",
+            "2. Decision element checks if First Response Date is empty and elapsed time >= 100% of SLA duration.",
+            "3. If true, Flow updates Case Status to 'Escalated' and Priority to 'High'.",
+            "4. Flow reassigns Case Owner to the Support Manager queue.",
+            "5. Flow creates a record on the SLA_Breach_Log__c object capturing Case ID, breach time, and reason.",
+            "6. Flow sends a notification email to the Support Manager regarding the escalation."
+          ],
+          "alt_flows": [
+            "1. If Case is already Escalated, skip status update but still log breach.",
+            "2. If Support Manager queue is full, assign to Tier 2 Support."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Case with SLA Deadline set and no First Response Date.",
+            "WHEN: Time reaches 100% of SLA duration.",
+            "THEN: Case is escalated, owner changed, and breach is logged."
+          ],
+          "sf_objects": ["Case", "User", "SLA_Breach_Log__c"],
+          "sf_fields": ["Case:SLA_Deadline__c", "Case:First_Response_Date__c", "Case:Status", "Case:Priority", "Case:OwnerId"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

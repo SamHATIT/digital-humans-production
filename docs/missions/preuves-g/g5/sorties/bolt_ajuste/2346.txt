@@ -1,0 +1,68 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-011",
+      "use_cases": [
+        {
+          "id": "UC-011-01",
+          "title": "Le responsable du support est alerté lorsque 80 % du SLA est écoulé sans première réponse",
+          "actor": "Responsable du support",
+          "trigger": "Le seuil de 80 % du délai de SLA est atteint pour une requête sans première réponse",
+          "main_flow": [
+            "Le système surveille le délai de SLA de la requête depuis sa création.",
+            "Lorsque 80 % du délai est écoulé sans première réponse, le système déclenche l'alerte.",
+            "Le responsable du support reçoit une notification d'alerte.",
+            "Le responsable du support prend connaissance de la situation et intervient."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN une requête sans première réponse, WHEN 80 % du délai de SLA est écoulé, THEN le responsable du support reçoit une alerte."
+          ],
+          "sf_objects": [
+            "Case",
+            "MessagingSessionMetrics"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "Case.FirstResponseTime__c",
+            "MessagingSessionMetrics.MessagingSessionMetricType"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-012",
+      "use_cases": [
+        {
+          "id": "UC-012-01",
+          "title": "La requête est escaladée et le non-respect est tracé lorsque 100 % du SLA est atteint sans première réponse",
+          "actor": "Responsable du support",
+          "trigger": "Le seuil de 100 % du délai de SLA est atteint pour une requête sans première réponse",
+          "main_flow": [
+            "Le système détecte que 100 % du délai de SLA est écoulé sans première réponse.",
+            "La requête est automatiquement escaladée vers le responsable du support.",
+            "Le non-respect du SLA est enregistré et tracé sur la requête.",
+            "Le responsable du support est informé de l'escalade et du non-respect."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN une requête sans première réponse, WHEN 100 % du délai de SLA est atteint, THEN la requête est escaladée et le non-respect est tracé."
+          ],
+          "sf_objects": [
+            "Case",
+            "MessagingSessionMetrics"
+          ],
+          "sf_fields": [
+            "Case.CreatedDate",
+            "Case.FirstResponseTime__c",
+            "Case.EscalationStatus__c",
+            "Case.SLABreach__c",
+            "MessagingSessionMetrics.MessagingSessionMetricType"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

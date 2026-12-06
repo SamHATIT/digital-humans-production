@@ -1,0 +1,129 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-023",
+      "use_cases": [
+        {
+          "id": "UC-023-01",
+          "title": "L'agent humain valide la réponse proposée par l'agent IA",
+          "actor": "Agent du support",
+          "trigger": "L'agent IA propose une réponse à une requête client",
+          "main_flow": [
+            "L'agent humain consulte la réponse proposée par l'agent IA sur la requête",
+            "L'agent humain sélectionne l'une des trois options : acceptée telle quelle, modifiée ou rejetée",
+            "Le système enregistre la décision et le motif éventuel de modification ou de rejet",
+            "La requête est mise à jour avec le statut de validation de la réponse IA"
+          ],
+          "alt_flows": [
+            "Si la réponse est modifiée, l'agent humain saisit le texte modifié avant de confirmer",
+            "Si la réponse est rejetée, l'agent humain saisit le motif du rejet"
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête avec une réponse proposée par l'agent IA, QUAND l'agent humain sélectionne une option de validation, THEN la décision est enregistrée sur la requête",
+            "GIVEN une réponse modifiée, QUAND l'agent humain confirme la modification, THEN le texte modifié est associé à la requête",
+            "GIVEN une réponse rejetée, QUAND l'agent humain saisit un motif de rejet, THEN le motif est enregistré et la requête est routée pour traitement manuel"
+          ],
+          "sf_objects": [
+            "Case",
+            "AIResponseProposal__c"
+          ],
+          "sf_fields": [
+            "Case: AIResponseStatus__c",
+            "Case: AIResponseDecision__c",
+            "Case: AIResponseModifiedText__c",
+            "Case: AIResponseRejectionReason__c",
+            "AIResponseProposal__c: ProposedText__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-024",
+      "use_cases": [
+        {
+          "id": "UC-024-01",
+          "title": "Le responsable Support consulte le tableau de bord des requêtes ouvertes par file et par offre",
+          "actor": "Responsable Support",
+          "trigger": "Ouverture du tableau de bord Support",
+          "main_flow": [
+            "Le tableau de bord affiche le nombre de requêtes ouvertes regroupées par file",
+            "Le tableau de bord affiche le nombre de requêtes ouvertes regroupées par offre",
+            "Le responsable Support filtre les données par période ou par file si nécessaire"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN des requêtes ouvertes dans le système, QUAND le responsable Support ouvre le tableau de bord, THEN les requêtes ouvertes sont affichées par file et par offre",
+            "GIVEN un filtre par file sélectionné, QUAND le responsable Support applique le filtre, THEN seules les requêtes ouvertes de cette file sont affichées"
+          ],
+          "sf_objects": [
+            "Case",
+            "Account",
+            "Product2"
+          ],
+          "sf_fields": [
+            "Case: Status",
+            "Case: AccountId",
+            "Case: ProductId",
+            "Account: File__c",
+            "Product2: Offer__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-02",
+          "title": "Le responsable Support consulte le taux de respect des SLA et le délai moyen de première réponse",
+          "actor": "Responsable Support",
+          "trigger": "Ouverture du tableau de bord Support",
+          "main_flow": [
+            "Le tableau de bord affiche le taux global de respect des SLA",
+            "Le tableau de bord affiche le délai moyen de première réponse",
+            "Le responsable Support compare les indicateurs aux seuils définis"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN des requêtes avec dates de création et de première réponse, QUAND le responsable Support ouvre le tableau de bord, THEN le taux de respect des SLA et le délai moyen de première réponse sont affichés",
+            "GIVEN un seuil de SLA configuré, QUAND le taux de respect est inférieur au seuil, THEN un indicateur d'alerte s'affiche"
+          ],
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case: CreatedDate",
+            "Case: FirstResponseDate__c",
+            "Case: SLADeadline__c",
+            "Case: SLARespected__c"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-024-03",
+          "title": "Le responsable Support consulte le volume par catégorie sur 30 jours et le taux d'acceptation des réponses IA",
+          "actor": "Responsable Support",
+          "trigger": "Ouverture du tableau de bord Support",
+          "main_flow": [
+            "Le tableau de bord affiche le volume des requêtes par catégorie sur les 30 derniers jours",
+            "Le tableau de bord affiche le taux d'acceptation des réponses proposées par l'agent IA",
+            "Le responsable Support analyse les tendances par catégorie"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN des requêtes classées par catégorie sur 30 jours, QUAND le responsable Support ouvre le tableau de bord, THEN le volume par catégorie est affiché",
+            "GIVEN des réponses IA validées, QUAND le responsable Support ouvre le tableau de bord, THEN le taux d'acceptation des réponses IA est affiché"
+          ],
+          "sf_objects": [
+            "Case",
+            "AIResponseProposal__c"
+          ],
+          "sf_fields": [
+            "Case: Category__c",
+            "Case: CreatedDate",
+            "Case: AIResponseStatus__c",
+            "AIResponseProposal__c: CreatedDate"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    }
+  ]
+}

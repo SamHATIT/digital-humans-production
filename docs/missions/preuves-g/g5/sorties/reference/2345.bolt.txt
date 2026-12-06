@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-009",
+      "use_cases": [
+        {
+          "id": "UC-009-01",
+          "title": "Configure SLA Duration by Customer Tier",
+          "actor": "Salesforce Administrator",
+          "trigger": "Initial setup of Customer Success process",
+          "main_flow": [
+            "Navigate to Custom Settings and create a new custom setting named 'SLACustomerTierConfig'.",
+            "Create custom fields for each tier: 'FreeSLAHours', 'ProSLAHours', 'TeamSLAHours', 'EnterpriseSLAHours'.",
+            "Input the respective values: 72, 24, 8, and 4 hours.",
+            "Ensure the custom setting is active and accessible by the Case automation flow."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Custom Setting 'SLACustomerTierConfig' exists.",
+            "WHEN: Administrator enters values for Free, Pro, Team, and Enterprise tiers.",
+            "THEN: System stores 72, 24, 8, and 4 hours respectively."
+          ],
+          "sf_objects": ["CustomSetting"],
+          "sf_fields": ["SLACustomerTierConfig.FreeSLAHours__c", "SLACustomerTierConfig.ProSLAHours__c", "SLACustomerTierConfig.TeamSLAHours__c", "SLACustomerTierConfig.EnterpriseSLAHours__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-009-02",
+          "title": "Calculate First Response Time on Case Creation",
+          "actor": "System (Automated)",
+          "trigger": "Case record is created",
+          "main_flow": [
+            "Flow triggers on Case creation.",
+            "Retrieve the Account's tier from the Account object.",
+            "Lookup the corresponding SLA duration from 'SLACustomerTierConfig'.",
+            "Calculate the target response time by adding the SLA duration to the Case CreatedDate.",
+            "Populate the 'FirstResponseDeadline__c' field on the Case record."
+          ],
+          "alt_flows": [
+            "If Account tier is missing, default to Free tier SLA (72 hours)."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Case is created for a Pro tier Account.",
+            "WHEN: Flow executes the calculation logic.",
+            "THEN: 'FirstResponseDeadline__c' is set to CreatedDate + 24 hours."
+          ],
+          "sf_objects": ["Case", "Account", "CustomSetting"],
+          "sf_fields": ["Case.FirstResponseDeadline__c", "Account.Tier__c", "SLACustomerTierConfig.ProSLAHours__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-009-03",
+          "title": "Apply 24/7 SLA for Enterprise Blocking Incidents",
+          "actor": "System (Automated)",
+          "trigger": "Case is created or updated as 'Blocking' for Enterprise tier",
+          "main_flow": [
+            "Flow checks if Account tier is 'Enterprise' and Case priority is 'Critical' or 'Blocking'.",
+            "If conditions are met, set the SLA duration to 4 hours regardless of business hours.",
+            "Calculate the deadline using a 24/7 calendar (ignoring weekends and holidays).",
+            "Update the 'FirstResponseDeadline__c' field on the Case."
+          ],
+          "alt_flows": [
+            "If not Enterprise or not Blocking, follow standard business hour SLA rules."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Enterprise Account creates a Blocking Case on a Friday evening.",
+            "WHEN: Flow evaluates the blocking condition.",
+            "THEN: Deadline is calculated using a 7-day calendar, ignoring non-business days."
+          ],
+          "sf_objects": ["Case", "Account"],
+          "sf_fields": ["Case.FirstResponseDeadline__c", "Account.Tier__c", "Case.Priority"],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-010",
+      "use_cases": [
+        {
+          "id": "UC-010-01",
+          "title": "Define Business Hours Calendar",
+          "actor": "Salesforce Administrator",
+          "trigger": "Configuration of business operating hours",
+          "main_flow": [
+            "Create a custom object 'BusinessHoursConfig__c' to store operating hours.",
+            "Define fields for 'StartTime__c', 'EndTime__c', and 'DaysOfWeek__c' (picklist).",
+            "Create a separate custom object 'HolidayConfig__c' to list non-working days.",
+            "Populate the records with the company's standard business hours and holiday dates."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: Custom objects 'BusinessHoursConfig__c' and 'HolidayConfig__c' are created.",
+            "WHEN: Administrator inputs operating hours and holiday dates.",
+            "THEN: System stores the business calendar configuration."
+          ],
+          "sf_objects": ["BusinessHoursConfig__c", "HolidayConfig__c"],
+          "sf_fields": ["BusinessHoursConfig__c.StartTime__c", "BusinessHoursConfig__c.EndTime__c", "HolidayConfig__c.HolidayDate__c"],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-010-02",
+          "title": "Implement Business Hour-Aware Deadline Calculation",
+          "actor": "System (Automated)",
+          "trigger": "Case SLA deadline calculation",
+          "main_flow": [
+            "Flow retrieves the business hours configuration from 'BusinessHoursConfig__c'.",
+            "Flow retrieves the holiday list from 'HolidayConfig__c'.",
+            "Calculate the deadline by adding SLA hours only during defined business hours.",
+            "Skip weekends and holidays when counting down the SLA timer.",
+            "Store the final calculated date/time in 'FirstResponseDeadline__c'."
+          ],
+          "alt_flows": [
+            "If no business hours are configured, default to 24/7 calculation."
+          ],
+          "acceptance_criteria": [
+            "GIVEN: Business hours are 9 AM - 5 PM, Mon-Fri, and a holiday exists on Friday.",
+            "WHEN: A 24-hour SLA is added on Thursday at 4 PM.",
+            "THEN: Deadline is set for Monday at 10 AM (skipping Friday holiday and weekend)."
+          ],
+          "sf_objects": ["Case", "BusinessHoursConfig__c", "HolidayConfig__c"],
+          "sf_fields": ["Case.FirstResponseDeadline__c", "BusinessHoursConfig__c.StartTime__c", "HolidayConfig__c.HolidayDate__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-010-03",
+          "title": "Configure Enterprise 7x7 Calendar Override",
+          "actor": "Salesforce Administrator",
+          "trigger": "Configuration of Enterprise support mode",
+          "main_flow": [
+            "Create a boolean field 'IsEnterprise247Support__c' on the Account object.",
+            "Create a custom setting 'EnterpriseSupportConfig__c' with a flag 'Enable247Calendar__c'.",
+            "Configure the flow to check this flag when calculating deadlines for Enterprise accounts.",
+            "If enabled, bypass the 'BusinessHoursConfig__c' and 'HolidayConfig__c' for Enterprise blocking cases."
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: 'IsEnterprise247Support__c' is true on Account and 'Enable247Calendar__c' is true in config.",
+            "WHEN: Enterprise Blocking Case is created.",
+            "THEN: Flow ignores business hours and holidays for deadline calculation."
+          ],
+          "sf_objects": ["Account", "CustomSetting"],
+          "sf_fields": ["Account.IsEnterprise247Support__c", "EnterpriseSupportConfig__c.Enable247Calendar__c"],
+          "sf_automation": "None"
+        }
+      ]
+    }
+  ]
+}

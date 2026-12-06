@@ -1,0 +1,79 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-001",
+      "use_cases": [
+        {
+          "id": "UC-001-01",
+          "title": "Création automatique d'une requête à partir d'un email reçu",
+          "actor": "Client",
+          "trigger": "Un email est envoyé à l'adresse support@digital-humans.fr",
+          "main_flow": [
+            "Le client envoie un email à l'adresse support@digital-humans.fr.",
+            "Le système Salesforce détecte la réception de l'email via l'Email-to-Case.",
+            "Le système crée automatiquement un enregistrement Case contenant le sujet et le corps de l'email.",
+            "Le système stocke l'email brut en pièce jointe sur la requête pour traçabilité."
+          ],
+          "alt_flows": [
+            "Si l'email ne contient pas de sujet, le système crée la requête avec un sujet par défaut 'Email sans sujet'."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un email envoyé à support@digital-humans.fr WHEN le système traite l'email THEN une requête Case est créée automatiquement.",
+            "GIVEN un email reçu WHEN le traitement est terminé THEN l'email brut est joint à la requête en pièce jointe."
+          ],
+          "sf_objects": [
+            "Case",
+            "EmailMessage"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Case.Status",
+            "Case.Origin",
+            "EmailMessage.MessageBody"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-002",
+      "use_cases": [
+        {
+          "id": "UC-002-01",
+          "title": "Rattachement automatique de la requête au contact et au compte client",
+          "actor": "Agent du support",
+          "trigger": "Création d'une requête Case depuis un email reçu",
+          "main_flow": [
+            "Le système extrait l'adresse email de l'expéditeur du message reçu.",
+            "Le système recherche un Contact existant dont l'email correspond à l'adresse de l'expéditeur.",
+            "Si le contact existe, le système le rattache à la requête Case via le champ Contact.",
+            "Le système identifie le Compte associé au contact via le champ Account et le rattache à la requête Case via le champ Account."
+          ],
+          "alt_flows": [
+            "Si aucun contact n'est trouvé avec l'email de l'expéditeur, le système crée un nouveau Contact et le rattache à la requête.",
+            "Si le contact existe mais n'est pas associé à un compte, le système rattache uniquement le contact à la requête."
+          ],
+          "acceptance_criteria": [
+            "GIVEN un email reçu dont l'expéditeur correspond à un contact existant WHEN la requête est créée THEN le contact est rattaché au Case.",
+            "GIVEN un contact existant associé à un compte WHEN la requête est créée THEN le compte est rattaché au Case.",
+            "GIVEN un email reçu dont l'expéditeur n'existe pas dans l'org WHEN la requête est créée THEN un nouveau contact est créé et rattaché."
+          ],
+          "sf_objects": [
+            "Case",
+            "Contact",
+            "Account"
+          ],
+          "sf_fields": [
+            "Case.ContactId",
+            "Case.AccountId",
+            "Contact.Email",
+            "Contact.AccountId",
+            "Account.Name"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

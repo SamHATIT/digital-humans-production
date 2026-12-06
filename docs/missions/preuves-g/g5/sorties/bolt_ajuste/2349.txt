@@ -1,0 +1,81 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-015",
+      "use_cases": [
+        {
+          "id": "UC-015-01",
+          "title": "Un agent Agentforce de support rédige une réponse proposée à partir de la base de connaissances et de l'historique client",
+          "actor": "Agent Agentforce de support",
+          "trigger": "L'agent Agentforce de support reçoit une requête de support et doit y répondre",
+          "main_flow": [
+            "L'agent Agentforce de support lit la requête de support pour identifier le besoin du client.",
+            "L'agent Agentforce de support consulte la base de connaissances pour rechercher les articles et informations pertinents.",
+            "L'agent Agentforce de support consulte l'historique du client pour adapter la réponse au contexte.",
+            "L'agent Agentforce de support rédige une proposition de réponse personnalisée.",
+            "L'agent Agentforce de support enregistre la proposition de réponse sur la requête de support."
+          ],
+          "alt_flows": [
+            "Si la base de connaissances ne contient pas d'informations pertinentes, l'agent Agentforce de support signale l'absence de réponse disponible.",
+            "Si l'historique du client indique un problème récurrent, l'agent Agentforce de support inclut une mention spécifique dans la proposition de réponse."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une requête de support ouverte WHEN l'agent Agentforce de support consulte la base de connaissances et l'historique du client THEN une proposition de réponse est rédigée et enregistrée sur la requête",
+            "GIVEN une requête de support WHEN la base de connaissances ne contient pas d'informations pertinentes THEN l'agent Agentforce de support signale l'absence de réponse disponible"
+          ],
+          "sf_objects": [
+            "Case",
+            "Knowledge__c",
+            "CaseHistory__c"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Knowledge__c.Title",
+            "Knowledge__c.Content",
+            "CaseHistory__c.Date",
+            "CaseHistory__c.Details",
+            "Case.ProposedResponse__c"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-016",
+      "use_cases": [
+        {
+          "id": "UC-016-01",
+          "title": "Un agent humain valide et envoie la réponse proposée par l'agent IA",
+          "actor": "Agent humain de support",
+          "trigger": "Une proposition de réponse a été enregistrée sur la requête de support par l'agent Agentforce de support",
+          "main_flow": [
+            "L'agent humain de support accède à la requête de support contenant la proposition de réponse.",
+            "L'agent humain de support relit la proposition de réponse pour vérifier son exactitude et sa pertinence.",
+            "L'agent humain de support modifie la proposition de réponse si nécessaire.",
+            "L'agent humain de support valide la proposition de réponse.",
+            "L'agent humain de support envoie la réponse validée au client."
+          ],
+          "alt_flows": [
+            "Si la proposition de réponse contient des erreurs, l'agent humain de support la modifie avant validation.",
+            "Si la proposition de réponse n'est pas adaptée, l'agent humain de support la réécrit complètement."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une proposition de réponse enregistrée sur la requête WHEN l'agent humain de support la relit et la valide THEN la réponse n'est pas envoyée automatiquement au client",
+            "GIVEN une proposition de réponse WHEN l'agent humain de support valide THEN la réponse est envoyée au client uniquement après validation humaine"
+          ],
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case.ProposedResponse__c",
+            "Case.ResponseSent__c",
+            "Case.ValidatedBy__c",
+            "Case.ValidationDate__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

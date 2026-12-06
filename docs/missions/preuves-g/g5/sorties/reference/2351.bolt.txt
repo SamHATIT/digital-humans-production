@@ -1,0 +1,79 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-017",
+      "use_cases": [
+        {
+          "id": "UC-017-01",
+          "title": "Enforce AI Response Guardrails via Validation Rule",
+          "actor": "System Administrator",
+          "trigger": "AI Agent attempts to generate a response containing refund, commercial gesture, or delivery date commitments",
+          "main_flow": [
+            "AI Agent generates a natural language response in the Case Description or Agent Chat field",
+            "Validation Rule evaluates the response text against a restricted keyword list (refund, gesture, delivery date)",
+            "If a restricted keyword is detected, the rule throws an error and blocks the save operation",
+            "The AI Agent receives a system prompt to reformulate the response without prohibited commitments"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: An AI Agent response contains the word 'refund'",
+            "WHEN: The agent attempts to save the response to the Case record",
+            "THEN: The save is blocked and an error message is displayed preventing the commitment"
+          ],
+          "sf_objects": ["Case"],
+          "sf_fields": ["Description__c"],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-018",
+      "use_cases": [
+        {
+          "id": "UC-018-01",
+          "title": "Define AI Agent Script Topic Structure",
+          "actor": "Salesforce Administrator",
+          "trigger": "Initial configuration of the AI Agent to handle customer inquiries",
+          "main_flow": [
+            "Create four distinct Agent Script topics: Billing, Technical Incident, Product Question, and Commercial Request",
+            "Assign specific keywords and intent triggers to each topic to ensure accurate routing",
+            "Define the initial greeting and data collection requirements for each topic",
+            "Map each topic to the corresponding Salesforce Case record type or field"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": [
+            "GIVEN: The AI Agent is being configured for the first time",
+            "WHEN: The Administrator creates the script topics",
+            "THEN: Four topics exist (Billing, Technical Incident, Product Question, Commercial Request) with defined intent triggers"
+          ],
+          "sf_objects": ["AgentScript"],
+          "sf_fields": ["TopicName__c", "IntentKeywords__c"],
+          "sf_automation": "Flow"
+        },
+        {
+          "id": "UC-018-02",
+          "title": "Implement Topic Transition Logic",
+          "actor": "Salesforce Administrator",
+          "trigger": "A conversation shifts from one topic to another during an AI Agent interaction",
+          "main_flow": [
+            "AI Agent identifies a change in customer intent (e.g., moving from a Product Question to a Billing issue)",
+            "Agent Script evaluates the transition rules defined for the current topic",
+            "If the transition is valid, the Agent Script switches the active topic to the new one",
+            "The context and gathered data are passed to the new topic to maintain conversation continuity"
+          ],
+          "alt_flows": [
+            "If the transition is not permitted by the rules, the Agent remains in the current topic and informs the user it cannot switch"
+          ],
+          "acceptance_criteria": [
+            "GIVEN: The AI Agent is in the 'Product Question' topic",
+            "WHEN: The user asks a billing-related question",
+            "THEN: The Agent transitions to the 'Billing' topic and carries over relevant context"
+          ],
+          "sf_objects": ["AgentScript"],
+          "sf_fields": ["TransitionRules__c", "CurrentTopic__c"],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

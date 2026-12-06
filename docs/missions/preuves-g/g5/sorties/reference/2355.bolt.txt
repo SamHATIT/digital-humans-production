@@ -1,0 +1,157 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-021",
+      "use_cases": [
+        {
+          "id": "UC-021-01",
+          "title": "Configure Prompt Template for Request Classification and Priority Estimation",
+          "actor": "Salesforce Administrator",
+          "trigger": "Business requirement to automate request categorization and priority assignment",
+          "main_flow": [
+            "Navigate to Setup > Einstein > Prompt Builder",
+            "Create a new Prompt Template named 'Request Classification and Priority Estimation'",
+            "Define input variables for Request Subject and Description",
+            "Configure the prompt to classify the request into a predefined category and estimate priority level",
+            "Save and activate the Prompt Template"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "A Prompt Template is created in Einstein Prompt Builder",
+            "WHEN": "The prompt is configured with input variables for request details",
+            "THEN": "The template classifies the request into a category and estimates priority"
+          },
+          "sf_objects": [
+            "PromptTemplate"
+          ],
+          "sf_fields": [
+            "DeveloperName",
+            "MasterLabel",
+            "PromptTemplateBody"
+          ],
+          "sf_automation": "None"
+        },
+        {
+          "id": "UC-021-02",
+          "title": "Integrate Prompt Template into Case Record Page via Flex Form",
+          "actor": "Salesforce Administrator",
+          "trigger": "Requirement to display classification and priority on the Case record",
+          "main_flow": [
+            "Create a Flex Form for the Case object",
+            "Add a Prompt Template component to the Flex Form",
+            "Select the 'Request Classification and Priority Estimation' template",
+            "Map Case.Subject and Case.Description to the prompt input variables",
+            "Add output fields for Category and Priority to the Flex Form"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "A Flex Form is created for the Case object",
+            "WHEN": "The Prompt Template component is configured with Case fields",
+            "THEN": "The Flex Form displays the categorized request and estimated priority"
+          },
+          "sf_objects": [
+            "FlexForm",
+            "FlexFormSection",
+            "FlexFormField"
+          ],
+          "sf_fields": [
+            "DeveloperName",
+            "Object",
+            "PromptTemplateId",
+            "FieldName"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-022",
+      "use_cases": [
+        {
+          "id": "UC-022-01",
+          "title": "Create Invocable Action to Search Knowledge Articles",
+          "actor": "Salesforce Developer",
+          "trigger": "AI Agent requires access to knowledge base for response generation",
+          "main_flow": [
+            "Create an Apex class with an invocable method annotated with @InvocableMethod",
+            "Implement logic to query KnowledgeArticleVersion based on search criteria",
+            "Return a list of relevant knowledge articles to the AI Agent",
+            "Deploy the Apex class to the Salesforce org"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An Apex class with an invocable method exists",
+            "WHEN": "The AI Agent triggers the invocable action with search parameters",
+            "THEN": "The system returns relevant knowledge articles"
+          },
+          "sf_objects": [
+            "KnowledgeArticleVersion",
+            "ApexClass"
+          ],
+          "sf_fields": [
+            "Title",
+            "Summary",
+            "UrlKnowledge"
+          ],
+          "sf_automation": "Apex"
+        },
+        {
+          "id": "UC-022-02",
+          "title": "Create Invocable Action to Read Customer Offer",
+          "actor": "Salesforce Developer",
+          "trigger": "AI Agent needs to retrieve customer offer details for context",
+          "main_flow": [
+            "Create an Apex class with an invocable method annotated with @InvocableMethod",
+            "Implement logic to query the custom object representing the customer offer",
+            "Retrieve offer details such as amount, validity, and terms",
+            "Return the offer record to the AI Agent"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An Apex class with an invocable method exists",
+            "WHEN": "The AI Agent triggers the invocable action with customer identifier",
+            "THEN": "The system returns the customer offer details"
+          },
+          "sf_objects": [
+            "Offer__c",
+            "ApexClass"
+          ],
+          "sf_fields": [
+            "OfferAmount__c",
+            "OfferValidityDate__c",
+            "OfferTerms__c"
+          ],
+          "sf_automation": "Apex"
+        },
+        {
+          "id": "UC-022-03",
+          "title": "Create Invocable Action to Record AI Response Proposal",
+          "actor": "Salesforce Developer",
+          "trigger": "AI Agent needs to save its proposed response to the request",
+          "main_flow": [
+            "Create an Apex class with an invocable method annotated with @InvocableMethod",
+            "Implement logic to create a new record on the custom object for AI responses",
+            "Populate fields with the AI-generated response and related request ID",
+            "Insert the record and return the ID to the AI Agent"
+          ],
+          "alt_flows": [],
+          "acceptance_criteria": {
+            "GIVEN": "An Apex class with an invocable method exists",
+            "WHEN": "The AI Agent triggers the invocable action with response details",
+            "THEN": "The system creates a record of the AI response proposal"
+          },
+          "sf_objects": [
+            "AIResponseProposal__c",
+            "ApexClass"
+          ],
+          "sf_fields": [
+            "ResponseText__c",
+            "RelatedRequestId__c",
+            "ResponseDate__c"
+          ],
+          "sf_automation": "Apex"
+        }
+      ]
+    }
+  ]
+}

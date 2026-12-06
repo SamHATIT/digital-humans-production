@@ -1,0 +1,26 @@
+{
+ "id_origine": 2347,
+ "message_id": "msg_011ChkYPp3v29QLJvoSvkmcm",
+ "model": "claude-sonnet-5-5",
+ "stop_reason": "end_turn",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "input_tokens": 1831,
+  "output_tokens": 3563,
+  "server_tool_use": null,
+  "service_tier": "standard",
+  "inference_geo": "global",
+  "speed": "standard"
+ },
+ "cout_usd": 0.039292,
+ "duree_s": 23.2,
+ "blocs": [
+  "thinking",
+  "text"
+ ]
+}

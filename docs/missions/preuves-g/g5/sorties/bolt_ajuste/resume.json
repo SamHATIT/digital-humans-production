@@ -1,0 +1,114 @@
+[
+ {
+  "id_origine": 2339,
+  "finish_reason": "stop",
+  "prompt_tokens": 1193,
+  "completion_tokens": 808,
+  "duree_s": 23.8,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2340,
+  "finish_reason": "stop",
+  "prompt_tokens": 1223,
+  "completion_tokens": 812,
+  "duree_s": 22.3,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2342,
+  "finish_reason": "stop",
+  "prompt_tokens": 1170,
+  "completion_tokens": 622,
+  "duree_s": 17.5,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2344,
+  "finish_reason": "stop",
+  "prompt_tokens": 1156,
+  "completion_tokens": 796,
+  "duree_s": 20.0,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2345,
+  "finish_reason": "stop",
+  "prompt_tokens": 1199,
+  "completion_tokens": 1003,
+  "duree_s": 24.8,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2346,
+  "finish_reason": "stop",
+  "prompt_tokens": 1093,
+  "completion_tokens": 675,
+  "duree_s": 14.9,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2347,
+  "finish_reason": "stop",
+  "prompt_tokens": 1133,
+  "completion_tokens": 2239,
+  "duree_s": 42.0,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2349,
+  "finish_reason": "stop",
+  "prompt_tokens": 1134,
+  "completion_tokens": 924,
+  "duree_s": 22.4,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2351,
+  "finish_reason": "stop",
+  "prompt_tokens": 1087,
+  "completion_tokens": 989,
+  "duree_s": 23.4,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2352,
+  "finish_reason": "stop",
+  "prompt_tokens": 1076,
+  "completion_tokens": 704,
+  "duree_s": 19.6,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2355,
+  "finish_reason": "stop",
+  "prompt_tokens": 1104,
+  "completion_tokens": 1389,
+  "duree_s": 32.5,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2357,
+  "finish_reason": "stop",
+  "prompt_tokens": 1169,
+  "completion_tokens": 1392,
+  "duree_s": 29.5,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2358,
+  "finish_reason": "stop",
+  "prompt_tokens": 1164,
+  "completion_tokens": 1440,
+  "duree_s": 32.9,
+  "cout_usd": 0.0
+ },
+ {
+  "id_origine": 2359,
+  "finish_reason": "stop",
+  "prompt_tokens": 1075,
+  "completion_tokens": 1358,
+  "duree_s": 28.7,
+  "cout_usd": 0.0
+ }
+]

@@ -1,0 +1,5 @@
+LANGUE (obligatoire) : rédige tout le texte des cas d'usage — title, actor, trigger, main_flow, alt_flows, acceptance_criteria — en français, la langue des Business Requirements. Seuls les noms d'API Salesforce (objets, champs, types d'automatisation) restent tels quels.
+
+CAS D'USAGE MÉTIER, PAS PROCÉDURE DE PARAMÉTRAGE : chaque cas d'usage décrit un acteur métier (client, agent du support, commercial, responsable…) qui poursuit un but métier, et la réponse du système. N'écris pas de procédure de paramétrage Salesforce (« Configurer le champ… », « Créer le flow… », « L'administrateur ajoute… ») : le paramétrage nécessaire figure uniquement dans sf_objects, sf_fields et sf_automation. L'acteur n'est un administrateur que si le Business Requirement décrit lui-même une tâche d'administration. Le titre énonce le but métier, vu de l'acteur.
+
+CRITÈRES D'ACCEPTATION : une liste JSON de 1 à 4 chaînes, chacune de la forme « GIVEN … WHEN … THEN … », rédigée en français autour des mots-clés GIVEN / WHEN / THEN, vérifiable par un testeur métier.

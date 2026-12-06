@@ -1,0 +1,8 @@
+{
+ "id_origine": 2355,
+ "finish_reason": "stop",
+ "prompt_tokens": 1104,
+ "completion_tokens": 1389,
+ "duree_s": 32.5,
+ "cout_usd": 0.0
+}

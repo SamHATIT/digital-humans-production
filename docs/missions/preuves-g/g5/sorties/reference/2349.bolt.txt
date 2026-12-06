@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-015",
+      "use_cases": [
+        {
+          "id": "UC-015-01",
+          "title": "Agentforce Support Agent reads case, queries Knowledge Base and Customer History, and drafts response",
+          "actor": "Agentforce Support Agent",
+          "trigger": "New Case created or Case status changed to 'New' / 'Assigned'",
+          "main_flow": [
+            "Agentforce agent is triggered upon Case creation or status update.",
+            "Agent reads the Case subject, description, and priority.",
+            "Agent queries the internal Knowledge Base for relevant articles and solutions.",
+            "Agent retrieves the Customer Account history, including previous cases and interactions.",
+            "Agent synthesizes the information and drafts a proposed response.",
+            "Agent saves the proposed response text to the Case record."
+          ],
+          "alt_flows": [
+            "If Knowledge Base returns no relevant articles, agent proceeds with customer history only.",
+            "If Customer History is unavailable, agent proceeds with Knowledge Base results only."
+          ],
+          "acceptance_criteria": [
+            "GIVEN a new Case exists with customer details and a query.",
+            "WHEN the Agentforce agent processes the Case.",
+            "THEN a proposed response is drafted and saved to the Case record."
+          ],
+          "sf_objects": [
+            "Case",
+            "Knowledge__kav",
+            "Account"
+          ],
+          "sf_fields": [
+            "Case:Subject",
+            "Case:Description",
+            "Case:Proposed_Response__c",
+            "Account:Id"
+          ],
+          "sf_automation": "Agentforce Agent"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-016",
+      "use_cases": [
+        {
+          "id": "UC-016-01",
+          "title": "Human Support Agent reviews, edits, and validates the AI-proposed response before sending",
+          "actor": "Human Support Agent",
+          "trigger": "Proposed response saved on Case record",
+          "main_flow": [
+            "Human Support Agent opens the Case record.",
+            "Agent reviews the proposed response drafted by Agentforce.",
+            "Agent edits the response if necessary to ensure accuracy and tone.",
+            "Agent validates the response and marks it as 'Approved'.",
+            "Agent sends the approved response to the customer."
+          ],
+          "alt_flows": [
+            "If the response is incorrect, agent rejects it and requests a new draft from the agent.",
+            "If the response requires escalation, agent assigns the Case to a specialist."
+          ],
+          "acceptance_criteria": [
+            "GIVEN a proposed response exists on the Case record.",
+            "WHEN a Human Support Agent reviews the response.",
+            "THEN the response is edited and approved before being sent to the customer."
+          ],
+          "sf_objects": [
+            "Case"
+          ],
+          "sf_fields": [
+            "Case:Proposed_Response__c",
+            "Case:Response_Status__c",
+            "Case:Approved_Response__c"
+          ],
+          "sf_automation": "Validation Rule"
+        }
+      ]
+    }
+  ]
+}

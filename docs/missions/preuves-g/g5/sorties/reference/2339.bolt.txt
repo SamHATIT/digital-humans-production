@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-001",
+      "use_cases": [
+        {
+          "id": "UC-001-01",
+          "title": "Email-to-Case Creation for Support Inbox",
+          "actor": "Salesforce System",
+          "trigger": "New email arrives at support@digital-humans.fr",
+          "main_flow": [
+            "Email is received by Salesforce Email-to-Case service at support@digital-humans.fr",
+            "System parses email headers, subject, and body content",
+            "System creates a new Case record with status 'New' and origin 'Email'",
+            "Email body is mapped to Case Description field",
+            "Email subject is mapped to Case Subject field",
+            "Email is stored as an EmailMessage record linked to the Case"
+          ],
+          "alt_flows": [
+            "If email parsing fails, system sends notification to admin and retains raw email in error log"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "An email is sent to support@digital-humans.fr",
+            "WHEN": "Email is processed by Email-to-Case service",
+            "THEN": "A new Case is created with all email details preserved"
+          },
+          "sf_objects": [
+            "Case",
+            "EmailMessage"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Case.Origin",
+            "Case.Status",
+            "EmailMessage.MessageBody",
+            "EmailMessage.Subject"
+          ],
+          "sf_automation": "None"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-002",
+      "use_cases": [
+        {
+          "id": "UC-002-01",
+          "title": "Auto-Link Case to Existing Contact and Account by Sender Email",
+          "actor": "Salesforce System",
+          "trigger": "Case created from email via Email-to-Case service",
+          "main_flow": [
+            "System extracts sender email address from the incoming email",
+            "System queries Contact object for an existing record matching the sender email on Contact.Email",
+            "If Contact exists, system links the Case to that Contact via Case.ContactId",
+            "System retrieves the AccountId from the matched Contact",
+            "System links the Case to the Account via Case.AccountId",
+            "If no Contact exists, system creates a new Contact with the sender email and links it to the Case"
+          ],
+          "alt_flows": [
+            "If multiple Contacts match the email, system selects the most recently created Contact and logs a warning",
+            "If Contact creation fails, Case is created without Contact linkage and admin is notified"
+          ],
+          "acceptance_criteria": {
+            "GIVEN": "A Case is created from an email with sender address 'user@client.com'",
+            "WHEN": "System processes the Case for contact and account linkage",
+            "THEN": "Case is linked to existing Contact and Account where Contact.Email matches sender email"
+          },
+          "sf_objects": [
+            "Case",
+            "Contact",
+            "Account"
+          ],
+          "sf_fields": [
+            "Case.ContactId",
+            "Case.AccountId",
+            "Contact.Email",
+            "Contact.AccountId",
+            "Account.Id"
+          ],
+          "sf_automation": "Flow"
+        }
+      ]
+    }
+  ]
+}

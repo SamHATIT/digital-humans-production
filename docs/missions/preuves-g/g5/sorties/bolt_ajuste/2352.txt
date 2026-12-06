@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "parent_br": "BR-019",
+      "use_cases": [
+        {
+          "id": "UC-019-01",
+          "title": "L'agent humain et l'agent IA reçoivent un résumé de la requête et de l'historique du client",
+          "actor": "Agent du support",
+          "trigger": "L'agent ouvre une demande de support ou une conversation de chat liée à un client",
+          "main_flow": [
+            "L'agent sélectionne un client et une demande de support active dans l'interface de service.",
+            "Le système génère un résumé texte de la requête actuelle et de l'historique du client à partir des données Salesforce.",
+            "Le résumé est affiché dans le panneau de contexte de l'agent humain.",
+            "Le même résumé est transmis à l'agent IA pour alimenter sa réponse."
+          ],
+          "alt_flows": [
+            "Si l'historique du client est vide, le résumé ne contient que la requête actuelle."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une demande de support et un historique client existants, WHEN l'agent ouvre la demande, THEN un résumé de la requête et de l'historique est affiché pour l'agent humain et l'agent IA."
+          ],
+          "sf_objects": [
+            "Case",
+            "Account",
+            "Contact"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Account.Name",
+            "Contact.Name",
+            "Contact.Email"
+          ],
+          "sf_automation": "Prompt Template"
+        }
+      ]
+    },
+    {
+      "parent_br": "BR-020",
+      "use_cases": [
+        {
+          "id": "UC-020-01",
+          "title": "L'agent IA rédige une proposition de réponse dans le ton de la marque Digital·Humans en français par défaut",
+          "actor": "Agent du support",
+          "trigger": "L'agent demande une proposition de réponse pour une requête client",
+          "main_flow": [
+            "L'agent sélectionne une demande de support et une langue de réponse.",
+            "Le système sélectionne le modèle de prompt dédié pour la rédaction de réponse.",
+            "Le modèle génère une proposition de réponse dans le ton de la marque Digital·Humans en français par défaut.",
+            "L'agent humain valide ou modifie la proposition avant de l'envoyer au client."
+          ],
+          "alt_flows": [
+            "Si le client est anglophone, le modèle génère la proposition en anglais."
+          ],
+          "acceptance_criteria": [
+            "GIVEN une demande de support et une langue de réponse, WHEN l'agent demande une proposition, THEN une réponse dans le ton Digital·Humans est générée dans la langue sélectionnée."
+          ],
+          "sf_objects": [
+            "Case",
+            "Account"
+          ],
+          "sf_fields": [
+            "Case.Subject",
+            "Case.Description",
+            "Account.Name",
+            "Account.Language__c"
+          ],
+          "sf_automation": "Prompt Template"
+        }
+      ]
+    }
+  ]
+}
