@@ -1,0 +1,6 @@
+{"id":1,"decision":"supplement_accepte","credits_supplementaires":1920,"consommes_au_moment":10251,"plafond_avant":16000,"texte_version":"uis-s7-v1-20261205","at":"2026-12-06T13:17:09.432246+00:00"}
+HTTP 201
+{'plafond': 17920, 'consommes': 10251, 'reste': 7669, 'alerte': False, 'complements': [{'decision': 'supplement_accepte', 'credits_supplementaires': 1920, 'consommes_au_moment': 10251, 'plafond_avant': 16000, 'at': '2026-12-06T13:17:09.432246+00:00'}]}
+960 (True, 'accepte', 'consentement accepté')
+7000 (True, 'accepte', 'consentement accepté')
+7700 (False, 'plafond', 'montant accepté atteint (10251 crédits consommés + 7700 estimés > 17920 acceptés, dont 1920 acceptés dans le fil)')

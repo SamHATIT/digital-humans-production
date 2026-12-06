@@ -1,0 +1,23 @@
+{
+    "execution_id": 186,
+    "consentement": {
+        "decision": "accepte",
+        "modele": "claude-opus-5-5",
+        "credits_acceptes": 16000,
+        "credits_presentes": 6720,
+        "texte_version": "gl22-v1-20261024",
+        "at": "2026-11-15T15:45:58.749315+00:00"
+    },
+    "complements": [],
+    "complements_indisponibles": null,
+    "plafond": 16000,
+    "consommes": 10251,
+    "reste": 5749,
+    "credits_par_appel": 960,
+    "ratio": 0.6407,
+    "alerte": false,
+    "bascule_sonnet": false,
+    "supplement_propose": 1920,
+    "seuil": 0.8,
+    "texte_version": "uis-s7-v1-20261205"
+}
