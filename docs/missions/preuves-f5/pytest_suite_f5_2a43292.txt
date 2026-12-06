@@ -1,0 +1,1278 @@
+........................................................................ [  4%]
+........................................................................ [  8%]
+..........................................FF............................ [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 20%]
+................................................x.........sssssssssss..s [ 24%]
+sssssssssss...........ssss.............................................. [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+sss.ssssss...............sssss.FFFFF.ss.ssss.ss.sss.sss................. [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+.............................................................s.....s.... [ 92%]
+........................................................................ [ 96%]
+...........................xx..xxxx.................................     [100%]
+=================================== FAILURES ===================================
+________________ test_interrupteur_active_meme_ancrage[sophie] _________________
+
+client = <starlette.testclient.TestClient object at 0x732f9451bda0>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f9455c770>
+interrupteur = <function interrupteur.<locals>.poser at 0x733028069760>
+agent_id = 'sophie'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7330a71822a0>
+
+    @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
+    def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
+        from app.services import openui_chat
+        interrupteur("1")
+        monkeypatch.setattr(openui_chat, "verifier_validateur", lambda: None)
+        t = _tenant(db_session, f"f15on{agent_id}")
+        _authentifier(t["user"])
+        _en_architecture(db_session, t)
+>       s = _systeme(client, t, agent_id)
+
+tests/test_f1_5_chat_ancre.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x732f9451bda0>
+t = {'execution': <app.models.execution.Execution object at 0x7330a7f14aa0>, 'project': <app.models.project.Project object at 0x732f9453d040>, 'user': <User lotb-f15onsophie@example.test (team)>}
+agent_id = 'sophie', message = 'pas de souci majeur ?'
+
+    def _systeme(client, t, agent_id, message=QUESTION):
+        llm = _LLM("Réponse.")
+        with patch("app.services.llm_service.generate_llm_response", llm), \
+                patch("app.services.change_request_service.generate_llm_response",
+                      _LLM('{"is_change_request": false}')):
+            r = client.post(f"/api/pm-orchestrator/executions/{t['execution'].id}/chat",
+                            json={"message": message, "agent_id": agent_id})
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Interfaces OpenUI indisponibles : la réponse ne peut pas être contrôlée. Réessayez plus tard."}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_f1_5_chat_ancre.py:50: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:21:47,744 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:21:47,744 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:21:47,818 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué [request_id=d48a26ecbd5d4b7cb8151e793968d1f1]
+2026-12-06 00:21:47,867 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/f5-head/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:767:81)
+    at moduleResolve (node:internal/modules/esm/resolve:853:18)
+    at defaultResolve  [request_id=d48a26ecbd5d4b7cb8151e793968d1f1]
+2026-12-06 00:21:47,878 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:176 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/f5-head/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:767:81)
+    at moduleResolve (node:internal/modules/esm/resolve:853:18)
+    at defaultResolve 
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:21:47,975 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:21:47,975 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:21:47,976 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:21:47,976 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:21:48,113 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:21:48,114 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:21:48,116 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+________________ test_interrupteur_active_meme_ancrage[marcus] _________________
+
+client = <starlette.testclient.TestClient object at 0x732f945193a0>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f9455ed80>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f946758a0>
+agent_id = 'marcus'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73308bf6b620>
+
+    @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
+    def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
+        from app.services import openui_chat
+        interrupteur("1")
+        monkeypatch.setattr(openui_chat, "verifier_validateur", lambda: None)
+        t = _tenant(db_session, f"f15on{agent_id}")
+        _authentifier(t["user"])
+        _en_architecture(db_session, t)
+>       s = _systeme(client, t, agent_id)
+
+tests/test_f1_5_chat_ancre.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x732f945193a0>
+t = {'execution': <app.models.execution.Execution object at 0x732f9455ecf0>, 'project': <app.models.project.Project object at 0x7330a66b0a40>, 'user': <User lotb-f15onmarcus@example.test (team)>}
+agent_id = 'marcus', message = 'pas de souci majeur ?'
+
+    def _systeme(client, t, agent_id, message=QUESTION):
+        llm = _LLM("Réponse.")
+        with patch("app.services.llm_service.generate_llm_response", llm), \
+                patch("app.services.change_request_service.generate_llm_response",
+                      _LLM('{"is_change_request": false}')):
+            r = client.post(f"/api/pm-orchestrator/executions/{t['execution'].id}/chat",
+                            json={"message": message, "agent_id": agent_id})
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Interfaces OpenUI indisponibles : la réponse ne peut pas être contrôlée. Réessayez plus tard."}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_f1_5_chat_ancre.py:50: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:21:49,527 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:21:49,527 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:21:49,599 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué [request_id=3bff58df81b044f19eee42df44dd252a]
+2026-12-06 00:21:49,661 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/f5-head/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:767:81)
+    at moduleResolve (node:internal/modules/esm/resolve:853:18)
+    at defaultResolve  [request_id=3bff58df81b044f19eee42df44dd252a]
+2026-12-06 00:21:49,677 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:176 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/f5-head/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:767:81)
+    at moduleResolve (node:internal/modules/esm/resolve:853:18)
+    at defaultResolve 
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:21:49,697 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+2026-12-06 00:21:49,697 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:21:49,698 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:21:49,773 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:21:49,773 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:21:49,773 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:21:49,773 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+______ test_interrupteur_coupe_prompt_identique_a_l_octet_a_la_reference _______
+
+client = <starlette.testclient.TestClient object at 0x732f8d9ba840>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f8d994a40>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f8fdc85e0>
+
+    def test_interrupteur_coupe_prompt_identique_a_l_octet_a_la_reference(client, db_session, interrupteur):
+        t = _tenant(db_session, "ref")
+        _authentifier(t["user"])
+        sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
+        if os.environ.get("LOTB_ECRIRE_REFERENCE") == "1":
+            REFERENCE.parent.mkdir(exist_ok=True)
+            REFERENCE.write_text(json.dumps(sorties, ensure_ascii=False, indent=1), encoding="utf-8")
+            pytest.skip("référence écrite (à faire une seule fois, sur le code d'avant le lot)")
+        attendu = json.loads(REFERENCE.read_text(encoding="utf-8"))
+>       assert sorties == attendu
+E       assert {'marcus': {'...iques.', ...}} == {'marcus': {'...iques.', ...}}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...nçais, la langue du client. Garde tels quels les noms d'API Salesforce, le code et les identifiants techniques.", ...}} != {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...çais, la langue du client. Garde tels quels les noms d\'API Salesforce, le code et les identifiants techniques.', ...}}
+E         Use -v to get more diff
+
+tests/test_ui_lot_b_openui_chat.py:211: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:26:55,849 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:26:55,849 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:26:55,922 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué [request_id=644077a8e3794dbcbe098866ab853c3e]
+2026-12-06 00:26:55,927 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=644077a8e3794dbcbe098866ab853c3e]
+2026-12-06 00:26:55,928 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=644077a8e3794dbcbe098866ab853c3e]
+2026-12-06 00:26:55,936 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+2026-12-06 00:26:55,959 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué [request_id=00a23acacd9c48fe88a5ebf3605afbea]
+2026-12-06 00:26:55,967 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=00a23acacd9c48fe88a5ebf3605afbea]
+2026-12-06 00:26:55,969 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=00a23acacd9c48fe88a5ebf3605afbea]
+2026-12-06 00:26:55,979 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:26:56,005 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:26:56,007 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:26:56,008 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+2026-12-06 00:26:56,052 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:26:56,052 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:56,052 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:56,052 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+__________ test_valeurs_explicites_de_coupure_donnent_la_reference[0] __________
+
+client = <starlette.testclient.TestClient object at 0x732f8d9c7fe0>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f8d9a3b30>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f85c88c20>
+valeur = '0'
+
+    @pytest.mark.parametrize("valeur", ["0", "false", "off", ""])
+    def test_valeurs_explicites_de_coupure_donnent_la_reference(client, db_session, interrupteur, valeur):
+        interrupteur(valeur)
+        t = _tenant(db_session, f"off{valeur or 'vide'}")
+        _authentifier(t["user"])
+        sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
+>       assert sorties == json.loads(REFERENCE.read_text(encoding="utf-8"))
+E       assert {'marcus': {'...iques.', ...}} == {'marcus': {'...iques.', ...}}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...nçais, la langue du client. Garde tels quels les noms d'API Salesforce, le code et les identifiants techniques.", ...}} != {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...çais, la langue du client. Garde tels quels les noms d\'API Salesforce, le code et les identifiants techniques.', ...}}
+E         Use -v to get more diff
+
+tests/test_ui_lot_b_openui_chat.py:224: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:26:56,888 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:26:56,888 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:26:56,942 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué [request_id=d9461328664449aa8c68766a76e1c822]
+2026-12-06 00:26:56,947 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=d9461328664449aa8c68766a76e1c822]
+2026-12-06 00:26:56,948 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=d9461328664449aa8c68766a76e1c822]
+2026-12-06 00:26:56,958 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+2026-12-06 00:26:56,981 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué [request_id=f1cb0d83caa0445d8ea1f63fa1d46145]
+2026-12-06 00:26:56,986 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=f1cb0d83caa0445d8ea1f63fa1d46145]
+2026-12-06 00:26:56,987 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=f1cb0d83caa0445d8ea1f63fa1d46145]
+2026-12-06 00:26:56,995 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:26:57,020 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:26:57,020 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:26:57,024 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.1 s)
+2026-12-06 00:26:57,117 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:26:57,118 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:57,118 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:57,118 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.1 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+________ test_valeurs_explicites_de_coupure_donnent_la_reference[false] ________
+
+client = <starlette.testclient.TestClient object at 0x732f8d9adb50>
+db_session = <sqlalchemy.orm.session.Session object at 0x7330ad41a8d0>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f85cfea20>
+valeur = 'false'
+
+    @pytest.mark.parametrize("valeur", ["0", "false", "off", ""])
+    def test_valeurs_explicites_de_coupure_donnent_la_reference(client, db_session, interrupteur, valeur):
+        interrupteur(valeur)
+        t = _tenant(db_session, f"off{valeur or 'vide'}")
+        _authentifier(t["user"])
+        sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
+>       assert sorties == json.loads(REFERENCE.read_text(encoding="utf-8"))
+E       assert {'marcus': {'...iques.', ...}} == {'marcus': {'...iques.', ...}}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...nçais, la langue du client. Garde tels quels les noms d'API Salesforce, le code et les identifiants techniques.", ...}} != {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...çais, la langue du client. Garde tels quels les noms d\'API Salesforce, le code et les identifiants techniques.', ...}}
+E         Use -v to get more diff
+
+tests/test_ui_lot_b_openui_chat.py:224: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:26:58,054 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:26:58,054 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:26:58,159 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué [request_id=2d37e6c06a8e48768fa3bc7c14f11d5f]
+2026-12-06 00:26:58,167 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=2d37e6c06a8e48768fa3bc7c14f11d5f]
+2026-12-06 00:26:58,169 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=2d37e6c06a8e48768fa3bc7c14f11d5f]
+2026-12-06 00:26:58,181 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+2026-12-06 00:26:58,201 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué [request_id=3572a579424940c5a080d0926aeee263]
+2026-12-06 00:26:58,208 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=3572a579424940c5a080d0926aeee263]
+2026-12-06 00:26:58,210 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=3572a579424940c5a080d0926aeee263]
+2026-12-06 00:26:58,220 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:26:58,243 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:26:58,243 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:26:58,244 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+2026-12-06 00:26:58,289 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:26:58,289 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:58,289 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:58,289 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+_________ test_valeurs_explicites_de_coupure_donnent_la_reference[off] _________
+
+client = <starlette.testclient.TestClient object at 0x732f8d9a47a0>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f8d9ac3e0>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f85cff060>
+valeur = 'off'
+
+    @pytest.mark.parametrize("valeur", ["0", "false", "off", ""])
+    def test_valeurs_explicites_de_coupure_donnent_la_reference(client, db_session, interrupteur, valeur):
+        interrupteur(valeur)
+        t = _tenant(db_session, f"off{valeur or 'vide'}")
+        _authentifier(t["user"])
+        sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
+>       assert sorties == json.loads(REFERENCE.read_text(encoding="utf-8"))
+E       assert {'marcus': {'...iques.', ...}} == {'marcus': {'...iques.', ...}}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...nçais, la langue du client. Garde tels quels les noms d'API Salesforce, le code et les identifiants techniques.", ...}} != {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...çais, la langue du client. Garde tels quels les noms d\'API Salesforce, le code et les identifiants techniques.', ...}}
+E         Use -v to get more diff
+
+tests/test_ui_lot_b_openui_chat.py:224: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:26:59,303 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:26:59,303 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:26:59,359 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué [request_id=17ec221de56b4a45baf802fc5528bc9c]
+2026-12-06 00:26:59,363 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=17ec221de56b4a45baf802fc5528bc9c]
+2026-12-06 00:26:59,365 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=17ec221de56b4a45baf802fc5528bc9c]
+2026-12-06 00:26:59,374 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+2026-12-06 00:26:59,392 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué [request_id=168f24f78c8f458280ace2757072af74]
+2026-12-06 00:26:59,398 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=168f24f78c8f458280ace2757072af74]
+2026-12-06 00:26:59,399 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=168f24f78c8f458280ace2757072af74]
+2026-12-06 00:26:59,405 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:26:59,425 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:26:59,425 [INFO] app.main: NotificationService shutdown complete
+2026-12-06 00:26:59,426 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.1 s)
+2026-12-06 00:26:59,479 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:26:59,480 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:59,480 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:26:59,480 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.1 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+__________ test_valeurs_explicites_de_coupure_donnent_la_reference[] ___________
+
+client = <starlette.testclient.TestClient object at 0x732f8d9a7740>
+db_session = <sqlalchemy.orm.session.Session object at 0x732f8d9c9df0>
+interrupteur = <function interrupteur.<locals>.poser at 0x732f85c8b2e0>
+valeur = ''
+
+    @pytest.mark.parametrize("valeur", ["0", "false", "off", ""])
+    def test_valeurs_explicites_de_coupure_donnent_la_reference(client, db_session, interrupteur, valeur):
+        interrupteur(valeur)
+        t = _tenant(db_session, f"off{valeur or 'vide'}")
+        _authentifier(t["user"])
+        sorties = _sans_ancrage_f15(_scenarios(client, db_session, t, lambda: _LLM("Réponse simple.")))
+>       assert sorties == json.loads(REFERENCE.read_text(encoding="utf-8"))
+E       assert {'marcus': {'...iques.', ...}} == {'marcus': {'...iques.', ...}}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...nçais, la langue du client. Garde tels quels les noms d'API Salesforce, le code et les identifiants techniques.", ...}} != {'marcus': {'agent_type': 'architect', 'max_tokens': 1500, 'prompt': '\n\nClient: Quel arbitrage pour le stock SAP ?\n...çais, la langue du client. Garde tels quels les noms d\'API Salesforce, le code et les identifiants techniques.', ...}}
+E         Use -v to get more diff
+
+tests/test_ui_lot_b_openui_chat.py:224: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-06 00:27:01,665 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-06 00:27:01,665 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:289 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 00:27:02,285 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué [request_id=982c441697964143903241cb637b4bc9]
+2026-12-06 00:27:02,306 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=982c441697964143903241cb637b4bc9]
+2026-12-06 00:27:02,308 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=982c441697964143903241cb637b4bc9]
+2026-12-06 00:27:02,318 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-06 00:27:02,318 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:27:02,318 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:27:02,318 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-06 00:27:02,331 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+2026-12-06 00:27:02,368 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué [request_id=593be13bf0614ca3843933bb70ef9212]
+2026-12-06 00:27:02,386 [INFO] app.services.change_request_service: [CR Service] create_from_chat: execution_id=1, deliverable_id=None [request_id=593be13bf0614ca3843933bb70ef9212]
+2026-12-06 00:27:02,389 [INFO] app.services.change_request_service: [CR Service] Message not classified as a change request [request_id=593be13bf0614ca3843933bb70ef9212]
+2026-12-06 00:27:02,413 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 829 caractères, ~208 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 854 caractères, ~214 jetons estimés ; non tronqué
+INFO     app.services.change_request_service:change_request_service.py:434 [CR Service] create_from_chat: execution_id=1, deliverable_id=None
+INFO     app.services.change_request_service:change_request_service.py:491 [CR Service] Message not classified as a change request
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 200 OK"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-06 00:27:02,490 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.8 s)
+2026-12-06 00:27:02,492 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-06 00:27:02,492 [INFO] app.main: NotificationService shutdown complete
+---------------------------- Captured log teardown -----------------------------
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.8 s)
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:408 NotificationService shutdown complete
+=============================== warnings summary ===============================
+app/config.py:23
+  /tmp/f5-head/backend/app/config.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Settings(BaseSettings):
+
+app/database.py:28
+  /tmp/f5-head/backend/app/database.py:28: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+app/schemas/user.py:70
+  /tmp/f5-head/backend/app/schemas/user.py:70: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class UserInDB(UserBase):
+
+app/schemas/project.py:60
+  /tmp/f5-head/backend/app/schemas/project.py:60: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectInDB(ProjectBase):
+
+app/schemas/agent.py:31
+  /tmp/f5-head/backend/app/schemas/agent.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentInDB(AgentBase):
+
+app/schemas/execution.py:40
+  /tmp/f5-head/backend/app/schemas/execution.py:40: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionInDB(BaseModel):
+
+app/schemas/output.py:24
+  /tmp/f5-head/backend/app/schemas/output.py:24: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class OutputInDB(OutputBase):
+
+app/schemas/artifact.py:78
+  /tmp/f5-head/backend/app/schemas/artifact.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ArtifactResponse(ArtifactBase):
+
+app/schemas/artifact.py:124
+  /tmp/f5-head/backend/app/schemas/artifact.py:124: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class GateResponse(GateBase):
+
+app/schemas/artifact.py:170
+  /tmp/f5-head/backend/app/schemas/artifact.py:170: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class QuestionResponse(QuestionBase):
+
+app/api/routes/projects.py:95
+  /tmp/f5-head/backend/app/api/routes/projects.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectResponse(BaseModel):
+
+app/api/routes/projects.py:118
+  /tmp/f5-head/backend/app/api/routes/projects.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionSummary(BaseModel):
+
+app/api/routes/agent_tester.py:125
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/f5-head/backend/app/api/routes/agent_tester.py:125: SyntaxWarning: invalid escape sequence '\`'
+    """
+
+app/schemas/business_requirement.py:43
+  /tmp/f5-head/backend/app/schemas/business_requirement.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BusinessRequirementResponse(BusinessRequirementBase):
+
+app/schemas/project_conversation.py:17
+  /tmp/f5-head/backend/app/schemas/project_conversation.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChatMessageResponse(BaseModel):
+
+app/schemas/sds_version.py:23
+  /tmp/f5-head/backend/app/schemas/sds_version.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SDSVersionResponse(SDSVersionBase):
+
+app/api/routes/__init__.py:2
+  /tmp/f5-head/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+    from . import business_requirements, project_chat, sds_versions, change_requests
+
+app/schemas/change_request.py:53
+  /tmp/f5-head/backend/app/schemas/change_request.py:53: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChangeRequestResponse(ChangeRequestBase):
+
+app/api/routes/hitl_routes.py:118
+  /tmp/f5-head/backend/app/api/routes/hitl_routes.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class VersionEntry(BaseModel):
+
+app/schemas/deliverable.py:31
+  /tmp/f5-head/backend/app/schemas/deliverable.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentDeliverableResponse(AgentDeliverableBase):
+
+app/api/audit.py:1
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/f5-head/backend/app/api/audit.py:1: SyntaxWarning: invalid escape sequence '\|'
+    """
+
+app/api/audit.py:55
+  /tmp/f5-head/backend/app/api/audit.py:55: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AuditLogResponse(BaseModel):
+
+app/main.py:275
+  /tmp/f5-head/backend/app/main.py:275: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+app/main.py:381
+  /tmp/f5-head/backend/app/main.py:381: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+tests/test_auth.py: 2 warnings
+tests/test_lot_a_bis_sse_auth.py: 4 warnings
+tests/test_lot_a_ter_sse_pool.py: 1 warning
+tests/test_lot_b_cloisonnement.py: 20 warnings
+tests/test_lot_g_db_sessions.py: 3 warnings
+tests/test_mot_de_passe_oublie.py: 1 warning
+tests/test_vague1_a_sec12_inscription_et_conversations.py: 1 warning
+tests/test_vague1_d_bill06_dialogue_sans_projet.py: 9 warnings
+tests/test_vague1_d_bill11_refus_de_credits.py: 2 warnings
+tests/test_vague1_d_gl18_compteurs_execution.py: 7 warnings
+tests/test_vague2_a_prod09_upload_borne.py: 13 warnings
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 24 warnings
+tests/test_vague2_a_sec04_rag_cloisonnement.py: 4 warnings
+tests/test_vague2_b_gl25_alertes_fournisseurs.py: 11 warnings
+tests/test_vague2_b_sec18_dependances.py: 1 warning
+tests/test_vague_b_b1_credits.py: 1 warning
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 6 warnings
+tests/test_vague_b_b3_consentement.py: 1 warning
+tests/test_vague_b_b4_droits_rgpd.py: 13 warnings
+  /tmp/f5-head/backend/app/utils/auth.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+tests/test_exigences_derniere_execution.py::test_tout_valider_ne_touche_pas_les_executions_abandonnees
+  /tmp/f5-head/backend/app/api/routes/business_requirements.py:307: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_exigences_derniere_execution.py::test_exigence_ajoutee_a_la_main_rattachee_a_l_execution_courante
+  /tmp/f5-head/backend/app/api/routes/business_requirements.py:187: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    validated_at=datetime.utcnow(),
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/f5-head/backend/app/services/budget_service.py:297: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/f5-head/backend/app/services/budget_service.py:314: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_arq_ne_rejoue_pas_un_job_de_reprise_interrompu
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_controle_le_meme_job_au_premier_essai_s_execute
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py: 1 warning
+tests/test_f5_cal02_delai_depasse.py: 2 warnings
+tests/test_f5_cal11_battement.py: 1 warning
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 3 warnings
+tests/test_vague1_c_injection_de_panne.py: 1 warning
+tests/test_vague1_c_prod05_reprise_checkpoint.py: 3 warnings
+  /tmp/f5-head/backend/app/workers/tasks.py:157: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_laisse_l_annulation_remonter
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/f5-head/backend/app/workers/tasks.py:33: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 2 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/f5-head/backend/app/services/execution_state.py:221: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    execution.state_updated_at = datetime.utcnow()
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 2 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/f5-head/backend/app/services/execution_state.py:232: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "at": datetime.utcnow().isoformat(),
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_f5_cal02_delai_depasse.py::test_un_code_inconnu_n_est_pas_servi_au_client
+  /tmp/f5-head/backend/tests/test_f5_cal02_delai_depasse.py:62: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/resume]
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/retry]
+  /tmp/f5-head/backend/tests/test_f5_cal03_reprise_inconnue.py:82: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(ex.id).status == ExecutionStatus.FAILED
+
+tests/test_f5_cal07_file_environnement.py::test_start_build_enfile_sur_la_file_de_l_environnement_avec_un_job_identifie
+  /tmp/f5-head/backend/tests/test_f5_cal07_file_environnement.py:108: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal11_battement.py::test_demarrage_job_en_cours_mais_battement_expire_est_orphelin
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_rattrape_un_redemarrage_rapide
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_ne_juge_que_sur_le_battement
+  /tmp/f5-head/backend/tests/test_f5_cal11_battement.py:52: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db.query(Execution).get(ex.id)
+
+tests/test_flow_steps.py::test_step_by_step
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_flow_steps.py::test_step_by_step returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_01_imports
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_01_imports returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_02_database
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_02_database returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_03_agents_executable
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_03_agents_executable returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_04_sfdx_connection
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_04_sfdx_connection returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_05_llm_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_05_llm_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_06_db_tables
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_06_db_tables returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_07_orchestrator_init
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_07_orchestrator_init returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_08_phased_build_executor
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_08_phased_build_executor returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/f5-head/backend/app/api/routes/analytics.py:41: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_ago = datetime.utcnow() - timedelta(days=7)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/f5-head/backend/app/api/routes/analytics.py:101: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_start = datetime.utcnow() - timedelta(weeks=week_offset+1)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/f5-head/backend/app/api/routes/analytics.py:102: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_end = datetime.utcnow() - timedelta(weeks=week_offset)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_un_type_que_personne_ne_relira
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_une_approbation_avec_elements_a_modifier
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:328: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:247: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_enregistre_les_annotations
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_sans_annotation_trace_une_decision_vide
+tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_revise_enregistre_les_annotations
+tests/test_vague1_c_prod05_reprise_checkpoint.py::test_resume_apres_validation_des_br_reste_en_phase_2
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:304: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_l_export_ne_rattache_pas_la_conversation_d_un_tiers
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_controle_negatif_sa_propre_conversation_reste_rattachee
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_revendiquer_sa_session_la_rattache_puis_l_exporte
+tests/test_vague_b_b4_droits_rgpd.py::test_export_contient_les_projets_et_les_transactions
+tests/test_vague_b_b4_droits_rgpd.py::test_export_ne_contient_pas_les_donnees_d_un_autre_compte
+tests/test_vague_b_b4_droits_rgpd.py::test_controle_negatif_le_second_compte_est_intact
+  /tmp/f5-head/backend/app/services/account_service.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "genere_le": datetime.utcnow().isoformat(),
+
+tests/test_vague1_b_bill04_stripe_robuste.py: 12 warnings
+  /tmp/f5-head/backend/tests/test_vague1_b_bill04_stripe_robuste.py:171: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(User).get(utilisateur.id).subscription_tier
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_un_cout_mesure_a_zero_est_conserve
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_le_cout_mesure_prime_sur_l_estimation
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_sans_mesure_l_estimation_reste_disponible
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_le_wrapper_llm_ecrit_le_cout_une_seule_fois
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_le_wrapper_llm_ecrit_le_cout_une_seule_fois
+tests/test_vague_b_b1_credits.py::test_un_appel_agent_par_l_orchestrateur_ecrit_une_ligne_de_credit
+tests/test_vague_b_b1_credits.py::test_le_proprietaire_des_credits_vient_de_la_ligne_execution
+  /tmp/f5-head/backend/app/services/budget_service.py:265: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_le_wrapper_llm_ecrit_le_cout_une_seule_fois
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py::test_le_wrapper_llm_ecrit_le_cout_une_seule_fois
+tests/test_vague_b_b1_credits.py::test_un_appel_agent_par_l_orchestrateur_ecrit_une_ligne_de_credit
+tests/test_vague_b_b1_credits.py::test_le_proprietaire_des_credits_vient_de_la_ligne_execution
+tests/test_vague_b_b1_credits.py::test_free_au_dela_du_plafond_journalier_est_refuse
+tests/test_vague_b_b1_credits.py::test_pro_au_dela_de_l_allocation_mensuelle_est_refuse
+tests/test_vague_b_b1_credits.py::test_le_message_de_quota_s_arrete_a_l_orchestrateur
+  /tmp/f5-head/backend/app/services/budget_service.py:209: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_track_tokens_n_ajoute_plus_de_cout
+  /tmp/f5-head/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:71: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_accumulate_cost_n_ecrit_plus_rien
+  /tmp/f5-head/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:102: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_un_cout_mesure_a_zero_ne_devient_pas_une_estimation
+  /tmp/f5-head/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_une_annulation_est_enregistree_sur_l_execution
+  /tmp/f5-head/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_l_orchestrateur_s_arrete_entre_deux_phases
+  /tmp/f5-head/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:278: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+  /tmp/f5-head/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:90: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_laisse_l_annulation_remonter
+tests/test_vague1_c_injection_de_panne.py::test_le_checkpoint_ne_recule_jamais
+tests/test_vague3_reprise_phases.py::test_phase2_5_rappelle_bien_emma
+  /tmp/f5-head/backend/app/services/pm_orchestrator_service_v2.py:2821: RuntimeWarning: coroutine 'Pool._maintain_min_size' was never awaited
+    logger.debug(f"Notification failed (non-critical): {e}")
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/f5-head/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:148: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_la_prise_de_job_ne_journalise_plus_de_transition_refusee
+  /tmp/f5-head/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:212: RuntimeWarning: coroutine 'test_la_prise_de_job_ne_journalise_plus_de_transition_refusee.<locals>._arret' was never awaited
+    await service.execute_workflow(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_accepte_au_bon_montant_trace_le_consentement
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_refuse_trace_et_annonce_le_repli
+tests/test_vague2_c_gl22_consentement_opus.py::test_controle_negatif_sans_opt_in_aucune_decision_demandee
+  /tmp/f5-head/backend/app/api/routes/orchestrator/execution_routes.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    started_at=datetime.utcnow(),
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague1_c_enfilage_identifie.py::test_resume_reprend_sur_la_file_memorisee
+tests/test_vague1_c_enfilage_identifie.py::test_resume_sans_file_memorisee_prend_celle_du_worker
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/f5-head/backend/tests/test_vague1_c_enfilage_identifie.py:91: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(eid)
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+  /tmp/f5-head/backend/tests/test_vague1_c_enfilage_identifie.py:134: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+  /tmp/f5-head/backend/tests/test_vague1_c_enfilage_identifie.py:176: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+  /tmp/f5-head/backend/tests/test_vague1_c_enfilage_identifie.py:259: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/f5-head/backend/tests/test_vague1_c_enfilage_identifie.py:277: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_une_panne_rag_marque_l_execution_degradee
+  /tmp/f5-head/backend/tests/test_vague1_c_gl10_rag_degrade.py:98: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_cent_requetes_en_panne_ne_font_pas_cent_alertes
+  /tmp/f5-head/backend/tests/test_vague1_c_gl10_rag_degrade.py:153: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_sans_panne_rien_n_est_signale
+  /tmp/f5-head/backend/tests/test_vague1_c_gl10_rag_degrade.py:209: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_une_panne_laisse_l_execution_failed_avec_un_message
+  /tmp/f5-head/backend/tests/test_vague1_c_injection_de_panne.py:269: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_le_checkpoint_ne_recule_jamais
+  /tmp/f5-head/backend/tests/test_vague1_c_injection_de_panne.py:293: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/f5-head/backend/tests/test_vague1_c_injection_de_panne.py:355: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(vivante.id).status == ExecutionStatus.RUNNING, (
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/f5-head/backend/tests/test_vague1_c_injection_de_panne.py:359: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(morte.id).status == ExecutionStatus.FAILED, (
+
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_dont_le_job_tourne_ailleurs
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_en_file_et_garde_son_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_decide_pas_sans_identifiant_de_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+  /tmp/f5-head/backend/tests/test_vague1_c_prod04_demarrage_worker.py:119: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:188: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:221: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+  /tmp/f5-head/backend/tests/test_vague1_c_prod06_portes_hitl.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:216: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/f5-head/backend/tests/test_vague1_c_prod06_portes_hitl.py:150: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+  /tmp/f5-head/backend/tests/test_vague1_c_prod06_portes_hitl.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/f5-head/backend/tests/test_vague1_c_prod06_portes_hitl.py:236: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:142: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/f5-head/backend/app/services/validation_gate_service.py:146: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    project = self.db.query(Project).get(execution.project_id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_non_persiste_est_signale
+  /tmp/f5-head/backend/tests/test_vague1_c_prod07_succes_partiel.py:84: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_persiste_ne_signale_rien
+  /tmp/f5-head/backend/tests/test_vague1_c_prod07_succes_partiel.py:104: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_expert_en_echec_est_trace
+  /tmp/f5-head/backend/tests/test_vague1_c_prod07_succes_partiel.py:151: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_de_soumission_dit_au_client_que_les_credits_manquent
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_restitue_le_repli_quand_il_a_servi
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py::test_l_analyse_d_impact_d_une_cr_facture_l_utilisateur_appelant
+  /tmp/f5-head/backend/app/api/routes/change_requests.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    cr.submitted_at = datetime.utcnow()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_au_dela_du_plafond_refuse_avant_lecture_du_corps
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/f5-head/backend/app/api/routes/documents.py:133: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+  /tmp/f5-head/backend/app/api/routes/documents.py:152: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/f5-head/backend/app/api/routes/documents.py:323: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/f5-head/backend/tests/test_vague2_a_prod09_upload_borne.py:254: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d1 = db.query(ProjectDocument).get(r1.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/f5-head/backend/tests/test_vague2_a_prod09_upload_borne.py:255: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d2 = db.query(ProjectDocument).get(r2.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_docx_dont_le_contenu_decompresse_depasse_la_borne_refuse
+  /tmp/f5-head/backend/app/api/routes/documents.py:246: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return _extraire_docx(file_path)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_texte_extrait_au_dela_de_la_borne_refuse_sans_aucun_embedding
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_d_octets_du_projet_refuse_l_upload_suivant
+  /tmp/f5-head/backend/app/api/routes/documents.py:324: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    _verifier_quota(project_id, taille, db)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_de_documents_du_projet
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/f5-head/backend/app/services/account_service.py:482: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/f5-head/backend/app/services/account_service.py:487: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:141: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    utilisateur = db.query(User).get(a["user"].id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_d_un_projet_par_le_crud_purge_chroma_et_fichiers
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:118: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(b["user"].id).is_active
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/f5-head/backend/app/services/account_service.py:280: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/f5-head/backend/app/services/account_service.py:284: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    self.db.query(User).get(effacement.user_id) if effacement.user_id else None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 10 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 14 warnings
+  /tmp/f5-head/backend/app/services/account_service.py:438: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes[nom] = {"fait": True, "detail": detail, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/f5-head/backend/app/services/account_service.py:465: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes["base"] = {"fait": True, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/f5-head/backend/app/services/account_service.py:468: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    effacement.termine_le = datetime.utcnow()
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:165: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).email.endswith("anonymised.invalid")
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:166: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = db.query(EffacementCompte).get(effacement.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:174: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    AccountService(db).supprimer(db.query(User).get(a["user"].id))
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:177: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:199: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:213: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:227: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_document_en_echec_chroma_conserve_ligne_et_fichier
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:260: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(ProjectDocument).get(doc.id) is not None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/f5-head/backend/app/services/account_service.py:303: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/f5-head/backend/app/services/account_service.py:308: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:334: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relu = db.query(EffacementCompte).get(orphelin.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/f5-head/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:338: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(valide.id).statut == "termine"
+
+tests/test_wbs_task_types.py::test_wbs_task_type_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_type_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_wbs_task_executor_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_executor_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_config
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_config returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_inference
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_inference returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_automatable_filtering
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_automatable_filtering returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_execution_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_execution_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_marcus_wbs_prompt
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_marcus_wbs_prompt returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_project_model_fields
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_project_model_fields returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_encryption_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_encryption_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_environment_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_environment_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_wizard_routes_registered
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_wizard_routes_registered returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_connection_validator_integration
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_connection_validator_integration returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:171: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:178: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:185: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [5] tests/test_lot_c_injection_commandes.py:195: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:208: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:220: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:244: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:283: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [8] tests/test_lot_c_injection_commandes.py:291: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:308: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:318: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [1] tests/test_lot_c_injection_commandes.py:334: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [4] tests/test_lot_c_injection_commandes.py:378: routeur /api/agent-tester demonte (SEC-02, 06/09) — se reactive au remontage
+SKIPPED [2] tests/test_ui_lot_b2_contexte_cache.py:104: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:134: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:161: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:178: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:193: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:224: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:241: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:253: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:434: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:457: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:475: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:490: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b2_contexte_cache.py:501: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [2] tests/test_ui_lot_b_openui_chat.py:239: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:273: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:303: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:320: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:337: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:386: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:410: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:436: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:453: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:471: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:496: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:514: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_ui_lot_b_openui_chat.py:534: validateur OpenUI absent (frontend/node_modules/@openuidev/lang-core ou node)
+SKIPPED [1] tests/test_wbs_task_types.py:181: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+SKIPPED [1] tests/test_wizard_phase5.py:183: DH_TEST_DB_PASSWORD absent — purge des secrets du 16/09
+7 failed, 1725 passed, 57 skipped, 7 xfailed, 1227 warnings in 1130.00s (0:18:49)
