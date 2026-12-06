@@ -2311,6 +2311,47 @@ class PMOrchestratorServiceV2:
             )
         return {"success": False, "error": f"Phase {phase}: design response unparseable after {attempts} attempts"}
 
+    @staticmethod
+    def _delai_enveloppe(agent_id: str, mode: Optional[str] = None) -> int:
+        """Délai (s) de l'enveloppe asyncio.wait_for d'un appel d'agent (dynamic timeout).
+
+        Fusion 06/12 : le délai de transport est lu pour la tâche (`mode`), routée par
+        `routage_par_tache` (G2) : le WBS de Marcus part sur Bolt quel que soit le profil.
+        Avant, l'enveloppe de l'architecte (1 800 s) ignorait ce routage alors que le WBS
+        de 196 sur Bolt a pris 1 818 s (G2, rejeu hors orchestrateur).
+        """
+        timeout_seconds = 600  # Default 10 min
+        if agent_id == "research_analyst":
+            timeout_seconds = 3600  # 60 min for all Emma modes (large projects)
+        elif agent_id == "architect":
+            # Atelier 28/11 (exec. 25, Opus 5.5) : un appel de 128 000 jetons a dure 913 s et a ete
+            # abandonne a 900 s. Les appels « design » durent 10-11 min : marge portee a 30 min.
+            timeout_seconds = 1800  # 30 min for architecture
+        elif agent_id in ("qa", "data", "trainer", "devops"):
+            # ELENA-TIMEOUT-001 : Phase 4 SDS experts (Elena/Aisha/Lucas/Jordan)
+            # produisent de grosses sections avec un large contexte. STREAM-001 a
+            # supprime le timeout HTTP interne d'Anthropic (~10 min) qui marquait
+            # Elena "failed" alors que le LLM repondait apres ; mais ce wrapper
+            # asyncio.wait_for externe est independant du streaming et coupait
+            # toujours a 600s. On l'aligne sur les autres agents a gros contexte.
+            timeout_seconds = 1200  # 20 min for SDS expert sections
+
+        # AGENT-TIMEOUT-002 (28/11/2026, atelier) : l'enveloppe ne doit jamais
+        # couper avant le delai de lecture du fournisseur. Sur Inkling (gpu_local,
+        # 1 800 s), l'architecte etait coupe a 900 s alors que l'appel aboutissait :
+        # conception 3.2a et WBS 3.5 perdues sur les executions 7, 8 et 9, et le
+        # fil continuait de charger le Spark. Marge de 120 s pour la preparation
+        # du prompt et l'analyse du JSON. Inchange quand le transport ne depasse pas
+        # l'enveloppe (cas Anthropic, 600 s).
+        try:
+            from app.services.llm_router_service import get_llm_router
+            transport_s = get_llm_router().get_transport_timeout_for_agent(agent_id, tache=mode)
+            if transport_s > timeout_seconds:
+                timeout_seconds = transport_s + 120
+        except Exception as e:
+            logger.warning(f"[AGENT-TIMEOUT-002] transport timeout lookup failed: {e}")
+        return timeout_seconds
+
     async def _run_agent(
         self,
         agent_id: str,
@@ -2492,37 +2533,7 @@ class PMOrchestratorServiceV2:
         except Exception as e:
             logger.warning(f"[CircuitBreaker] check failed: {e}")
 
-        # Dynamic timeout based on agent/mode
-        timeout_seconds = 600  # Default 10 min
-        if agent_id == "research_analyst":
-            timeout_seconds = 3600  # 60 min for all Emma modes (large projects)
-        elif agent_id == "architect":
-            # Atelier 28/11 (exec. 25, Opus 5.5) : un appel de 128 000 jetons a dure 913 s et a ete
-            # abandonne a 900 s. Les appels « design » durent 10-11 min : marge portee a 30 min.
-            timeout_seconds = 1800  # 30 min for architecture
-        elif agent_id in ("qa", "data", "trainer", "devops"):
-            # ELENA-TIMEOUT-001 : Phase 4 SDS experts (Elena/Aisha/Lucas/Jordan)
-            # produisent de grosses sections avec un large contexte. STREAM-001 a
-            # supprime le timeout HTTP interne d'Anthropic (~10 min) qui marquait
-            # Elena "failed" alors que le LLM repondait apres ; mais ce wrapper
-            # asyncio.wait_for externe est independant du streaming et coupait
-            # toujours a 600s. On l'aligne sur les autres agents a gros contexte.
-            timeout_seconds = 1200  # 20 min for SDS expert sections
-
-        # AGENT-TIMEOUT-002 (28/11/2026, atelier) : l'enveloppe ne doit jamais
-        # couper avant le delai de lecture du fournisseur. Sur Inkling (gpu_local,
-        # 1 800 s), l'architecte etait coupe a 900 s alors que l'appel aboutissait :
-        # conception 3.2a et WBS 3.5 perdues sur les executions 7, 8 et 9, et le
-        # fil continuait de charger le Spark. Marge de 120 s pour la preparation
-        # du prompt et l'analyse du JSON. Inchange quand le transport ne depasse pas
-        # l'enveloppe (cas Anthropic, 600 s).
-        try:
-            from app.services.llm_router_service import get_llm_router
-            transport_s = get_llm_router().get_transport_timeout_for_agent(agent_id)
-            if transport_s > timeout_seconds:
-                timeout_seconds = transport_s + 120
-        except Exception as e:
-            logger.warning(f"[AGENT-TIMEOUT-002] transport timeout lookup failed: {e}")
+        timeout_seconds = self._delai_enveloppe(agent_id, mode)
 
         try:
             from app.services.agent_executor import MIGRATED_AGENTS

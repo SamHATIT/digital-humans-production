@@ -389,3 +389,36 @@ async def test_porte_qualite_coupee_n_appelle_pas_le_juge(db_session, contexte, 
     monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds: lus.append(sds) or dict(REVUE))
     resume = await _phase5_resume(db_session, contexte, monkeypatch)
     assert lus == [] and "porte_qualite" not in resume
+
+
+# --------------------------------------------------------------------------
+# 7. Enveloppe de délai d'un agent (atelier) et routage par tâche (studio, G2)
+# --------------------------------------------------------------------------
+
+def test_delai_de_transport_suit_le_routage_par_tache():
+    r = LLMRouterService(profile="cloud")
+    bolt = r.providers["gpu_nemotron"]["timeout"]
+    assert bolt == 2400                                    # G3 : délai propre de Bolt
+    assert r.get_transport_timeout_for_agent("architect", tache="wbs") == bolt
+
+
+def test_delai_de_transport_sans_tache_reste_celui_du_profil():
+    """Contrôle négatif : hors tâche routée, le délai est celui du fournisseur de l'agent."""
+    r = LLMRouterService(profile="cloud")
+    # Anthropic n'expose pas de délai dans `providers` : 0 (« inconnu »), l'enveloppe garde sa valeur.
+    assert r._select_provider(LLMRequest(prompt="", agent_type="architect")).startswith("anthropic/")
+    assert r.get_transport_timeout_for_agent("architect") == 0
+    assert r.get_transport_timeout_for_agent("architect", tache="design") == 0
+
+
+def test_enveloppe_du_wbs_sur_bolt_couvre_la_duree_mesuree(monkeypatch):
+    """G2 (05/12) : WBS de 196 sur Bolt mesuré à 1 818 s. L'enveloppe de l'architecte (1 800 s)
+    le coupait ; elle suit désormais le délai de Bolt (2 400 s) + la marge de l'atelier."""
+    from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
+    monkeypatch.setenv("DH_DEPLOYMENT_PROFILE", "cloud")
+    import app.services.llm_router_service as lrs
+    monkeypatch.setattr(lrs, "_router_instance", None, raising=False)
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") >= 1818
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") == 2400 + 120
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "design") == 1800
+    assert PMOrchestratorServiceV2._delai_enveloppe("qa", "spec") == 1200

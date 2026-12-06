@@ -853,7 +853,7 @@ class LLMRouterService:
                     raise ValueError(f"routage_par_tache[{cle!r}] : {role} {fournisseur!r} non "
                                      f"enregistré par le routeur (providers du YAML)")
 
-    def get_transport_timeout_for_agent(self, agent_type: str) -> int:
+    def get_transport_timeout_for_agent(self, agent_type: str, tache: Optional[str] = None) -> int:
         """Delai de lecture (s) du fournisseur sur lequel l'agent est route.
 
         28/11/2026 (atelier) : l'orchestrateur enveloppe chaque agent dans un
@@ -863,9 +863,12 @@ class LLMRouterService:
         le GPU. L'orchestrateur lit donc ici le delai de transport pour ne jamais
         couper avant lui. Profil actif, sans surcharge d'abonnement. 0 si
         inconnu.
+
+        Fusion 06/12 : `tache` suit le routage par tâche du studio (G2) — le WBS
+        de Marcus part sur Bolt (2 400 s par appel) quel que soit le profil.
         """
         try:
-            provider_str = self._select_provider(LLMRequest(prompt="", agent_type=agent_type))
+            provider_str = self._select_provider(LLMRequest(prompt="", agent_type=agent_type, tache=tache))
             provider_name = provider_str.split("/", 1)[0]
             return int(self.providers.get(provider_name, {}).get("timeout", 0) or 0)
         except Exception:

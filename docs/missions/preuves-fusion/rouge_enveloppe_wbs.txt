@@ -1,0 +1,9 @@
+### Avant (code de d6ecd56)
+E       TypeError: LLMRouterService.get_transport_timeout_for_agent() got an unexpected keyword argument 'tache'
+E       KeyError: 'timeout'
+E       AttributeError: type object 'PMOrchestratorServiceV2' has no attribute '_delai_enveloppe'
+FAILED tests/test_fusion_atelier_studio.py::test_delai_de_transport_suit_le_routage_par_tache
+FAILED tests/test_fusion_atelier_studio.py::test_delai_de_transport_sans_tache_reste_celui_du_profil
+FAILED tests/test_fusion_atelier_studio.py::test_enveloppe_du_wbs_sur_bolt_couvre_la_duree_mesuree
+3 failed, 25 deselected, 24 warnings in 0.46s
+### Après : 28 passed (tests/test_fusion_atelier_studio.py)
