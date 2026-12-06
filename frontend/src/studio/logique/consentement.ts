@@ -5,7 +5,8 @@
  * qu'il sert, jamais recalculés ici.
  */
 export interface ConsommationOpus {
-  consentement: { decision: string; modele: string } | null;
+  /** G6 : `famille` servie par le routeur ; c'est elle que la carte affiche. */
+  consentement: { decision: string; modele: string; famille?: { fr: string; en: string } | null } | null;
   plafond: number;
   consommes: number;
   reste: number;
@@ -20,6 +21,7 @@ export interface ConsommationOpus {
 
 export interface CarteConsentement {
   modele: string;
+  famille: { fr: string; en: string } | null;
   consommes: number;
   plafond: number;
   reste: number;
@@ -34,6 +36,7 @@ export function carteConsentement(c: ConsommationOpus | null | undefined): Carte
   if (!c || !c.alerte || !c.consentement) return null;
   return {
     modele: c.consentement.modele,
+    famille: c.consentement.famille ?? null,
     consommes: c.consommes,
     plafond: c.plafond,
     reste: c.reste,

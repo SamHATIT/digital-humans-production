@@ -13,7 +13,10 @@ import { acteA, fenetres, formatDuree, instant, type CleActe, type Transition } 
 export type EvenementActivite =
   | {
     type: 'appel'; id?: number; agent: string | null; agent_brut: string; mode: string | null; objet: string | null;
-    modele: string | null; jetons_entree: number | null; jetons_sortie: number | null; duree_s: number | null;
+    modele: string | null;
+    /** G6 : famille servie par le routeur (llm_routing.yaml) ; null = modèle non déclaré. */
+    famille?: Famille | null;
+    jetons_entree: number | null; jetons_sortie: number | null; duree_s: number | null;
     debut: string | null; fin: string | null; succes: boolean | null; erreur: string | null;
   }
   | { type: 'livrable'; agent: string | null; livrable: string; at: string | null; id: number }
@@ -89,11 +92,12 @@ export function libelleLivrable(type: string, lang: 'fr' | 'en'): string {
   return `${lang === 'fr' ? 'Livrable remis' : 'Deliverable'} : ${type}`;
 }
 
-/** `claude-opus-5-5` → `Opus 5.5` ; autre identifiant rendu tel quel. */
-export function nomModele(id: string | null | undefined): string {
-  const m = /^claude-(opus|sonnet|haiku|fable)-(\d+)(?:-(\d+))?/.exec(id || '');
-  if (!m) return id || '';
-  return `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}${m[3] ? `.${m[3]}` : ''}`;
+export interface Famille { fr: string; en: string }
+
+/** G6 : la famille du modèle, servie par le routeur — jamais un numéro de version (charte). */
+export function libelleFamille(f: Famille | null | undefined, lang: 'fr' | 'en'): string {
+  if (f && f[lang]) return f[lang];
+  return lang === 'fr' ? 'modèle non répertorié' : 'unlisted model';
 }
 
 /**
@@ -101,10 +105,19 @@ export function nomModele(id: string | null | undefined): string {
  * échanges de chat et les étapes journalisées « (no LLM) » (assemblage du SDS)
  * ne sont pas des appels de modèle.
  */
-export function modeleEnTete(evenements: EvenementActivite[]): string | null {
+function dernierAppelLlm(evenements: EvenementActivite[]) {
   const appels = evenements.filter((e): e is Extract<EvenementActivite, { type: 'appel' }> =>
     e.type === 'appel' && !!e.modele && !/\bno LLM\b/i.test(e.modele) && !e.mode?.startsWith('chat'));
-  return appels.at(-1)?.modele ?? null;
+  return appels.at(-1) ?? null;
+}
+
+export function modeleEnTete(evenements: EvenementActivite[]): string | null {
+  return dernierAppelLlm(evenements)?.modele ?? null;
+}
+
+/** G6 : ce que l'en-tête montre — la famille du dernier appel LLM. */
+export function familleEnTete(evenements: EvenementActivite[]): Famille | null {
+  return dernierAppelLlm(evenements)?.famille ?? null;
 }
 
 const nb = (n: number | null | undefined, lang: 'fr' | 'en') =>
@@ -137,7 +150,7 @@ export function lignesParActe(
       const g = groupe(acteA(e.fin, f), e.agent, e.agent_brut);
       const morceaux = [
         e.objet,
-        nomModele(e.modele),
+        libelleFamille(e.famille, lang),
         `${nb(e.jetons_entree, lang)} → ${nb(e.jetons_sortie, lang)} ${lang === 'fr' ? 'jetons' : 'tokens'}`,
         formatDuree(e.duree_s, lang),
       ].filter(Boolean);

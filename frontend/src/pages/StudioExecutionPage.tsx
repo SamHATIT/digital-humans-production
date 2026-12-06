@@ -26,7 +26,7 @@ import ValidationGatePanel from '../components/ValidationGatePanel';
 import type { EvenementInterface } from '../openui/MessageOpenUI';
 import { useStudio } from '../studio/donnees';
 import { construireActes, formatDuree, instant, type Acte, type Transition } from '../studio/logique/actes';
-import { lignesParActe, modeleEnTete, nomModele } from '../studio/logique/activite';
+import { familleEnTete, libelleFamille, lignesParActe, modeleEnTete } from '../studio/logique/activite';
 import { construireFil, livrableMontre, type MessageFil } from '../studio/logique/fil';
 import { choisirMode, type DocumentAtelier } from '../studio/logique/mode';
 import ColonneActes from '../studio/ColonneActes';
@@ -244,7 +244,7 @@ export default function StudioExecutionPage() {
           <div className="flex-1" />
           {modele && (
             <span className="font-mono text-[12px] text-bone-3 hidden md:inline" title={s.live ? t('Model in use', 'Modèle en cours') : t('Last model used', 'Dernier modèle utilisé')}>
-              {s.live ? '' : `${t('last', 'dernier')} : `}{nomModele(modele)}
+              {s.live ? '' : `${t('last', 'dernier')} : `}{libelleFamille(familleEnTete(activite?.evenements || []), lang === 'fr' ? 'fr' : 'en')}
             </span>
           )}
           {duree !== null && <span className="font-mono text-[12px] text-bone-3 hidden sm:inline">{formatDuree(duree, lang)}</span>}

@@ -77,13 +77,4 @@ export function Pastille({ children, ton = 'neutre' }: { children: ReactNode; to
   return <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] ${c}`}>{children}</span>;
 }
 
-/** Repli dit comme repli (S4) : la vue fixe existante, quand aucun écran dédié n'existe. */
-export function MentionRepli() {
-  const { t } = useLang();
-  return (
-    <p className="m-0 font-mono text-[11px] text-bone-4">
-      {t('Fallback: the existing fixed view of this deliverable.', 'Repli : la vue fixe existante de ce livrable.')}
-    </p>
-  );
-}
 

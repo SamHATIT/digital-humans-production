@@ -9,7 +9,6 @@ import ReadableValue from '../components/deliverables/ReadableValue';
 import { asObjects, isObject, pickText, type JsonObject } from '../components/deliverables/json';
 import { useLivrable } from './donnees';
 import { libelleLivrable } from './logique/activite';
-import { MentionRepli } from './ui';
 import { useStudioCtx, useUcs, type Detail } from './commun';
 
 function Ligne({ k, v }: { k: string; v: React.ReactNode }) {
@@ -74,7 +73,6 @@ function Corps({ d, ids }: { d: Detail; ids: Record<string, number | null> }) {
     return (
       <>
         <p className="m-0 font-semibold">{libelleLivrable(d.livrableType, lang)}</p>
-        <MentionRepli />
         {data ? <div className="text-[13px]"><ReadableValue value={data} /></div> : <p className="text-bone-3">…</p>}
       </>
     );

@@ -12,7 +12,7 @@ import { executions, files } from '../services/api';
 import { useLivrable } from './donnees';
 import { ecranCouverture, ecranDecisions, ecranEcartsEmma, ecranExigences, phraseCouverture } from './logique/ecrans';
 import { libelleLivrable } from './logique/activite';
-import { Bouton, Carte, MentionRepli, Pastille } from './ui';
+import { Bouton, Carte, Pastille } from './ui';
 import { libelleCategorie, useStudioCtx, useUcs } from './commun';
 
 function Erreur({ texte }: { texte: string }) {
@@ -279,10 +279,9 @@ function EcranGenerique({ id, type }: { id: number; type: string }) {
   return (
     <>
       <Phrase>{libelleLivrable(type, lang)}.</Phrase>
-      {/* Pas d'écran construit pour ce livrable : bouton vers la vue fixe, et le repli est dit. */}
+      {/* Pas d'écran construit pour ce livrable : bouton vers la vue de lecture (G6 : sans mention technique). */}
       <div className="flex gap-3 flex-wrap items-center">
         <Bouton onClick={() => ctx.ouvrirDetail({ type: 'livrable', id, livrableType: type })}>{t('Read', 'Lire')}</Bouton>
-        <MentionRepli />
       </div>
     </>
   );

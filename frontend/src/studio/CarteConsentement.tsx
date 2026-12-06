@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
 import { carteConsentement, type ConsommationOpus } from './logique/consentement';
-import { nomModele } from './logique/activite';
+import { libelleFamille } from './logique/activite';
 import { Avatar, Bouton, Carte, NomAgent } from './ui';
 
 export default function CarteConsentementOpus({ executionId, conso, onDecision }: {
@@ -47,8 +47,8 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
         <NomAgent agent="pm" />
         <p className="m-0 leading-relaxed text-bone-2">
           {t(
-            `The ${nomModele(c.modele)} amount you accepted is nearly used: ${nb(c.consommes)} of ${nb(c.plafond)} credits (${c.pourcentage} %). The next Marcus call is estimated at ${nb(c.parAppel)} credits.`,
-            `Le montant ${nomModele(c.modele)} que vous avez accepté est presque atteint : ${nb(c.consommes)} crédits sur ${nb(c.plafond)} (${c.pourcentage} %). Le prochain appel de Marcus est estimé à ${nb(c.parAppel)} crédits.`,
+            `The ${libelleFamille(c.famille, 'en')} amount you accepted is nearly used: ${nb(c.consommes)} of ${nb(c.plafond)} credits (${c.pourcentage} %). The next Marcus call is estimated at ${nb(c.parAppel)} credits.`,
+            `Le montant ${libelleFamille(c.famille, 'fr')} que vous avez accepté est presque atteint : ${nb(c.consommes)} crédits sur ${nb(c.plafond)} (${c.pourcentage} %). Le prochain appel de Marcus est estimé à ${nb(c.parAppel)} crédits.`,
           )}
         </p>
         <Carte>

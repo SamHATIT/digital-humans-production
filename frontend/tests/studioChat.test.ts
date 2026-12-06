@@ -95,7 +95,7 @@ test('choisirMode : la salle aux deux portes, l’atelier à la demande, le fil 
 const EV: EvenementActivite[] = [
   { type: 'etat', at: '2026-12-05T16:28:24.1', de: 'sds_phase2_5_complete', vers: 'sds_phase3_running' },
   { type: 'appel', agent: 'architect', agent_brut: 'marcus', mode: 'design', objet: 'DESIGN FOCUS: CORE ARCHITECTURE ONLY',
-    modele: 'claude-opus-5-5', jetons_entree: 30098, jetons_sortie: 84229, duree_s: 438.2,
+    modele: 'claude-opus-5-5', famille: { fr: 'Opus', en: 'Opus' }, jetons_entree: 30098, jetons_sortie: 84229, duree_s: 438.2,
     debut: '2026-12-05T16:28:24', fin: '2026-12-05T16:35:42', succes: true, erreur: null },
   { type: 'appel', agent: 'pm', agent_brut: 'sophie', mode: 'chat_openui', objet: null, modele: 'claude-sonnet-5-5',
     jetons_entree: 1, jetons_sortie: 1, duree_s: 9, debut: '2026-12-05T16:30:00', fin: '2026-12-05T16:30:09', succes: true, erreur: null },
@@ -111,7 +111,9 @@ test('lignesParActe : appels et livrables rangés dans l’acte de leur heure ; 
   const marcus = archi.find((g) => g.agent === 'architect')!;
   assert.equal(marcus.lignes.length, 2);
   assert.match(marcus.lignes[0].texte, /Conçoit l’architecture/);
-  assert.match(marcus.lignes[0].detail!, /Opus 5\.5/);
+  // G6 : la famille servie par le routeur, jamais le numéro de version (charte).
+  assert.match(marcus.lignes[0].detail!, /Opus/);
+  assert.doesNotMatch(marcus.lignes[0].detail!, /5\.5/);
   assert.match(marcus.lignes[0].detail!, /7 min 18 s/);
   assert.equal(marcus.lignes[1].signe, 'fait');
   assert.match(marcus.lignes[1].texte, /architect_solution_design|conception/i);
