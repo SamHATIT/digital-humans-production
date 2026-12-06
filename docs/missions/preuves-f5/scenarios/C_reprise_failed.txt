@@ -1,0 +1,16 @@
+(202, {'execution_id': 197, 'status': 'resumed', 'message': 'Execution resumed from phase2_5. Use the progress endpoint to track status.'})
+01:04:14
+progress 200 {'status': 'running', 'execution_state': 'sds_phase3_running', 'current_phase': 'Running Marcus (Architect)', 'failure_reason': None, 'degraded': []}
+execution 197 RUNNING sds_phase3_running checkpoint phase2_ba job exec197-0f05cf07aae1 file dh-ui
+   journal : {"type": "error", "message": "Le délai maximal d'exécution a été dépassé : l'exécution a été arrêtée. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre).", "timestamp": "2026-12-06T00:54:50.565267+00:00", "code": "job_timeout", "detail": "SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout)."}
+   journal : {"type": "error", "message": "L'exécution a été interrompue par un arrêt du service. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement.", "timestamp": "2026-12-06T00:58:41.645599+00:00", "code": "job_interrompu", "detail": "SDS : job annule par ARQ apres 171 s, avant son delai (arret
+   appel LLM (2378, 'sophie', 'extract_br', datetime.time(0, 51, 59), True)
+   appel LLM (2379, 'olivia', 'generate_uc', datetime.time(0, 53, 54), True)
+   appel LLM (2380, 'olivia', 'generate_uc', datetime.time(0, 54, 47), True)
+   appel LLM (2381, 'olivia', 'generate_uc', datetime.time(0, 55, 37), True)
+   appel LLM (2382, 'olivia', 'generate_uc', datetime.time(0, 56, 55), True)
+   appel LLM (2383, 'olivia', 'generate_uc', datetime.time(0, 57, 45), True)
+   appel LLM (2384, 'olivia', 'generate_uc', datetime.time(0, 58, 31), True)
+   appel LLM (2385, 'marcus', 'design', datetime.time(0, 59, 48), True)
+   appel LLM (2386, 'marcus', 'design', datetime.time(1, 3, 7), True)
+Dec 06 01:01:36 srv1064321 python3[1718528]: 01:01:36:   0.07s → exec197-0f05cf07aae1:execute_sds_task(execution_id=197, project_id=136, resume_from='phase2_5', selected_agents=['pm'…)

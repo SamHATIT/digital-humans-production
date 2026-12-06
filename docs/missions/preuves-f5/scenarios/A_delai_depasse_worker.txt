@@ -1,0 +1,9 @@
+Dec 06 00:52:20 srv1064321 python3[1717372]: 00:52:20:   0.13s → exec197-b32a785a2a1d:execute_sds_task(execution_id=197, project_id=136, resume_from='phase2', selected_agents=['pm', …)
+Dec 06 00:53:07 srv1064321 python3[1717372]: 00:53:07:   1.01s → cron:reconcilier_battements_task()
+Dec 06 00:53:07 srv1064321 python3[1717372]: 00:53:07:   0.04s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 1}
+Dec 06 00:54:07 srv1064321 python3[1717372]: 00:54:07:   0.96s → cron:reconcilier_battements_task()
+Dec 06 00:54:07 srv1064321 python3[1717372]: 00:54:07:   0.01s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 1}
+Dec 06 00:54:50 srv1064321 python3[1717372]: 00:54:50: [ARQ] Execution 197 — SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout).
+Dec 06 00:54:50 srv1064321 python3[1717372]: [ALERTE ADMIN] Delai depasse : execution arretee — Execution 197 — SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout). Close en echec ; aucune relance automatique.
+Dec 06 00:54:50 srv1064321 python3[1717372]: [ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+Dec 06 00:54:50 srv1064321 python3[1717372]: 00:54:50: 150.03s ! exec197-b32a785a2a1d:execute_sds_task failed, TimeoutError:

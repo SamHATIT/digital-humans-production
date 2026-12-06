@@ -1,0 +1,42 @@
+01:04:31
+kill -9 1718528 (dh-ui-worker, job exec197-0f05cf07aae1)
+failed
+01:04:36
+redémarré
+Dec 06 01:04:37 srv1064321 python3[1720942]: 01:04:37: Starting worker for 6 functions: execute_sds_task, resume_architecture_task, execute_build_task, cron:purge_chat_logs_task, cron:purge_conversations_projet_task, cron:reconcilier_battements_task
+Dec 06 01:04:38 srv1064321 python3[1720942]: 01:04:38: [Startup] Execution 197 laissee intacte : job exec197-0f05cf07aae1 bat
+Dec 06 01:04:38 srv1064321 python3[1720942]: 01:04:38: [Startup] Reconciliation : 0 execution(s) abandonnee(s) marquee(s) FAILED, 1 laissee(s) intacte(s), 0 sans arq_job_id, 0 sur une autre file.
+Dec 06 01:04:38 srv1064321 python3[1720942]: 01:04:38: [Startup] ARQ worker ready
+Dec 06 01:05:07 srv1064321 python3[1720942]: 01:05:07:   1.47s → cron:reconcilier_battements_task()
+Dec 06 01:05:07 srv1064321 python3[1720942]: 01:05:07:   0.03s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 1}
+Dec 06 01:06:07 srv1064321 python3[1720942]: 01:06:07:   0.99s → cron:reconcilier_battements_task()
+Dec 06 01:06:07 srv1064321 python3[1720942]: 01:06:07: [Startup] Execution 197 → FAILED : [Battement] Le job exec197-0f05cf07aae1 a cesse de battre sans se terminer (worker arrete brutalement) — execution close en echec, aucune relance automatique ; repren
+Dec 06 01:06:07 srv1064321 python3[1720942]: 01:06:07: [Battement] 1 execution(s) orpheline(s) close(s)
+Dec 06 01:06:07 srv1064321 python3[1720942]: 01:06:07:   0.05s ← cron:reconcilier_battements_task ● {'echouees': 1, 'examinees': 1}
+progress 200 {'status': 'failed', 'execution_state': 'failed', 'current_phase': 'Failed', 'failure_reason': {'code': 'worker_disparu', 'message': "Le service qui portait cette exécution s'est arrêté sans la clore. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement."}, 'degraded': []}
+execution 197 FAILED failed checkpoint phase2_ba job exec197-0f05cf07aae1 file dh-ui
+   journal : {"type": "error", "message": "Le délai maximal d'exécution a été dépassé : l'exécution a été arrêtée. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre).", "timestamp": "2026-12-06T00:54:50.565267+00:00", "code": "job_timeout", "detail": "SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout)."}
+   journal : {"type": "error", "message": "L'exécution a été interrompue par un arrêt du service. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement.", "timestamp": "2026-12-06T00:58:41.645599+00:00", "code": "job_interrompu", "detail": "SDS : job annule par ARQ apres 171 s, avant son delai (arret
+   journal : {"type": "error", "message": "Le service qui portait cette exécution s'est arrêté sans la clore. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement.", "timestamp": "2026-12-06T01:06:07.367144+00:00", "code": "worker_disparu", "detail": "[Battement] Le job exec197-0f05cf07aae1 a cesse 
+   appel LLM (2378, 'sophie', 'extract_br', datetime.time(0, 51, 59), True)
+   appel LLM (2379, 'olivia', 'generate_uc', datetime.time(0, 53, 54), True)
+   appel LLM (2380, 'olivia', 'generate_uc', datetime.time(0, 54, 47), True)
+   appel LLM (2381, 'olivia', 'generate_uc', datetime.time(0, 55, 37), True)
+   appel LLM (2382, 'olivia', 'generate_uc', datetime.time(0, 56, 55), True)
+   appel LLM (2383, 'olivia', 'generate_uc', datetime.time(0, 57, 45), True)
+   appel LLM (2384, 'olivia', 'generate_uc', datetime.time(0, 58, 31), True)
+   appel LLM (2385, 'marcus', 'design', datetime.time(0, 59, 48), True)
+   appel LLM (2386, 'marcus', 'design', datetime.time(1, 3, 7), True)
+   appel LLM (2387, 'marcus', 'design', datetime.time(1, 4, 28), True)
+== clés Redis restantes
+arq:in-progress:exec197-0f05cf07aae1
+arq:job:exec197-0f05cf07aae1
+arq:retry:exec197-0f05cf07aae1
+arq:result:exec197-c4fb588ba7b8
+arq:result:exec197-b32a785a2a1d
+arq:result:exec197-201fe790bb1e
+exec197-0f05cf07aae1
+== nettoyage du seul job orphelin exec197-0f05cf07aae1 (sinon il resterait 2 h en file, puis serait refusé : job_try 2 > max_tries 1)
+1
+3
+

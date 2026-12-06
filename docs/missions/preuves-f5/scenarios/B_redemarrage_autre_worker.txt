@@ -1,0 +1,4 @@
+Dec 06 00:56:06 srv1064321 python3[1718528]: 00:56:06: [Startup] Execution 197 laissee intacte : job exec197-201fe790bb1e bat
+Dec 06 00:56:06 srv1064321 python3[1718528]: 00:56:06: [Startup] Reconciliation : 0 execution(s) abandonnee(s) marquee(s) FAILED, 1 laissee(s) intacte(s), 0 sans arq_job_id, 0 sur une autre file.
+Dec 06 00:56:06 srv1064321 python3[1718528]: 00:56:06: [Startup] ARQ worker ready
+00:56:15|RUNNING|sds_phase2_running|phase1_pm|exec197-201fe790bb1e

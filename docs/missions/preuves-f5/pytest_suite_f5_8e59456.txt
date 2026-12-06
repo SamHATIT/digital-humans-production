@@ -1,0 +1,7 @@
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+    logger.debug(f"Notification failed (non-critical): {e}")
+tests/test_vague1_c_injection_de_panne.py::test_une_panne_laisse_l_execution_failed_avec_un_message
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+1762 passed, 29 skipped, 7 xfailed, 1226 warnings in 1114.75s (0:18:34)
+  logger.debug(f"Notification failed (non-critical): {e}")

@@ -5,6 +5,29 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-06 — Mission F5 : worker et reprise robustes, experts en parallèle, gabarit SDS en français (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_F5_WORKER.md`.
+Preuves : `docs/missions/preuves-f5/`.
+
+- **CAL-01** (`d0718ae`) : délai par type de tâche (`delai_tache`, `DH_JOB_TIMEOUT_<TYPE>_SECONDS`). SDS, architecture
+  et BUILD : 7 200 s en cloud, 21 600 s en local ; maintenance : 600 s. Un type inconnu est refusé.
+- **CAL-02** (`038078d`) : délai dépassé → FAILED avec code `job_timeout`, message au client servi par
+  `failure_reason`, alerte admin. Arrêt du worker → `job_interrompu`. Le journal `logs` reste une liste JSON.
+- **CAL-11** (`d0718ae`, `038078d`) : `max_tries=1` (un job interrompu n'est jamais relancé ni refacturé par ARQ) ;
+  battement Redis par job ; au démarrage et chaque minute, seule une exécution au battement expiré passe en
+  FAILED (`worker_disparu`).
+- **CAL-02, crédits** (`8e59456`) : une exécution orpheline close rend ses réservations de crédits en cours.
+- **CAL-03** (`d8e1a0d`) : un checkpoint inconnu est refusé (409 / échec motivé), plus de rejeu depuis le début.
+- **CAL-07** (`324b8a3`) : la file mémorisée n'est reprise que si un worker la sert ; `start-build` passe par
+  `enfiler_execution`.
+- **CAL-10** (`59a0ff2`, `79e6cb5`) : experts de la phase 4 en parallèle sous `DH_EXPERTS_CONCURRENCE` (défaut 4) ;
+  après une troncature, aucun expert en attente ne démarre. Bolt, jeu 196 : 1 299 s en série, 531 s à 4.
+- **GL-12** (`ac50147`) : SDS sans langue de projet rendu en français.
+- **GL-26** (`2a43292`, `2c5d3ca`) : test du rôle annoncé contre `agents_registry.yaml` ; prompts de Marcus, Diego
+  et Zara corrigés.
+- **Coût Anthropic** : 0 $.
+
 ## 2026-12-05 — Mission F4 : questions entre agents et savoir-faire validé (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée ; services dh-ui non redémarrés. Rapport :

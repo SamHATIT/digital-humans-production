@@ -1,0 +1,27 @@
+Dec 06 00:58:31 srv1064321 python3[1718327]: 📝 [LLM Logger] Logged interaction #2384 for olivia
+Dec 06 00:58:31 srv1064321 python3[1718327]: [Phase 2.5] ⚠️ Emma failed: slice(None, 3, None) - Marcus will use raw UCs
+Dec 06 00:58:41 srv1064321 python3[1718327]: 00:58:41: shutdown on SIGTERM ◆ 3 jobs complete ◆ 0 failed ◆ 0 retries ◆ 1 ongoing to cancel
+Dec 06 00:58:41 srv1064321 python3[1718327]: 00:58:41: [ARQ] Execution 197 — SDS : job annule par ARQ apres 171 s, avant son delai (arret du worker).
+Dec 06 00:58:41 srv1064321 python3[1718327]: [ALERTE ADMIN] Job interrompu : execution arretee — Execution 197 — SDS : job annule par ARQ apres 171 s, avant son delai (arret du worker). Close en echec ; aucune relance automatique.
+Dec 06 00:58:41 srv1064321 python3[1718327]: [ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+Dec 06 00:58:41 srv1064321 python3[1718327]: 00:58:41: 171.19s ↻ exec197-201fe790bb1e:execute_sds_task cancelled, will be run again
+Dec 06 00:58:41 srv1064321 python3[1718327]: 00:58:41: [Shutdown] ARQ worker stopping
+Dec 06 00:59:47 srv1064321 python3[1718327]: 📝 [LLM Logger] Logged interaction #2385 for marcus
+== dh-ui-worker
+Dec 06 00:58:41 srv1064321 python3[1718528]: 00:58:41: 171.66s ! exec197-201fe790bb1e:execute_sds_task max retries 1 exceeded
+Dec 06 00:59:07 srv1064321 python3[1718528]: 00:59:07:   1.00s → cron:reconcilier_battements_task()
+Dec 06 00:59:07 srv1064321 python3[1718528]: 00:59:07:   0.01s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 0}
+Dec 06 01:00:07 srv1064321 python3[1718528]: 01:00:07:   1.06s → cron:reconcilier_battements_task()
+Dec 06 01:00:07 srv1064321 python3[1718528]: 01:00:07:   0.01s ← cron:reconcilier_battements_task ● {'echouees': 0, 'examinees': 0}
+progress 200 {'status': 'failed', 'execution_state': 'failed', 'current_phase': 'Failed', 'failure_reason': {'code': 'job_interrompu', 'message': "L'exécution a été interrompue par un arrêt du service. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement."}, 'degraded': []}
+execution 197 FAILED failed checkpoint phase2_ba job exec197-201fe790bb1e file dh-ui
+   journal : {"type": "error", "message": "Le délai maximal d'exécution a été dépassé : l'exécution a été arrêtée. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre).", "timestamp": "2026-12-06T00:54:50.565267+00:00", "code": "job_timeout", "detail": "SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout)."}
+   journal : {"type": "error", "message": "L'exécution a été interrompue par un arrêt du service. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre). Elle n'est pas relancée automatiquement.", "timestamp": "2026-12-06T00:58:41.645599+00:00", "code": "job_interrompu", "detail": "SDS : job annule par ARQ apres 171 s, avant son delai (arret
+   appel LLM (2378, 'sophie', 'extract_br', datetime.time(0, 51, 59), True)
+   appel LLM (2379, 'olivia', 'generate_uc', datetime.time(0, 53, 54), True)
+   appel LLM (2380, 'olivia', 'generate_uc', datetime.time(0, 54, 47), True)
+   appel LLM (2381, 'olivia', 'generate_uc', datetime.time(0, 55, 37), True)
+   appel LLM (2382, 'olivia', 'generate_uc', datetime.time(0, 56, 55), True)
+   appel LLM (2383, 'olivia', 'generate_uc', datetime.time(0, 57, 45), True)
+   appel LLM (2384, 'olivia', 'generate_uc', datetime.time(0, 58, 31), True)
+   appel LLM (2385, 'marcus', 'design', datetime.time(0, 59, 48), True)

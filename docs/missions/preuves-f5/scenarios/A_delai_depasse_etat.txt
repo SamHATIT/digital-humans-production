@@ -1,0 +1,20 @@
+progress 200 {'status': 'failed', 'execution_state': 'failed', 'current_phase': 'Failed', 'failure_reason': {'code': 'job_timeout', 'message': "Le délai maximal d'exécution a été dépassé : l'exécution a été arrêtée. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre)."}, 'degraded': []}
+execution 197 FAILED failed checkpoint phase1_pm job exec197-b32a785a2a1d file dh-ui
+   journal : {"type": "error", "message": "Le délai maximal d'exécution a été dépassé : l'exécution a été arrêtée. Le travail des étapes terminées est conservé ; vous pouvez la reprendre depuis la dernière étape terminée (bouton Reprendre).", "timestamp": "2026-12-06T00:54:50.565267+00:00", "code": "job_timeout", "detail": "SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout)."}
+   appel LLM (2378, 'sophie', 'extract_br', datetime.time(0, 51, 59), True)
+   appel LLM (2379, 'olivia', 'generate_uc', datetime.time(0, 53, 54), True)
+   appel LLM (2380, 'olivia', 'generate_uc', datetime.time(0, 54, 47), True)
+ERROR:  column "created_at" does not exist
+LINE 1: select created_at::time(0), action, entity_type, error_messa...
+               ^
+ timestamp |     action      | entity_type |                                                                               left                                                                               
+-----------+-----------------+-------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 00:54:51  | execution.fail  | alerte      | Delai depasse : execution arretee — Execution 197 — SDS : job annule par ARQ, delai de 150 s depasse apres 150 s (job_timeout). Close en echec ; aucune relance 
+ 00:52:21  | execution.start | execution   | 
+ 00:51:45  | execution.start | execution   | 
+(3 rows)
+
+ id | agent_id | agent_mode | created_at 
+----+----------+------------+------------
+(0 rows)
+

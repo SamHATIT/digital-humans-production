@@ -1,0 +1,20 @@
+ id  | created_at | transaction_type |  model_used   | tokens_output | credits_consumed | execution_id 
+-----+------------+------------------+---------------+---------------+------------------+--------------
+ 552 | 00:51:47   | charge           | nemotron-bolt |           868 |                2 |          197
+ 553 | 00:53:37   | charge           | nemotron-bolt |          1035 |                2 |          197
+ 554 | 00:54:32   | charge           | nemotron-bolt |          1055 |                2 |          197
+ 555 | 00:55:26   | charge           | nemotron-bolt |           735 |                2 |          197
+ 556 | 00:56:41   | charge           | nemotron-bolt |          1002 |                2 |          197
+ 557 | 00:57:31   | charge           | nemotron-bolt |           977 |                2 |          197
+ 558 | 00:58:21   | charge           | nemotron-bolt |           646 |                1 |          197
+ 559 | 00:59:15   | charge           | nemotron-bolt |          2333 |                4 |          197
+ 560 | 01:02:43   | charge           | nemotron-bolt |          2017 |                4 |          197
+ 561 | 01:03:43   | charge           | nemotron-bolt |          2831 |                5 |          197
+ 562 | 01:04:28   | reservation      | nemotron-bolt |               |               39 |          197
+(11 rows)
+
+ included_credits | used_credits 
+------------------+--------------
+            15000 |           65
+(1 row)
+
