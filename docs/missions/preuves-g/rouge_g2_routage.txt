@@ -1,0 +1,3 @@
+FAILED tests/test_g2_routage_par_tache.py::test_echec_sans_repli_declare_remonte_tel_quel
+FAILED tests/test_g2_routage_par_tache.py::test_repli_declare_est_annonce - T...
+25 failed, 24 warnings in 7.47s

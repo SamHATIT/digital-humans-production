@@ -146,6 +146,9 @@ class LLMRequest:
     # un seul message systeme « fixe\n\nvariable ». None (tous les appels du
     # pipeline) : requete inchangee a l'octet (test de reference du lot B2).
     system_prompt_variable: Optional[str] = None
+    # Mission G (06/12/2026) : tâche de l'agent (ex. « wbs », « chat »). Sert au routage par
+    # tâche (`routage_par_tache` du YAML) et à tenir le chat hors du consentement Opus.
+    tache: Optional[str] = None
 
 
 class ExecutionNonRattacheeError(RuntimeError):
@@ -284,6 +287,7 @@ class LLMRouterService:
         self.session_cost_usd: float = 0.0
 
         self._init_providers()
+        self._valider_routage_par_tache()
 
         logger.info(
             "LLM Router initialized : profile=%s, build_enabled=%s, config=%s",
@@ -714,6 +718,11 @@ class LLMRouterService:
         if request.force_provider:
             return request.force_provider
 
+        # G2 : une tâche déclarée dans `routage_par_tache` l'emporte sur le profil et le palier.
+        regle = self.regle_tache(request)
+        if regle is not None:
+            return regle["fournisseur"]
+
         tier = AgentTier.WORKER
         if request.agent_type:
             tier = self.get_tier_for_agent(request.agent_type)
@@ -765,6 +774,57 @@ class LLMRouterService:
                     return forced
 
         return provider
+
+    # ------------------------------------------------------------------
+    # G2 — routage par tâche
+    # ------------------------------------------------------------------
+
+    CLES_REGLE_TACHE = frozenset({"fournisseur", "repli", "motif"})
+
+    @staticmethod
+    def cle_tache(agent_type: Optional[str], tache: Optional[str]) -> Optional[str]:
+        """« agent/tâche » avec l'identifiant canonique du registre des agents (architect → marcus)."""
+        if not agent_type or not tache:
+            return None
+        from app.services.agents_registry import try_resolve_agent_id
+        agent = try_resolve_agent_id(agent_type) or str(agent_type).lower()
+        return f"{agent}/{str(tache).lower()}"
+
+    def regle_tache(self, request: "LLMRequest") -> Optional[Dict[str, Any]]:
+        cle = self.cle_tache(request.agent_type, request.tache)
+        if cle is None:
+            return None
+        return (self.config.get("routage_par_tache") or {}).get(cle)
+
+    def _valider_routage_par_tache(self) -> None:
+        """Au démarrage : clé « agent/tâche » d'un agent connu, fournisseurs enregistrés, aucune
+        option inconnue. Une valeur inconnue arrête le démarrage (règle 6) : elle ne s'appliquerait
+        jamais, et rien ne le dirait."""
+        from app.services.agents_registry import try_resolve_agent_id
+        for cle, regle in (self.config.get("routage_par_tache") or {}).items():
+            agent, sep, tache = str(cle).partition("/")
+            if not sep or not agent or not tache:
+                raise ValueError(f"routage_par_tache : clé {cle!r} illisible (attendu « agent/tâche »)")
+            if try_resolve_agent_id(agent) != agent:
+                raise ValueError(f"routage_par_tache : agent {agent!r} inconnu ou non canonique "
+                                 f"(clé {cle!r}, voir agents_registry.yaml)")
+            if not isinstance(regle, dict) or not regle.get("fournisseur"):
+                raise ValueError(f"routage_par_tache[{cle!r}] : « fournisseur » obligatoire")
+            inconnues = set(regle) - self.CLES_REGLE_TACHE
+            if inconnues:
+                raise ValueError(f"routage_par_tache[{cle!r}] : option(s) inconnue(s) {sorted(inconnues)} "
+                                 f"(connues : {sorted(self.CLES_REGLE_TACHE)})")
+            for role in ("fournisseur", "repli"):
+                fournisseur = regle.get(role)
+                if fournisseur is None:
+                    continue
+                nom, _, modele = str(fournisseur).partition("/")
+                if nom == "local":
+                    continue
+                conf = self.providers.get(nom)
+                if conf is None or modele not in (conf.get("models") or {}):
+                    raise ValueError(f"routage_par_tache[{cle!r}] : {role} {fournisseur!r} non "
+                                     f"enregistré par le routeur (providers du YAML)")
 
     def _fallback_for(self, provider_str: str) -> Optional[str]:
         """Get the fallback provider for a given provider, scoped to the active profile."""
@@ -1281,8 +1341,25 @@ class LLMRouterService:
 
         response = await self._call_provider(request, provider_str)
 
+        regle = self.regle_tache(request)
+        if regle is not None and not response.success:
+            # G2 : le fournisseur d'une tâche routée ne retombe jamais sur la chaîne du profil.
+            # Repli seulement s'il est déclaré pour la tâche, et alors annoncé.
+            repli = regle.get("repli")
+            cle = self.cle_tache(request.agent_type, request.tache)
+            if repli:
+                avis_repli = (f"{cle} : {provider_str} en échec ({response.error}) ; "
+                              f"repli déclaré sur {repli}.")
+                logger.warning("[ROUTAGE-TACHE] %s (execution=%s)", avis_repli, request.execution_id)
+                self._annoncer_repli_tache(request.execution_id, avis_repli)
+                self._credit_release(reservation, f"repli vers {repli} : {response.error}")
+                reservation = self._credit_reserve(request, repli)
+                response = await self._call_provider(request, repli)
+            else:
+                logger.error("[ROUTAGE-TACHE] %s : %s en échec, aucun repli déclaré (execution=%s) : %s",
+                             cle, provider_str, request.execution_id, response.error)
         # Fallback chain scoped to profile
-        if not response.success:
+        elif not response.success:
             fallback = self._fallback_for(provider_str)
             if fallback and fallback != provider_str:
                 logger.warning("Falling back from %s to %s (profile=%s)", provider_str, fallback, self.profile)
@@ -1332,6 +1409,30 @@ class LLMRouterService:
                     "stop_reason": response.stop_reason,
                 })
         return response
+
+    @staticmethod
+    def _annoncer_repli_tache(execution_id: Optional[int], detail: str) -> None:
+        """Marque `degraded` (motif ``repli_tache``) sur l'exécution, une fois par détail."""
+        if not execution_id:
+            return
+        from datetime import datetime, timezone
+        from sqlalchemy.orm.attributes import flag_modified
+        from app.database import SessionLocal
+        from app.models.execution import Execution
+        db = SessionLocal()
+        try:
+            ex = db.get(Execution, execution_id)
+            if ex is None:
+                raise ValueError(f"exécution {execution_id} introuvable : repli non annonçable")
+            marques = list(ex.degraded or [])
+            if not any(m.get("motif") == "repli_tache" and m.get("detail") == detail for m in marques):
+                marques.append({"motif": "repli_tache", "detail": detail,
+                                "at": datetime.now(timezone.utc).isoformat()})
+                ex.degraded = marques
+                flag_modified(ex, "degraded")
+                db.commit()
+        finally:
+            db.close()
 
     # ------------------------------------------------------------------
     # GL-22 — consentement Opus
@@ -1668,6 +1769,7 @@ class LLMRouterService:
             subscription_tier=sub_tier,
             cache_system=bool(cache_system),
             system_prompt_variable=kwargs.get("system_prompt_variable"),
+            tache=kwargs.get("tache"),
         )
         response = self.complete_sync(request)
         return _response_to_dict(response)
@@ -1696,6 +1798,7 @@ class LLMRouterService:
             subscription_tier=sub_tier,
             cache_system=bool(cache_system),
             system_prompt_variable=kwargs.get("system_prompt_variable"),
+            tache=kwargs.get("tache"),
         )
         response = await self.complete(request)
         return _response_to_dict(response)

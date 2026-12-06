@@ -147,6 +147,28 @@ max_tokens:
     # Validation humaine dans la boucle : commentaire court.
     hitl:                    1500
 
+# =============================================================================
+# Routage par TÂCHE — mission G (06/12/2026)
+# =============================================================================
+# Clé « agent/tâche » : identifiant canonique du registre des agents (marcus,
+# pas architect) et tâche passée par l'agent au routeur (`tache=`). Une règle
+# l'emporte sur le profil ET sur le palier d'abonnement. Changer le modèle d'une
+# tâche (ex. un serveur RTX à la place de Bolt) se fait ICI, sans toucher au code :
+# le fournisseur doit être déclaré dans `providers` (contrôlé au démarrage).
+#
+# Options : fournisseur (obligatoire), repli (facultatif), motif (texte libre).
+# Sans `repli`, un échec du fournisseur remonte tel quel (la chaîne de repli du
+# profil n'est PAS utilisée pour une tâche routée). Avec `repli`, le repli est
+# annoncé : `degraded` (motif repli_tache) sur l'exécution, journal, avis_repli.
+# Toute clé ou option inconnue arrête le démarrage (règle 6).
+routage_par_tache:
+  marcus/wbs:
+    fournisseur: "gpu_nemotron/nemotron"     # Bolt, sur le Spark
+    motif: >-
+      Décision de Sam du 06/12 : WBS en local, découpé par lots, « je préfère lent
+      et bien ». Aucun repli : un WBS sur Sonnet coûterait 4 à 13 $ (F3 §3), ce
+      n'est pas un choix à faire en silence.
+
 profiles:
 
   # --- Profile 1 : cloud (production VPS) ---
