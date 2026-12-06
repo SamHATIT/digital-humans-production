@@ -1,0 +1,20 @@
+E       AssertionError: /api/pm-orchestrator/execute/{eid}/resume : 202 {"execution_id":1,"status":"resumed","message":"Execution resumed from phase2. Use the progress endpoint to track status."} — enfilé : [{'name': 'execute_sds_task', 'kwargs': {'execution_id': 1, 'project_id': 1, 'selected_agents': ['pm', 'ba'], 'resume_from': 'phase2', '_queue_name': 'test-16934046a37cf', '_job_id': 'exec1-1b6efe3a1f3b'}}]
+E       assert 202 == 409
+E        +  where 202 = <Response [202 Accepted]>.status_code
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.7 s)
+E       AssertionError: /api/pm-orchestrator/execute/{eid}/retry : 202 {"execution_id":1,"status":"retrying","message":"Execution retrying from phase2_5. 0 failed tasks reset."} — enfilé : [{'name': 'execute_sds_task', 'kwargs': {'execution_id': 1, 'project_id': 1, 'selected_agents': ['pm', 'ba'], 'resume_from': 'phase2_5', '_queue_name': 'test-16934046a37cf', '_job_id': 'exec1-eab3b57728a4'}}]
+E       assert 202 == 409
+E        +  where 202 = <Response [202 Accepted]>.status_code
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+E       AssertionError: agents rejoués malgré un checkpoint inconnu : ['pm']
+E       assert ['pm'] == []
+E         Left contains one more item: 'pm'
+E         Use -v to get more diff

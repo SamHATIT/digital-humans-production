@@ -220,6 +220,34 @@ def resume_point_depuis_checkpoint(last_completed_phase: Optional[str]) -> Optio
     return CHECKPOINT_TO_RESUME_POINT.get(last_completed_phase)
 
 
+class CheckpointInconnu(ValueError):
+    """Mission F5 — CAL-03 : `last_completed_phase` ne figure pas dans `CHECKPOINT_TO_RESUME_POINT`.
+
+    Une reprise ne repart jamais du debut faute de savoir ou elle en etait (regle 6). Avant, un
+    checkpoint inconnu etait journalise puis ignore : `/resume` repartait des BR validees,
+    `/retry` du statut par agent ou de `phase1`, `execute_workflow` de la phase 1 — des phases
+    deja payees etaient rejouees et refacturees.
+    """
+
+
+def point_de_reprise_exige(last_completed_phase: Optional[str]) -> Optional[str]:
+    """Point de reprise du dernier checkpoint ; None s'il n'y a pas de checkpoint.
+
+    Raises:
+        CheckpointInconnu: checkpoint present mais absent de la table.
+    """
+    if not last_completed_phase:
+        return None
+    point = CHECKPOINT_TO_RESUME_POINT.get(last_completed_phase)
+    if point is None:
+        raise CheckpointInconnu(
+            f"Reprise refusee : le dernier checkpoint {last_completed_phase!r} est inconnu "
+            f"(points connus : {sorted(CHECKPOINT_TO_RESUME_POINT)}). L'execution n'est pas "
+            f"rejouee depuis le debut ; un administrateur doit corriger le checkpoint."
+        )
+    return point
+
+
 #: Extensions qui constituent un livrable remettable au client.
 #:
 #: VAGUE 3 / §3.3 — arbitrage Sam : **le Markdown n'est pas un livrable**. La
@@ -780,7 +808,9 @@ class PMOrchestratorServiceV2:
                 # Les valeurs doivent toutes appartenir a SDS_RESUME_POINTS :
                 # depuis §3.5 une valeur inconnue leve, donc une entree fausse
                 # ici casserait toute reprise automatique. Un test le verifie.
-                auto_resume = resume_point_depuis_checkpoint(last_phase)
+                # Mission F5 — CAL-03 : un checkpoint inconnu leve (CheckpointInconnu),
+                # l'execution echoue avec ce motif au lieu de repartir de la phase 1.
+                auto_resume = point_de_reprise_exige(last_phase)
                 if auto_resume:
                     logger.info(f"[BUG-010] Auto-resuming from checkpoint '{last_phase}' → resume_from='{auto_resume}'")
                     resume_from = auto_resume

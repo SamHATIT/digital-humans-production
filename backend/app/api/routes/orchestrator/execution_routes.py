@@ -354,7 +354,10 @@ async def resume_execution(
                 BusinessRequirement.project_id == execution.project_id,
                 BusinessRequirement.status == BRStatus.VALIDATED,
             ).count()
-            depuis_checkpoint = resume_point_depuis_checkpoint(
+            # Mission F5 — CAL-03 : un checkpoint inconnu leve CheckpointInconnu
+            # (409 plus bas) ; il etait journalise puis ignore, et la reprise
+            # repartait des BR validees (phase 2, tout rejoue).
+            depuis_checkpoint = point_de_reprise_exige(
                 execution.last_completed_phase
             )
             if depuis_checkpoint:
@@ -364,15 +367,6 @@ async def resume_execution(
                     f"{depuis_checkpoint!r} (PROD-05)"
                 )
                 return depuis_checkpoint, validated_brs
-            if execution.last_completed_phase:
-                # Checkpoint inconnu : on ne devine pas un point de reprise a
-                # partir d'un nom qu'on ne connait pas, on le dit et on
-                # applique la regle par defaut.
-                logger.warning(
-                    f"[Resume] Checkpoint {execution.last_completed_phase!r} "
-                    f"inconnu de CHECKPOINT_TO_RESUME_POINT : reprise depuis "
-                    f"les BR valides."
-                )
             if validated_brs > 0:
                 return "phase2_ba", validated_brs
         return None, 0
@@ -380,11 +374,15 @@ async def resume_execution(
     # Import local, comme le reste du fichier (`pm_orchestrator_service_v2`
     # tire python-docx et chromadb ; un test verrouille cette propriete).
     from app.services.pm_orchestrator_service_v2 import (
+        CheckpointInconnu,
+        point_de_reprise_exige,
         resolve_resume_point,
-        resume_point_depuis_checkpoint,
     )
 
-    resume_point, validated_brs = await asyncio.to_thread(_determine_resume_point)
+    try:
+        resume_point, validated_brs = await asyncio.to_thread(_determine_resume_point)
+    except CheckpointInconnu as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
     # VAGUE 3 / §3.2 — `phase2_ba` etait une valeur morte de plus. Son effet
     # reel (rejouer depuis la phase 2) coincidait avec l'intention, mais par
@@ -392,7 +390,10 @@ async def resume_execution(
     # On la traduit pour que la coincidence devienne un contrat. Idempotente :
     # un point deja canonique (celui du checkpoint) traverse inchange.
     if resume_point:
-        resume_point = resolve_resume_point(resume_point)
+        try:
+            resume_point = resolve_resume_point(resume_point)
+        except ValueError as e:  # F5 — CAL-03 : refus explicite, pas une erreur 500
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
     if not resume_point and execution.status == ExecutionStatus.FAILED:
         raise HTTPException(

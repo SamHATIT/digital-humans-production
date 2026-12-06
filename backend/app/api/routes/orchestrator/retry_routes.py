@@ -84,8 +84,9 @@ async def retry_failed_execution(
     # le demarrage de l'API de ces deux paquets, alors qu'aujourd'hui `app.main`
     # s'importe sans eux. Un test verrouille cette propriete.
     from app.services.pm_orchestrator_service_v2 import (
+        CheckpointInconnu,
+        point_de_reprise_exige,
         resolve_resume_point,
-        resume_point_depuis_checkpoint,
     )
 
     # 15/11/2026 (smoke exec 181) : le statut par agent marque « architect »
@@ -93,7 +94,12 @@ async def retry_failed_execution(
     # n'a pas fini sa conception : le retry repartait en phase 4, APRES Marcus,
     # et gardait un travail incomplet. Le checkpoint est la source fiable, la
     # meme que /resume (PROD-05) : il commande quand il est connu.
-    depuis_checkpoint = resume_point_depuis_checkpoint(execution.last_completed_phase)
+    # Mission F5 — CAL-03 : un checkpoint inconnu est refuse (409). Il etait
+    # ignore, et le retry repartait du statut par agent, sinon de `phase1`.
+    try:
+        depuis_checkpoint = point_de_reprise_exige(execution.last_completed_phase)
+    except CheckpointInconnu as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     if depuis_checkpoint:
         logger.info(
             f"[Retry] Execution {execution_id} : checkpoint "
@@ -102,7 +108,10 @@ async def retry_failed_execution(
         )
         resume_from = depuis_checkpoint
 
-    resume_from = resolve_resume_point(resume_from)
+    try:
+        resume_from = resolve_resume_point(resume_from)
+    except ValueError as e:  # F5 — CAL-03 : refus explicite, pas une erreur 500
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
     # VAGUE 2 / LOT 1a — `resume_from="build_tasks"` etait une valeur morte.
     # Elle etait posee ici puis passee a `execute_sds_task`, donc a
