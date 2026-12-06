@@ -150,7 +150,7 @@ async def retry_failed_execution(
             db,
             execution,
             "execute_build_task",
-            file=file_de_reprise(execution),
+            file=await file_de_reprise(pool, execution),
             project_id=execution.project_id,
             execution_id=execution.id,
         )
@@ -171,7 +171,7 @@ async def retry_failed_execution(
         db,
         execution,
         "execute_sds_task",
-        file=file_de_reprise(execution),
+        file=await file_de_reprise(pool, execution),
         execution_id=execution.id,
         project_id=execution.project_id,
         selected_agents=execution.selected_agents,
@@ -303,7 +303,7 @@ async def resume_build(
             db,
             execution,
             "execute_build_task",
-            file=file_de_reprise(execution),
+            file=await file_de_reprise(pool, execution),
             project_id=execution.project_id,
             execution_id=execution_id,
         )

@@ -1,0 +1,17 @@
+E           TypeError: file_de_reprise() takes 1 positional argument but 2 were given
+E               TypeError: file_de_reprise() takes 1 positional argument but 2 were given
+E       TypeError: file_de_reprise() takes 1 positional argument but 2 were given
+E       AssertionError: [{'_queue_name': 'digital-humans', 'execution_id': 1, 'project_id': 1}]
+E       assert ([{'_queue_name': 'digital-humans', 'execution_id': 1, 'project_id': 1}] and 'digital-humans' == 'test-16962662eefc4'
+E         - test-16962662eefc4
+E         + digital-humans)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:395 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.3 s)
+FAILED tests/test_f5_cal07_file_environnement.py::test_une_file_memorisee_sans_worker_cede_a_celle_de_l_environnement
+FAILED tests/test_f5_cal07_file_environnement.py::test_controle_une_file_memorisee_servie_est_gardee
+FAILED tests/test_f5_cal07_file_environnement.py::test_sans_file_memorisee_la_file_de_l_environnement
+FAILED tests/test_f5_cal07_file_environnement.py::test_start_build_enfile_sur_la_file_de_l_environnement_avec_un_job_identifie
+4 failed, 26 warnings in 2.69s

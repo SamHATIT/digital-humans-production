@@ -38,13 +38,31 @@ class EnfilageImpossible(RuntimeError):
     """
 
 
-def file_de_reprise(execution: Execution) -> str:
-    """CAL-07 — la file du lancement, sinon celle du worker courant.
+async def file_de_reprise(pool, execution: Execution) -> str:
+    """CAL-07 — la file du lancement si un worker la sert encore, sinon celle de ce deploiement.
 
-    Une execution d'avant la colonne (`arq_queue_name` a NULL) n'a pas de file
-    memorisee : on prend celle de ce deploiement, sans rien inventer.
+    Vague 1 / file C : la file memorisee evite de changer de profil de modele en cours de route
+    (174 reprise sur Muse au lieu de DeepSeek Flash). Mission F5 : rendue sans condition, elle
+    envoyait les reprises sur une file qu'aucun worker de l'environnement ne sert — les 7
+    executions de `dh_ui_db` copiees de la production portent `digital-humans`, alors que le
+    studio de test sert `dh-ui` sur une autre base Redis ; le job attendait pour toujours.
+
+    Une file est servie si la cle de sante d'ARQ (`<file>:health-check`, renouvelee toutes les
+    30 s par chaque worker) existe dans ce Redis. Sinon, la file de ce deploiement, et le journal
+    le dit. Sans file memorisee : celle de ce deploiement, sans rien inventer.
     """
-    return execution.arq_queue_name or ARQ_QUEUE_NAME
+    from arq.constants import health_check_key_suffix
+
+    memorisee = execution.arq_queue_name
+    if not memorisee or memorisee == ARQ_QUEUE_NAME:
+        return ARQ_QUEUE_NAME
+    if await pool.exists(memorisee + health_check_key_suffix):
+        return memorisee
+    logger.warning(
+        f"[ARQ] Execution {execution.id} : file memorisee {memorisee!r} servie par aucun "
+        f"worker de cet environnement — reprise sur {ARQ_QUEUE_NAME!r} (CAL-07)"
+    )
+    return ARQ_QUEUE_NAME
 
 
 def nouvel_identifiant_de_job(execution_id: int) -> str:
@@ -74,7 +92,7 @@ async def enfiler_execution(
         execution: l'execution a enfiler.
         nom_tache: nom de la tache ARQ (`execute_sds_task`, ...).
         file: file cible. Par defaut celle du worker courant ; les reprises
-            passent `file_de_reprise(execution)`.
+            passent `await file_de_reprise(pool, execution)`.
         **kwargs: arguments de la tache.
 
     Raises:

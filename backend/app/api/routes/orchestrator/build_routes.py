@@ -234,14 +234,26 @@ async def start_build_phase(
     except InvalidTransitionError as e:
         logger.warning(f"[BUILD] State transition to build_queued skipped: {e}")
 
+    # Mission F5 — CAL-07 : le BUILD enfilait en dur sur "digital-humans", sans
+    # identifiant de job — en test, sur la file de production, et hors de portee
+    # de la reconciliation des workers (PROD-04). Meme point de passage que les
+    # autres lancements : job identifie, file de ce deploiement.
+    from app.models.execution import Execution
+    from app.workers.enqueue import enfiler_execution
+
+    execution = db.query(Execution).filter(Execution.id == result["execution_id"]).first()
+    if execution is None:
+        raise HTTPException(status_code=404, detail=f"Execution {result['execution_id']} introuvable")
     pool = await get_redis_pool()
-    job = await pool.enqueue_job(
+    job_id = await enfiler_execution(
+        pool,
+        db,
+        execution,
         "execute_build_task",
         project_id=project_id,
         execution_id=result["execution_id"],
-        _queue_name="digital-humans",
     )
-    logger.info(f"[ARQ] Job {job.job_id} enqueued for BUILD {result['execution_id']}")
+    logger.info(f"[ARQ] Job {job_id} enqueued for BUILD {result['execution_id']}")
 
     return {
         "message": f"BUILD phase started with {result['tasks_created']} tasks",

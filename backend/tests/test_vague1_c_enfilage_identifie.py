@@ -100,6 +100,13 @@ def enfiles(monkeypatch, db_session):
             })
             return _Job(job_id or "double-sans-id")
 
+        async def exists(self, cle):
+            # Mission F5 — CAL-07 : `file_de_reprise` ne garde la file memorisee
+            # que si un worker la sert (cle de sante ARQ). Ce double declare un
+            # worker vivant sur la file du profil GPU, comme dans le scenario
+            # de l'execution 174 que ces tests decrivent.
+            return cle == "file-du-profil-gpu:health-check"
+
     async def _get_pool():
         return _Pool()
 
