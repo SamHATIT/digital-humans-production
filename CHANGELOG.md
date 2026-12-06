@@ -5,6 +5,32 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-06 — Mission G : intégration, prêt pour le test complet (session autonome)
+
+Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_MISSION_G.md`.
+Preuves : `docs/missions/preuves-g/`.
+
+- **G0** (`d3b6520`, `0ab65bc`) : fusion de `ui/studio-chat` ; migration 030s appliquée à dh_ui_db ; le complément
+  de consentement relève ou coupe le plafond Opus du routeur.
+- **G1** (`1a96a29`, `3efae68`, `ca32045`) : chat rattaché à l'exécution, facturé, journalisé ; demandes de
+  changement proposées dans le fil (carte valider / refuser), CR créée seulement à la validation ; registre du projet.
+- **G2** (`594ebfd`, `c5088a4`, `5ba64ef`) : `routage_par_tache` (marcus/wbs → Bolt par la configuration) ; lot
+  illisible redemandé une fois puis `WbsIncompletError` ; rejeu 196 sur Bolt : 195 tâches, contrôle COMPLET.
+- **G3** (`d27078a`, `2879f36`, `d130073`, `7eec7f1`) : délai propre au modèle local (2 400 s) ; Jordan/Lucas
+  64 000 (décision prise seul, voir rapport) ; Elena découpée (socle + lots de 10 UC, complétude par script) ;
+  rejeu Bolt : 57/57 UC, 214 cas, 0 section vide.
+- **G4** (`834cf49`, `4a05f29`) : écarts confirmés en tête, écarts levés par citation repliés avec la citation ;
+  calcul de F2 inchangé.
+- **G5** (`60875a6`) : mesure Olivia Bolt / Sonnet pour le Free, rien appliqué.
+- **G6** (`927d259`, `e602836`, `49d175c`) : famille du modèle servie par le routeur (plus de version affichée) ;
+  rôles depuis `agents_registry.yaml` ; inventaire des modèles au démarrage avec alerte admin, sans bascule ;
+  tarifs `pricing` à jour (Opus 5.5 4/20, Sonnet 5.5 2/10, vérifiés en ligne) ; « Repli : … » retiré du fil.
+- **G7** (`02574b3`, `78a4c8a`) : plus de repli silencieux vers OpenAI / Anthropic direct ; prompt complet au
+  journal ; fournisseur réel journalisé.
+- **Coût Anthropic** : 0,9155 $.
+
+---
+
 ## 2026-12-06 — Mission F5 : worker et reprise robustes, experts en parallèle, gabarit SDS en français (session autonome)
 
 Branche `ui/interface-adaptative`, non poussée, non déployée. Rapport : `docs/missions/RAPPORT_F5_WORKER.md`.

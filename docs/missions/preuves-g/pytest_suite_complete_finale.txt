@@ -1,0 +1,60 @@
+    relu = db.query(EffacementCompte).get(orphelin.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /root/workspace/wt-ui-adaptative/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:338: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(valide.id).statut == "termine"
+
+tests/test_wbs_task_types.py::test_wbs_task_type_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_type_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_wbs_task_executor_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_executor_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_config
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_config returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_inference
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_inference returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_automatable_filtering
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_automatable_filtering returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_execution_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_execution_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_marcus_wbs_prompt
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_marcus_wbs_prompt returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_project_model_fields
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_project_model_fields returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_encryption_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_encryption_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_environment_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_environment_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_wizard_routes_registered
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_wizard_routes_registered returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_connection_validator_integration
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_connection_validator_integration returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1865 passed, 29 skipped, 7 xfailed, 1237 warnings in 1468.01s (0:24:28)
