@@ -2663,7 +2663,10 @@ class PMOrchestratorServiceV2:
             )
             execution.status = ExecutionStatus.CANCELLED
             execution.execution_state = "cancelled"
-        execution.logs = (execution.logs or "") + "\n[Annulation] " + message
+        # Mission F5 — CAL-02 : le journal reste une liste JSON (il etait
+        # rendu illisible par cet ajout en texte brut).
+        from app.services.journal_execution import ajouter_entree
+        ajouter_entree(execution, "[Annulation] " + message, type_="info", code="annulation")
         execution.completed_at = datetime.now(timezone.utc)
         self.db.commit()
         logger.info(f"[Annulation] Execution {execution.id} close : {message}")

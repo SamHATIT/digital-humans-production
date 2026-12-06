@@ -1,0 +1,18 @@
+        assert relue.execution_state == "failed"
+E           json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 91)
+2026-12-05 23:59:21,327 [INFO] app.services.execution_state: [StateMachine] Execution 1: sds_phase3_running → failed
+2026-12-05 23:59:21,335 [ERROR] arq.worker:   1.03s ! 9da79fb02afd4cfaa05849f871a18de7:execute_sds_task failed, TimeoutError: 
+2026-12-05 23:59:21,341 [INFO] arq.worker: shutdown on SIGUSR1 ◆ 0 jobs complete ◆ 1 failed ◆ 0 retries ◆ 0 ongoing to cancel
+ERROR    arq.worker:tasks.py:134 [ARQ] Execution 1 annulee (timeout ou arret du worker)
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 1: sds_phase3_running → failed
+ERROR    arq.worker:worker.py:629   1.03s ! 9da79fb02afd4cfaa05849f871a18de7:execute_sds_task failed, TimeoutError: 
+INFO     arq.worker:worker.py:854 shutdown on SIGUSR1 ◆ 0 jobs complete ◆ 1 failed ◆ 0 retries ◆ 0 ongoing to cancel
+E       assert (None is not None)
+2026-12-05 23:59:22,335 [INFO] app.services.execution_state: [StateMachine] Execution 1: sds_phase3_running → failed
+ERROR    arq.worker:tasks.py:134 [ARQ] Execution 1 annulee (timeout ou arret du worker)
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 1: sds_phase3_running → failed
+E       TypeError: _clore_en_echec() got an unexpected keyword argument 'code'
+FAILED tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+FAILED tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+FAILED tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+3 failed, 1 passed, 36 warnings in 5.15s

@@ -9,6 +9,7 @@ from arq import cron, func
 from arq.connections import ArqRedis
 from arq.jobs import Job, JobStatus
 from app.workers.arq_config import ARQ_QUEUE_NAME, REDIS_SETTINGS
+from app.workers import battement
 from app.workers.job_timeout import delai_tache, job_timeout_seconds
 from app.workers.retention import (
     purge_chat_logs_task,
@@ -41,7 +42,7 @@ async def _job_absent_de_redis(redis, job_id: str, queue_name: str):
     return statut == JobStatus.not_found, statut
 
 
-def _marquer_echouee(db, execution, job_id: str, statut) -> None:
+def _marquer_echouee(db, execution, job_id: str, statut, motif: str = None) -> None:
     """Passe une execution abandonnee en FAILED, statut ET etat de la machine.
 
     L'ancien nettoyage n'ecrivait que `status` : `execution_state` restait a
@@ -51,7 +52,7 @@ def _marquer_echouee(db, execution, job_id: str, statut) -> None:
     from app.models.execution import ExecutionStatus
     from app.services.execution_state import ExecutionStateMachine
 
-    motif = (
+    motif = motif or (
         f"[Worker restart] Job ARQ {job_id} absent de Redis (statut={statut}) — "
         f"execution abandonnee, reprenez-la avec /resume."
     )
@@ -66,7 +67,10 @@ def _marquer_echouee(db, execution, job_id: str, statut) -> None:
         )
         execution.status = ExecutionStatus.FAILED
         execution.execution_state = "failed"
-    execution.logs = (execution.logs or "") + "\n" + motif
+    # Mission F5 — CAL-02 : entree du journal JSON, avec le code servi au client.
+    from app.services.journal_execution import MESSAGES_CLIENT, ajouter_entree
+    ajouter_entree(execution, MESSAGES_CLIENT["worker_disparu"], code="worker_disparu",
+                   detail=motif)
     db.commit()
     logger.warning(f"[Startup] Execution {execution.id} → FAILED : {motif}")
 
@@ -122,6 +126,26 @@ async def _reconcilier_executions_actives(ctx: dict, redis) -> dict:
                 )
                 continue
 
+            # Mission F5 — CAL-11 : le battement du job prime sur le statut ARQ.
+            # Vivant : le processus du job tourne, quelle que soit la file ou la
+            # cle ARQ visible d'ici. Expire : le job battait et a cesse sans
+            # finir (worker tue) — la cle `arq:in-progress:` peut lui survivre
+            # six heures. Inconnu : job d'avant le battement, statut ARQ seul.
+            etat = await battement.etat_battement(redis, job_id)
+            if etat == battement.VIVANT:
+                comptes["vivantes"] += 1
+                logger.info(
+                    f"[Startup] Execution {execution.id} laissee intacte : "
+                    f"job {job_id} bat"
+                )
+                continue
+            if etat == battement.EXPIRE:
+                comptes["echouees"] += 1
+                _marquer_echouee(db, execution, job_id, "battement expire",
+                                 motif=_motif_battement(job_id))
+                await battement.oublier(redis, job_id)
+                continue
+
             absent, statut = await _job_absent_de_redis(redis, job_id, file_execution)
             if absent:
                 comptes["echouees"] += 1
@@ -134,6 +158,55 @@ async def _reconcilier_executions_actives(ctx: dict, redis) -> dict:
                 )
     finally:
         db.close()
+    return comptes
+
+
+def _motif_battement(job_id: str) -> str:
+    return (
+        f"[Battement] Le job {job_id} a cesse de battre sans se terminer (worker "
+        f"arrete brutalement) — execution close en echec, aucune relance "
+        f"automatique ; reprenez-la avec /resume."
+    )
+
+
+async def reconcilier_battements_task(ctx: dict) -> dict:
+    """Verification periodique (cron) : clot les executions dont le job a cesse de battre.
+
+    Mission F5 — CAL-11. Le demarrage ne suffit pas : un redemarrage rapide
+    (2 a 5 s avec systemd) arrive avant que le battement du job tue n'expire
+    (90 s), et l'execution restait ensuite RUNNING sans fin.
+
+    Ne juge QUE sur le battement : une execution dont le job ne bat pas
+    (code d'avant, ou enfilage en cours — l'identifiant est ecrit avant
+    `enqueue_job`) n'est jamais touchee ici. Ne relance rien.
+    """
+    from app.database import SessionLocal
+    from app.models.execution import Execution, ExecutionStatus
+
+    redis = ctx.get("redis") or ctx.get("pool")
+    comptes = {"echouees": 0, "examinees": 0}
+    if not redis:
+        logger.warning("[Battement] Aucune connexion Redis : verification impossible")
+        return comptes
+    db = SessionLocal()
+    try:
+        actives = db.query(Execution).filter(
+            Execution.status == ExecutionStatus.RUNNING,
+            Execution.arq_job_id.isnot(None),
+        ).all()
+        for execution in actives:
+            comptes["examinees"] += 1
+            job_id = execution.arq_job_id
+            if await battement.etat_battement(redis, job_id) != battement.EXPIRE:
+                continue
+            comptes["echouees"] += 1
+            _marquer_echouee(db, execution, job_id, "battement expire",
+                             motif=_motif_battement(job_id))
+            await battement.oublier(redis, job_id)
+    finally:
+        db.close()
+    if comptes["echouees"]:
+        logger.warning(f"[Battement] {comptes['echouees']} execution(s) orpheline(s) close(s)")
     return comptes
 
 
@@ -238,5 +311,8 @@ class WorkerSettings:
         # GL-16 (diff de la file D) : meme heure creuse, quelques minutes plus
         # tard pour ne pas tenir deux transactions de suppression en parallele.
         cron(purge_conversations_projet_task, hour=3, minute=23, run_at_startup=False,
+             timeout=delai_tache("maintenance")),
+        # Mission F5 — CAL-11 : executions dont le job a cesse de battre, chaque minute.
+        cron(reconcilier_battements_task, second=7, run_at_startup=False,
              timeout=delai_tache("maintenance")),
     ]

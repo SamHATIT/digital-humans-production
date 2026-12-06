@@ -140,6 +140,19 @@ def motif_echec_execution(db: Session, execution: Execution) -> Optional[Dict[st
     if not isinstance(entrees, list):
         return None
 
+    # Mission F5 — CAL-02 : causes d'arret ecrites avec un code par le worker
+    # (`journal_execution.MESSAGES_CLIENT`). Seule la derniere erreur compte :
+    # un delai depasse apres un ancien refus de credits n'est pas un refus de
+    # credits.
+    from app.services.journal_execution import MESSAGES_CLIENT
+
+    for entree in reversed(entrees):
+        if isinstance(entree, dict) and entree.get("type") == "error":
+            code = entree.get("code")
+            if code in MESSAGES_CLIENT:
+                return {"code": code, "message": MESSAGES_CLIENT[code]}
+            break
+
     for entree in reversed(entrees):
         if not isinstance(entree, dict):
             continue

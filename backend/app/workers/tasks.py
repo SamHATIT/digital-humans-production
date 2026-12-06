@@ -1,13 +1,16 @@
 """ARQ task definitions for long-running executions."""
 import asyncio
 import logging
+import time
 from datetime import datetime, timezone
 from app.database import SessionLocal
 from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
+from app.workers.battement import Battement
 
 logger = logging.getLogger("arq.worker")
 
-def _clore_en_echec(db, execution_id: int, motif: str) -> None:
+def _clore_en_echec(db, execution_id: int, motif: str, code: str = None,
+                    detail: str = None) -> bool:
     """Marque une execution FAILED avec un motif lisible, statut ET etat.
 
     VAGUE 1 / FILE C — CAL-02. Sert les deux sorties anormales d'un job : une
@@ -17,20 +20,25 @@ def _clore_en_echec(db, execution_id: int, motif: str) -> None:
 
     Une execution deja terminee n'est pas reecrite : un job annule apres coup
     ne doit pas transformer un succes en echec.
+
+    Mission F5 — CAL-02 : le motif est une entree du journal JSON (`journal_execution`), avec un
+    `code` quand la cause est connue ; il etait ajoute en texte brut et rendait le journal
+    illisible pour `failure_reason`. Rend True si l'execution a ete close ici.
     """
     from app.models.execution import Execution, ExecutionStatus
+    from app.services.journal_execution import ajouter_entree
     from app.services.execution_state import ExecutionStateMachine
 
     try:
         execution = db.query(Execution).get(execution_id)
         if execution is None:
-            return
+            return False
         if execution.status in (
             ExecutionStatus.COMPLETED,
             ExecutionStatus.FAILED,
             ExecutionStatus.CANCELLED,
         ):
-            return
+            return False
         try:
             ExecutionStateMachine(db, execution_id).transition_to(
                 "failed", metadata={"raison": motif[:200]}
@@ -42,15 +50,57 @@ def _clore_en_echec(db, execution_id: int, motif: str) -> None:
             )
             execution.status = ExecutionStatus.FAILED
             execution.execution_state = "failed"
-        execution.logs = (execution.logs or "") + "\n" + motif
+        ajouter_entree(execution, motif, code=code, detail=detail)
         execution.completed_at = datetime.now(timezone.utc)
         db.commit()
+        return True
     except Exception as e:
         logger.error(f"[ARQ] Impossible de clore l'execution {execution_id} : {e}")
         try:
             db.rollback()
         except Exception:
             pass
+        return False
+
+
+def _clore_job_annule(db, execution_id: int, tache: str, debut: float, quoi: str) -> None:
+    """CAL-02 (mission F5) : un job annule par ARQ est clos en echec, avec un motif qui dit si le
+    delai a ete depasse ou si le worker s'est arrete, et une alerte admin.
+
+    ARQ ne dit pas a la tache pourquoi il l'annule : `job_timeout` et l'arret du worker levent
+    tous deux `CancelledError`. Le temps ecoule depuis le debut du job, compare au delai de ce type
+    de tache (`delai_tache`, celui qu'ARQ applique), les distingue.
+    """
+    from app.services import admin_alert_service
+    from app.services.journal_execution import MESSAGES_CLIENT
+    from app.workers.job_timeout import delai_tache
+
+    ecoule = time.monotonic() - debut
+    try:
+        delai = delai_tache(tache)
+    except ValueError:  # reglage illisible : le worker n'aurait pas demarre ; on ne devine pas
+        delai = None
+    if delai is not None and ecoule >= delai - 1:
+        code = "job_timeout"
+        detail = (f"{quoi} : job annule par ARQ, delai de {delai} s depasse "
+                  f"apres {ecoule:.0f} s (job_timeout).")
+    else:
+        code = "job_interrompu"
+        detail = (f"{quoi} : job annule par ARQ apres {ecoule:.0f} s, avant son delai "
+                  f"(arret du worker).")
+    logger.error(f"[ARQ] Execution {execution_id} — {detail}")
+    if not _clore_en_echec(db, execution_id, MESSAGES_CLIENT[code], code=code, detail=detail):
+        return
+    try:
+        admin_alert_service.alerter_admin(
+            "Delai depasse : execution arretee" if code == "job_timeout"
+            else "Job interrompu : execution arretee",
+            f"Execution {execution_id} — {detail} Close en echec ; aucune relance automatique.",
+            cle_deduplication=f"job-annule-{execution_id}-{code}",
+            execution_id=execution_id,
+        )
+    except Exception as e:  # l'alerte ne doit pas masquer la cloture
+        logger.error(f"[ARQ] alerte admin impossible pour l'execution {execution_id} : {e}")
 
 
 #: Statuts qui font d'un job un fantome : l'execution est deja close, le job
@@ -97,7 +147,10 @@ async def execute_sds_task(ctx, execution_id: int, project_id: int,
                            sfdx_metadata: dict = None,
                            resume_from: str = None):
     """ARQ task: Execute SDS workflow in isolated worker process."""
+    debut = time.monotonic()
     db = SessionLocal()
+    # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
+    bat = Battement(ctx.get("job_id")).demarrer()
     try:
         # BUG-008: Ghost job guard — skip if execution already completed/failed
         from app.models.execution import Execution, ExecutionStatus
@@ -131,26 +184,23 @@ async def execute_sds_task(ctx, execution_id: int, project_id: int,
         # `CancelledError` n'herite pas d'`Exception` depuis Python 3.8 : le
         # `except Exception` ci-dessous ne la voyait pas, et l'execution restait
         # RUNNING sans erreur visible jusqu'au redemarrage suivant.
-        logger.error(f"[ARQ] Execution {execution_id} annulee (timeout ou arret du worker)")
-        _clore_en_echec(
-            db,
-            execution_id,
-            "[Job annule] Le job a ete interrompu (delai d'execution depasse ou "
-            "arret du worker). L'execution est close en echec ; reprenez-la avec "
-            "/resume, le travail deja valide est conserve.",
-        )
+        _clore_job_annule(db, execution_id, "sds", debut, "SDS")
         raise
     except Exception as e:
         logger.error(f"[ARQ] Execution {execution_id} failed: {e}")
         _clore_en_echec(db, execution_id, str(e))
         raise
     finally:
+        bat.arreter()
         db.close()
 
 
 async def resume_architecture_task(ctx, execution_id: int, project_id: int, action: str):
     """ARQ task: Resume from architecture validation pause."""
+    debut = time.monotonic()
     db = SessionLocal()
+    # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
+    bat = Battement(ctx.get("job_id")).demarrer()
     try:
         # BUG-008: Ghost job guard
         from app.models.execution import Execution, ExecutionStatus
@@ -168,19 +218,15 @@ async def resume_architecture_task(ctx, execution_id: int, project_id: int, acti
         logger.info(f"[ARQ] Architecture resume {execution_id} completed: action={action}")
         return result
     except asyncio.CancelledError:
-        logger.error(f"[ARQ] Architecture resume {execution_id} annule (timeout ou arret du worker)")
-        _clore_en_echec(
-            db,
-            execution_id,
-            "[Job annule] La reprise apres validation d'architecture a ete "
-            "interrompue (delai depasse ou arret du worker).",
-        )
+        _clore_job_annule(db, execution_id, "architecture", debut,
+                          "Reprise apres validation d'architecture")
         raise
     except Exception as e:
         logger.error(f"[ARQ] Architecture resume {execution_id} failed: {e}")
         _clore_en_echec(db, execution_id, str(e))
         raise
     finally:
+        bat.arreter()
         db.close()
 
 
@@ -191,7 +237,10 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
     from app.models.task_execution import TaskExecution
     from app.utils.build_guard import ensure_build_write_allowed_for_execution
 
+    debut = time.monotonic()
     db = SessionLocal()
+    # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
+    bat = Battement(ctx.get("job_id")).demarrer()
     try:
         # BILL-05 / AS-05 : le worker ne revalidait aucun droit. Le palier a pu
         # changer entre l'enfilage et l'execution, et un job peut etre enfile
@@ -257,17 +306,12 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
         logger.info(f"[ARQ] BUILD v2 completed: {result}")
         return result
     except asyncio.CancelledError:
-        logger.error(f"[ARQ] BUILD v2 {execution_id} annule (timeout ou arret du worker)")
-        _clore_en_echec(
-            db,
-            execution_id,
-            "[Job annule] Le BUILD a ete interrompu (delai depasse ou arret du "
-            "worker). Les taches deja terminees sont conservees.",
-        )
+        _clore_job_annule(db, execution_id, "build", debut, "BUILD")
         raise
     except Exception as e:
         logger.error(f"[ARQ] BUILD v2 error: {e}")
         _clore_en_echec(db, execution_id, str(e))
         raise
     finally:
+        bat.arreter()
         db.close()

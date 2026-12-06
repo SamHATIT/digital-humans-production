@@ -1,0 +1,20 @@
+E       AssertionError: assert 'inconnu' == 'vivant'
+E         - vivant
+E         + inconnu
+E               AssertionError: job en cours dans Redis mais battement expiré : l'exécution reste RUNNING
+E               assert <ExecutionSta...NG: 'running'> == <ExecutionSta...LED: 'failed'>
+E                 - failed
+E                 + running
+E           AssertionError: assert <ExecutionSta...LED: 'failed'> == <ExecutionSta...NG: 'running'>
+E             - running
+E             + failed
+2026-12-06 00:03:30,338 [INFO] app.services.execution_state: [StateMachine] Execution 2: sds_phase3_running → failed
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 2: sds_phase3_running → failed
+E       ImportError: cannot import name 'reconcilier_battements_task' from 'app.workers.worker' (/root/workspace/wt-ui-adaptative/backend/app/workers/worker.py)
+E       ImportError: cannot import name 'reconcilier_battements_task' from 'app.workers.worker' (/root/workspace/wt-ui-adaptative/backend/app/workers/worker.py)
+E       AssertionError: ['cron:purge_chat_logs_task', 'cron:purge_conversations_projet_task']
+E       assert False
+E        +  where False = any(<generator object test_la_verification_periodique_est_planifiee.<locals>.<genexpr> at 0x763488eb25a0>)
+FAILED tests/test_f5_cal11_battement.py::test_la_tache_sds_bat_pendant_son_execution
+FAILED tests/test_f5_cal11_battement.py::test_demarrage_job_en_cours_mais_battement_expire_est_orphelin
+FAILED tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
