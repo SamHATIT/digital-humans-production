@@ -18,6 +18,12 @@ Ce module traite le document pour ce qu'il est :
   unique `sauvegarder_docx_avec_mention` ;
 - PDF : Chrome headless imprime le HTML, fidele au rendu Studio.
 
+Fusion atelier -> studio (06/12/2026) : la phase 6 n'appelle plus
+`exporter_sds_html`. La reponse du studio au meme defaut (F1.7a/b, 05/12 :
+`export_sds.convertir_docx` en phase 6, PDF a la demande par /sds-pdf) est la
+plus recente et l'emporte (regle 2 de la mission). Ce module reste utilise par
+la route /sds-editable (SDS exportes par l'atelier : PDF + .docx a cote).
+
 Decision de Sam (28/11) : le livrable client est le PDF seul. Le .docx est une
 « version editable » exportee a la demande depuis la version en ligne ; un
 convertisseur ne reproduit pas la mise en page Studio (portee par le CSS), donc

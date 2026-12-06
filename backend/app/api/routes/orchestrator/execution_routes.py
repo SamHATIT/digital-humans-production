@@ -6,7 +6,7 @@ P4: Extracted from pm_orchestrator.py — SDS execution lifecycle.
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
 from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 import asyncio
 import json
 from datetime import datetime, timezone
@@ -805,6 +805,35 @@ def download_sds_document(
     )
 
 
+def chemin_version_editable(chemin_doc: Optional[str]) -> Path:
+    """Fichier .docx a servir comme version editable du SDS.
+
+    Fusion atelier -> studio (06/12/2026) : la phase 6 du studio (F1.7a)
+    enregistre directement le .docx produit depuis le HTML structure ; il est
+    servi tel quel. Un SDS exporte par l'atelier (PDF livrable) a son .docx
+    range a cote (`chemin_editable_associe`). Sinon : 404 explicite.
+    """
+    from app.services.sds_export import chemin_editable_associe
+
+    chemin_doc = (chemin_doc or "").strip()
+    suffixe = Path(chemin_doc).suffix.lower() if chemin_doc else ""
+    if suffixe == ".docx":
+        chemin = Path(chemin_doc)
+    elif suffixe == ".pdf":
+        chemin = Path(chemin_editable_associe(chemin_doc))
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Aucune version editable pour ce SDS (ni .docx, ni PDF avec sa version editable).",
+        )
+    if not chemin.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Version editable introuvable sur le disque ({chemin.name}) : l'export est a refaire.",
+        )
+    return chemin
+
+
 @router.get("/execute/{execution_id}/sds-editable")
 def download_sds_editable(
     execution_id: int,
@@ -813,26 +842,15 @@ def download_sds_editable(
 ):
     """Version editable (.docx) du SDS, exportee depuis la version en ligne.
 
-    Le livrable de reference est le PDF. Cette version est produite par
-    conversion automatique : la mise en page peut contenir des erreurs a
-    verifier — le document le dit en tete, l'interface le repete avant le
-    telechargement, et l'en-tete `X-SDS-Avertissement` le porte aussi.
+    Le livrable de reference est le PDF (route /sds-pdf). Cette version est
+    produite par conversion automatique : la mise en page peut contenir des
+    erreurs a verifier — l'interface le dit avant le telechargement et
+    l'en-tete `X-SDS-Avertissement` le porte. Le .docx de la phase 6 du studio
+    (F1.7a) ne porte pas l'avertissement dans le corps ; celui d'un export de
+    l'atelier (PDF + .docx a cote) le porte en tete.
     """
-    from app.services.sds_export import AVERTISSEMENT_EDITABLE, chemin_editable_associe
-
     execution = verify_execution_access(execution_id, current_user.id, db)
-    chemin_doc = (execution.sds_document_path or "").strip()
-    if not chemin_doc or Path(chemin_doc).suffix.lower() != ".pdf":
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucune version editable pour ce SDS (export anterieur au livrable PDF).",
-        )
-    chemin = Path(chemin_editable_associe(chemin_doc))
-    if not chemin.is_file():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Version editable introuvable sur le disque ({chemin.name}) : l'export est a refaire.",
-        )
+    chemin = chemin_version_editable(execution.sds_document_path)
     project = db.query(Project).filter(Project.id == execution.project_id).first()
     filename = f"SDS_{project.name.replace(' ', '_')}_{execution.id}_editable.docx"
     return FileResponse(

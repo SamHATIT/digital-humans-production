@@ -1,0 +1,6 @@
+# AVANT correctif (HEAD 9f49a11, fusion automatique : bloc PDF de l'atelier avant F1.7a du studio)
+FAILED tests/test_f1_7ab_exports.py::test_phase6_utilise_l_export_structure — assert chemin.endswith('.docx') : AssertionError (1 failed, 15 passed, avec test_f1_6_comptage_jetons.py ; relevé aussi à ~11 % de fusion_final_pytest.txt)
+
+# APRÈS correctif (arbre de travail)
+    logger.debug(f"Notification failed (non-critical): {e}")
+128 passed, 87 warnings in 97.42s (0:01:37)

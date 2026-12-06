@@ -545,3 +545,38 @@ def test_lot_de_uc_du_sds_garde_le_plafond_sonnet_55_de_l_atelier():
     from app.services import sds_section_writer
 
     assert sds_section_writer.MAX_TOKENS_LOT_UC == 64000
+
+
+# --------------------------------------------------------------------------
+# 12. Export du SDS en phase 6 : la réponse du studio (F1.7a, 05/12) l'emporte ;
+#     la route /sds-editable de l'atelier sert ce .docx
+# --------------------------------------------------------------------------
+
+def test_version_editable_d_un_sds_du_studio_est_son_docx(tmp_path):
+    from app.api.routes.orchestrator.execution_routes import chemin_version_editable
+
+    docx = tmp_path / "SDS_Exec1.docx"
+    docx.write_bytes(b"PK")
+    assert chemin_version_editable(str(docx)) == docx
+
+
+def test_version_editable_d_un_sds_de_l_atelier_est_le_docx_range_a_cote(tmp_path):
+    from app.api.routes.orchestrator.execution_routes import chemin_version_editable
+    from app.services.sds_export import chemin_editable_associe
+
+    pdf = tmp_path / "SDS_Exec1.pdf"
+    pdf.write_bytes(b"%PDF-")
+    editable = Path(chemin_editable_associe(str(pdf)))
+    editable.write_bytes(b"PK")
+    assert chemin_version_editable(str(pdf)) == editable
+
+
+@pytest.mark.parametrize("chemin", [None, "", "/tmp/sds_1.md", "/nulle/part/SDS_Exec1.docx", "/nulle/part/SDS.pdf"])
+def test_version_editable_absente_404_explicite(chemin):
+    from fastapi import HTTPException
+
+    from app.api.routes.orchestrator.execution_routes import chemin_version_editable
+
+    with pytest.raises(HTTPException) as e:
+        chemin_version_editable(chemin)
+    assert e.value.status_code == 404 and "editable" in e.value.detail.lower()
