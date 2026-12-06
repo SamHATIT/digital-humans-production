@@ -1,0 +1,16 @@
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_interrupteur_coupe_le_tour_est_trace_et_rattache_a_l_execution
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_la_detection_de_demande_est_tracee_et_rattachee
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_un_tour_de_chat_n_entame_pas_le_consentement_opus
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_la_directive_de_langue_du_projet_ne_s_applique_pas_au_chat
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_une_demande_devient_une_proposition_sans_creer_de_cr
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_valider_cree_la_cr_approuvee_et_lance_le_circuit_existant
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_refuser_ne_cree_rien
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_decision_inconnue_refusee[corps0]
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_decision_inconnue_refusee[corps1]
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_decision_cloisonnee
+FAILED tests/test_g1_chat_trace_et_propositions.py::test_une_cr_validee_entre_dans_le_registre
+11 failed, 2 passed, 24 warnings in 27.54s

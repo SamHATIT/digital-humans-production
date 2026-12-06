@@ -41,6 +41,8 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from app.services import version_en_vigueur as vv
 
 ENTETE = "FAITS ÉTABLIS DU PROJET"
+#: Statuts d'une CR validée par le client (G1) : elle fait foi pour les agents.
+STATUTS_CR_VALIDEES = ("approved", "processing", "completed")
 
 _NOM_API = re.compile(r"\b[A-Za-z][A-Za-z0-9_]*__(?:mdt|c|e|x|b)\b")
 _FUSION = re.compile(r"fusionn|fusion\b|merg|remplac|replac|consolid", re.I)
@@ -74,9 +76,13 @@ class RegistreProjet:
     retours_client: List[Dict[str, Any]] = field(default_factory=list)
     versions: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     etat: Dict[str, Any] = field(default_factory=dict)
+    # G1 (06/12) : demandes de changement validées par le client (dans le fil ou par la page
+    # des CR), avec leur statut dans le circuit.
+    demandes_changement: List[Dict[str, Any]] = field(default_factory=list)
 
     def est_vide(self, avec_retours_client: bool = False) -> bool:
-        return not (self.fusions or self.reintroductions or (avec_retours_client and self.retours_client))
+        return not (self.fusions or self.reintroductions or self.demandes_changement
+                    or (avec_retours_client and self.retours_client))
 
 
 # ── Lecture d'une conception (pur) ──────────────────────────────────────────
@@ -222,6 +228,18 @@ def construire(db, project_id: int, execution_id: Optional[int] = None) -> Regis
                     "commentaires": commentaires,
                 })
 
+    from app.models.change_request import ChangeRequest
+    for cr in (db.query(ChangeRequest)
+               .filter(ChangeRequest.project_id == project_id,
+                       ChangeRequest.status.in_(STATUTS_CR_VALIDEES))
+               .order_by(ChangeRequest.id).all()):
+        reg.demandes_changement.append({
+            "cr_id": cr.id, "cr_number": cr.cr_number, "titre": cr.title,
+            "description": cr.description, "statut": cr.status,
+            "approuvee_le": cr.approved_at.isoformat() if cr.approved_at else None,
+            "sds_version": cr.resulting_sds_version_id,
+        })
+
     cible = execution_id if execution_id is not None else ids[-1]
     for libelle, fn in (("conception", vv.conception_en_vigueur), ("couverture", vv.couverture_en_vigueur),
                         ("wbs", vv.wbs_en_vigueur)):
@@ -258,6 +276,9 @@ def bloc_prompt(reg: RegistreProjet, avec_retours_client: bool = False) -> Optio
                 else "NOT declared — conflict never stated to the client")
         lignes.append(f"- {r.element}, merged by {r.fusion_ad}, reappears in deliverable "
                       f"{r.livrable_id}: {etat}.")
+    for d in reg.demandes_changement:
+        lignes.append(f"- Change request {d['cr_number']} validated by the client ({d.get('approuvee_le')}), "
+                      f"status {d['statut']}: {d['titre']} — {d['description']}")
     for rc in (reg.retours_client if avec_retours_client else []):
         verdict = "approved" if rc.get("approved") else "changes requested"
         for c in rc["commentaires"]:

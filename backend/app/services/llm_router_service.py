@@ -1495,6 +1495,21 @@ class LLMRouterService:
             if not tarif.requires_opt_in:
                 return provider_str, False, None
 
+            if str(request.tache or "").startswith("chat"):
+                # G1 : le consentement Opus porte sur le pipeline d'une exécution, pas sur le
+                # chat (portée fixée au GL-22). Un tour de chat routé sur un modèle à opt-in part
+                # sur le repli, annoncé à l'appelant ; l'exécution n'est pas marquée dégradée.
+                repli = consentement.fournisseur_repli(self, provider_str)
+                if not repli:
+                    raise consentement.ConsentementOpusConfigError(
+                        f"{tarif.model_name} exige un opt-in, le chat n'y est pas couvert, et le "
+                        f"profil '{self.profile}' ne declare aucun repli_sans_consentement pour "
+                        f"'{provider_str}' : appel refuse.")
+                avis = (f"{tarif.model_name} non servi au chat (le consentement Opus couvre le "
+                        f"pipeline de l'exécution, pas le chat) : {self._get_model_id(repli)} répond.")
+                logger.info("[CONSENTEMENT-OPUS] chat — execution=%s : %s", request.execution_id, avis)
+                return repli, False, avis
+
             estimation = consentement.credits_estimes_appel(
                 tarif, request.max_tokens,
                 len(request.prompt or "") + len(request.system_prompt or "")

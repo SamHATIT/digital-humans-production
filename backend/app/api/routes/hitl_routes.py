@@ -2,7 +2,7 @@
 import logging
 import time
 from datetime import datetime
-from typing import Optional, List
+from typing import Literal, Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Query
 from pydantic import BaseModel, Field
@@ -19,6 +19,7 @@ from app.models.agent_deliverable import AgentDeliverable
 from app.models.artifact import ExecutionArtifact
 from app.models.project_conversation import ProjectConversation
 from app.services.change_request_service import ChangeRequestService
+from app.services.budget_service import BudgetExceededError
 from app.services.agents_registry import (
     AgentNotFoundError,
     get_chat_profile,
@@ -64,6 +65,15 @@ class ChatResponse(BaseModel):
     # OpenUI dans `response`), « text » sinon ; identifiant du message stocké.
     format: str = "text"
     message_id: Optional[int] = None
+    # G1 : demande de changement PROPOSÉE dans le fil (aucune CR tant que le client n'a pas
+    # validé) ; `proposition_indisponible` dit pourquoi la détection n'a pas pu se faire.
+    proposition: Optional[dict] = None
+    proposition_indisponible: Optional[str] = None
+
+
+class DecisionPropositionRequest(BaseModel):
+    """G1 : décision du client sur une proposition de demande de changement."""
+    decision: Literal["valider", "refuser"]
 
 
 class ChatActionRequest(BaseModel):
@@ -164,11 +174,13 @@ def _historique_pour_le_modele(history, agent_label: str) -> str:
     """Historique rendu au modèle. Un message texte se relit à l'identique ; un
     message OpenUI se relit sans ses marqueurs (spec OpenUI prompt.md §7.5)."""
     from app.services.openui_chat import pour_le_modele
+    from app.services import propositions_cr
 
     history_text = ""
     for msg in reversed(history):
         role_label = "Client" if msg.role == "user" else agent_label
-        history_text += f"\n{role_label}: {pour_le_modele(msg.message)}\n"
+        texte = propositions_cr.pour_le_modele(msg.message) or pour_le_modele(msg.message)
+        history_text += f"\n{role_label}: {texte}\n"
     return history_text
 
 
@@ -213,7 +225,12 @@ def _tour_agent(
         openui = openui_chat.agent_openui(agent_id)
     except ValueError as exc:  # valeur inconnue de DH_OPENUI_CHAT : refusée, pas devinée
         raise _refus_openui(exc)
-    options_llm: dict = {}
+    # G1 : le palier est celui du propriétaire (l'appelant, vérifié), passé explicitement
+    # comme au pipeline — sans lui, generate_llm_response le résoudrait par l'exécution
+    # désormais transmise. Interrupteur coupé, toujours pas de cache (contrat du lot B2 : le
+    # prompt système porte le contexte du projet, une écriture de cache n'y serait pas relue).
+    options_llm: dict = {"subscription_tier": (current_user.subscription_tier or "free").lower().strip(),
+                         "cache_system": False}
     if not openui:
         # F1.5 : tout agent du chat reçoit l'état réel, les faits établis et la consigne
         # « je ne sais pas » — pas seulement Sophie et Marcus avec l'interrupteur OpenUI.
@@ -235,6 +252,7 @@ def _tour_agent(
             langue_interface,
         )
         options_llm = {
+            "subscription_tier": options_llm["subscription_tier"],
             "system_prompt_variable": variable,
             # Même résolution que le pipeline (_resolve_tier_for_execution :
             # exécution → projet → utilisateur) ; ici le propriétaire du projet est
@@ -255,29 +273,40 @@ def _tour_agent(
                 # B1-bis : proprietaire des credits de cet appel LLM (D10). Le
                 # projet de l'execution a deja ete verifie possede par l'appelant.
                 user_id=current_user.id,
+                # G1 (décision 1 de Sam) : le tour est rattaché et facturé à l'exécution ;
+                # la tâche « chat » le tient hors du consentement Opus et de la directive
+                # de langue des livrables.
+                execution_id=execution_id,
+                tache="chat",
                 **options_llm,
             )
+        except BudgetExceededError as e:
+            # G1 : le chat est facturé à l'exécution, il en respecte donc le budget — dit
+            # comme tel, pas en « LLM call failed ».
+            logger.warning(f"[HITL Chat] budget de l'exécution {execution_id} atteint : {e}")
+            raise HTTPException(status_code=402, detail=f"Budget de l'exécution atteint : {e}")
         except Exception as e:
             logger.error(f"[HITL Chat] LLM call failed: {e}")
             raise HTTPException(status_code=500, detail="LLM call failed")
-        if openui:
-            # Lot B : le chat n'écrivait rien dans llm_interactions. Un tour OpenUI y est
-            # tracé (décision et réponses du client comprises). Interrupteur coupé : inchangé.
-            from app.services import llm_logger
-            llm_logger.log_llm_interaction(
-                agent_id=agent_id,
-                agent_mode=mode,
-                execution_id=execution_id,
-                prompt=f"{system_prompt}\n\n{options_llm['system_prompt_variable']}\n\n{prompt}",
-                response=reponse.get("content"),
-                tokens_input=reponse.get("input_tokens"),
-                tokens_output=reponse.get("output_tokens"),
-                model=reponse.get("model"),
-                provider=reponse.get("provider"),
-                execution_time_seconds=round(time.time() - debut, 2),
-                success=bool(reponse.get("success", True)),
-                error_message=reponse.get("error"),
-            )
+        # Lot B : le chat n'écrivait rien dans llm_interactions ; seul un tour OpenUI y était
+        # tracé. G1 (décision 1 de Sam) : TOUT tour de chat d'une exécution l'est.
+        from app.services import llm_logger
+        variable = options_llm.get("system_prompt_variable")
+        llm_logger.log_llm_interaction(
+            agent_id=agent_id,
+            agent_mode=mode if openui else "chat",
+            execution_id=execution_id,
+            prompt=(f"{system_prompt}\n\n{variable}\n\n{prompt}" if variable
+                    else f"{system_prompt}\n\n{prompt}"),
+            response=reponse.get("content"),
+            tokens_input=reponse.get("input_tokens"),
+            tokens_output=reponse.get("output_tokens"),
+            model=reponse.get("model"),
+            provider=reponse.get("provider"),
+            execution_time_seconds=round(time.time() - debut, 2),
+            success=bool(reponse.get("success", True)),
+            error_message=reponse.get("error"),
+        )
         return reponse
 
     response = appeler(full_prompt)
@@ -446,27 +475,119 @@ def chat_with_sophie_contextual(
         langue_interface=body.langue_interface,
     )
 
-    # Detect if a CR should be created
-    cr_response = None
+    # G1 (décision 1 de Sam) : une demande de changement est PROPOSÉE dans le fil — carte
+    # à valider ou refuser — et aucune CR n'existe avant la validation du client. (Avant :
+    # `create_from_chat` créait une CR « draft » à chaque message classé comme demande.)
+    from app.services import propositions_cr
     cr_service = ChangeRequestService(db)
-    cr = cr_service.create_from_chat(
-        message=body.message,
-        execution_id=execution_id,
-        deliverable_id=body.deliverable_id,
-        user_id=current_user.id,
-    )
-    if cr:
-        cr_response = ChangeRequestResponse.model_validate(cr)
+    indisponible = None
+    try:
+        proposition = cr_service.proposer_depuis_chat(
+            message=body.message, execution_id=execution_id, deliverable_id=body.deliverable_id,
+            user_id=current_user.id, agent_id=canonical_agent_id,
+            subscription_tier=(current_user.subscription_tier or "free").lower().strip(),
+        )
+        indisponible = cr_service.derniere_erreur
+    except Exception as e:  # le tour de l'agent est déjà payé et stocké : on le rend, et on le dit
+        logger.error(f"[G1] détection d'une demande de changement en échec : {e}")
+        proposition, indisponible = None, f"détection indisponible : {e}"
+    if proposition is not None:
+        ligne = ProjectConversation(
+            project_id=project.id, execution_id=execution_id, agent_id=canonical_agent_id,
+            role="assistant", message=propositions_cr.envelopper_proposition(proposition),
+            tokens_used=0, model_used=(proposition.get("cout_analyse") or {}).get("modele"),
+        )
+        db.add(ligne)
+        db.commit()
+        proposition = dict(proposition, message_id=ligne.id, statut="a_valider")
 
     return ChatResponse(
         response=tour["affiche"],
         agent_id=canonical_agent_id,
         agent_name=profile["name"],
-        change_request=cr_response,
         avis_repli=tour["reponse"].get("avis_repli"),
         format=tour["format"],
         message_id=tour["message_id"],
+        proposition=proposition,
+        proposition_indisponible=indisponible,
     )
+
+
+def _decisions_propositions(db: Session, project_id: int, execution_id: int) -> dict:
+    """{id de la proposition: décision du client} pour une exécution."""
+    from app.services import propositions_cr
+    sortie = {}
+    for m in db.query(ProjectConversation).filter(
+        ProjectConversation.project_id == project_id,
+        ProjectConversation.execution_id == execution_id,
+        ProjectConversation.role == "user",
+        ProjectConversation.message.like(f"{propositions_cr.MARQUEUR}{propositions_cr.FORMAT_DECISION}%"),
+    ).all():
+        lu = propositions_cr.lire(m.message)
+        if lu and isinstance(lu["donnees"].get("reply_to"), int):
+            sortie[lu["donnees"]["reply_to"]] = lu["donnees"]
+    return sortie
+
+
+@router.post("/executions/{execution_id}/chat/propositions/{message_id}/decision")
+def decider_proposition(
+    execution_id: int,
+    message_id: int,
+    body: DecisionPropositionRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """G1 — le client valide ou refuse, dans la carte du fil, une demande de changement
+    proposée. Validée : CR créée « approved » puis circuit existant
+    (`process_change_request` → régénération ciblée → nouvelle version du SDS), et elle
+    entre dans le registre du projet. Refusée : rien n'est créé. Une seule décision."""
+    from app.services import propositions_cr
+
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    carte = db.query(ProjectConversation).filter(
+        ProjectConversation.id == message_id,
+        ProjectConversation.project_id == execution.project_id,
+        ProjectConversation.execution_id == execution_id,
+        ProjectConversation.role == "assistant",
+    ).first()
+    lu = propositions_cr.lire(carte.message) if carte else None
+    if not lu or lu["format"] != propositions_cr.FORMAT_PROPOSITION:
+        raise HTTPException(status_code=404, detail="Proposition introuvable pour cette exécution")
+    if message_id in _decisions_propositions(db, execution.project_id, execution_id):
+        raise HTTPException(status_code=409, detail="Cette proposition a déjà reçu une décision.")
+
+    statut = propositions_cr.DECISIONS[body.decision]
+    cr = None
+    if body.decision == "valider":
+        # Même porte que la soumission d'une CR (BILL-05) : la régénération est payante.
+        ensure_feature(current_user, "sds_document")
+        cr = ChangeRequestService(db).creer_depuis_proposition(lu["donnees"], execution_id, current_user.id)
+    db.add(ProjectConversation(
+        project_id=execution.project_id, execution_id=execution_id, agent_id=carte.agent_id,
+        role="user", message=propositions_cr.envelopper_decision(
+            message_id, statut, cr.cr_number if cr else None, cr.id if cr else None),
+        tokens_used=0,
+    ))
+    db.commit()
+    if cr is not None:
+        background_tasks.add_task(_traiter_cr_en_arriere_plan, cr.id)
+    return {"decision": body.decision, "statut": statut,
+            "cr_id": cr.id if cr else None, "cr_number": cr.cr_number if cr else None,
+            "status": cr.status if cr else None}
+
+
+async def _traiter_cr_en_arriere_plan(cr_id: int) -> None:
+    """Circuit existant d'une CR approuvée (comme la route d'approbation)."""
+    from app.database import SessionLocal
+    session = SessionLocal()
+    try:
+        resultat = await ChangeRequestService(session).process_change_request(cr_id)
+        logger.info(f"[G1] CR {cr_id} traitée : {resultat}")
+    except Exception as e:
+        logger.error(f"[G1] traitement de la CR {cr_id} en échec : {e}")
+    finally:
+        session.close()
 
 
 @router.post("/executions/{execution_id}/chat/action", response_model=ChatResponse)
@@ -1068,10 +1189,29 @@ def get_agent_chat_history(
     # Lot B UI adaptative : chaque message dit son format ; les marqueurs OpenUI ne
     # sortent jamais. Un message sans marqueur garde son contenu à l'identique.
     from app.services.openui_chat import lire
+    from app.services import propositions_cr
 
     reponses = _reponses_aux_interfaces(db, project.id, execution_id, canonical_agent_id)
+    decisions = _decisions_propositions(db, project.id, execution_id)
     sortie = []
     for msg in messages:
+        pc = propositions_cr.lire(msg.message)
+        if pc is not None:
+            # G1 : carte de demande de changement, et décision du client.
+            item = {"id": msg.id, "role": msg.role, "format": pc["format"],
+                    "timestamp": msg.created_at.isoformat() if msg.created_at else None,
+                    "tokens_used": msg.tokens_used}
+            if pc["format"] == propositions_cr.FORMAT_PROPOSITION:
+                d = decisions.get(msg.id) or {}
+                item["content"] = propositions_cr.resume(pc["donnees"])
+                item["proposition"] = dict(pc["donnees"], message_id=msg.id,
+                                           statut=d.get("statut", "a_valider"),
+                                           cr_number=d.get("cr_number"), cr_id=d.get("cr_id"))
+            else:
+                item["content"] = propositions_cr.pour_le_modele(msg.message)
+                item["decision"] = pc["donnees"]
+            sortie.append(item)
+            continue
         lu = lire(msg.message)
         item = {
             "id": msg.id,

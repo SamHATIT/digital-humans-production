@@ -137,8 +137,9 @@ class SophieChatService:
             ProjectConversation.project_id == project_id
         ).order_by(ProjectConversation.created_at.desc()).limit(limit).all()
         
+        from app.services import propositions_cr  # G1 : jamais de marqueur vers le modèle
         history = [
-            {"role": m.role, "content": m.message}
+            {"role": m.role, "content": propositions_cr.pour_le_modele(m.message) or m.message}
             for m in reversed(messages)
         ]
         logger.info(f"[Sophie Chat] Loaded {len(history)} messages from history")

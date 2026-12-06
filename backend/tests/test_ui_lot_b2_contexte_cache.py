@@ -153,7 +153,10 @@ def test_interrupteur_coupe_ni_partie_variable_ni_palier_ni_contexte(client, db_
     llm = _LLM("Réponse simple.")
     assert _chat(client, t, "sophie", "Bonjour Sophie", llm).status_code == 200
     appel = _appel(llm)
-    assert "system_prompt_variable" not in appel and "subscription_tier" not in appel
+    # G1 : le tour porte désormais son exécution, donc son palier serait résolu de toute façon ;
+    # il est passé explicitement, et le cache reste coupé (contrat du lot B2).
+    assert "system_prompt_variable" not in appel and appel["cache_system"] is False
+    assert appel["subscription_tier"] == (t["user"].subscription_tier or "free")
     assert "BR-001" in appel["system_prompt"] and "PME de formation" in appel["system_prompt"]
     assert "BR-001" not in appel["prompt"]
 
@@ -467,7 +470,8 @@ def test_modes_journalises_tiennent_dans_la_colonne_agent_mode(client, db_sessio
     _authentifier(t["user"])
     _chat(client, t, "marcus", "L'arbitrage ?", _LLM(PROGRAMME_INVALIDE, PROGRAMME_VALIDE))
     modes = [l["agent_mode"] for l in journal_llm.lignes]
-    assert len(modes) == 2, modes
+    # G1 : la détection de demande de changement (« chat_cr ») est journalisée aussi.
+    assert modes == ["chat_openui", "chat_openui_corr", "chat_cr"], modes
     plafond = LLMInteraction.__table__.c.agent_mode.type.length
     assert all(len(m) <= plafond for m in modes), (modes, plafond)
 

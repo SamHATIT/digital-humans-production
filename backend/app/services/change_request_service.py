@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.models.project import Project
 from app.models.execution import Execution
-from app.models.change_request import ChangeRequest
+from app.models.change_request import ChangeRequest, CRCategory, CRPriority
 from app.models.business_requirement import BusinessRequirement
 from app.models.agent_deliverable import AgentDeliverable
 from app.services.credit_service import CreditError
@@ -21,6 +21,9 @@ from app.services.agents_registry import (
 )
 
 logger = logging.getLogger(__name__)
+
+#: Agents que `execute_targeted_regeneration` sait relancer (lu dans pm_orchestrator_service_v2).
+AGENTS_REGENERABLES = ("ba", "architect", "apex", "lwc", "admin", "qa", "devops", "data", "trainer")
 
 
 # Cost estimates per agent (USD) and CR category → impacted agents are now
@@ -414,39 +417,41 @@ Retourne UNIQUEMENT le JSON, sans texte avant ou après."""
             
             return {"success": False, "error": str(e)}
 
-    def create_from_chat(
+    def proposer_depuis_chat(
         self,
         message: str,
         execution_id: int,
         *,
         user_id: int,
         deliverable_id: Optional[int] = None,
-    ) -> Optional[ChangeRequest]:
+        agent_id: str = "sophie",
+        subscription_tier: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Mission G / G1 — PROPOSITION de demande de changement tirée d'un message de chat.
+
+        Remplace ``create_from_chat``, qui créait une CR « draft » à chaque message classé
+        comme demande, sans que le client l'ait vue ni validée (et dont l'appel n'était ni
+        rattaché à l'exécution ni tracé). Ici, rien n'est écrit dans ``change_requests`` :
+        la proposition (ce qui change, impact, coût estimé) est rendue à l'appelant, qui la
+        montre dans le fil ; la CR n'est créée qu'à la validation du client
+        (:func:`creer_depuis_proposition`).
+
+        Un seul appel (classification ET impact), tâche « chat_cr », rattaché à l'exécution,
+        tracé dans llm_interactions. Réponse illisible : None, journalisé en ERREUR et rendu
+        à l'appelant par ``self.derniere_erreur`` (jamais en silence).
         """
-        Create a ChangeRequest from a chat conversation when Sophie detects
-        that the user's message implies a modification.
+        import time
+        from app.services import llm_logger
 
-        Uses Claude to determine category, priority and title from the message.
-
-        `user_id` — proprietaire des credits, obligatoire (D10) ; il servait
-        deja de `created_by` mais n'etait pas transmis a l'appel LLM.
-        """
-        logger.info(f"[CR Service] create_from_chat: execution_id={execution_id}, deliverable_id={deliverable_id}")
-
-        # Load execution to get project_id
+        self.derniere_erreur = None
         execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
         if not execution:
-            logger.error(f"[CR Service] Execution {execution_id} not found")
-            return None
-
+            raise ValueError(f"exécution {execution_id} introuvable")
         project_id = execution.project_id
 
-        # Build context for classification prompt
         deliverable_context = ""
         if deliverable_id:
-            # SEC-05 : sans le filtre d'execution, l'identifiant d'un livrable
-            # appartenant a un autre client etait recharge ici et ses 500
-            # premiers caracteres entraient dans le prompt de classification.
+            # SEC-05 : sans le filtre d'exécution, le livrable d'un autre client entrerait ici.
             deliverable = self.db.query(AgentDeliverable).filter(
                 AgentDeliverable.id == deliverable_id,
                 AgentDeliverable.execution_id == execution_id,
@@ -454,71 +459,137 @@ Retourne UNIQUEMENT le JSON, sans texte avant ou après."""
             if deliverable:
                 content_preview = (deliverable.content or "")[:500]
                 deliverable_context = f"Livrable concerné ({deliverable.deliverable_type}): {content_preview}"
+        brs = self.db.query(BusinessRequirement).filter(
+            BusinessRequirement.project_id == project_id).all()
+        brs_text = "\n".join(f"- {br.br_id}: [{br.category}] {(br.requirement or '')[:100]}"
+                              for br in brs[:20]) or "(aucun BR enregistré)"
 
-        classify_prompt = f"""Analyse ce message utilisateur et détermine s'il constitue une demande de modification (Change Request).
-
-Message utilisateur: "{message}"
+        prompt = f"""Le client a écrit dans le chat du projet :
+"{message}"
 
 {deliverable_context}
 
-Retourne UNIQUEMENT un JSON valide:
+Exigences métier du projet (extrait) :
+{brs_text}
+
+Dis d'abord si ce message DEMANDE une modification de ce qui a été spécifié (un ajout, une
+suppression, un changement de règle, de donnée, d'écran, d'intégration). Une question, un
+commentaire ou un accord n'en est pas une.
+
+Retourne UNIQUEMENT un JSON valide :
+- si ce n'est pas une demande : {{"is_change_request": false}}
+- sinon :
 {{
-    "is_change_request": true/false,
+    "is_change_request": true,
     "category": "business_rule|data_model|process|ui_ux|integration|security|other",
-    "title": "Titre court de la modification",
-    "description": "Description détaillée de la modification demandée",
-    "priority": "low|medium|high|critical"
-}}
-"""
-
-        system_prompt = (
-            "Tu es Sophie, PM Salesforce. Analyse si le message est une demande de modification. "
-            "Retourne UNIQUEMENT du JSON valide."
+    "title": "Titre court de la modification (langue du client)",
+    "description": "Ce qui change, précisément (langue du client)",
+    "priority": "low|medium|high|critical",
+    "summary": "Impact en 2-3 phrases",
+    "affected_brs": ["BR-001"],
+    "affected_use_cases": ["UC-001-01"],
+    "affected_architecture_sections": ["data_model"],
+    "agents_to_rerun": ["ba", "architect"],
+    "risk_level": "low|medium|high",
+    "estimated_effort": "Estimation de l'effort"
+}}"""
+        system_prompt = ("Tu es Sophie, PM Salesforce. Tu repères les demandes de modification dans "
+                         "le chat et tu en estimes l'impact. Retourne UNIQUEMENT du JSON valide.")
+        debut = time.time()
+        response = generate_llm_response(
+            prompt=prompt,
+            agent_type="sophie",
+            system_prompt=system_prompt,
+            max_tokens=2000,
+            temperature=0.2,
+            user_id=user_id,            # B1-bis : facturé au propriétaire (D10)
+            execution_id=execution_id,  # G1 : rattaché et facturé à l'exécution
+            tache="chat_cr",            # G1 : hors consentement Opus, comme le chat
+            **({"subscription_tier": subscription_tier} if subscription_tier else {}),
         )
-
-        try:
-            response = generate_llm_response(
-                prompt=classify_prompt,
-                agent_type="sophie",
-                system_prompt=system_prompt,
-                max_tokens=500,
-                temperature=0.2,
-                user_id=user_id,  # B1-bis : la classification est facturee (D10)
-            )
-
-            parsed = self._parse_impact_json(response["content"])
-            if not parsed or not parsed.get("is_change_request"):
-                logger.info("[CR Service] Message not classified as a change request")
-                return None
-
-            # Generate CR number
-            from sqlalchemy import func as sa_func
-            count = self.db.query(sa_func.count(ChangeRequest.id)).filter(
-                ChangeRequest.project_id == project_id
-            ).scalar()
-            cr_number = f"CR-{str(count + 1).zfill(3)}"
-
-            cr = ChangeRequest(
-                project_id=project_id,
-                execution_id=execution_id,
-                cr_number=cr_number,
-                category=parsed.get("category", "other"),
-                title=parsed.get("title", message[:100]),
-                description=parsed.get("description", message),
-                priority=parsed.get("priority", "medium"),
-                status="draft",
-                created_by=user_id,
-            )
-            self.db.add(cr)
-            self.db.commit()
-            self.db.refresh(cr)
-
-            logger.info(f"[CR Service] Created CR {cr.cr_number} from chat message")
-            return cr
-
-        except Exception as e:
-            logger.error(f"[CR Service] create_from_chat failed: {e}")
+        llm_logger.log_llm_interaction(
+            agent_id=agent_id, agent_mode="chat_cr", execution_id=execution_id,
+            prompt=f"{system_prompt}\n\n{prompt}", response=response.get("content"),
+            tokens_input=response.get("input_tokens"), tokens_output=response.get("output_tokens"),
+            model=response.get("model"), provider=response.get("provider"),
+            execution_time_seconds=round(time.time() - debut, 2),
+            success=bool(response.get("success", True)), error_message=response.get("error"),
+        )
+        if response.get("success", True) is False:
+            self.derniere_erreur = f"détection indisponible : {response.get('error') or 'appel en échec'}"
+            logger.error(f"[G1] {self.derniere_erreur} (exécution {execution_id})")
             return None
+        parsed = self._parse_impact_json(response.get("content") or "")
+        if not isinstance(parsed, dict):
+            self.derniere_erreur = "détection illisible : la réponse n'est pas un JSON exploitable"
+            logger.error(f"[G1] {self.derniere_erreur} (exécution {execution_id})")
+            return None
+        if not parsed.get("is_change_request"):
+            return None
+
+        # Seuls ces agents sont relancés par `execute_targeted_regeneration` ; un autre nom serait
+        # ignoré là-bas sans le dire. Il est écarté ici, et la carte le montre.
+        proposes = [str(a).lower() for a in (parsed.get("agents_to_rerun") or [])]
+        agents = [a for a in proposes if a in AGENTS_REGENERABLES]
+        ignores = [a for a in proposes if a not in AGENTS_REGENERABLES]
+        cout = sum(_registry_cost_estimate(a) or 0.5 for a in agents) + 0.50  # même formule qu'analyze_impact
+        return {
+            "demande_client": message,
+            "titre": str(parsed.get("title") or message[:100])[:200],
+            "description": str(parsed.get("description") or message),
+            "categorie": parsed.get("category") if parsed.get("category") in {c.value for c in CRCategory} else "other",
+            "priorite": parsed.get("priority") if parsed.get("priority") in {c.value for c in CRPriority} else "medium",
+            "impact": {k: parsed.get(k) for k in (
+                "summary", "affected_brs", "affected_use_cases", "affected_architecture_sections",
+                "risk_level", "estimated_effort")},
+            "agents_a_relancer": agents,
+            "agents_ignores": ignores,
+            "cout_estime_usd": round(cout, 2),
+            # Décision 1 de Sam : justifier l'augmentation du coût en jetons. Coût MESURÉ de
+            # cette analyse (déjà dépensé), distinct de l'estimation de la régénération.
+            "cout_analyse": {"tokens_entree": response.get("input_tokens") or 0,
+                             "tokens_sortie": response.get("output_tokens") or 0,
+                             "cout_usd": response.get("cost_usd"),
+                             "modele": response.get("model")},
+        }
+
+    def creer_depuis_proposition(self, proposition: Dict[str, Any], execution_id: int,
+                                 user_id: int) -> ChangeRequest:
+        """G1 — CR créée à la VALIDATION du client dans le fil. L'impact a été présenté et
+        accepté dans la carte : la CR naît « approved » et entre dans le circuit existant
+        (``process_change_request``). Avec commit."""
+        execution = self.db.query(Execution).filter(Execution.id == execution_id).first()
+        if not execution:
+            raise ValueError(f"exécution {execution_id} introuvable")
+        from sqlalchemy import func as sa_func
+        count = self.db.query(sa_func.count(ChangeRequest.id)).filter(
+            ChangeRequest.project_id == execution.project_id).scalar()
+        maintenant = datetime.now(timezone.utc)
+        impact = dict(proposition.get("impact") or {})
+        impact["agents_to_rerun"] = proposition.get("agents_a_relancer") or []
+        cr = ChangeRequest(
+            project_id=execution.project_id,
+            execution_id=execution_id,
+            cr_number=f"CR-{str(count + 1).zfill(3)}",
+            category=proposition.get("categorie") or "other",
+            title=proposition["titre"],
+            description=proposition["description"],
+            priority=proposition.get("priorite") or "medium",
+            impact_analysis=impact,
+            estimated_cost=Decimal(str(proposition.get("cout_estime_usd") or 0)),
+            agents_to_rerun=proposition.get("agents_a_relancer") or [],
+            status="approved",
+            submitted_at=maintenant,
+            analyzed_at=maintenant,
+            approved_at=maintenant,
+            resolution_notes="Validée par le client dans le fil du studio.",
+            created_by=user_id,
+        )
+        self.db.add(cr)
+        self.db.commit()
+        self.db.refresh(cr)
+        logger.info(f"[G1] {cr.cr_number} créée à la validation du client (exécution {execution_id})")
+        return cr
 
     async def execute_cr(self, cr_id: int) -> Dict[str, Any]:
         """

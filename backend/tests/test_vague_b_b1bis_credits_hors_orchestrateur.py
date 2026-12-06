@@ -166,7 +166,7 @@ def test_l_analyse_d_impact_d_une_cr_facture_l_utilisateur_appelant(
 def test_la_classification_d_une_cr_facture_l_utilisateur_appelant(
     db_session, compte_free, transport_llm_simule
 ):
-    """`create_from_chat` recevait deja `user_id` sans le transmettre au LLM.
+    """`create_from_chat` recevait deja `user_id` sans le transmettre au LLM (G1 : remplace par `proposer_depuis_chat`, qui garde cette exigence).
 
     Le service est appele directement : la route HITL qui l'invoque avale
     l'echec (`except Exception: return None`), ce qui masquerait le defaut.
@@ -176,7 +176,7 @@ def test_la_classification_d_une_cr_facture_l_utilisateur_appelant(
     utilisateur, _, execution = compte_free
 
     service = ChangeRequestService(db_session)
-    service.create_from_chat(
+    service.proposer_depuis_chat(
         message="Il faudrait aussi un champ « date de relance » sur l'Opportunite.",
         execution_id=execution.id,
         user_id=utilisateur.id,

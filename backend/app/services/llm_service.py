@@ -304,6 +304,15 @@ def _directives_systeme(
     """
     from app.services.platform_state import apply_platform_state
 
+    if str(clean_kwargs.get("tache") or "").startswith("chat"):
+        # G1 : le chat est rattaché à son exécution, mais la directive de langue du projet
+        # vise les LIVRABLES (« Write ALL deliverable content in … ») ; le chat a sa propre
+        # règle (langue de la question, `langue_reponse`). Elle ne lui est pas ajoutée.
+        if clean_kwargs.get("system_prompt_variable") is None:
+            return apply_platform_state(system_prompt, agent_type), clean_kwargs
+        variable = apply_platform_state(clean_kwargs["system_prompt_variable"], agent_type)
+        return system_prompt, {**clean_kwargs, "system_prompt_variable": variable}
+
     if clean_kwargs.get("system_prompt_variable") is None:
         system_prompt = _apply_language_directive(system_prompt, execution_id)
         return apply_platform_state(system_prompt, agent_type), clean_kwargs

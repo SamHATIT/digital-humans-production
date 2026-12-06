@@ -419,18 +419,26 @@ def test_tours_openui_journalises_dans_llm_interactions(client, db_session, inte
     _action(client, t, {"agent_id": "marcus", "message_id": mid, "message": "Choix : Copie synchronisée",
                         "context": DECISION}, _LLM("Bien noté."))
     lignes = journal_llm.lignes
-    assert [l["agent_mode"] for l in lignes] == ["chat_openui", "chat_openui_corr", "chat_openui"]
+    # G1 : après le message (pas après le clic), la détection d'une demande de changement
+    # est journalisée elle aussi (« chat_cr »).
+    assert [l["agent_mode"] for l in lignes] == ["chat_openui", "chat_openui_corr", "chat_cr", "chat_openui"]
     assert all(l["execution_id"] == t["execution"].id and l["agent_id"] == "marcus" for l in lignes)
     assert PROGRAMME_INVALIDE in lignes[0]["response"] and PROGRAMME_VALIDE in lignes[1]["response"]
-    assert json.dumps(DECISION, ensure_ascii=False) in lignes[2]["prompt"]
+    assert json.dumps(DECISION, ensure_ascii=False) in lignes[3]["prompt"]
 
 
-def test_interrupteur_coupe_rien_de_plus_dans_llm_interactions(client, db_session, interrupteur, journal_llm):
-    """Contrôle négatif : interrupteur coupé, le chat ne journalise pas plus qu'avant."""
+def test_interrupteur_coupe_le_tour_est_quand_meme_journalise(client, db_session, interrupteur, journal_llm):
+    """Mission G / G1 (décision 1 de Sam, 05/12 : « le chat est toujours enregistré ») : ce
+    test exigeait l'inverse (« interrupteur coupé, rien de plus dans llm_interactions »). Il
+    est réécrit : interrupteur coupé, le tour est journalisé (mode « chat », exécution), sans
+    rien d'OpenUI ; la détection de demande de changement l'est aussi (« chat_cr »)."""
     t = _tenant(db_session, "journal-off")
     _authentifier(t["user"])
     _chat(client, t, "marcus", "Bonjour", _LLM("Bonjour."))
-    assert journal_llm.lignes == []
+    assert [l["agent_mode"] for l in journal_llm.lignes] == ["chat", "chat_cr"]
+    tour = journal_llm.lignes[0]
+    assert tour["execution_id"] == t["execution"].id and tour["agent_id"] == "marcus"
+    assert "openui" not in tour["prompt"].lower()
 
 
 @exige_validateur
