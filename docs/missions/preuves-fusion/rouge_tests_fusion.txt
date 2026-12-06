@@ -1,0 +1,32 @@
+### ROUGE 1 : YAML de la fusion d8554c1 (sans profil atelier_inkling)
+FAILED tests/test_fusion_atelier_studio.py::test_profil_atelier_inkling_route_tous_les_agents_sur_inkling_sans_repli
+1 failed, 16 passed, 24 warnings in 0.67s
+### ROUGE 2 : routeur avec la variable 'variable' de l'atelier (fusion automatique)
+ backend/app/services/llm_router_service.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+FAILED tests/test_fusion_atelier_studio.py::test_partie_commune_du_prompt_ne_remplace_pas_la_partie_variable_du_systeme
+1 failed, 16 passed, 24 warnings in 0.60s
+### ROUGE 3 : coffre_service et rag_service du studio (4d06ccb) : pas de DH_CONNAISSANCE
+ERROR tests/test_fusion_atelier_studio.py::test_coffre_rag_fiches_devant_le_rag_reduit_a_4
+ERROR tests/test_fusion_atelier_studio.py::test_coffre_rag_sans_fiche_pertinente_garde_le_rag_entier
+ERROR tests/test_fusion_atelier_studio.py::test_mode_rag_par_defaut_aucun_coffre
+ERROR tests/test_fusion_atelier_studio.py::test_coffre_rag_sans_chemin_arrete_le_demarrage
+ERROR tests/test_fusion_atelier_studio.py::test_reglages_refuses[env0-repliait sur le RAG]
+ERROR tests/test_fusion_atelier_studio.py::test_reglages_refuses[env1-valeur inconnue]
+ERROR tests/test_fusion_atelier_studio.py::test_reglages_refuses[env2-contradictoires]
+ERROR tests/test_fusion_atelier_studio.py::test_deux_coffres_differents_refuses
+ERROR tests/test_fusion_atelier_studio.py::test_meme_reglage_dans_les_deux_variables_accepte
+8 passed, 24 warnings, 9 errors in 0.60s
+### ROUGE 4 : routeur du studio (4d06ccb) : coût sans détail 1 h
+ERROR tests/test_fusion_atelier_studio.py
+### ROUGE 5 : migrations de la fusion d8554c1 (sans 029_pricing_inkling ni 031)
+self = <alembic.script.revision.RevisionMap object at 0x7b70bfabff20>
+    def _revision_map(self) -> _RevisionMapType:
+        map_: _InterimRevisionMapType = sqlautil.OrderedDict()
+        heads: Set[Revision] = sqlautil.OrderedSet()
+        _real_heads: Set[Revision] = sqlautil.OrderedSet()
+### VERT : code de la branche
+17 passed, 24 warnings in 0.29s
+### ROUGE 5 (résumé)
+E               KeyError: '029_pricing_inkling'
+1 failed, 16 deselected, 25 warnings in 0.37s

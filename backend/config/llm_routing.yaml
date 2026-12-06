@@ -283,6 +283,16 @@ profiles:
       # derriere un timeout de 600 s : on preferre l'erreur franche.
       "gpu_nemotron/nemotron": "gpu_nemotron/nemotron"
 
+  # --- Atelier de finition SDS (27/11/2026, accord Sam) ---
+  # Tous les agents sur Inkling 2 Mini (Spark, tunnel VPS 18085), retenu apres
+  # le duel du 27/11 contre Bolt. Sert a valider les corrections techniques de
+  # bout en bout sans depense API. Instance de test uniquement : jamais la prod.
+  atelier_inkling:
+    build_enabled: true
+    orchestrator: "gpu_inkling/inkling"
+    worker:       "gpu_inkling/inkling"
+    fallback_chain: {}   # pas de repli : une panne remonte en erreur franche
+
   calib_ark_dsv4pro:
     build_enabled: true
     # Les noms doivent correspondre aux cles enregistrees par le routeur :
@@ -418,6 +428,7 @@ providers:
     base_url_dsv4pro:   "http://127.0.0.1:18110/v1"  # calibration 15/09 : relais nginx -> ModelArk (BytePlus, Singapour)
     base_url_dsv4flash: "http://127.0.0.1:18110/v1"
     base_url_glm53:     "http://127.0.0.1:18110/v1"
+    base_url_inkling:   "http://127.0.0.1:18085/v1"  # atelier 27/11 : tunnel-spark-inkling (VPS 18085 -> Spark 8003)
     # GPU loue (Packet.ai ou autre) : adresse variable, jamais en dur ici.
     # Definir GPU_LOCAL_BASE_URL dans .env le temps de la location.
     base_url_env: "GPU_LOCAL_BASE_URL"
@@ -457,6 +468,19 @@ providers:
         # (plafond d'un lot de WBS) demandent ~1 520 s. Le délai du bloc (600 s)
         # a coupé Elena à 600,7 s au rejeu F1.
         timeout_seconds: 2400
+      # ── INKLING 2 MINI — 27/11 (atelier de finition) ──────────────────
+      # Gagnant du duel du 27/11 contre Bolt (1 397 tests reussis contre 1 392).
+      # Mesure du 27/11 : il raisonne meme avec enable_thinking=false (183 jetons
+      # de reflexion sur une question courte), mais rend un contenu propre dans
+      # message.content. reasoning: true pour garder la marge de 6 000 jetons.
+      inkling:
+        model_id: "inkling2-mini"           # id EXACT retourne par /v1/models
+        famille: {fr: "Modèle local", en: "Local model"}   # G6 : affiché au client, jamais la version (ajout fusion 06/12)
+        display_name: "Inkling 2 Mini (Spark, local)"
+        context_length: 131072
+        supports_temperature: true
+        port: 18085
+        reasoning: true
       muse:
         model_id: "muse-glimmer"           # alias servi par llama-server sur le Spark (calibration 15/09)
         famille: {fr: "Modèle local", en: "Local model"}   # G6 : affiché au client, jamais la version
