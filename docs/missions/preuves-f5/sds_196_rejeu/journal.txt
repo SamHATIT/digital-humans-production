@@ -1,0 +1,4 @@
+00:19:47 base jetable f5_rejeu_1796516387 profil test_gpu_complet (Bolt)
+00:19:50 jeu 196 chargé ; model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+00:19:51 SDS 196 régénéré : 690824 caractères
+00:19:51 base jetable détruite f5_rejeu_1796516387
