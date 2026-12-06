@@ -4,9 +4,9 @@
  * Chiffres servis par `/api/studio/executions/{id}/consommation-opus` ; la
  * décision est tracée par `/consentement-complementaire`.
  *
- * Ce que la carte ne fait pas encore (routeur, zone de F1) : mettre l'exécution
- * en pause en attendant la réponse, et faire lire le supplément par le routeur.
- * Le texte le dit au client.
+ * Mission G (G0) : le routeur lit désormais le supplément accepté et la bascule
+ * (`consentement_opus_service.verifier_pour_appel`). Ce que la carte ne fait pas
+ * encore : mettre l'exécution en pause en attendant la réponse ; le texte le dit.
  */
 import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';

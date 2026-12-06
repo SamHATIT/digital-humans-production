@@ -94,6 +94,7 @@ export function useStudio(executionId: number) {
           reponseUi: (m.reponse_ui as { message?: string } | null)?.message ?? null,
           reponseContexte: (m.reponse_ui as { context?: unknown } | null)?.context ?? null,
           contexte: m.context ?? null,
+          proposition: (m.proposition as MessageFil['proposition']) ?? null,
         })))
         .catch((e: unknown) => { noter(`historique ${a.name.fr}`, e); return [] as MessageFil[]; })));
     return lots.flat();

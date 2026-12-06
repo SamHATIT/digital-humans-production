@@ -36,6 +36,7 @@ import PanneauDetail from '../studio/PanneauDetail';
 import Atelier from '../studio/Atelier';
 import Salle from '../studio/Salle';
 import CarteConsentementOpus from '../studio/CarteConsentement';
+import { messagesDeReponseChat } from '../studio/logique/propositions';
 import { Avatar, Bouton, NomAgent } from '../studio/ui';
 import { StudioContext, type ContexteStudio, type Detail } from '../studio/commun';
 
@@ -113,10 +114,9 @@ export default function StudioExecutionPage() {
         message: texte, agent_id: agent, langue_interface: lang,
         ...(options?.livrableId ? { deliverable_id: options.livrableId } : {}),
       });
-      setMessages((m) => [...m, {
-        role: 'assistant', agent, id: r?.message_id, format: r?.format, at: new Date().toISOString(),
-        contenu: withFallbackNotice(r?.response || r?.content || '', r),
-      }]);
+      // G1 : la réponse de l'agent, puis, s'il y a lieu, la carte de demande de changement.
+      setMessages((m) => [...m, ...messagesDeReponseChat(r, agent, new Date().toISOString(),
+        (texte) => withFallbackNotice(texte, r))]);
     } catch (e) {
       setErreurEnvoi(e instanceof Error ? e.message : String(e));
     } finally {
@@ -222,7 +222,8 @@ export default function StudioExecutionPage() {
       <div className="flex-1 overflow-y-auto p-[18px] flex flex-col gap-4">
         {entete}
         <Fil entrees={messagesDe([agent], depuis).map((m) => ({ type: 'message' as const, acte: null, message: m, at: m.at }))}
-          actes={actes} brLivrableId={ids.br} envoiEnCours={envoiEnCours} onEvenement={surEvenement} />
+          actes={actes} brLivrableId={ids.br} envoiEnCours={envoiEnCours} onEvenement={surEvenement}
+          executionId={id} onProposition={s.lireMessages} />
         {envoiEnCours && <p className="text-[13px] text-bone-3 m-0">{t('Writing…', 'Rédige…')}</p>}
       </div>
       <div className="p-3.5 border-t border-[#1F1F23]">
@@ -277,6 +278,7 @@ export default function StudioExecutionPage() {
                   </p>
                 )}
                 <Fil entrees={entrees} actes={actes} brLivrableId={ids.br} envoiEnCours={envoiEnCours} onEvenement={surEvenement}
+                  executionId={id} onProposition={s.lireMessages}
                   apres={<>
                     {/* Sur une exécution terminée, il n'y a plus d'appel à consentir. */}
                     {(s.live || status.startsWith('waiting_')) && (

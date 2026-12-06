@@ -14,6 +14,7 @@ import { ACTES, formatDuree, instant, type Acte } from './logique/actes';
 import type { EntreeFil, MessageFil } from './logique/fil';
 import type { GroupeActivite } from './logique/activite';
 import EcranLivrable from './Ecrans';
+import CarteDemandeChangement from './CarteDemandeChangement';
 import { Avatar, NomAgent, Separateur } from './ui';
 import { agentDuLivrable, heure } from './commun';
 
@@ -73,14 +74,19 @@ function BulleClient({ m }: { m: MessageFil }) {
   );
 }
 
-function MessageAgent({ m, verrouille, onEvenement }: { m: MessageFil; verrouille: boolean; onEvenement: (m: MessageFil, e: EvenementInterface) => void }) {
+function MessageAgent({ m, verrouille, onEvenement, executionId, onProposition }: {
+  m: MessageFil; verrouille: boolean; onEvenement: (m: MessageFil, e: EvenementInterface) => void;
+  executionId?: number; onProposition?: () => void;
+}) {
   const { lang } = useLang();
   return (
     <div className="flex gap-3.5" data-testid="message-agent">
       <Avatar agent={m.agent} />
       <div className="flex flex-col gap-2.5 min-w-0 flex-1">
         <NomAgent agent={m.agent} suffixe={m.at ? <span className="text-bone-4 text-[12px]"> · {heure(m.at, lang)}</span> : null} />
-        {m.format === 'openui' ? (
+        {m.format === 'proposition_cr' && executionId !== undefined ? (
+          <CarteDemandeChangement executionId={executionId} proposition={m.proposition} onDecision={() => onProposition?.()} />
+        ) : m.format === 'openui' ? (
           <MessageOpenUI contenu={m.contenu} verrouille={verrouille || !!m.reponseUi} reponse={m.reponseUi}
             contexteReponse={m.reponseContexte} classesMarkdown={MD} onEvenement={(e) => onEvenement(m, e)} />
         ) : (
@@ -91,13 +97,16 @@ function MessageAgent({ m, verrouille, onEvenement }: { m: MessageFil; verrouill
   );
 }
 
-export default function Fil({ entrees, actes, brLivrableId, envoiEnCours, onEvenement, apres }: {
+export default function Fil({ entrees, actes, brLivrableId, envoiEnCours, onEvenement, apres, executionId, onProposition }: {
   entrees: EntreeFil[];
   actes: Acte[];
   brLivrableId: number | null;
   envoiEnCours: boolean;
   onEvenement: (m: MessageFil, e: EvenementInterface) => void;
   apres?: React.ReactNode;
+  /** G1 : carte de demande de changement (décision envoyée, puis fil relu). */
+  executionId?: number;
+  onProposition?: () => void;
 }) {
   const { lang } = useLang();
   return (
@@ -135,7 +144,8 @@ export default function Fil({ entrees, actes, brLivrableId, envoiEnCours, onEven
         const m = e.message;
         return m.role === 'user'
           ? <BulleClient key={`m-${m.id ?? i}`} m={m} />
-          : <MessageAgent key={`m-${m.id ?? i}`} m={m} verrouille={envoiEnCours} onEvenement={onEvenement} />;
+          : <MessageAgent key={`m-${m.id ?? i}`} m={m} verrouille={envoiEnCours} onEvenement={onEvenement}
+              executionId={executionId} onProposition={onProposition} />;
       })}
       {apres}
     </div>

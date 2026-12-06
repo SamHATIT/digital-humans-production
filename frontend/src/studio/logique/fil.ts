@@ -18,6 +18,8 @@ export interface MessageFil {
   reponseUi?: string | null;
   reponseContexte?: unknown;
   contexte?: unknown;
+  /** G1 : carte de demande de changement (`format: "proposition_cr"`). */
+  proposition?: import('./propositions.ts').PropositionCR | null;
 }
 
 export type EntreeFil =

@@ -1,0 +1,3 @@
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/root/workspace/wt-ui-adaptative/frontend/src/studio/logique/propositions.ts' imported from /root/workspace/wt-ui-adaptative/frontend/tests/propositionsCr.test.ts
+# pass 0
+# fail 1
