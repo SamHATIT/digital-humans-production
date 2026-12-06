@@ -496,3 +496,52 @@ def test_budget_par_execution_illisible_refuse(monkeypatch, valeur):
     monkeypatch.setenv("DH_BUDGET_EXECUTION_USD", valeur)
     with pytest.raises(ValueError, match="DH_BUDGET_EXECUTION_USD"):
         budget_service._limite_execution_usd()
+
+
+# --------------------------------------------------------------------------
+# 10. Export éditable (atelier) : .docx avec avertissement, route montée dans le studio
+# --------------------------------------------------------------------------
+
+def test_export_editable_produit_un_docx_qui_porte_l_avertissement(tmp_path):
+    """pandoc local, aucun réseau : le .docx sort et dit en tête qu'il est à vérifier."""
+    from docx import Document
+
+    from app.services import sds_export
+
+    html = sds_export.composer_html("<h1>SDS Vauclerc</h1><p>Corps du document.</p>")
+    sortie = tmp_path / "sds_editable.docx"
+    chemin = sds_export.html_vers_docx(
+        sds_export.avec_avertissement_editable(html), str(sortie), str(tmp_path)
+    )
+    assert Path(chemin).is_file()
+    texte = "\n".join(p.text for p in Document(chemin).paragraphs)
+    assert "Version éditable générée automatiquement" in texte
+    assert "Corps du document." in texte
+
+
+def test_route_de_la_version_editable_montee_dans_l_application_fusionnee():
+    from app.main import app
+
+    from tests.routes_montees import chemins_montes
+
+    chemins = chemins_montes(app)
+    assert any(c.endswith("/execute/{execution_id}/sds-editable") for c in chemins), sorted(
+        c for c in chemins if "sds" in c
+    )
+
+
+# --------------------------------------------------------------------------
+# 11. Plafonds de sortie : ni Jordan / Lucas (studio, 05/12) ni la rédaction (atelier) redescendus
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("agent", ["devops", "jordan", "trainer", "lucas"])
+def test_jordan_et_lucas_pas_redescendus_sous_32000(agent):
+    from app.services.llm_router_service import get_llm_router
+
+    assert get_llm_router().get_max_tokens_for_agent(agent) >= 32000
+
+
+def test_lot_de_uc_du_sds_garde_le_plafond_sonnet_55_de_l_atelier():
+    from app.services import sds_section_writer
+
+    assert sds_section_writer.MAX_TOKENS_LOT_UC == 64000
