@@ -611,7 +611,8 @@ class SolutionArchitectAgent(BaseAgent):
             return self._execute(mode, input_data, execution_id, project_id)
         except Exception as e:
             logger.error(f"SolutionArchitectAgent error in mode '{mode}': {e}", exc_info=True)
-            return {"success": False, "error": str(e)}
+            # G2 : l'arrêt est nommé (ex. WbsIncompletError), pas seulement décrit.
+            return {"success": False, "error": f"{type(e).__name__}: {e}"}
 
     def _execute(
         self,
@@ -734,13 +735,34 @@ class SolutionArchitectAgent(BaseAgent):
     # ------------------------------------------------------------------
     # F1.1(a) — WBS par lots de sections, contrôle de complétude par script
     # ------------------------------------------------------------------
+    def _lot_wbs_lisible(self, numero: str, prompt: str, execution_id: int, cumul: dict,
+                         reprises: list) -> dict:
+        """G2 (06/12) : un lot au JSON illisible est redemandé UNE fois, avec la cause ; au
+        second échec, arrêt nommé (WbsIncompletError). Décision de Sam : un nouvel essai, oui."""
+        partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
+        cause = wbs_decoupe.cause_illisible(partie)
+        if cause is None:
+            return partie
+        logger.warning(f"[G2] WBS lot {numero} illisible ({cause}) : redemandé une fois")
+        reprises.append({"lot": numero, "cause": cause})
+        reprise = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER FOR THIS LOT WAS ILLISIBLE (unusable)\n"
+                   f"Cause: {cause}\nAnswer again for the same elements, with ONE complete and valid "
+                   f"JSON object (the WBS schema above, with `phases`), and nothing else.")
+        partie = self._appel_lot_wbs(f"{numero}_reprise", reprise, execution_id, cumul)
+        cause2 = wbs_decoupe.cause_illisible(partie)
+        if cause2 is not None:
+            raise wbs_decoupe.WbsIncompletError(
+                f"lot {numero} illisible deux fois ({cause} ; puis {cause2}) : le WBS n'est pas assemblé")
+        return partie
+
     def _appel_lot_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict) -> dict:
         """Un appel de lot. Lève SortieTronqueeError dès qu'il a été tronqué."""
         avant = troncature.nombre_signalees()
         system_prompt = "You are Marcus, a Salesforce CTA. Generate work_breakdown_structure. Output ONLY valid JSON."
         debut = time.time()
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
-            prompt, system_prompt, max_tokens=64000, temperature=0.4, execution_id=execution_id
+            prompt, system_prompt, max_tokens=64000, temperature=0.4, execution_id=execution_id,
+            tache="wbs",
         )
         self._log_interaction(
             mode=f"wbs_lot_{numero}", prompt=prompt, content=content, execution_id=execution_id,
@@ -778,11 +800,11 @@ class SolutionArchitectAgent(BaseAgent):
         logger.info(f"[F1.1a] WBS en {len(lots)} lots ; éléments à couvrir : "
                     f"{ {c: len(v) for c, v in inv.items()} }")
 
-        parties, bilan_lots = [], []
+        parties, bilan_lots, reprises = [], [], []
         for i, lot in enumerate(lots, 1):
             bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
-            partie = self._appel_lot_wbs(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
-                                         execution_id, cumul)
+            partie = self._lot_wbs_lisible(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
+                                           execution_id, cumul, reprises)
             parties.append(partie)
             bilan_lots.append({"lot": i, "titre": lot["titre"], "elements": len(lot["elements"]),
                                "gaps": len(lot["gaps"])})
@@ -793,10 +815,10 @@ class SolutionArchitectAgent(BaseAgent):
         if manque:
             logger.warning(f"[F1.1a] WBS assemblé sans tâche pour : {manque} — appel de complément")
             lot_c = wbs_decoupe.lot_complement(conception, gaps, manque)
-            partie_c = self._appel_lot_wbs(
+            partie_c = self._lot_wbs_lisible(
                 "complement",
                 self._prompt_lot_wbs(lot_c, constraints, conception, wbs_decoupe.bloc_complement(lot_c)),
-                execution_id, cumul)
+                execution_id, cumul, reprises)
             parties.append(partie_c)
             wbs = wbs_decoupe.assembler(parties)
             manque = wbs_decoupe.elements_manquants(wbs, inv)
@@ -827,8 +849,9 @@ class SolutionArchitectAgent(BaseAgent):
                 "model": cumul["model"],
                 "provider": cumul["provider"],
                 "execution_time_seconds": round(execution_time, 2),
-                "appels": len(parties),
+                "appels": len(parties) + len(reprises),
                 "lots": bilan_lots,
+                "reprises": reprises,
                 "controle_completude": {
                     "attendus": {c: len(v) for c, v in inv.items()},
                     "manquants": manque,
@@ -968,6 +991,7 @@ class SolutionArchitectAgent(BaseAgent):
         max_tokens: int = 16000,
         temperature: float = 0.4,
         execution_id: int = 0,
+        tache: Optional[str] = None,
     ) -> tuple:
         """
         Call LLM service with fallback to direct Anthropic API.
@@ -983,7 +1007,8 @@ class SolutionArchitectAgent(BaseAgent):
                 system_prompt=system_prompt,
                 max_tokens=max_tokens,
                 temperature=temperature,
-                execution_id=execution_id
+                execution_id=execution_id,
+                tache=tache,  # G2 : routage par tâche (marcus/wbs sur Bolt, llm_routing.yaml)
             )
             exiger_reponse(response, "marcus")  # F1 : un appel en échec n'est jamais un livrable vide
             content = response["content"]

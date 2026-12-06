@@ -309,6 +309,20 @@ def bloc_complement(lot: Dict[str, Any]) -> str:
 
 # ── Assemblage ──────────────────────────────────────────────────────────────
 
+def cause_illisible(partie: Any) -> Optional[str]:
+    """Pourquoi un WBS partiel ne peut pas être assemblé ; None s'il est lisible.
+
+    G2 (06/12) : la cause est rendue au modèle quand le lot est redemandé une fois.
+    """
+    if not isinstance(partie, dict):
+        return f"la réponse n'est pas un objet JSON ({type(partie).__name__})"
+    if "parse_error" in partie:
+        return f"JSON non analysable : {partie['parse_error']}"
+    if not isinstance(partie.get("phases"), list):
+        return "objet JSON sans liste `phases`"
+    return None
+
+
 def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     """Réunit des WBS partiels, renumérote les tâches et les phases, réécrit les dépendances.
 
@@ -321,9 +335,9 @@ def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
     risques: List[Any] = []
     n_tache = 0
     for i, partie in enumerate(parties, 1):
-        if not isinstance(partie, dict) or "parse_error" in partie or not isinstance(partie.get("phases"), list):
-            raise WbsIncompletError(
-                f"lot {i} illisible (JSON non analysable ou sans `phases`) : le WBS n'est pas assemblé")
+        cause = cause_illisible(partie)
+        if cause:
+            raise WbsIncompletError(f"lot {i} illisible ({cause}) : le WBS n'est pas assemblé")
         correspondance: Dict[str, str] = {}
         nouveaux_ids: List[str] = []
         for p in partie["phases"]:

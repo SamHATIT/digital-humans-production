@@ -1,0 +1,5 @@
+FAILED tests/test_g2_wbs_lot_illisible.py::test_lot_illisible_redemande_une_fois_avec_la_cause
+FAILED tests/test_g2_wbs_lot_illisible.py::test_second_echec_arret_nomme_sans_appeler_la_suite
+FAILED tests/test_g2_wbs_lot_illisible.py::test_tous_les_appels_du_wbs_portent_la_tache_wbs
+FAILED tests/test_g2_wbs_lot_illisible.py::test_cause_lisible_pour_un_lot_sans_phases
+4 failed, 24 warnings in 0.89s

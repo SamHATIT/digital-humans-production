@@ -136,7 +136,7 @@ class FauxLLM:
         self.oublier_complement = oublier_aussi_au_complement
         self.tronquer_au = tronquer_au
 
-    def __call__(self, prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0):
+    def __call__(self, prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
         self.prompts.append(prompt)
         n = len(self.prompts)
         if self.tronquer_au == n:
