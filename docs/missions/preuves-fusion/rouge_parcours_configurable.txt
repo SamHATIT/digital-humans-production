@@ -1,0 +1,19 @@
+### Avant (script repris à l'identique, 8d265db) : à l'import, REFUS (pas de backend/.env d'atelier)
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_par_defaut_vise_l_atelier
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_vise_le_studio - Sy...
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[studio-valeurs0]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[studio-valeurs1]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[atelier-valeurs2]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[atelier-valeurs3]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_instance_inconnue_refusee
+7 failed, 28 deselected, 24 warnings in 0.46s
+    logger.debug(f"Notification failed (non-critical): {e}")
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_par_defaut_vise_l_atelier
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_vise_le_studio - Sy...
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[studio-valeurs0]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[studio-valeurs1]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[atelier-valeurs2]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[atelier-valeurs3]
+FAILED tests/test_fusion_atelier_studio.py::test_parcours_instance_inconnue_refusee
+7 failed, 28 passed, 25 warnings in 7.31s
+### Après : 35 passed (tests/test_fusion_atelier_studio.py)

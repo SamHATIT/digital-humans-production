@@ -6,11 +6,20 @@ passage Free -> Pro par Stripe (mode test), assistant de création en 6 étapes,
 lancement, validations intermédiaires (exigences, architecture, experts, SDS),
 approbation et téléchargement du SDS. Chaque étape est consignée.
 
-Tourne UNIQUEMENT contre l'instance de test (port 8012, base dh_atelier_db) :
-le script refuse de démarrer si la base visée n'est pas celle de l'atelier.
+Tourne UNIQUEMENT contre une instance de test : l'atelier (port 8012, base
+dh_atelier_db, défaut) ou, depuis la fusion du 06/12/2026, le studio (port 8022,
+base dh_ui_db). Le script refuse de démarrer si la base lue dans le fichier
+d'environnement n'est pas celle de l'instance choisie.
 
 Usage : python parcours_sds.py <cle_projet> [--sans-stripe] [--reviser-archi]
+                               [--instance atelier|studio] [--base-url URL]
+                               [--env-file CHEMIN] [--service UNITE]
   cle_projet : une clé de briefs.json (logifleet, clinical_trial_watch, ...)
+  --instance : atelier (défaut) ou studio ; fixe l'adresse, l'unité systemd
+               (courriel de confirmation lu dans son journal) et la base attendue.
+  --base-url, --env-file, --service : surcharges (défaut de --env-file :
+               backend/.env à côté du script ; ATELIER_BASE_URL reste lue pour
+               l'atelier).
 """
 import argparse
 import hashlib
@@ -30,9 +39,6 @@ from dotenv import dotenv_values
 
 ICI = Path(__file__).resolve().parent
 BACKEND = ICI.parent.parent
-ENV = {k: v for k, v in dotenv_values(BACKEND / ".env").items() if v is not None}
-BASE = os.environ.get("ATELIER_BASE_URL", "http://127.0.0.1:8012")
-SERVICE = "dh-atelier-backend"
 CGV_VERSION = "2026-08-30"
 #: Mot de passe des comptes de test que ce script crée : jamais dans le dépôt (public).
 #: Lu dans l'environnement, sinon dans le fichier d'environnement de l'instance
@@ -49,8 +55,35 @@ def mot_de_passe() -> str:
 POLL_S = 30
 DUREE_MAX_S = 6 * 3600
 
-if not ENV.get("DATABASE_URL", "").endswith("/dh_atelier_db") or ENV.get("DH_ATELIER") != "1":
-    sys.exit("REFUS : ce script ne tourne que contre l'instance de test (dh_atelier_db).")
+#: Instances de test que le script accepte de viser (fusion du 06/12/2026). Aucune autre :
+#: la base de production (digital_humans_db) n'y figure pas.
+INSTANCES = {
+    "atelier": {"base_url": "http://127.0.0.1:8012", "service": "dh-atelier-backend",
+                "base": "dh_atelier_db", "marqueur": "DH_ATELIER"},
+    "studio": {"base_url": "http://127.0.0.1:8022", "service": "dh-ui-backend",
+               "base": "dh_ui_db", "marqueur": None},
+}
+
+# Posés par configurer() avant le parcours.
+ENV, BASE, SERVICE = {}, None, None
+
+
+def configurer(instance="atelier", base_url=None, env_file=None, service=None):
+    """Choisit l'instance visée ; refuse (sys.exit « REFUS ») si la base du fichier
+    d'environnement n'est pas celle de l'instance."""
+    global ENV, BASE, SERVICE
+    if instance not in INSTANCES:
+        sys.exit(f"REFUS : instance inconnue {instance!r} (attendu : {', '.join(INSTANCES)}).")
+    conf = INSTANCES[instance]
+    chemin = Path(env_file) if env_file else BACKEND / ".env"
+    ENV = {k: v for k, v in dotenv_values(chemin).items() if v is not None}
+    if not ENV.get("DATABASE_URL", "").endswith("/" + conf["base"]) or (
+            conf["marqueur"] and ENV.get(conf["marqueur"]) != "1"):
+        sys.exit(f"REFUS : ce script ne tourne que contre l'instance de test {instance} "
+                 f"({conf['base']}) ; fichier lu : {chemin}.")
+    defaut = os.environ.get("ATELIER_BASE_URL", conf["base_url"]) if instance == "atelier" else conf["base_url"]
+    BASE = base_url or defaut
+    SERVICE = service or conf["service"]
 
 
 class Journal:
@@ -403,7 +436,13 @@ def main():
     ap.add_argument("cle")
     ap.add_argument("--sans-stripe", action="store_true")
     ap.add_argument("--reviser-archi", action="store_true")
+    ap.add_argument("--instance", default="atelier", choices=sorted(INSTANCES))
+    ap.add_argument("--base-url")
+    ap.add_argument("--env-file")
+    ap.add_argument("--service")
     a = ap.parse_args()
+    configurer(a.instance, a.base_url, a.env_file, a.service)
+    print(f"Instance : {a.instance} — {BASE} — journal de {SERVICE}", flush=True)
     j = parcours(a.cle, a.sans_stripe, a.reviser_archi)
     echecs = [e for e in j.etapes if not e["ok"]]
     resume = {"projet": a.cle, "etapes": len(j.etapes), "echecs": len(echecs),

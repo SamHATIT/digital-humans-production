@@ -1,0 +1,2 @@
+studio accepté : http://127.0.0.1:8022 dh-ui-backend | clés Stripe présentes : {'STRIPE_SECRET_KEY': False, 'STRIPE_WEBHOOK_SECRET': False, 'STRIPE_PRICE_ID_PRO': True}
+atelier avec le .env du studio : REFUS : ce script ne tourne que contre l'instance de test atelier (dh_atelier_db

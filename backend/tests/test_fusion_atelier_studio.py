@@ -422,3 +422,55 @@ def test_enveloppe_du_wbs_sur_bolt_couvre_la_duree_mesuree(monkeypatch):
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") == 2400 + 120
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "design") == 1800
     assert PMOrchestratorServiceV2._delai_enveloppe("qa", "spec") == 1200
+
+
+# --------------------------------------------------------------------------
+# 8. Script de parcours de l'atelier : peut viser le studio, garde-fou conservé
+# --------------------------------------------------------------------------
+
+def _script_parcours():
+    import importlib.util
+    chemin = BACKEND / "scripts" / "atelier" / "parcours_sds.py"
+    spec = importlib.util.spec_from_file_location("parcours_sds_fusion", chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _env(tmp_path, **valeurs):
+    f = tmp_path / "env_parcours"
+    f.write_text("".join(f"{k}={v}\n" for k, v in valeurs.items()))
+    return f
+
+
+def test_parcours_par_defaut_vise_l_atelier(tmp_path, monkeypatch):
+    monkeypatch.delenv("ATELIER_BASE_URL", raising=False)
+    p = _script_parcours()
+    p.configurer("atelier", env_file=_env(tmp_path, DATABASE_URL="postgresql://u@h/dh_atelier_db", DH_ATELIER="1"))
+    assert (p.BASE, p.SERVICE) == ("http://127.0.0.1:8012", "dh-atelier-backend")
+
+
+def test_parcours_vise_le_studio(tmp_path):
+    p = _script_parcours()
+    p.configurer("studio", env_file=_env(tmp_path, DATABASE_URL="postgresql://u@h/dh_ui_db"))
+    assert (p.BASE, p.SERVICE) == ("http://127.0.0.1:8022", "dh-ui-backend")
+    p.configurer("studio", base_url="http://127.0.0.1:8032", env_file=_env(tmp_path, DATABASE_URL="postgresql://u@h/dh_ui_db"))
+    assert p.BASE == "http://127.0.0.1:8032"
+
+
+@pytest.mark.parametrize("instance,valeurs", [
+    ("studio", {"DATABASE_URL": "postgresql://u@h/digital_humans_db"}),          # production
+    ("studio", {"DATABASE_URL": "postgresql://u@h/dh_atelier_db", "DH_ATELIER": "1"}),  # mauvaise instance
+    ("atelier", {"DATABASE_URL": "postgresql://u@h/dh_atelier_db"}),              # marqueur absent
+    ("atelier", {"DATABASE_URL": "postgresql://u@h/dh_ui_db"}),
+])
+def test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance(tmp_path, instance, valeurs):
+    p = _script_parcours()
+    with pytest.raises(SystemExit, match="REFUS"):
+        p.configurer(instance, env_file=_env(tmp_path, **valeurs))
+
+
+def test_parcours_instance_inconnue_refusee(tmp_path):
+    p = _script_parcours()
+    with pytest.raises(SystemExit, match="instance inconnue"):
+        p.configurer("prod", env_file=_env(tmp_path, DATABASE_URL="postgresql://u@h/dh_ui_db"))

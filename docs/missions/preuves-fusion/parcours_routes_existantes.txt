@@ -1,0 +1,33 @@
+180 couples (méthode, chemin) montés
+OK      POST /api/billing/checkout
+OK      POST /api/billing/webhook
+OK      POST /api/auth/signup-request
+OK      POST /api/auth/signup-confirm
+OK      POST /api/auth/login
+OK      GET /api/billing/balance
+OK      POST /api/wizard/create
+ABSENTE PUT /api/wizard/{pid}/step/{n}
+OK      PUT /api/pm-orchestrator/projects/{pid}/validation-gates
+OK      GET /api/pm-orchestrator/execute/opus-estimate
+OK      POST /api/pm-orchestrator/execute
+OK      GET /api/pm-orchestrator/execute/{eid}/progress
+OK      GET /api/br/{pid}
+OK      PUT /api/br/item/{premiere['id']}
+OK      POST /api/br/{pid}
+OK      GET /api/br/{pid}
+OK      POST /api/br/{pid}/reorder
+OK      POST /api/br/{pid}/validate-all
+OK      POST /api/pm-orchestrator/execute/{eid}/resume
+OK      POST /api/pm-orchestrator/execute/{eid}/resume
+OK      POST /api/pm-orchestrator/execute/{eid}/resume
+OK      GET /api/pm-orchestrator/execute/{eid}/validation-gate
+OK      POST /api/pm-orchestrator/execute/{eid}/validation-gate/submit
+OK      GET /api/projects/{pid}/sds-versions
+OK      POST /api/projects/{pid}/approve-sds
+OK      GET /api/projects/{pid}/sds-versions/current/download
+OK      GET /api/pm-orchestrator/execute/{eid}/sds-editable
+27 appels, 1 sans route
+# Note : « ABSENTE PUT /api/wizard/{pid}/step/{n} » est un faux négatif de la sonde (elle remplace {n}
+# par X) : les routes sont littérales, app/api/routes/wizard.py:139-277 déclare /{project_id}/step/1 à /6 ;
+# le script appelle les étapes 2 à 6. Les 27 appels ont donc une route dans l'application fusionnée.
+# Sonde : /tmp/fusion_scripts/routes_parcours.py (copiée dans ce dossier), import de app.main avec .env.test.
