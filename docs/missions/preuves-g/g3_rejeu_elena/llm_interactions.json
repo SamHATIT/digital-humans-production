@@ -1,0 +1,79 @@
+[
+ {
+  "id": 1,
+  "agent_id": "elena",
+  "agent_mode": "spec_socle",
+  "execution_id": 196,
+  "tokens_input": 67091,
+  "tokens_output": 8199,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 2,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_1",
+  "execution_id": 196,
+  "tokens_input": 18717,
+  "tokens_output": 20191,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 3,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_2",
+  "execution_id": 196,
+  "tokens_input": 18595,
+  "tokens_output": 18306,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 4,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_3",
+  "execution_id": 196,
+  "tokens_input": 18802,
+  "tokens_output": 19585,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 5,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_4",
+  "execution_id": 196,
+  "tokens_input": 18315,
+  "tokens_output": 18207,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 6,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_5",
+  "execution_id": 196,
+  "tokens_input": 17714,
+  "tokens_output": 15956,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 7,
+  "agent_id": "elena",
+  "agent_mode": "spec_lot_6",
+  "execution_id": 196,
+  "tokens_input": 16276,
+  "tokens_output": 9851,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ }
+]

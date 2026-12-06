@@ -1,0 +1,18 @@
+sections de premier niveau : 8
+  artifact_id                              str    6
+  title                                    str    32
+  test_strategy                            dict   4
+  traceability_matrix                      list   133
+  test_cases                               list   214
+  test_data_strategy                       dict   3
+  automation_plan                          dict   2
+  risk_assessment                          list   22
+valeurs vides ou à 0 : 0
+{'appels': 7, 'lots': 6, 'reprises': [], 'controle_completude': {'ucs': 57, 'ucs_sans_cas': [], 'complement': False, 'cas_de_test': 214, 'ucs_moins_de_cas_que_de_criteres': []}, 'model': 'nemotron-bolt', 'provider': 'gpu_nemotron', 'ids_renommes': []}
+spec_socle 67091 8199 True 
+spec_lot_1 18717 20191 True 
+spec_lot_2 18595 18306 True 
+spec_lot_3 18802 19585 True 
+spec_lot_4 18315 18207 True 
+spec_lot_5 17714 15956 True 
+spec_lot_6 16276 9851 True 

@@ -1,0 +1,7 @@
+14:01:29 base jetable f1_rejeu_bolt_1796565689 profil test_gpu_complet
+/root/workspace/wt-ui-adaptative/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+  from . import business_requirements, project_chat, sds_versions, change_requests
+14:01:34 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+14:26:09 Expert qa : succès 1475.4 s troncatures 0 sections vides [] taille 393994
+14:26:09 COÛT TOTAL du rejeu : 0.0000 USD sur 7 appels ; sans execution_id : 0
+14:26:30 base jetable détruite f1_rejeu_bolt_1796565689
