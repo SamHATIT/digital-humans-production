@@ -241,7 +241,7 @@ function EcranEcarts({ id }: { id: number }) {
         <div className="flex gap-2.5 flex-wrap">
           <Link to={`/execution/${ctx.executionId}/vues?vue=couverture`}
             className="h-10 px-4 rounded-[10px] border border-[#3A3A40] text-bone hover:border-bone-3 inline-flex items-center text-[14px]">
-            {t(`See all ${e.ecarts.length} gaps`, `Voir les ${e.ecarts.length} écarts`)}
+            {e.ecarts.length === 1 ? t('See the gap', "Voir l'écart") : t(`See all ${e.ecarts.length} gaps`, `Voir les ${e.ecarts.length} écarts`)}
           </Link>
         </div>
       </Carte>

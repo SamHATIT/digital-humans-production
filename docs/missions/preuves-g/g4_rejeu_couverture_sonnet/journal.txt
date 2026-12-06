@@ -1,0 +1,21 @@
+14:17:28 base jetable f2_rejeu_anthropic_1796566648 profil cloud
+14:17:33 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+14:17:33 cas d'usage 57
+14:17:33 coût cumulé avant 1217 : 0.0000 USD (0 appels)
+14:18:03 1217 : programme 91.5 % → final 95.2 % (APPROVED) ; modèle appelé=True claude-sonnet-5-5 ; écarts restants 8, levés 6, citations refusées 0 ; 29.6 s ; troncatures 0
+14:18:03    LEVÉ E-001 AiAuthoringBundle AiAuthoringBundle ← « décrit en Agent Script (AiAuthoringBundle) »
+14:18:03    LEVÉ E-005 CustomObject ContentDocument ← « Relie les pièces jointes (ContentDocument) à l'EmailMessage, puis au Case parent »
+14:18:03    LEVÉ E-006 CustomObject ContentVersion ← « Pièces jointes → ContentVersion liées à l'EmailMessage »
+14:18:03    LEVÉ E-007 CustomObject Contract ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+14:18:03    LEVÉ E-012 CustomObject MessagingSession ← « et non par MessagingSession. AI_Guardrail_Violation__c référence Case. »
+14:18:03    LEVÉ E-013 CustomObject Order ← « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+14:18:03    RESTE E-002 AUTOMATION EntitlementTemplate EntitlementTemplate high MUST UC-009-02 | fix: ADD_METADATA automation_design.entitlement_configuration 
+14:18:03    RESTE E-003 DATA_MODEL CustomObject Asset high MUST UC-022-02 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-004 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-008 DATA_MODEL CustomObject EmailServicesAddress high MUST UC-001-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-009 DATA_MODEL CustomObject KnowledgeArticle high MUST UC-013-01,UC-027-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-010 DATA_MODEL CustomObject KnowledgeArticleVersion medium SHOULD UC-027-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-011 DATA_MODEL CustomObject LeadHistory high MUST UC-028-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03    RESTE E-014 DATA_MODEL CustomObject Product2 high MUST UC-022-02 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:18:03 coût total du rejeu : 0.3429 USD (1 appels dans llm_interactions)
+14:18:11 base jetable détruite f2_rejeu_anthropic_1796566648

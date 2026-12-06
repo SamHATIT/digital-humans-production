@@ -1,0 +1,13 @@
+[
+ {
+  "id": 1,
+  "agent_id": "emma",
+  "agent_mode": "fix_instructions",
+  "model": "nemotron-bolt",
+  "provider": "gpu_nemotron",
+  "tokens_input": 58314,
+  "tokens_output": 3993,
+  "execution_id": 196,
+  "success": true
+ }
+]

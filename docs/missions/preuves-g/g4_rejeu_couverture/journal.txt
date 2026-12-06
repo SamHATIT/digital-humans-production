@@ -1,0 +1,25 @@
+14:15:52 base jetable f2_rejeu_bolt_1796566552 profil test_gpu_complet
+14:15:57 model_pricing copié (lecture seule de dh_ui_db) : 19 lignes
+14:15:57 cas d'usage 57
+14:16:57 1217 : programme 91.5 % → final 91.5 % (NEEDS_MINOR_REVISION) ; modèle appelé=True nemotron-bolt ; écarts restants 14, levés 0, citations refusées 3 ; 60.4 s ; troncatures 0
+14:16:57    REFUS E-001 citation introuvable telle quelle dans la conception « descrit en Agent Script (AiAuthoringBundle) »
+14:16:57    REFUS E-002 la citation ne nomme pas « EntitlementTemplate » « Entitlement Processes DH_SLA_Free / Pro / Team / Enterprise (Configuration) »
+14:16:57    REFUS E-009 la citation ne nomme pas « KnowledgeArticle » « Type d'article Lightning Knowledge (nom API standard de l'org, sans suffixe __c). »
+14:16:57    RESTE E-001 AUTOMATION AiAuthoringBundle AiAuthoringBundle high MUST UC-018-01,UC-018-02,UC-018-03 | fix: None None 
+14:16:57    RESTE E-002 AUTOMATION EntitlementTemplate EntitlementTemplate high MUST UC-009-02 | fix: None None 
+14:16:57    RESTE E-003 DATA_MODEL CustomObject Asset high MUST UC-022-02 | fix: ADD_OBJECT data_model.custom_objects 
+14:16:57    RESTE E-004 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: ADD_OBJECT data_model.custom_objects 
+14:16:57    RESTE E-005 DATA_MODEL CustomObject ContentDocument high MUST UC-003-01,UC-003-02 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57    RESTE E-006 DATA_MODEL CustomObject ContentVersion high MUST UC-003-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57    RESTE E-007 DATA_MODEL CustomObject Contract high MUST UC-022-02 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57    RESTE E-008 DATA_MODEL CustomObject EmailServicesAddress high MUST UC-001-01 | fix: ADD_METADATA integration_points 
+14:16:57    RESTE E-009 DATA_MODEL CustomObject KnowledgeArticle high MUST UC-013-01,UC-027-01 | fix: None None 
+14:16:57    RESTE E-010 DATA_MODEL CustomObject KnowledgeArticleVersion medium SHOULD UC-027-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57    RESTE E-011 DATA_MODEL CustomObject LeadHistory high MUST UC-028-01 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57    RESTE E-012 DATA_MODEL CustomObject MessagingSession high MUST UC-017-01,UC-017-02,UC-018-01,UC-018-02,UC-019-02 | fix: ADD_OBJECT data_model.custom_objects 
+14:16:57    RESTE E-013 DATA_MODEL CustomObject Order high MUST UC-017-01 | fix: ADD_OBJECT data_model.custom_objects 
+14:16:57    RESTE E-014 DATA_MODEL CustomObject Product2 high MUST UC-022-02 | fix: CITE_UNMODIFIED_STANDARD data_model.unmodified_standard_objects_cited 
+14:16:57 1222 : programme 99.4 % → final 99.4 % (APPROVED) ; modèle appelé=False None ; écarts restants 1, levés 0, citations refusées 0 ; 0.0 s ; troncatures 0
+14:16:57    RESTE E-001 DATA_MODEL CustomObject BotVersion high MUST UC-018-03 | fix: None None 
+14:16:57 coût total du rejeu : 0.0000 USD (1 appels dans llm_interactions)
+14:16:58 base jetable détruite f2_rejeu_bolt_1796566552

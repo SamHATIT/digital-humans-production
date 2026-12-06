@@ -1,0 +1,17 @@
+
+=== ../docs/missions/preuves-g/g4_rejeu_couverture_sonnet/validation_1217.json
+Couverture de la conception : 95,2 %. 8 écarts confirmés à arbitrer ; 6 autres levés par une citation de la conception, repliés plus bas.
+Carte « Écarts confirmés » (APPROVED) — 5 premiers affichés, lien « Voir les 8 écarts » :
+  [high] E-002 EntitlementTemplate attendu par UC-009-02 : aucun élément de ce type dans la conception
+  [high] E-003 CustomObject « Asset » attendu par UC-022-02 : absent de la conception
+  [high] E-004 CustomObject « BotVersion » attendu par UC-018-03 : absent de la conception
+  [high] E-008 CustomObject « EmailServicesAddress » attendu par UC-001-01 : absent de la conception
+  [high] E-009 CustomObject « KnowledgeArticle » attendu par UC-013-01, UC-027-01 : absent de la conception
+  … 3 autres dans la vue complète
+Section repliée « 6 levé(s) par une citation de la conception » :
+  AiAuthoringBundle — « décrit en Agent Script (AiAuthoringBundle) »
+  ContentDocument — « Relie les pièces jointes (ContentDocument) à l'EmailMessage, puis au Case parent »
+  ContentVersion — « Pièces jointes → ContentVersion liées à l'EmailMessage »
+  Contract — « Aucun accès aux objets Order, Contract ou Opportunity en écriture »
+  MessagingSession — « et non par MessagingSession. AI_Guardrail_Violation__c référence Case. »
+  Order — « Aucun accès aux objets Order, Contract ou Opportunity en écriture »

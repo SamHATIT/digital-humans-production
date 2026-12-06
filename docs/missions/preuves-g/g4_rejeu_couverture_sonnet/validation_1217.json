@@ -1,0 +1,2089 @@
+{
+ "success": true,
+ "agent_id": "research_analyst",
+ "agent_name": "Emma (Research Analyst)",
+ "mode": "validate",
+ "execution_id": 196,
+ "project_id": 135,
+ "deliverable_type": "coverage_analysis",
+ "artifact_id": "COV-001",
+ "content": {
+  "overall_coverage_score": 95.2,
+  "score_programmatique": 91.5,
+  "verdict": "APPROVED",
+  "scoring_method": "programmatique_type+citations_verifiees",
+  "by_category": {
+   "data_model": {
+    "score": 80.6,
+    "couverts": 29,
+    "total": 36,
+    "sd_objects": [
+     "account",
+     "ai_guardrail_rule__mdt",
+     "ai_guardrail_violation__c",
+     "ai_send_block_log__c",
+     "businesshours",
+     "case",
+     "case_routing_rule__c",
+     "casearticle",
+     "casemilestone",
+     "contact",
+     "contentdocumentlink",
+     "dh_ai_draft_request__e",
+     "dh_send_block__e",
+     "emailmessage",
+     "entitlement",
+     "gdpr_anonymization_log__c",
+     "holiday",
+     "knowledge__kav",
+     "lead",
+     "lead_qualification_settings__mdt",
+     "offer_sla_setting__mdt",
+     "sla_breach__c",
+     "slaprocess",
+     "support_queue_setting__mdt",
+     "task"
+    ],
+    "uc_objects": [
+     "account",
+     "ai_guardrail_rule__mdt",
+     "ai_guardrail_violation__c",
+     "ai_send_block_log__c",
+     "asset",
+     "botversion",
+     "case",
+     "case_routing_rule__c",
+     "casearticle",
+     "casecomment",
+     "casemilestone",
+     "caseshare",
+     "contact",
+     "contentdocument",
+     "contentdocumentlink",
+     "contentversion",
+     "contract",
+     "emailmessage",
+     "emailservicesaddress",
+     "entitlement",
+     "gdpr_anonymization_log__c",
+     "groupmember",
+     "holiday",
+     "knowledge__kav",
+     "knowledgearticle",
+     "knowledgearticleversion",
+     "lead",
+     "leadhistory",
+     "messagingsession",
+     "offer_priority__mdt",
+     "order",
+     "parametre_sla__mdt",
+     "product2",
+     "sla_breach__c",
+     "task",
+     "userrole"
+    ],
+    "missing": [
+     "asset",
+     "botversion",
+     "emailservicesaddress",
+     "knowledgearticle",
+     "knowledgearticleversion",
+     "leadhistory",
+     "product2"
+    ],
+    "renamed": [],
+    "non_objects": [
+     "aiauthoringbundle",
+     "aievaluationdefinition",
+     "apex",
+     "customnotificationtype",
+     "custompermission",
+     "dashboard",
+     "entitlementtemplate",
+     "flow",
+     "flow (autolaunched flow déclenché par la violation action du entitlement process)",
+     "flow (autolaunched flow déclenché par la warning action du entitlement process à 80 %)",
+     "flow (record-triggered flow sur casemilestone)",
+     "genaifunction",
+     "genaiplannerbundle",
+     "genaiplugin",
+     "genaiprompttemplate",
+     "milestonetype",
+     "permissionset",
+     "report",
+     "validation rule"
+    ]
+   },
+   "automation": {
+    "score": 93.8,
+    "couverts": 15,
+    "total": 16,
+    "sd_automations": [
+     "account.offre__c",
+     "ai_guardrail_rule__mdt.escalation_threshold__c",
+     "ai_guardrail_rule__mdt.fallback_message__c",
+     "ai_guardrail_rule__mdt.is_active__c",
+     "ai_guardrail_rule__mdt.language__c",
+     "ai_guardrail_rule__mdt.pattern__c",
+     "ai_guardrail_rule__mdt.violation_type__c",
+     "ai_guardrail_violation__c.active_topic__c",
+     "ai_guardrail_violation__c.blocked_response__c",
+     "ai_guardrail_violation__c.case__c",
+     "ai_guardrail_violation__c.detection_source__c",
+     "ai_guardrail_violation__c.matched_rule__c",
+     "ai_guardrail_violation__c.review_date__c",
+     "ai_guardrail_violation__c.review_status__c",
+     "ai_guardrail_violation__c.reviewed_by__c",
+     "ai_guardrail_violation__c.violation_type__c",
+     "ai_send_block_log__c.ai_draft_status_at_attempt__c",
+     "ai_send_block_log__c.attempt_date__c",
+     "ai_send_block_log__c.block_reason__c",
+     "ai_send_block_log__c.case__c",
+     "ai_send_block_log__c.email_subject__c",
+     "ai_send_block_log__c.user__c",
+     "aiguardrailvalidator",
+     "aiproposalhashaction",
+     "bypass_gdpr_validation",
+     "bypass_lead_qualification_lock",
+     "bypass_offer_freeze",
+     "case.ai_accepted_num__c",
+     "case.ai_agent_context__c",
+     "case.ai_agent_topic__c",
+     "case.ai_category__c",
+     "case.ai_classification_date__c",
+     "case.ai_classification_overridden__c",
+     "case.ai_classification_overridden_num__c",
+     "case.ai_classification_rationale__c",
+     "case.ai_classification_status__c",
+     "case.ai_draft_generated_date__c",
+     "case.ai_draft_modified__c",
+     "case.ai_draft_regeneration_count__c",
+     "case.ai_draft_status__c",
+     "case.ai_draft_validated_by__c",
+     "case.ai_draft_validated_date__c",
+     "case.ai_escalation_reason__c",
+     "case.ai_has_proposal__c",
+     "case.ai_knowledge_sources__c",
+     "case.ai_original_category__c",
+     "case.ai_original_priority__c",
+     "case.ai_original_proposal_hash__c",
+     "case.ai_previous_topic__c",
+     "case.ai_priority__c",
+     "case.ai_proposal_truncated__c",
+     "case.ai_proposed_response__c",
+     "case.ai_rejection_reason__c",
+     "case.ai_response_status__c",
+     "case.ai_response_status_date__c",
+     "case.ai_summary__c",
+     "case.ai_summary_date__c",
+     "case.ai_topic_transition_count__c",
+     "case.anonymization_date__c",
+     "case.anonymization_due_date__c",
+     "case.case_language__c",
+     "case.category__c",
+     "case.contact_match_status__c",
+     "case.dh_project_id__c",
+     "case.first_response_completed__c",
+     "case.first_response_date__c",
+     "case.first_response_time_hours__c",
+     "case.forbidden_request_count__c",
+     "case.is_anonymized__c",
+     "case.is_blocking_24_7__c",
+     "case.legal_hold__c",
+     "case.manually_rerouted__c",
+     "case.matched_routing_rule__c",
+     "case.offre_souscrite__c",
+     "case.requires_human_decision__c",
+     "case.routing_error__c",
+     "case.routing_priority__c",
+     "case.severity__c",
+     "case.sla_breach_date__c",
+     "case.sla_breached__c",
+     "case.sla_met__c",
+     "case.sla_met_num__c",
+     "case.sla_to_verify__c",
+     "case.sla_warning_sent__c",
+     "case_routing_rule__c.applicable_offer__c",
+     "case_routing_rule__c.is_active__c",
+     "case_routing_rule__c.keyword__c",
+     "case_routing_rule__c.priority_order__c",
+     "case_routing_rule__c.rule_description__c",
+     "case_routing_rule__c.search_scope__c",
+     "case_routing_rule__c.target_category__c",
+     "case_routing_rule__c.target_priority__c",
+     "case_routing_rule__c.target_queue__c",
+     "case_share_demande_commerciale_sales",
+     "case_share_escalation_queue_managers",
+     "case_share_support_team_collaboration",
+     "case_vr_ai_status_required_on_close",
+     "case_vr_offer_frozen",
+     "case_vr_qualification_required",
+     "caseanonymizationbatch",
+     "caseanonymizationscheduler",
+     "caseclassificationaction",
+     "casecommenttrigger",
+     "casecommenttriggerhandler",
+     "caseemaildefaultshandler",
+     "casemilestonecompletionservice",
+     "contact.preferred_language__c",
+     "contentdocumentlinktrigger",
+     "contentdocumentlinktriggerhandler",
+     "customerofferaction",
+     "demande_commerciale",
+     "dh integration utilisateur",
+     "dh support utilisateur",
+     "dh_agent_get_case_context",
+     "dh_agent_record_topic",
+     "dh_agent_support",
+     "dh_agentforce_support_agent",
+     "dh_ai_acceptance_rate",
+     "dh_ai_classification_accuracy",
+     "dh_ai_compliance_dashboard",
+     "dh_ai_draft_request__e.case_id__c",
+     "dh_ai_draft_request__e.email_message_id__c",
+     "dh_ai_draft_request__e.reason__c",
+     "dh_ai_draft_request_subscriber",
+     "dh_ai_forbidden_commitment_escalation",
+     "dh_ai_generate_draft",
+     "dh_ai_guardrail_violations",
+     "dh_ai_pending_validation",
+     "dh_ai_send_blocks",
+     "dh_ai_stuck_draft_cleanup",
+     "dh_avg_first_response_time",
+     "dh_case_afterinsert_followup",
+     "dh_case_afterupdate_sla_breach",
+     "dh_case_afterupdate_sla_warning",
+     "dh_case_beforeinsert_intake",
+     "dh_case_beforeupdate_tracking",
+     "dh_case_category",
+     "dh_case_classification",
+     "dh_case_summary",
+     "dh_cases_by_category_30d",
+     "dh_cases_to_link",
+     "dh_cases_with_milestones",
+     "dh_cases_with_sla_breaches",
+     "dh_draft_reply",
+     "dh_email_to_case_context",
+     "dh_escalated",
+     "dh_gdpr_anonymization_log",
+     "dh_gdpr_batch_runner",
+     "dh_guardrail_violations",
+     "dh_knowledge_author",
+     "dh_knowledge_reader",
+     "dh_lead_qualification_bypass",
+     "dh_link_contact_manually",
+     "dh_offre",
+     "dh_open_cases_by_queue_offer",
+     "dh_prompt_language_instruction",
+     "dh_psg_sales_reader",
+     "dh_psg_support_agent",
+     "dh_psg_support_manager",
+     "dh_regenerate_ai_proposal",
+     "dh_responsable_support",
+     "dh_routing_accuracy",
+     "dh_sales_case_reader",
+     "dh_sales_requests",
+     "dh_sales_requests_open",
+     "dh_send_block__e.attempt_date__c",
+     "dh_send_block__e.block_reason__c",
+     "dh_send_block__e.case_id__c",
+     "dh_send_block__e.user_id__c",
+     "dh_send_block_log_subscriber",
+     "dh_sla_breaches_by_offer_queue",
+     "dh_sla_enterprise",
+     "dh_sla_enterprise_bloquant",
+     "dh_sla_free",
+     "dh_sla_performance_by_offer",
+     "dh_sla_pro",
+     "dh_sla_team",
+     "dh_summarize_case",
+     "dh_support",
+     "dh_support_agent",
+     "dh_support_agent_tests",
+     "dh_support_compliance",
+     "dh_support_dashboard",
+     "dh_support_manager",
+     "dh_support_reports",
+     "dh_validate_ai_response",
+     "einstein agent user",
+     "emailmessagetrigger",
+     "emailmessagetriggerhandler",
+     "enregistrer_proposition_reponse",
+     "entitlement.is_blocking_entitlement__c",
+     "entitlement.offre__c",
+     "escalader_engagement_interdit",
+     "facturation",
+     "faq_support",
+     "gdpr_anonymization_log__c.anonymization_date__c",
+     "gdpr_anonymization_log__c.batch_job_id__c",
+     "gdpr_anonymization_log__c.case__c",
+     "gdpr_anonymization_log__c.case_closed_date__c",
+     "gdpr_anonymization_log__c.case_comments_deleted__c",
+     "gdpr_anonymization_log__c.case_number__c",
+     "gdpr_anonymization_log__c.email_messages_deleted__c",
+     "gdpr_anonymization_log__c.error_message__c",
+     "gdpr_anonymization_log__c.files_deleted__c",
+     "gdpr_anonymization_log__c.status__c",
+     "gdpr_log_share_managers",
+     "guardrail_violation_share_managers",
+     "guardrail_violation_share_support_read",
+     "incident_technique",
+     "knowledge__kav.applicable_offers__c",
+     "knowledge__kav.content__c",
+     "knowledge__kav.theme__c",
+     "knowledge_vr_theme_content_required",
+     "knowledgesearchaction",
+     "lead_qualification_settings__mdt.project_go_live_date__c",
+     "lead_vr_protect_qualification",
+     "lire_offre_client",
+     "offer_sla_setting__mdt.blocking_businesshours_name__c",
+     "offer_sla_setting__mdt.blocking_entitlement_name__c",
+     "offer_sla_setting__mdt.businesshours_name__c",
+     "offer_sla_setting__mdt.default_priority__c",
+     "offer_sla_setting__mdt.entitlement_name__c",
+     "offer_sla_setting__mdt.first_response_hours__c",
+     "offer_sla_setting__mdt.is_default__c",
+     "offer_sla_setting__mdt.offer__c",
+     "offer_sla_setting__mdt.routing_priority__c",
+     "première réponse",
+     "prevent_edit_anonymized_case",
+     "profil commercial existant",
+     "question_produit",
+     "rechercher_articles_knowledge",
+     "recuperer_contexte_requete",
+     "rediger_proposition",
+     "responseproposalaction",
+     "rôles commerciaux existants",
+     "sales_team",
+     "send_block_log_share_managers",
+     "sla_breach__c.actual_response_date__c",
+     "sla_breach__c.breach_date__c",
+     "sla_breach__c.case__c",
+     "sla_breach__c.delay_minutes__c",
+     "sla_breach__c.milestone_type__c",
+     "sla_breach__c.offer__c",
+     "sla_breach__c.queue_at_breach__c",
+     "sla_breach__c.target_date__c",
+     "sla_breach__c.unique_key__c",
+     "support_demande_commerciale",
+     "support_escalade",
+     "support_facturation",
+     "support_general",
+     "support_incident_technique",
+     "support_managers",
+     "support_question_produit",
+     "support_queue_setting__mdt.category__c",
+     "support_queue_setting__mdt.is_escalation__c",
+     "support_queue_setting__mdt.is_fallback__c",
+     "support_queue_setting__mdt.queue_developername__c",
+     "support_team",
+     "system administrator",
+     "validate_ai_response"
+    ],
+    "uc_automations": [
+     "aiauthoringbundle",
+     "aievaluationdefinition",
+     "apexclass",
+     "customnotificationtype",
+     "custompermission",
+     "dashboard",
+     "entitlementtemplate",
+     "flow",
+     "genaifunction",
+     "genaiplannerbundle",
+     "genaiplugin",
+     "genaiprompttemplate",
+     "milestonetype",
+     "permissionset",
+     "report",
+     "validationrule"
+    ],
+    "missing": [
+     "entitlementtemplate"
+    ]
+   },
+   "ui_components": {
+    "score": 100.0,
+    "couverts": 0,
+    "total": 0,
+    "sd_ui": [
+     "case.dh_link_contact",
+     "case.dh_regenerate_ai_proposal",
+     "case.dh_summarize_case",
+     "case.dh_validate_ai_response",
+     "case.sendemail",
+     "dh_ai_guardrail_violation_record_page",
+     "dh_case_record_page",
+     "dh_case_routing_rule_record_page",
+     "dh_case_sales_record_page",
+     "dh_knowledge_record_page",
+     "dh_support_admin",
+     "dh_support_console",
+     "dh_support_home",
+     "dhaiadoptiontile",
+     "dhaiproposalpanel",
+     "dhcasealertsbanner"
+    ],
+    "uc_ui": [],
+    "missing": []
+   },
+   "uc_traceability": {
+    "score": 100.0,
+    "covered": 57,
+    "total": 57,
+    "coverage_pct": 100.0
+   }
+  },
+  "critical_gaps": [
+   {
+    "id": "E-002",
+    "category": "AUTOMATION",
+    "element_type": "EntitlementTemplate",
+    "element_value": "EntitlementTemplate",
+    "type_seul": true,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-009"
+    ],
+    "uc_refs": [
+     "UC-009-02"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "EntitlementTemplate attendu par UC-009-02 : aucun élément de ce type dans la conception",
+    "fix_instruction": {
+     "action": "ADD_METADATA",
+     "target_path": "automation_design.entitlement_configuration",
+     "content": {
+      "api_name": "EntitlementTemplate",
+      "label": "Modèles de droit par offre",
+      "purpose": "Définir un modèle de droit (EntitlementTemplate) par offre (Free, Pro, Team, Enterprise, Enterprise Bloquant), lié au processus de droit correspondant (DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant). Les modèles servent de référence pour la création des 5 Entitlements du compte technique 'Digital·Humans – Référentiel SLA'. Si le produit ne gère pas les modèles de droit (fonction Products), documenter explicitement que les Entitlements sont créés par le script post-déploiement.",
+      "templates": [
+       {
+        "name": "DH Free",
+        "sla_process": "DH_SLA_Free"
+       },
+       {
+        "name": "DH Pro",
+        "sla_process": "DH_SLA_Pro"
+       },
+       {
+        "name": "DH Team",
+        "sla_process": "DH_SLA_Team"
+       },
+       {
+        "name": "DH Enterprise",
+        "sla_process": "DH_SLA_Enterprise"
+       },
+       {
+        "name": "DH Enterprise Bloquant",
+        "sla_process": "DH_SLA_Enterprise_Bloquant"
+       }
+      ]
+     },
+     "uc_refs": [
+      "UC-009-02"
+     ]
+    }
+   },
+   {
+    "id": "E-003",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "Asset",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-022"
+    ],
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « Asset » attendu par UC-022-02 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "Asset",
+      "usage": "Objet standard non modifié et non utilisé pour déterminer l'offre. L'offre vient d'Account.Offre__c (AD-01) et CustomerOfferAction (UC-022-02) ne lit aucun Asset. Aucun champ ni aucune règle n'est ajouté."
+     },
+     "uc_refs": [
+      "UC-022-02"
+     ]
+    }
+   },
+   {
+    "id": "E-004",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "BotVersion",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-018"
+    ],
+    "uc_refs": [
+     "UC-018-03"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « BotVersion » attendu par UC-018-03 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "BotVersion",
+      "usage": "Objet standard non modifié, qui représente les versions de l'agent DH_Support_Agent. Il est lu par la procédure d'activation (UC-018-03) : une nouvelle version n'est activée que si 100 % des tests de garde-fou de DH_Support_Agent_Tests passent. Aucun champ personnalisé n'est ajouté."
+     },
+     "uc_refs": [
+      "UC-018-03"
+     ]
+    }
+   },
+   {
+    "id": "E-008",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "EmailServicesAddress",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-001"
+    ],
+    "uc_refs": [
+     "UC-001-01"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « EmailServicesAddress » attendu par UC-001-01 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "EmailServicesAddress",
+      "usage": "Objet standard non modifié, qui porte l'adresse de service Email-to-Case générée par Salesforce (…@….case.salesforce.com). Le serveur de messagerie y transfère les emails de support@digital-humans.fr (UC-001-01). Il est configuré, pas développé."
+     },
+     "uc_refs": [
+      "UC-001-01"
+     ]
+    }
+   },
+   {
+    "id": "E-009",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "KnowledgeArticle",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-013",
+     "BR-027"
+    ],
+    "uc_refs": [
+     "UC-013-01",
+     "UC-027-01"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « KnowledgeArticle » attendu par UC-013-01, UC-027-01 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "KnowledgeArticle",
+      "usage": "Objet maître standard des articles Lightning Knowledge, non modifié. Les articles sont créés et traduits via Knowledge__kav (version, langue maître fr, traduction en_US). KnowledgeArticleId identifie l'article dans AI_Knowledge_Sources__c et KnowledgeSearchAction."
+     },
+     "uc_refs": [
+      "UC-013-01",
+      "UC-027-01"
+     ]
+    }
+   },
+   {
+    "id": "E-010",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "KnowledgeArticleVersion",
+    "type_seul": false,
+    "severity": "medium",
+    "priorite_exigence": "SHOULD",
+    "exigences": [
+     "BR-027"
+    ],
+    "uc_refs": [
+     "UC-027-01"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « KnowledgeArticleVersion » attendu par UC-027-01 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "KnowledgeArticleVersion",
+      "usage": "Vue standard non modifiée des versions d'articles, concrétisée par Knowledge__kav. CaseArticle la référence par KnowledgeArticleVersionId. Elle sert à gérer les versions publiées (PublishStatus = 'Online') en français et leurs traductions en anglais (UC-027-01)."
+     },
+     "uc_refs": [
+      "UC-027-01"
+     ]
+    }
+   },
+   {
+    "id": "E-011",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "LeadHistory",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-028"
+    ],
+    "uc_refs": [
+     "UC-028-01"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « LeadHistory » attendu par UC-028-01 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "LeadHistory",
+      "usage": "Objet standard non modifié. Il enregistre l'historique des modifications des champs de Lead suivis. Aucun suivi d'historique n'est ajouté ni modifié sur Lead (AD-10) : la protection de Lead_Score__c et Target_Tier__c repose uniquement sur la règle de validation Lead_VR_Protect_Qualification, avec contournement par Bypass_Lead_Qualification_Lock."
+     },
+     "uc_refs": [
+      "UC-028-01"
+     ]
+    }
+   },
+   {
+    "id": "E-014",
+    "category": "DATA_MODEL",
+    "element_type": "CustomObject",
+    "element_value": "Product2",
+    "type_seul": false,
+    "severity": "high",
+    "priorite_exigence": "MUST",
+    "exigences": [
+     "BR-022"
+    ],
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "origine_besoin": "deduit",
+    "what_is_missing": "CustomObject « Product2 » attendu par UC-022-02 : absent de la conception",
+    "fix_instruction": {
+     "action": "CITE_UNMODIFIED_STANDARD",
+     "target_path": "data_model.unmodified_standard_objects_cited",
+     "content": {
+      "api_name": "Product2",
+      "usage": "Objet standard non modifié et non utilisé. Les offres (Free, Pro, Team, Enterprise) sont modélisées par Account.Offre__c et la liste de valeurs globale DH_Offre (AD-01), pas par le catalogue produit. CustomerOfferAction (UC-022-02) ne lit aucun Product2 et n'expose aucune donnée de prix."
+     },
+     "uc_refs": [
+      "UC-022-02"
+     ]
+    }
+   }
+  ],
+  "uncovered_use_cases": [],
+  "ecarts_leves": [
+   {
+    "id": "E-001",
+    "element_type": "AiAuthoringBundle",
+    "element_value": "AiAuthoringBundle",
+    "uc_refs": [
+     "UC-018-01",
+     "UC-018-02",
+     "UC-018-03"
+    ],
+    "citation": "décrit en Agent Script (AiAuthoringBundle)"
+   },
+   {
+    "id": "E-005",
+    "element_type": "CustomObject",
+    "element_value": "ContentDocument",
+    "uc_refs": [
+     "UC-003-01",
+     "UC-003-02"
+    ],
+    "citation": "Relie les pièces jointes (ContentDocument) à l'EmailMessage, puis au Case parent"
+   },
+   {
+    "id": "E-006",
+    "element_type": "CustomObject",
+    "element_value": "ContentVersion",
+    "uc_refs": [
+     "UC-003-01"
+    ],
+    "citation": "Pièces jointes → ContentVersion liées à l'EmailMessage"
+   },
+   {
+    "id": "E-007",
+    "element_type": "CustomObject",
+    "element_value": "Contract",
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "citation": "Aucun accès aux objets Order, Contract ou Opportunity en écriture"
+   },
+   {
+    "id": "E-012",
+    "element_type": "CustomObject",
+    "element_value": "MessagingSession",
+    "uc_refs": [
+     "UC-017-01",
+     "UC-017-02",
+     "UC-018-01",
+     "UC-018-02",
+     "UC-019-02"
+    ],
+    "citation": "et non par MessagingSession. AI_Guardrail_Violation__c référence Case."
+   },
+   {
+    "id": "E-013",
+    "element_type": "CustomObject",
+    "element_value": "Order",
+    "uc_refs": [
+     "UC-017-01"
+    ],
+    "citation": "Aucun accès aux objets Order, Contract ou Opportunity en écriture"
+   }
+  ],
+  "citations_refusees": [],
+  "questions": [],
+  "reponse_modele": "lue",
+  "besoins": [
+   {
+    "type": "AiAuthoringBundle",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "décrit en Agent Script (AiAuthoringBundle)",
+    "uc_refs": [
+     "UC-018-01",
+     "UC-018-02",
+     "UC-018-03"
+    ],
+    "exigences": [
+     "BR-018"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "AiAuthoringBundle"
+    ]
+   },
+   {
+    "type": "AiEvaluationDefinition",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Support_Agent_Tests",
+    "uc_refs": [
+     "UC-018-03"
+    ],
+    "exigences": [
+     "BR-018"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "AiEvaluationDefinition"
+    ]
+   },
+   {
+    "type": "ApexClass",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "EmailMessageTriggerHandler",
+    "uc_refs": [
+     "UC-016-02",
+     "UC-017-02",
+     "UC-022-01",
+     "UC-022-02",
+     "UC-022-03",
+     "UC-026-01"
+    ],
+    "exigences": [
+     "BR-016",
+     "BR-017",
+     "BR-022",
+     "BR-026"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Apex"
+    ]
+   },
+   {
+    "type": "CustomNotificationType",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "reference",
+    "element": "CustomNotificationType",
+    "uc_refs": [
+     "UC-011-01"
+    ],
+    "exigences": [
+     "BR-011"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CustomNotificationType"
+    ]
+   },
+   {
+    "type": "CustomPermission",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "Bypass_GDPR_Validation",
+    "uc_refs": [
+     "UC-026-02",
+     "UC-028-01"
+    ],
+    "exigences": [
+     "BR-026",
+     "BR-028"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CustomPermission"
+    ]
+   },
+   {
+    "type": "Dashboard",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Support_Dashboard",
+    "uc_refs": [
+     "UC-012-02",
+     "UC-017-03",
+     "UC-024-01",
+     "UC-024-02",
+     "UC-024-03"
+    ],
+    "exigences": [
+     "BR-012",
+     "BR-017",
+     "BR-024"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Dashboard"
+    ]
+   },
+   {
+    "type": "EntitlementTemplate",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-009-02"
+    ],
+    "exigences": [
+     "BR-009"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "EntitlementTemplate"
+    ]
+   },
+   {
+    "type": "Flow",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Case_BeforeInsert_Intake",
+    "uc_refs": [
+     "UC-002-01",
+     "UC-003-02",
+     "UC-005-01",
+     "UC-007-01",
+     "UC-007-02",
+     "UC-008-01",
+     "UC-008-02",
+     "UC-009-01",
+     "UC-009-03",
+     "UC-009-04",
+     "UC-011-01",
+     "UC-012-01",
+     "UC-012-02",
+     "UC-015-01",
+     "UC-015-02",
+     "UC-016-01",
+     "UC-017-01",
+     "UC-019-02",
+     "UC-020-02",
+     "UC-021-01",
+     "UC-021-02",
+     "UC-023-01",
+     "UC-024-02",
+     "UC-027-02"
+    ],
+    "exigences": [
+     "BR-002",
+     "BR-003",
+     "BR-005",
+     "BR-007",
+     "BR-008",
+     "BR-009",
+     "BR-011",
+     "BR-012",
+     "BR-015",
+     "BR-016",
+     "BR-017",
+     "BR-019",
+     "BR-020",
+     "BR-021",
+     "BR-023",
+     "BR-024",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Flow",
+     "Flow (Autolaunched Flow déclenché par la Warning Action du Entitlement Process à 80 %)",
+     "Flow (Autolaunched Flow déclenché par la Violation Action du Entitlement Process)",
+     "Flow (Record-Triggered Flow sur CaseMilestone)"
+    ]
+   },
+   {
+    "type": "GenAiFunction",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "Lire_Offre_Client",
+    "uc_refs": [
+     "UC-017-01",
+     "UC-017-02",
+     "UC-022-01"
+    ],
+    "exigences": [
+     "BR-017",
+     "BR-022"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GenAiFunction"
+    ]
+   },
+   {
+    "type": "GenAiPlannerBundle",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Support_Agent",
+    "uc_refs": [
+     "UC-017-01",
+     "UC-018-01",
+     "UC-018-03"
+    ],
+    "exigences": [
+     "BR-017",
+     "BR-018"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GenAiPlannerBundle"
+    ]
+   },
+   {
+    "type": "GenAiPlugin",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "Facturation",
+    "uc_refs": [
+     "UC-018-01",
+     "UC-018-02"
+    ],
+    "exigences": [
+     "BR-018"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GenAiPlugin"
+    ]
+   },
+   {
+    "type": "GenAiPromptTemplate",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Case_Summary",
+    "uc_refs": [
+     "UC-019-01",
+     "UC-019-02",
+     "UC-020-01",
+     "UC-020-02",
+     "UC-021-01"
+    ],
+    "exigences": [
+     "BR-019",
+     "BR-020",
+     "BR-021"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GenAiPromptTemplate"
+    ]
+   },
+   {
+    "type": "MilestoneType",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "Première réponse",
+    "uc_refs": [
+     "UC-009-02",
+     "UC-011-01"
+    ],
+    "exigences": [
+     "BR-009",
+     "BR-011"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "MilestoneType"
+    ]
+   },
+   {
+    "type": "PermissionSet",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Support_Agent",
+    "uc_refs": [
+     "UC-017-03",
+     "UC-025-01",
+     "UC-025-02"
+    ],
+    "exigences": [
+     "BR-017",
+     "BR-025"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "PermissionSet"
+    ]
+   },
+   {
+    "type": "Report",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "DH_Open_Cases_By_Queue_Offer",
+    "uc_refs": [
+     "UC-012-02",
+     "UC-017-03",
+     "UC-021-02",
+     "UC-024-01",
+     "UC-024-02",
+     "UC-024-03"
+    ],
+    "exigences": [
+     "BR-012",
+     "BR-017",
+     "BR-021",
+     "BR-024"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Report"
+    ]
+   },
+   {
+    "type": "ValidationRule",
+    "nom": null,
+    "categorie": "automation",
+    "statut": "couvert",
+    "par": "type",
+    "element": "Case_VR_Qualification_Required",
+    "uc_refs": [
+     "UC-004-02",
+     "UC-005-02",
+     "UC-013-01",
+     "UC-023-02",
+     "UC-026-02",
+     "UC-028-01"
+    ],
+    "exigences": [
+     "BR-004",
+     "BR-005",
+     "BR-013",
+     "BR-023",
+     "BR-026",
+     "BR-028"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Validation Rule"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Account",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Account",
+    "uc_refs": [
+     "UC-002-01",
+     "UC-005-01",
+     "UC-005-02",
+     "UC-008-01",
+     "UC-008-02",
+     "UC-009-01",
+     "UC-009-03",
+     "UC-015-01",
+     "UC-019-01",
+     "UC-021-01",
+     "UC-022-02"
+    ],
+    "exigences": [
+     "BR-002",
+     "BR-005",
+     "BR-008",
+     "BR-009",
+     "BR-015",
+     "BR-019",
+     "BR-021",
+     "BR-022"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Account"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "AI_Guardrail_Rule__mdt",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "AI_Guardrail_Rule__mdt",
+    "uc_refs": [
+     "UC-017-02"
+    ],
+    "exigences": [
+     "BR-017"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "AI_Guardrail_Rule__mdt"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "AI_Guardrail_Violation__c",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "AI_Guardrail_Violation__c",
+    "uc_refs": [
+     "UC-017-02",
+     "UC-017-03"
+    ],
+    "exigences": [
+     "BR-017"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "AI_Guardrail_Violation__c"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "AI_Send_Block_Log__c",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "AI_Send_Block_Log__c",
+    "uc_refs": [
+     "UC-016-02"
+    ],
+    "exigences": [
+     "BR-016"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "AI_Send_Block_Log__c"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Asset",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "exigences": [
+     "BR-022"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Asset"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "BotVersion",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-018-03"
+    ],
+    "exigences": [
+     "BR-018"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "BotVersion"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Case",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Case",
+    "uc_refs": [
+     "UC-001-01",
+     "UC-002-01",
+     "UC-003-01",
+     "UC-003-02",
+     "UC-004-01",
+     "UC-004-02",
+     "UC-005-01",
+     "UC-005-02",
+     "UC-006-01",
+     "UC-007-01",
+     "UC-007-02",
+     "UC-008-01",
+     "UC-008-02",
+     "UC-009-01",
+     "UC-009-02",
+     "UC-009-03",
+     "UC-009-04",
+     "UC-011-01",
+     "UC-012-01",
+     "UC-012-02",
+     "UC-014-01",
+     "UC-014-02",
+     "UC-015-01",
+     "UC-015-02",
+     "UC-016-01",
+     "UC-016-02",
+     "UC-017-01",
+     "UC-018-02",
+     "UC-019-01",
+     "UC-019-02",
+     "UC-020-01",
+     "UC-020-02",
+     "UC-021-01",
+     "UC-021-02",
+     "UC-022-01",
+     "UC-022-02",
+     "UC-022-03",
+     "UC-023-01",
+     "UC-023-02",
+     "UC-024-01",
+     "UC-024-02",
+     "UC-024-03",
+     "UC-025-01",
+     "UC-025-02",
+     "UC-026-01",
+     "UC-026-02",
+     "UC-027-02"
+    ],
+    "exigences": [
+     "BR-001",
+     "BR-002",
+     "BR-003",
+     "BR-004",
+     "BR-005",
+     "BR-006",
+     "BR-007",
+     "BR-008",
+     "BR-009",
+     "BR-011",
+     "BR-012",
+     "BR-014",
+     "BR-015",
+     "BR-016",
+     "BR-017",
+     "BR-018",
+     "BR-019",
+     "BR-020",
+     "BR-021",
+     "BR-022",
+     "BR-023",
+     "BR-024",
+     "BR-025",
+     "BR-026",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Case"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Case_Routing_Rule__c",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Case_Routing_Rule__c",
+    "uc_refs": [
+     "UC-007-01",
+     "UC-007-02",
+     "UC-008-01",
+     "UC-008-02"
+    ],
+    "exigences": [
+     "BR-007",
+     "BR-008"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Case_Routing_Rule__c"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "CaseArticle",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "CaseArticle",
+    "uc_refs": [
+     "UC-014-02"
+    ],
+    "exigences": [
+     "BR-014"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CaseArticle"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "CaseComment",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "reference",
+    "element": "CaseComment",
+    "uc_refs": [
+     "UC-009-04",
+     "UC-025-01",
+     "UC-026-01"
+    ],
+    "exigences": [
+     "BR-009",
+     "BR-025",
+     "BR-026"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CaseComment"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "CaseMilestone",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "CaseMilestone",
+    "uc_refs": [
+     "UC-009-01",
+     "UC-009-02",
+     "UC-009-03",
+     "UC-009-04",
+     "UC-011-01",
+     "UC-012-01",
+     "UC-012-02",
+     "UC-024-02"
+    ],
+    "exigences": [
+     "BR-009",
+     "BR-011",
+     "BR-012",
+     "BR-024"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CaseMilestone"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "CaseShare",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "partage",
+    "element": "SharingRules sur Case",
+    "uc_refs": [
+     "UC-025-02"
+    ],
+    "exigences": [
+     "BR-025"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "CaseShare"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Contact",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Contact",
+    "uc_refs": [
+     "UC-002-01",
+     "UC-008-01",
+     "UC-015-01",
+     "UC-019-01",
+     "UC-019-02",
+     "UC-020-02",
+     "UC-027-02"
+    ],
+    "exigences": [
+     "BR-002",
+     "BR-008",
+     "BR-015",
+     "BR-019",
+     "BR-020",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Contact"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "ContentDocument",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "Relie les pièces jointes (ContentDocument) à l'EmailMessage, puis au Case parent",
+    "uc_refs": [
+     "UC-003-01",
+     "UC-003-02"
+    ],
+    "exigences": [
+     "BR-003"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "ContentDocument"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "ContentDocumentLink",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "ContentDocumentLink",
+    "uc_refs": [
+     "UC-001-01",
+     "UC-003-01",
+     "UC-003-02",
+     "UC-026-01"
+    ],
+    "exigences": [
+     "BR-001",
+     "BR-003",
+     "BR-026"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "ContentDocumentLink"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "ContentVersion",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "Pièces jointes → ContentVersion liées à l'EmailMessage",
+    "uc_refs": [
+     "UC-003-01"
+    ],
+    "exigences": [
+     "BR-003"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "ContentVersion"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Contract",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "Aucun accès aux objets Order, Contract ou Opportunity en écriture",
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "exigences": [
+     "BR-022"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Contract"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "EmailMessage",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "EmailMessage",
+    "uc_refs": [
+     "UC-001-01",
+     "UC-003-01",
+     "UC-003-02",
+     "UC-009-04",
+     "UC-015-01",
+     "UC-016-01",
+     "UC-016-02",
+     "UC-019-01",
+     "UC-020-01",
+     "UC-026-01",
+     "UC-027-02"
+    ],
+    "exigences": [
+     "BR-001",
+     "BR-003",
+     "BR-009",
+     "BR-015",
+     "BR-016",
+     "BR-019",
+     "BR-020",
+     "BR-026",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "EmailMessage"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "EmailServicesAddress",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-001-01"
+    ],
+    "exigences": [
+     "BR-001"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "EmailServicesAddress"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Entitlement",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Entitlement",
+    "uc_refs": [
+     "UC-009-01",
+     "UC-009-03",
+     "UC-010-01",
+     "UC-010-03",
+     "UC-011-01",
+     "UC-012-01",
+     "UC-022-02",
+     "UC-024-02"
+    ],
+    "exigences": [
+     "BR-009",
+     "BR-010",
+     "BR-011",
+     "BR-012",
+     "BR-022",
+     "BR-024"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Entitlement"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "GDPR_Anonymization_Log__c",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "GDPR_Anonymization_Log__c",
+    "uc_refs": [
+     "UC-026-01"
+    ],
+    "exigences": [
+     "BR-026"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GDPR_Anonymization_Log__c"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "GroupMember",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "reference",
+    "element": "GroupMember",
+    "uc_refs": [
+     "UC-006-01"
+    ],
+    "exigences": [
+     "BR-006"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "GroupMember"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Holiday",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Holiday",
+    "uc_refs": [
+     "UC-010-02"
+    ],
+    "exigences": [
+     "BR-010"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Holiday"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Knowledge__kav",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Knowledge__kav",
+    "uc_refs": [
+     "UC-013-01",
+     "UC-014-01",
+     "UC-014-02",
+     "UC-015-01",
+     "UC-020-01",
+     "UC-022-01",
+     "UC-027-01"
+    ],
+    "exigences": [
+     "BR-013",
+     "BR-014",
+     "BR-015",
+     "BR-020",
+     "BR-022",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Knowledge__kav"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "KnowledgeArticle",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-013-01",
+     "UC-027-01"
+    ],
+    "exigences": [
+     "BR-013",
+     "BR-027"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "KnowledgeArticle"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "KnowledgeArticleVersion",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-027-01"
+    ],
+    "exigences": [
+     "BR-027"
+    ],
+    "priorite": "SHOULD",
+    "origine": "deduit",
+    "textes": [
+     "KnowledgeArticleVersion"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Lead",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Lead",
+    "uc_refs": [
+     "UC-028-01"
+    ],
+    "exigences": [
+     "BR-028"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Lead"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "LeadHistory",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-028-01"
+    ],
+    "exigences": [
+     "BR-028"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "LeadHistory"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "MessagingSession",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "et non par MessagingSession. AI_Guardrail_Violation__c référence Case.",
+    "uc_refs": [
+     "UC-017-01",
+     "UC-017-02",
+     "UC-018-01",
+     "UC-018-02",
+     "UC-019-02"
+    ],
+    "exigences": [
+     "BR-017",
+     "BR-018",
+     "BR-019"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "MessagingSession"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Offer_Priority__mdt",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "fusion",
+    "element": "Offer_SLA_Setting__mdt",
+    "uc_refs": [
+     "UC-008-02"
+    ],
+    "exigences": [
+     "BR-008"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Offer_Priority__mdt"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Order",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "citation",
+    "element": "Aucun accès aux objets Order, Contract ou Opportunity en écriture",
+    "uc_refs": [
+     "UC-017-01"
+    ],
+    "exigences": [
+     "BR-017"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Order"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Parametre_SLA__mdt",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "fusion",
+    "element": "Offer_SLA_Setting__mdt",
+    "uc_refs": [
+     "UC-010-03"
+    ],
+    "exigences": [
+     "BR-010"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Parametre_SLA__mdt"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Product2",
+    "categorie": "data_model",
+    "statut": "manquant",
+    "par": null,
+    "element": null,
+    "uc_refs": [
+     "UC-022-02"
+    ],
+    "exigences": [
+     "BR-022"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Product2"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "SLA_Breach__c",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "SLA_Breach__c",
+    "uc_refs": [
+     "UC-012-02"
+    ],
+    "exigences": [
+     "BR-012"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "SLA_Breach__c"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "Task",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "identique",
+    "element": "Task",
+    "uc_refs": [
+     "UC-009-01"
+    ],
+    "exigences": [
+     "BR-009"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "Task"
+    ]
+   },
+   {
+    "type": "CustomObject",
+    "nom": "UserRole",
+    "categorie": "data_model",
+    "statut": "couvert",
+    "par": "produit_par",
+    "element": "Role DH_Responsable_Support",
+    "uc_refs": [
+     "UC-025-01"
+    ],
+    "exigences": [
+     "BR-025"
+    ],
+    "priorite": "MUST",
+    "origine": "deduit",
+    "textes": [
+     "UserRole"
+    ]
+   }
+  ],
+  "erreurs_referentiel": [],
+  "erreurs_conception": [],
+  "fusions": [
+   {
+    "ad": "AD-06",
+    "sources": [
+     "Offer_Priority__mdt",
+     "Parametre_SLA__mdt"
+    ],
+    "cible": "Offer_SLA_Setting__mdt",
+    "origine": "texte_decision",
+    "cibles": [
+     "Offer_SLA_Setting__mdt"
+    ]
+   }
+  ],
+  "standard_cites": [],
+  "inventaire": {
+   "AiEvaluationDefinition": 1,
+   "ApexClass": 14,
+   "ApexTrigger": 3,
+   "CustomApplication": 2,
+   "CustomField": 134,
+   "CustomObject": 25,
+   "CustomPermission": 4,
+   "Dashboard": 2,
+   "EntitlementProcess": 5,
+   "FlexiPage": 6,
+   "Flow": 17,
+   "GenAiFunction": 6,
+   "GenAiPlannerBundle": 1,
+   "GenAiPlugin": 4,
+   "GenAiPromptTemplate": 3,
+   "GlobalValueSet": 2,
+   "Group": 3,
+   "LightningComponentBundle": 3,
+   "ListView": 4,
+   "MilestoneType": 1,
+   "PermissionSet": 9,
+   "PermissionSetGroup": 3,
+   "Profile": 5,
+   "Queue": 6,
+   "QuickAction": 5,
+   "RecordType": 2,
+   "Report": 13,
+   "ReportFolder": 3,
+   "ReportType": 3,
+   "Role": 3,
+   "SharingRules": 7,
+   "ValidationRule": 6
+  },
+  "sections_non_inventoriees": [
+   "integration_points",
+   "automation_design.design_principles",
+   "security_model.principles",
+   "security_model.owd"
+  ],
+  "referentiel": {
+   "empreinte_sha256": "ced3681fc6dafe2d6a71e233de9de2ba2316aebbcef731f9a632a82d65b2c215",
+   "releases": [
+    "Winter '27"
+   ],
+   "objets_org": 0
+  }
+ },
+ "metadata": {
+  "tokens_used": 95650,
+  "cost_usd": 0.228572,
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic/claude-sonnet",
+  "execution_time_seconds": 29.56,
+  "use_cases_count": 57,
+  "llm_called": true,
+  "generated_at": "2026-12-06T14:18:03.472412"
+ }
+}

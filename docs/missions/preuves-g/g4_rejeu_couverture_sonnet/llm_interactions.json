@@ -1,0 +1,13 @@
+[
+ {
+  "id": 1,
+  "agent_id": "emma",
+  "agent_mode": "fix_instructions",
+  "model": "claude-sonnet-5-5",
+  "provider": "anthropic/claude-sonnet",
+  "tokens_input": 90991,
+  "tokens_output": 4659,
+  "execution_id": 196,
+  "success": true
+ }
+]

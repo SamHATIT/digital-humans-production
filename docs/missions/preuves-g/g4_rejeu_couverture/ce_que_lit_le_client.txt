@@ -1,0 +1,17 @@
+
+=== ../docs/missions/preuves-g/g4_rejeu_couverture/validation_1217.json
+Couverture de la conception : 91,5 %. 14 écarts confirmés à arbitrer.
+Carte « Écarts confirmés » (NEEDS_MINOR_REVISION) — 5 premiers affichés, lien « Voir les 14 écarts » :
+  [high] E-001 AiAuthoringBundle attendu par UC-018-01, UC-018-02, UC-018-03 : aucun élément de ce type dans la conception
+  [high] E-002 EntitlementTemplate attendu par UC-009-02 : aucun élément de ce type dans la conception
+  [high] E-003 CustomObject « Asset » attendu par UC-022-02 : absent de la conception
+  [high] E-004 CustomObject « BotVersion » attendu par UC-018-03 : absent de la conception
+  [high] E-005 CustomObject « ContentDocument » attendu par UC-003-01, UC-003-02 : absent de la conception
+  … 9 autres dans la vue complète
+Aucune section repliée (aucune levée).
+
+=== ../docs/missions/preuves-g/g4_rejeu_couverture/validation_1222.json
+Couverture de la conception : 99,4 %. 1 écart confirmé à arbitrer.
+Carte « Écarts confirmés » (APPROVED) — 5 premiers affichés, lien « Voir l'écart » :
+  [high] E-001 CustomObject « BotVersion » attendu par UC-018-03 : absent de la conception
+Aucune section repliée (aucune levée).
