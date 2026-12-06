@@ -67,10 +67,12 @@ def log_llm_interaction(
             task_id=task_id,
             agent_id=agent_id,
             agent_mode=agent_mode,
-            prompt=prompt[:100000] if prompt else None,  # Limit size
-            rag_context=rag_context[:50000] if rag_context else None,
-            previous_feedback=previous_feedback[:10000] if previous_feedback else None,
-            response=response[:500000] if response else None,  # LLM responses can be large
+            # G7 (06/12) : colonnes Text, gardées complètes. La coupe à 100 000 caractères rendait
+            # le prompt non rejouable (Elena sur 196 : ~310 000) sans le signaler.
+            prompt=prompt or None,
+            rag_context=rag_context or None,
+            previous_feedback=previous_feedback or None,
+            response=response or None,
             parsed_files=parsed_files,
             tokens_input=tokens_input,
             tokens_output=tokens_output,

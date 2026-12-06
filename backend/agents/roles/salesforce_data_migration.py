@@ -542,22 +542,12 @@ FIX THESE ISSUES.
             self._total_cost += response.get("cost_usd", 0.0)
             return content, tokens_used, input_tokens, model_used, "anthropic"
 
-        # Fallback to OpenAI
-        try:
-            from openai import OpenAI
-            client = OpenAI()
-            resp = client.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_tokens,
-            )
-            content = resp.choices[0].message.content
-            tokens_used = resp.usage.total_tokens
-            input_tokens = resp.usage.prompt_tokens
-            return content, tokens_used, input_tokens, "gpt-4o-mini", "openai"
-        except Exception as e:
-            logger.error(f"LLM call failed (no provider available): {e}")
-            raise
+        # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
+        # consentement et facturation). Sans llm_service, l'appel échoue et le dit.
+        raise RuntimeError(
+            "DataMigrationAgent: llm_service indisponible (app.services.llm_service non importable) "
+            "— aucun repli vers un autre fournisseur"
+        )
 
     def _get_rag_context(self, project_id: int = 0) -> str:
         """Fetch RAG context for data migration best practices."""

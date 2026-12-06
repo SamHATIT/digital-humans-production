@@ -270,13 +270,12 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
         model_used = response.get('model', 'unknown')
         cost_usd = response.get('cost_usd', 0.0)
     else:
-        from openai import OpenAI
-        client = OpenAI()
-        resp = client.chat.completions.create(model="gpt-4o-mini", messages=[{"role": "user", "content": prompt}], max_tokens=16000)
-        content = resp.choices[0].message.content
-        tokens_used = resp.usage.total_tokens
-        input_tokens = resp.usage.prompt_tokens
-        model_used = "gpt-4o-mini"
+        # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
+        # consentement et facturation). Sans llm_service, l'appel échoue et le dit.
+        raise RuntimeError(
+            "salesforce_admin: llm_service indisponible (app.services.llm_service non importable) "
+            "— aucun repli vers un autre fournisseur"
+        )
 
     execution_time = round(time.time() - start_time, 2)
 
@@ -372,13 +371,12 @@ FIX THESE ISSUES.
         # cla:CRASH-05 — la valeur etait lue puis jetee : cout BUILD non trace.
         cost_usd = response.get("cost_usd", 0.0)
     else:
-        from openai import OpenAI
-        client = OpenAI()
-        resp = client.chat.completions.create(model="gpt-4o-mini", messages=[{"role": "user", "content": prompt}], max_tokens=16000)
-        content = resp.choices[0].message.content
-        tokens_used = resp.usage.total_tokens
-        input_tokens = resp.usage.prompt_tokens
-        model_used = "gpt-4o-mini"
+        # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
+        # consentement et facturation). Sans llm_service, l'appel échoue et le dit.
+        raise RuntimeError(
+            "salesforce_admin: llm_service indisponible (app.services.llm_service non importable) "
+            "— aucun repli vers un autre fournisseur"
+        )
 
     execution_time = round(time.time() - start_time, 2)
     files = _parse_xml_files(content)
@@ -826,17 +824,12 @@ def generate_build_v2(
         model_used = response.get('model', 'unknown')
         cost_usd = response.get('cost_usd', 0.0)
     else:
-        from openai import OpenAI
-        client = OpenAI()
-        resp = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=16000
+        # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
+        # consentement et facturation). Sans llm_service, l'appel échoue et le dit.
+        raise RuntimeError(
+            "salesforce_admin: llm_service indisponible (app.services.llm_service non importable) "
+            "— aucun repli vers un autre fournisseur"
         )
-        content = resp.choices[0].message.content
-        tokens_used = resp.usage.total_tokens
-        input_tokens = resp.usage.prompt_tokens  # F1.6
-        model_used = "gpt-4o-mini"
 
     execution_time = round(time.time() - start_time, 2)
 

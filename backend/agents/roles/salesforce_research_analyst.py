@@ -705,27 +705,12 @@ class ResearchAnalystAgent(BaseAgent):
             logger.info(f"Using {provider_used} / {model_used} (cost: ${cost_usd:.4f})")
             return content, tokens_used, input_tokens, model_used, provider_used, cost_usd
 
-        # Fallback to direct Anthropic
-        logger.info("Calling Anthropic API directly...")
-        from anthropic import Anthropic
-        api_key = os.environ.get('ANTHROPIC_API_KEY')
-        if not api_key:
-            raise ValueError("ANTHROPIC_API_KEY not set")
-
-        client = Anthropic(api_key=api_key)
-        response = client.messages.create(
-            model=os.environ.get("ANTHROPIC_FALLBACK_MODEL", "claude-sonnet-4-5-20250929"),
-            max_tokens=max_tokens,
-            system=system_prompt,
-            messages=[{"role": "user", "content": prompt}]
+        # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,
+        # consentement et facturation). Sans llm_service, l'appel échoue et le dit.
+        raise RuntimeError(
+            "ResearchAnalystAgent: llm_service indisponible (app.services.llm_service non importable) "
+            "— aucun repli vers un autre fournisseur"
         )
-        content = response.content[0].text
-        tokens_used = response.usage.input_tokens + response.usage.output_tokens
-        input_tokens = response.usage.input_tokens
-        fallback_model = os.environ.get("ANTHROPIC_FALLBACK_MODEL", "claude-sonnet-4-5-20250929")
-        # COST-001: fallback path doesn't compute cost_usd (Anthropic SDK direct,
-        # no router pricing). Caller should track via tokens if needed.
-        return content, tokens_used, input_tokens, fallback_model, "anthropic", 0.0
 
     def _log_interaction(
         self,

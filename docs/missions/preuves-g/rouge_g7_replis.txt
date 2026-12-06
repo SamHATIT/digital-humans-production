@@ -1,0 +1,573 @@
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+_______ test_call_llm_sans_llm_service_echoue_franchement[QATesterAgent] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee15be00>
+clients_interdits = ['OpenAI']
+module = <module 'agents.roles.salesforce_qa_tester' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_qa_tester.py'>
+classe = 'QATesterAgent', kwargs = {'prompt': 'p'}
+
+    @pytest.mark.parametrize("module, classe, kwargs", CAS_METHODES, ids=[c[1] for c in CAS_METHODES])
+    def test_call_llm_sans_llm_service_echoue_franchement(monkeypatch, clients_interdits, module, classe, kwargs):
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        agent = getattr(module, classe)()
+        with pytest.raises(RuntimeError) as exc:
+>           agent._call_llm(**kwargs)
+
+tests/test_g7_sans_repli_silencieux.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agents/roles/salesforce_qa_tester.py:916: in _call_llm
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730eeb889e0>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,222 [ERROR] agents.roles.salesforce_qa_tester: LLM call failed (no provider available): client LLM direct construit par un agent
+------------------------------ Captured log call -------------------------------
+ERROR    agents.roles.salesforce_qa_tester:salesforce_qa_tester.py:927 LLM call failed (no provider available): client LLM direct construit par un agent
+____ test_call_llm_sans_llm_service_echoue_franchement[DataMigrationAgent] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee15bad0>
+clients_interdits = ['OpenAI']
+module = <module 'agents.roles.salesforce_data_migration' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_data_migration.py'>
+classe = 'DataMigrationAgent', kwargs = {'prompt': 'p'}
+
+    @pytest.mark.parametrize("module, classe, kwargs", CAS_METHODES, ids=[c[1] for c in CAS_METHODES])
+    def test_call_llm_sans_llm_service_echoue_franchement(monkeypatch, clients_interdits, module, classe, kwargs):
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        agent = getattr(module, classe)()
+        with pytest.raises(RuntimeError) as exc:
+>           agent._call_llm(**kwargs)
+
+tests/test_g7_sans_repli_silencieux.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agents/roles/salesforce_data_migration.py:548: in _call_llm
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730ee1ea2a0>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,412 [ERROR] agents.roles.salesforce_data_migration: LLM call failed (no provider available): client LLM direct construit par un agent
+------------------------------ Captured log call -------------------------------
+ERROR    agents.roles.salesforce_data_migration:salesforce_data_migration.py:559 LLM call failed (no provider available): client LLM direct construit par un agent
+_____ test_call_llm_sans_llm_service_echoue_franchement[LWCDeveloperAgent] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee1ea540>
+clients_interdits = ['OpenAI']
+module = <module 'agents.roles.salesforce_developer_lwc' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_developer_lwc.py'>
+classe = 'LWCDeveloperAgent', kwargs = {'prompt': 'p'}
+
+    @pytest.mark.parametrize("module, classe, kwargs", CAS_METHODES, ids=[c[1] for c in CAS_METHODES])
+    def test_call_llm_sans_llm_service_echoue_franchement(monkeypatch, clients_interdits, module, classe, kwargs):
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        agent = getattr(module, classe)()
+        with pytest.raises(RuntimeError) as exc:
+>           agent._call_llm(**kwargs)
+
+tests/test_g7_sans_repli_silencieux.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agents/roles/salesforce_developer_lwc.py:692: in _call_llm
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730ee1eb710>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,426 [ERROR] agents.roles.salesforce_developer_lwc: LLM call failed (no provider available): client LLM direct construit par un agent
+------------------------------ Captured log call -------------------------------
+ERROR    agents.roles.salesforce_developer_lwc:salesforce_developer_lwc.py:703 LLM call failed (no provider available): client LLM direct construit par un agent
+__ test_call_llm_sans_llm_service_echoue_franchement[SolutionArchitectAgent] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee1ea420>
+clients_interdits = ['Anthropic']
+module = <module 'agents.roles.salesforce_solution_architect' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_solution_architect.py'>
+classe = 'SolutionArchitectAgent'
+kwargs = {'prompt': 'p', 'system_prompt': 's'}
+
+    @pytest.mark.parametrize("module, classe, kwargs", CAS_METHODES, ids=[c[1] for c in CAS_METHODES])
+    def test_call_llm_sans_llm_service_echoue_franchement(monkeypatch, clients_interdits, module, classe, kwargs):
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        agent = getattr(module, classe)()
+        with pytest.raises(RuntimeError) as exc:
+>           agent._call_llm(**kwargs)
+
+tests/test_g7_sans_repli_silencieux.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agents/roles/salesforce_solution_architect.py:1030: in _call_llm
+    client = Anthropic(api_key=api_key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.Anthropic object at 0x7730ee1eacf0>
+a = (), k = {'api_key': 'sk-factice'}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,440 [INFO] agents.roles.salesforce_solution_architect: Calling Anthropic API directly...
+------------------------------ Captured log call -------------------------------
+INFO     agents.roles.salesforce_solution_architect:salesforce_solution_architect.py:1024 Calling Anthropic API directly...
+___ test_call_llm_sans_llm_service_echoue_franchement[ResearchAnalystAgent] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee1ea240>
+clients_interdits = ['Anthropic']
+module = <module 'agents.roles.salesforce_research_analyst' from '/root/workspace/wt-ui-adaptative/backend/agents/roles/salesforce_research_analyst.py'>
+classe = 'ResearchAnalystAgent', kwargs = {'prompt': 'p', 'system_prompt': 's'}
+
+    @pytest.mark.parametrize("module, classe, kwargs", CAS_METHODES, ids=[c[1] for c in CAS_METHODES])
+    def test_call_llm_sans_llm_service_echoue_franchement(monkeypatch, clients_interdits, module, classe, kwargs):
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        agent = getattr(module, classe)()
+        with pytest.raises(RuntimeError) as exc:
+>           agent._call_llm(**kwargs)
+
+tests/test_g7_sans_repli_silencieux.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+agents/roles/salesforce_research_analyst.py:715: in _call_llm
+    client = Anthropic(api_key=api_key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.Anthropic object at 0x7730ee1eb2c0>
+a = (), k = {'api_key': 'sk-factice'}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,467 [INFO] agents.roles.salesforce_research_analyst: Calling Anthropic API directly...
+------------------------------ Captured log call -------------------------------
+INFO     agents.roles.salesforce_research_analyst:salesforce_research_analyst.py:709 Calling Anthropic API directly...
+_ test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_spec] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee1eb140>
+clients_interdits = ['OpenAI']
+fonction = <function generate_spec at 0x7730f01e8cc0>
+args = ('req', 'projet', '1')
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+>           appel()
+
+tests/test_g7_sans_repli_silencieux.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_g7_sans_repli_silencieux.py:75: in <lambda>
+    appel = lambda: fonction(*args)  # noqa: E731
+agents/roles/salesforce_admin.py:274: in generate_spec
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730ee2fa510>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,487 [INFO] prompts.prompt_service: Loaded prompts for raj_admin
+2026-12-06 13:58:33,487 [INFO] agents.roles.salesforce_admin: Raj SPEC mode...
+------------------------------ Captured log call -------------------------------
+INFO     prompts.prompt_service:prompt_service.py:45 Loaded prompts for raj_admin
+INFO     agents.roles.salesforce_admin:salesforce_admin.py:259 Raj SPEC mode...
+_ test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_build] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee1eb830>
+clients_interdits = ['OpenAI']
+fonction = <function generate_build at 0x7730f01e8d60>
+args = ({'name': 't', 'task_id': 'T1'}, '', '1')
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+>           appel()
+
+tests/test_g7_sans_repli_silencieux.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_g7_sans_repli_silencieux.py:75: in <lambda>
+    appel = lambda: fonction(*args)  # noqa: E731
+agents/roles/salesforce_admin.py:376: in generate_build
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730ee0a4b90>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,502 [INFO] agents.roles.salesforce_admin: Raj BUILD mode - generating metadata for T1...
+------------------------------ Captured log call -------------------------------
+INFO     agents.roles.salesforce_admin:salesforce_admin.py:360 Raj BUILD mode - generating metadata for T1...
+_ test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_build_v2] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee0a6060>
+clients_interdits = []
+fonction = <function generate_build_v2 at 0x7730f01e8ea0>, args = None
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+            appel()
+        except RuntimeError as e:
+            assert "llm_service" in str(e) and "aucun repli" in str(e), str(e)
+        except AssertionError:
+            raise
+        except Exception as e:  # une autre erreur AVANT l'appel LLM ne prouve rien : on le dit
+            pytest.fail(f"erreur avant l'appel LLM, le test ne discrimine pas : {type(e).__name__}: {e}")
+        else:
+>           pytest.fail("aucune erreur sans llm_service")
+E           Failed: aucune erreur sans llm_service
+
+tests/test_g7_sans_repli_silencieux.py:85: Failed
+_ test_fonctions_de_generation_sans_llm_service[salesforce_developer_apex.generate_spec] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee0a7fe0>
+clients_interdits = ['OpenAI']
+fonction = <function generate_spec at 0x7730f01e8540>
+args = ('req', 'projet', '1')
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+>           appel()
+
+tests/test_g7_sans_repli_silencieux.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_g7_sans_repli_silencieux.py:75: in <lambda>
+    appel = lambda: fonction(*args)  # noqa: E731
+agents/roles/salesforce_developer_apex.py:249: in generate_spec
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730ee0a5d30>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,526 [INFO] prompts.prompt_service: Loaded prompts for diego_apex
+2026-12-06 13:58:33,526 [INFO] agents.roles.salesforce_developer_apex: Diego SPEC mode - generating specifications...
+------------------------------ Captured log call -------------------------------
+INFO     prompts.prompt_service:prompt_service.py:45 Loaded prompts for diego_apex
+INFO     agents.roles.salesforce_developer_apex:salesforce_developer_apex.py:228 Diego SPEC mode - generating specifications...
+_ test_fonctions_de_generation_sans_llm_service[salesforce_developer_apex.generate_build] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730ee0a5df0>
+clients_interdits = ['OpenAI']
+fonction = <function generate_build at 0x7730f01e87c0>
+args = ({'name': 't', 'task_id': 'T1'}, '', '1')
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+>           appel()
+
+tests/test_g7_sans_repli_silencieux.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_g7_sans_repli_silencieux.py:75: in <lambda>
+    appel = lambda: fonction(*args)  # noqa: E731
+agents/roles/salesforce_developer_apex.py:468: in generate_build
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730edf7f110>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,540 [INFO] agents.roles.salesforce_developer_apex: Diego BUILD mode - generating code for T1...
+------------------------------ Captured log call -------------------------------
+INFO     agents.roles.salesforce_developer_apex:salesforce_developer_apex.py:447 Diego BUILD mode - generating code for T1...
+_ test_fonctions_de_generation_sans_llm_service[salesforce_developer_lwc.generate_build] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7730edf7fd70>
+clients_interdits = ['OpenAI']
+fonction = <function generate_build at 0x7730f01c7ec0>
+args = ({'name': 't', 'task_id': 'T1'}, '', '1')
+
+    @pytest.mark.parametrize("fonction, args", CAS_FONCTIONS,
+                             ids=[f"{f.__module__.split('.')[-1]}.{f.__name__}" for f, _ in CAS_FONCTIONS])
+    def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
+        module = sys.modules[fonction.__module__]
+        monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+        if args is None:  # generate_build_v2 : signature riche, on fournit le minimum par nom
+            params = inspect.signature(fonction).parameters
+            kw = {n: ({} if "context" in n or n in ("task", "solution_design") else "1")
+                  for n, p in params.items() if p.default is inspect.Parameter.empty}
+            appel = lambda: fonction(**kw)  # noqa: E731
+        else:
+            appel = lambda: fonction(*args)  # noqa: E731
+        try:
+>           appel()
+
+tests/test_g7_sans_repli_silencieux.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_g7_sans_repli_silencieux.py:75: in <lambda>
+    appel = lambda: fonction(*args)  # noqa: E731
+agents/roles/salesforce_developer_lwc.py:410: in generate_build
+    client = OpenAI()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_g7_sans_repli_silencieux.OpenAI object at 0x7730edf7e0c0>
+a = (), k = {}
+
+    def __init__(self, *a, **k):
+        construits.append(type(self).__name__)
+>       raise AssertionError("client LLM direct construit par un agent")
+E       AssertionError: client LLM direct construit par un agent
+
+tests/test_g7_sans_repli_silencieux.py:26: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-06 13:58:33,557 [INFO] prompts.prompt_service: Loaded prompts for zara_lwc
+2026-12-06 13:58:33,557 [INFO] agents.roles.salesforce_developer_lwc: Zara BUILD mode - generating LWC for T1, prompt_size=2411 chars
+2026-12-06 13:58:33,557 [ERROR] agents.roles.salesforce_developer_lwc: LLM call failed: client LLM direct construit par un agent
+------------------------------ Captured log call -------------------------------
+INFO     prompts.prompt_service:prompt_service.py:45 Loaded prompts for zara_lwc
+INFO     agents.roles.salesforce_developer_lwc:salesforce_developer_lwc.py:387 Zara BUILD mode - generating LWC for T1, prompt_size=2411 chars
+ERROR    agents.roles.salesforce_developer_lwc:salesforce_developer_lwc.py:421 LLM call failed: client LLM direct construit par un agent
+________________ test_plus_aucun_client_direct_dans_les_agents _________________
+
+    def test_plus_aucun_client_direct_dans_les_agents():
+        for m in MODULES:
+            src = inspect.getsource(m)
+>           assert "gpt-4o-mini" not in src and "from openai import" not in src, m.__name__
+E           AssertionError: agents.roles.salesforce_admin
+E           assert ('gpt-4o-mini' not in '#!/usr/bin/...ys.exit(1)\n'
+E             'gpt-4o-mini' is contained here:
+E               te(model="gpt-4o-mini", messages=[{"role": "user", "content": prompt}], max_tokens=16000)
+E             ?           +++++++++++
+E                       content = resp.choices[0].message.content
+E                       tokens_used = resp.usage.total_tokens
+E                       input_tokens = resp.usage.prompt_tokens
+E                       model_used = "gpt-4o-mini"...
+E             
+E             ...Full output truncated (867 lines hidden), use '-vv' to show)
+
+tests/test_g7_sans_repli_silencieux.py:92: AssertionError
+=============================== warnings summary ===============================
+app/config.py:23
+  /root/workspace/wt-ui-adaptative/backend/app/config.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Settings(BaseSettings):
+
+app/database.py:28
+  /root/workspace/wt-ui-adaptative/backend/app/database.py:28: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+app/schemas/user.py:70
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/user.py:70: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class UserInDB(UserBase):
+
+app/schemas/project.py:60
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/project.py:60: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectInDB(ProjectBase):
+
+app/schemas/agent.py:31
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/agent.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentInDB(AgentBase):
+
+app/schemas/execution.py:40
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/execution.py:40: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionInDB(BaseModel):
+
+app/schemas/output.py:24
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/output.py:24: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class OutputInDB(OutputBase):
+
+app/schemas/artifact.py:78
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ArtifactResponse(ArtifactBase):
+
+app/schemas/artifact.py:124
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:124: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class GateResponse(GateBase):
+
+app/schemas/artifact.py:170
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/artifact.py:170: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class QuestionResponse(QuestionBase):
+
+app/api/routes/projects.py:95
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/projects.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectResponse(BaseModel):
+
+app/api/routes/projects.py:118
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/projects.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionSummary(BaseModel):
+
+app/schemas/business_requirement.py:43
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/business_requirement.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BusinessRequirementResponse(BusinessRequirementBase):
+
+app/schemas/project_conversation.py:17
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/project_conversation.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChatMessageResponse(BaseModel):
+
+app/schemas/sds_version.py:23
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/sds_version.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SDSVersionResponse(SDSVersionBase):
+
+app/api/routes/__init__.py:2
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+    from . import business_requirements, project_chat, sds_versions, change_requests
+
+app/schemas/change_request.py:53
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/change_request.py:53: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChangeRequestResponse(ChangeRequestBase):
+
+app/api/routes/hitl_routes.py:128
+  /root/workspace/wt-ui-adaptative/backend/app/api/routes/hitl_routes.py:128: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class VersionEntry(BaseModel):
+
+app/schemas/deliverable.py:31
+  /root/workspace/wt-ui-adaptative/backend/app/schemas/deliverable.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentDeliverableResponse(AgentDeliverableBase):
+
+app/api/audit.py:55
+  /root/workspace/wt-ui-adaptative/backend/app/api/audit.py:55: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AuditLogResponse(BaseModel):
+
+app/main.py:280
+  /root/workspace/wt-ui-adaptative/backend/app/main.py:280: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+../../digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+../../digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+app/main.py:386
+  /root/workspace/wt-ui-adaptative/backend/app/main.py:386: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_g7_sans_repli_silencieux.py::test_call_llm_sans_llm_service_echoue_franchement[QATesterAgent]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_call_llm_sans_llm_service_echoue_franchement[DataMigrationAgent]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_call_llm_sans_llm_service_echoue_franchement[LWCDeveloperAgent]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_call_llm_sans_llm_service_echoue_franchement[SolutionArchitectAgent]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_call_llm_sans_llm_service_echoue_franchement[ResearchAnalystAgent]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_spec]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_build]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_admin.generate_build_v2]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_developer_apex.generate_spec]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_developer_apex.generate_build]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_fonctions_de_generation_sans_llm_service[salesforce_developer_lwc.generate_build]
+FAILED tests/test_g7_sans_repli_silencieux.py::test_plus_aucun_client_direct_dans_les_agents
+12 failed, 24 warnings in 0.38s
+E       AssertionError: client LLM direct construit par un agent
+E       AssertionError: client LLM direct construit par un agent
+E       AssertionError: client LLM direct construit par un agent
+3 failed, 3 passed, 24 warnings in 0.26s
+E       AssertionError: assert 'PPPPPPPPPPPP...PPPPPPPPPPPPP' == 'PPPPPPPPPPPP...PPPPPPPPPPFIN'
+E         Skipping 99989 identical leading characters in diff, use -v to show
+E         - PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP...
+E         
