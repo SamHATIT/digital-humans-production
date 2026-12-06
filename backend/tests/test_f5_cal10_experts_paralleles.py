@@ -107,3 +107,26 @@ def test_un_expert_en_echec_ne_fait_pas_tomber_les_autres_et_il_est_dit(monkeypa
     assert any(d.startswith("qa ") and "fournisseur injoignable" in d for d in motifs), motifs
     assert any(d.startswith("data ") and "JSON illisible" in d for d in motifs), motifs
     assert ("qa", "failed") in progres and ("data", "failed") in progres
+
+
+def test_apres_une_troncature_aucun_expert_en_attente_ne_demarre(monkeypatch):
+    """Rejeu Bolt du 06/12 (plafond 1) : Elena tronquée à 64 000 jetons, puis Jordan lancé quand même.
+    Son travail était payé puis jeté, puisque la troncature arrête la phase (F1.1). L'ancien code
+    série s'arrêtait au premier expert tronqué : un expert en attente ne doit plus démarrer."""
+    from app.services import troncature
+    monkeypatch.setenv("DH_EXPERTS_CONCURRENCE", "1")
+    lances = []
+
+    async def _run(agent_id, input_data, execution_id, project_id, mode=None):
+        lances.append(agent_id)
+        await asyncio.sleep(0.01)
+        if len(lances) == 1:
+            raise troncature.SortieTronqueeError("coupé", [{"max_tokens": 64000}])
+        return {"success": True, "output": {"content": {}, "metadata": {"tokens_used": 1}}}
+
+    service, _ = _service(monkeypatch, _run)
+    projet = MagicMock(); projet.name = "P"; projet.description = ""
+    resultats = {"artifacts": {}, "agent_outputs": {}, "metrics": {"tokens_by_agent": {}, "total_tokens": 0}}
+    with pytest.raises(troncature.SortieTronqueeError):
+        asyncio.run(service._execute_from_phase4(projet, MagicMock(), 196, 135, resultats, []))
+    assert len(lances) == 1, f"experts lancés après la troncature : {lances[1:]}"

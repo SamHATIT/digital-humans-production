@@ -4127,10 +4127,22 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 f"a la fois (DH_EXPERTS_CONCURRENCE={plafond})"
             )
             semaphore = asyncio.Semaphore(plafond)
+            # Une reponse tronquee arrete la phase (F1.1) : un expert encore en
+            # attente ne demarre plus, son travail serait paye puis jete (rejeu
+            # Bolt du 06/12 : Jordan lance apres la troncature d'Elena).
+            troncature_vue = []
 
             async def run_sds_expert_borne(agent_id: str) -> dict:
                 async with semaphore:
-                    return await run_sds_expert(agent_id)
+                    if troncature_vue:
+                        logger.info(f"[Phase 4] {agent_id} non lance : reponse tronquee d'un autre expert")
+                        return {"agent_id": agent_id, "result": {
+                            "success": False, "error": "non lance : phase arretee par une reponse tronquee"}}
+                    try:
+                        return await run_sds_expert(agent_id)
+                    except troncature.SortieTronqueeError:
+                        troncature_vue.append(agent_id)
+                        raise
 
             debut_phase4 = time.monotonic()
             bruts = await asyncio.gather(
