@@ -1,0 +1,10 @@
+E       AssertionError: Diego annonce « Salesforce Platform Developer II Certified » ; registre : ['Apex Developer']
+E       assert False
+E       AssertionError: Marcus annonce « Salesforce Certified Technical Architect (CTA) » ; registre : ['Solution Architect']
+E       assert False
+E       AssertionError: Zara annonce « Lightning Web Components Developer spécialisée UX Salesforce » ; registre : ['LWC Developer']
+E       assert False
+FAILED tests/test_f5_gl26_role_annonce.py::test_le_prompt_de_chat_annonce_le_role_du_registre[diego]
+FAILED tests/test_f5_gl26_role_annonce.py::test_le_prompt_de_chat_annonce_le_role_du_registre[marcus]
+FAILED tests/test_f5_gl26_role_annonce.py::test_le_prompt_de_chat_annonce_le_role_du_registre[zara]
+3 failed, 31 passed, 24 warnings in 0.36s
