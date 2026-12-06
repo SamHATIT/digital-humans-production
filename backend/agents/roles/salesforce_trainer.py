@@ -212,7 +212,9 @@ class TrainerAgent(BaseAgent):
         # F1.1 (05/12/2026) : sds_strategy coupé à 16 000 sur l'exécution 196 (ligne 2372 :
         # sortie = 16 000 exactement, sections 10.1/10.2 à « 0 »). 64 000, comme Elena et
         # Aisha ; une sortie encore coupée arrête l'exécution (troncature.py).
-        max_out = 64000 if mode == "sds_strategy" else 16000
+        # G3 (06/12) : sds_strategy lit sa limite dans llm_routing.yaml (par_agent.trainer).
+        from app.services.llm_router_service import get_llm_router
+        max_out = get_llm_router().get_max_tokens_for_agent("trainer") if mode == "sds_strategy" else 16000
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
             prompt, execution_id=execution_id, max_tokens=max_out)
 

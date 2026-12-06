@@ -132,6 +132,16 @@ max_tokens:
     architect:          32000
     solution_architect: 32000
 
+    # Mission G / G3 (06/12) — décision 4 de Sam : Jordan et Lucas relevés, ici et plus
+    # dans le code. Sam a écrit « 16 000 à 32 000 » sur la foi de F3 ; F1 avait déjà mis
+    # 64 000 en dur après avoir MESURÉ 50 933 jetons de sortie pour Jordan sur Sonnet
+    # (rejeu de 196). 32 000 recréerait la troncature : 64 000 gardé, signalé à Sam
+    # (RAPPORT_MISSION_G.md, décisions prises seul). Changer la valeur ici suffit.
+    jordan:             64000
+    devops:             64000
+    lucas:              64000
+    trainer:            64000
+
   # Surcharge par SITE D'APPEL. Ce ne sont PAS des agents : ils n'ont pas de
   # fiche, pas de tier, et n'apparaissent pas dans agent_tier_map. Les melanger
   # aux agents rendrait les entrees invisibles au controle de coherence.

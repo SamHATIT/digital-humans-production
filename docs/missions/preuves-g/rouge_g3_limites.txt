@@ -1,0 +1,4 @@
+FAILED tests/test_g3_limites_jordan_lucas.py::test_la_limite_de_jordan_vient_du_yaml
+FAILED tests/test_g3_limites_jordan_lucas.py::test_la_limite_de_lucas_vient_du_yaml
+FAILED tests/test_g3_limites_jordan_lucas.py::test_valeurs_du_yaml_au_moins_la_sortie_mesuree_de_jordan
+3 failed, 24 warnings in 0.49s

@@ -246,8 +246,11 @@ class DevOpsAgent(BaseAgent):
         # F1.1 (05/12/2026) : spec coupée à 16 000 sur l'exécution 196 (ligne 2374, 12.3
         # « 0 phases ») et 4 fois pile à 16 000 dans dh_ui_db. 64 000 ; une sortie encore
         # coupée arrête l'exécution (troncature.py).
+        # G3 (06/12) : la limite vient de llm_routing.yaml (max_tokens.par_agent.devops).
+        from app.services.llm_router_service import get_llm_router
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-            prompt, max_tokens=64000, temperature=0.3, execution_id=execution_id
+            prompt, max_tokens=get_llm_router().get_max_tokens_for_agent("devops"),
+            temperature=0.3, execution_id=execution_id
         )
 
         execution_time = time.time() - start_time
