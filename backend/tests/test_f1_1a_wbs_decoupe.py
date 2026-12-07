@@ -139,6 +139,13 @@ class FauxLLM:
     def __call__(self, prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
         self.prompts.append(prompt)
         n = len(self.prompts)
+        # Mission WBS (07/12) : les passes par destinataire et leur complément ne sont pas l'objet
+        # de ces tests (lots de conception) ; elles reçoivent une réponse conforme
+        # (tests/test_wbs_passes.py porte leurs règles).
+        from app.services import wbs_par_destinataire as wp
+        if wp.MARQUEUR_PASSE in prompt or wp.MARQUEUR_COMPLEMENT_TRANSVERSE in prompt:
+            from tests.test_wbs_passes import FauxLLMPasses
+            return FauxLLMPasses()(prompt)
         if self.tronquer_au == n:
             troncature.signaler({"agent_type": "architect", "max_tokens": max_tokens,
                                  "stop_reason": "max_tokens", "model": "faux"})
@@ -150,6 +157,20 @@ class FauxLLM:
         taches.append({"id": "L-999", "name": "revue", "assigned_agent": "Marcus", "dependencies": []})
         contenu = json.dumps({"phases": [{"id": "PHASE-01", "name": f"lot {n}", "tasks": taches}]})
         return contenu, 100, 50, "faux", "faux", 0.0
+
+
+def _n_lots(donnees):
+    """Lots de conception (le lot `transverse` est remplacé par les passes) ; les appels des
+    lots précèdent toujours ceux des passes."""
+    return sum(1 for l in wd.decouper(donnees["conception"], donnees["gap"]["gaps"]) if l["groupe"] != "transverse")
+
+
+N_PASSES_196 = 7  # Jordan, Aisha, Elena ×3 (15 Apex → 2 sous-passes + intégration), Lucas, Marcus
+
+
+def _prompts_lots(faux):
+    from app.services import wbs_par_destinataire as wp
+    return [p for p in faux.prompts if wp.MARQUEUR_PASSE not in p and wp.MARQUEUR_COMPLEMENT_TRANSVERSE not in p]
 
 
 @pytest.fixture
@@ -170,8 +191,8 @@ def test_wbs_par_lots_complet(architecte, donnees, monkeypatch):
     res = architecte.run({"mode": "wbs", "input_content": _entree(donnees), "execution_id": 196,
                           "project_id": 1})
     assert res["success"], res.get("error")
-    lots = wd.decouper(donnees["conception"], donnees["gap"]["gaps"])
-    assert len(faux.prompts) == len(lots), "un appel par lot, aucun complément"
+    assert len(_prompts_lots(faux)) == _n_lots(donnees), "un appel par lot, aucun complément"
+    assert len(faux.prompts) == _n_lots(donnees) + N_PASSES_196
     wbs = res["content"]
     inv = wd.inventaire(donnees["conception"])
     assert wd.elements_manquants(wbs, inv) == {}
@@ -184,9 +205,9 @@ def test_wbs_un_oubli_est_complete_par_un_appel(architecte, donnees, monkeypatch
     res = architecte.run({"mode": "wbs", "input_content": _entree(donnees), "execution_id": 196,
                           "project_id": 1})
     assert res["success"], res.get("error")
-    n_lots = len(wd.decouper(donnees["conception"], donnees["gap"]["gaps"]))
-    assert len(faux.prompts) == n_lots + 1
-    assert sorted(_noms_demandes(faux.prompts[-1])) == ["DH_Draft_Reply", "dhAiAdoptionTile"]
+    lots = _prompts_lots(faux)
+    assert len(lots) == _n_lots(donnees) + 1
+    assert sorted(_noms_demandes(lots[-1])) == ["DH_Draft_Reply", "dhAiAdoptionTile"]
     assert wd.elements_manquants(res["content"], wd.inventaire(donnees["conception"])) == {}
 
 
@@ -197,8 +218,7 @@ def test_wbs_encore_incomplet_apres_complement_echoue(architecte, donnees, monke
                           "project_id": 1})
     assert not res["success"]
     assert "DH_Draft_Reply" in res["error"]
-    n_lots = len(wd.decouper(donnees["conception"], donnees["gap"]["gaps"]))
-    assert len(faux.prompts) == n_lots + 1, "un seul complément"
+    assert len(faux.prompts) == _n_lots(donnees) + 1, "un seul complément, aucune passe ensuite"
 
 
 def test_wbs_s_arrete_au_premier_lot_tronque(architecte, donnees, monkeypatch):

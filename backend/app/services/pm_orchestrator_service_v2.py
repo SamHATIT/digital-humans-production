@@ -1870,8 +1870,9 @@ class PMOrchestratorServiceV2:
                 
                 # Fusion atelier/studio (06/12) : le WBS reste celui du studio (F1.1a par lots de
                 # sections, contrôle de complétude, G2 routé par tâche — décision de Sam du 05/12,
-                # « lent et bien »). Les passes par destinataire de l'atelier
-                # (app/services/wbs_par_destinataire.py) ne sont pas branchées ici.
+                # « lent et bien »). Mission WBS (07/12) : le lot transverse unique y est remplacé
+                # par les passes par destinataire (app/services/wbs_par_destinataire.py), dans le
+                # même mode « wbs » de Marcus, avec contrôle transverse par script.
                 wbs_result = await self._run_agent(
                     agent_id="architect",
                     mode="wbs",

@@ -14,7 +14,8 @@ from pathlib import Path
 import pytest
 
 from app.services import wbs_decoupe as wd
-from tests.test_f1_1a_wbs_decoupe import FauxLLM, _entree, architecte, donnees  # noqa: F401
+from tests.test_f1_1a_wbs_decoupe import (  # noqa: F401
+    N_PASSES_196, FauxLLM, _entree, _n_lots, architecte, donnees)
 
 
 #: Réponse réelle de Bolt au lot 2 du rejeu F1 (05/12) : accolade oubliée ligne 233, que le
@@ -48,8 +49,8 @@ def test_lot_illisible_redemande_une_fois_avec_la_cause(architecte, donnees, mon
     faux = FauxLLMIllisible(illisibles={2})
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert res["success"], res.get("error")
-    n_lots = len(wd.decouper(donnees["conception"], donnees["gap"]["gaps"]))
-    assert len(faux.prompts) == n_lots + 1, "un seul nouvel essai, pour le seul lot illisible"
+    assert len(faux.prompts) == _n_lots(donnees) + 1 + N_PASSES_196, \
+        "un seul nouvel essai, pour le seul lot illisible"
     reprise = faux.prompts[2]
     assert reprise.startswith(faux.prompts[1]), "la reprise repart du prompt du lot"
     assert "illisible" in reprise.lower() and "JSON" in reprise, "la cause est donnée au modèle"

@@ -323,22 +323,31 @@ def cause_illisible(partie: Any) -> Optional[str]:
     return None
 
 
-def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def assembler(parties: Sequence[Dict[str, Any]], globales_depuis: Optional[int] = None) -> Dict[str, Any]:
     """Réunit des WBS partiels, renumérote les tâches et les phases, réécrit les dépendances.
 
     Une dépendance qui ne désigne aucune tâche de son lot n'est pas jetée : elle va dans
     `prerequisites`. Un lot illisible lève :class:`WbsIncompletError`.
+
+    Mission WBS (07/12) : les parties d'indice >= `globales_depuis` (base 0 ; les passes par
+    destinataire et le complément transverse) peuvent aussi citer l'id global (TASK-NNN) d'une
+    tâche d'une partie PRÉCÉDENTE : la numérotation est séquentielle dans l'ordre des parties,
+    donc ces ids sont stables quand on ajoute des parties à la fin. Un id local l'emporte ; un
+    id global inexistant ou d'une partie suivante va dans `prerequisites`.
     """
     phases: List[Dict[str, Any]] = []
     jalons: List[Dict[str, Any]] = []
     chemin_critique: List[str] = []
     risques: List[Any] = []
     n_tache = 0
+    ids_assembles: List[str] = []
     for i, partie in enumerate(parties, 1):
         cause = cause_illisible(partie)
         if cause:
             raise WbsIncompletError(f"lot {i} illisible ({cause}) : le WBS n'est pas assemblé")
         correspondance: Dict[str, str] = {}
+        anterieurs = (set(ids_assembles) if globales_depuis is not None and i - 1 >= globales_depuis
+                      else set())
         nouveaux_ids: List[str] = []
         for p in partie["phases"]:
             for t in (p.get("tasks") or []) if isinstance(p, dict) else []:
@@ -360,6 +369,8 @@ def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
                 for d in t.get("dependencies") or []:
                     if str(d) in correspondance:
                         deps.append(correspondance[str(d)])
+                    elif str(d) in anterieurs:
+                        deps.append(str(d))
                     else:
                         prerequis.append(d)
                 t["dependencies"] = deps
@@ -369,6 +380,7 @@ def assembler(parties: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
             p["tasks"] = taches
             p["id"] = f"PHASE-{len(phases) + 1:02d}"
             phases.append(p)
+        ids_assembles += nouveaux_ids
         for j in partie.get("milestones") or []:
             if isinstance(j, dict):
                 jalons.append({**j, "id": f"MS-{len(jalons) + 1:02d}"})

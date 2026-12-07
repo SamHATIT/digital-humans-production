@@ -1,41 +1,38 @@
-"""WBS de Marcus produit en plusieurs passes, une par destinataire, dans l'ordre du BUILD.
+"""Passes par destinataire du WBS : le travail transverse (déploiement, reprise de données,
+tests, documentation, revues), après les lots de conception du studio.
 
-Decision de Sam (28/11/2026). Le WBS est la liste de taches de l'equipe dans la
-version Team : il doit rester exhaustif. Exec. 25 (Opus 5.5) : un WBS d'un seul
-tenant a ete coupe a 128 000 jetons (maximum du modele) apres 913 s, et
-l'orchestrateur l'avait deja abandonne a 900 s → SDS sans WBS.
+Historique. Atelier (décision de Sam du 28/11/2026) : « le WBS est la liste de tâches de
+l'équipe dans la version Team : il doit rester exhaustif » → squelette, une passe par
+destinataire dans l'ordre du BUILD, fusion. Studio (F1, 05/12) : lots de sections de la
+conception avec contrôle de complétude par script, routés sur Bolt (G2, 06/12). La fusion du
+06/12 avait gardé le studio seul ; tout le transverse tenait dans UN lot (`transverse`) que
+rien ne contrôlait. Rejeu G2 de l'exécution 196 : Elena 17 tâches dont 5 `test_unit` pour 15
+classes/triggers Apex, Jordan 5, Lucas 4, Aisha 2.
 
-Deroule :
-1. une passe « squelette » : phases, jalons, risques, sans taches ;
-2. une passe par destinataire, dans l'ordre du BUILD (Jordan, Raj modele de
-   donnees, Diego, Zara, Raj automatisation et securite, Aisha, Elena, Lucas,
-   Marcus). Chaque passe recoit le squelette et la liste resumee des taches deja
-   produites, pour declarer ses dependances sans rien dupliquer ;
-3. une fusion : taches rangees dans leurs phases, numerotation globale TASK-NNN,
-   dependances renumerotees et verifiees, repartition par destinataire et chemin
-   critique recalcules. Le format de sortie est celui du WBS d'un seul tenant
-   (lu par le BUILD et TASK_TYPE_TO_PHASE).
+Mission WBS (07/12/2026) : les lots de conception restent (`wbs_decoupe`) ; le lot
+`transverse` est remplacé par les passes de :data:`PASSES_TRANSVERSES` (reprises de
+:data:`PASSES`, même ordre), chacune recevant les phases et le résumé des tâches déjà
+produites. Une passe dont la matière dépasse :data:`wbs_decoupe.MAX_ELEMENTS_PAR_LOT`
+éléments (Elena : un test par classe/trigger Apex) est découpée en sous-passes.
+:func:`controle_transverse` est le contrôle par script du transverse.
 
-Une passe en echec est rejouee une fois ; si elle echoue encore, le WBS est
-produit sans elle et le dit (metadata.passes_en_echec), jamais en silence.
-
-Fusion atelier → studio (06/12/2026) : ce module n'est PLUS appele par
-l'orchestrateur. La regle du studio (decision du 05-06/12) l'emporte : le WBS
-passe par Marcus en mode « wbs », par lots, avec controle de completude et
-routage G2 (local sur Bolt). Le module et les modes wbs_squelette / wbs_lot de
-Marcus sont gardes pour memoire ; les rebrancher est une decision de Sam.
+Ce module est pur (aucun appel LLM, aucune base). La boucle d'appels est dans le mode `wbs`
+de Marcus (`agents/roles/salesforce_solution_architect.py`). Les modes `wbs_squelette` /
+`wbs_lot` de Marcus et la fusion de l'atelier (squelette + passes) sont supprimés : la
+fusion est celle de :func:`wbs_decoupe.assembler`.
 """
 from __future__ import annotations
 
-import logging
+import copy
+import math
 import re
-from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-logger = logging.getLogger(__name__)
+from app.services import wbs_decoupe
 
-#: (destinataire, prefixe provisoire, perimetre, types de taches attendus) —
-#: ordre du BUILD (phased_build_executor.BUILD_PHASES), Jordan en tete pour les
-#: environnements et la chaine de livraison.
+#: (destinataire, préfixe provisoire, périmètre, types de tâches attendus) — ordre du BUILD
+#: (atelier, 28/11). Les passes de conception (Raj, Diego, Zara) sont couvertes par les lots
+#: de sections du studio ; seules les passes transverses sont appelées (PASSES_TRANSVERSES).
 PASSES: List[Tuple[str, str, str, List[str]]] = [
     ("Jordan", "JOR", "environments, source repository, CI/CD pipeline, packaging, every deployment "
      "and post-deployment validation", ["setup_environment", "setup_repository", "deploy_prepare",
@@ -58,215 +55,295 @@ PASSES: List[Tuple[str, str, str, List[str]]] = [
      ["doc_technical", "doc_user", "doc_training"]),
     ("Marcus", "MAR", "architecture reviews and design oversight only", ["doc_technical"]),
 ]
+DESTINATAIRES_TRANSVERSES = ("Jordan", "Aisha", "Elena", "Lucas", "Marcus")
+PASSES_TRANSVERSES = [p for p in PASSES if p[0] in DESTINATAIRES_TRANSVERSES]
 
-_ID_PROVISOIRE = re.compile(r"^[A-Z0-9]+-\d+$")
+TYPES_DEPLOIEMENT = ("deploy_prepare", "deploy_execute", "deploy_validate")
+TYPES_DOC = ("doc_technical", "doc_user", "doc_training")
+TYPES_SETUP = ("setup_environment", "setup_repository")
+#: Types qui ne sont pas du développement à déployer (tests, docs, déploiement, socle).
+TYPES_NON_DEV = set(TYPES_DEPLOIEMENT) | set(TYPES_DOC) | set(TYPES_SETUP) | {
+    "test_unit", "test_integration", "test_uat", "devops_setup"}
+#: Destinataires dont les tâches ne sont pas du développement à déployer. Aisha : une reprise
+#: de données se CHARGE (scripts de la phase 6 du BUILD), elle ne passe pas par un déploiement
+#: de métadonnées ; et sa passe vient après celle de Jordan, qui doit connaître tout ce qu'il
+#: déploie. Les rapports de Raj (phase 6) restent du développement à déployer.
+AGENTS_NON_DEV = {"elena", "jordan", "lucas", "marcus", "manual", "aisha"}
 
+#: Une conception « décrit une reprise de données » si une clé (à tout niveau) correspond.
+_CLE_REPRISE = re.compile(r"migration|data_load|data_loading|reprise", re.I)
 
-def resume_taches(taches: List[Dict[str, Any]]) -> str:
-    """Une ligne par tache deja produite : id | destinataire | type | phase | nom."""
-    lignes = [
-        f"{t.get('id')} | {t.get('assigned_agent')} | {t.get('task_type')} | {t.get('phase_id')} | "
-        f"{str(t.get('name', ''))[:140]}"
-        for t in taches
-    ]
-    return "\n".join(lignes) if lignes else "(none yet — this is the first task pass)"
-
-
-def _taches_de(contenu: Any) -> List[Dict[str, Any]]:
-    if isinstance(contenu, dict):
-        if isinstance(contenu.get("tasks"), list):
-            return [t for t in contenu["tasks"] if isinstance(t, dict)]
-        # Le modele a parfois rendu des phases : on reprend leurs taches.
-        taches = []
-        for p in contenu.get("phases", []) or []:
-            for t in (p.get("tasks") or []):
-                if isinstance(t, dict):
-                    t.setdefault("phase_id", p.get("id"))
-                    taches.append(t)
-        return taches
-    if isinstance(contenu, list):
-        return [t for t in contenu if isinstance(t, dict)]
-    return []
+MARQUEUR_PASSE = "## SCOPE OF THIS CALL — RECIPIENT PASS"
+MARQUEUR_COMPLEMENT_TRANSVERSE = "## CROSS-CUTTING COMPLEMENT CALL"
 
 
-def _chemin_critique(taches: List[Dict[str, Any]]) -> List[str]:
-    """Plus long chemin (en jours d'effort) du graphe de dependances ; [] si cycle."""
-    par_id = {t["id"]: t for t in taches}
-    memo: Dict[str, Tuple[float, List[str]]] = {}
-    en_cours: set = set()
+# ── Lecture du WBS ──────────────────────────────────────────────────────────
 
-    def plus_long(tid: str) -> Tuple[float, List[str]]:
-        if tid in memo:
-            return memo[tid]
-        if tid in en_cours:
-            raise ValueError("cycle")
-        en_cours.add(tid)
-        t = par_id[tid]
-        meilleur: Tuple[float, List[str]] = (0.0, [])
-        for d in t.get("dependencies") or []:
-            if d in par_id:
-                cand = plus_long(d)
-                if cand[0] > meilleur[0]:
-                    meilleur = cand
-        en_cours.discard(tid)
-        try:
-            effort = float(t.get("effort_days") or 0)
-        except (TypeError, ValueError):
-            effort = 0.0
-        memo[tid] = (meilleur[0] + effort, meilleur[1] + [tid])
-        return memo[tid]
-
-    try:
-        return max((plus_long(tid) for tid in par_id), key=lambda x: x[0], default=(0, []))[1]
-    except ValueError:
-        logger.warning("[WBS] Cycle dans les dependances : chemin critique non calcule")
-        return []
+def taches(wbs: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [t for p in (wbs.get("phases") or []) if isinstance(p, dict)
+            for t in (p.get("tasks") or []) if isinstance(t, dict)]
 
 
-def fusionner(squelette: Dict[str, Any], lots: List[Tuple[str, List[Dict[str, Any]]]]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Fusionne le squelette et les taches des passes en un WBS au format habituel.
+def _type(t: Dict[str, Any]) -> str:
+    return str(t.get("task_type") or "").lower()
 
-    Retourne (contenu, controle) ; controle liste les dependances inconnues et
-    les taches rangees faute de phase valide.
-    """
-    phases = [dict(p, tasks=[]) for p in (squelette.get("phases") or []) if isinstance(p, dict)]
-    if not phases:
-        phases = [{"id": "PHASE-01", "name": "Implementation", "tasks": []}]
-    index_phase = {p.get("id"): p for p in phases}
-    sans_phase: List[str] = []
-    for destinataire, taches in lots:
-        for t in taches:
-            t.setdefault("assigned_agent", destinataire)
-            pid = t.pop("phase_id", None)
-            cible = index_phase.get(pid)
-            if cible is None:
-                sans_phase.append(str(t.get("id")))
-                cible = phases[-1]
-            cible["tasks"].append(t)
 
-    # Numerotation globale, dans l'ordre des phases.
-    renum: Dict[str, str] = {}
-    n = 0
-    for p in phases:
-        for t in p["tasks"]:
-            n += 1
-            nouveau = f"TASK-{n:03d}"
-            if t.get("id"):
-                renum.setdefault(str(t["id"]), nouveau)
-            t["id"] = nouveau
-    inconnues: List[str] = []
-    toutes: List[Dict[str, Any]] = []
-    for p in phases:
-        for t in p["tasks"]:
-            deps = []
-            for d in t.get("dependencies") or []:
-                d = str(d)
-                if d in renum:
-                    deps.append(renum[d])
-                else:
-                    inconnues.append(f"{t['id']} → {d}")
-            t["dependencies"] = deps
-            toutes.append(t)
+def phases_build() -> Dict[int, str]:
+    """Phases du BUILD (numéro → nom), lues dans l'exécuteur du BUILD (source unique)."""
+    from app.services.phased_build_executor import PhasedBuildExecutor
+    return {p["phase"]: p["name"] for p in PhasedBuildExecutor.BUILD_PHASES}
 
-    repartition: Dict[str, Dict[str, Any]] = {}
-    total_effort = 0.0
-    for t in toutes:
-        a = t.get("assigned_agent") or "?"
-        r = repartition.setdefault(a, {"task_count": 0, "effort_days": 0.0})
-        r["task_count"] += 1
-        try:
-            e = float(t.get("effort_days") or 0)
-        except (TypeError, ValueError):
-            e = 0.0
-        r["effort_days"] += e
-        total_effort += e
-    for r in repartition.values():
-        r["effort_days"] = round(r["effort_days"], 1)
-        r["percentage"] = f"{round(100 * r['effort_days'] / total_effort) if total_effort else 0}%"
 
-    contenu = {
-        "artifact_id": squelette.get("artifact_id") or "WBS-001",
-        "title": squelette.get("title") or "Work Breakdown Structure",
-        "phases": phases,
-        "milestones": squelette.get("milestones") or [],
-        "resource_allocation": repartition,
-        "critical_path": _chemin_critique(toutes),
-        "risks_and_mitigations": squelette.get("risks_and_mitigations") or [],
+def developpement_par_phase_build(wbs: Dict[str, Any]) -> Dict[int, List[str]]:
+    """Ids des tâches de développement, par phase du BUILD (classement du BUILD lui-même :
+    `PhasedBuildExecutor.group_tasks_by_phase`, sur une copie). Phases vides omises."""
+    from app.services.phased_build_executor import PhasedBuildExecutor
+    dev = [copy.deepcopy(t) for t in taches(wbs)
+           if _type(t) not in TYPES_NON_DEV
+           and str(t.get("assigned_agent") or "").lower() not in AGENTS_NON_DEV]
+    groupes = PhasedBuildExecutor.group_tasks_by_phase(object.__new__(PhasedBuildExecutor), dev)
+    return {n: [str(t.get("id")) for t in ts] for n, ts in groupes.items() if ts}
+
+
+def _cles(noeud: Any) -> List[Tuple[str, Any]]:
+    out: List[Tuple[str, Any]] = []
+    if isinstance(noeud, dict):
+        for k, v in noeud.items():
+            out.append((str(k), v))
+            out += _cles(v)
+    elif isinstance(noeud, list):
+        for x in noeud:
+            out += _cles(x)
+    return out
+
+
+def reprise_decrite(conception: Dict[str, Any]) -> bool:
+    """Vrai si la conception porte une section de reprise de données non vide (clé
+    `*migration*`, `data_load*`, `reprise*`). Une mention en passant dans un texte ne compte pas."""
+    return any(_CLE_REPRISE.search(k) and v not in (None, "", [], {}) for k, v in _cles(conception))
+
+
+# ── Contrôle par script ─────────────────────────────────────────────────────
+
+def _lie_a_phase(t: Dict[str, Any], numero: int, nom: str, ids: set) -> bool:
+    cible = t.get("target_build_phase")
+    if cible is not None and str(cible).strip().lower() in (str(numero), nom.lower()):
+        return True
+    return any(str(d) in ids for d in t.get("dependencies") or [])
+
+
+def attendus_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict[str, Any]:
+    """Ce que le contrôle transverse exige pour ce WBS et cette conception."""
+    inv = wbs_decoupe.inventaire(conception)
+    noms = phases_build()
+    return {
+        "test_unit": list(inv.get("apex") or []),
+        "deploiement": [f"{n}:{noms[n]}" for n in sorted(developpement_par_phase_build(wbs))],
+        "socle": ["deploy_prepare", *TYPES_SETUP],
+        "reprise_donnees": reprise_decrite(conception),
+        "documentation": list(TYPES_DOC),
     }
-    controle = {"taches": len(toutes), "dependances_inconnues": inconnues, "taches_sans_phase": sans_phase}
-    return contenu, controle
 
 
-async def generer_wbs_par_destinataire(
-    run_agent: Callable[..., Awaitable[Dict[str, Any]]],
-    input_data: Dict[str, Any],
-    execution_id: int,
-    project_id: int,
-) -> Dict[str, Any]:
-    """Produit le WBS en passes ; renvoie un resultat au format de _run_agent."""
-    meta = {"tokens_used": 0, "input_tokens": 0, "cost_usd": 0.0, "passes": [], "passes_en_echec": []}
+def controle_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Manques du transverse ({} si complet). Règles (mission WBS §1.3) :
 
-    def cumuler(res: Dict[str, Any], nom: str) -> None:
-        m = (res.get("output") or {}).get("metadata") or {}
-        meta["tokens_used"] += m.get("tokens_used") or 0
-        meta["input_tokens"] += m.get("input_tokens") or 0
-        meta["cost_usd"] += m.get("cost_usd") or 0.0
-        meta["passes"].append({"passe": nom, "input_tokens": m.get("input_tokens"),
-                               "tokens_used": m.get("tokens_used"), "duree_s": m.get("execution_time_seconds")})
-        meta.setdefault("model", m.get("model"))
-        meta.setdefault("provider", m.get("provider"))
+    - `test_unit` : chaque classe et chaque trigger Apex inventoriés sont nommés (mot entier)
+      par au moins une tâche `test_unit` ;
+    - `deploiement` : chaque phase du BUILD qui contient du développement a un
+      `deploy_execute` ET un `deploy_validate` qui lui sont liés — lien = champ
+      `target_build_phase` (numéro ou nom de la phase) ou dépendance directe vers une tâche
+      de développement de cette phase (pour `deploy_validate` : ou vers un `deploy_execute`
+      lié). Le BUILD déploie par phase : un déploiement unique en fin de projet ne suffit pas ;
+    - `socle` : au moins un `deploy_prepare`, un `setup_environment`, un `setup_repository` ;
+    - `reprise_donnees` : si la conception décrit une reprise, au moins une tâche Aisha ;
+    - `documentation` : au moins un `doc_technical`, un `doc_user`, un `doc_training`.
+    """
+    ts = taches(wbs)
+    att = attendus_transverse(wbs, conception)
+    manque: Dict[str, List[str]] = {}
 
-    sq = await run_agent(agent_id="architect", mode="wbs_squelette", input_data=input_data,
-                         execution_id=execution_id, project_id=project_id)
-    if not sq.get("success"):
-        sq = await run_agent(agent_id="architect", mode="wbs_squelette", input_data=input_data,
-                             execution_id=execution_id, project_id=project_id)
-    if not sq.get("success"):
-        return {"success": False, "error": f"WBS squelette : {sq.get('error', 'echec')}"}
-    cumuler(sq, "squelette")
-    squelette = (sq.get("output") or {}).get("content") or {}
-    phases_txt = "\n".join(
-        f"{p.get('id')} | {p.get('name')}" for p in squelette.get("phases", []) if isinstance(p, dict))
+    texte_tests = wbs_decoupe._texte_taches({"phases": [{"tasks": [t for t in ts if _type(t) == "test_unit"]}]})
+    sans_test = [n for n in att["test_unit"] if not wbs_decoupe._present(n, texte_tests)]
+    if sans_test:
+        manque["test_unit"] = sans_test
 
-    produites: List[Dict[str, Any]] = []
-    lots: List[Tuple[str, List[Dict[str, Any]]]] = []
-    for i, (dest, prefixe, perimetre, types) in enumerate(PASSES, start=1):
-        donnees = dict(input_data, wbs_passe={
-            "numero": i, "total": len(PASSES), "destinataire": dest, "prefixe": prefixe,
-            "perimetre": perimetre, "types": types, "phases": phases_txt,
-            "deja_produites": resume_taches(produites),
-        })
-        res = None
-        for tentative in (1, 2):
-            res = await run_agent(agent_id="architect", mode="wbs_lot", input_data=donnees,
-                                  execution_id=execution_id, project_id=project_id)
-            if res.get("success"):
-                break
-            logger.warning("[WBS] Passe %s (%s) en echec, tentative %s : %s",
-                           i, dest, tentative, res.get("error"))
-        if not res or not res.get("success"):
-            meta["passes_en_echec"].append(f"{i}:{dest}")
-            continue
-        cumuler(res, f"{i}:{dest}")
-        taches = _taches_de((res.get("output") or {}).get("content"))
-        for t in taches:
-            t.setdefault("assigned_agent", dest)
-        produites.extend(taches)
-        lots.append((dest, taches))
-        logger.info("[WBS] Passe %s/%s (%s) : %s taches", i, len(PASSES), dest, len(taches))
+    dev = developpement_par_phase_build(wbs)
+    noms = phases_build()
+    executes = [t for t in ts if _type(t) == "deploy_execute"]
+    valides = [t for t in ts if _type(t) == "deploy_validate"]
+    sans_deploiement = []
+    for numero in sorted(dev):
+        ids = set(dev[numero])
+        ex = [t for t in executes if _lie_a_phase(t, numero, noms[numero], ids)]
+        ids_ex = ids | {str(t.get("id")) for t in ex}
+        va = [t for t in valides if _lie_a_phase(t, numero, noms[numero], ids_ex)]
+        absents = [k for k, v in (("deploy_execute", ex), ("deploy_validate", va)) if not v]
+        if absents:
+            sans_deploiement.append(f"{numero}:{noms[numero]} ({', '.join(absents)})")
+    if sans_deploiement:
+        manque["deploiement"] = sans_deploiement
 
-    if not produites:
-        return {"success": False, "error": f"WBS : aucune tache produite (passes en echec : {meta['passes_en_echec']})"}
-    contenu, controle = fusionner(squelette, lots)
-    meta.update(controle)
-    if controle["dependances_inconnues"]:
-        logger.warning("[WBS] %s dependance(s) vers une tache inexistante : %s",
-                       len(controle["dependances_inconnues"]), controle["dependances_inconnues"][:10])
-    if meta["passes_en_echec"]:
-        logger.error("[WBS] Passes en echec (WBS incomplet) : %s", meta["passes_en_echec"])
-    logger.info("[WBS] Fusion : %s taches, %s phases", controle["taches"], len(contenu["phases"]))
-    sortie = dict(sq.get("output") or {})
-    sortie.update({"mode": "wbs", "deliverable_type": "work_breakdown_structure",
-                   "artifact_id": "WBS-001", "content": contenu,
-                   "metadata": dict((sortie.get("metadata") or {}), **meta)})
-    return {"success": True, "output": sortie}
+    types_presents = {_type(t) for t in ts}
+    socle = [ty for ty in att["socle"] if ty not in types_presents]
+    if socle:
+        manque["socle"] = socle
+    if att["reprise_donnees"] and not any(str(t.get("assigned_agent") or "").lower() == "aisha" for t in ts):
+        manque["reprise_donnees"] = ["aucune tâche Aisha alors que la conception décrit une reprise de données"]
+    docs = [ty for ty in TYPES_DOC if ty not in types_presents]
+    if docs:
+        manque["documentation"] = docs
+    return manque
+
+
+# ── Plan des passes ─────────────────────────────────────────────────────────
+
+def _decouper_elements(elements: List[Tuple[str, str]]) -> List[List[Tuple[str, str]]]:
+    if not elements:
+        return [[]]
+    n = max(1, math.ceil(len(elements) / wbs_decoupe.MAX_ELEMENTS_PAR_LOT))
+    taille = math.ceil(len(elements) / n)
+    return [elements[k * taille:(k + 1) * taille] for k in range(n)]
+
+
+def plan_passes(conception: Dict[str, Any], wbs_lots: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Passes transverses, dans l'ordre de :data:`PASSES_TRANSVERSES`. Chaque passe :
+    destinataire, prefixe, perimetre, types, consigne, elements [(libellé, nom)]."""
+    inv = wbs_decoupe.inventaire(conception)
+    noms = phases_build()
+    dev = developpement_par_phase_build(wbs_lots)
+    reprise = reprise_decrite(conception)
+    plan: List[Dict[str, Any]] = []
+    for dest, prefixe, perimetre, types in PASSES_TRANSVERSES:
+        base = {"destinataire": dest, "prefixe": prefixe, "perimetre": perimetre, "types": list(types)}
+        if dest == "Jordan":
+            plan.append(dict(base, consigne=(
+                "Produce: at least one setup_environment task (every environment: dev, integration, UAT, "
+                "production) and one setup_repository task; the CI/CD pipeline; then, for EACH BUILD phase "
+                "listed below, one deploy_prepare, one deploy_execute and one deploy_validate task. Each of "
+                "these three tasks carries `\"target_build_phase\": <phase number>` and its `dependencies` "
+                "cite task ids of that phase from the list below (deploy_validate depends on the "
+                "deploy_execute of the same phase)."),
+                elements=[("BUILD phase", f"{n}:{noms[n]} — tasks {', '.join(dev[n])}") for n in sorted(dev)]))
+        elif dest == "Aisha":
+            plan.append(dict(base, consigne=(
+                "The design describes a data migration: cover it entirely (source analysis, mapping, "
+                "transformation, loads per object, reconciliation, data quality)." if reprise else
+                "The design describes no data migration section: produce only the reference and "
+                "configuration data loads the design needs (and their checks), or no task at all."),
+                elements=[]))
+        elif dest == "Elena":
+            apex = [("Apex class/trigger", n) for n in inv.get("apex") or []]
+            morceaux = _decouper_elements(apex)
+            for k, morceau in enumerate(morceaux, 1):
+                plan.append(dict(base, prefixe=f"{prefixe}{k}", types=["test_unit"],
+                                 sous_passe=f"tests unitaires {k}/{len(morceaux)}",
+                                 consigne=(
+                                     "Produce ONLY test_unit tasks: for EACH Apex class/trigger listed "
+                                     "below, at least one test_unit task that names it with its exact API "
+                                     "name, with its test class, scenarios (positive, negative, bulk) and "
+                                     "the dependency on the task that develops it."),
+                                 elements=morceau))
+            plan.append(dict(base, prefixe=f"{prefixe}{len(morceaux) + 1}",
+                             types=["test_integration", "test_uat"], sous_passe="intégration et recette",
+                             consigne=(
+                                 "Produce ONLY test_integration and test_uat tasks (unit tests are produced "
+                                 "by other calls): end-to-end tests of the flows, LWC, Agentforce agent and "
+                                 "integrations of the COMPONENT INDEX, the test plan, UAT preparation and "
+                                 "execution by business scenario."),
+                             elements=[]))
+        elif dest == "Lucas":
+            plan.append(dict(base, consigne=(
+                "Produce at least one doc_technical, one doc_user and one doc_training task (more when the "
+                "design has several user populations or modules)."), elements=[]))
+        else:  # Marcus
+            plan.append(dict(base, consigne=(
+                "Produce ONLY architecture review tasks (design review per BUILD phase, security review, "
+                "go-live readiness review), task_type doc_technical."), elements=[]))
+    return plan
+
+
+# ── Prompts ─────────────────────────────────────────────────────────────────
+
+def resume_taches(ts: Sequence[Dict[str, Any]]) -> str:
+    """Une ligne par tâche déjà produite : id | destinataire | type | nom."""
+    lignes = [f"{t.get('id')} | {t.get('assigned_agent')} | {t.get('task_type')} | "
+              f"{str(t.get('name', ''))[:140]}" for t in ts]
+    return "\n".join(lignes) if lignes else "(none)"
+
+
+def bloc_commun(wbs_lots: Dict[str, Any]) -> str:
+    """Partie commune à toutes les passes (avant MARQUEUR_CACHE) : phases et tâches des lots."""
+    phases = "\n".join(f"{p.get('id')} | {p.get('name')}" for p in wbs_lots.get("phases") or []
+                       if isinstance(p, dict))
+    return "\n".join([
+        "## WBS ALREADY PRODUCED FOR THE DESIGN ELEMENTS (global ids, reference)",
+        "Phases:", phases or "(none)", "",
+        "Tasks (id | recipient | type | name):", resume_taches(taches(wbs_lots)),
+    ])
+
+
+def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequence[Dict[str, Any]]) -> str:
+    titre = passe["destinataire"] + (f" — {passe['sous_passe']}" if passe.get("sous_passe") else "")
+    lignes = [
+        f"{MARQUEUR_PASSE} {numero}/{total}: {titre}",
+        "The WBS is produced in several calls; code assembles them. The design elements already have "
+        "their tasks (list above). This call produces the cross-cutting work of ONE recipient for the "
+        "WHOLE design.",
+        f"- Recipient: {passe['destinataire']} — every task has \"assigned_agent\": \"{passe['destinataire']}\".",
+        f"- Scope: {passe['perimetre']}.",
+        f"- Expected task_type values: {', '.join(passe['types']) or 'any type of the TASK TYPES table that fits the scope'}.",
+        f"- {passe['consigne']}",
+        "- Be EXHAUSTIVE within this scope — one task per real unit of work, nothing summarized. Do NOT "
+        "repeat a task already listed.",
+        f"- Output the WBS JSON schema above (`phases` with `tasks`), with phases of your own for this work. "
+        f"Task ids: {passe['prefixe']}-001, {passe['prefixe']}-002, ... `dependencies` may cite ids of this "
+        "call AND the global ids (TASK-NNN) of the tasks listed above.",
+        "- General rules 4, 5, 8, 9 and 10 (global counts and percentages) apply to the assembled WBS, not "
+        "to this call: ignore them here. Omit `resource_allocation` (computed by code).",
+    ]
+    if deja_passes:
+        lignes += ["", "Tasks already produced by the previous recipient passes (do not repeat them):",
+                   resume_taches(deja_passes)]
+    lignes += ["", wbs_decoupe.MARQUEUR_ELEMENTS]
+    lignes += [f"- `{n}` ({lib})" for lib, n in passe["elements"]] or ["(none: see the scope)"]
+    lignes += [wbs_decoupe.MARQUEUR_FIN]
+    return "\n".join(lignes)
+
+
+def bloc_complement_transverse(manque: Dict[str, List[str]]) -> str:
+    consignes = {
+        "test_unit": "one test_unit task (assigned_agent Elena) naming EACH of these Apex classes/triggers "
+                     "with its exact API name",
+        "deploiement": "for EACH of these BUILD phases, the missing deploy_execute / deploy_validate tasks "
+                       "(assigned_agent Jordan) with `\"target_build_phase\": <phase number>`",
+        "socle": "one task of EACH of these task types (assigned_agent Jordan)",
+        "reprise_donnees": "the data migration tasks (assigned_agent Aisha) for the migration the design describes",
+        "documentation": "one task of EACH of these task types (assigned_agent Lucas)",
+    }
+    lignes = [
+        MARQUEUR_COMPLEMENT_TRANSVERSE,
+        "The assembled WBS is still missing the cross-cutting work below. Produce tasks ONLY for it, with "
+        "full implementation_spec, in the WBS JSON schema above (`phases` with `tasks`). Task ids: CT-001, "
+        "CT-002, ... `dependencies` may cite ids of this call and the global ids (TASK-NNN) listed above.",
+        "", wbs_decoupe.MARQUEUR_ELEMENTS,
+    ]
+    for cle, v in manque.items():
+        lignes.append(f"- {consignes.get(cle, cle)}: {'; '.join(v)}")
+    lignes.append(wbs_decoupe.MARQUEUR_FIN)
+    return "\n".join(lignes)
+
+
+def libelle_manque(manque: Dict[str, List[str]]) -> str:
+    return "; ".join(f"{c} : {', '.join(v)}" for c, v in manque.items())
+
+
+def separer_transverse(lots: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Lots de conception d'un côté, lot `transverse` de `wbs_decoupe.decouper` de l'autre (ses
+    sections et ses écarts deviennent le contexte commun des passes). Le lot transverse ne
+    porte jamais d'élément inventorié (aucune spec d'élément ne vise ce groupe)."""
+    conception = [l for l in lots if l["groupe"] != "transverse"]
+    transverse = [l for l in lots if l["groupe"] == "transverse"]
+    if any(l["elements"] for l in transverse):
+        raise wbs_decoupe.WbsIncompletError("lot transverse avec des éléments inventoriés : découpage incohérent")
+    return conception, (transverse[0] if transverse else None)

@@ -29,6 +29,7 @@ from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
+from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
 from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
@@ -419,40 +420,6 @@ def get_wbs_prompt(gap_analysis: str, project_constraints: str = "", architectur
 
 
 # WBS en passes par destinataire (decision de Sam du 28/11/2026).
-WBS_SQUELETTE_ADDENDUM = """
-
-## PASS MODE — SKELETON ONLY (overrides the OUTPUT FORMAT above)
-This WBS is produced in several passes: this first pass, then one pass per recipient in BUILD order.
-In THIS pass output ONLY the plan skeleton, as strict JSON:
-{"artifact_id": "WBS-001", "title": "...", "phases": [{"id": "PHASE-01", "name": "...", "duration_weeks": 2,
-"entry_criteria": "...", "exit_criteria": "...", "tasks": []}], "milestones": [...], "risks_and_mitigations": [...]}
-Phases follow the BUILD order: environments and delivery pipeline, data model, Apex business logic, UI components,
-automation, security and sharing, data migration, testing and acceptance, training and go-live (merge or split
-phases as the project requires). Every phase has "tasks": []. Do NOT write any task, resource_allocation or
-critical_path: they are computed after all passes.
-"""
-
-WBS_LOT_ADDENDUM = """
-
-## PASS MODE — TASKS FOR {destinataire} ONLY (overrides the OUTPUT FORMAT above)
-Pass {numero}/{total}. Recipient: {destinataire}. Scope of this pass: {perimetre}.
-Expected task_type values: {types}.
-
-Plan skeleton — assign every task to one of these phase ids:
-{phases}
-
-Tasks already produced by previous passes (id | recipient | type | phase | name). Do NOT repeat them;
-reference their ids in "dependencies" when your tasks depend on them:
-{deja}
-
-This list is the team's actual work plan in the Team edition: be EXHAUSTIVE for {destinataire} within this
-scope — one task per real unit of work, nothing summarized or merged. Output ONLY strict JSON:
-{{"tasks": [ {{ ...same task fields as the schema above..., "phase_id": "PHASE-0x" }} ]}}
-with ids "{prefixe}-001", "{prefixe}-002", ... and "assigned_agent": "{destinataire}".
-If {destinataire} has no task in this scope, output {{"tasks": []}}.
-"""
-
-
 # ============================================================================
 # MODE FIX_GAPS - Revision de solution pour corriger les gaps de couverture
 # ============================================================================
@@ -609,7 +576,7 @@ class SolutionArchitectAgent(BaseAgent):
     agent_type = 'architect'
     display_name = 'Marcus (Solution Architect)'
 
-    VALID_MODES = ("design", "as_is", "gap", "wbs", "wbs_squelette", "wbs_lot", "fix_gaps", "patch", "answer_question")
+    VALID_MODES = ("design", "as_is", "gap", "wbs", "fix_gaps", "patch", "answer_question")
 
     def run(self, task_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -687,14 +654,10 @@ class SolutionArchitectAgent(BaseAgent):
         # Atelier 28/11 (exec. 19, Opus 5.5) : les 2 appels « design » etaient coupes a 64 000 jetons
         # (STREAM-001), conception tronquee → couverture Emma 77,1. Opus / Sonnet 5.5 acceptent
         # 128 000 jetons de sortie (GET /v1/models) ; le streaming evite le delai non-streaming.
-        max_out = 128000 if mode in ('design', 'wbs', 'wbs_lot', 'fix_gaps', 'gap', 'patch') else 16000
-        if mode == 'wbs_squelette':
-            max_out = 32000
-        # 29/11/2026 (Sam) : WBS par destinataire sur le modele « worker » (Sonnet en profil cloud).
+        max_out = 128000 if mode in ('design', 'wbs', 'fix_gaps', 'gap', 'patch') else 16000
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
             prompt, system_prompt, max_tokens=max_out, temperature=0.4,
             execution_id=execution_id,
-            force_tier="worker" if mode in ('wbs_squelette', 'wbs_lot') else None,
         )
 
         execution_time = time.time() - start_time
@@ -831,7 +794,24 @@ class SolutionArchitectAgent(BaseAgent):
         )
         return f"{base}\n\n{wbs_decoupe.bloc_index(conception)}\n\n{bloc}"
 
+    def _prompt_passe_wbs(self, transverse: Optional[dict], constraints: str, conception: dict,
+                          commun: str, bloc: str) -> str:
+        """Mission WBS : prompt d'une passe par destinataire. Partie commune à toutes les passes
+        (schéma, sections transverses de la conception, écarts transverses, index, tâches des
+        lots) puis MARQUEUR_CACHE, puis la consigne de la passe (seule partie variable)."""
+        compact = {"ensure_ascii": False, "separators": (",", ":")}
+        base = get_wbs_prompt(
+            json.dumps({"gaps": (transverse or {}).get("gaps", [])}, **compact),
+            constraints,
+            architecture_context=json.dumps((transverse or {}).get("contexte", {}), **compact),
+        )
+        return (f"{base}\n\n{wbs_decoupe.bloc_index(conception)}\n\n{commun}"
+                f"{MARQUEUR_CACHE}{bloc}")
+
     def _executer_wbs_par_lots(self, input_data: dict, execution_id: int, project_id: int) -> Dict[str, Any]:
+        """F1.1(a) + mission WBS (07/12) : lots de sections pour les éléments de conception
+        (contrôle des 5 catégories), puis passes par destinataire pour le transverse (contrôle
+        transverse). Chaque contrôle : un seul appel de complément, puis WbsIncompletError."""
         start_time = time.time()
         conception = input_data.get('architecture') or {}
         gaps_entree = input_data.get('gaps', {})
@@ -840,10 +820,11 @@ class SolutionArchitectAgent(BaseAgent):
         cumul = {"tokens_used": 0, "input_tokens": 0, "cost_usd": 0.0, "model": "", "provider": ""}
 
         inv = wbs_decoupe.inventaire(conception)
-        lots = wbs_decoupe.decouper(conception, gaps)
-        logger.info(f"[F1.1a] WBS en {len(lots)} lots ; éléments à couvrir : "
-                    f"{ {c: len(v) for c, v in inv.items()} }")
+        lots, transverse = wbs_par_destinataire.separer_transverse(wbs_decoupe.decouper(conception, gaps))
+        logger.info(f"[F1.1a] WBS en {len(lots)} lots de conception + passes par destinataire ; "
+                    f"éléments à couvrir : { {c: len(v) for c, v in inv.items()} }")
 
+        # 1. Lots de conception (inchangés), contrôle des 5 catégories.
         parties, bilan_lots, reprises = [], [], []
         for i, lot in enumerate(lots, 1):
             bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
@@ -872,6 +853,51 @@ class SolutionArchitectAgent(BaseAgent):
                 "WBS incomplet après un appel de complément ; éléments de la conception sans tâche : "
                 + "; ".join(f"{c} : {', '.join(v)}" for c, v in manque.items()))
 
+        # 2. Passes par destinataire (transverse), dans l'ordre du BUILD. Les parties à partir
+        #    d'ici peuvent citer les ids globaux des tâches déjà assemblées.
+        debut_passes = len(parties)
+        wbs_lots = wbs
+        commun = wbs_par_destinataire.bloc_commun(wbs_lots)
+        plan = wbs_par_destinataire.plan_passes(conception, wbs_lots)
+        bilan_passes = []
+        for k, passe in enumerate(plan, 1):
+            deja = wbs_par_destinataire.taches(wbs)[len(wbs_par_destinataire.taches(wbs_lots)):]
+            bloc = wbs_par_destinataire.bloc_passe(k, len(plan), passe, deja)
+            partie = self._lot_wbs_lisible(
+                f"passe_{k}_{passe['destinataire']}",
+                self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
+                execution_id, cumul, reprises)
+            parties.append(partie)
+            wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
+            n = sum(len(p.get("tasks") or []) for p in partie["phases"] if isinstance(p, dict))
+            bilan_passes.append({"passe": k, "destinataire": passe["destinataire"],
+                                 "sous_passe": passe.get("sous_passe"), "elements": len(passe["elements"]),
+                                 "taches": n})
+            logger.info(f"[WBS] Passe {k}/{len(plan)} ({passe['destinataire']}"
+                        f"{' — ' + passe['sous_passe'] if passe.get('sous_passe') else ''}) : {n} tâches")
+
+        # 3. Contrôle transverse par script ; un seul complément, puis arrêt nommé.
+        attendus_t = wbs_par_destinataire.attendus_transverse(wbs, conception)
+        manque_t = wbs_par_destinataire.controle_transverse(wbs, conception)
+        complement_t = False
+        if manque_t:
+            logger.warning(f"[WBS] transverse incomplet : {manque_t} — appel de complément")
+            partie_c = self._lot_wbs_lisible(
+                "complement_transverse",
+                self._prompt_passe_wbs(transverse, constraints, conception,
+                                       wbs_par_destinataire.bloc_commun(wbs),
+                                       wbs_par_destinataire.bloc_complement_transverse(manque_t)),
+                execution_id, cumul, reprises)
+            parties.append(partie_c)
+            wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
+            manque_t = wbs_par_destinataire.controle_transverse(wbs, conception)
+            complement_t = True
+        if manque_t:
+            raise wbs_decoupe.WbsIncompletError(
+                "WBS transverse incomplet après un appel de complément : "
+                + wbs_par_destinataire.libelle_manque(manque_t))
+        manque = wbs_decoupe.elements_manquants(wbs, inv)  # les passes n'ôtent rien : revérifié
+
         n_taches = sum(len(p["tasks"]) for p in wbs["phases"])
         execution_time = time.time() - start_time
         logger.info(f"[F1.1a] WBS complet : {n_taches} tâches, {len(wbs['phases'])} phases, "
@@ -895,11 +921,18 @@ class SolutionArchitectAgent(BaseAgent):
                 "execution_time_seconds": round(execution_time, 2),
                 "appels": len(parties) + len(reprises),
                 "lots": bilan_lots,
+                "passes": bilan_passes,
+                "complements": int(complement_fait) + int(complement_t),
                 "reprises": reprises,
                 "controle_completude": {
                     "attendus": {c: len(v) for c, v in inv.items()},
                     "manquants": manque,
                     "complement": complement_fait,
+                },
+                "controle_transverse": {
+                    "attendus": attendus_t,
+                    "manquants": manque_t,
+                    "complement": complement_t,
                 },
                 "generated_at": datetime.now().isoformat(),
             },
@@ -958,29 +991,6 @@ class SolutionArchitectAgent(BaseAgent):
             architecture = input_data.get('architecture', {})
             architecture_str = json.dumps(architecture, indent=2) if architecture else ""
             prompt = get_wbs_prompt(gap_analysis, constraints, architecture_context=architecture_str)
-            return prompt, "work_breakdown_structure", "WBS"
-
-        elif mode in ('wbs_squelette', 'wbs_lot'):
-            # Decision de Sam du 28/11 : WBS exhaustif produit en passes par destinataire
-            # (app/services/wbs_par_destinataire.py). Le prompt WBS complet reste la base
-            # (schema des taches, types, regles d'affectation) ; un ajout final restreint la passe.
-            gap_analysis = json.dumps(input_data.get('gaps', {}), indent=2)
-            architecture = input_data.get('architecture', {})
-            architecture_str = json.dumps(architecture, indent=2) if architecture else ""
-            prompt = get_wbs_prompt(gap_analysis, input_data.get('constraints', ''),
-                                    architecture_context=architecture_str)
-            # 29/11/2026 : partie commune a toutes les passes (squelette + lots) mise en cache 1 h
-            # chez Anthropic ; seul l'ajout de la passe varie (MARQUEUR_CACHE, llm_router_service).
-            prompt += MARQUEUR_CACHE
-            if mode == 'wbs_squelette':
-                prompt += WBS_SQUELETTE_ADDENDUM
-            else:
-                p = input_data.get('wbs_passe', {})
-                types = ", ".join(p.get('types') or []) or "any type from the TASK TYPES table that fits the scope"
-                prompt += WBS_LOT_ADDENDUM.format(
-                    numero=p.get('numero'), total=p.get('total'), destinataire=p.get('destinataire'),
-                    prefixe=p.get('prefixe'), perimetre=p.get('perimetre'), types=types,
-                    phases=p.get('phases') or "(no skeleton)", deja=p.get('deja_produites') or "(none)")
             return prompt, "work_breakdown_structure", "WBS"
 
         elif mode == 'fix_gaps':
