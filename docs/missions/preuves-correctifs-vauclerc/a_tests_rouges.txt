@@ -1,0 +1,40 @@
+        assert sortie["success"] is True, sortie.get("error")
+>       assert sortie["content"] == attendu, "le livrable doit être l'objet analysé, pas la réponse brute"
+E       AssertionError: le livrable doit être l'objet analysé, pas la réponse brute
+E       assert {'raw_markdow... }\n}\n```\n'} == {'artifact_id...e__c']}], ...}
+tests/test_vauclerc_a_sorties_json.py:66: AssertionError
+        assert sortie["success"] is True, sortie.get("error")
+>       assert sortie["content"] == attendu, "le livrable doit être l'objet analysé, pas la réponse brute"
+E       AssertionError: le livrable doit être l'objet analysé, pas la réponse brute
+E       assert {'raw_markdow... }\n}\n```\n'} == {'artifact_id...ng MARQUE-9'}}
+tests/test_vauclerc_a_sorties_json.py:66: AssertionError
+>       assert sortie["success"] is False, "un JSON illisible ne doit pas devenir un livrable"
+E       AssertionError: un JSON illisible ne doit pas devenir un livrable
+E       assert True is False
+tests/test_vauclerc_a_sorties_json.py:73: AssertionError
+>       assert sortie["success"] is False, "un JSON illisible ne doit pas devenir un livrable"
+E       AssertionError: un JSON illisible ne doit pas devenir un livrable
+E       assert True is False
+tests/test_vauclerc_a_sorties_json.py:73: AssertionError
+>       assert sortie["success"] is False, "un JSON illisible ne doit pas devenir un livrable"
+E       AssertionError: un JSON illisible ne doit pas devenir un livrable
+E       assert True is False
+tests/test_vauclerc_a_sorties_json.py:73: AssertionError
+>       assert sortie["success"] is True and sortie["content"] == {"artifact_id": "NU"}
+E       assert (True is True and {'raw_markdow...t_id": "NU"}'} == {'artifact_id': 'NU'}
+tests/test_vauclerc_a_sorties_json.py:81: AssertionError
+>       assert sortie["success"] is True and sortie["content"] == {"artifact_id": "NU"}
+E       assert (True is True and {'raw_markdow...t_id": "NU"}'} == {'artifact_id': 'NU'}
+tests/test_vauclerc_a_sorties_json.py:81: AssertionError
+>       from app.services.sortie_json import lire_sortie_json, SortieIllisibleError
+E       ModuleNotFoundError: No module named 'app.services.sortie_json'
+tests/test_vauclerc_a_sorties_json.py:85: ModuleNotFoundError
+>       assert "MARQUE-12-7" in _sous_section(html, "sub-12-7")
+E       assert 'MARQUE-12-7' in "id='sub-12-7' class='sec-h2'><span>12.7 Stratégie de test</span></h2>\n<table class='tbl tbl-kv'>\n<tbody>\n</tbody></table>\n"
+tests/test_vauclerc_a_sorties_json.py:133: AssertionError
+>       assert '"testing_strategy"' in texte, "12.7 lit testing_strategy : le prompt doit la demander"
+E       AssertionError: 12.7 lit testing_strategy : le prompt doit la demander
+E       assert '"testing_strategy"' in '# DEVOPS & DEPLOYMENT SPECIFICATIONS\n\nYou are **Jordan**, a Salesforce DevOps Engineer creating the **Deployment & ...--\n\n**Parse the input. Create deployment specs using the ACTUAL architecture components. Output ONLY valid JSON.**\n'
+tests/test_vauclerc_a_sorties_json.py:149: AssertionError
+FAILED tests/test_vauclerc_a_sorties_json.py::test_le_json_entre_balises_est_analyse[jordan-attendu0]
+FAILED tests/test_vauclerc_a_sorties_json.py::test_le_json_entre_balises_est_analyse[aisha-attendu1]

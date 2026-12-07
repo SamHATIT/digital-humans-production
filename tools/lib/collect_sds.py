@@ -715,6 +715,21 @@ def _parse_raw_markdown_json(md: str) -> tuple[dict, str | None]:
     return {}, "unrecoverable"
 
 
+def _contenu_expert(payload: Any) -> tuple[dict, str | None]:
+    """Contenu d'un livrable d'expert, sous ses deux formes (correctifs Vauclerc, lot A).
+
+    - forme analysée (Aisha, Jordan et Lucas depuis le lot A) : l'objet JSON lui-même ;
+    - forme ancienne (livrables déjà en base, Elena) : `{"raw_markdown": "```json …```"}`,
+      relue par le parser tolérant.
+    """
+    if not isinstance(payload, dict) or not payload:
+        return {}, "empty"
+    md = payload.get("raw_markdown")
+    if isinstance(md, str):
+        return _parse_raw_markdown_json(md)
+    return payload, None
+
+
 # ─── 9. Data Migration (sec-9) ─────────────────────────────────────────────
 def collect_data_migration(execution_id: int) -> dict[str, Any]:
     """Recupere data_data_specifications (Aisha).
@@ -736,8 +751,7 @@ def collect_data_migration(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "data_data_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "data_assessment": data.get("data_assessment", {}) or {},
         "migration_strategy": data.get("migration_strategy", {}) or {},
@@ -801,8 +815,7 @@ def collect_test_strategy(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "qa_qa_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "test_strategy": data.get("test_strategy", {}) or {},
         "traceability_matrix": data.get("traceability_matrix", []) or [],
@@ -835,8 +848,7 @@ def collect_devops(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "devops_devops_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "environment_strategy": data.get("environment_strategy", {}) or {},
         "metadata_inventory": data.get("metadata_inventory", []) or [],

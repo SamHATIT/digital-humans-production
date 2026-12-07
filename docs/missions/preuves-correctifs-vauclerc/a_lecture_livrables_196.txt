@@ -1,0 +1,4 @@
+1226 aisha  : analysé, 10 clés : artifact_id, title, hypotheses_et_points_a_confirmer, data_assessment, migration_strategy, field_mapping, data_cleansing_rules, validation_plan, rollback_strategy, integration_specs
+1228 elena  : analysé, 9 clés : artifact_id, title, input_limitations, test_strategy, traceability_matrix, test_cases, test_data_strategy, automation_plan, risk_assessment
+1229 jordan : ÉCHEC DIT — Réponse de jordan illisible (JSON) : Expecting ',' delimiter (ligne 196, colonne 6) sur 16816 caractères
+1227 lucas  : ÉCHEC DIT — Réponse de lucas illisible (JSON) : Expecting ',' delimiter (ligne 446, colonne 6) sur 34576 caractères

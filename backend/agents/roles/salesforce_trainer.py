@@ -16,6 +16,7 @@ from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import entree_bornee  # Mission F1 — F1.2
+from app.services.sortie_json import lire_sortie_json  # Correctifs Vauclerc — lot A
 logger = logging.getLogger(__name__)
 
 # LLM imports - clean imports for direct import mode
@@ -306,15 +307,13 @@ class TrainerAgent(BaseAgent):
         )
 
     def _parse_response(self, content: str) -> Any:
-        """Parse JSON from LLM response, stripping code fences if present."""
-        try:
-            if '```json' in content:
-                content = content.split('```json')[1].split('```')[0]
-            elif '```' in content:
-                content = content.split('```')[1].split('```')[0]
-            return json.loads(content.strip())
-        except json.JSONDecodeError:
-            return {"raw_content": content, "parse_error": True}
+        """Objet JSON de la réponse (fonction commune, correctifs Vauclerc lot A).
+
+        Avant : un échec d'analyse était rangé `{"raw_content", "parse_error": True}` et la
+        section 10 du SDS sortait vide sans le dire. Désormais `SortieIllisibleError` remonte :
+        `run()` rend `success: False` avec la cause, l'orchestrateur trace l'échec.
+        """
+        return lire_sortie_json(content, "lucas")
 
     def _log_interaction(
         self,

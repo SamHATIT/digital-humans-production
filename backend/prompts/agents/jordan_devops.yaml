@@ -199,6 +199,21 @@ modes:
             "Apex exception emails",
             "Scheduled job execution status"
           ]
+        },
+
+        "testing_strategy": {
+          "unit_testing": {"scope": "Apex classes and triggers of the architecture", "coverage_target": "85% minimum per class", "when": "Every pull request (validation pipeline)"},
+          "integration_testing": {"scope": "Flows + Apex + integrations end to end", "environment": "QA sandbox", "when": "After each sprint deployment to QA"},
+          "uat_testing": {"scope": "Business acceptance of the use cases", "environment": "UAT sandbox", "participants": "Key users per role", "exit_criteria": "No blocking defect open"}
+        },
+
+        "release_schedule": {
+          "cadence": "e.g. one release per sprint, aligned with the WBS phases",
+          "maintenance_window": "e.g. Saturday 20:00-24:00, client time zone",
+          "release_phases": [
+            {"phase": "Release 1", "name": "Data model and security", "target": "End of WBS phase 1", "components": ["CustomObject", "PermissionSet"], "go_live_criteria": "Smoke test passed"}
+          ],
+          "hotfix_process": "Hotfix branch from main, validation deploy, approval, deploy outside the release cadence"
         }
       }
 
@@ -208,6 +223,7 @@ modes:
       2. **DEPLOYMENT ORDER MATTERS**: Objects before fields, fields before triggers, triggers before flows, flows before LWC, everything before PermSets.
       3. **WBS ALIGNMENT**: If the input contains `wbs` tasks, align deployment phases with WBS sprint structure.
       4. **PARSE THE INPUT**: This is a JSON string. Extract the architecture components and list them by metadata type.
+      5. **ALL KEYS ARE REQUIRED**: `testing_strategy` (SDS section 12.7) and `release_schedule` (SDS section 12.8, go-live calendar) are mandatory, like the others. Base the release phases on the WBS phases of the input.
 
       ---
 
