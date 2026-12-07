@@ -170,7 +170,8 @@ max_tokens:
 # tâche (ex. un serveur RTX à la place de Bolt) se fait ICI, sans toucher au code :
 # le fournisseur doit être déclaré dans `providers` (contrôlé au démarrage).
 #
-# Options : fournisseur (obligatoire), repli (facultatif), motif (texte libre).
+# Options : fournisseur (obligatoire), repli (facultatif), motif (texte libre),
+# plafond_sortie (facultatif : {lot: jetons, passe: jetons}, lu par le WBS de Marcus).
 # Sans `repli`, un échec du fournisseur remonte tel quel (la chaîne de repli du
 # profil n'est PAS utilisée pour une tâche routée). Avec `repli`, le repli est
 # annoncé : `degraded` (motif repli_tache) sur l'exécution, journal, avis_repli.
@@ -182,6 +183,14 @@ routage_par_tache:
       Décision de Sam du 06/12 : WBS en local, découpé par lots, « je préfère lent
       et bien ». Aucun repli : un WBS sur Sonnet coûterait 4 à 13 $ (F3 §3), ce
       n'est pas un choix à faire en silence.
+    # Mission WBS, complément reprise (décision de Sam du 07/12) : plafond de jetons de sortie
+    # PAR APPEL. Un appel coupé est rejoué une fois, puis le WBS s'arrête. Mesures (sorties
+    # lisibles des rejeux de 196 sur Bolt, 06-07/12) : lot le plus gros 49 711 (lot 3, essai 1),
+    # passe la plus grosse 19 902 (essai 3). Passe : ~2 × 19 902. Lot : 64 000 inchangé (2 × 49 711
+    # dépasserait le plafond antérieur ; une boucle de lot reste coupée à 64 000).
+    plafond_sortie:
+      lot: 64000      # lots de conception et leur complément
+      passe: 40000    # passes par destinataire, sous-passes, complément transverse
 
 profiles:
 

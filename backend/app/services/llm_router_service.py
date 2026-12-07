@@ -806,7 +806,9 @@ class LLMRouterService:
     # G2 — routage par tâche
     # ------------------------------------------------------------------
 
-    CLES_REGLE_TACHE = frozenset({"fournisseur", "repli", "motif"})
+    CLES_REGLE_TACHE = frozenset({"fournisseur", "repli", "motif", "plafond_sortie"})
+    #: Mission WBS, complément reprise (07/12) : plafond de jetons de sortie par genre d'appel.
+    GENRES_PLAFOND_SORTIE = frozenset({"lot", "passe"})
 
     @staticmethod
     def cle_tache(agent_type: Optional[str], tache: Optional[str]) -> Optional[str]:
@@ -852,6 +854,33 @@ class LLMRouterService:
                 if conf is None or modele not in (conf.get("models") or {}):
                     raise ValueError(f"routage_par_tache[{cle!r}] : {role} {fournisseur!r} non "
                                      f"enregistré par le routeur (providers du YAML)")
+            if "plafond_sortie" in regle:
+                self._valider_plafond_sortie(cle, regle["plafond_sortie"])
+
+    def _valider_plafond_sortie(self, cle: str, plafond: Any) -> None:
+        """`plafond_sortie` : {genre: entier > 0} pour chaque genre de GENRES_PLAFOND_SORTIE, rien
+        d'autre. Une valeur illisible arrête le démarrage : elle ne doit pas être devinée."""
+        prefixe = f"routage_par_tache[{cle!r}].plafond_sortie : "
+        if not isinstance(plafond, dict):
+            raise ValueError(prefixe + f"dictionnaire {{genre: jetons}} attendu, reçu {plafond!r}")
+        if set(plafond) != self.GENRES_PLAFOND_SORTIE:
+            raise ValueError(prefixe + f"genres attendus {sorted(self.GENRES_PLAFOND_SORTIE)}, "
+                             f"reçus {sorted(map(str, plafond))}")
+        for genre, valeur in plafond.items():
+            if isinstance(valeur, bool) or not isinstance(valeur, int) or valeur <= 0:
+                raise ValueError(prefixe + f"{genre} = {valeur!r} : entier positif de jetons attendu")
+
+    def plafond_sortie(self, cle: str, genre: str) -> int:
+        """Plafond de jetons de sortie d'un appel de la tâche `cle` (ex. « marcus/wbs ») pour le
+        genre `genre`. Absent ou illisible : ValueError (aucune valeur par défaut, règle 6)."""
+        regle = (self.config.get("routage_par_tache") or {}).get(cle) or {}
+        if "plafond_sortie" not in regle:
+            raise ValueError(f"routage_par_tache[{cle!r}].plafond_sortie absent de llm_routing.yaml : "
+                             "le plafond de sortie de chaque appel n'est pas deviné")
+        self._valider_plafond_sortie(cle, regle["plafond_sortie"])
+        if genre not in regle["plafond_sortie"]:
+            raise ValueError(f"routage_par_tache[{cle!r}].plafond_sortie : genre {genre!r} inconnu")
+        return int(regle["plafond_sortie"][genre])
 
     def get_transport_timeout_for_agent(self, agent_type: str, tache: Optional[str] = None) -> int:
         """Delai de lecture (s) du fournisseur sur lequel l'agent est route.

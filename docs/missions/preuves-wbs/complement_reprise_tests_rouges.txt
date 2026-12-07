@@ -1,0 +1,15 @@
+FAILED tests/test_wbs_passes.py::test_marcus_passe_tronquee_deux_fois_arrete_le_wbs
+FAILED tests/test_wbs_passes.py::test_lot_coupe_puis_reussi_une_reprise_comptee
+FAILED tests/test_wbs_passes.py::test_passe_coupee_puis_reussie - AssertionEr...
+FAILED tests/test_wbs_passes.py::test_une_seule_reprise_par_appel_toutes_causes
+FAILED tests/test_wbs_passes.py::test_plafond_de_sortie_lu_dans_la_config - K...
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[valeur0]
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[valeur1]
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[valeur2]
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[valeur3]
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[40000]
+FAILED tests/test_wbs_passes.py::test_plafond_illisible_refuse_au_demarrage[valeur5]
+FAILED tests/test_wbs_passes.py::test_plafond_valide_accepte_au_demarrage - V...
+FAILED tests/test_wbs_passes.py::test_plafond_absent_refuse_a_l_appel - KeyEr...
+FAILED tests/test_f1_1a_wbs_decoupe.py::test_wbs_s_arrete_au_premier_lot_tronque_deux_fois
+14 failed, 51 passed in 5.86s

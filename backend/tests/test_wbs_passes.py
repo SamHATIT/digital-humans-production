@@ -231,12 +231,15 @@ class FauxLLMPasses:
                  jordan_dans_lot=()):
         self.prompts, self.oublier, self.oublier_c = [], set(oublier), oublier_au_complement
         self.tronquer_au = tronquer_au
+        self.max_tokens = []
         self.jordan_en_trop = list(jordan_en_trop)    # tâches en trop, par appel de la passe Jordan
         self.jordan_dans_lot = set(jordan_dans_lot)   # rangs d'appel où un lot rend une tâche Jordan
 
     def __call__(self, prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
         self.prompts.append(prompt)
-        if self.tronquer_au == len(self.prompts):
+        coupes = self.tronquer_au if isinstance(self.tronquer_au, (set, list, tuple)) else {self.tronquer_au}
+        self.max_tokens.append(max_tokens)
+        if len(self.prompts) in coupes:
             troncature.signaler({"agent_type": "architect", "max_tokens": max_tokens,
                                  "stop_reason": "max_tokens", "model": "faux"})
         bloc = prompt.split(wd.MARQUEUR_ELEMENTS, 1)[1].split(wd.MARQUEUR_FIN, 1)[0]
@@ -347,14 +350,15 @@ def test_marcus_test_unit_manquant_nomme_dans_l_erreur(architecte, donnees, monk
     assert not res["success"] and "test_unit" in res["error"] and "EmailMessageTrigger" in res["error"]
 
 
-def test_marcus_passe_tronquee_arrete_le_wbs(architecte, donnees, monkeypatch):
+def test_marcus_passe_tronquee_deux_fois_arrete_le_wbs(architecte, donnees, monkeypatch):
     n_lots, _ = _passes_attendues(donnees)
-    faux = FauxLLMPasses(tronquer_au=n_lots + 2)
+    faux = FauxLLMPasses(tronquer_au={n_lots + 2, n_lots + 3})
     with troncature.registre() as reg:
         res = _lancer(architecte, donnees, faux, monkeypatch)
-    assert not res["success"] and "SortieTronqueeError" in res["error"]
-    assert len(faux.prompts) == n_lots + 2, "aucune passe appelée après une troncature"
-    assert len(reg) == 1
+    assert not res["success"] and "WbsIncompletError" in res["error"]
+    assert "p2" in res["error"] and "coupée" in res["error"], "l'appel coupé est nommé"
+    assert len(faux.prompts) == n_lots + 3, "aucune passe appelée après la seconde coupure"
+    assert len(reg) == 2
 
 
 def test_modes_morts_retires():
@@ -523,3 +527,93 @@ def test_marcus_plafond_depasse_en_fin_arret_sans_complement(architecte, donnees
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert not res["success"] and "plafond_jordan" in res["error"]
     assert len(faux.prompts) == n_lots + n_passes, "aucun complément pour un plafond dépassé"
+
+
+# ── Complément reprise (décision de Sam, 07/12) : une reprise unique d'un appel coupé ──
+
+def test_lot_coupe_puis_reussi_une_reprise_comptee(architecte, donnees, monkeypatch):
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMPasses(tronquer_au={2})
+    with troncature.registre() as reg:
+        res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert len(faux.prompts) == n_lots + n_passes + 1
+    assert faux.prompts[2] == faux.prompts[1], "la reprise rejoue la même entrée"
+    rep = res["metadata"]["reprises"]
+    assert len(rep) == 1 and rep[0]["lot"] == "2" and "coupée" in rep[0]["cause"]
+    assert res["metadata"]["appels"] == n_lots + n_passes + 1
+    assert reg == [], "coupure rattrapée : rien ne remonte à l'orchestrateur (pas d'arrêt F1.1)"
+
+
+def test_passe_coupee_puis_reussie(architecte, donnees, monkeypatch):
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMPasses(tronquer_au={n_lots + 1})
+    with troncature.registre() as reg:
+        res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert res["metadata"]["reprises"][0]["lot"] == "p1" and reg == []
+
+
+def test_une_seule_reprise_par_appel_toutes_causes(architecte, donnees, monkeypatch):
+    """Coupé puis illisible : la reprise unique est consommée, arrêt nommé."""
+    n_lots, _ = _passes_attendues(donnees)
+    faux = FauxLLMPasses(tronquer_au={2})
+    orig = faux.__call__
+
+    def appel(prompt, *a, **k):
+        r = orig(prompt, *a, **k)
+        return ("{ illisible", *r[1:]) if len(faux.prompts) == 3 else r
+    res = _lancer(architecte, donnees, appel, monkeypatch)
+    assert not res["success"] and "WbsIncompletError" in res["error"]
+    assert len(faux.prompts) == 3
+
+
+def test_plafond_de_sortie_lu_dans_la_config(architecte, donnees, monkeypatch):
+    from app.services.llm_router_service import get_llm_router
+    plafonds = get_llm_router().config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"]
+    assert plafonds == {"lot": 64000, "passe": 40000}
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMPasses()
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert faux.max_tokens[:n_lots] == [64000] * n_lots
+    assert faux.max_tokens[n_lots:] == [40000] * n_passes
+    # la valeur suit la config, sans toucher au code
+    monkeypatch.setitem(get_llm_router().config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"], "passe", 12345)
+    faux2 = FauxLLMPasses()
+    assert _lancer(architecte, donnees, faux2, monkeypatch)["success"]
+    assert set(faux2.max_tokens[n_lots:]) == {12345}
+
+
+@pytest.mark.parametrize("valeur", [{"lot": 64000, "passe": "beaucoup"}, {"lot": 0, "passe": 40000},
+                                    {"lot": 64000}, {"lot": 64000, "passe": 40000, "autre": 1}, 40000,
+                                    {"lot": True, "passe": 40000}])
+def test_plafond_illisible_refuse_au_demarrage(valeur):
+    import copy
+    from app.services.llm_router_service import LLMRouterService
+    r = LLMRouterService(profile="cloud")
+    r.config = copy.deepcopy(r.config)
+    r.config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"] = valeur
+    with pytest.raises(ValueError, match=r"\.plafond_sortie : "):
+        r._valider_routage_par_tache()
+
+
+def test_plafond_valide_accepte_au_demarrage():
+    """Contrôle positif : sans lui, le test précédent passerait pour une option simplement inconnue."""
+    import copy
+    from app.services.llm_router_service import LLMRouterService
+    r = LLMRouterService(profile="cloud")
+    r.config = copy.deepcopy(r.config)
+    r.config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"] = {"lot": 50000, "passe": 30000}
+    r._valider_routage_par_tache()
+    assert r.plafond_sortie("marcus/wbs", "passe") == 30000
+
+
+def test_plafond_absent_refuse_a_l_appel(architecte, donnees, monkeypatch):
+    """Contrôle négatif : sans plafond déclaré, le WBS ne devine pas une valeur (règle 6)."""
+    from app.services.llm_router_service import get_llm_router
+    regle = get_llm_router().config["routage_par_tache"]["marcus/wbs"]
+    monkeypatch.delitem(regle, "plafond_sortie")
+    faux = FauxLLMPasses()
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert not res["success"] and "plafond_sortie" in res["error"] and faux.prompts == []

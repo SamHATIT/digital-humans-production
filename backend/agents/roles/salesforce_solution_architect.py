@@ -755,37 +755,62 @@ class SolutionArchitectAgent(BaseAgent):
 
     def _lot_wbs_lisible(self, numero: str, prompt: str, execution_id: int, cumul: dict,
                          reprises: list, destinataire: Optional[str] = None,
-                         plafond: Optional[int] = None, lot: bool = False) -> dict:
-        """G2 (06/12) : un lot au JSON illisible est redemandé UNE fois, avec la cause ; au
-        second échec, arrêt nommé (WbsIncompletError). Décision de Sam : un nouvel essai, oui.
-        Mission WBS (07/12) : pour une passe (`destinataire`), une tâche d'un autre destinataire
-        rend aussi la réponse inutilisable (rejeu 196 : la passe Jordan recopiait le WBS)."""
-        partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
-        cause = self._cause_partie(partie, destinataire, plafond, lot)
+                         plafond: Optional[int] = None, lot: bool = False, genre: str = "lot") -> dict:
+        """UNE reprise par appel du WBS, quelle qu'en soit la cause, puis arrêt nommé
+        (WbsIncompletError) :
+        - G2 (06/12) : JSON illisible → redemandé avec la cause ;
+        - mission WBS (07/12) : passe qui rend les tâches d'un autre destinataire, lot qui rend une
+          tâche Jordan, passe Jordan au-delà du plafond → redemandé avec la cause ;
+        - complément reprise (décision de Sam du 07/12) : sortie coupée à la limite → rejouée avec la
+          MÊME entrée (Bolt s'emballe parfois ; rejouée seule, la passe Aisha finissait en 50-75 s).
+          Une sortie coupée n'est jamais acceptée. Coupure rattrapée : rien ne remonte au registre
+          de l'orchestrateur ; seconde coupure : les deux remontent (arrêt et alerte F1.1).
+        """
+        coupures: list = []
+        partie, cause = self._tentative_wbs(numero, prompt, execution_id, cumul, genre, coupures,
+                                            destinataire, plafond, lot)
         if cause is None:
             return partie
-        logger.warning(f"[G2] WBS lot {numero} illisible ({cause}) : redemandé une fois")
+        logger.warning(f"[WBS] appel {numero} inutilisable ({cause}) : rejoué une fois")
         reprises.append({"lot": numero, "cause": cause})
-        reprise = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER FOR THIS LOT WAS ILLISIBLE (unusable)\n"
-                   f"Cause: {cause}\nAnswer again for the same elements, with ONE complete and valid "
-                   f"JSON object (the WBS schema above, with `phases`), and nothing else.")
-        # Mode journalisé « wbs_lot_<numero>_r » : llm_interactions.agent_mode est un String(20)
-        # (« wbs_lot_complement_reprise » faisait 26 caractères et n'était pas journalisé).
-        partie = self._appel_lot_wbs(f"{numero}_r", reprise, execution_id, cumul)
-        cause2 = self._cause_partie(partie, destinataire, plafond, lot)
+        if coupures:
+            reprise = prompt  # même entrée
+        else:
+            reprise = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER FOR THIS LOT WAS ILLISIBLE (unusable)\n"
+                       f"Cause: {cause}\nAnswer again for the same elements, with ONE complete and valid "
+                       f"JSON object (the WBS schema above, with `phases`), and nothing else.")
+        # Mode journalisé « wbs_lot_<numero>_r » : llm_interactions.agent_mode est un String(20).
+        partie, cause2 = self._tentative_wbs(f"{numero}_r", reprise, execution_id, cumul, genre, coupures,
+                                             destinataire, plafond, lot)
         if cause2 is not None:
+            for info in coupures:   # coupure non rattrapée : l'orchestrateur arrête et alerte (F1.1)
+                troncature.signaler(info)
             raise wbs_decoupe.WbsIncompletError(
-                f"lot {numero} illisible deux fois ({cause} ; puis {cause2}) : le WBS n'est pas assemblé")
+                f"lot {numero} inutilisable deux fois ({cause} ; puis {cause2}) : le WBS n'est pas assemblé")
         return partie
 
-    def _appel_lot_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict) -> dict:
-        """Un appel de lot. Lève SortieTronqueeError dès qu'il a été tronqué."""
-        avant = troncature.nombre_signalees()
+    def _tentative_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict, genre: str,
+                       coupures: list, destinataire: Optional[str], plafond: Optional[int],
+                       lot: bool) -> tuple:
+        """Une tentative, dans un registre de troncatures à elle. Rend (partie, cause | None)."""
+        with troncature.registre() as reg:
+            content = self._appel_lot_wbs(numero, prompt, execution_id, cumul, genre)
+        if reg:
+            coupures.extend(reg)
+            return None, (f"sortie coupée à la limite de {self._plafonds_wbs[genre]} jetons "
+                          f"(stop_reason={reg[0].get('stop_reason')})")
+        partie = _parse_json_content(content)
+        return partie, self._cause_partie(partie, destinataire, plafond, lot)
+
+    def _appel_lot_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict,
+                       genre: str = "lot") -> str:
+        """Un appel du WBS, plafonné par `routage_par_tache.marcus/wbs.plafond_sortie[genre]`.
+        Rend le texte brut ; la coupure est lue dans le registre de troncatures de l'appelant."""
         system_prompt = "You are Marcus, a Salesforce CTA. Generate work_breakdown_structure. Output ONLY valid JSON."
         debut = time.time()
         content, tokens_used, input_tokens, model_used, provider_used, cost_usd = self._call_llm(
-            prompt, system_prompt, max_tokens=64000, temperature=0.4, execution_id=execution_id,
-            tache="wbs",
+            prompt, system_prompt, max_tokens=self._plafonds_wbs[genre], temperature=0.4,
+            execution_id=execution_id, tache="wbs",
         )
         self._log_interaction(
             mode=f"wbs_lot_{numero}", prompt=prompt, content=content, execution_id=execution_id,
@@ -796,10 +821,7 @@ class SolutionArchitectAgent(BaseAgent):
         cumul["input_tokens"] += input_tokens or 0
         cumul["cost_usd"] += cost_usd or 0.0
         cumul["model"], cumul["provider"] = model_used, provider_used
-        if troncature.nombre_signalees() > avant:
-            raise troncature.SortieTronqueeError(
-                f"WBS : le lot {numero} a atteint la limite de sortie ; les lots suivants ne sont pas appelés")
-        return _parse_json_content(content)
+        return content
 
     def _prompt_lot_wbs(self, lot: dict, constraints: str, conception: dict, bloc: str) -> str:
         compact = {"ensure_ascii": False, "separators": (",", ":")}
@@ -834,6 +856,11 @@ class SolutionArchitectAgent(BaseAgent):
         gaps = gaps_entree.get('gaps', []) if isinstance(gaps_entree, dict) else list(gaps_entree or [])
         constraints = input_data.get('constraints', '')
         cumul = {"tokens_used": 0, "input_tokens": 0, "cost_usd": 0.0, "model": "", "provider": ""}
+        # Complément reprise (07/12) : plafonds de sortie lus dans la config AVANT tout appel ;
+        # absents ou illisibles → ValueError, aucun appel (règle 6).
+        from app.services.llm_router_service import get_llm_router
+        routeur = get_llm_router()
+        self._plafonds_wbs = {g: routeur.plafond_sortie("marcus/wbs", g) for g in ("lot", "passe")}
 
         inv = wbs_decoupe.inventaire(conception)
         lots, transverse = wbs_par_destinataire.separer_transverse(wbs_decoupe.decouper(conception, gaps))
@@ -882,7 +909,7 @@ class SolutionArchitectAgent(BaseAgent):
             partie = self._lot_wbs_lisible(
                 f"p{k}",  # mode « wbs_lot_p<k> » (String(20)) ; le destinataire est dans le bilan
                 self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
-                execution_id, cumul, reprises, destinataire=passe["destinataire"],
+                execution_id, cumul, reprises, destinataire=passe["destinataire"], genre="passe",
                 plafond=(wbs_par_destinataire.plafond_jordan(wbs_lots) if passe["destinataire"] == "Jordan"
                          else None))
             parties.append(partie)
@@ -907,7 +934,7 @@ class SolutionArchitectAgent(BaseAgent):
                 self._prompt_passe_wbs(transverse, constraints, conception,
                                        wbs_par_destinataire.bloc_commun(wbs),
                                        wbs_par_destinataire.bloc_complement_transverse(manque_t)),
-                execution_id, cumul, reprises)
+                execution_id, cumul, reprises, genre="passe")
             parties.append(partie_c)
             wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
             manque_t = wbs_par_destinataire.controle_transverse(wbs, conception)

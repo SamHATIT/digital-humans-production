@@ -146,7 +146,7 @@ class FauxLLM:
         if wp.MARQUEUR_PASSE in prompt or wp.MARQUEUR_COMPLEMENT_TRANSVERSE in prompt:
             from tests.test_wbs_passes import FauxLLMPasses
             return FauxLLMPasses()(prompt)
-        if self.tronquer_au == n:
+        if n in (self.tronquer_au if isinstance(self.tronquer_au, (set, list, tuple)) else {self.tronquer_au}):
             troncature.signaler({"agent_type": "architect", "max_tokens": max_tokens,
                                  "stop_reason": "max_tokens", "model": "faux"})
         complement = wd.MARQUEUR_COMPLEMENT in prompt
@@ -221,15 +221,17 @@ def test_wbs_encore_incomplet_apres_complement_echoue(architecte, donnees, monke
     assert len(faux.prompts) == _n_lots(donnees) + 1, "un seul complément, aucune passe ensuite"
 
 
-def test_wbs_s_arrete_au_premier_lot_tronque(architecte, donnees, monkeypatch):
-    faux = FauxLLM(tronquer_au=2)
+def test_wbs_s_arrete_au_premier_lot_tronque_deux_fois(architecte, donnees, monkeypatch):
+    """Décision de Sam du 07/12 (complément reprise) : un lot coupé est rejoué UNE fois ; coupé
+    deux fois, le WBS s'arrête sans appeler la suite. Avant : arrêt dès la première coupure."""
+    faux = FauxLLM(tronquer_au={2, 3})
     monkeypatch.setattr(architecte, "_call_llm", faux)
     with troncature.registre() as reg:
         res = architecte.run({"mode": "wbs", "input_content": _entree(donnees), "execution_id": 196,
                               "project_id": 1})
     assert not res["success"]
-    assert len(faux.prompts) == 2, "aucun lot appelé après une troncature"
-    assert len(reg) == 1
+    assert len(faux.prompts) == 3, "aucun lot appelé après la seconde coupure"
+    assert len(reg) == 2, "les deux coupures remontent au registre de l'orchestrateur (arrêt F1.1)"
 
 
 # ── Orchestrateur : pas de suite sans WBS ───────────────────────────────────
