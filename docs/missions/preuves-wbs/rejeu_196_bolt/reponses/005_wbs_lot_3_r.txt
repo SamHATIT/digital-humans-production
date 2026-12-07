@@ -1,0 +1,825 @@
+{
+  "artifact_id": "WBS-LOT3-001",
+  "title": "Work Breakdown Structure — Lot 3/9 : Automatisation déclarative — Flows, règles de validation, événements et entitlements (1/2)",
+  "phases": [
+    {
+      "id": "PHASE-L3-01",
+      "name": "Flows de création et de suivi de requête (avant et après création)",
+      "duration_weeks": 2,
+      "entry_criteria": "Environnement de développement provisionné, projet SFDX initialisé, modèle de données déployé",
+      "exit_criteria": "DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup et DH_Case_Offer_Priority_Assignment déployés et testés",
+      "tasks": [
+        {
+          "id": "L3-001",
+          "name": "Créer le Flow DH_Case_BeforeInsert_Intake (qualification et routage à la création)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-36"],
+          "uc_refs": ["UC-001-01","UC-002-01","UC-004-01","UC-005-01","UC-005-02","UC-006-01","UC-007-01","UC-007-02","UC-008-01","UC-008-02","UC-009-01","UC-009-02","UC-009-03","UC-010-01","UC-027-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 8,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["Case_Routing_Rule__c","Offer_SLA_Setting__mdt","Support_Queue_Setting__mdt","Case"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_BeforeInsert_Intake",
+            "label": "Requête – Qualification et routage à la création",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Before Save (création uniquement)",
+              "condition": "Aucune condition d'entrée"
+            },
+            "elements_sequence": [
+              {"type":"Decision","label":"Dec_Contact_Deja_Rattache","criteria":"$Record.ContactId IS NOT NULL (Contact_Deja_Present) / $Record.ContactId IS NULL AND $Record.SuppliedEmail IS NOT BLANK (Email_A_Rechercher) / Default"},
+              {"type":"Assignment","label":"Asg_Statut_Unique_Existant","field_assignments":[{"field":"$Record.Contact_Match_Status__c","value":"Unique"}]},
+              {"type":"Get Records","label":"Get_Contacts_Par_Email","object":"Contact","filter":"Email = {!$Record.SuppliedEmail}","fields":["Id","AccountId","Preferred_Language__c"]},
+              {"type":"Assignment","label":"Asg_Compter_Contacts","field_assignments":[{"field":"varContactCount","value":"Count(colContacts)"}]},
+              {"type":"Decision","label":"Dec_Resultat_Rattachement","criteria":"varContactCount = 1 (Un_Seul_Contact) / varContactCount > 1 (Plusieurs_Contacts) / Default"},
+              {"type":"Assignment","label":"Asg_Rattachement_Unique","field_assignments":[{"field":"$Record.ContactId","source":"colContacts[0].Id"},{"field":"$Record.AccountId","source":"colContacts[0].AccountId"},{"field":"$Record.Contact_Match_Status__c","value":"Unique"}]},
+              {"type":"Assignment","label":"Asg_Rattachement_Multiple","field_assignments":[{"field":"$Record.Contact_Match_Status__c","value":"Multiple"}]},
+              {"type":"Assignment","label":"Asg_Rattachement_Aucun","field_assignments":[{"field":"$Record.Contact_Match_Status__c","value":"Aucun"}]},
+              {"type":"Get Records","label":"Get_Contact_Langue","object":"Contact","filter":"Id = {!$Record.ContactId}","fields":["Preferred_Language__c"]},
+              {"type":"Get Records","label":"Get_Compte_Offre","object":"Account","filter":"Id = {!$Record.AccountId}","fields":["Offre__c"]},
+              {"type":"Assignment","label":"Asg_Offre_Et_Langue","field_assignments":[{"field":"$Record.Offre_Souscrite__c","source":"Get_Compte_Offre.Offre__c"},{"field":"varOffre","source":"Get_Compte_Offre.Offre__c"},{"field":"$Record.Case_Language__c","value":"IF(Get_Contact_Langue.Preferred_Language__c = 'en', 'en', 'fr')"},{"field":"$Record.AI_Draft_Status__c","value":"Non générée"},{"field":"$Record.AI_Classification_Status__c","value":"En attente"},{"field":"varTexteRecherche","value":"LOWER({!$Record.Subject} & ' ' & BLANKVALUE({!$Record.Description}, ''))"}]},
+              {"type":"Get Records","label":"Get_Parametre_Offre","object":"Offer_SLA_Setting__mdt","filter":"Offer__c = {!varOffre}"},
+              {"type":"Get Records","label":"Get_Regles_Offre","object":"Case_Routing_Rule__c","filter":"Is_Active__c = true AND Applicable_Offer__c = {!varOffre}","sort":"Priority_Order__c croissant"},
+              {"type":"Loop","label":"Loop_Regles_Offre"},
+              {"type":"Decision","label":"Dec_MotCle_Offre","criteria":"fx_MotCleOffre = CONTAINS({!varTexteRecherche}, LOWER(TRIM({!Loop_Regles_Offre.Keyword__c}))) AND varRegleRetenue IS NULL"},
+              {"type":"Assignment","label":"Asg_Regle_Offre_Retenue","field_assignments":[{"field":"varRegleRetenue","source":"Loop_Regles_Offre"}]},
+              {"type":"Get Records","label":"Get_Regles_Generiques","object":"Case_Routing_Rule__c","filter":"Is_Active__c = true AND Applicable_Offer__c IS NULL","sort":"Priority_Order__c croissant"},
+              {"type":"Loop","label":"Loop_Regles_Generiques"},
+              {"type":"Assignment","label":"Asg_Categorie_Priorite","field_assignments":[{"field":"$Record.Category__c","value":"IF(varRegleRetenue IS NULL, 'Autre', varRegleRetenue.Target_Category__c)"},{"field":"$Record.Matched_Routing_Rule__c","source":"varRegleRetenue.Id"},{"field":"varRangRegle","value":"CASE(varRegleRetenue.Target_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 0)"},{"field":"varRangOffre","value":"CASE(Get_Parametre_Offre.Default_Priority__c, 'High', 3, 'Medium', 2, 'Low', 1, 2)"},{"field":"$Record.Priority","value":"CASE(MAX(varRangRegle, varRangOffre), 3, 'High', 1, 'Low', 'Medium')"},{"field":"$Record.Routing_Priority__c","value":"MIN(CASE(varRegleRetenue.Target_Priority__c, 'High', 1, 'Medium', 3, 'Low', 5, 3), BLANKVALUE(Get_Parametre_Offre.Routing_Priority__c, 3))"}]},
+              {"type":"Get Records","label":"Get_Parametre_File","object":"Support_Queue_Setting__mdt","filter":"Category__c = {!$Record.Category__c}"},
+              {"type":"Get Records","label":"Get_File_Cible","object":"Group","filter":"Type = 'Queue' AND DeveloperName = {!Get_Parametre_File.Queue_Developer_Name__c}"},
+              {"type":"Decision","label":"Dec_File_Trouvee","criteria":"Get_File_Cible.Id IS NOT NULL AND $Record.Category__c <> 'Autre' (File_OK) / Default"},
+              {"type":"Assignment","label":"Asg_Proprietaire_File","field_assignments":[{"field":"$Record.OwnerId","source":"Get_File_Cible.Id"}]},
+              {"type":"Get Records","label":"Get_File_Repli","object":"Group","filter":"Type = 'Queue' AND DeveloperName = 'Support_General'"},
+              {"type":"Assignment","label":"Asg_Repli_General","field_assignments":[{"field":"$Record.OwnerId","source":"Get_File_Repli.Id"},{"field":"$Record.Routing_Error__c","value":"true"}]},
+              {"type":"Decision","label":"Dec_Incident_Bloquant","criteria":"varOffre = 'Enterprise' AND $Record.Severity__c = 'Bloquant' (Enterprise_Bloquant) / Default"},
+              {"type":"Assignment","label":"Asg_Nom_Entitlement","field_assignments":[{"field":"varNomEntitlement","value":"IF(Enterprise_Bloquant, Get_Parametre_Offre.Blocking_Entitlement_Name__c, Get_Parametre_Offre.Entitlement_Name__c)"},{"field":"varNomHeuresOuvrees","value":"IF(Enterprise_Bloquant, 'Support 24/7', Get_Parametre_Offre.Business_Hours_Name__c)"}]},
+              {"type":"Get Records","label":"Get_Entitlement","object":"Entitlement","filter":"Name = {!varNomEntitlement} AND Status = 'Active' AND Account.Name = 'Digital·Humans – Référentiel SLA'"},
+              {"type":"Get Records","label":"Get_Heures_Ouvrees","object":"BusinessHours","filter":"Name = {!varNomHeuresOuvrees} AND IsActive = true"},
+              {"type":"Assignment","label":"Asg_SLA","field_assignments":[{"field":"$Record.EntitlementId","source":"Get_Entitlement.Id"},{"field":"$Record.BusinessHoursId","source":"Get_Heures_Ouvrees.Id"},{"field":"$Record.Is_Blocking_24_7__c","value":"Enterprise_Bloquant"},{"field":"$Record.SLA_To_Verify__c","value":"OR(varOffreInconnue, ISBLANK(varOffre))"}]}
+            ],
+            "fault_path": "Email d'erreur Flow adressé au groupe DH_Support_Admins (Process Automation Settings). Les Get Records ne lèvent pas d'erreur s'ils ne trouvent rien ; chaque résultat nul est dirigé vers un repli (Free, Support_General, 'Autre'). Aucun DML n'est exécuté dans ce Flow."
+          },
+          "deliverables": ["Flow DH_Case_BeforeInsert_Intake déployé", "Trigger Order 10 configuré"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe dans l'Object Manager avec les 23 éléments dans l'ordre spécifié et le Trigger Order 10",
+            "VERIFIED BY: Elena exécute un test de création de requête par email et vérifie que ContactId, Category__c, Priority, Routing_Priority__c, OwnerId, EntitlementId et BusinessHoursId sont renseignés"
+          ],
+          "test_approach": "Test d'intégration Elena : création de requête par email avec différents scénarios (contact existant, plusieurs contacts, offre inconnue, Enterprise bloquant)"
+        },
+        {
+          "id": "L3-002",
+          "name": "Créer le Flow DH_Case_Offer_Priority_Assignment (filet de sécurité priorité)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-37"],
+          "uc_refs": ["UC-007-01","UC-007-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Offer_Priority__mdt","Case"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_Offer_Priority_Assignment",
+            "label": "Requête – Assignation de priorité par offre (filet de sécurité)",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Before Save (création uniquement)",
+              "condition": "Priority IS NULL"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Priority_Offre","object":"Offer_Priority__mdt","filter":"Offer__c = {!$Record.Offre_Souscrite__c}"},
+              {"type":"Decision","label":"Dec_Priority_Vide","criteria":"Get_Priority_Offre.Default_Priority__c IS NOT NULL"},
+              {"type":"Assignment","label":"Asg_Priority_Par_Offre","field_assignments":[{"field":"$Record.Priority","source":"Get_Priority_Offre.Default_Priority__c"}]},
+              {"type":"Decision","label":"Dec_SLA_Verifier","criteria":"$Record.Priority = 'High' OR $Record.Severity__c = 'Bloquant'"},
+              {"type":"Assignment","label":"Asg_SLA_To_Verify","field_assignments":[{"field":"$Record.SLA_To_Verify__c","value":"true"}]}
+            ],
+            "fault_path": "Email d'erreur Flow aux administrateurs. Le Flow ne modifie jamais une priorité déjà calculée."
+          },
+          "deliverables": ["Flow DH_Case_Offer_Priority_Assignment déployé", "Trigger Order 2 configuré dans Flow Trigger Explorer"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow est configuré avec l'ordre d'exécution 2, après DH_Case_BeforeInsert_Intake (ordre 1), et ne modifie pas une priorité déjà renseignée",
+            "VERIFIED BY: Elena crée une requête sans priorité et vérifie que la priorité est héritée de l'offre ; crée une requête avec priorité et vérifie qu'elle n'est pas modifiée"
+          ],
+          "test_approach": "Test d'intégration Elena : scénarios avec et sans priorité initiale"
+        },
+        {
+          "id": "L3-003",
+          "name": "Créer le Flow DH_Case_BeforeUpdate_Tracking (suivi des modifications)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-38"],
+          "uc_refs": ["UC-002-01","UC-007-02","UC-009-03","UC-012-02","UC-021-02","UC-023-01","UC-024-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 4,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","Entitlement","BusinessHours","Offer_SLA_Setting__mdt"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_BeforeUpdate_Tracking",
+            "label": "Requête – Suivi des modifications (avant enregistrement)",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Before Save (mise à jour uniquement)",
+              "condition": "ISCHANGED(AI_Response_Status__c) OR ISCHANGED(Category__c) OR ISCHANGED(Priority) OR ISCHANGED(OwnerId) OR ISCHANGED(SLA_Breached__c) OR ISCHANGED(Severity__c) OR ISCHANGED(ContactId)"
+            },
+            "elements_sequence": [
+              {"type":"Decision","label":"Dec_Evaluation_IA_Modifiee","criteria":"ISCHANGED($Record.AI_Response_Status__c) AND NOT ISBLANK($Record.AI_Response_Status__c) (Evaluation_Changee) / Default"},
+              {"type":"Assignment","label":"Asg_Date_Evaluation","field_assignments":[{"field":"$Record.AI_Response_Status_Date__c","value":"$Flow.CurrentDateTime"}]},
+              {"type":"Decision","label":"Dec_Correction_Classification","criteria":"NOT ISBLANK($Record.AI_Original_Category__c) AND (TEXT($Record.Category__c) <> $Record.AI_Original_Category__c OR TEXT($Record.Priority) <> $Record.AI_Original_Priority__c) AND $Record.AI_Classification_Overridden__c = false (Ecart_Avec_IA) / Default"},
+              {"type":"Assignment","label":"Asg_Classification_Corrigee","field_assignments":[{"field":"$Record.AI_Classification_Overridden__c","value":"true"},{"field":"$Record.AI_Classification_Status__c","value":"Corrigée"}]},
+              {"type":"Decision","label":"Dec_Reaffectation_Manuelle","criteria":"ISCHANGED($Record.OwnerId) AND NOT ISCHANGED($Record.SLA_Breached__c) AND NOT $Permission.DH_Automation_User AND $Record__Prior.OwnerId commence par '00G' (Reaffectee_Par_Humain) / Default"},
+              {"type":"Assignment","label":"Asg_Reaffectation","field_assignments":[{"field":"$Record.Manually_Rerouted__c","value":"true"}]},
+              {"type":"Decision","label":"Dec_Violation_SLA","criteria":"ISCHANGED($Record.SLA_Breached__c) AND $Record.SLA_Breached__c = true AND ISBLANK($Record.SLA_Breach_Date__c) (Viole) / Default"},
+              {"type":"Assignment","label":"Asg_Date_Violation","field_assignments":[{"field":"$Record.SLA_Breach_Date__c","value":"$Flow.CurrentDateTime"}]},
+              {"type":"Decision","label":"Dec_Passage_Bloquant","criteria":"ISCHANGED($Record.Severity__c) AND TEXT($Record.Severity__c) = 'Bloquant' AND TEXT($Record.Offre_Souscrite__c) = 'Enterprise' AND $Record.First_Response_Completed__c = false (Devient_Bloquant_Enterprise) / Default"},
+              {"type":"Get Records","label":"Get_Entitlement_Bloquant","object":"Entitlement","filter":"Name = Offer_SLA_Setting__mdt['Enterprise'].Blocking_Entitlement_Name__c AND Status = 'Active'"},
+              {"type":"Get Records","label":"Get_BH_247","object":"BusinessHours","filter":"Name = 'Support 24/7'"},
+              {"type":"Assignment","label":"Asg_Bascule_247","field_assignments":[{"field":"$Record.EntitlementId","source":"Get_Entitlement_Bloquant.Id"},{"field":"$Record.BusinessHoursId","source":"Get_BH_247.Id"},{"field":"$Record.Is_Blocking_24_7__c","value":"true"}]},
+              {"type":"Decision","label":"Dec_Rattachement_Manuel","criteria":"ISCHANGED($Record.ContactId) AND NOT ISBLANK($Record.ContactId) AND TEXT($Record__Prior.Contact_Match_Status__c) IN ('Aucun','Multiple') (Contact_Rattache_Manuellement) / Default"},
+              {"type":"Get Records","label":"Get_Contact_Rattache","object":"Contact","filter":"Id = {!$Record.ContactId}","fields":["AccountId"]},
+              {"type":"Assignment","label":"Asg_Statut_Manuel","field_assignments":[{"field":"$Record.Contact_Match_Status__c","value":"Manuel"},{"field":"$Record.AccountId","source":"Get_Contact_Rattache.AccountId"}]}
+            ],
+            "fault_path": "Aucun DML. Les erreurs inattendues sont remontées par l'email d'erreur Flow. L'offre figée n'est pas recalculée."
+          },
+          "deliverables": ["Flow DH_Case_BeforeUpdate_Tracking déployé", "Trigger Order 10 configuré"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe avec les 13 éléments dans l'ordre spécifié et le Trigger Order 10",
+            "VERIFIED BY: Elena modifie AI_Response_Status__c, OwnerId, SLA_Breached__c, Severity__c et ContactId et vérifie que les champs de suivi sont mis à jour"
+          ],
+          "test_approach": "Test d'intégration Elena : scénarios de modification de statut IA, réaffectation humaine, violation SLA, passage bloquant Enterprise et rattachement manuel"
+        },
+        {
+          "id": "L3-004",
+          "name": "Créer le Flow DH_Case_AfterInsert_Followup (tâche SLA et IA asynchrone)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-39"],
+          "uc_refs": ["UC-009-04","UC-015-01","UC-021-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 4,
+          "dependencies": ["L3-001","L3-002"],
+          "priority": "P1",
+          "prerequisites": ["Case","Group","Task","CaseClassificationAction","DH_AI_Generate_Draft"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterInsert_Followup",
+            "label": "Requête – Suivi après création (tâche SLA et IA asynchrone)",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "After Save (création uniquement)",
+              "condition": "Chemin immédiat : SLA_To_Verify__c = true. Chemin asynchrone : Origin = 'Email' AND Subject n'est pas vide."
+            },
+            "elements_sequence": [
+              {"type":"Decision","label":"Dec_SLA_A_Verifier","criteria":"$Record.SLA_To_Verify__c = true (A_Verifier) / Default"},
+              {"type":"Get Records","label":"Get_Responsable","object":"GroupMember","filter":"Group.DeveloperName = 'DH_Support_Managers'","fields":["UserOrGroupId"]},
+              {"type":"Create Records","label":"Create_Tache_SLA","object":"Task","field_assignments":[{"field":"WhatId","source":"$Record.Id"},{"field":"OwnerId","source":"Get_Responsable.UserOrGroupId"},{"field":"Subject","value":"Vérifier l'offre et le SLA de la requête"},{"field":"Description","source":"'Offre absente ou inconnue sur le compte. Entitlement Free appliqué par défaut. Requête ' & $Record.CaseNumber"},{"field":"Priority","value":"High"},{"field":"Status","value":"Not Started"},{"field":"ActivityDate","value":"TODAY()"}]},
+              {"type":"Action","label":"Async_Classification_IA","purpose":"Appel de l'action Apex CaseClassificationAction.classify (recordId = $Record.Id)"},
+              {"type":"Get Records","label":"Get_Case_Rafraichi","object":"Case","filter":"Id = {!$Record.Id}"},
+              {"type":"Decision","label":"Dec_Appliquer_Categorie_IA","criteria":"Get_Case_Rafraichi.Category__c = 'Autre' AND Get_Case_Rafraichi.AI_Classification_Status__c = 'Classée' AND Get_Case_Rafraichi.AI_Category__c <> 'Autre' AND Get_Case_Rafraichi.Routing_Error__c = true (Mots_Cles_Sans_Resultat) / Default"},
+              {"type":"Get Records","label":"Get_File_Categorie_IA","object":"Group","filter":"Type = 'Queue' AND DeveloperName = Support_Queue_Setting__mdt[Category__c = AI_Category__c].Queue_Developer_Name__c"},
+              {"type":"Update Records","label":"Upd_Categorie_IA","object":"Case","field_assignments":[{"field":"Id","source":"$Record.Id"},{"field":"Category__c","source":"Get_Case_Rafraichi.AI_Category__c"},{"field":"OwnerId","source":"Get_File_Categorie_IA.Id"}]},
+              {"type":"Subflow","label":"Sub_Generer_Proposition","purpose":"Appel de DH_AI_Generate_Draft (recordId = $Record.Id, inputReason = 'Création')"}
+            ],
+            "fault_path": "Chemin asynchrone : chemin d'erreur sur chaque action met à jour Case.AI_Classification_Status__c = 'Erreur' (ou AI_Draft_Status__c = 'Erreur') et AI_Escalation_Reason__c = 'Erreur de classification IA : ' & $Flow.FaultMessage (tronqué à 255 caractères). La requête reste dans sa file humaine."
+          },
+          "deliverables": ["Flow DH_Case_AfterInsert_Followup déployé", "Trigger Order 20 configuré", "Chemin asynchrone 'Run Asynchronously' activé"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe avec le chemin immédiat et le chemin asynchrone, et crée une tâche SLA pour le responsable",
+            "VERIFIED BY: Elena crée une requête avec SLA_To_Verify__c = true et vérifie la création de la tâche ; vérifie que la classification IA s'exécute asynchrone"
+          ],
+          "test_approach": "Test d'intégration Elena : création de requête avec offre inconnue et vérification de la tâche SLA et de la classification IA"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L3-02",
+      "name": "Flows de gestion SLA (alerte 80 % et escalade 100 %)",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L3-01 terminée, objets SLA_Breach__c et CaseMilestone disponibles",
+      "exit_criteria": "DH_Case_AfterUpdate_SLA_Warning et DH_Case_AfterUpdate_SLA_Breach déployés et testés",
+      "tasks": [
+        {
+          "id": "L3-005",
+          "name": "Créer le Flow DH_Case_AfterUpdate_SLA_Warning (alerte SLA à 80 %)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-40"],
+          "uc_refs": ["UC-011-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","Group","CustomNotificationType","DH_SLA_Alert"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterUpdate_SLA_Warning",
+            "label": "Requête – Alerte SLA à 80 %",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "After Save (mise à jour)",
+              "condition": "ISCHANGED(SLA_Warning_Sent__c) AND SLA_Warning_Sent__c = true AND First_Response_Completed__c = false AND IsClosed = false"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Groupe_Responsables","object":"Group","filter":"DeveloperName = 'DH_Support_Managers' AND Type = 'Regular'","fields":["Id"]},
+              {"type":"Get Records","label":"Get_Type_Notification","object":"CustomNotificationType","filter":"DeveloperName = 'DH_SLA_Alert'","fields":["Id"]},
+              {"type":"Assignment","label":"Asg_Destinataires","field_assignments":[{"field":"colRecipientIds","value":"Add Get_Groupe_Responsables.Id, puis $Record.OwnerId si celui-ci commence par '005'"}]},
+              {"type":"Action","label":"Send_Custom_Notification","purpose":"Action standard 'Send Custom Notification' : customNotifTypeId = Get_Type_Notification.Id, recipientIds = colRecipientIds, targetId = $Record.Id, title = 'SLA à 80 % – ' & $Record.CaseNumber, body = 'Offre ' & TEXT($Record.Offre_Souscrite__c) & ' : première réponse attendue avant l''échéance du jalon.'"},
+              {"type":"Action","label":"Email_Alert_Responsable","purpose":"Alerte email Case.DH_SLA_Warning_80 (modèle Lightning DH_SLA_Warning_FR) envoyée au groupe DH_Support_Managers depuis l'adresse Org-Wide support@digital-humans.fr"}
+            ],
+            "fault_path": "Chemin d'erreur : création d'une Task à priorité haute pour le propriétaire de la requête, avec le sujet 'Alerte SLA non distribuée'. SLA_Warning_Sent__c reste à true."
+          },
+          "deliverables": ["Flow DH_Case_AfterUpdate_SLA_Warning déployé", "Trigger Order 30 configuré"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe avec le Trigger Order 30 et envoie une notification personnalisée et un email d'alerte",
+            "VERIFIED BY: Elena déclenche SLA_Warning_Sent__c = true et vérifie la réception de la notification et de l'email"
+          ],
+          "test_approach": "Test d'intégration Elena : déclenchement de l'alerte SLA à 80 % et vérification des destinataires"
+        },
+        {
+          "id": "L3-006",
+          "name": "Créer le Flow DH_Case_AfterUpdate_SLA_Breach (escalade à 100 % du SLA)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-41"],
+          "uc_refs": ["UC-012-01","UC-012-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 4,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","SLA_Breach__c","CaseMilestone","Group","DH_SLA_Alert"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterUpdate_SLA_Breach",
+            "label": "Requête – Escalade à 100 % du SLA",
+            "type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "After Save (mise à jour)",
+              "condition": "ISCHANGED(SLA_Breached__c) AND SLA_Breached__c = true"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Rupture_Existante","object":"SLA_Breach__c","filter":"Case__c = {!$Record.Id} AND Milestone_Type__c = 'Première réponse'"},
+              {"type":"Get Records","label":"Get_Jalon","object":"CaseMilestone","filter":"CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse'","fields":["TargetDate"]},
+              {"type":"Decision","label":"Dec_Creer_Rupture","criteria":"Get_Rupture_Existante IS NULL (Pas_De_Rupture) / Default"},
+              {"type":"Create Records","label":"Create_SLA_Breach","object":"SLA_Breach__c","field_assignments":[{"field":"Case__c","source":"$Record.Id"},{"field":"Milestone_Type__c","value":"Première réponse"},{"field":"Target_Date__c","source":"Get_Jalon.TargetDate"},{"field":"Breach_Date__c","source":"$Record.SLA_Breach_Date__c"},{"field":"Offer__c","source":"$Record.Offre_Souscrite__c"}]},
+              {"type":"Decision","label":"Dec_Deja_Escaladee","criteria":"$Record.IsEscalated = false AND $Record.IsClosed = false (Non_Escaladee) / Default"},
+              {"type":"Get Records","label":"Get_File_Escalade","object":"Group","filter":"Type = 'Queue' AND DeveloperName = 'Support_Escalade'"},
+              {"type":"Update Records","label":"Upd_Escalade","object":"$Record","field_assignments":[{"field":"IsEscalated","value":"true"},{"field":"Status","value":"Escaladée"},{"field":"Priority","value":"High"},{"field":"Routing_Priority__c","value":"1"},{"field":"OwnerId","source":"Get_File_Escalade.Id"}]},
+              {"type":"Action","label":"Send_Custom_Notification_Escalade","purpose":"Notification DH_SLA_Alert au groupe DH_Support_Managers : 'SLA dépassé – requête escaladée ' & $Record.CaseNumber"}
+            ],
+            "fault_path": "Chemin d'erreur sur Create_SLA_Breach et Upd_Escalade : création d'une Task pour le groupe responsable et email d'erreur Flow aux administrateurs. La case SLA_Breached__c reste cochée."
+          },
+          "deliverables": ["Flow DH_Case_AfterUpdate_SLA_Breach déployé", "Trigger Order 40 configuré"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe avec le Trigger Order 40, crée une seule rupture SLA_Breach__c et escalade vers la file Support_Escalade",
+            "VERIFIED BY: Elena déclenche SLA_Breached__c = true et vérifie la création de la rupture, l'escalade et la notification"
+          ],
+          "test_approach": "Test d'intégration Elena : déclenchement de la violation SLA et vérification de l'escalade"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L3-03",
+      "name": "Flows d'IA et de validation de réponse",
+      "duration_weeks": 2,
+      "entry_criteria": "Phase L3-01 terminée, Agentforce Agent DH_Support_Agent disponible",
+      "exit_criteria": "DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal déployés et testés",
+      "tasks": [
+        {
+          "id": "L3-007",
+          "name": "Créer le Flow DH_AI_Generate_Draft (génération de proposition IA)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-44"],
+          "uc_refs": ["UC-015-01","UC-015-02","UC-020-01","UC-022-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 5,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","DH_Support_Agent","ResponseProposalAction","AIGuardrailValidator"],
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Generate_Draft",
+            "label": "IA – Générer la proposition de réponse (sous-flow)",
+            "type": "Autolaunched Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Appelé par DH_Case_AfterInsert_Followup, DH_AI_Draft_Request_Subscriber et DH_Regenerate_AI_Proposal",
+              "condition": "Variables d'entrée : recordId (Text), inputReason (Text), additionalInstruction (Text, facultatif)"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Case","object":"Case","filter":"Id = {!recordId}","fields":["AI_Draft_Status__c","IsClosed","Is_Anonymized__c","Case_Language__c"]},
+              {"type":"Decision","label":"Dec_Generation_Autorisee","criteria":"Get_Case.AI_Draft_Status__c IN ('Validé','En cours de génération') OR Get_Case.IsClosed = true OR Get_Case.Is_Anonymized__c = true (Interdite) / Default (autorisée)"},
+              {"type":"Update Records","label":"Upd_En_Cours","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Draft_Status__c","value":"En cours de génération"}]},
+              {"type":"Action","label":"Invoke_DH_Support_Agent","purpose":"Action Flow 'Agentforce Agent' (invocable generateAiAgentResponse) sur l'agent DH_Support_Agent. Message : 'Rédige une proposition de réponse pour la requête ' & recordId & '. Consigne complémentaire : ' & additionalInstruction."},
+              {"type":"Get Records","label":"Get_Case_Apres","object":"Case","filter":"Id = {!recordId}","fields":["AI_Draft_Status__c"]},
+              {"type":"Decision","label":"Dec_Proposition_Enregistree","criteria":"Get_Case_Apres.AI_Draft_Status__c = 'Brouillon généré' (OK) / Default"},
+              {"type":"Update Records","label":"Upd_Erreur_Sans_Proposition","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Draft_Status__c","value":"Erreur"},{"field":"AI_Escalation_Reason__c","value":"Aucune proposition enregistrée par l'agent"}]}
+            ],
+            "fault_path": "Chemin d'erreur sur Invoke_DH_Support_Agent : Update Case AI_Draft_Status__c = 'Erreur', AI_Escalation_Reason__c = LEFT('Erreur de génération : ' & $Flow.FaultMessage, 255). La requête reste traitée par un humain."
+          },
+          "deliverables": ["Flow DH_AI_Generate_Draft déployé", "Action Agentforce Agent configurée sur DH_Support_Agent"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe avec les contrôles de statut, l'appel à l'agent DH_Support_Agent et la gestion d'erreur",
+            "VERIFIED BY: Elena déclenche la génération de proposition et vérifie le statut AI_Draft_Status__c"
+          ],
+          "test_approach": "Test d'intégration Elena : génération de proposition IA avec scénarios de blocage et d'erreur"
+        },
+        {
+          "id": "L3-008",
+          "name": "Créer le Flow DH_AI_Draft_Request_Subscriber (abonné aux demandes de régénération)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-44"],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-007"],
+          "priority": "P1",
+          "prerequisites": ["DH_AI_Draft_Request__e","DH_AI_Generate_Draft"],
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Draft_Request_Subscriber",
+            "label": "IA – Abonné aux demandes de régénération (nouvel email client)",
+            "type": "Platform Event-Triggered Flow",
+            "trigger": {
+              "object": "DH_AI_Draft_Request__e",
+              "event": "Réception d'un événement",
+              "condition": "Aucune"
+            },
+            "elements_sequence": [
+              {"type":"Decision","label":"Dec_Raison","criteria":"$Record.Reason__c = 'Nouvel email client' (Reponse_Client) / Default"},
+              {"type":"Subflow","label":"Sub_Generer","purpose":"DH_AI_Generate_Draft (recordId = $Record.Case_Id__c, inputReason = $Record.Reason__c)"}
+            ],
+            "fault_path": "Le Flow s'exécute sous l'utilisateur d'automatisation DH Automation. En cas d'erreur, le sous-flow positionne AI_Draft_Status__c = 'Erreur'. Les événements non traités sont réessayés par la plateforme (rétention 72 h)."
+          },
+          "deliverables": ["Flow DH_AI_Draft_Request_Subscriber déployé", "Abonné à l'événement DH_AI_Draft_Request__e (Publish After Commit)"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe et est abonné à l'événement DH_AI_Draft_Request__e",
+            "VERIFIED BY: Elena publie un événement DH_AI_Draft_Request__e et vérifie que DH_AI_Generate_Draft est appelé"
+          ],
+          "test_approach": "Test d'intégration Elena : publication d'événement et vérification du sous-flow"
+        },
+        {
+          "id": "L3-009",
+          "name": "Créer le Flow DH_Send_Block_Log_Subscriber (journalisation des blocages d'envoi)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-45"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["DH_Send_Block__e","AI_Send_Block_Log__c"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Send_Block_Log_Subscriber",
+            "label": "Journalisation des blocages d'envoi",
+            "type": "Platform Event-Triggered Flow",
+            "trigger": {
+              "object": "DH_Send_Block__e",
+              "event": "Réception d'un événement",
+              "condition": "Aucune"
+            },
+            "elements_sequence": [
+              {"type":"Create Records","label":"Create_Block_Log","object":"AI_Send_Block_Log__c","field_assignments":[{"field":"Case__c","source":"$Record.Case_Id__c"},{"field":"User__c","source":"$Record.User_Id__c"},{"field":"Block_Reason__c","source":"$Record.Block_Reason__c"},{"field":"Attempt_Date__c","source":"$Record.Attempt_Date__c"}]}
+            ],
+            "fault_path": "Chemin d'erreur : email d'erreur Flow aux administrateurs. L'événement est publié en mode Publish Immediately (AD-08), il survit donc à l'annulation de la transaction par addError()."
+          },
+          "deliverables": ["Flow DH_Send_Block_Log_Subscriber déployé", "Abonné à l'événement DH_Send_Block__e (Publish Immediately)"],
+          "validation_criteria": [
+            "DONE WHEN: Le Flow existe et est abonné à l'événement DH_Send_Block__e",
+            "VERIFIED BY: Elena déclenche un blocage d'envoi et vérifie la création de l'enregistrement AI_Send_Block_Log__c"
+          ],
+          "test_approach": "Test d'intégration Elena : déclenchement de blocage d'envoi et vérification du log"
+        },
+        {
+          "id": "L3-010",
+          "name": "Créer le Flow DH_Validate_AI_Response (validation de réponse IA)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-46"],
+          "uc_refs": ["UC-016-01","UC-023-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L3-007"],
+          "priority": "P1",
+          "prerequisites": ["Case","AIProposalHashAction","DH_Agentforce_Agent_User"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Validate_AI_Response",
+            "label": "Valider la réponse IA",
+            "type": "Screen Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action rapide Case.DH_Validate_AI_Response",
+              "condition": "Variable d'entrée recordId"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Case","object":"Case","filter":"Id = {!recordId}","fields":["AI_Proposed_Response__c","AI_Draft_Status__c","AI_Original_Proposal_Hash__c"]},
+              {"type":"Decision","label":"Dec_Etat_Valide","criteria":"Get_Case.AI_Draft_Status__c <> 'Brouillon généré' (Pas_De_Brouillon) / $Permission.DH_Agentforce_Agent_User = true (Utilisateur_Agent) / Default"},
+              {"type":"Screen","label":"Scr_Message_Impossible","purpose":"Branches Pas_De_Brouillon et Utilisateur_Agent : 'Aucune proposition à valider (statut actuel : …)' ou 'L'agent IA ne peut pas valider ses propres propositions.'"},
+              {"type":"Screen","label":"Scr_Relecture","purpose":"Composant Rich Text Area pré-rempli avec AI_Proposed_Response__c (modifiable). Bouton radio Décision (Valider / Rejeter). Liste AI_Response_Status__c (obligatoire). Zone de texte AI_Rejection_Reason__c, visible et obligatoire si Décision = Rejeter ou si l'évaluation vaut 'Modifiée substantiellement'."},
+              {"type":"Action","label":"Calc_Hash","purpose":"Action Apex AIProposalHashAction.computeHash (inputText = texte relu), qui renvoie un SHA-256 hexadécimal."},
+              {"type":"Decision","label":"Dec_Decision","criteria":"Décision = 'Rejeter' (Rejet) / Default (Valider)"},
+              {"type":"Update Records","label":"Upd_Rejet","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Draft_Status__c","value":"Rejeté"},{"field":"AI_Response_Status__c","value":"Rejetée"},{"field":"AI_Rejection_Reason__c","source":"Motif saisi"}]},
+              {"type":"Update Records","label":"Upd_Validation","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Proposed_Response__c","source":"Texte relu"},{"field":"AI_Draft_Status__c","value":"Validé"},{"field":"AI_Draft_Validated_By__c","source":"$User.Id"},{"field":"AI_Draft_Validated_Date__c","value":"$Flow.CurrentDateTime"},{"field":"AI_Draft_Modified__c","value":"Calc_Hash.hash <> Get_Case.AI_Original_Proposal_Hash__c"},{"field":"AI_Response_Status__c","source":"Évaluation saisie"},{"field":"AI_Rejection_Reason__c","source":"Motif saisi (facultatif)"}]},
+              {"type":"Screen","label":"Scr_Confirmation","purpose":"'Proposition validée. Utilisez l'action Email de la console : le corps est pré-rempli avec la proposition validée dans la langue de la requête.'"}
+            ],
+            "fault_path": "Chemin d'erreur : écran affichant $Flow.FaultMessage traduit (par exemple le message de la règle de validation RGPD). Aucun email n'est envoyé par ce Flow."
+          },
+          "deliverables": ["Flow DH_Validate_AI_Response déployé", "Action rapide Case.DH_Validate_AI_Response créée"],
+          "validation_criteria": [
+            "DONE WHEN: Le Screen Flow existe avec les écrans de relecture, validation et rejet, et l'action rapide est disponible",
+            "VERIFIED BY: Elena exécute l'action rapide sur une requête avec brouillon généré et vérifie la validation"
+          ],
+          "test_approach": "Test d'intégration Elena : validation et rejet de proposition IA"
+        },
+        {
+          "id": "L3-011",
+          "name": "Créer le Flow DH_Regenerate_AI_Proposal (régénération de proposition IA)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-47"],
+          "uc_refs": ["UC-015-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L3-007"],
+          "priority": "P1",
+          "prerequisites": ["Case","DH_AI_Generate_Draft"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Regenerate_AI_Proposal",
+            "label": "Régénérer la proposition IA",
+            "type": "Screen Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action rapide Case.DH_Regenerate_AI_Proposal",
+              "condition": "Variable d'entrée recordId"
+            },
+            "elements_sequence": [
+              {"type":"Get Records","label":"Get_Case","object":"Case","filter":"Id = {!recordId}","fields":["AI_Draft_Status__c","AI_Draft_Regeneration_Count__c"]},
+              {"type":"Decision","label":"Dec_Regeneration_Possible","criteria":"Get_Case.AI_Draft_Status__c IN ('Validé','En cours de génération','Envoyé') OR Get_Case.IsClosed = true (Bloquee) / Default"},
+              {"type":"Screen","label":"Scr_Bloquee","purpose":"'La proposition est déjà validée ou en cours de génération : régénération impossible.'"},
+              {"type":"Screen","label":"Scr_Consigne","purpose":"Zone de texte facultative 'Consigne complémentaire' (500 caractères maximum)"},
+              {"type":"Update Records","label":"Upd_Compteur","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Draft_Regeneration_Count__c","value":"BLANKVALUE(Get_Case.AI_Draft_Regeneration_Count__c, 0) + 1"}]},
+              {"type":"Subflow","label":"Sub_Generer","purpose":"DH_AI_Generate_Draft (recordId, inputReason = 'Régénération', additionalInstruction = consigne)"},
+              {"type":"Screen","label":"Scr_Resultat","purpose":"Afficher le nouveau statut (Brouillon généré ou Erreur et son motif)."}
+            ],
+            "fault_path": "Chemin d'erreur : écran d'erreur. Le statut 'Erreur' est déjà positionné par le sous-flow."
+          },
+          "deliverables": ["Flow DH_Regenerate_AI_Proposal déployé", "Action rapide Case.DH_Regenerate_AI_Proposal créée"],
+          "validation_criteria": [
+            "DONE WHEN: Le Screen Flow existe avec les écrans de blocage, consigne et résultat, et l'action rapide est disponible",
+            "VERIFIED BY: Elena exécute l'action rapide sur une requête avec brouillon généré et vérifie la régénération"
+          ],
+          "test_approach": "Test d'intégration Elena : régénération de proposition IA avec scénarios de blocage"
+        },
+        {
+          "id": "L3-012",
+          "name": "Créer le Flow DH_Summarize_Case (résumé de requête)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-48"],
+          "uc_refs": ["UC-019-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","DH_Case_Summary","DH_Agent_Get_Case_Context"],
+          "implementation_spec": {
+            "flow_api_name": "DH_Summarize_Case",
+            "label": "Résumer la requête",
+            "type": "Screen Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action rapide Case.DH_Summarize_Case",
+              "condition": "Variable d'entrée recordId"
+            },
+            "elements_sequence": [
+              {"type":"Action","label":"Prompt_DH_Case_Summary","purpose":"Action Flow de modèle de prompt DH_Case_Summary (entrée Input:Case = recordId). Le prompt est ancré sur la requête, le contact, les 10 dernières requêtes du même ContactId (via DH_Agent_Get_Case_Context) et les EmailMessage.TextBody, avec masquage des données personnelles par Einstein Trust Layer."},
+              {"type":"Screen","label":"Scr_Resume","purpose":"Afficher le résumé dans un texte riche en lecture seule. Boutons 'Enregistrer' et 'Fermer'."},
+              {"type":"Decision","label":"Dec_Enregistrer","criteria":"Bouton Enregistrer cliqué (Enregistrer) / Default"},
+              {"type":"Update Records","label":"Upd_Resume","object":"Case","field_assignments":[{"field":"Id","source":"recordId"},{"field":"AI_Summary__c","source":"Prompt_DH_Case_Summary.promptResponse"},{"field":"AI_Summary_Date__c","value":"$Flow.CurrentDateTime"}]}
+            ],
+            "fault_path": "Chemin d'erreur : Update Case AI_Escalation_Reason__c = 'Erreur de génération du résumé', puis écran 'Le résumé IA est indisponible, veuillez réessayer plus tard'."
+          },
+          "deliverables": ["Flow DH_Summarize_Case déployé", "Action rapide Case.DH_Summarize_Case créée"],
+          "validation_criteria": [
+            "DONE WHEN: Le Screen Flow existe avec l'écran de résumé en lecture seule et l'action rapide est disponible",
+            "VERIFIED BY: Elena exécute l'action rapide sur une requête et vérifie l'enregistrement du résumé"
+          ],
+          "test_approach": "Test d'intégration Elena : génération de résumé de requête"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L3-04",
+      "name": "Règles de validation et contournements",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L3-01 terminée, champs Case et Lead disponibles",
+      "exit_criteria": "Toutes les règles de validation créées et testées",
+      "tasks": [
+        {
+          "id": "L3-013",
+          "name": "Créer les règles de validation Case_VR_Qualification_Required et Case_VR_Offer_Frozen",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-20"],
+          "uc_refs": ["UC-004-01","UC-004-02","UC-005-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","Category__c","Offre_Souscrite__c","Priority","DH_Project_Id__c","Bypass_Offer_Freeze"],
+          "implementation_spec": {
+            "rule_name": "Case_VR_Qualification_Required",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'En cours'), ISBLANK(Category__c) OR ISBLANK(Offre_Souscrite__c) OR ISBLANK(Priority) OR ISBLANK(DH_Project_Id__c), NOT($Permission.Bypass_Offer_Freeze))",
+            "error_message": "La catégorie, l'offre souscrite, la priorité et l'ID de projet sont requis avant de passer la requête en cours.",
+            "error_display_field": "Category__c",
+            "active_flag": true,
+            "description": "Règle de validation : Nouvelle → En cours exige Category__c, Offre_Souscrite__c, Priority, DH_Project_Id__c. L'offre reste saisissable une seule fois si elle était vide à la création."
+          },
+          "deliverables": ["Règle Case_VR_Qualification_Required créée", "Message d'erreur en français"],
+          "validation_criteria": [
+            "DONE WHEN: La règle existe sur Case avec la formule spécifiée et le message en français",
+            "VERIFIED BY: Elena tente de passer une requête en cours sans les champs requis et vérifie le blocage"
+          ],
+          "test_approach": "Test de validation Elena : scénarios avec et sans champs requis"
+        },
+        {
+          "id": "L3-014",
+          "name": "Créer la règle de validation Case_VR_Offer_Frozen (gel de l'offre)",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-20"],
+          "uc_refs": ["UC-004-01","UC-004-02","UC-005-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-013"],
+          "priority": "P1",
+          "prerequisites": ["Case","Offre_Souscrite__c","Bypass_Offer_Freeze"],
+          "implementation_spec": {
+            "rule_name": "Case_VR_Offer_Frozen",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Offre_Souscrite__c), NOT($Permission.Bypass_Offer_Freeze))",
+            "error_message": "L'offre souscrite est gelée après la création de la requête. Elle ne peut être modifiée que si elle était vide à la création.",
+            "error_display_field": "Offre_Souscrite__c",
+            "active_flag": true,
+            "description": "Règle de validation : gel de Offre_Souscrite__c, contournement par $Permission.Bypass_Offer_Freeze. L'offre reste saisissable une seule fois si elle était vide à la création."
+          },
+          "deliverables": ["Règle Case_VR_Offer_Frozen créée", "Message d'erreur en français"],
+          "validation_criteria": [
+            "DONE WHEN: La règle existe sur Case avec la formule spécifiée et le message en français",
+            "VERIFIED BY: Elena tente de modifier Offre_Souscrite__c après création et vérifie le blocage"
+          ],
+          "test_approach": "Test de validation Elena : scénarios de modification de l'offre après création"
+        },
+        {
+          "id": "L3-015",
+          "name": "Créer les règles de validation Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required et Prevent_Edit_Anonymized_Case",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-21"],
+          "uc_refs": ["UC-023-02","UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","AI_Response_Status__c","AI_Rejection_Reason__c","Is_Anonymized__c","Bypass_AI_Status_On_Close","Bypass_GDPR_Validation"],
+          "implementation_spec": {
+            "rule_name": "Case_VR_AI_Status_Required_On_Close",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Clôturée'), ISBLANK(AI_Response_Status__c), NOT($Permission.Bypass_AI_Status_On_Close))",
+            "error_message": "Le statut de réponse IA est requis avant de clôturer la requête.",
+            "error_display_field": "AI_Response_Status__c",
+            "active_flag": true,
+            "description": "Règle de validation : évaluée à la transition de statut vers la clôture, contournement Bypass_AI_Status_On_Close."
+          },
+          "deliverables": ["Règle Case_VR_AI_Status_Required_On_Close créée", "Règle Case_VR_AI_Rejection_Reason_Required créée", "Règle Prevent_Edit_Anonymized_Case créée"],
+          "validation_criteria": [
+            "DONE WHEN: Les trois règles existent sur Case avec leurs formules et messages en français",
+            "VERIFIED BY: Elena teste chaque règle avec ses scénarios respectifs"
+          ],
+          "test_approach": "Test de validation Elena : scénarios de clôture sans statut IA, rejet sans motif, et modification de requête anonymisée"
+        },
+        {
+          "id": "L3-016",
+          "name": "Créer la règle de validation Case_Closed_Requires_Resolution et le champ Resolution_Summary__c",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-22"],
+          "uc_refs": ["UC-024-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Case","DH_Bypass_Case_Validation"],
+          "implementation_spec": {
+            "rule_name": "Case_Closed_Requires_Resolution",
+            "object": "Case",
+            "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+            "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+            "error_display_field": "Resolution_Summary__c",
+            "active_flag": true,
+            "description": "Empêche la clôture d'une requête sans résumé de résolution. La règle ne s'applique qu'au changement de Status vers la valeur 'Closed'. Contournement réservé aux administrateurs et aux imports via la Custom Permission DH_Bypass_Case_Validation."
+          },
+          "deliverables": ["Champ Case.Resolution_Summary__c (LongTextArea 2000) créé", "Règle Case_Closed_Requires_Resolution créée"],
+          "validation_criteria": [
+            "DONE WHEN: Le champ Resolution_Summary__c existe sur Case et la règle est active",
+            "VERIFIED BY: Elena tente de clôturer une requête sans résumé et vérifie le blocage"
+          ],
+          "test_approach": "Test de validation Elena : scénarios de clôture avec et sans résumé"
+        },
+        {
+          "id": "L3-017",
+          "name": "Créer la règle de validation Lead_VR_Protect_Qualification",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-23"],
+          "uc_refs": ["UC-028-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L3-001"],
+          "priority": "P1",
+          "prerequisites": ["Lead","Lead_Score__c","Target_Tier__c","Lead_Qualification_Settings__mdt","Bypass_Lead_Qualification_Lock"],
+          "implementation_spec": {
+            "rule_name": "Lead_VR_Protect_Qualification",
+            "object": "Lead",
+            "formula": "AND(ISCHANGED(Lead_Score__c) OR ISCHANGED(Target_Tier__c), NOT($Permission.Bypass_Lead_Qualification_Lock))",
+            "error_message": "Le score de qualification et le niveau cible sont protégés après leur initialisation.",
+            "error_display_field": "Lead_Score__c",
+            "active_flag": true,
+            "description": "Règle de protection : aucun champ ni flow sur Lead, contournement par Bypass_Lead_Qualification_Lock, date issue de Lead_Qualification_Settings__mdt."
+          },
+          "deliverables": ["Règle Lead_VR_Protect_Qualification créée", "Message d'erreur en français"],
+          "validation_criteria": [
+            "DONE WHEN: La règle existe sur Lead avec la formule spécifiée et le message en français",
+            "VERIFIED BY: Elena tente de modifier Lead_Score__c ou Target_Tier__c et vérifie le blocage"
+          ],
+          "test_approach": "Test de validation Elena : scénarios de modification du score et du niveau cible"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L3-05",
+      "name": "Événements de plateforme et entitlements SLA",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L3-01 terminée, objets d'événement et entitlements disponibles",
+      "exit_criteria": "DH_Send_Block__e, DH_AI_Draft_Request__e et les cinq entitlements SLA configurés",
+      "tasks": [
+        {
+          "id": "L3-018",
+          "name": "Créer l'événement de plateforme DH_Send_Block__e",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-45"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": [],
+          "implementation_spec": {
+            "flow_api_name": "DH_Send_Block__e",
+            "label": "Événement de plateforme – Blocage d'envoi",
+            "type": "Platform Event",
+            "fields": [
+              {"api_name":"Case_Id__c","type":"Text(18)"},
+              {"api_name":"User_Id__c","type":"Text(18)"},
+              {"api_name":"Block_Reason__c","type":"Text(255)"},
+              {"api_name":"Attempt_Date__c","type":"DateTime"}
+            ],
+            "publish_behavior": "Publish Immediately",
+            "description": "Journaliser les tentatives d'envoi bloquées par EmailMessageTrigger malgré l'annulation de la transaction (addError)."
+          },
+          "deliverables": ["Événement de plateforme DH_Send_Block__e créé"],
+          "validation_criteria": [
+            "DONE WHEN: L'événement existe avec les quatre champs spécifiés et le mode Publish Immediately",
+            "VERIFIED BY: Elena vérifie la définition de l'événement dans le metadata"
+          ],
+          "test_approach": "Vérification manuelle de la définition de l'événement"
+        },
+        {
+          "id": "L3-019",
+          "name": "Créer l'événement de plateforme DH_AI_Draft_Request__e",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-44"],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": [],
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Draft_Request__e",
+            "label": "Événement de plateforme – Demande de régénération IA",
+            "type": "Platform Event",
+            "fields": [
+              {"api_name":"Case_Id__c","type":"Text(18)"},
+              {"api_name":"Reason__c","type":"Text(80)"},
+              {"api_name":"Email_Message_Id__c","type":"Text(18)"}
+            ],
+            "publish_behavior": "Publish After Commit",
+            "description": "Découpler la régénération d'une proposition IA, déclenchée par un nouvel email client, de la transaction Email-to-Case."
+          },
+          "deliverables": ["Événement de plateforme DH_AI_Draft_Request__e créé"],
+          "validation_criteria": [
+            "DONE WHEN: L'événement existe avec les trois champs spécifiés et le mode Publish After Commit",
+            "VERIFIED BY: Elena vérifie la définition de l'événement dans le metadata"
+          ],
+          "test_approach": "Vérification manuelle de la définition de l'événement"
+        },
+        {
+          "id": "L3-020",
+          "name": "Configurer les cinq entitlements SLA (DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant)",
+          "task_type": "config_sharing",
+          "gap_refs": ["GAP-001-36","GAP-001-38"],
+          "uc_refs": ["UC-007-01","UC-007-02","UC-008-01","UC-008-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["Entitlement","BusinessHours","Offer_SLA_Setting__mdt"],
+          "implementation_spec": {
+            "entitlement_processes": [
+              {"name":"DH_SLA_Free","business_hours":"Support Standard","milestone":"Première réponse = 4 320 min (72 h ouvrées)","warning_action":"À 3 456 min (80 %) : mise à jour de champ Case.SLA_Warning_Sent__c = true","violation_action":"À 4 320 min : mise à jour de champ Case.SLA_Breached__c = true"},
+              {"name":"DH_SLA_Pro","business_hours":"Support Standard","milestone":"1 440 min (24 h ouvrées)","warning_action":"1 152 min : SLA_Warning_Sent__c = true","violation_action":"1 440 min : SLA_Breached__c = true"},
+              {"name":"DH_SLA_Team","business_hours":"Support Standard","milestone":"480 min (8 h ouvrées)","warning_action":"384 min : SLA_Warning_Sent__c = true","violation_action":"480 min : SLA_Breached__c = true"},
+              {"name":"DH_SLA_Enterprise","business_hours":"Support Standard","milestone":"240 min (4 h ouvrées)","warning_action":"192 min (3 h 12) : SLA_Warning_Sent__c = true","violation_action":"240 min : SLA_Breached__c = true"},
+              {"name":"DH_SLA_Enterprise_Bloquant","business_hours":"Support 24/7","milestone":"240 min (4 h calendaires, 7j/7)","warning_action":"192 min : SLA_Warning_Sent__c = true","violation_action":"240 min : SLA_Breached__c = true"}
+            ],
+            "notes": "Le critère de sortie des processus est IsClosed = true. Le critère d'entrée du jalon est First_Response_Completed__c = false. Les heures ouvrées du jalon sont celles de la requête (Case.BusinessHoursId, positionné par le Flow). Les cinq Entitlements de référence sont rattachés au compte 'Digital·Humans – Référentiel SLA' (AD-07)."
+          },
+          "deliverables": ["Cinq entitlements SLA configurés", "BusinessHours Support Standard et Support 24/7 configurés"],
+          "validation_criteria": [
+            "DONE WHEN: Les cinq entitlements existent avec leurs jalons, heures ouvrées et actions de warning/violation",
+            "VERIFIED BY: Elena vérifie la configuration des entitlements dans Setup"
+          ],
+          "test_approach": "Vérification manuelle de la configuration des entitlements"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L3-06",
+      "name": "Permissions et types de notification",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L3-01 terminée",
+      "exit_criteria": "Toutes les custom permissions et types de notification créés",
+      "tasks": [
+        {
+          "id": "L3-021",
+          "name": "Créer les custom permissions DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Bypass_Offer_Freeze, Bypass_GDPR_Validation",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-20","GAP-001-21","GAP-001-22","GAP-001-23","GAP-001-36"],
+          "uc_refs": ["UC-004-01","UC-005-02","UC-023-01","UC-023-02","UC-024-01","UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": [],
+          "implementation_spec": {
+            "custom_permissions": [
+              {"api_name":"DH_Bypass_Case_Validation","label":"Contourner les validations de clôture des requêtes","description":"Nouvelle permission personnalisée. Utilisée par Case_Closed_Requires_Resolution. Attribuée uniquement via le Permission Set DH_Support_Admin_Bypass, aux administrateurs et aux utilisateurs d'intégration pour les reprises de données."},
+              {"api_name":"DH_Agentforce_Agent_User","label":"Utilisateur agent Agentforce","description":"Portée uniquement par l'utilisateur d'exécution 'DH Agentforce Agent'. Bloque l'envoi d'email (EmailMessageTrigger) et la validation d'une proposition (DH_Validate_AI_Response)."},
+              {"api_name":"DH_Automation_User","label":"Utilisateur d'automatisation DH","description":"Distingue les réaffectations réalisées par les automatismes de celles des humains."},
+              {"api_name":"Bypass_Offer_Freeze","label":"Contourner le gel de l'offre souscrite","description":"Permet au responsable de corriger Offre_Souscrite__c (règle Case_VR_Offer_Frozen) ; suivi du recalcul via DH_CaseEntitlementService.assignEntitlement."},
+              {"api_name":"Bypass_GDPR_Validation","label":"Contourner la validation RGPD","description":"Attribuée à l'utilisateur d'exécution de CaseAnonymizationBatch pour passer Prevent_Edit_Anonymized_Case."}
+            ]
+          },
+          "deliverables": ["Cinq custom permissions créées"],
+          "validation_criteria": [
+            "DONE WHEN: Les cinq custom permissions existent avec leurs libellés et descriptions",
+            "VERIFIED BY: Elena vérifie la définition des custom permissions dans Setup"
+          ],
+          "test_approach": "Vérification manuelle de la définition des custom permissions"
+        },
+        {
+          "id": "L3-022",
+          "name": "Créer le type de notification personnalisée DH_SLA_Alert",
+          "task_type": "config_profiles",
+          "gap_refs": ["GAP-001-40","GAP-001-41"],
+          "uc_refs": ["UC-011-01","UC-012-01","UC-017-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": [],
+          "implementation_spec": {
+            "metadata_type": "CustomNotificationType",
+            "api_name": "DH_SLA_Alert",
+            "label": "Alerte SLA et décision humaine",
+            "desktop": true,
+            "mobile": true,
+            "slack": false,
+            "description": "Type de notification personnalisée unique pour les alertes SLA à 80 %, les escalades à 100 % et les demandes d'engagement interdites (seuil atteint). Cible : le groupe DH_Support_Managers et le propriétaire utilisateur de la requête. L'Id est lu à l'exécution par un Get Records sur CustomNotificationType (DeveloperName = 'DH_SLA_Alert')."
+          },
+          "deliverables": ["Type de notification personnalisée DH_SLA_Alert créé"],
+          "validation_criteria": [
+            "DONE WHEN: Le type de notification existe avec desktop et mobile activés",
+            "VERIFIED BY: Elena vérifie la définition du type de notification dans Setup"
+          ],
+          "test_approach": "Vérification manuelle de la définition du type de notification"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {"id": "MS-L3-01", "name": "Flows de création et de suivi de requête terminés", "target_date": "Fin de Phase L3-01", "criteria": "DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup et DH_Case_Offer_Priority_Assignment déployés et testés"},
+    {"id": "MS-L3-02", "name": "Flows de gestion SLA terminés", "target_date": "Fin de Phase L3-02", "criteria": "DH_Case_AfterUpdate_SLA_Warning et DH_Case_AfterUpdate_SLA_Breach déployés et testés"},
+    {"id": "MS-L3-03", "name": "Flows d'IA et de validation terminés", "target_date": "Fin de Phase L3-03", "criteria": "DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal et DH_Summarize_Case déployés et testés"},
+    {"id": "MS-L3-04", "name": "Règles de validation et permissions terminées", "target_date": "Fin de Phase L3-04", "criteria": "Toutes les règles de validation et custom permissions créées et testées"},
+    {"id": "MS-L3-05", "name": "Événements et entitlements terminés", "target_date": "Fin de Phase L3-05", "criteria": "DH_Send_Block__e, DH_AI_Draft_Request__e et les cinq entitlements SLA configurés"}
+  ],
+  "risks_and_mitigations": [
+    {"risk": "Complexité du Flow DH_Case_BeforeInsert_Intake avec jusqu'à 9 Get Records", "probability": "Medium", "impact": "High", "mitigation": "Décomposer le Flow en sous-flows réutilisables et tester chaque branche séparément"},
+    {"risk": "Conflit d'ordre d'exécution entre les deux Flows before-create", "probability": "Medium", "impact": "High", "mitigation": "Documenter l'exception au principe du Flow unique et vérifier l'ordre dans Flow Trigger Explorer"},
+    {"risk": "Limites de SOQL dans le Flow DH_Case_BeforeInsert_Intake pour 200 requêtes", "probability": "Medium", "impact": "High", "mitigation": "Optimiser les requêtes Get Records et éviter les requêtes en boucle ; utiliser des collections et des limites de taille"},
+    {"risk": "Conflit entre les règles de validation et les Flows", "probability": "Low", "impact": "Medium", "mitigation": "Tester l'interaction entre les règles de validation et les Flows dans un environnement de test"}
+  ]
+}

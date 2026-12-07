@@ -1,0 +1,2801 @@
+{
+  "artifact_id": "WBS-LOT1-001",
+  "title": "Work Breakdown Structure - Lot 1: Data Model Foundations",
+  "phases": [
+    {
+      "id": "PHASE-L1-01",
+      "name": "Foundation - Data Model & Metadata",
+      "duration_weeks": 2,
+      "entry_criteria": "Scratch Org provisioned, SFDX project initialized",
+      "exit_criteria": "All objects, fields, record types, custom metadata types, and platform events deployed; SOQL queries return expected schema",
+      "tasks": [
+        {
+          "id": "L1-001",
+          "name": "Create Global Value Set DH_Offre with 4 service levels",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-01"],
+          "uc_refs": ["UC-005-01", "UC-006-01", "UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GlobalValueSet",
+            "label": "DH_Offre",
+            "values": ["Free", "Pro", "Team", "Enterprise"],
+            "description": "Liste restreinte et triée par niveau de service croissant. Utilisée par Account.Offre__c, Case.Offre_Souscrite__c, Entitlement.Offre__c, Case_Routing_Rule__c.Applicable_Offer__c, SLA_Breach__c.Offer__c.",
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Global Value Set DH_Offre deployed with 4 values"],
+          "validation_criteria": [
+            "DONE WHEN: Global Value Set DH_Offre exists in Object Manager with values Free, Pro, Team, Enterprise in that order",
+            "VERIFIED BY: SFDX force:source:retrieve, check GlobalValueSet metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-002",
+          "name": "Create Global Value Set DH_Case_Category with 5 categories",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-01"],
+          "uc_refs": ["UC-005-01", "UC-006-01", "UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GlobalValueSet",
+            "label": "DH_Case_Category",
+            "values": ["Facturation et crédits", "Incident technique", "Question produit", "Demande commerciale", "Autre"],
+            "description": "Liste restreinte. 'Autre' déclenche le repli vers la file Support_General. Utilisée par Case.Category__c, Case.AI_Category__c, Case_Routing_Rule__c.Target_Category__c, Support_Queue_Setting__mdt.Category__c.",
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Global Value Set DH_Case_Category deployed with 5 values"],
+          "validation_criteria": [
+            "DONE WHEN: Global Value Set DH_Case_Category exists in Object Manager with 5 values in specified order",
+            "VERIFIED BY: SFDX force:source:retrieve, check GlobalValueSet metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-003",
+          "name": "Audit org and create Account.Offre__c if absent",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-02"],
+          "uc_refs": ["UC-005-01", "UC-009-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Account",
+            "label": "Compte",
+            "fields": [
+              {
+                "api_name": "Offre__c",
+                "type": "Picklist",
+                "values": ["Free", "Pro", "Team", "Enterprise"],
+                "required": false,
+                "description": "CHAMP EXISTANT À RÉUTILISER (BR-005). À ne créer que si l'audit de l'org confirme son absence, auquel cas il utilise le Global Value Set DH_Offre. Il est lu à la création de la requête et par l'action invocable CustomerOfferAction. Aucun autre champ d'offre ne doit être créé sur Account."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Account.Offre__c created or confirmed existing, using DH_Offre"],
+          "validation_criteria": [
+            "DONE WHEN: Account.Offre__c exists with picklist DH_Offre; audit report confirms existence or creation",
+            "VERIFIED BY: Check Object Manager for Account.Offre__c; review audit documentation"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-004",
+          "name": "Create Contact.Preferred_Language__c field",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-03"],
+          "uc_refs": ["UC-002-01", "UC-027-02", "UC-020-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Contact",
+            "label": "Contact",
+            "fields": [
+              {
+                "api_name": "Preferred_Language__c",
+                "type": "Picklist",
+                "values": ["fr", "en"],
+                "required": false,
+                "description": "Langue de communication du client. Vide signifie français. Copiée sur Case.Case_Language__c à la création de la requête."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Contact.Preferred_Language__c created and added to page layout"],
+          "validation_criteria": [
+            "DONE WHEN: Contact.Preferred_Language__c exists with values fr/en, default empty (French), added to Contact page layout",
+            "VERIFIED BY: Check Object Manager for Contact.Preferred_Language__c; verify field on page layout"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-005",
+          "name": "Create Case record type DH_Support and process DH_Support_Process",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-04"],
+          "uc_refs": ["UC-001-01", "UC-004-01", "UC-004-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "record_types": [
+              {
+                "name": "DH_Support",
+                "description": "Type d'enregistrement unique 'Support Digital·Humans' associé au processus de support DH_Support_Process (statuts ci-dessus). Type par défaut des profils support et de l'utilisateur Email-to-Case."
+              }
+            ],
+            "process_name": "DH_Support_Process",
+            "status_values": ["Nouvelle", "En cours", "En attente client", "Escaladée", "Résolue", "Clôturée"],
+            "default_status": "Nouvelle",
+            "priority_values": ["High", "Medium", "Low"],
+            "priority_labels": ["Haute", "Moyenne", "Basse"],
+            "origin_values": ["Email", "Téléphone", "Web", "Interne"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Case record type DH_Support created, process DH_Support_Process configured with statuses, priority, origin; path configured"],
+          "validation_criteria": [
+            "DONE WHEN: Record Type DH_Support exists on Case; Process DH_Support_Process configured with 6 statuses; default status Nouvelle; Priority High/Medium/Low with labels Haute/Moyenne/Basse; Origin Email/Téléphone/Web/Interne; Path DH_Support_Process configured",
+            "VERIFIED BY: Check Record Types and Process in Setup; verify default record type on support profiles and Email-to-Case user"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-006",
+          "name": "Create Case qualification and routing fields (10 fields)",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-05"],
+          "uc_refs": ["UC-002-01", "UC-004-01", "UC-005-01", "UC-005-02", "UC-007-01", "UC-007-02", "UC-008-02", "UC-027-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-001", "L1-002", "L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "fields": [
+              {
+                "api_name": "Category__c",
+                "type": "Picklist",
+                "values": ["Facturation et crédits", "Incident technique", "Question produit", "Demande commerciale", "Autre"],
+                "required": false,
+                "description": "Catégorie de référence (Global Value Set DH_Case_Category). Renseignée par le Flow de routage par mots-clés, modifiable par l'agent. Obligatoire pour passer de 'Nouvelle' à 'En cours' (règle de validation Case_VR_Qualification_Required). Elle détermine la file cible et le partage commercial. Suivi d'historique activé."
+              },
+              {
+                "api_name": "Offre_Souscrite__c",
+                "type": "Picklist",
+                "values": ["Free", "Pro", "Team", "Enterprise"],
+                "required": false,
+                "description": "Copie figée de Account.Offre__c à la création (Flow before insert). Elle n'est plus jamais modifiée ensuite (règle de validation Case_VR_Offer_Frozen : NOT(ISNEW()) && ISCHANGED(Offre_Souscrite__c), sauf Custom Permission Bypass_Offer_Freeze). Elle reste vide si la requête n'a pas de compte. Lecture seule sur la page. Suivi d'historique activé."
+              },
+              {
+                "api_name": "DH_Project_Id__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "Identifiant libre alphanumérique du projet SDS/BUILD concerné. Obligatoire pour passer à 'En cours'. Champ filtrable, utilisé par l'agent IA pour contextualiser l'historique."
+              },
+              {
+                "api_name": "Severity__c",
+                "type": "Picklist",
+                "values": ["Bloquant", "Majeur", "Mineur"],
+                "required": false,
+                "description": "Sévérité de l'incident. Si Offre_Souscrite__c = 'Enterprise' et Severity__c = 'Bloquant', l'Entitlement 'Enterprise Bloquant' (heures ouvrées 'Support 24/7') s'applique."
+              },
+              {
+                "api_name": "Contact_Match_Status__c",
+                "type": "Picklist",
+                "values": ["Unique", "Aucun", "Multiple", "Manuel"],
+                "required": false,
+                "description": "Résultat de la recherche du Contact par SuppliedEmail : 'Unique' signifie un rattachement automatique ; 'Aucun' qu'aucun contact n'a été trouvé (aucun contact créé) ; 'Multiple' qu'il existe des doublons et qu'aucun rattachement n'a été fait ; 'Manuel' qu'un agent a fait le rattachement. Alimente la vue de liste 'Requêtes à rattacher'."
+              },
+              {
+                "api_name": "Case_Language__c",
+                "type": "Picklist",
+                "values": ["fr", "en"],
+                "required": false,
+                "description": "Copiée depuis Contact.Preferred_Language__c à la création ('fr' par défaut). Elle pilote le modèle d'email FR/EN, la langue des articles Knowledge suggérés et la langue de la proposition IA."
+              },
+              {
+                "api_name": "Matched_Routing_Rule__c",
+                "type": "Lookup(Case_Routing_Rule__c)",
+                "required": false,
+                "description": "Règle de mot-clé retenue (Priority_Order__c le plus bas parmi les règles actives de l'offre, sinon parmi les règles génériques). Suppression de la règle : vider le champ (SetNull)."
+              },
+              {
+                "api_name": "Routing_Error__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché si la file cible est introuvable ou si la catégorie est 'Autre' : la requête est alors routée vers Support_General. Sert à mesurer le critère de 90 % de routage sans intervention."
+              },
+              {
+                "api_name": "Routing_Priority__c",
+                "type": "Number(1,0)",
+                "required": false,
+                "description": "Priorité Omni-Channel de 1 (la plus haute) à 5. Valeur par défaut 3. Calculée comme le maximum entre la priorité de la règle de routage et Offer_SLA_Setting__mdt.Routing_Priority__c."
+              },
+              {
+                "api_name": "Manually_Rerouted__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché lorsqu'un utilisateur change la file propriétaire après le routage automatique. Sert au calcul du taux de routage correct (objectif 90 %)."
+              }
+            ],
+            "indexes": [],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["10 Case fields created with history tracking enabled, filterable for reports and list views"],
+          "validation_criteria": [
+            "DONE WHEN: All 10 Case fields created with correct types, picklist values, defaults; history tracking enabled on Category__c and Offre_Souscrite__c; fields filterable in reports and list views",
+            "VERIFIED BY: Check Object Manager for Case fields; verify history tracking settings; verify field-level security and page layout"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "L1-007",
+          "name": "Create Case SLA fields (10 fields)",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-06"],
+          "uc_refs": ["UC-009-01", "UC-009-03", "UC-009-04", "UC-011-01", "UC-012-01", "UC-024-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "fields": [
+              {
+                "api_name": "SLA_To_Verify__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché si aucun Entitlement ne correspond à l'offre (offre vide ou inconnue) : l'Entitlement Free par défaut est alors appliqué et une tâche est créée pour l'administrateur."
+              },
+              {
+                "api_name": "Is_Blocking_24_7__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché lorsque l'Entitlement 'Enterprise Bloquant' et les heures ouvrées 'Support 24/7' sont appliqués."
+              },
+              {
+                "api_name": "SLA_Warning_Sent__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Garantit qu'une seule alerte est envoyée au responsable à 80 % du délai de première réponse."
+              },
+              {
+                "api_name": "SLA_Breached__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par l'action de violation du processus d'Entitlement, à 100 % du délai."
+              },
+              {
+                "api_name": "SLA_Breach_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage de la violation du jalon 'Première réponse'."
+              },
+              {
+                "api_name": "First_Response_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Date du premier EmailMessage sortant ou du premier CaseComment publié. Alimentée par le Flow de complétion du jalon."
+              },
+              {
+                "api_name": "First_Response_Time_Hours__c",
+                "type": "Number(8,2)",
+                "required": false,
+                "description": "Copie de CaseMilestone.ActualElapsedTimeInHrs à la complétion du jalon 'Première réponse', c'est-à-dire des heures ouvrées selon le calendrier de l'Entitlement. Utilisé pour la moyenne du tableau de bord."
+              },
+              {
+                "api_name": "SLA_Met__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Vrai si le jalon 'Première réponse' est complété sans violation (CaseMilestone.IsViolated = false) ; faux sinon."
+              },
+              {
+                "api_name": "SLA_Met_Num__c",
+                "type": "Formula(Number,0)",
+                "formula": "IF(SLA_Met__c, 1, 0)",
+                "required": false,
+                "description": "Valeur 1/0 pour la formule de récapitulatif du taux de respect SLA (SUM / RowCount)."
+              },
+              {
+                "api_name": "First_Response_Completed__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par le Flow de complétion du jalon. Permet de distinguer, dans les rapports SLA, les requêtes mesurées de celles encore en cours."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["10 Case SLA fields created with formula SLA_Met_Num__c"],
+          "validation_criteria": [
+            "DONE WHEN: All 10 SLA fields created with correct types and defaults; formula SLA_Met_Num__c = IF(SLA_Met__c, 1, 0)",
+            "VERIFIED BY: Check Object Manager for Case fields; verify formula field; verify field-level security"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-008",
+          "name": "Create Case AI fields (16 fields)",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-07"],
+          "uc_refs": ["UC-015-01", "UC-015-02", "UC-016-01", "UC-022-03", "UC-023-01", "UC-023-02", "UC-024-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "fields": [
+              {
+                "api_name": "AI_Proposed_Response__c",
+                "type": "Html(32768)",
+                "required": false,
+                "description": "Texte riche long. Proposition de réponse rédigée par l'agent Agentforce via l'action ResponseProposalAction (prompt DH_Draft_Reply). Modifiable par l'agent humain avant validation. Jamais envoyée automatiquement."
+              },
+              {
+                "api_name": "AI_Draft_Status__c",
+                "type": "Picklist",
+                "values": ["Non générée", "En cours de génération", "Brouillon généré", "Validé", "Envoyé", "Rejeté", "Erreur"],
+                "default": "Non générée",
+                "required": false,
+                "description": "Cycle de vie technique. Le trigger EmailMessage bloque tout email sortant tant que la valeur vaut 'Brouillon généré' ou 'En cours de génération' (ou en cas d'envoi par l'utilisateur de l'agent). La régénération est interdite à l'état 'Validé'. Remplace Agent_Response_Status__c (BR-004). Suivi d'historique activé."
+              },
+              {
+                "api_name": "AI_Knowledge_Sources__c",
+                "type": "LongTextArea(4000)",
+                "required": false,
+                "description": "Liste des articles utilisés (KnowledgeArticleId | Title | UrlName), un par ligne."
+              },
+              {
+                "api_name": "AI_Draft_Generated_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage de la dernière génération ou régénération."
+              },
+              {
+                "api_name": "AI_Draft_Regeneration_Count__c",
+                "type": "Number(3,0)",
+                "default": "0",
+                "required": false,
+                "description": "Incrémenté par l'action rapide 'Régénérer la proposition IA'."
+              },
+              {
+                "api_name": "AI_Proposal_Truncated__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché si la proposition dépassait 32 768 caractères et a été tronquée lors de l'enregistrement."
+              },
+              {
+                "api_name": "AI_Original_Proposal_Hash__c",
+                "type": "Text(64)",
+                "required": false,
+                "description": "Empreinte SHA-256 de la proposition générée. Elle permet de détecter une modification par l'humain au moment de la validation (AI_Draft_Modified__c)."
+              },
+              {
+                "api_name": "AI_Draft_Modified__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par le Screen Flow 'Valider la réponse' si le texte validé diffère du texte généré."
+              },
+              {
+                "api_name": "AI_Draft_Validated_By__c",
+                "type": "Lookup(User)",
+                "required": false,
+                "description": "Utilisateur humain ayant validé la proposition. Il ne peut jamais s'agir de l'utilisateur de l'agent Agentforce. Relation nommée 'AI_Validated_Cases'."
+              },
+              {
+                "api_name": "AI_Draft_Validated_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage de la validation humaine."
+              },
+              {
+                "api_name": "AI_Response_Status__c",
+                "type": "Picklist",
+                "values": ["Acceptée telle quelle", "Acceptée avec modifications mineures", "Modifiée substantiellement", "Rejetée"],
+                "required": false,
+                "description": "Évaluation humaine de la proposition, base du KPI d'acceptation (objectif ≥ 50 % après un mois). Obligatoire à la clôture si une proposition existe (règle de validation Case_VR_AI_Status_Required_On_Close). Suivi d'historique activé."
+              },
+              {
+                "api_name": "AI_Response_Status_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatée par un Flow before-save à chaque changement de AI_Response_Status__c."
+              },
+              {
+                "api_name": "AI_Rejection_Reason__c",
+                "type": "LongTextArea(2000)",
+                "required": false,
+                "description": "Motif saisi si l'évaluation vaut 'Rejetée' ou 'Modifiée substantiellement'. Obligatoire à la clôture dans ces deux cas (règle Case_VR_AI_Rejection_Reason_Required). Alimente l'amélioration des modèles de prompts."
+              },
+              {
+                "api_name": "AI_Accepted_Num__c",
+                "type": "Formula(Number,0)",
+                "formula": "IF(OR(ISPICKVAL(AI_Response_Status__c,'Acceptée telle quelle'),ISPICKVAL(AI_Response_Status__c,'Acceptée avec modifications mineures')),1,0)",
+                "required": false,
+                "description": "Vaut 1 si la réponse est acceptée telle quelle ou avec peu de modifications. Numérateur du taux d'acceptation."
+              },
+              {
+                "api_name": "AI_Has_Proposal__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par l'action d'enregistrement de la proposition. Les champs texte riche n'étant pas filtrables en rapport, ce champ sert de dénominateur au KPI et de condition de visibilité dynamique sur la page."
+              },
+              {
+                "api_name": "AI_Summary__c",
+                "type": "LongTextArea(32000)",
+                "required": false,
+                "description": "Résumé de la requête et de l'historique client (prompt DH_Case_Summary). Enregistré via l'action rapide 'Résumer la requête'."
+              },
+              {
+                "api_name": "AI_Summary_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage du dernier résumé enregistré."
+              },
+              {
+                "api_name": "AI_Agent_Context__c",
+                "type": "LongTextArea(32000)",
+                "required": false,
+                "description": "Contexte structuré (requête, offre, historique masqué) préparé pour l'agent Agentforce. Non visible par l'équipe commerciale."
+              },
+              {
+                "api_name": "AI_Escalation_Reason__c",
+                "type": "Text(255)",
+                "required": false,
+                "description": "Motif renseigné lorsqu'une action IA échoue et que la requête est renvoyée à un humain (ex. 'Erreur de génération du résumé')."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["16 Case AI fields created with correct types, picklist values, defaults, history tracking"],
+          "validation_criteria": [
+            "DONE WHEN: All 16 AI fields created with correct types, picklist values, defaults; history tracking enabled on AI_Draft_Status__c and AI_Response_Status__c; formula AI_Accepted_Num__c correct",
+            "VERIFIED BY: Check Object Manager for Case fields; verify history tracking; verify formula fields"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-009",
+          "name": "Create Case classification and agent state fields (18 fields)",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-08"],
+          "uc_refs": ["UC-017-01", "UC-018-01", "UC-018-02", "UC-019-01", "UC-019-02", "UC-021-01", "UC-021-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-001", "L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "fields": [
+              {
+                "api_name": "AI_Summary__c",
+                "type": "LongTextArea(32000)",
+                "required": false,
+                "description": "Résumé de la requête et de l'historique client (prompt DH_Case_Summary). Enregistré via l'action rapide 'Résumer la requête'."
+              },
+              {
+                "api_name": "AI_Summary_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage du dernier résumé enregistré."
+              },
+              {
+                "api_name": "AI_Agent_Context__c",
+                "type": "LongTextArea(32000)",
+                "required": false,
+                "description": "Contexte structuré (requête, offre, historique masqué) préparé pour l'agent Agentforce. Non visible par l'équipe commerciale."
+              },
+              {
+                "api_name": "AI_Escalation_Reason__c",
+                "type": "Text(255)",
+                "required": false,
+                "description": "Motif renseigné lorsqu'une action IA échoue et que la requête est renvoyée à un humain (ex. 'Erreur de génération du résumé')."
+              },
+              {
+                "api_name": "AI_Category__c",
+                "type": "Picklist",
+                "values": ["Facturation et crédits", "Incident technique", "Question produit", "Demande commerciale", "Autre"],
+                "required": false,
+                "description": "Catégorie proposée par le prompt DH_Case_Classification (Global Value Set DH_Case_Category). Une valeur hors liste est ramenée à 'Autre' avec le statut 'Anomalie'."
+              },
+              {
+                "api_name": "AI_Priority__c",
+                "type": "Picklist",
+                "values": ["High", "Medium", "Low"],
+                "required": false,
+                "description": "Priorité estimée par le prompt de classification."
+              },
+              {
+                "api_name": "AI_Classification_Rationale__c",
+                "type": "LongTextArea(2000)",
+                "required": false,
+                "description": "Justification courte renvoyée par le modèle."
+              },
+              {
+                "api_name": "AI_Classification_Status__c",
+                "type": "Picklist",
+                "values": ["En attente", "Classée", "Anomalie", "Corrigée", "Erreur"],
+                "required": false,
+                "description": "Passe à 'Corrigée' lorsqu'un humain modifie la catégorie ou la priorité par rapport à la valeur d'origine."
+              },
+              {
+                "api_name": "AI_Classification_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage de la classification."
+              },
+              {
+                "api_name": "AI_Original_Category__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "Valeur figée de la catégorie appliquée par la classification, pour mesurer la précision."
+              },
+              {
+                "api_name": "AI_Original_Priority__c",
+                "type": "Text(20)",
+                "required": false,
+                "description": "Valeur figée de la priorité appliquée par la classification."
+              },
+              {
+                "api_name": "AI_Classification_Overridden__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché si Category__c ou Priority diffère de la valeur d'origine."
+              },
+              {
+                "api_name": "AI_Classification_Overridden_Num__c",
+                "type": "Formula(Number,0)",
+                "formula": "IF(AI_Classification_Overridden__c, 1, 0)",
+                "required": false,
+                "description": "Valeur 1/0 pour le taux de correction par catégorie."
+              },
+              {
+                "api_name": "AI_Agent_Topic__c",
+                "type": "Picklist",
+                "values": ["Facturation", "Incident_Technique", "Question_Produit", "Demande_Commerciale"],
+                "required": false,
+                "description": "Sujet Agent Script actif lors du dernier traitement de la requête par l'agent."
+              },
+              {
+                "api_name": "AI_Previous_Topic__c",
+                "type": "Picklist",
+                "values": ["Facturation", "Incident_Technique", "Question_Produit", "Demande_Commerciale"],
+                "required": false,
+                "description": "Sujet avant la dernière transition déclarée."
+              },
+              {
+                "api_name": "AI_Topic_Transition_Count__c",
+                "type": "Number(3,0)",
+                "default": "0",
+                "required": false,
+                "description": "Incrémenté à chaque transition déclarée dans l'Agent Script."
+              },
+              {
+                "api_name": "Requires_Human_Decision__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par l'agent IA lorsque le client demande un remboursement, un avoir, une remise, un geste commercial ou une date de livraison. L'agent n'y répond jamais lui-même."
+              },
+              {
+                "api_name": "Forbidden_Request_Count__c",
+                "type": "Number(3,0)",
+                "default": "0",
+                "required": false,
+                "description": "Compteur de demandes d'engagement détectées (seuil d'escalade dans AI_Guardrail_Rule__mdt)."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["18 Case classification and agent state fields created"],
+          "validation_criteria": [
+            "DONE WHEN: All 18 fields created with correct types, picklist values, defaults; formula AI_Classification_Overridden_Num__c correct",
+            "VERIFIED BY: Check Object Manager for Case fields; verify formula field; verify field-level security"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-010",
+          "name": "Create Case GDPR fields (4 fields)",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-09"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "fields": [
+              {
+                "api_name": "Legal_Hold__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Si coché, la requête est exclue de l'anonymisation RGPD à 3 ans (contentieux, contrôle). Modifiable uniquement par le responsable du support."
+              },
+              {
+                "api_name": "Is_Anonymized__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Coché par le batch CaseAnonymizationBatch. Toute modification ou réouverture est ensuite bloquée (règle Prevent_Edit_Anonymized_Case), sauf Custom Permission Bypass_GDPR_Validation."
+              },
+              {
+                "api_name": "Anonymization_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Horodatage de l'anonymisation."
+              },
+              {
+                "api_name": "Anonymization_Due_Date__c",
+                "type": "Formula(Date)",
+                "formula": "IF(IsClosed, ADDMONTHS(DATEVALUE(ClosedDate), 36), NULL)",
+                "required": false,
+                "description": "Date à partir de laquelle la requête est éligible à l'anonymisation (clôture + 3 ans). Utilisée dans les rapports de conformité."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["4 Case GDPR fields created with formula Anonymization_Due_Date__c"],
+          "validation_criteria": [
+            "DONE WHEN: All 4 GDPR fields created with correct types; formula Anonymization_Due_Date__c = IF(IsClosed, ADDMONTHS(DATEVALUE(ClosedDate), 36), NULL)",
+            "VERIFIED BY: Check Object Manager for Case fields; verify formula field"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-011",
+          "name": "Create Case_Routing_Rule__c custom object",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-10"],
+          "uc_refs": ["UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "label": "Règle de routage des requêtes",
+            "plural_label": "Règles de routage des requêtes",
+            "sharing_model": "ReadOnly",
+            "name_field": {
+              "label": "Nom de la règle",
+              "type": "Text(80)"
+            },
+            "fields": [
+              {
+                "api_name": "Keyword__c",
+                "type": "Text(100)",
+                "required": true,
+                "description": "Mot-clé ou expression recherché, insensible à la casse et aux accents (normalisation dans le Flow). Ex. 'facture', 'crédit', 'build bloqué', 'passer à Team'."
+              },
+              {
+                "api_name": "Target_Category__c",
+                "type": "Picklist",
+                "values": ["Facturation et crédits", "Incident technique", "Question produit", "Demande commerciale", "Autre"],
+                "required": true,
+                "description": "Catégorie appliquée à Case.Category__c (Global Value Set DH_Case_Category)."
+              },
+              {
+                "api_name": "Target_Queue__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "DeveloperName de la file cible, utilisé comme surcharge facultative. S'il est vide, la file est déduite de Support_Queue_Setting__mdt pour la catégorie. Une file inexistante entraîne un repli sur Support_General avec Routing_Error__c = true."
+              },
+              {
+                "api_name": "Target_Priority__c",
+                "type": "Picklist",
+                "values": ["High", "Medium", "Low"],
+                "required": false,
+                "description": "Priorité proposée par la règle, comparée à la priorité par défaut de l'offre : la plus haute l'emporte."
+              },
+              {
+                "api_name": "Applicable_Offer__c",
+                "type": "Picklist",
+                "values": ["Free", "Pro", "Team", "Enterprise"],
+                "required": false,
+                "description": "Offre à laquelle la règle est réservée. Vide signifie règle générique. Sans compte, seules les règles génériques sont évaluées."
+              },
+              {
+                "api_name": "Priority_Order__c",
+                "type": "Number(4,0)",
+                "required": true,
+                "description": "Ordre d'évaluation : la valeur la plus basse (1) l'emporte en cas de correspondances multiples."
+              },
+              {
+                "api_name": "Search_Scope__c",
+                "type": "Picklist",
+                "values": ["Objet et corps", "Objet uniquement"],
+                "default": "Objet et corps",
+                "required": true,
+                "description": "Zone de recherche du mot-clé."
+              },
+              {
+                "api_name": "Is_Active__c",
+                "type": "Checkbox",
+                "default": "true",
+                "required": false,
+                "description": "Seules les règles actives sont chargées par le Flow."
+              },
+              {
+                "api_name": "Rule_Description__c",
+                "type": "TextArea(255)",
+                "required": false,
+                "description": "Commentaire métier sur l'intention de la règle."
+              }
+            ],
+            "indexes": ["Is_Active__c", "Priority_Order__c"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Case_Routing_Rule__c object created with 9 fields, indexes, page layout"],
+          "validation_criteria": [
+            "DONE WHEN: Custom object Case_Routing_Rule__c created with 9 fields, indexes on Is_Active__c and Priority_Order__c, ReadOnly sharing model, page layout configured",
+            "VERIFIED BY: Check Object Manager for Case_Routing_Rule__c; verify indexes; verify sharing model"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "L1-012",
+          "name": "Create AI_Send_Block_Log__c custom object",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-12"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Send_Block_Log__c",
+            "label": "Journal de blocage d'envoi IA",
+            "plural_label": "Journaux de blocage d'envoi IA",
+            "sharing_model": "Private",
+            "name_field": {
+              "label": "Numéro de blocage",
+              "type": "AutoNumber",
+              "format": "BLK-{000000}"
+            },
+            "fields": [
+              {
+                "api_name": "Case__c",
+                "type": "Lookup(Case)",
+                "required": false,
+                "description": "Requête concernée. Relation nommée 'AI_Send_Blocks'. Suppression : SetNull."
+              },
+              {
+                "api_name": "User__c",
+                "type": "Lookup(User)",
+                "required": false,
+                "description": "Utilisateur ayant tenté l'envoi. Relation nommée 'AI_Send_Blocks'."
+              },
+              {
+                "api_name": "Block_Reason__c",
+                "type": "Picklist",
+                "values": ["Proposition non validée", "Proposition rejetée", "Émetteur agent IA", "Génération en cours"],
+                "required": true,
+                "description": "Motif du blocage."
+              },
+              {
+                "api_name": "AI_Draft_Status_At_Attempt__c",
+                "type": "Text(40)",
+                "required": false,
+                "description": "Valeur de Case.AI_Draft_Status__c lors de la tentative."
+              },
+              {
+                "api_name": "Email_Subject__c",
+                "type": "Text(255)",
+                "required": false,
+                "description": "Objet de l'email bloqué. Le corps n'est pas stocké (minimisation RGPD)."
+              },
+              {
+                "api_name": "Attempt_Date__c",
+                "type": "DateTime",
+                "required": true,
+                "description": "Horodatage de la tentative."
+              }
+            ],
+            "indexes": ["Attempt_Date__c"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["AI_Send_Block_Log__c object created with 6 fields, AutoNumber, indexes"],
+          "validation_criteria": [
+            "DONE WHEN: Custom object AI_Send_Block_Log__c created with 6 fields, AutoNumber BLK-{000000}, index on Attempt_Date__c, Private sharing model, page layout configured",
+            "VERIFIED BY: Check Object Manager for AI_Send_Block_Log__c; verify AutoNumber format; verify indexes"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "L1-013",
+          "name": "Create AI_Guardrail_Violation__c custom object",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-14"],
+          "uc_refs": ["UC-016-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Guardrail_Violation__c",
+            "label": "Violation de garde-fou IA",
+            "plural_label": "Violations de garde-fou IA",
+            "sharing_model": "Private",
+            "name_field": {
+              "label": "Numéro de violation",
+              "type": "AutoNumber",
+              "format": "GRD-{000000}"
+            },
+            "fields": [
+              {
+                "api_name": "Case__c",
+                "type": "Lookup(Case)",
+                "required": false,
+                "description": "Requête traitée par l'agent. Relation nommée 'AI_Guardrail_Violations'. Suppression : SetNull."
+              },
+              {
+                "api_name": "Violation_Type__c",
+                "type": "Picklist",
+                "values": ["Remboursement", "Avoir", "Remise ou geste commercial", "Date de livraison", "Autre engagement"],
+                "required": true,
+                "description": "Nature de l'engagement interdit détecté."
+              },
+              {
+                "api_name": "Detection_Source__c",
+                "type": "Picklist",
+                "values": ["Agent Script", "Validation post-raisonnement", "Indisponibilité (fail-closed)"],
+                "required": true,
+                "description": "Couche du garde-fou qui a bloqué la réponse."
+              },
+              {
+                "api_name": "Matched_Rule__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "DeveloperName de l'enregistrement AI_Guardrail_Rule__mdt correspondant."
+              },
+              {
+                "api_name": "Active_Topic__c",
+                "type": "Picklist",
+                "values": ["Facturation", "Incident_Technique", "Question_Produit", "Demande_Commerciale"],
+                "required": false,
+                "description": "Sujet Agent Script actif."
+              },
+              {
+                "api_name": "Blocked_Response__c",
+                "type": "LongTextArea(32000)",
+                "required": false,
+                "description": "Texte de la réponse candidate bloquée, après masquage par le Trust Layer. Anonymisé avec la requête à 3 ans."
+              },
+              {
+                "api_name": "Review_Status__c",
+                "type": "Picklist",
+                "values": ["À revoir", "Revue - conforme", "Revue - faux positif"],
+                "default": "À revoir",
+                "required": true,
+                "description": "Statut de revue par le responsable du support."
+              },
+              {
+                "api_name": "Reviewed_By__c",
+                "type": "Lookup(User)",
+                "required": false,
+                "description": "Responsable ayant revu la violation. Relation nommée 'AI_Guardrail_Reviews'."
+              },
+              {
+                "api_name": "Review_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "Date de revue."
+              }
+            ],
+            "indexes": ["Review_Status__c", "Violation_Type__c"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["AI_Guardrail_Violation__c object created with 9 fields, AutoNumber, indexes"],
+          "validation_criteria": [
+            "DONE WHEN: Custom object AI_Guardrail_Violation__c created with 9 fields, AutoNumber GRD-{000000}, indexes on Review_Status__c and Violation_Type__c, Private sharing model, page layout configured",
+            "VERIFIED BY: Check Object Manager for AI_Guardrail_Violation__c; verify AutoNumber format; verify indexes"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "L1-014",
+          "name": "Create GDPR_Anonymization_Log__c custom object",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-15"],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GDPR_Anonymization_Log__c",
+            "label": "Journal d'anonymisation RGPD",
+            "plural_label": "Journaux d'anonymisation RGPD",
+            "sharing_model": "Private",
+            "name_field": {
+              "label": "Numéro de journal",
+              "type": "AutoNumber",
+              "format": "RGPD-{000000}"
+            },
+            "fields": [
+              {
+                "api_name": "Case__c",
+                "type": "Lookup(Case)",
+                "required": false,
+                "description": "Requête anonymisée, conservée sous forme anonyme. Relation nommée 'GDPR_Logs'. Suppression : SetNull."
+              },
+              {
+                "api_name": "Case_Number__c",
+                "type": "Text(30)",
+                "required": true,
+                "description": "CaseNumber conservé pour la traçabilité, même si la requête est un jour supprimée."
+              },
+              {
+                "api_name": "Case_Closed_Date__c",
+                "type": "DateTime",
+                "required": false,
+                "description": "ClosedDate de la requête."
+              },
+              {
+                "api_name": "Status__c",
+                "type": "Picklist",
+                "values": ["Succès", "Échec", "Ignorée - conservation légale"],
+                "required": true,
+                "description": "Résultat du traitement."
+              },
+              {
+                "api_name": "Anonymization_Date__c",
+                "type": "DateTime",
+                "required": true,
+                "description": "Horodatage du traitement."
+              },
+              {
+                "api_name": "Email_Messages_Deleted__c",
+                "type": "Number(6,0)",
+                "required": false,
+                "description": "Nombre d'EmailMessage supprimés."
+              },
+              {
+                "api_name": "Case_Comments_Deleted__c",
+                "type": "Number(6,0)",
+                "required": false,
+                "description": "Nombre de CaseComment supprimés."
+              },
+              {
+                "api_name": "Files_Deleted__c",
+                "type": "Number(6,0)",
+                "required": false,
+                "description": "Nombre de ContentDocument supprimés."
+              },
+              {
+                "api_name": "Batch_Job_Id__c",
+                "type": "Text(18)",
+                "required": false,
+                "description": "Identifiant de l'AsyncApexJob."
+              },
+              {
+                "api_name": "Error_Message__c",
+                "type": "LongTextArea(4000)",
+                "required": false,
+                "description": "Message d'erreur technique en cas d'échec."
+              }
+            ],
+            "indexes": ["Anonymization_Date__c", "Status__c"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["GDPR_Anonymization_Log__c object created with 10 fields, AutoNumber, indexes"],
+          "validation_criteria": [
+            "DONE WHEN: Custom object GDPR_Anonymization_Log__c created with 10 fields, AutoNumber RGPD-{000000}, indexes on Anonymization_Date__c and Status__c, Private sharing model, page layout configured",
+            "VERIFIED BY: Check Object Manager for GDPR_Anonymization_Log__c; verify AutoNumber format; verify indexes"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "L1-015",
+          "name": "Create Custom Metadata Type Offer_SLA_Setting__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-16"],
+          "uc_refs": ["UC-008-02", "UC-009-01", "UC-007-01", "UC-010-02", "UC-011-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "Offer_SLA_Setting__mdt",
+            "purpose": "Type de Custom Metadata (déployable, sans données). Un enregistrement par offre (Free, Pro, Team, Enterprise). Depuis la révision d'AD-06, il porte la priorité de routage Omni-Channel, les noms d'Entitlement et les heures ouvrées par offre. La priorité par défaut est lue dans Offer_Priority__mdt et les durées/seuils dans Parametre_SLA__mdt.",
+            "fields": [
+              {
+                "api_name": "Offer__c",
+                "type": "Text(40)",
+                "required": true,
+                "description": "Valeur API de l'offre (Free, Pro, Team, Enterprise)."
+              },
+              {
+                "api_name": "Default_Priority__c",
+                "type": "Text(20)",
+                "required": true,
+                "description": "Champ de contrôle de cohérence (Free = Low, Pro = Medium, Team = High, Enterprise = High). La source de vérité est Offer_Priority__mdt.Default_Priority__c ; le test SlaParameterConsistencyTest compare les deux valeurs après conversion de 'Critical' en 'High'."
+              },
+              {
+                "api_name": "Routing_Priority__c",
+                "type": "Number(1,0)",
+                "required": true,
+                "description": "Priorité Omni-Channel : Free = 4, Pro = 3, Team = 2, Enterprise = 1."
+              },
+              {
+                "api_name": "Entitlement_Name__c",
+                "type": "Text(80)",
+                "required": true,
+                "description": "Nom de l'Entitlement standard (ex. 'DH Team')."
+              },
+              {
+                "api_name": "Blocking_Entitlement_Name__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "Renseigné uniquement pour Enterprise : 'DH Enterprise Bloquant'."
+              },
+              {
+                "api_name": "BusinessHours_Name__c",
+                "type": "Text(80)",
+                "required": true,
+                "description": "'Support Standard' (ou 'Support 24/7' pour l'incident bloquant Enterprise via Blocking_BusinessHours_Name__c)."
+              },
+              {
+                "api_name": "Blocking_BusinessHours_Name__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "'Support 24/7' pour Enterprise."
+              },
+              {
+                "api_name": "First_Response_Hours__c",
+                "type": "Number(3,0)",
+                "required": true,
+                "description": "Délai de première réponse, à titre informatif et pour le contrôle de cohérence avec Parametre_SLA__mdt : 72, 24, 8 ou 4."
+              },
+              {
+                "api_name": "Is_Default__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Vrai pour Free : offre de repli si l'offre est vide ou inconnue."
+              }
+            ],
+            "records": [
+              {
+                "DeveloperName": "Free",
+                "Offer__c": "Free",
+                "Default_Priority__c": "Low",
+                "Routing_Priority__c": 4,
+                "Entitlement_Name__c": "DH Free",
+                "BusinessHours_Name__c": "Support Standard",
+                "First_Response_Hours__c": 72,
+                "Is_Default__c": true
+              },
+              {
+                "DeveloperName": "Pro",
+                "Offer__c": "Pro",
+                "Default_Priority__c": "Medium",
+                "Routing_Priority__c": 3,
+                "Entitlement_Name__c": "DH Pro",
+                "BusinessHours_Name__c": "Support Standard",
+                "First_Response_Hours__c": 24
+              },
+              {
+                "DeveloperName": "Team",
+                "Offer__c": "Team",
+                "Default_Priority__c": "High",
+                "Routing_Priority__c": 2,
+                "Entitlement_Name__c": "DH Team",
+                "BusinessHours_Name__c": "Support Standard",
+                "First_Response_Hours__c": 8
+              },
+              {
+                "DeveloperName": "Enterprise",
+                "Offer__c": "Enterprise",
+                "Default_Priority__c": "High",
+                "Routing_Priority__c": 1,
+                "Entitlement_Name__c": "DH Enterprise",
+                "Blocking_Entitlement_Name__c": "DH Enterprise Bloquant",
+                "BusinessHours_Name__c": "Support Standard",
+                "Blocking_BusinessHours_Name__c": "Support 24/7",
+                "First_Response_Hours__c": 4
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type Offer_SLA_Setting__mdt created with 9 fields and 4 records"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type Offer_SLA_Setting__mdt created with 9 fields and 4 records (Free, Pro, Team, Enterprise) with correct values",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML; verify records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-016",
+          "name": "Create Custom Metadata Type Offer_Priority__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-16"],
+          "uc_refs": ["UC-008-02", "UC-009-01", "UC-007-01", "UC-010-02", "UC-011-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "Offer_Priority__mdt",
+            "purpose": "Associer chaque offre commerciale à un niveau de priorité par défaut, sans valeur en dur dans EntitlementAssignmentService ni dans les Flows. Le niveau 'Critical' est un niveau SLA interne converti en Case.Priority = 'High'. Réintroduit suite au retour client (AD-06, AD-11).",
+            "fields": [
+              {
+                "api_name": "Offer_Code__c",
+                "type": "Text(50)",
+                "required": true,
+                "description": "Valeur API de l'offre (Free, Pro, Team, Enterprise), identique aux valeurs de DH_Offre. Clé de recherche de la classe d'affectation."
+              },
+              {
+                "api_name": "Default_Priority__c",
+                "type": "Picklist",
+                "values": ["Low", "Medium", "High", "Critical"],
+                "required": true,
+                "description": "Niveau de priorité par défaut de l'offre. Il sert aussi de clé vers Parametre_SLA__mdt.Priority__c. Conversion 'Critical' → Case.Priority 'High'."
+              },
+              {
+                "api_name": "Is_Active__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Seuls les enregistrements actifs sont lus. Une offre sans enregistrement actif retombe sur l'enregistrement Free et coche Case.SLA_To_Verify__c."
+              }
+            ],
+            "records": [
+              {
+                "DeveloperName": "Free",
+                "Offer_Code__c": "Free",
+                "Default_Priority__c": "Low",
+                "Is_Active__c": true
+              },
+              {
+                "DeveloperName": "Pro",
+                "Offer_Code__c": "Pro",
+                "Default_Priority__c": "Medium",
+                "Is_Active__c": true
+              },
+              {
+                "DeveloperName": "Team",
+                "Offer_Code__c": "Team",
+                "Default_Priority__c": "High",
+                "Is_Active__c": true
+              },
+              {
+                "DeveloperName": "Enterprise",
+                "Offer_Code__c": "Enterprise",
+                "Default_Priority__c": "Critical",
+                "Is_Active__c": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type Offer_Priority__mdt created with 3 fields and 4 records"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type Offer_Priority__mdt created with 3 fields and 4 records (Free, Pro, Team, Enterprise) with correct values",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML; verify records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-017",
+          "name": "Create Custom Metadata Type Parametre_SLA__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-16"],
+          "uc_refs": ["UC-008-02", "UC-009-01", "UC-007-01", "UC-010-02", "UC-011-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "Parametre_SLA__mdt",
+            "purpose": "Centraliser, par niveau de priorité, les durées SLA et le seuil d'alerte (80 %). Lu par EntitlementAssignmentService et par le Flow DH_SLA_Warning_80_Action. Seule la première réponse est mesurée par un jalon : Resolution_Minutes__c est informatif. Les durées des déclencheurs temporels du SlaProcess étant statiques, SlaParameterConsistencyTest vérifie leur alignement avec Response_Minutes__c. Réintroduit suite au retour client (AD-06, AD-11).",
+            "fields": [
+              {
+                "api_name": "Priority__c",
+                "type": "Picklist",
+                "values": ["Low", "Medium", "High", "Critical"],
+                "required": true,
+                "description": "Niveau de priorité SLA (clé fonctionnelle, un enregistrement par valeur)."
+              },
+              {
+                "api_name": "Response_Minutes__c",
+                "type": "Number(8,0)",
+                "required": true,
+                "description": "Durée du jalon 'Première réponse' en minutes ouvrées : Low 4320, Medium 1440, High 480, Critical 240."
+              },
+              {
+                "api_name": "Resolution_Minutes__c",
+                "type": "Number(8,0)",
+                "required": true,
+                "description": "Objectif de résolution en minutes, à titre informatif et non mesuré par un jalon dans ce périmètre. Valeurs proposées à valider avec le client : Low 14400, Medium 7200, High 2880, Critical 1440."
+              },
+              {
+                "api_name": "Warning_Threshold_Pct__c",
+                "type": "Number(3,0)",
+                "required": true,
+                "default": 80,
+                "description": "Pourcentage du délai de première réponse à partir duquel l'avertissement est envoyé (80 par défaut)."
+              }
+            ],
+            "records": [
+              {
+                "DeveloperName": "Low",
+                "Priority__c": "Low",
+                "Response_Minutes__c": 4320,
+                "Resolution_Minutes__c": 14400,
+                "Warning_Threshold_Pct__c": 80
+              },
+              {
+                "DeveloperName": "Medium",
+                "Priority__c": "Medium",
+                "Response_Minutes__c": 1440,
+                "Resolution_Minutes__c": 7200,
+                "Warning_Threshold_Pct__c": 80
+              },
+              {
+                "DeveloperName": "High",
+                "Priority__c": "High",
+                "Response_Minutes__c": 480,
+                "Resolution_Minutes__c": 2880,
+                "Warning_Threshold_Pct__c": 80
+              },
+              {
+                "DeveloperName": "Critical",
+                "Priority__c": "Critical",
+                "Response_Minutes__c": 240,
+                "Resolution_Minutes__c": 1440,
+                "Warning_Threshold_Pct__c": 80
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type Parametre_SLA__mdt created with 4 fields and 4 records"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type Parametre_SLA__mdt created with 4 fields and 4 records (Low, Medium, High, Critical) with correct values",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML; verify records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-018",
+          "name": "Create Custom Metadata Type Support_Queue_Setting__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-17"],
+          "uc_refs": ["UC-006-01", "UC-007-02", "UC-017-01", "UC-028-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "Support_Queue_Setting__mdt",
+            "purpose": "Référentiel unique des DeveloperName de files (arbitrage AD-05). Un enregistrement par catégorie, plus un enregistrement de repli et un d'escalade.",
+            "fields": [
+              {
+                "api_name": "Category__c",
+                "type": "Text(80)",
+                "required": false,
+                "description": "Catégorie (DH_Case_Category). Vide pour les enregistrements de repli et d'escalade."
+              },
+              {
+                "api_name": "Queue_DeveloperName__c",
+                "type": "Text(80)",
+                "required": true,
+                "description": "Ex. Support_Facturation."
+              },
+              {
+                "api_name": "Is_Fallback__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Vrai pour Support_General."
+              },
+              {
+                "api_name": "Is_Escalation__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Vrai pour Support_Escalade."
+              }
+            ],
+            "records": [
+              {
+                "DeveloperName": "Facturation",
+                "Category__c": "Facturation et crédits",
+                "Queue_DeveloperName__c": "Support_Facturation"
+              },
+              {
+                "DeveloperName": "Incident",
+                "Category__c": "Incident technique",
+                "Queue_DeveloperName__c": "Support_Incident_Technique"
+              },
+              {
+                "DeveloperName": "Produit",
+                "Category__c": "Question produit",
+                "Queue_DeveloperName__c": "Support_Question_Produit"
+              },
+              {
+                "DeveloperName": "Commercial",
+                "Category__c": "Demande commerciale",
+                "Queue_DeveloperName__c": "Support_Demande_Commerciale"
+              },
+              {
+                "DeveloperName": "Repli",
+                "Category__c": "Autre",
+                "Queue_DeveloperName__c": "Support_General",
+                "Is_Fallback__c": true
+              },
+              {
+                "DeveloperName": "Escalade",
+                "Category__c": "",
+                "Queue_DeveloperName__c": "Support_Escalade",
+                "Is_Escalation__c": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type Support_Queue_Setting__mdt created with 4 fields and 6 records"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type Support_Queue_Setting__mdt created with 4 fields and 6 records with correct values",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML; verify records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-019",
+          "name": "Create Custom Metadata Type AI_Guardrail_Rule__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-17"],
+          "uc_refs": ["UC-006-01", "UC-007-02", "UC-017-01", "UC-028-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "AI_Guardrail_Rule__mdt",
+            "purpose": "Motifs interdits contrôlés par la classe Apex de validation post-raisonnement et rappelés dans l'Agent Script. Exemples : 'rembours', 'avoir', 'remise', 'geste commercial', 'nous vous offrons', 'livré le', 'date de livraison', 'refund', 'discount'.",
+            "fields": [
+              {
+                "api_name": "Pattern__c",
+                "type": "Text(255)",
+                "required": true,
+                "description": "Expression régulière Java insensible à la casse."
+              },
+              {
+                "api_name": "Violation_Type__c",
+                "type": "Text(40)",
+                "required": true,
+                "description": "Valeur de AI_Guardrail_Violation__c.Violation_Type__c."
+              },
+              {
+                "api_name": "Language__c",
+                "type": "Text(5)",
+                "required": false,
+                "description": "fr, en ou vide (toutes langues)."
+              },
+              {
+                "api_name": "Is_Active__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Règle active."
+              },
+              {
+                "api_name": "Escalation_Threshold__c",
+                "type": "Number(2,0)",
+                "required": false,
+                "description": "Nombre de demandes interdites (Case.Forbidden_Request_Count__c) à partir duquel la requête passe en file humaine prioritaire."
+              },
+              {
+                "api_name": "Fallback_Message__c",
+                "type": "TextArea(255)",
+                "required": false,
+                "description": "Message prédéfini de transfert vers un conseiller, sans engagement."
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type AI_Guardrail_Rule__mdt created with 6 fields"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type AI_Guardrail_Rule__mdt created with 6 fields",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-020",
+          "name": "Create Custom Metadata Type Lead_Qualification_Settings__mdt",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-17"],
+          "uc_refs": ["UC-006-01", "UC-007-02", "UC-017-01", "UC-028-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomMetadataType",
+            "label": "Lead_Qualification_Settings__mdt",
+            "purpose": "Porte la date de mise en service utilisée par la règle de protection des pistes. Enregistrement unique 'Default'.",
+            "fields": [
+              {
+                "api_name": "Project_Go_Live_Date__c",
+                "type": "Date",
+                "required": true,
+                "description": "Date de mise en service du support Service Cloud."
+              }
+            ],
+            "records": [
+              {
+                "DeveloperName": "Default",
+                "Project_Go_Live_Date__c": null
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Metadata Type Lead_Qualification_Settings__mdt created with 1 field and 1 record"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Metadata Type Lead_Qualification_Settings__mdt created with 1 field and 1 record 'Default'",
+            "VERIFIED BY: SFDX force:source:retrieve, check CustomMetadataType metadata XML; verify record in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-021",
+          "name": "Create Entitlement.Offre__c and Entitlement.Is_Blocking_Entitlement__c fields",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-18"],
+          "uc_refs": ["UC-009-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Entitlement",
+            "label": "Droit",
+            "fields": [
+              {
+                "api_name": "Offre__c",
+                "type": "Picklist",
+                "values": ["Free", "Pro", "Team", "Enterprise"],
+                "required": true,
+                "description": "Offre couverte (Global Value Set DH_Offre). Elle sert de clé de recherche au Flow d'attribution."
+              },
+              {
+                "api_name": "Is_Blocking_Entitlement__c",
+                "type": "Checkbox",
+                "required": false,
+                "description": "Vrai uniquement pour 'DH Enterprise Bloquant'."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Entitlement.Offre__c and Entitlement.Is_Blocking_Entitlement__c created, page layouts and FLS configured"],
+          "validation_criteria": [
+            "DONE WHEN: Entitlement.Offre__c (Picklist DH_Offre, required) and Entitlement.Is_Blocking_Entitlement__c (Checkbox) created; page layouts and FLS configured",
+            "VERIFIED BY: Check Object Manager for Entitlement fields; verify page layouts and FLS"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-022",
+          "name": "Create Platform Event DH_Send_Block__e",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-13"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PlatformEvent",
+            "label": "DH_Send_Block__e",
+            "publish_behavior": "Publish Immediately",
+            "fields": [
+              {
+                "api_name": "Case_Id__c",
+                "type": "Text(18)",
+                "required": true,
+                "description": "Identifiant de la requête."
+              },
+              {
+                "api_name": "User_Id__c",
+                "type": "Text(18)",
+                "required": true,
+                "description": "Identifiant de l'utilisateur ayant tenté l'envoi."
+              },
+              {
+                "api_name": "Block_Reason__c",
+                "type": "Picklist",
+                "values": ["Proposition non validée", "Proposition rejetée", "Émetteur agent IA", "Génération en cours"],
+                "required": true,
+                "description": "Motif du blocage."
+              },
+              {
+                "api_name": "Attempt_Date__c",
+                "type": "DateTime",
+                "required": true,
+                "description": "Horodatage de la tentative."
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Platform Event DH_Send_Block__e created with Publish Immediately behavior and 4 fields"],
+          "validation_criteria": [
+            "DONE WHEN: Platform Event DH_Send_Block__e created with Publish Immediately behavior and fields Case_Id__c, User_Id__c, Block_Reason__c, Attempt_Date__c",
+            "VERIFIED BY: SFDX force:source:retrieve, check PlatformEvent metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-023",
+          "name": "Create Platform Event DH_AI_Draft_Request__e",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-13"],
+          "uc_refs": ["UC-016-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PlatformEvent",
+            "label": "DH_AI_Draft_Request__e",
+            "publish_behavior": "Publish After Commit",
+            "fields": [
+              {
+                "api_name": "Case_Id__c",
+                "type": "Text(18)",
+                "required": true,
+                "description": "Identifiant de la requête."
+              },
+              {
+                "api_name": "Reason__c",
+                "type": "Text(255)",
+                "required": true,
+                "description": "Motif de la demande de proposition IA."
+              },
+              {
+                "api_name": "Email_Message_Id__c",
+                "type": "Text(18)",
+                "required": false,
+                "description": "Identifiant de l'EmailMessage associé."
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Platform Event DH_AI_Draft_Request__e created with Publish After Commit behavior and 3 fields"],
+          "validation_criteria": [
+            "DONE WHEN: Platform Event DH_AI_Draft_Request__e created with Publish After Commit behavior and fields Case_Id__c, Reason__c, Email_Message_Id__c",
+            "VERIFIED BY: SFDX force:source:retrieve, check PlatformEvent metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-024",
+          "name": "Create Case validation rules (3 rules)",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-05", "GAP-001-07", "GAP-001-09"],
+          "uc_refs": ["UC-004-01", "UC-015-01", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-006", "L1-008", "L1-010"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rules": [
+              {
+                "name": "Case_VR_Qualification_Required",
+                "formula": "AND(ISCHANGED(Status), ISPICKVAL(PRIORVALUE(Status),'Nouvelle'), NOT(ISPICKVAL(Status,'Nouvelle')), OR(ISBLANK(TEXT(Category__c)), ISBLANK(TEXT(Offre_Souscrite__c)), ISBLANK(TEXT(Priority)), ISBLANK(DH_Project_Id__c)))",
+                "error_message": "Renseignez la catégorie, l'offre du client, la priorité et l'identifiant projet Digital·Humans avant de prendre la requête en charge."
+              },
+              {
+                "name": "Case_VR_Offer_Frozen",
+                "formula": "AND(NOT(ISNEW()), ISCHANGED(Offre_Souscrite__c), NOT(ISBLANK(PRIORVALUE(Offre_Souscrite__c))), NOT($Permission.Bypass_Offer_Freeze))",
+                "error_message": "L'offre du client est figée à la création de la requête et ne peut plus être modifiée."
+              },
+              {
+                "name": "Case_VR_AI_Status_Required_On_Close",
+                "formula": "AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))",
+                "error_message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête."
+              },
+              {
+                "name": "Case_VR_AI_Rejection_Reason_Required",
+                "formula": "AND(ISCHANGED(Status), IsClosed, OR(ISPICKVAL(AI_Response_Status__c,'Rejetée'), ISPICKVAL(AI_Response_Status__c,'Modifiée substantiellement')), ISBLANK(AI_Rejection_Reason__c), NOT($Permission.Bypass_AI_Status_On_Close))",
+                "error_message": "Saisissez le motif du rejet ou de la modification substantielle de la réponse IA avant de clôturer la requête."
+              },
+              {
+                "name": "Prevent_Edit_Anonymized_Case",
+                "formula": "AND(PRIORVALUE(Is_Anonymized__c), NOT($Permission.Bypass_GDPR_Validation))",
+                "error_message": "Cette requête a été anonymisée conformément au RGPD et ne peut plus être modifiée ni rouverte."
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["5 Case validation rules created with correct formulas and error messages"],
+          "validation_criteria": [
+            "DONE WHEN: All 5 validation rules created with correct formulas and error messages; active flag set",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formulas and error messages"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-025",
+          "name": "Create Case page layouts with field groupings",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-05", "GAP-001-06", "GAP-001-07", "GAP-001-08", "GAP-001-09"],
+          "uc_refs": ["UC-004-01", "UC-005-01", "UC-009-01", "UC-015-01", "UC-017-01", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-006", "L1-007", "L1-008", "L1-009", "L1-010"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "layout_name": "Case - DH Support",
+            "sections": [
+              {
+                "name": "Informations de qualification",
+                "fields": ["Category__c", "Offre_Souscrite__c", "DH_Project_Id__c", "Severity__c", "Case_Language__c"]
+              },
+              {
+                "name": "Routage et SLA",
+                "fields": ["Matched_Routing_Rule__c", "Routing_Error__c", "Routing_Priority__c", "Manually_Rerouted__c", "SLA_To_Verify__c", "Is_Blocking_24_7__c", "SLA_Warning_Sent__c", "SLA_Breached__c", "SLA_Breach_Date__c", "First_Response_Date__c", "First_Response_Time_Hours__c", "SLA_Met__c", "SLA_Met_Num__c", "First_Response_Completed__c"]
+              },
+              {
+                "name": "Proposition IA",
+                "fields": ["AI_Proposed_Response__c", "AI_Draft_Status__c", "AI_Draft_Generated_Date__c", "AI_Draft_Regeneration_Count__c", "AI_Proposal_Truncated__c", "AI_Original_Proposal_Hash__c", "AI_Draft_Modified__c", "AI_Draft_Validated_By__c", "AI_Draft_Validated_Date__c", "AI_Response_Status__c", "AI_Response_Status_Date__c", "AI_Rejection_Reason__c", "AI_Accepted_Num__c", "AI_Has_Proposal__c"]
+              },
+              {
+                "name": "Classification et contexte IA",
+                "fields": ["AI_Summary__c", "AI_Summary_Date__c", "AI_Agent_Context__c", "AI_Escalation_Reason__c", "AI_Category__c", "AI_Priority__c", "AI_Classification_Rationale__c", "AI_Classification_Status__c", "AI_Classification_Date__c", "AI_Original_Category__c", "AI_Original_Priority__c", "AI_Classification_Overridden__c", "AI_Classification_Overridden_Num__c", "AI_Agent_Topic__c", "AI_Previous_Topic__c", "AI_Topic_Transition_Count__c", "Requires_Human_Decision__c", "Forbidden_Request_Count__c"]
+              },
+              {
+                "name": "RGPD",
+                "fields": ["Legal_Hold__c", "Is_Anonymized__c", "Anonymization_Date__c", "Anonymization_Due_Date__c"]
+              }
+            ],
+            "dynamic_visibility": "AI_Has_Proposal__c controls visibility of AI_Draft_Validated_By__c and AI_Response_Status__c sections"
+          },
+          "deliverables": ["Case page layout created with 5 sections and dynamic visibility rules"],
+          "validation_criteria": [
+            "DONE WHEN: Case page layout created with 5 sections (Qualification, Routing and SLA, AI Proposal, Classification and Context, GDPR) and dynamic visibility rules based on AI_Has_Proposal__c",
+            "VERIFIED BY: Check page layout in Setup; verify section order and field visibility rules"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-026",
+          "name": "Create Account page layout with Offre__c field",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-02"],
+          "uc_refs": ["UC-005-01", "UC-009-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Account",
+            "label": "Compte",
+            "layout_name": "Account - Digital Humans",
+            "sections": [
+              {
+                "name": "Informations client",
+                "fields": ["Offre__c"]
+              }
+            ],
+            "field_visibility": "Offre__c visible and editable on page layout"
+          },
+          "deliverables": ["Account page layout updated with Offre__c field"],
+          "validation_criteria": [
+            "DONE WHEN: Account page layout updated with Offre__c field visible and editable",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-027",
+          "name": "Create Contact page layout with Preferred_Language__c field",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-03"],
+          "uc_refs": ["UC-002-01", "UC-027-02", "UC-020-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-004"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Contact",
+            "label": "Contact",
+            "layout_name": "Contact - Digital Humans",
+            "sections": [
+              {
+                "name": "Informations de contact",
+                "fields": ["Preferred_Language__c"]
+              }
+            ],
+            "field_visibility": "Preferred_Language__c visible on page layout"
+          },
+          "deliverables": ["Contact page layout updated with Preferred_Language__c field"],
+          "validation_criteria": [
+            "DONE WHEN: Contact page layout updated with Preferred_Language__c field visible",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-028",
+          "name": "Create Case_Routing_Rule__c page layout",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-10"],
+          "uc_refs": ["UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-011"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "label": "Règle de routage des requêtes",
+            "layout_name": "Case Routing Rule",
+            "sections": [
+              {
+                "name": "Configuration de la règle",
+                "fields": ["Keyword__c", "Target_Category__c", "Target_Queue__c", "Target_Priority__c", "Applicable_Offer__c", "Priority_Order__c", "Search_Scope__c", "Is_Active__c", "Rule_Description__c"]
+              }
+            ],
+            "field_visibility": "All fields visible and editable on page layout"
+          },
+          "deliverables": ["Case_Routing_Rule__c page layout created with all fields"],
+          "validation_criteria": [
+            "DONE WHEN: Case_Routing_Rule__c page layout created with all 9 fields visible and editable",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-029",
+          "name": "Create AI_Send_Block_Log__c page layout",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-12"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-012"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Send_Block_Log__c",
+            "label": "Journal de blocage d'envoi IA",
+            "layout_name": "AI Send Block Log",
+            "sections": [
+              {
+                "name": "Détail du blocage",
+                "fields": ["Case__c", "User__c", "Block_Reason__c", "AI_Draft_Status_At_Attempt__c", "Email_Subject__c", "Attempt_Date__c"]
+              }
+            ],
+            "field_visibility": "All fields visible on page layout"
+          },
+          "deliverables": ["AI_Send_Block_Log__c page layout created with all fields"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Send_Block_Log__c page layout created with all 6 fields visible",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-030",
+          "name": "Create AI_Guardrail_Violation__c page layout",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-14"],
+          "uc_refs": ["UC-016-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-013"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Guardrail_Violation__c",
+            "label": "Violation de garde-fou IA",
+            "layout_name": "AI Guardrail Violation",
+            "sections": [
+              {
+                "name": "Détail de la violation",
+                "fields": ["Case__c", "Violation_Type__c", "Detection_Source__c", "Matched_Rule__c", "Active_Topic__c", "Blocked_Response__c", "Review_Status__c", "Reviewed_By__c", "Review_Date__c"]
+              }
+            ],
+            "field_visibility": "All fields visible on page layout"
+          },
+          "deliverables": ["AI_Guardrail_Violation__c page layout created with all fields"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Guardrail_Violation__c page layout created with all 9 fields visible",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-031",
+          "name": "Create GDPR_Anonymization_Log__c page layout",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-15"],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-014"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GDPR_Anonymization_Log__c",
+            "label": "Journal d'anonymisation RGPD",
+            "layout_name": "GDPR Anonymization Log",
+            "sections": [
+              {
+                "name": "Détail de l'anonymisation",
+                "fields": ["Case__c", "Case_Number__c", "Case_Closed_Date__c", "Status__c", "Anonymization_Date__c", "Email_Messages_Deleted__c", "Case_Comments_Deleted__c", "Files_Deleted__c", "Batch_Job_Id__c", "Error_Message__c"]
+              }
+            ],
+            "field_visibility": "All fields visible on page layout"
+          },
+          "deliverables": ["GDPR_Anonymization_Log__c page layout created with all fields"],
+          "validation_criteria": [
+            "DONE WHEN: GDPR_Anonymization_Log__c page layout created with all 10 fields visible",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-032",
+          "name": "Create Entitlement page layout with Offre__c and Is_Blocking_Entitlement__c",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-18"],
+          "uc_refs": ["UC-009-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-021"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Entitlement",
+            "label": "Droit",
+            "layout_name": "Entitlement - Digital Humans",
+            "sections": [
+              {
+                "name": "Configuration du droit",
+                "fields": ["Offre__c", "Is_Blocking_Entitlement__c"]
+              }
+            ],
+            "field_visibility": "Offre__c required and visible; Is_Blocking_Entitlement__c visible"
+          },
+          "deliverables": ["Entitlement page layout updated with Offre__c and Is_Blocking_Entitlement__c fields"],
+          "validation_criteria": [
+            "DONE WHEN: Entitlement page layout updated with Offre__c (required) and Is_Blocking_Entitlement__c fields visible",
+            "VERIFIED BY: Check page layout in Setup; verify field visibility and required flag"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-033",
+          "name": "Create Case_Routing_Rule__c index on Is_Active__c and Priority_Order__c",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-10"],
+          "uc_refs": ["UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-011"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "label": "Règle de routage des requêtes",
+            "indexes": [
+              {
+                "name": "Is_Active__c",
+                "type": "Custom Index"
+              },
+              {
+                "name": "Priority_Order__c",
+                "type": "Custom Index"
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Case_Routing_Rule__c indexes created on Is_Active__c and Priority_Order__c"],
+          "validation_criteria": [
+            "DONE WHEN: Custom indexes created on Is_Active__c and Priority_Order__c on Case_Routing_Rule__c",
+            "VERIFIED BY: Check Object Manager for Case_Routing_Rule__c; verify custom indexes"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-034",
+          "name": "Create AI_Send_Block_Log__c index on Attempt_Date__c",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-12"],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-012"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Send_Block_Log__c",
+            "label": "Journal de blocage d'envoi IA",
+            "indexes": [
+              {
+                "name": "Attempt_Date__c",
+                "type": "Custom Index"
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["AI_Send_Block_Log__c index created on Attempt_Date__c"],
+          "validation_criteria": [
+            "DONE WHEN: Custom index created on Attempt_Date__c on AI_Send_Block_Log__c",
+            "VERIFIED BY: Check Object Manager for AI_Send_Block_Log__c; verify custom index"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-035",
+          "name": "Create AI_Guardrail_Violation__c indexes on Review_Status__c and Violation_Type__c",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-14"],
+          "uc_refs": ["UC-016-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-013"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Guardrail_Violation__c",
+            "label": "Violation de garde-fou IA",
+            "indexes": [
+              {
+                "name": "Review_Status__c",
+                "type": "Custom Index"
+              },
+              {
+                "name": "Violation_Type__c",
+                "type": "Custom Index"
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["AI_Guardrail_Violation__c indexes created on Review_Status__c and Violation_Type__c"],
+          "validation_criteria": [
+            "DONE WHEN: Custom indexes created on Review_Status__c and Violation_Type__c on AI_Guardrail_Violation__c",
+            "VERIFIED BY: Check Object Manager for AI_Guardrail_Violation__c; verify custom indexes"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-036",
+          "name": "Create GDPR_Anonymization_Log__c indexes on Anonymization_Date__c and Status__c",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-15"],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-014"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GDPR_Anonymization_Log__c",
+            "label": "Journal d'anonymisation RGPD",
+            "indexes": [
+              {
+                "name": "Anonymization_Date__c",
+                "type": "Custom Index"
+              },
+              {
+                "name": "Status__c",
+                "type": "Custom Index"
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["GDPR_Anonymization_Log__c indexes created on Anonymization_Date__c and Status__c"],
+          "validation_criteria": [
+            "DONE WHEN: Custom indexes created on Anonymization_Date__c and Status__c on GDPR_Anonymization_Log__c",
+            "VERIFIED BY: Check Object Manager for GDPR_Anonymization_Log__c; verify custom indexes"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-037",
+          "name": "Create Case validation rule Case_VR_Qualification_Required",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-05"],
+          "uc_refs": ["UC-004-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-006"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rule_name": "Case_VR_Qualification_Required",
+            "formula": "AND(ISCHANGED(Status), ISPICKVAL(PRIORVALUE(Status),'Nouvelle'), NOT(ISPICKVAL(Status,'Nouvelle')), OR(ISBLANK(TEXT(Category__c)), ISBLANK(TEXT(Offre_Souscrite__c)), ISBLANK(TEXT(Priority)), ISBLANK(DH_Project_Id__c)))",
+            "error_message": "Renseignez la catégorie, l'offre du client, la priorité et l'identifiant projet Digital·Humans avant de prendre la requête en charge.",
+            "active_flag": true
+          },
+          "deliverables": ["Case validation rule Case_VR_Qualification_Required created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Case_VR_Qualification_Required created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-038",
+          "name": "Create Case validation rule Case_VR_Offer_Frozen",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-05"],
+          "uc_refs": ["UC-005-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-006"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rule_name": "Case_VR_Offer_Frozen",
+            "formula": "AND(NOT(ISNEW()), ISCHANGED(Offre_Souscrite__c), NOT(ISBLANK(PRIORVALUE(Offre_Souscrite__c))), NOT($Permission.Bypass_Offer_Freeze))",
+            "error_message": "L'offre du client est figée à la création de la requête et ne peut plus être modifiée.",
+            "active_flag": true
+          },
+          "deliverables": ["Case validation rule Case_VR_Offer_Frozen created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Case_VR_Offer_Frozen created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-039",
+          "name": "Create Case validation rule Case_VR_AI_Status_Required_On_Close",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-07"],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rule_name": "Case_VR_AI_Status_Required_On_Close",
+            "formula": "AND(ISCHANGED(Status), IsClosed, AI_Has_Proposal__c, ISBLANK(TEXT(AI_Response_Status__c)), NOT($Permission.Bypass_AI_Status_On_Close))",
+            "error_message": "Indiquez l'évaluation de la réponse proposée par l'agent IA avant de clôturer la requête.",
+            "active_flag": true
+          },
+          "deliverables": ["Case validation rule Case_VR_AI_Status_Required_On_Close created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Case_VR_AI_Status_Required_On_Close created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-040",
+          "name": "Create Case validation rule Case_VR_AI_Rejection_Reason_Required",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-07"],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rule_name": "Case_VR_AI_Rejection_Reason_Required",
+            "formula": "AND(ISCHANGED(Status), IsClosed, OR(ISPICKVAL(AI_Response_Status__c,'Rejetée'), ISPICKVAL(AI_Response_Status__c,'Modifiée substantiellement')), ISBLANK(AI_Rejection_Reason__c), NOT($Permission.Bypass_AI_Status_On_Close))",
+            "error_message": "Saisissez le motif du rejet ou de la modification substantielle de la réponse IA avant de clôturer la requête.",
+            "active_flag": true
+          },
+          "deliverables": ["Case validation rule Case_VR_AI_Rejection_Reason_Required created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Case_VR_AI_Rejection_Reason_Required created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-041",
+          "name": "Create Case validation rule Prevent_Edit_Anonymized_Case",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-09"],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-010"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "label": "Requête",
+            "rule_name": "Prevent_Edit_Anonymized_Case",
+            "formula": "AND(PRIORVALUE(Is_Anonymized__c), NOT($Permission.Bypass_GDPR_Validation))",
+            "error_message": "Cette requête a été anonymisée conformément au RGPD et ne peut plus être modifiée ni rouverte.",
+            "active_flag": true
+          },
+          "deliverables": ["Case validation rule Prevent_Edit_Anonymized_Case created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Prevent_Edit_Anonymized_Case created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Case validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-042",
+          "name": "Create Lead validation rule Lead_VR_Protect_Qualification",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-17"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-020"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Lead",
+            "label": "Piste",
+            "rule_name": "Lead_VR_Protect_Qualification",
+            "formula": "AND(OR(ISCHANGED(Lead_Score__c), ISCHANGED(Target_Tier__c)), DATEVALUE(CreatedDate) < $CustomMetadata.Lead_Qualification_Settings__mdt.Default.Project_Go_Live_Date__c, NOT($Permission.Bypass_Lead_Qualification_Lock))",
+            "error_message": "Le score et le tier visé de cette piste sont protégés : ils ne peuvent pas être modifiés.",
+            "active_flag": true
+          },
+          "deliverables": ["Lead validation rule Lead_VR_Protect_Qualification created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Lead_VR_Protect_Qualification created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Lead validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-043",
+          "name": "Create Knowledge__kav article type FAQ_Support with fields Theme__c, Content__c, Applicable_Offers__c",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-19"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 4,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Knowledge__kav",
+            "label": "Article de connaissance",
+            "record_types": [
+              {
+                "name": "FAQ_Support",
+                "description": "Type d'enregistrement unique des articles du support."
+              }
+            ],
+            "fields": [
+              {
+                "api_name": "Theme__c",
+                "type": "Picklist",
+                "values": ["Création de compte", "Consentement et RGPD", "Achat de crédits", "Lecture d'un SDS", "BUILD sur sandbox", "Limites de l'offre Free", "Autre"],
+                "required": true,
+                "description": "Thème de l'article, obligatoire (règle de validation Knowledge_VR_Theme_Content_Required). Il sert de filtre à KnowledgeSearchAction en lien avec Case.Category__c."
+              },
+              {
+                "api_name": "Content__c",
+                "type": "Html(32768)",
+                "required": true,
+                "description": "Corps de l'article en texte riche, obligatoire. Utilisé pour l'ancrage des prompts."
+              },
+              {
+                "api_name": "Applicable_Offers__c",
+                "type": "MultiselectPicklist",
+                "values": ["Free", "Pro", "Team", "Enterprise"],
+                "required": false,
+                "description": "Offres auxquelles l'article s'applique (ex. 'Limites de l'offre Free'). Vide signifie toutes les offres."
+              }
+            ],
+            "validation_rules": [
+              {
+                "name": "Knowledge_VR_Theme_Content_Required",
+                "formula": "OR(ISBLANK(TEXT(Theme__c)), ISBLANK(Content__c))",
+                "error_message": "Le thème et le contenu de l'article sont obligatoires."
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Knowledge__kav article type FAQ_Support created with 3 fields and validation rule"],
+          "validation_criteria": [
+            "DONE WHEN: Knowledge__kav article type FAQ_Support created with fields Theme__c (Picklist, required), Content__c (Html, required), Applicable_Offers__c (MultiselectPicklist); validation rule Knowledge_VR_Theme_Content_Required created",
+            "VERIFIED BY: Check Object Manager for Knowledge__kav; verify record type FAQ_Support; verify fields and validation rule"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-044",
+          "name": "Create Knowledge data categories group 'Support' and channel 'Application interne'",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-19"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Knowledge",
+            "label": "Knowledge",
+            "configuration": {
+              "data_category_group": "Support",
+              "channel": "Application interne",
+              "master_language": "fr",
+              "translation_language": "en_US"
+            },
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Knowledge data categories group 'Support' created with channel 'Application interne'; languages fr/en_US configured"],
+          "validation_criteria": [
+            "DONE WHEN: Knowledge data categories group 'Support' created; channel 'Application interne' configured; master language French; translation language English (en_US)",
+            "VERIFIED BY: Check Knowledge settings in Setup; verify data categories and languages"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-045",
+          "name": "Create Knowledge validation rule Knowledge_VR_Theme_Content_Required",
+          "task_type": "dev_validation",
+          "gap_refs": ["GAP-001-19"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Knowledge__kav",
+            "label": "Article de connaissance",
+            "rule_name": "Knowledge_VR_Theme_Content_Required",
+            "formula": "OR(ISBLANK(TEXT(Theme__c)), ISBLANK(Content__c))",
+            "error_message": "Le thème et le contenu de l'article sont obligatoires.",
+            "active_flag": true
+          },
+          "deliverables": ["Knowledge validation rule Knowledge_VR_Theme_Content_Required created and active"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Knowledge_VR_Theme_Content_Required created with correct formula and error message; active flag set to true",
+            "VERIFIED BY: Check Object Manager for Knowledge__kav validation rules; verify formula and error message"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-046",
+          "name": "Create CaseComment fields ParentId, CommentBody, IsPublished",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-04"],
+          "uc_refs": ["UC-004-01", "UC-004-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CaseComment",
+            "label": "Commentaire de requête",
+            "object_type": "Standard",
+            "sharing_model": "ControlledByParent",
+            "fields": [
+              {
+                "api_name": "ParentId",
+                "type": "MasterDetail(Case)",
+                "required": true
+              },
+              {
+                "api_name": "CommentBody",
+                "type": "LongTextArea(4000)",
+                "required": true
+              },
+              {
+                "api_name": "IsPublished",
+                "type": "Checkbox",
+                "required": false
+              }
+            ],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["CaseComment fields ParentId, CommentBody, IsPublished configured"],
+          "validation_criteria": [
+            "DONE WHEN: CaseComment fields ParentId (MasterDetail), CommentBody (LongTextArea), IsPublished (Checkbox) exist with correct types and required flags",
+            "VERIFIED BY: Check Object Manager for CaseComment fields; verify field types"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-047",
+          "name": "Create CustomNotificationType SLA_Warning_Notification",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-06"],
+          "uc_refs": ["UC-009-01", "UC-009-03", "UC-009-04"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomNotificationType",
+            "label": "SLA_Warning",
+            "fields": [
+              {
+                "api_name": "CustomNotifTypeName",
+                "type": "Text(80)",
+                "required": true,
+                "value": "SLA_Warning"
+              },
+              {
+                "api_name": "DeveloperName",
+                "type": "Text(80)",
+                "required": true,
+                "value": "SLA_Warning_Notification"
+              },
+              {
+                "api_name": "Desktop",
+                "type": "Checkbox",
+                "required": true,
+                "value": true
+              },
+              {
+                "api_name": "Mobile",
+                "type": "Checkbox",
+                "required": true,
+                "value": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Notification Type SLA_Warning_Notification created with Desktop and Mobile enabled"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Notification Type SLA_Warning_Notification created with DeveloperName SLA_Warning_Notification, Desktop and Mobile enabled",
+            "VERIFIED BY: Check Custom Notification Types in Setup; verify DeveloperName and channel settings"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-048",
+          "name": "Create CustomNotificationType SLA_Breach_Notification",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-06"],
+          "uc_refs": ["UC-009-01", "UC-009-03", "UC-009-04"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomNotificationType",
+            "label": "SLA_Breach",
+            "fields": [
+              {
+                "api_name": "CustomNotifTypeName",
+                "type": "Text(80)",
+                "required": true,
+                "value": "SLA_Breach"
+              },
+              {
+                "api_name": "DeveloperName",
+                "type": "Text(80)",
+                "required": true,
+                "value": "SLA_Breach_Notification"
+              },
+              {
+                "api_name": "Desktop",
+                "type": "Checkbox",
+                "required": true,
+                "value": true
+              },
+              {
+                "api_name": "Mobile",
+                "type": "Checkbox",
+                "required": true,
+                "value": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Notification Type SLA_Breach_Notification created with Desktop and Mobile enabled"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Notification Type SLA_Breach_Notification created with DeveloperName SLA_Breach_Notification, Desktop and Mobile enabled",
+            "VERIFIED BY: Check Custom Notification Types in Setup; verify DeveloperName and channel settings"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-049",
+          "name": "Create Custom Permission Bypass_AI_Status_On_Close",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-07"],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-039"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomPermission",
+            "label": "Bypass_AI_Status_On_Close",
+            "purpose": "Permet de clôturer une requête sans évaluation de la réponse IA ni motif de rejet (reprise de données, correction administrative). Réservée aux administrateurs via le Permission Set DH_Support_Admin.",
+            "used_by_validation_rules": ["Case_VR_AI_Status_Required_On_Close", "Case_VR_AI_Rejection_Reason_Required"],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Permission Bypass_AI_Status_On_Close created"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Permission Bypass_AI_Status_On_Close created",
+            "VERIFIED BY: Check Custom Permissions in Setup; verify name"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-050",
+          "name": "Create Custom Permission Bypass_Offer_Freeze",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-05"],
+          "uc_refs": ["UC-005-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-038"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomPermission",
+            "label": "Bypass_Offer_Freeze",
+            "purpose": "Permet à un administrateur de corriger Case.Offre_Souscrite__c.",
+            "used_by_validation_rules": ["Case_VR_Offer_Frozen"],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Permission Bypass_Offer_Freeze created"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Permission Bypass_Offer_Freeze created",
+            "VERIFIED BY: Check Custom Permissions in Setup; verify name"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-051",
+          "name": "Create Custom Permission Bypass_GDPR_Validation",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-09],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-041"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomPermission",
+            "label": "Bypass_GDPR_Validation",
+            "purpose": "Autorisation réservée au batch CaseAnonymizationBatch et aux administrateurs habilités.",
+            "used_by_validation_rules": ["Prevent_Edit_Anonymized_Case"],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Permission Bypass_GDPR_Validation created"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Permission Bypass_GDPR_Validation created",
+            "VERIFIED BY: Check Custom Permissions in Setup; verify name"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-052",
+          "name": "Create Custom Permission Bypass_Lead_Qualification_Lock",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-17"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-042"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomPermission",
+            "label": "Bypass_Lead_Qualification_Lock",
+            "purpose": "Permet de modifier Lead_Score__c et Target_Tier__c des pistes protégées.",
+            "used_by_validation_rules": ["Lead_VR_Protect_Qualification"],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Custom Permission Bypass_Lead_Qualification_Lock created"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Permission Bypass_Lead_Qualification_Lock created",
+            "VERIFIED BY: Check Custom Permissions in Setup; verify name"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-053",
+          "name": "Create Permission Set DH_Support_Admin",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-04", "GAP-001-05", "GAP-001-06", "GAP-001-07", "GAP-001-08", "GAP-001-09"],
+          "uc_refs": ["UC-004-01", "UC-005-01", "UC-009-01", "UC-015-01", "UC-017-01", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-049", "L1-050", "L1-051", "L1-052"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Support_Admin",
+            "purpose": "Permission set pour les administrateurs support, incluant les Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation, Bypass_Lead_Qualification_Lock.",
+            "permissions": [
+              {
+                "permission": "Bypass_AI_Status_On_Close",
+                "enabled": true
+              },
+              {
+                "permission": "Bypass_Offer_Freeze",
+                "enabled": true
+              },
+              {
+                "permission": "Bypass_GDPR_Validation",
+                "enabled": true
+              },
+              {
+                "permission": "Bypass_Lead_Qualification_Lock",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Support_Admin created with 4 Custom Permissions"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Support_Admin created with Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation, Bypass_Lead_Qualification_Lock enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Custom Permissions enabled"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-054",
+          "name": "Create Permission Set DH_Support_Manager",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-04", "GAP-001-05", "GAP-001-06", "GAP-001-07", "GAP-001-08", "GAP-001-09"],
+          "uc_refs": ["UC-004-01", "UC-005-01", "UC-009-01", "UC-015-01", "UC-017-01", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L1-049", "L1-050", "L1-051"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Support_Manager",
+            "purpose": "Permission set pour les responsables support, incluant les Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation.",
+            "permissions": [
+              {
+                "permission": "Bypass_AI_Status_On_Close",
+                "enabled": true
+              },
+              {
+                "permission": "Bypass_Offer_Freeze",
+                "enabled": true
+              },
+              {
+                "permission": "Bypass_GDPR_Validation",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Support_Manager created with 3 Custom Permissions"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Support_Manager created with Custom Permissions Bypass_AI_Status_On_Close, Bypass_Offer_Freeze, Bypass_GDPR_Validation enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Custom Permissions enabled"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-055",
+          "name": "Create Permission Set DH_Knowledge_Reader",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-19"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Knowledge_Reader",
+            "purpose": "Permission set pour les lecteurs de connaissances, incluant l'accès en lecture aux articles Knowledge__kav.",
+            "permissions": [
+              {
+                "permission": "Knowledge",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Knowledge_Reader created with Knowledge permission"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Knowledge_Reader created with Knowledge permission enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Knowledge permission"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-056",
+          "name": "Create Permission Set DH_Knowledge_Author",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-19"],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Knowledge_Author",
+            "purpose": "Permission set pour les auteurs de connaissances, incluant l'accès en lecture/écriture aux articles Knowledge__kav.",
+            "permissions": [
+              {
+                "permission": "Knowledge",
+                "enabled": true
+              },
+              {
+                "permission": "ManageKnowledge",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Knowledge_Author created with Knowledge and ManageKnowledge permissions"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Knowledge_Author created with Knowledge and ManageKnowledge permissions enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Knowledge and ManageKnowledge permissions"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-057",
+          "name": "Create Permission Set DH_Sales_Case_Reader",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-05", "GAP-001-08"],
+          "uc_refs": ["UC-002-01", "UC-017-01", "UC-027-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-006", "L1-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Sales_Case_Reader",
+            "purpose": "Permission set pour l'équipe commerciale, incluant l'accès en lecture aux requêtes et champs d'IA.",
+            "permissions": [
+              {
+                "permission": "ViewAllData",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Sales_Case_Reader created with ViewAllData permission"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Sales_Case_Reader created with ViewAllData permission enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify ViewAllData permission"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-058",
+          "name": "Create Permission Set DH_Agentforce_Support_Agent",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-07", "GAP-001-08"],
+          "uc_refs": ["UC-015-01", "UC-017-01", "UC-018-01", "UC-019-01", "UC-021-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-008", "L1-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Agentforce_Support_Agent",
+            "purpose": "Permission set pour l'utilisateur d'agent Agentforce, incluant les permissions d'accès aux objets Case et aux actions IA.",
+            "permissions": [
+              {
+                "permission": "ViewAllData",
+                "enabled": true
+              },
+              {
+                "permission": "ModifyAllData",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Agentforce_Support_Agent created with ViewAllData and ModifyAllData permissions"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Agentforce_Support_Agent created with ViewAllData and ModifyAllData permissions enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify permissions"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-059",
+          "name": "Create Permission Set DH_GDPR_Batch_Runner",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-09", "GAP-001-15],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-051"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_GDPR_Batch_Runner",
+            "purpose": "Permission set pour le batch d'anonymisation RGPD, incluant le Custom Permission Bypass_GDPR_Validation.",
+            "permissions": [
+              {
+                "permission": "Bypass_GDPR_Validation",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_GDPR_Batch_Runner created with Custom Permission Bypass_GDPR_Validation"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_GDPR_Batch_Runner created with Custom Permission Bypass_GDPR_Validation enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Custom Permission enabled"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "L1-060",
+          "name": "Create Permission Set DH_Lead_Qualification_Bypass",
+          "task_type": "config_permissions",
+          "gap_refs": ["GAP-001-17],
+          "uc_refs": ["UC-013-01", "UC-014-01", "UC-014-02", "UC-027-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L1-052"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "PermissionSet",
+            "label": "DH_Lead_Qualification_Bypass",
+            "purpose": "Permission set pour le contournement du verrou de qualification des pistes, incluant le Custom Permission Bypass_Lead_Qualification_Lock.",
+            "permissions": [
+              {
+                "permission": "Bypass_Lead_Qualification_Lock",
+                "enabled": true
+              }
+            ],
+            "page_layout": "N/A"
+          },
+          "deliverables": ["Permission Set DH_Lead_Qualification_Bypass created with Custom Permission Bypass_Lead_Qualification_Lock"],
+          "validation_criteria": [
+            "DONE WHEN: Permission Set DH_Lead_Qualification_Bypass created with Custom Permission Bypass_Lead_Qualification_Lock enabled",
+            "VERIFIED BY: Check Permission Set in Setup; verify Custom Permission enabled"
+          ],
+          "test_approach": "Manual verification in Setup"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-L1-01",
+      "name": "Data Model Complete",
+      "target_date": "End of Phase L1-01",
+      "criteria": "All objects, fields, record types, custom metadata types, platform events, validation rules, page layouts, and permission sets deployed"
+    }
+  ],
+  "critical_path": ["L1-001", "L1-002", "L1-005", "L1-006", "L1-007", "L1-008", "L1-009", "L1-010", "L1-011", "L1-012", "L1-013", "L1-014", "L1-015", "L1-016", "L1-017", "L1-018", "L1-019", "L1-020", "L1-021", "L1-022", "L1-023", "L1-024", "L1-025", "L1-026", "L1-027", "L1-028", "L1-029", "L1-030", "L1-031", "L1-032", "L1-033", "L1-034", "L1-035", "L1-036", "L1-037", "L1-038", "L1-039", "L1-040", "L1-041", "L1-042", "L1-043", "L1-044", "L1-045", "L1-046", "L1-047", "L1-048", "L1-049", "L1-050", "L1-051", "L1-052", "L1-053", "L1-054", "L1-055", "L1-056", "L1-057", "L1-058", "L1-059", "L1-060"],
+  "risks_and_mitigations": [
+    {
+      "risk": "Account.Offre__c existe déjà avec une liste locale différente de DH_Offre",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Audit de l'org (étape 0) avant création ; si existe, conserver la liste locale et aligner les valeurs de Case sur celles du compte"
+    },
+    {
+      "risk": "Conflit de noms de champs dans les Custom Metadata Types (Business_Hours_Name__c vs Warning_Threshold_Percent__c)",
+      "probability": "Medium",
+      "impact": "Medium",
+      "mitigation": "Arbitrer les noms de champs avant le BUILD selon AD-06 ; documenter la décision dans le design"
+    },
+    {
+      "risk": "Volume de règles de routage supérieur à 200",
+      "probability": "Low",
+      "impact": "Medium",
+      "mitigation": "Surveiller le volume ; optimiser le Flow de routage si nécessaire (limites de requête SOQL)"
+    },
+    {
+      "risk": "Incohérence entre Offer_Priority__mdt et Parametre_SLA__mdt",
+      "probability": "Medium",
+      "impact": "Medium",
+      "mitigation": "Test SlaParameterConsistencyTest vérifie la cohérence au déploiement ; conversion 'Critical' → 'High' par EntitlementAssignmentService"
+    }
+  ]
+}

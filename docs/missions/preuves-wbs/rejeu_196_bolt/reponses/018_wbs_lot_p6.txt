@@ -1,0 +1,417 @@
+{
+  "phases": [
+    {
+      "id": "LUC-P1",
+      "name": "Documentation et formation - Support et gestion des requêtes",
+      "tasks": [
+        {
+          "id": "LUC-001",
+          "name": "Guide utilisateur agents - Gestion des requêtes et validation IA",
+          "task_type": "doc_user",
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-088", "TASK-089", "TASK-090", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "user_guide",
+            "target_audience": "Agents de support",
+            "sections": [
+              "Prise en main de l'application DH_Support_Console",
+              "Gestion des requêtes via DH_Case_Record_Page",
+              "Rattachement manuel du contact via DH_Link_Contact_Manually",
+              "Qualification de la requête et gel de l'offre",
+              "Génération de proposition IA via dhAiProposalPanel",
+              "Validation de réponse IA via DH_Validate_AI_Response",
+              "Régénération de proposition IA via DH_Regenerate_AI_Proposal",
+              "Résumé de requête via DH_Summarize_Case",
+              "Enregistrement du sujet actif via DH_Agent_Record_Topic",
+              "Escalade d'engagement interdit via DH_AI_Forbidden_Commitment_Escalation",
+              "Gestion des alertes SLA et escalades",
+              "Utilisation des articles Knowledge multilingues",
+              "Anonymisation RGPD et bandeau d'alerte"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Guide utilisateur agents PDF", "Guide utilisateur agents Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre tous les écrans et actions rapides des agents de support",
+            "VERIFIED BY: Lucas relit le guide avec un agent testeur et valide chaque écran"
+          ],
+          "test_approach": "Validation par un agent testeur sur chaque écran"
+        },
+        {
+          "id": "LUC-002",
+          "name": "Guide utilisateur responsable - SLA, escalade et routage",
+          "task_type": "doc_user",
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["TASK-083", "TASK-084", "TASK-082", "TASK-079", "TASK-080", "TASK-081", "TASK-098", "TASK-114", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "user_guide",
+            "target_audience": "Responsable support",
+            "sections": [
+              "Configuration des heures ouvrées Support Standard et Support 24/7",
+              "Gestion des jours fériés récurrents et mobiles",
+              "Configuration des 5 entitlements SLA et des jalons",
+              "Gestion des files d'attente et des membres Support_Team",
+              "Configuration des règles de routage Case_Routing_Rule__c",
+              "Surveillance des alertes SLA à 80% et des escalades à 100%",
+              "Suivi du taux de routage correct et de l'acceptation IA",
+              "Gestion des violations de garde-fous IA",
+              "Anonymisation RGPD et journal GDPR"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Guide utilisateur responsable PDF", "Guide utilisateur responsable Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre la configuration SLA, les escalades et le suivi du routage",
+            "VERIFIED BY: Lucas valide avec le responsable support chaque procédure"
+          ],
+          "test_approach": "Validation par le responsable support sur chaque procédure"
+        },
+        {
+          "id": "LUC-003",
+          "name": "Guide utilisateur commerciaux - Requêtes commerciales",
+          "task_type": "doc_user",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["TASK-031", "TASK-058", "TASK-173", "TASK-195"],
+          "priority": "P2",
+          "implementation_spec": {
+            "document_type": "user_guide",
+            "target_audience": "Équipe commerciale",
+            "sections": [
+              "Accès aux requêtes commerciales via DH_Case_Sales_Record_Page",
+              "Partage des requêtes par critère Category__c = 'Demande commerciale'",
+              "Gestion des requêtes commerciales entrantes",
+              "Escalade vers l'équipe commerciale"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Guide utilisateur commerciaux PDF", "Guide utilisateur commerciaux Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre l'accès et la gestion des requêtes commerciales",
+            "VERIFIED BY: Lucas valide avec un commercial testeur"
+          ],
+          "test_approach": "Validation par un commercial testeur"
+        },
+        {
+          "id": "LUC-004",
+          "name": "Guide technique - Architecture, flows et automatisation",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 3,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-098", "TASK-099", "TASK-100", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-134", "TASK-135", "TASK-136", "TASK-137", "TASK-138", "TASK-139", "TASK-140", "TASK-141", "TASK-142", "TASK-143", "TASK-144", "TASK-145", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197", "TASK-198", "TASK-199", "TASK-200", "TASK-201"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "technical_guide",
+            "target_audience": "Équipe technique et architectes",
+            "sections": [
+              "Architecture globale et traceabilité des use cases",
+              "Modèle de données et champs Case",
+              "Flows de création et de suivi de requête",
+              "Flows de gestion SLA",
+              "Flows d'IA et de validation de réponse",
+              "Règles de validation et contournements",
+              "Événements de plateforme et entitlements SLA",
+              "Permissions et types de notification",
+              "Flows d'agent et de prompt",
+              "Flows de rattachement contact, nettoyage IA et SLA",
+              "Apex - Case Milestone Completion Service et Trigger",
+              "Apex - Knowledge Search et Customer Offer Actions",
+              "Apex - Response Proposal, Guardrail Validator et Hash Action",
+              "Apex - Case Classification Action",
+              "Apex - Case Email Defaults Handler",
+              "Apex - Triggers et handlers EmailMessage, CaseComment, ContentDocumentLink",
+              "Modèles de prompt GenAI Flex",
+              "Actions GenAiFunction et GenAiPlugin",
+              "Agentforce Agent DH_Support_Agent",
+              "Agentforce Metadata - Actions et Topics",
+              "Applications Lightning",
+              "Pages Lightning et FLS",
+              "Composants LWC",
+              "Rapports et Tableaux de Bord",
+              "Tests et Validation",
+              "Déploiement et Documentation"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Marcus"
+          },
+          "deliverables": ["Guide technique architecture PDF", "Guide technique architecture Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre l'architecture complète et tous les composants",
+            "VERIFIED BY: Marcus relit et valide la cohérence avec l'architecture"
+          ],
+          "test_approach": "Validation par Marcus l'architecte"
+        },
+        {
+          "id": "LUC-005",
+          "name": "Guide technique - Déploiement, CI/CD et données de référence",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["TASK-202", "TASK-203", "TASK-204", "TASK-235", "TASK-236", "TASK-237", "TASK-238", "TASK-239", "TASK-240", "TASK-241", "TASK-242", "TASK-243", "TASK-244", "TASK-245", "TASK-246", "TASK-247", "TASK-248", "TASK-249", "TASK-250"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "technical_guide",
+            "target_audience": "Équipe technique et DevOps",
+            "sections": [
+              "Pipeline CI/CD et ordre de déploiement",
+              "Script Anonymous Apex post-déploiement",
+              "Check-list manuelle de déploiement",
+              "Données de référence et jeu de données de démarrage",
+              "Planification du batch d'anonymisation RGPD",
+              "Reconciliation et validation de la qualité des données",
+              "Environnements de développement, intégration, UAT et production"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Jordan"
+          },
+          "deliverables": ["Guide technique déploiement PDF", "Guide technique déploiement Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre le déploiement, les données de référence et la check-list",
+            "VERIFIED BY: Jordan valide chaque étape de déploiement"
+          ],
+          "test_approach": "Validation par Jordan sur chaque étape de déploiement"
+        },
+        {
+          "id": "LUC-006",
+          "name": "Procédure annuelle - Mise à jour des jours fériés mobiles",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-098", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "procedure",
+            "target_audience": "Responsable support et équipe technique",
+            "sections": [
+              "Calendrier des jours fériés fixes et mobiles",
+              "Procédure de saisie annuelle des jours fériés mobiles",
+              "Tâche de rappel au responsable",
+              "Vérification de l'impact sur les SLA et les jalons",
+              "Test de recette pour chaque offre"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Procédure annuelle jours fériés PDF", "Procédure annuelle jours fériés Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Procédure couvre la saisie annuelle et le rappel",
+            "VERIFIED BY: Raj valide la procédure avec le responsable"
+          ],
+          "test_approach": "Validation par Raj et le responsable"
+        },
+        {
+          "id": "LUC-007",
+          "name": "Guide de maintenance - Règles de routage et Custom Metadata",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["TASK-008", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-098", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "technical_guide",
+            "target_audience": "Équipe technique et responsable support",
+            "sections": [
+              "Maintenance des règles de routage Case_Routing_Rule__c",
+              "Maintenance des Custom Metadata SLA, priorité et paramètres",
+              "Maintenance des Custom Metadata de file d'attente et de garde-fous IA",
+              "Maintenance des paramètres de qualification des leads",
+              "Ajustement des Priority_Order__c et des mots-clés",
+              "Suivi hebdomadaire de Routing_Error__c et Manually_Rerouted__c"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Guide de maintenance PDF", "Guide de maintenance Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Guide couvre la maintenance des règles de routage et Custom Metadata",
+            "VERIFIED BY: Raj valide la procédure de maintenance"
+          ],
+          "test_approach": "Validation par Raj"
+        },
+        {
+          "id": "LUC-008",
+          "name": "Procédure de validation - Propositions IA et release de l'agent",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-134", "TASK-135", "TASK-136", "TASK-137", "TASK-138", "TASK-139", "TASK-140", "TASK-141", "TASK-142", "TASK-143", "TASK-144", "TASK-145", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197", "TASK-198", "TASK-199", "TASK-200", "TASK-201"],
+          "priority": "P1",
+          "implementation_spec": {
+            "document_type": "procedure",
+            "target_audience": "Équipe technique et responsable support",
+            "sections": [
+              "Validation des propositions IA avant envoi",
+              "Procédure de release de l'agent DH_Support_Agent",
+              "Tests de garde-fous et conformité IA",
+              "Suivi du taux d'acceptation IA",
+              "Gestion des rejets et ajustement des prompts",
+              "Activation conditionnée aux tests Agentforce"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Marcus"
+          },
+          "deliverables": ["Procédure de validation IA PDF", "Procédure de validation IA Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Procédure couvre la validation IA et la release de l'agent",
+            "VERIFIED BY: Marcus valide la procédure de release"
+          ],
+          "test_approach": "Validation par Marcus"
+        },
+        {
+          "id": "LUC-009",
+          "name": "Session de formation - Agents de support",
+          "task_type": "doc_training",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["LUC-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "training_type": "session",
+            "target_audience": "Agents de support",
+            "duration_hours": 2,
+            "format": "présentation en direct + pratique",
+            "content": [
+              "Prise en main de l'application DH_Support_Console",
+              "Gestion des requêtes et qualification",
+              "Génération et validation de propositions IA",
+              "Rattachement manuel du contact",
+              "Gestion des alertes SLA"
+            ],
+            "materials": ["Guide utilisateur agents", "Supports de présentation"],
+            "evaluation": "Quiz de 10 questions + exercice pratique"
+          },
+          "deliverables": ["Supports de formation agents", "Quiz d'évaluation", "Enregistrement de la session"],
+          "validation_criteria": [
+            "DONE WHEN: Session de formation dispensée et quiz passé par tous les agents",
+            "VERIFIED BY: Lucas vérifie les résultats du quiz et la pratique"
+          ],
+          "test_approach": "Quiz et pratique supervisés"
+        },
+        {
+          "id": "LUC-010",
+          "name": "Session de formation - Responsable support",
+          "task_type": "doc_training",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["LUC-002"],
+          "priority": "P1",
+          "implementation_spec": {
+            "training_type": "session",
+            "target_audience": "Responsable support",
+            "duration_hours": 2,
+            "format": "présentation en direct + pratique",
+            "content": [
+              "Configuration des heures ouvrées et des jours fériés",
+              "Gestion des entitlements SLA et des jalons",
+              "Configuration des files d'attente et des règles de routage",
+              "Surveillance des alertes SLA et des escalades",
+              "Suivi du taux de routage et de l'acceptation IA"
+            ],
+            "materials": ["Guide utilisateur responsable", "Supports de présentation"],
+            "evaluation": "Quiz de 10 questions + exercice pratique"
+          },
+          "deliverables": ["Supports de formation responsable", "Quiz d'évaluation", "Enregistrement de la session"],
+          "validation_criteria": [
+            "DONE WHEN: Session de formation dispensée et quiz passé par le responsable",
+            "VERIFIED BY: Lucas vérifie les résultats du quiz et la pratique"
+          ],
+          "test_approach": "Quiz et pratique supervisés"
+        },
+        {
+          "id": "LUC-011",
+          "name": "Session de formation - Équipe commerciale",
+          "task_type": "doc_training",
+          "assigned_agent": "Lucas",
+          "effort_days": 0.5,
+          "dependencies": ["LUC-003"],
+          "priority": "P2",
+          "implementation_spec": {
+            "training_type": "session",
+            "target_audience": "Équipe commerciale",
+            "duration_hours": 1,
+            "format": "présentation en direct",
+            "content": [
+              "Accès aux requêtes commerciales",
+              "Partage des requêtes par critère",
+              "Gestion des requêtes commerciales entrantes"
+            ],
+            "materials": ["Guide utilisateur commerciaux", "Supports de présentation"],
+            "evaluation": "Quiz de 5 questions"
+          },
+          "deliverables": ["Supports de formation commerciaux", "Quiz d'évaluation", "Enregistrement de la session"],
+          "validation_criteria": [
+            "DONE WHEN: Session de formation dispensée et quiz passé par les commerciaux",
+            "VERIFIED BY: Lucas vérifie les résultats du quiz"
+          ],
+          "test_approach": "Quiz supervisé"
+        },
+        {
+          "id": "LUC-012",
+          "name": "Session de formation - Équipe technique",
+          "task_type": "doc_training",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["LUC-004", "LUC-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "training_type": "session",
+            "target_audience": "Équipe technique",
+            "duration_hours": 2,
+            "format": "présentation en direct + Q&A",
+            "content": [
+              "Architecture globale et traceabilité des use cases",
+              "Modèle de données et champs Case",
+              "Flows de création et de suivi de requête",
+              "Flows de gestion SLA et d'IA",
+              "Règles de validation et contournements",
+              "Déploiement et données de référence"
+            ],
+            "materials": ["Guide technique architecture", "Guide technique déploiement"],
+            "evaluation": "Quiz de 15 questions + Q&A"
+          },
+          "deliverables": ["Supports de formation technique", "Quiz d'évaluation", "Enregistrement de la session"],
+          "validation_criteria": [
+            "DONE WHEN: Session de formation dispensée et quiz passé par l'équipe technique",
+            "VERIFIED BY: Lucas vérifie les résultats du quiz et le Q&A"
+          ],
+          "test_approach": "Quiz et Q&A supervisés"
+        },
+        {
+          "id": "LUC-013",
+          "name": "Documentation - Tableau de bord de conformité IA et reporting",
+          "task_type": "doc_technical",
+          "assigned_agent": "Lucas",
+          "effort_days": 1,
+          "dependencies": ["TASK-191", "TASK-192", "TASK-193", "TASK-197"],
+          "priority": "P2",
+          "implementation_spec": {
+            "document_type": "technical_guide",
+            "target_audience": "Équipe technique et responsable support",
+            "sections": [
+              "Tableau de bord de conformité Agent IA",
+              "Rapports de précision IA et acceptation",
+              "Rapports de routage et de performance SLA",
+              "Rapports de violations de garde-fous et de blocages d'envoi",
+              "Rapports d'anonymisation RGPD"
+            ],
+            "format": "Markdown + PDF",
+            "reviewer": "Raj"
+          },
+          "deliverables": ["Documentation reporting et conformité PDF", "Documentation reporting et conformité Markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Documentation couvre tous les rapports et tableaux de bord",
+            "VERIFIED BY: Raj valide la documentation de reporting"
+          ],
+          "test_approach": "Validation par Raj"
+        }
+      ]
+    }
+  ]
+}

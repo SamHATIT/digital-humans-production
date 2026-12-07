@@ -1,0 +1,1127 @@
+{
+  "artifact_id": "WBS-L9-001",
+  "title": "Work Breakdown Structure - Interface et Reporting - Applications, Pages, LWC, Rapports",
+  "phases": [
+    {
+      "id": "PHASE-L9-01",
+      "name": "Applications Lightning",
+      "duration_weeks": 1,
+      "entry_criteria": "Modèle de données et permissions de base disponibles",
+      "exit_criteria": "Applications DH_Support_Console et DH_Support_Admin créées avec navigation, affectations aux Permission Sets",
+      "tasks": [
+        {
+          "id": "L9-001",
+          "name": "Créer l'application Lightning DH_Support_Console",
+          "task_type": "config_apps",
+          "gap_refs": ["GAP-001-70"],
+          "uc_refs": ["UC-025-01", "UC-019-01", "UC-013-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "app_api_name": "DH_Support_Console",
+            "label": "Console Support Digital·Humans",
+            "type": "Console App",
+            "navigation": "Requêtes en onglets principaux ; Contact et Compte en sous-onglets",
+            "tabs": ["Case", "Contact", "Account", "Knowledge", "Case_Routing_Rule__c", "SLA_Breach__c", "AI_Guardrail_Violation__c", "Reports", "Dashboards", "Omni Supervisor"],
+            "utility_bar": ["Omni-Channel", "History", "Macros", "Knowledge", "Notes"],
+            "assigned_to": ["Ensemble d'autorisations Support_Case_Management (agents)", "Responsable du support"]
+          },
+          "deliverables": ["Application DH_Support_Console déployée"],
+          "validation_criteria": [
+            "DONE WHEN: Application DH_Support_Console visible dans l'App Launcher avec les onglets et la barre utilitaire configurés",
+            "VERIFIED BY: Ouvrir l'application dans l'App Launcher, vérifier la présence des onglets et des éléments de la barre utilitaire"
+          ],
+          "test_approach": "Vérification manuelle dans l'App Launcher"
+        },
+        {
+          "id": "L9-002",
+          "name": "Créer l'application Lightning DH_Support_Admin",
+          "task_type": "config_apps",
+          "gap_refs": ["GAP-001-70"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "app_api_name": "DH_Support_Admin",
+            "label": "Administration Support",
+            "type": "Standard App",
+            "tabs": ["Case_Routing_Rule__c", "AI_Send_Block_Log__c", "AI_Guardrail_Violation__c", "GDPR_Anonymization_Log__c", "SLA_Breach__c", "Reports", "Dashboards"],
+            "utility_bar": [],
+            "assigned_to": ["Responsable du support", "Administrateurs"]
+          },
+          "deliverables": ["Application DH_Support_Admin déployée"],
+          "validation_criteria": [
+            "DONE WHEN: Application DH_Support_Admin visible dans l'App Launcher avec les onglets d'administration",
+            "VERIFIED BY: Ouvrir l'application dans l'App Launcher, vérifier la présence des onglets d'administration"
+          ],
+          "test_approach": "Vérification manuelle dans l'App Launcher"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L9-02",
+      "name": "Pages Lightning et FLS",
+      "duration_weeks": 2,
+      "entry_criteria": "Applications Lightning créées",
+      "exit_criteria": "Pages de requête, de règle de routage, de connaissance et de violation de garde-fous configurées avec visibilité dynamique",
+      "tasks": [
+        {
+          "id": "L9-003",
+          "name": "Configurer la page d'enregistrement DH_Case_Record_Page",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": ["UC-001-01", "UC-004-01", "UC-007-01", "UC-009-02", "UC-012-02", "UC-013-01", "UC-014-01", "UC-014-02", "UC-017-03", "UC-025-02", "UC-003-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L9-001"],
+          "prerequisites": ["dhAiProposalPanel", "dhCaseAlertsBanner"],
+          "priority": "P1",
+          "implementation_spec": {
+            "page_api_name": "DH_Case_Record_Page",
+            "type": "Record Page",
+            "object": "Case",
+            "assignment": "Application DH_Support_Console, type d'enregistrement DH_Support, tous profils support",
+            "layout": "En-tête, puis 3 colonnes. En-tête : Path (Chemin de statut DH_Support_Process) et Highlights Panel (Status, Priority, Category__c, Offre_Souscrite__c, OwnerId). Colonne gauche (25 %) : dhCaseAlertsBanner, composant Milestones (minuteur SLA) et onglets Détails / Qualification. Colonne centrale (50 %) : fil de l'activité et des emails (composeur d'email), puis dhAiProposalPanel (visible si AI_Has_Proposal__c = true ou AI_Draft_Status__c <> 'Non générée'). Colonne droite (25 %) : composant Knowledge (suggestions par Subject/Description, langue = Case_Language__c, articles publiés uniquement), listes associées Fichiers, Articles, SLA_Breach__c et Historique.",
+            "components": ["Path", "Highlights Panel", "dhCaseAlertsBanner", "Milestones", "Record Detail – section Qualification (Category__c, Offre_Souscrite__c en lecture seule, Priority, DH_Project_Id__c, Severity__c, Contact_Match_Status__c, AI_Response_Status__c avec visibilité dynamique AI_Has_Proposal__c = true, AI_Rejection_Reason__c)", "Record Detail – section Classification IA (AI_Category__c, AI_Priority__c, AI_Classification_Rationale__c, AI_Classification_Status__c)", "Record Detail – section SLA (EntitlementId, First_Response_Date__c, First_Response_Time_Hours__c, SLA_Met__c, SLA_Breached__c, Is_Blocking_24_7__c)", "Record Detail – section RGPD (Legal_Hold__c, Is_Anonymized__c, Anonymization_Due_Date__c), visible pour le responsable", "Activity / Email Feed", "dhAiProposalPanel", "Knowledge", "Related List – Files", "Related List – Case Articles", "Related List – SLA_Breach__c", "Related List – Case History"]
+          },
+          "deliverables": ["Page DH_Case_Record_Page configurée avec visibilité dynamique"],
+          "validation_criteria": [
+            "DONE WHEN: Page DH_Case_Record_Page déployée avec les 3 colonnes, dhAiProposalPanel visible uniquement si AI_Has_Proposal__c = true, section RGPD visible uniquement pour le responsable",
+            "VERIFIED BY: Ouvrir une requête DH_Support, vérifier la structure des colonnes et la visibilité conditionnelle des composants"
+          ],
+          "test_approach": "Vérification manuelle de la page et de la visibilité dynamique"
+        },
+        {
+          "id": "L9-004",
+          "name": "Configurer la page d'enregistrement DH_Case_Sales_Record_Page",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "prerequisites": [],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_api_name": "DH_Case_Sales_Record_Page",
+            "type": "Record Page",
+            "object": "Case",
+            "assignment": "Profil ou application de l'équipe commerciale (Sales)",
+            "layout": "Une colonne en lecture seule : Highlights Panel, détails Category__c, Offre_Souscrite__c, Subject, Description, Status, Priority, AI_Summary__c. Pas de dhAiProposalPanel ni de champ AI_Agent_Context__c.",
+            "components": ["Highlights Panel", "Record Detail (lecture seule)", "Activity (lecture)"]
+          },
+          "deliverables": ["Page DH_Case_Sales_Record_Page configurée en lecture seule"],
+          "validation_criteria": [
+            "DONE WHEN: Page DH_Case_Sales_Record_Page déployée en lecture seule sans dhAiProposalPanel ni champ AI_Agent_Context__c",
+            "VERIFIED BY: Ouvrir une requête commerciale, vérifier que les champs sont en lecture seule et que les composants IA sont absents"
+          ],
+          "test_approach": "Vérification manuelle de la page en lecture seule"
+        },
+        {
+          "id": "L9-005",
+          "name": "Configurer la page d'enregistrement DH_Case_Routing_Rule_Record_Page",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "prerequisites": [],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_api_name": "DH_Case_Routing_Rule_Record_Page",
+            "type": "Record Page",
+            "object": "Case_Routing_Rule__c",
+            "layout": "Une colonne : détails (Keyword__c, Target_Category__c, Applicable_Offer__c, Target_Priority__c, Priority_Order__c, Is_Active__c) et liste associée des requêtes correspondantes (Matched_Routing_Rule__c).",
+            "components": ["Record Detail", "Related List – Cases"]
+          },
+          "deliverables": ["Page DH_Case_Routing_Rule_Record_Page configurée"],
+          "validation_criteria": [
+            "DONE WHEN: Page DH_Case_Routing_Rule_Record_Page déployée avec détails et liste associée des requêtes",
+            "VERIFIED BY: Ouvrir une règle de routage, vérifier les détails et la liste associée des requêtes"
+          ],
+          "test_approach": "Vérification manuelle de la page"
+        },
+        {
+          "id": "L9-006",
+          "name": "Configurer la page d'enregistrement DH_Knowledge_Record_Page",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "prerequisites": [],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_api_name": "DH_Knowledge_Record_Page",
+            "type": "Record Page",
+            "object": "Knowledge__kav",
+            "layout": "2 colonnes : contenu (Title, Summary, Content__c, Theme__c) ; versions et traductions, Article Details.",
+            "components": ["Record Detail", "Knowledge Article Versions", "Knowledge Translations"]
+          },
+          "deliverables": ["Page DH_Knowledge_Record_Page configurée"],
+          "validation_criteria": [
+            "DONE WHEN: Page DH_Knowledge_Record_Page déployée avec 2 colonnes et composants versions/traductions",
+            "VERIFIED BY: Ouvrir un article de connaissance, vérifier la structure des colonnes et les composants"
+          ],
+          "test_approach": "Vérification manuelle de la page"
+        },
+        {
+          "id": "L9-007",
+          "name": "Configurer la page d'enregistrement DH_AI_Guardrail_Violation_Record_Page",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "prerequisites": [],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_api_name": "DH_AI_Guardrail_Violation_Record_Page",
+            "type": "Record Page",
+            "object": "AI_Guardrail_Violation__c",
+            "layout": "Une colonne : détails (Violation_Type__c, Blocked_Response__c, Matched_Rule__c, Active_Topic__c, Review_Status__c), lien vers la requête.",
+            "components": ["Record Detail", "Related Record – Case"]
+          },
+          "deliverables": ["Page DH_AI_Guardrail_Violation_Record_Page configurée"],
+          "validation_criteria": [
+            "DONE WHEN: Page DH_AI_Guardrail_Violation_Record_Page déployée avec détails et lien vers la requête",
+            "VERIFIED BY: Ouvrir une violation de garde-fous, vérifier les détails et le lien vers la requête"
+          ],
+          "test_approach": "Vérification manuelle de la page"
+        },
+        {
+          "id": "L9-008",
+          "name": "Configurer la page d'accueil DH_Support_Home",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-72"],
+          "uc_refs": ["UC-024-01", "UC-002-01", "UC-024-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-001"],
+          "prerequisites": ["dhAiAdoptionTile"],
+          "priority": "P1",
+          "implementation_spec": {
+            "page_api_name": "DH_Support_Home",
+            "type": "Home Page",
+            "object": "Sans objet",
+            "layout": "2 régions : tableau de bord Support_Dashboard intégré (gauche) ; vues de liste 'Requêtes à rattacher' (Contact_Match_Status__c IN ('Aucun','Multiple')), 'SLA à vérifier' et 'Décision humaine requise' (droite).",
+            "components": ["Dashboard (Support_Dashboard)", "List View – Requêtes à rattacher", "List View – SLA à vérifier", "List View – Décision humaine requise"]
+          },
+          "deliverables": ["Page d'accueil DH_Support_Home configurée avec tableau de bord et vues de liste"],
+          "validation_criteria": [
+            "DONE WHEN: Page d'accueil DH_Support_Home déployée avec tableau de bord Support_Dashboard et les 3 vues de liste",
+            "VERIFIED BY: Ouvrir la page d'accueil, vérifier l'intégration du tableau de bord et des vues de liste"
+          ],
+          "test_approach": "Vérification manuelle de la page d'accueil"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L9-03",
+      "name": "Composants LWC",
+      "duration_weeks": 2,
+      "entry_criteria": "Pages Lightning configurées",
+      "exit_criteria": "Composants LWC développés avec tests Jest et Custom Labels FR/EN",
+      "tasks": [
+        {
+          "id": "L9-009",
+          "name": "Développer le composant LWC dhAiProposalPanel",
+          "task_type": "dev_lwc",
+          "gap_refs": ["GAP-001-74"],
+          "uc_refs": ["UC-015-01", "UC-015-02", "UC-016-01", "UC-022-03", "UC-023-01"],
+          "assigned_agent": "Zara",
+          "effort_days": 5,
+          "dependencies": [],
+          "prerequisites": ["CaseMilestoneCompletionService", "KnowledgeSearchAction"],
+          "priority": "P1",
+          "implementation_spec": {
+            "component_name": "dhAiProposalPanel",
+            "target": "lightning__RecordPage (Case)",
+            "api_properties": [
+              {"name": "recordId", "type": "String", "decorator": "@api"},
+              {"name": "objectApiName", "type": "String", "decorator": "@api"},
+              {"name": "caseRecord", "type": "Object", "decorator": "@wire", "wire": "getRecord(Case.AI_Proposed_Response__c, Case.AI_Draft_Status__c, Case.AI_Knowledge_Sources__c, Case.AI_Draft_Generated_Date__c, Case.AI_Draft_Regeneration_Count__c, Case.AI_Proposal_Truncated__c, Case.AI_Draft_Validated_By__c, Case.AI_Draft_Validated_Date__c, Case.AI_Escalation_Reason__c, Case.Requires_Human_Decision__c)"},
+              {"name": "showFlowModal", "type": "Boolean", "decorator": "@track"},
+              {"name": "activeFlowApiName", "type": "String", "decorator": "@track"},
+              {"name": "parsedSources", "type": "Array", "decorator": "getter (analyse de AI_Knowledge_Sources__c, lignes 'Id | Title | UrlName')"},
+              {"name": "statusVariant", "type": "String", "decorator": "getter (badge : Brouillon généré = warning, Validé = success, Erreur = error, Envoyé = inverse)"}
+            ],
+            "wire_adapters": ["getRecord (lightning/uiRecordApi)", "getFieldValue (lightning/uiRecordApi)", "NavigationMixin (navigation vers l'article Knowledge via recordId)"],
+            "events_fired": ["refreshview (lightning/refresh) après la fin du Flow", "ShowToastEvent ('Proposition validée' / 'Régénération lancée')"],
+            "events_handled": ["onstatuschange de lightning-flow (FINISHED / FINISHED_SCREEN)", "onclick des boutons Valider et Régénérer"],
+            "child_components": ["lightning-card", "lightning-badge", "lightning-formatted-rich-text", "lightning-flow (DH_Validate_AI_Response ou DH_Regenerate_AI_Proposal, variable d'entrée recordId)", "lightning-modal-body"],
+            "design_notes": "Aucun appel Apex : lecture par Lightning Data Service, écriture uniquement via les Screen Flows. Le bouton Valider est désactivé si AI_Draft_Status__c <> 'Brouillon généré' ; le bouton Régénérer est désactivé si le statut vaut 'Validé', 'Envoyé' ou 'En cours de génération'. Si Requires_Human_Decision__c = true, un bandeau rouge 'Décision humaine requise – ne pas s'engager' s'affiche. Libellés en Custom Labels FR/EN. Rafraîchissement par getRecordNotifyChange après la fin du Flow et, pendant la génération, par interrogation légère de 10 s au maximum (3 essais, puis arrêt)."
+          },
+          "deliverables": ["Composant LWC dhAiProposalPanel développé avec tests Jest"],
+          "validation_criteria": [
+            "DONE WHEN: Composant dhAiProposalPanel développé avec Custom Labels FR/EN, tests Jest couvrant >80% du code, bouton Valider désactivé si statut != 'Brouillon généré'",
+            "VERIFIED BY: Exécuter les tests Jest, vérifier la couverture de code et le comportement des boutons selon le statut du brouillon"
+          ],
+          "test_approach": "Tests Jest avec couverture de code >80%"
+        },
+        {
+          "id": "L9-010",
+          "name": "Développer le composant LWC dhCaseAlertsBanner",
+          "task_type": "dev_lwc",
+          "gap_refs": ["GAP-001-71"],
+          "uc_refs": ["UC-002-01", "UC-007-02", "UC-009-03", "UC-009-04", "UC-026-02"],
+          "assigned_agent": "Zara",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "component_name": "dhCaseAlertsBanner",
+            "target": "lightning__RecordPage (Case)",
+            "api_properties": [
+              {"name": "recordId", "type": "String", "decorator": "@api"},
+              {"name": "caseRecord", "type": "Object", "decorator": "@wire", "wire": "getRecord(Case.Contact_Match_Status__c, Case.Routing_Error__c, Case.SLA_To_Verify__c, Case.Is_Blocking_24_7__c, Case.Is_Anonymized__c, Case.Legal_Hold__c, Case.SuppliedEmail)"},
+              {"name": "alerts", "type": "Array", "decorator": "getter (liste {key, severity, message, actionName})"},
+              {"name": "showLinkFlow", "type": "Boolean", "decorator": "@track"}
+            ],
+            "wire_adapters": ["getRecord (lightning/uiRecordApi)"],
+            "events_fired": ["ShowToastEvent", "refreshview"],
+            "events_handled": ["onclick 'Rattacher un contact'", "onstatuschange de lightning-flow (DH_Link_Contact_Manually)"],
+            "child_components": ["lightning-icon", "lightning-button", "lightning-flow"],
+            "design_notes": "Le composant est masqué s'il n'y a aucune alerte, ce qui évite d'encombrer la page. Il ne contient aucune logique d'écriture et les messages sont en Custom Labels."
+          },
+          "deliverables": ["Composant LWC dhCaseAlertsBanner développé avec tests Jest"],
+          "validation_criteria": [
+            "DONE WHEN: Composant dhCaseAlertsBanner développé avec masquage automatique si aucune alerte, Custom Labels pour les messages, tests Jest",
+            "VERIFIED BY: Exécuter les tests Jest, vérifier le masquage automatique et les actions des boutons"
+          ],
+          "test_approach": "Tests Jest avec vérification du masquage et des actions"
+        },
+        {
+          "id": "L9-011",
+          "name": "Développer le composant LWC dhAiAdoptionTile",
+          "task_type": "dev_lwc",
+          "gap_refs": ["GAP-001-76"],
+          "uc_refs": ["UC-024-03"],
+          "assigned_agent": "Zara",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["AiAdoptionController"],
+          "priority": "P2",
+          "implementation_spec": {
+            "component_name": "dhAiAdoptionTile",
+            "target": "lightning__HomePage",
+            "api_properties": [
+              {"name": "targetRate", "type": "Number", "decorator": "@api (valeur par défaut 50, réglable dans le Lightning App Builder)"},
+              {"name": "periodDays", "type": "Number", "decorator": "@api (valeur par défaut 30)"},
+              {"name": "stats", "type": "Object", "decorator": "@wire", "wire": "apex AiAdoptionController.getAcceptanceStats(periodDays)"}
+            ],
+            "wire_adapters": ["apex: AiAdoptionController.getAcceptanceStats (cacheable=true, with sharing ; agrégat SOQL SUM(AI_Accepted_Num__c), COUNT(Id) WHERE AI_Has_Proposal__c = true AND CreatedDate = LAST_N_DAYS:30)"],
+            "events_fired": ["navigation (NavigationMixin) vers le rapport AI_Acceptance_Rate"],
+            "events_handled": ["onclick sur la tuile"],
+            "child_components": ["lightning-card", "lightning-progress-ring"],
+            "design_notes": "Composant facultatif : le KPI officiel reste dans Support_Dashboard. Ce composant ne fait que lire (une requête SOQL agrégée) et respecte le partage de l'utilisateur."
+          },
+          "deliverables": ["Composant LWC dhAiAdoptionTile développé avec tests Jest"],
+          "validation_criteria": [
+            "DONE WHEN: Composant dhAiAdoptionTile développé avec taux d'acceptation sur 30 jours comparé à l'objectif de 50%, anneau de progression, navigation vers le rapport, tests Jest",
+            "VERIFIED BY: Exécuter les tests Jest, vérifier le calcul du taux d'acceptation et la navigation vers le rapport"
+          ],
+          "test_approach": "Tests Jest avec vérification du calcul et de la navigation"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L9-04",
+      "name": "Rapports et Tableaux de Bord",
+      "duration_weeks": 2,
+      "entry_criteria": "Pages Lightning et composants LWC configurés",
+      "exit_criteria": "Tous les rapports, types de rapport, dossiers et tableaux de bord créés avec formules récapitulatives",
+      "tasks": [
+        {
+          "id": "L9-012",
+          "name": "Créer les dossiers de rapports DH_Support_Reports, DH_Support_Compliance et DH_Sales_Requests",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_folders": [
+              {"name": "DH_Support_Reports", "label": "Support – Rapports", "access": "Support_Team : lecture ; Support_Managers : gestion"},
+              {"name": "DH_Support_Compliance", "label": "Support – Conformité IA et RGPD", "access": "Support_Managers : gestion ; Support_Team : aucun accès"},
+              {"name": "DH_Sales_Requests", "label": "Requêtes commerciales", "access": "Sales_Team : lecture"}
+            ]
+          },
+          "deliverables": ["Dossiers de rapports créés avec droits d'accès"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 dossiers de rapports créés avec les droits d'accès définis",
+            "VERIFIED BY: Vérifier les droits d'accès de chaque dossier dans Setup"
+          ],
+          "test_approach": "Vérification manuelle des droits d'accès des dossiers"
+        },
+        {
+          "id": "L9-013",
+          "name": "Créer les types de rapport personnalisés DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches et DH_Guardrail_Violations",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-012"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "custom_report_types": [
+              {"api_name": "DH_Cases_With_Milestones", "label": "Requêtes avec jalons", "primary_object": "Case", "secondary_object": "CaseMilestone (A avec ou sans B)", "description": "Rapports de respect SLA, avec les champs CaseMilestone.IsViolated, IsCompleted, TargetDate, CompletionDate, ActualElapsedTimeInHrs et MilestoneType.Name."},
+              {"api_name": "DH_Cases_With_SLA_Breaches", "label": "Requêtes avec violations SLA", "primary_object": "Case", "secondary_object": "SLA_Breach__c (A avec B)", "description": "Analyse des violations par offre, par file et par catégorie."},
+              {"api_name": "DH_Guardrail_Violations", "label": "Violations de garde-fous IA avec requêtes", "primary_object": "AI_Guardrail_Violation__c", "secondary_object": "Case (lookup)", "description": "Conformité de l'agent IA."}
+            ]
+          },
+          "deliverables": ["Types de rapport personnalisés créés"],
+          "validation_criteria": [
+            "DONE WHEN: Les 3 types de rapport personnalisés créés avec les objets primaires et secondaires définis",
+            "VERIFIED BY: Vérifier la création des types de rapport dans Setup"
+          ],
+          "test_approach": "Vérification manuelle des types de rapport"
+        },
+        {
+          "id": "L9-014",
+          "name": "Créer le rapport DH_Open_Cases_By_Queue_Offer",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Open_Cases_By_Queue_Offer",
+            "label": "Requêtes ouvertes par file et par offre",
+            "type": "Matrix",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["Owner Name (lignes : file ou agent)", "Offre_Souscrite__c (colonnes)"],
+            "columns": ["CaseNumber", "Subject", "Category__c", "Priority", "Status", "CreatedDate", "Age"],
+            "filters": ["IsClosed = false", "RecordType = DH_Support", "Is_Anonymized__c = false"],
+            "summary_formulas": [],
+            "charts": ["Stacked Bar Chart (X : file, empilé par offre)"],
+            "folder": "DH_Support_Reports",
+            "description": "Charge du support. Les requêtes clôturées sont exclues (BR-024)."
+          },
+          "deliverables": ["Rapport DH_Open_Cases_By_Queue_Offer créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Open_Cases_By_Queue_Offer créé avec regroupement par file et offre, filtre requêtes ouvertes non anonymisées",
+            "VERIFIED BY: Générer le rapport, vérifier les données et le graphique empilé"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-015",
+          "name": "Créer le rapport DH_SLA_Performance_By_Offer",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_SLA_Performance_By_Offer",
+            "label": "Respect SLA de première réponse par offre",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "DH_Cases_With_Milestones",
+            "grouping": ["Offre_Souscrite__c"],
+            "columns": ["CaseNumber", "MilestoneType.Name", "TargetDate", "CompletionDate", "IsViolated", "SLA_Met__c"],
+            "filters": ["MilestoneType.Name = 'Première réponse'", "First_Response_Completed__c = true OR CaseMilestone.IsViolated = true", "CreatedDate = LAST_N_DAYS:30"],
+            "summary_formulas": [{"name": "SLA_Compliance_Pct", "label": "% dans les délais", "formula": "Case.SLA_Met_Num__c:SUM / RowCount", "format": "Percent", "decimals": 1}],
+            "charts": ["Bar Chart (pourcentage par offre)"],
+            "folder": "DH_Support_Reports",
+            "description": "8 jalons respectés sur 10 donnent 80 %. Ce rapport sert de source à la jauge du tableau de bord."
+          },
+          "deliverables": ["Rapport DH_SLA_Performance_By_Offer créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_SLA_Performance_By_Offer créé avec formule de pourcentage de conformité SLA",
+            "VERIFIED BY: Générer le rapport, vérifier le calcul du pourcentage de conformité"
+          ],
+          "test_approach": "Génération du rapport et vérification du calcul"
+        },
+        {
+          "id": "L9-016",
+          "name": "Créer le rapport DH_Avg_First_Response_Time",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Avg_First_Response_Time",
+            "label": "Délai moyen de première réponse (heures ouvrées)",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["Offre_Souscrite__c"],
+            "columns": ["CaseNumber", "First_Response_Date__c", "First_Response_Time_Hours__c", "Owner Name"],
+            "filters": ["First_Response_Completed__c = true", "CreatedDate = LAST_N_DAYS:30"],
+            "summary_formulas": [{"name": "Avg_First_Response_Hours", "label": "Délai moyen (h)", "formula": "Case.First_Response_Time_Hours__c:AVG", "format": "Number", "decimals": 1}],
+            "charts": ["Bar Chart (moyenne par offre)"],
+            "folder": "DH_Support_Reports",
+            "description": "Délai moyen en heures ouvrées selon le calendrier de l'Entitlement de chaque offre."
+          },
+          "deliverables": ["Rapport DH_Avg_First_Response_Time créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Avg_First_Response_Time créé avec formule de délai moyen",
+            "VERIFIED BY: Générer le rapport, vérifier le calcul de la moyenne"
+          ],
+          "test_approach": "Génération du rapport et vérification du calcul"
+        },
+        {
+          "id": "L9-017",
+          "name": "Créer le rapport DH_Cases_By_Category_30D",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Cases_By_Category_30D",
+            "label": "Volume par catégorie sur 30 jours",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["Category__c", "CreatedDate (par jour)"],
+            "columns": ["CaseNumber", "Subject", "Offre_Souscrite__c", "Status"],
+            "filters": ["CreatedDate = LAST_N_DAYS:30", "RecordType = DH_Support"],
+            "summary_formulas": [],
+            "charts": ["Column Chart (volume par catégorie)"],
+            "folder": "DH_Support_Reports",
+            "description": "Volume de requêtes par catégorie de référence."
+          },
+          "deliverables": ["Rapport DH_Cases_By_Category_30D créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Cases_By_Category_30D créé avec regroupement par catégorie et jour",
+            "VERIFIED BY: Générer le rapport, vérifier le graphique en colonnes"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-018",
+          "name": "Créer le rapport DH_AI_Acceptance_Rate",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Acceptance_Rate",
+            "label": "Taux d'acceptation des réponses proposées par l'agent IA",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["AI_Response_Status__c"],
+            "columns": ["CaseNumber", "Category__c", "AI_Draft_Modified__c", "AI_Draft_Regeneration_Count__c", "AI_Draft_Validated_By__c", "AI_Response_Status_Date__c"],
+            "filters": ["AI_Has_Proposal__c = true", "AI_Response_Status__c != ''", "AI_Response_Status_Date__c = LAST_N_DAYS:30"],
+            "summary_formulas": [{"name": "AI_Acceptance_Pct", "label": "Taux d'acceptation", "formula": "Case.AI_Accepted_Num__c:SUM / RowCount", "format": "Percent", "decimals": 1}],
+            "charts": ["Donut Chart (répartition des évaluations)"],
+            "folder": "DH_Support_Reports",
+            "description": "Critère de réussite : au moins 50 % de propositions 'Acceptée telle quelle' ou 'Acceptée avec modifications mineures' après un mois."
+          },
+          "deliverables": ["Rapport DH_AI_Acceptance_Rate créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_AI_Acceptance_Rate créé avec formule de taux d'acceptation IA",
+            "VERIFIED BY: Générer le rapport, vérifier le calcul du taux d'acceptation"
+          ],
+          "test_approach": "Génération du rapport et vérification du calcul"
+        },
+        {
+          "id": "L9-019",
+          "name": "Créer le rapport DH_Routing_Accuracy",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Routing_Accuracy",
+            "label": "Précision du routage automatique",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["Category__c", "Manually_Rerouted__c"],
+            "columns": ["CaseNumber", "Matched_Routing_Rule__c", "Routing_Error__c", "Owner Name"],
+            "filters": ["Origin = 'Email'", "CreatedDate = LAST_N_DAYS:30"],
+            "summary_formulas": [{"name": "Auto_Routing_Pct", "label": "% routé sans intervention", "formula": "1 - ((Case.Manually_Rerouted__c:SUM + Case.Routing_Error__c:SUM) / RowCount)", "format": "Percent", "decimals": 1}],
+            "charts": ["Gauge"],
+            "folder": "DH_Support_Reports",
+            "description": "Critère de réussite : 90 % des requêtes routées vers la bonne file sans intervention. Les cases à cocher Manually_Rerouted__c et Routing_Error__c sont additionnables via des champs de formule numériques si nécessaire (à créer au BUILD si la plateforme refuse le SUM de checkbox)."
+          },
+          "deliverables": ["Rapport DH_Routing_Accuracy créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Routing_Accuracy créé avec formule de précision de routage",
+            "VERIFIED BY: Générer le rapport, vérifier le calcul de la précision de routage"
+          ],
+          "test_approach": "Génération du rapport et vérification du calcul"
+        },
+        {
+          "id": "L9-020",
+          "name": "Créer le rapport DH_Cases_To_Link",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Cases_To_Link",
+            "label": "Requêtes à rattacher manuellement",
+            "type": "Tabular",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": [],
+            "columns": ["CaseNumber", "SuppliedEmail", "SuppliedName", "Contact_Match_Status__c", "SLA_To_Verify__c", "CreatedDate", "Owner Name"],
+            "filters": ["IsClosed = false", "Contact_Match_Status__c IN ('Aucun','Multiple') OR SLA_To_Verify__c = true"],
+            "summary_formulas": [],
+            "charts": [],
+            "folder": "DH_Support_Reports",
+            "description": "Suivi du critère : 100 % des emails donnent une requête correctement rattachée."
+          },
+          "deliverables": ["Rapport DH_Cases_To_Link créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Cases_To_Link créé avec filtre sur le statut de correspondance et la vérification SLA",
+            "VERIFIED BY: Générer le rapport, vérifier les requêtes à rattacher"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-021",
+          "name": "Créer le rapport DH_SLA_Breaches_By_Offer_Queue",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_SLA_Breaches_By_Offer_Queue",
+            "label": "Violations SLA par offre et par file",
+            "type": "Matrix",
+            "object": "SLA_Breach__c",
+            "report_type": "DH_Cases_With_SLA_Breaches",
+            "grouping": ["SLA_Breach__c.Offer__c (lignes)", "SLA_Breach__c.Queue_At_Breach__c (colonnes)"],
+            "columns": ["SLA_Breach__c.Name", "Case.CaseNumber", "Target_Date__c", "Breach_Date__c", "Actual_Response_Date__c", "Delay_Minutes__c"],
+            "filters": ["Breach_Date__c = LAST_N_DAYS:90"],
+            "summary_formulas": [{"name": "Avg_Delay", "label": "Retard moyen (min)", "formula": "SLA_Breach__c.Delay_Minutes__c:AVG", "format": "Number", "decimals": 0}],
+            "charts": ["Stacked Column Chart"],
+            "folder": "DH_Support_Reports",
+            "description": "Traçabilité des violations (BR-012)."
+          },
+          "deliverables": ["Rapport DH_SLA_Breaches_By_Offer_Queue créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_SLA_Breaches_By_Offer_Queue créé avec regroupement par offre et file",
+            "VERIFIED BY: Générer le rapport, vérifier le graphique en colonnes empilées"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-022",
+          "name": "Créer le rapport DH_AI_Classification_Accuracy",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Classification_Accuracy",
+            "label": "Précision de la classification IA",
+            "type": "Summary",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": ["AI_Original_Category__c"],
+            "columns": ["CaseNumber", "AI_Category__c", "Category__c", "AI_Original_Priority__c", "Priority", "AI_Classification_Status__c"],
+            "filters": ["AI_Classification_Status__c IN ('Classée','Corrigée','Anomalie')", "AI_Classification_Date__c = LAST_N_DAYS:30"],
+            "summary_formulas": [{"name": "Override_Rate", "label": "Taux de correction", "formula": "Case.AI_Classification_Overridden_Num__c:SUM / RowCount", "format": "Percent", "decimals": 1}],
+            "charts": ["Bar Chart"],
+            "folder": "DH_Support_Compliance",
+            "description": "Taux de correction humaine par catégorie (BR-021)."
+          },
+          "deliverables": ["Rapport DH_AI_Classification_Accuracy créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_AI_Classification_Accuracy créé avec formule de taux de correction",
+            "VERIFIED BY: Générer le rapport, vérifier le calcul du taux de correction"
+          ],
+          "test_approach": "Génération du rapport et vérification du calcul"
+        },
+        {
+          "id": "L9-023",
+          "name": "Créer le rapport DH_AI_Guardrail_Violations",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Guardrail_Violations",
+            "label": "Violations des garde-fous de l'agent IA",
+            "type": "Summary",
+            "object": "AI_Guardrail_Violation__c",
+            "report_type": "DH_Guardrail_Violations",
+            "grouping": ["Violation_Type__c", "Review_Status__c"],
+            "columns": ["Name", "Case__c", "Detection_Source__c", "Active_Topic__c", "Matched_Rule__c", "CreatedDate"],
+            "filters": ["CreatedDate = LAST_N_DAYS:30"],
+            "summary_formulas": [],
+            "charts": ["Donut Chart"],
+            "folder": "DH_Support_Compliance",
+            "description": "Audit des tentatives d'engagement interdit (BR-017)."
+          },
+          "deliverables": ["Rapport DH_AI_Guardrail_Violations créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_AI_Guardrail_Violations créé avec regroupement par type et statut de révision",
+            "VERIFIED BY: Générer le rapport, vérifier le graphique en donut"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-024",
+          "name": "Créer le rapport DH_AI_Send_Blocks",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Send_Blocks",
+            "label": "Envois bloqués faute de validation humaine",
+            "type": "Summary",
+            "object": "AI_Send_Block_Log__c",
+            "report_type": "AI_Send_Block_Log__c",
+            "grouping": ["Block_Reason__c", "User__c"],
+            "columns": ["Name", "Case__c", "Email_Subject__c", "Attempt_Date__c"],
+            "filters": ["Attempt_Date__c = LAST_N_DAYS:30"],
+            "summary_formulas": [],
+            "charts": ["Bar Chart"],
+            "folder": "DH_Support_Compliance",
+            "description": "Preuve qu'aucune réponse IA n'est envoyée sans validation (BR-016)."
+          },
+          "deliverables": ["Rapport DH_AI_Send_Blocks créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_AI_Send_Blocks créé avec regroupement par raison de blocage et utilisateur",
+            "VERIFIED BY: Générer le rapport, vérifier les données de blocage"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-025",
+          "name": "Créer le rapport DH_GDPR_Anonymization_Log",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_GDPR_Anonymization_Log",
+            "label": "Journal d'anonymisation RGPD",
+            "type": "Summary",
+            "object": "GDPR_Anonymization_Log__c",
+            "report_type": "GDPR_Anonymization_Log__c",
+            "grouping": ["Status__c", "Anonymization_Date__c (par mois)"],
+            "columns": ["Name", "Case_Number__c", "Case_Closed_Date__c", "Email_Messages_Deleted__c", "Files_Deleted__c", "Error_Message__c"],
+            "filters": ["Anonymization_Date__c = LAST_N_MONTHS:12"],
+            "summary_formulas": [],
+            "charts": ["Column Chart"],
+            "folder": "DH_Support_Compliance",
+            "description": "Preuve d'exécution de la conservation de 3 ans (BR-026)."
+          },
+          "deliverables": ["Rapport DH_GDPR_Anonymization_Log créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_GDPR_Anonymization_Log créé avec regroupement par statut et mois",
+            "VERIFIED BY: Générer le rapport, vérifier le journal d'anonymisation"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-026",
+          "name": "Créer le rapport DH_Sales_Requests_Open",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-77"],
+          "uc_refs": [],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-013"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Sales_Requests_Open",
+            "label": "Requêtes commerciales ouvertes",
+            "type": "Tabular",
+            "object": "Case",
+            "report_type": "Cases",
+            "grouping": [],
+            "columns": ["CaseNumber", "Account Name", "Offre_Souscrite__c", "Subject", "Status", "CreatedDate", "Owner Name"],
+            "filters": ["Category__c = 'Demande commerciale'", "IsClosed = false"],
+            "summary_formulas": [],
+            "charts": [],
+            "folder": "DH_Sales_Requests",
+            "description": "Vue de l'équipe commerciale (lecture seule via la règle de partage)."
+          },
+          "deliverables": ["Rapport DH_Sales_Requests_Open créé"],
+          "validation_criteria": [
+            "DONE WHEN: Rapport DH_Sales_Requests_Open créé avec filtre catégorie commerciale et requêtes ouvertes",
+            "VERIFIED BY: Générer le rapport, vérifier les requêtes commerciales ouvertes"
+          ],
+          "test_approach": "Génération du rapport et vérification des données"
+        },
+        {
+          "id": "L9-027",
+          "name": "Créer le tableau de bord DH_Support_Dashboard",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-78"],
+          "uc_refs": ["UC-024-01", "UC-024-02", "UC-024-03", "UC-017-03", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-026"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "dashboard_name": "DH_Support_Dashboard",
+            "label": "Tableau de bord Support",
+            "folder": "DH_Support_Reports",
+            "running_user": "Responsable du support (utilisateur DH_Responsable_Support) – tableau de bord statique, visible par Support_Team",
+            "refresh": "Planifié chaque jour ouvré à 08h00, plus actualisation manuelle",
+            "components": [
+              {"title": "Requêtes ouvertes par file et par offre", "report": "DH_Open_Cases_By_Queue_Offer", "type": "Stacked Bar Chart"},
+              {"title": "Respect des SLA (% dans les délais, 30 jours)", "report": "DH_SLA_Performance_By_Offer", "type": "Gauge", "thresholds": "Rouge < 80 %, Orange 80–90 %, Vert ≥ 90 %"},
+              {"title": "Respect des SLA par offre", "report": "DH_SLA_Performance_By_Offer", "type": "Bar Chart"},
+              {"title": "Délai moyen de première réponse (h ouvrées)", "report": "DH_Avg_First_Response_Time", "type": "Metric"},
+              {"title": "Délai moyen par offre", "report": "DH_Avg_First_Response_Time", "type": "Bar Chart"},
+              {"title": "Volume par catégorie (30 jours)", "report": "DH_Cases_By_Category_30D", "type": "Column Chart"},
+              {"title": "Taux d'acceptation des réponses IA", "report": "DH_AI_Acceptance_Rate", "type": "Gauge", "thresholds": "Rouge < 40 %, Orange 40–50 %, Vert ≥ 50 %"},
+              {"title": "Routage automatique correct", "report": "DH_Routing_Accuracy", "type": "Gauge", "thresholds": "Rouge < 80 %, Orange 80–90 %, Vert ≥ 90 %"},
+              {"title": "Violations SLA par offre et par file", "report": "DH_SLA_Breaches_By_Offer_Queue", "type": "Table"},
+              {"title": "Requêtes à rattacher", "report": "DH_Cases_To_Link", "type": "Table"}
+            ]
+          },
+          "deliverables": ["Tableau de bord DH_Support_Dashboard créé avec 10 composants"],
+          "validation_criteria": [
+            "DONE WHEN: Tableau de bord DH_Support_Dashboard créé avec 10 composants, seuils de jauge et planification d'actualisation",
+            "VERIFIED BY: Ouvrir le tableau de bord, vérifier les composants, les seuils et la planification"
+          ],
+          "test_approach": "Vérification manuelle du tableau de bord et de la planification"
+        },
+        {
+          "id": "L9-028",
+          "name": "Créer le tableau de bord DH_AI_Compliance_Dashboard",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-78"],
+          "uc_refs": ["UC-024-01", "UC-024-02", "UC-024-03", "UC-017-03", "UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L9-027"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "dashboard_name": "DH_AI_Compliance_Dashboard",
+            "label": "Conformité Agent IA et RGPD",
+            "folder": "DH_Support_Compliance",
+            "running_user": "Responsable du support",
+            "refresh": "Planifié chaque lundi à 08h00",
+            "components": [
+              {"title": "Violations de garde-fous par type", "report": "DH_AI_Guardrail_Violations", "type": "Donut Chart"},
+              {"title": "Violations à revoir", "report": "DH_AI_Guardrail_Violations", "type": "Metric"},
+              {"title": "Envois bloqués faute de validation", "report": "DH_AI_Send_Blocks", "type": "Bar Chart"},
+              {"title": "Taux de correction de la classification IA", "report": "DH_AI_Classification_Accuracy", "type": "Bar Chart"},
+              {"title": "Anonymisations RGPD (12 mois)", "report": "DH_GDPR_Anonymization_Log", "type": "Column Chart"}
+            ]
+          },
+          "deliverables": ["Tableau de bord DH_AI_Compliance_Dashboard créé avec 5 composants"],
+          "validation_criteria": [
+            "DONE WHEN: Tableau de bord DH_AI_Compliance_Dashboard créé avec 5 composants et planification hebdomadaire",
+            "VERIFIED BY: Ouvrir le tableau de bord, vérifier les composants et la planification"
+          ],
+          "test_approach": "Vérification manuelle du tableau de bord et de la planification"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L9-05",
+      "name": "Tests et Validation",
+      "duration_weeks": 1,
+      "entry_criteria": "Tous les composants et rapports développés",
+      "exit_criteria": "Tests unitaires, d'intégration et UAT validés",
+      "tasks": [
+        {
+          "id": "L9-029",
+          "name": "Tests unitaires des composants LWC",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-74", "GAP-001-76"],
+          "uc_refs": ["UC-015-01", "UC-015-02", "UC-016-01", "UC-022-03", "UC-023-01", "UC-024-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L9-009", "L9-010", "L9-011"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_scope": "Tests Jest pour dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile",
+            "test_scenarios": [
+              "dhAiProposalPanel : bouton Valider désactivé si statut != 'Brouillon généré', bandeau rouge si Requires_Human_Decision__c = true",
+              "dhCaseAlertsBanner : masquage automatique si aucune alerte, actions des boutons",
+              "dhAiAdoptionTile : calcul du taux d'acceptation sur 30 jours, navigation vers le rapport"
+            ],
+            "coverage_target": ">80%"
+          },
+          "deliverables": ["Tests unitaires LWC exécutés et validés"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les tests Jest passent avec >80% de couverture",
+            "VERIFIED BY: Exécuter force:apex:test:run ou les tests Jest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests Jest automatisés"
+        },
+        {
+          "id": "L9-030",
+          "name": "Tests d'intégration des pages Lightning",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-71", "GAP-001-72"],
+          "uc_refs": ["UC-001-01", "UC-004-01", "UC-007-01", "UC-009-02", "UC-012-02", "UC-013-01", "UC-014-01", "UC-014-02", "UC-017-03", "UC-025-02", "UC-003-01", "UC-024-01", "UC-002-01", "UC-024-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L9-003", "L9-004", "L9-005", "L9-006", "L9-007", "L9-008"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_scope": "Tests d'intégration des pages Lightning DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, DH_Support_Home",
+            "test_scenarios": [
+              "Visibilité dynamique de dhAiProposalPanel selon AI_Has_Proposal__c",
+              "Visibilité de la section RGPD pour le responsable uniquement",
+              "Intégration du tableau de bord Support_Dashboard sur la page d'accueil",
+              "Vues de liste 'Requêtes à rattacher', 'SLA à vérifier' et 'Décision humaine requise'"
+            ]
+          },
+          "deliverables": ["Tests d'intégration des pages Lightning exécutés et validés"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les tests d'intégration passent, visibilité dynamique et intégration du tableau de bord vérifiées",
+            "VERIFIED BY: Exécuter les tests d'intégration, vérifier les résultats"
+          ],
+          "test_approach": "Tests d'intégration automatisés"
+        },
+        {
+          "id": "L9-031",
+          "name": "Tests d'intégration des rapports et tableaux de bord",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-77", "GAP-001-78"],
+          "uc_refs": [],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L9-012", "L9-013", "L9-014", "L9-015", "L9-016", "L9-017", "L9-018", "L9-019", "L9-020", "L9-021", "L9-022", "L9-023", "L9-024", "L9-025", "L9-026", "L9-027", "L9-028"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_scope": "Tests d'intégration des rapports et tableaux de bord",
+            "test_scenarios": [
+              "Calcul correct des formules de pourcentage (SLA, acceptation IA, routage, correction classification)",
+              "Droits d'accès des dossiers de rapports (Support_Team, Support_Managers, Sales_Team)",
+              "Planification d'actualisation des tableaux de bord (quotidien et hebdomadaire)"
+            ]
+          },
+          "deliverables": ["Tests d'intégration des rapports et tableaux de bord exécutés et validés"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les tests d'intégration passent, calculs et droits d'accès vérifiés",
+            "VERIFIED BY: Exécuter les tests d'intégration, vérifier les résultats"
+          ],
+          "test_approach": "Tests d'intégration automatisés"
+        },
+        {
+          "id": "L9-032",
+          "name": "Tests UAT des applications et pages",
+          "task_type": "test_uat",
+          "gap_refs": ["GAP-001-70", "GAP-001-71", "GAP-001-72"],
+          "uc_refs": ["UC-025-01", "UC-019-01", "UC-013-01", "UC-001-01", "UC-004-01", "UC-007-01", "UC-009-02", "UC-012-02", "UC-013-01", "UC-014-01", "UC-014-02", "UC-017-03", "UC-025-02", "UC-003-01", "UC-024-01", "UC-002-01", "UC-024-03"],
+          "assigned_agent": "MANUAL",
+          "effort_days": 2,
+          "dependencies": ["L9-029", "L9-030", "L9-031"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_scope": "Tests UAT des applications DH_Support_Console et DH_Support_Admin, des pages Lightning et des composants LWC",
+            "test_scenarios": [
+              "Navigation dans l'application DH_Support_Console",
+              "Visibilité dynamique des composants sur la page de requête",
+              "Intégration du tableau de bord sur la page d'accueil",
+              "Fonctionnalité des boutons Valider et Régénérer dans dhAiProposalPanel"
+            ]
+          },
+          "deliverables": ["Tests UAT exécutés et validés"],
+          "validation_criteria": [
+            "DONE WHEN: Tests UAT validés par les utilisateurs finaux",
+            "VERIFIED BY: Sign-off des utilisateurs finaux sur les tests UAT"
+          ],
+          "test_approach": "Tests UAT manuels avec utilisateurs finaux"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L9-06",
+      "name": "Déploiement et Documentation",
+      "duration_weeks": 1,
+      "entry_criteria": "Tous les tests validés",
+      "exit_criteria": "Déploiement en production et documentation utilisateur",
+      "tasks": [
+        {
+          "id": "L9-033",
+          "name": "Préparation du package de déploiement",
+          "task_type": "deploy_prepare",
+          "gap_refs": [],
+          "uc_refs": [],
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["L9-029", "L9-030", "L9-031"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "package_components": ["Applications Lightning", "Pages Lightning", "Composants LWC", "Rapports", "Tableaux de bord", "Tests Jest"],
+            "deployment_order": "1. Applications, 2. Pages, 3. LWC, 4. Rapports et tableaux de bord"
+          },
+          "deliverables": ["Package de déploiement préparé"],
+          "validation_criteria": [
+            "DONE WHEN: Package de déploiement préparé avec tous les composants dans l'ordre correct",
+            "VERIFIED BY: Vérifier le package dans le repository de déploiement"
+          ],
+          "test_approach": "Vérification du package de déploiement"
+        },
+        {
+          "id": "L9-034",
+          "name": "Déploiement en production",
+          "task_type": "deploy_execute",
+          "gap_refs": [],
+          "uc_refs": [],
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["L9-033"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "deployment_target": "Production",
+            "deployment_method": "SFDX ou Change Set",
+            "rollback_plan": "Rétablissement du package précédent en cas d'échec"
+          },
+          "deliverables": ["Déploiement en production exécuté"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement en production réussi sans erreurs",
+            "VERIFIED BY: Vérifier le statut du déploiement dans Salesforce"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "L9-035",
+          "name": "Validation post-déploiement",
+          "task_type": "deploy_validate",
+          "gap_refs": [],
+          "uc_refs": [],
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["L9-034"],
+          "prerequisites": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "validation_steps": ["Vérifier la présence des applications, pages, LWC, rapports et tableaux de bord", "Vérifier les droits d'accès", "Vérifier la planification d'actualisation des tableaux de bord"]
+          },
+          "deliverables": ["Validation post-déploiement effectuée"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants présents et fonctionnels en production",
+            "VERIFIED BY: Vérifier chaque composant en production"
+          ],
+          "test_approach": "Vérification manuelle en production"
+        },
+        {
+          "id": "L9-036",
+          "name": "Documentation utilisateur des applications et pages",
+          "task_type": "doc_user",
+          "gap_refs": [],
+          "uc_refs": [],
+          "assigned_agent": "Lucas",
+          "effort_days": 2,
+          "dependencies": ["L9-035"],
+          "prerequisites": [],
+          "priority": "P2",
+          "implementation_spec": {
+            "documentation_scope": "Guide utilisateur des applications DH_Support_Console et DH_Support_Admin, des pages Lightning et des composants LWC",
+            "documentation_content": [
+              "Navigation dans les applications",
+              "Utilisation des pages de requête et de règle de routage",
+              "Fonctionnement des composants dhAiProposalPanel, dhCaseAlertsBanner et dhAiAdoptionTile",
+              "Interprétation des rapports et tableaux de bord"
+            ]
+          },
+          "deliverables": ["Documentation utilisateur créée"],
+          "validation_criteria": [
+            "DONE WHEN: Documentation utilisateur complète et accessible aux utilisateurs finaux",
+            "VERIFIED BY: Vérifier la présence et la lisibilité de la documentation"
+          ],
+          "test_approach": "Vérification de la documentation"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {"id": "MS-L9-01", "name": "Applications Lightning créées", "target_date": "Fin de Phase L9-01", "criteria": "Applications DH_Support_Console et DH_Support_Admin créées"},
+    {"id": "MS-L9-02", "name": "Pages Lightning configurées", "target_date": "Fin de Phase L9-02", "criteria": "Toutes les pages Lightning configurées avec visibilité dynamique"},
+    {"id": "MS-L9-03", "name": "Composants LWC développés", "target_date": "Fin de Phase L9-03", "criteria": "Composants LWC développés avec tests Jest"},
+    {"id": "MS-L9-04", "name": "Rapports et tableaux de bord créés", "target_date": "Fin de Phase L9-04", "criteria": "Tous les rapports, types de rapport, dossiers et tableaux de bord créés"},
+    {"id": "MS-L9-05", "name": "Tests validés", "target_date": "Fin de Phase L9-05", "criteria": "Tests unitaires, d'intégration et UAT validés"},
+    {"id": "MS-L9-06", "name": "Déploiement en production", "target_date": "Fin de Phase L9-06", "criteria": "Déploiement en production et documentation utilisateur"}
+  ],
+  "risks_and_mitigations": [
+    {
+      "risk": "La plateforme refuse le SUM de Checkbox pour les formules de rapport",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Créer des champs de formule numériques pour sommer les cases à cocher (Manually_Rerouted__c, Routing_Error__c)"
+    },
+    {
+      "risk": "Le composant dhAiProposalPanel ne se rafraîchit pas correctement après la fin du Flow",
+      "probability": "Medium",
+      "impact": "Medium",
+      "mitigation": "Implémenter le rafraîchissement par getRecordNotifyChange et interrogation légère de 10 s au maximum"
+    },
+    {
+      "risk": "Droits d'accès incorrects sur les dossiers de rapports de conformité",
+      "probability": "Low",
+      "impact": "High",
+      "mitigation": "Vérifier rigoureusement les droits d'accès : Support_Managers gestion, Support_Team aucun accès pour DH_Support_Compliance"
+    }
+  ]
+}

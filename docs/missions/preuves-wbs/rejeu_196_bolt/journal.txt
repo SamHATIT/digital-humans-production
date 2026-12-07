@@ -1,0 +1,21 @@
+11:26:39 base jetable wbs_rejeu_cloud_sans_anthropic_1796642798 profil cloud
+11:26:44 model_pricing : lignes nemotron-lightning et nemotron-bolt des migrations 014/027
+11:26:45 ROUTAGE marcus/wbs en profil cloud -> gpu_nemotron/nemotron | anthropic enregistré : False
+12:35:53 WBS : succès 4148.2 s troncatures 0
+12:35:53   appels 19 tâches 345 contrôle {'attendus': {'flow': 21, 'apex': 15, 'modele_prompt': 3, 'lwc': 3, 'agentforce': 13}, 'manquants': {}, 'complement': False}
+12:35:53   contrôle transverse {'attendus': {'test_unit': ['CaseMilestoneCompletionService', 'KnowledgeSearchAction', 'CustomerOfferAction', 'ResponseProposalAction', 'AIGuardrailValidator', 'CaseClassificationAction', 'AIProposalHashAction', 'CaseEmailDefaultsHandler', 'CaseAnonymizationBatch', 'CaseAnonymizationScheduler', 'DH_CaseEntitlementService', 'DH_CaseEntitlementServiceTest', 'EmailMessageTrigger', 'CaseCommentTrigger', 'ContentDocumentLinkTrigger'], 'deploiement': ['1:data_model', '2:business_logic', '3:ui_components', '4:automation', '5:security', '6:data_migration'], 'socle': ['deploy_prepare', 'setup_environment', 'setup_repository'], 'reprise_donnees': False, 'documentation': ['doc_technical', 'doc_user', 'doc_training']}, 'manquants': {}, 'complement': False}
+12:35:53   passes [{'passe': 1, 'destinataire': 'Jordan', 'sous_passe': None, 'elements': 6, 'taches': 35}, {'passe': 2, 'destinataire': 'Aisha', 'sous_passe': None, 'elements': 0, 'taches': 10}, {'passe': 3, 'destinataire': 'Elena', 'sous_passe': 'tests unitaires 1/2', 'elements': 8, 'taches': 30}, {'passe': 4, 'destinataire': 'Elena', 'sous_passe': 'tests unitaires 2/2', 'elements': 7, 'taches': 29}, {'passe': 5, 'destinataire': 'Elena', 'sous_passe': 'intégration et recette', 'elements': 0, 'taches': 18}, {'passe': 6, 'destinataire': 'Lucas', 'sous_passe': None, 'elements': 0, 'taches': 13}, {'passe': 7, 'destinataire': 'Marcus', 'sous_passe': None, 'elements': 0, 'taches': 5}] compléments 0 reprises [{'lot': '1', 'cause': 'JSON non analysable : Invalid control character at: line 2459 column 37 (char 118658)'}, {'lot': '3', 'cause': 'JSON non analysable : Expecting value: line 236 column 61 (char 12248)'}, {'lot': 'p5', 'cause': "JSON non analysable : Expecting ',' delimiter: line 399 column 132 (char 23043)"}]
+12:35:53   par destinataire {'Raj': 154, 'Elena': 91, 'Jordan': 43, 'Diego': 23, 'Lucas': 15, 'Aisha': 10, 'Marcus': 5, 'Zara': 3, 'MANUAL': 1}
+12:35:53   par type {('Aisha', 'dev_data_model'): 10, ('Diego', 'dev_apex'): 23, ('Elena', 'test_integration'): 56, ('Elena', 'test_uat'): 4, ('Elena', 'test_unit'): 31, ('Jordan', 'deploy_execute'): 12, ('Jordan', 'deploy_prepare'): 12, ('Jordan', 'deploy_validate'): 14, ('Jordan', 'setup_environment'): 4, ('Jordan', 'setup_repository'): 1, ('Lucas', 'doc_technical'): 7, ('Lucas', 'doc_training'): 4, ('Lucas', 'doc_user'): 4, ('MANUAL', 'test_uat'): 1, ('Marcus', 'doc_technical'): 5, ('Raj', 'config_apps'): 7, ('Raj', 'config_layouts'): 6, ('Raj', 'config_permissions'): 1, ('Raj', 'config_profiles'): 16, ('Raj', 'config_reports'): 17, ('Raj', 'config_sharing'): 12, ('Raj', 'dev_data_model'): 24, ('Raj', 'dev_flow'): 36, ('Raj', 'dev_validation'): 8, ('Raj', 'setup_permissions'): 27, ('Zara', 'dev_lwc'): 3}
+12:35:53   contrôle transverse recalculé (script) : {}
+12:35:53   WBS enregistré, livrable 1230
+12:35:54 contrôle WBS (en vigueur, base jetable) — code 0 :
+WBS : 345 tâches, 53 phases
+  flow                    21/21 
+  Apex class/trigger      15/15 
+  prompt template          3/3  
+  LWC                      3/3  
+  Agentforce metadata     13/13 
+COMPLET
+12:35:54 COÛT TOTAL du rejeu : 0.0000 USD sur 19 appels ; sans execution_id : 0
+12:35:54 base jetable détruite wbs_rejeu_cloud_sans_anthropic_1796642798

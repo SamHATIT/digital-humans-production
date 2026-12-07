@@ -1,0 +1,810 @@
+{
+  "phases": [
+    {
+      "id": "JOR-P1",
+      "name": "Environnements et dépôt source",
+      "tasks": [
+        {
+          "id": "JOR-001",
+          "name": "Configurer l'environnement de développement (Scratch Org) avec licence Agentforce",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "org_type": "Scratch Org",
+            "features": ["Agentforce", "Einstein Generative AI"],
+            "edition": "Enterprise",
+            "definition_file": "project-scratch-def.json",
+            "setup_script": "scripts/setup-dev.sh"
+          },
+          "deliverables": ["Scratch Org de développement provisionné", "Licence Agentforce activée"],
+          "validation_criteria": [
+            "DONE WHEN: Scratch Org accessible avec les fonctionnalités Agentforce et Einstein AI",
+            "VERIFIED BY: Vérifier via sf org:open et la liste des fonctionnalités activées"
+          ],
+          "test_approach": "Vérification manuelle de l'accès et des fonctionnalités"
+        },
+        {
+          "id": "JOR-002",
+          "name": "Configurer l'environnement d'intégration et de tests (Sandbox)",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "org_type": "Sandbox",
+            "type": "Developer Pro",
+            "features": ["Agentforce", "Einstein Generative AI"],
+            "data_load": "Données de référence et jeux de test"
+          },
+          "deliverables": ["Sandbox d'intégration provisionnée avec données de test"],
+          "validation_criteria": [
+            "DONE WHEN: Sandbox accessible avec données de référence chargées",
+            "VERIFIED BY: Connexion utilisateur et vérification des objets personnalisés"
+          ],
+          "test_approach": "Vérification manuelle de l'accès et des données"
+        },
+        {
+          "id": "JOR-003",
+          "name": "Configurer l'environnement UAT (Sandbox)",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-002"],
+          "priority": "P1",
+          "implementation_spec": {
+            "org_type": "Sandbox",
+            "type": "Partial Copy",
+            "features": ["Agentforce", "Einstein Generative AI"],
+            "data_load": "Données de production anonymisées"
+          },
+          "deliverables": ["Sandbox UAT provisionnée avec données de production anonymisées"],
+          "validation_criteria": [
+            "DONE WHEN: Sandbox UAT accessible avec données de test réalistes",
+            "VERIFIED BY: Connexion utilisateur et vérification des données"
+          ],
+          "test_approach": "Vérification manuelle de l'accès et des données"
+        },
+        {
+          "id": "JOR-004",
+          "name": "Configurer l'environnement de production (vérification et préparation)",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "org_type": "Production",
+            "features": ["Agentforce", "Einstein Generative AI"],
+            "checklist": ["Email-to-Case", "DKIM", "Trust Layer"]
+          },
+          "deliverables": ["Environnement de production vérifié et prêt pour déploiement"],
+          "validation_criteria": [
+            "DONE WHEN: Production accessible et checklist de déploiement complétée",
+            "VERIFIED BY: Vérification de l'accès et des fonctionnalités critiques"
+          ],
+          "test_approach": "Vérification manuelle de l'accès et des fonctionnalités"
+        },
+        {
+          "id": "JOR-005",
+          "name": "Initialiser le dépôt Git et la structure de projet SFDX",
+          "task_type": "setup_repository",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "repository": "GitHub",
+            "branch": "main",
+            "sfdx_structure": ["force-app/main/default", "force-app/main/default/classes", "force-app/main/default/lwc", "force-app/main/default/flows", "force-app/main/default/objects", "force-app/main/default/permissionsets", "force-app/main/default/reports", "force-app/main/default/dashboards", "force-app/main/default/emailTemplates", "force-app/main/default/customMetadataTypes", "force-app/main/default/entitlementProcesses", "force-app/main/default/promptTemplates", "force-app/main/default/agentforce"],
+            "gitignore": "standard SFDX ignore patterns",
+            "ci_config": ".github/workflows/deploy.yml"
+          },
+          "deliverables": ["Dépôt Git initialisé avec structure SFDX complète", "Pipeline CI configurée"],
+          "validation_criteria": [
+            "DONE WHEN: Dépôt Git accessible avec structure SFDX et pipeline CI",
+            "VERIFIED BY: Clonage du dépôt et vérification de la structure des dossiers"
+          ],
+          "test_approach": "Vérification manuelle de la structure du dépôt"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P2",
+      "name": "Pipeline CI/CD et déploiement phase 1 - Data Model & Security",
+      "tasks": [
+        {
+          "id": "JOR-006",
+          "name": "Préparer le package de déploiement phase 1 - Data Model & Security",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021", "TASK-024", "TASK-025", "TASK-026", "TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-078", "TASK-098", "TASK-099", "TASK-100", "TASK-156"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "package_name": "Phase1_Data_Model_Security",
+            "components": ["Custom objects", "Custom fields", "Custom metadata types", "Permission sets", "Profiles", "Roles", "Sharing rules", "Groups"],
+            "order": ["Global Value Sets", "Custom objects and fields", "Custom metadata types", "Permission sets", "Profiles", "Roles", "Sharing rules", "Groups"],
+            "package_xml": "package.xml phase 1",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 1 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 1 contient tous les composants requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-007",
+          "name": "Déployer le package phase 1 - Data Model & Security en sandbox de développement",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-006"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "target_org": "Scratch Org de développement",
+            "command": "sf deploy force-app/main/default --target-org dev-scratch",
+            "checklist": ["Global Value Sets", "Custom objects and fields", "Custom metadata types", "Permission sets", "Profiles", "Roles", "Sharing rules", "Groups"]
+          },
+          "deliverables": ["Package phase 1 déployé en sandbox de développement"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 1 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-008",
+          "name": "Valider le déploiement phase 1 - Data Model & Security",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-007"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les objets personnalisés", "Vérifier les champs personnalisés", "Vérifier les types de métadonnées personnalisés", "Vérifier les ensembles de permissions", "Vérifier les profils", "Vérifier les rôles", "Vérifier les règles de partage", "Vérifier les groupes"],
+            "soql_queries": ["SELECT * FROM Custom_Object__c", "SELECT * FROM Case_Routing_Rule__c"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 1 validé en sandbox de développement"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants phase 1 vérifiés et accessibles aux utilisateurs de test",
+            "VERIFIED BY: Vérification des objets, champs, permissions et accès utilisateur"
+          ],
+          "test_approach": "Vérification manuelle des composants et accès utilisateur"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P3",
+      "name": "Déploiement phase 2 - Business Logic (Apex)",
+      "tasks": [
+        {
+          "id": "JOR-009",
+          "name": "Préparer le package de déploiement phase 2 - Business Logic (Apex)",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-135", "TASK-136", "TASK-138", "TASK-139", "TASK-141", "TASK-143", "TASK-144", "TASK-151", "TASK-152", "TASK-160", "TASK-161", "TASK-162"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "package_name": "Phase2_Business_Logic_Apex",
+            "components": ["Apex classes", "Apex triggers", "Apex handlers", "Test classes"],
+            "order": ["CaseMilestoneCompletionService", "CaseCommentTrigger", "KnowledgeSearchAction", "CustomerOfferAction", "AIGuardrailValidator", "AIProposalHashAction", "ResponseProposalAction", "CaseClassificationAction", "CaseEmailDefaultsHandler", "EmailMessageTrigger", "CaseCommentTrigger", "ContentDocumentLinkTrigger", "DH_CaseEntitlementService", "CaseAnonymizationBatch", "CaseAnonymizationScheduler", "GenAiFunction Lire_Offre_Client", "GenAiFunction Rechercher_Articles_Knowledge", "GenAiFunction Enregistrer_Proposition_Reponse", "GenAiFunction Escalader_Engagement_Interdit", "GenAiFunction Enregistrer_Sujet_Actif"],
+            "package_xml": "package.xml phase 2",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 2 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 2 contient tous les composants Apex requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-010",
+          "name": "Déployer le package phase 2 - Business Logic (Apex) en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-009"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["Apex classes", "Apex triggers", "Apex handlers", "Test classes"]
+          },
+          "deliverables": ["Package phase 2 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 2 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-011",
+          "name": "Valider le déploiement phase 2 - Business Logic (Apex)",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-010"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les classes Apex", "Vérifier les triggers", "Vérifier les handlers", "Vérifier les classes de test", "Exécuter les tests unitaires", "Vérifier la couverture de code"],
+            "soql_queries": ["SELECT * FROM CaseMilestoneCompletionService", "SELECT * FROM EmailMessageTrigger"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 2 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants Apex phase 2 vérifiés et tests unitaires passés",
+            "VERIFIED BY: Vérification des composants Apex et résultats des tests"
+          ],
+          "test_approach": "Vérification manuelle des composants et résultats des tests"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P4",
+      "name": "Déploiement phase 3 - UI Components (LWC, Pages, Apps)",
+      "tasks": [
+        {
+          "id": "JOR-012",
+          "name": "Préparer le package de déploiement phase 3 - UI Components",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "package_name": "Phase3_UI_Components",
+            "components": ["LWC components", "Lightning pages", "Lightning apps", "Agentforce metadata"],
+            "order": ["LWC components", "Lightning pages", "Lightning apps", "Agentforce metadata"],
+            "package_xml": "package.xml phase 3",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 3 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 3 contient tous les composants UI requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-013",
+          "name": "Déployer le package phase 3 - UI Components en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-012"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["LWC components", "Lightning pages", "Lightning apps", "Agentforce metadata"]
+          },
+          "deliverables": ["Package phase 3 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 3 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-014",
+          "name": "Valider le déploiement phase 3 - UI Components",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-013"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les composants LWC", "Vérifier les pages Lightning", "Vérifier les applications Lightning", "Vérifier les métadonnées Agentforce", "Tester l'accès aux pages", "Tester les composants LWC"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 3 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants UI phase 3 vérifiés et accessibles aux utilisateurs de test",
+            "VERIFIED BY: Vérification des composants UI et accès utilisateur"
+          ],
+          "test_approach": "Vérification manuelle des composants et accès utilisateur"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P5",
+      "name": "Déploiement phase 4 - Automation (Flows, Events, Entitlements, Prompt Templates)",
+      "tasks": [
+        {
+          "id": "JOR-015",
+          "name": "Préparer le package de déploiement phase 4 - Automation",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-022", "TASK-023", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-153", "TASK-154", "TASK-155", "TASK-157"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "package_name": "Phase4_Automation",
+            "components": ["Flows", "Platform events", "Entitlement processes", "Prompt templates"],
+            "order": ["Platform events", "Flows", "Entitlement processes", "Prompt templates"],
+            "package_xml": "package.xml phase 4",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 4 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 4 contient tous les composants d'automatisation requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-016",
+          "name": "Déployer le package phase 4 - Automation en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-015"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["Flows", "Platform events", "Entitlement processes", "Prompt templates"]
+          },
+          "deliverables": ["Package phase 4 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 4 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-017",
+          "name": "Valider le déploiement phase 4 - Automation",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-016"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les flows", "Vérifier les événements de plateforme", "Vérifier les processus Entitlement", "Vérifier les modèles de prompt", "Tester les flows d'automatisation", "Tester les processus Entitlement"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 4 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants d'automatisation phase 4 vérifiés et fonctionnels",
+            "VERIFIED BY: Vérification des composants d'automatisation et tests fonctionnels"
+          ],
+          "test_approach": "Vérification manuelle des composants et tests fonctionnels"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P6",
+      "name": "Déploiement phase 5 - Security (Profiles, Permission Sets, Sharing, Email-to-Case)",
+      "tasks": [
+        {
+          "id": "JOR-018",
+          "name": "Préparer le package de déploiement phase 5 - Security",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-078", "TASK-098", "TASK-099", "TASK-100", "TASK-156"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "package_name": "Phase5_Security",
+            "components": ["Profiles", "Permission sets", "Roles", "Sharing rules", "Groups", "Email-to-Case configuration", "Outbound email configuration", "Einstein Trust Layer configuration"],
+            "order": ["Profiles", "Permission sets", "Roles", "Sharing rules", "Groups", "Email-to-Case configuration", "Outbound email configuration", "Einstein Trust Layer configuration"],
+            "package_xml": "package.xml phase 5",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 5 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 5 contient tous les composants de sécurité requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-019",
+          "name": "Déployer le package phase 5 - Security en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-018"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["Profiles", "Permission sets", "Roles", "Sharing rules", "Groups", "Email-to-Case configuration", "Outbound email configuration", "Einstein Trust Layer configuration"]
+          },
+          "deliverables": ["Package phase 5 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 5 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-020",
+          "name": "Valider le déploiement phase 5 - Security",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-019"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les profils", "Vérifier les ensembles de permissions", "Vérifier les rôles", "Vérifier les règles de partage", "Vérifier les groupes", "Vérifier la configuration Email-to-Case", "Vérifier la configuration email sortant", "Vérifier la configuration Trust Layer", "Tester l'accès utilisateur"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 5 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants de sécurité phase 5 vérifiés et accessibles aux utilisateurs de test",
+            "VERIFIED BY: Vérification des composants de sécurité et accès utilisateur"
+          ],
+          "test_approach": "Vérification manuelle des composants et accès utilisateur"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P7",
+      "name": "Déploiement phase 6 - Data Migration (Reports, Dashboards)",
+      "tasks": [
+        {
+          "id": "JOR-021",
+          "name": "Préparer le package de déploiement phase 6 - Data Migration",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "package_name": "Phase6_Data_Migration",
+            "components": ["Report folders", "Custom report types", "Reports", "Dashboards"],
+            "order": ["Report folders", "Custom report types", "Reports", "Dashboards"],
+            "package_xml": "package.xml phase 6",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 6 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 6 contient tous les composants de rapports et tableaux de bord requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-022",
+          "name": "Déployer le package phase 6 - Data Migration en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-021"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["Report folders", "Custom report types", "Reports", "Dashboards"]
+          },
+          "deliverables": ["Package phase 6 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 6 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-023",
+          "name": "Valider le déploiement phase 6 - Data Migration",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-022"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les dossiers de rapports", "Vérifier les types de rapports personnalisés", "Vérifier les rapports", "Vérifier les tableaux de bord", "Tester l'accès aux rapports", "Tester les tableaux de bord"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 6 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants de rapports et tableaux de bord phase 6 vérifiés et accessibles aux utilisateurs de test",
+            "VERIFIED BY: Vérification des composants de rapports et accès utilisateur"
+          ],
+          "test_approach": "Vérification manuelle des composants et accès utilisateur"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P8",
+      "name": "Déploiement phase 7 - Agentforce Agent et Tests",
+      "tasks": [
+        {
+          "id": "JOR-024",
+          "name": "Préparer le package de déploiement phase 7 - Agentforce Agent et Tests",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-157", "TASK-158", "TASK-159", "TASK-168", "TASK-169"],
+          "priority": "P1",
+          "target_build_phase": 7,
+          "implementation_spec": {
+            "package_name": "Phase7_Agentforce_Agent",
+            "components": ["Agentforce Agent", "AiEvaluationDefinition", "GenAiPlugin", "AiAuthoringBundle"],
+            "order": ["GenAiPlugin", "AiAuthoringBundle", "Agentforce Agent", "AiEvaluationDefinition"],
+            "package_xml": "package.xml phase 7",
+            "destructive_changes": null
+          },
+          "deliverables": ["Package de déploiement phase 7 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 7 contient tous les composants Agentforce requis avec ordre de déploiement correct",
+            "VERIFIED BY: Vérification du package.xml et des dépendances"
+          ],
+          "test_approach": "Vérification manuelle du package"
+        },
+        {
+          "id": "JOR-025",
+          "name": "Déployer le package phase 7 - Agentforce Agent en sandbox d'intégration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-024"],
+          "priority": "P1",
+          "target_build_phase": 7,
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf deploy force-app/main/default --target-org integration-sandbox",
+            "checklist": ["GenAiPlugin", "AiAuthoringBundle", "Agentforce Agent", "AiEvaluationDefinition"]
+          },
+          "deliverables": ["Package phase 7 déployé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 7 réussi sans erreurs",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-026",
+          "name": "Valider le déploiement phase 7 - Agentforce Agent",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-025"],
+          "priority": "P1",
+          "target_build_phase": 7,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier les GenAiPlugin", "Vérifier l'AiAuthoringBundle", "Vérifier l'Agentforce Agent", "Vérifier l'AiEvaluationDefinition", "Tester l'agent Agentforce", "Tester les sujets d'agent"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 7 validé en sandbox d'intégration"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants Agentforce phase 7 vérifiés et fonctionnels",
+            "VERIFIED BY: Vérification des composants Agentforce et tests fonctionnels"
+          ],
+          "test_approach": "Vérification manuelle des composants et tests fonctionnels"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P9",
+      "name": "Déploiement phase 8 - Production Release",
+      "tasks": [
+        {
+          "id": "JOR-027",
+          "name": "Préparer le package de déploiement phase 8 - Production Release",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-008", "JOR-011", "JOR-014", "JOR-017", "JOR-020", "JOR-023", "JOR-026"],
+          "priority": "P1",
+          "target_build_phase": 8,
+          "implementation_spec": {
+            "package_name": "Phase8_Production_Release",
+            "components": ["Tous les composants des phases 1-7"],
+            "order": ["Global Value Sets", "Custom objects and fields", "Custom metadata types", "Permission sets", "Profiles", "Roles", "Sharing rules", "Groups", "Apex classes and triggers", "Flows", "LWC components", "Lightning pages", "Lightning apps", "Agentforce metadata", "Reports", "Dashboards"],
+            "package_xml": "package.xml phase 8",
+            "destructive_changes": null,
+            "pre_deploy_checklist": ["Email-to-Case address", "DKIM", "Trust Layer", "Entitlement data", "Holiday data", "Apex schedule"]
+          },
+          "deliverables": ["Package de déploiement phase 8 préparé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Package phase 8 contient tous les composants requis avec ordre de déploiement correct et checklist pré-déploiement complétée",
+            "VERIFIED BY: Vérification du package.xml, des dépendances et du checklist pré-déploiement"
+          ],
+          "test_approach": "Vérification manuelle du package et du checklist"
+        },
+        {
+          "id": "JOR-028",
+          "name": "Déployer le package phase 8 - Production Release en production",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-027"],
+          "priority": "P1",
+          "target_build_phase": 8,
+          "implementation_spec": {
+            "target_org": "Production",
+            "command": "sf deploy force-app/main/default --target-org production",
+            "checklist": ["Email-to-Case address", "DKIM", "Trust Layer", "Entitlement data", "Holiday data", "Apex schedule"]
+          },
+          "deliverables": ["Package phase 8 déployé en production"],
+          "validation_criteria": [
+            "DONE WHEN: Déploiement phase 8 réussi sans erreurs en production",
+            "VERIFIED BY: Vérification du déploiement via sf deploy:report"
+          ],
+          "test_approach": "Vérification du déploiement"
+        },
+        {
+          "id": "JOR-029",
+          "name": "Valider le déploiement phase 8 - Production Release",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-028"],
+          "priority": "P1",
+          "target_build_phase": 8,
+          "implementation_spec": {
+            "validation_steps": ["Vérifier tous les composants déployés", "Vérifier la configuration Email-to-Case", "Vérifier la configuration DKIM", "Vérifier la configuration Trust Layer", "Vérifier les données d'Entitlement", "Vérifier les jours fériés", "Vérifier la planification Apex", "Tester l'accès utilisateur", "Tester les fonctionnalités critiques"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Déploiement phase 8 validé en production"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les composants phase 8 vérifiés et fonctionnels en production",
+            "VERIFIED BY: Vérification des composants et tests fonctionnels en production"
+          ],
+          "test_approach": "Vérification manuelle des composants et tests fonctionnels"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P10",
+      "name": "Post-Deployment Data Setup and Scripts",
+      "tasks": [
+        {
+          "id": "JOR-030",
+          "name": "Créer le script Anonymous Apex post-déploiement pour le compte référentiel et les Entitlements",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "script_name": "PostDeploy_DataSetup.apex",
+            "components": ["Compte référentiel 'Digital·Humans – Référentiel SLA'", "5 Entitlements (DH Free, DH Pro, DH Team, DH Enterprise, DH Enterprise Bloquant)", "Planification du batch d'anonymisation"],
+            "logic": ["Créer le compte référentiel avec Offre__c, SlaProcess, BusinessHours et StartDate", "Créer les 5 Entitlements actifs", "Configurer la planification du batch d'anonymisation à 02:00"],
+            "execution": "Exécuté après le déploiement de la phase 1"
+          },
+          "deliverables": ["Script Anonymous Apex post-déploiement créé et validé"],
+          "validation_criteria": [
+            "DONE WHEN: Script post-déploiement créé avec tous les composants requis",
+            "VERIFIED BY: Vérification du script et des composants"
+          ],
+          "test_approach": "Vérification manuelle du script"
+        },
+        {
+          "id": "JOR-031",
+          "name": "Exécuter le script post-déploiement et valider les données de référence",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-030"],
+          "priority": "P1",
+          "implementation_spec": {
+            "target_org": "Sandbox d'intégration",
+            "command": "sf apex:run --apex AnonymousApex --target-org integration-sandbox",
+            "checklist": ["Compte référentiel créé", "5 Entitlements actifs", "Planification du batch configurée"]
+          },
+          "deliverables": ["Script post-déploiement exécuté et données de référence validées"],
+          "validation_criteria": [
+            "DONE WHEN: Script post-déploiement exécuté sans erreurs et données de référence validées",
+            "VERIFIED BY: Vérification des données de référence via SOQL"
+          ],
+          "test_approach": "Vérification des données via SOQL"
+        },
+        {
+          "id": "JOR-032",
+          "name": "Valider les données de référence post-déploiement",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-031"],
+          "priority": "P1",
+          "implementation_spec": {
+            "validation_steps": ["Vérifier le compte référentiel", "Vérifier les 5 Entitlements", "Vérifier la planification du batch", "Vérifier l'alignement avec Offer_SLA_Setting__mdt"],
+            "soql_queries": ["SELECT * FROM Account WHERE Name = 'Digital·Humans – Référentiel SLA'", "SELECT * FROM Entitlement WHERE Name LIKE 'DH_SLA_%'"],
+            "test_users": ["Responsable support"]
+          },
+          "deliverables": ["Données de référence post-déploiement validées"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les données de référence vérifiées et alignées avec Offer_SLA_Setting__mdt",
+            "VERIFIED BY: Vérification des données de référence et alignement"
+          ],
+          "test_approach": "Vérification manuelle des données et alignement"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P11",
+      "name": "Manual Checklist and Final Validation",
+      "tasks": [
+        {
+          "id": "JOR-033",
+          "name": "Créer la check-list manuelle de déploiement (Email-to-Case, DKIM, Trust Layer)",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "checklist_name": "Manual_Deployment_Checklist.md",
+            "items": ["Email-to-Case address support@digital-humans.fr", "DKIM and SPF configuration for digital-humans.fr", "Einstein Trust Layer configuration with data masking and zero retention", "Entitlement data setup", "Holiday data setup", "Apex schedule setup", "Agentforce agent activation", "Prompt template user assignment"],
+            "order": ["Email-to-Case", "DKIM", "Trust Layer", "Entitlement data", "Holiday data", "Apex schedule", "Agentforce agent", "Prompt template user"]
+          },
+          "deliverables": ["Check-list manuelle de déploiement créée et validée"],
+          "validation_criteria": [
+            "DONE WHEN: Check-list manuelle créée avec tous les éléments requis",
+            "VERIFIED BY: Vérification de la check-list et des éléments"
+          ],
+          "test_approach": "Vérification manuelle de la check-list"
+        },
+        {
+          "id": "JOR-034",
+          "name": "Exécuter la check-list manuelle de déploiement en production",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-033"],
+          "priority": "P1",
+          "implementation_spec": {
+            "target_org": "Production",
+            "checklist": ["Email-to-Case address support@digital-humans.fr", "DKIM and SPF configuration for digital-humans.fr", "Einstein Trust Layer configuration with data masking and zero retention", "Entitlement data setup", "Holiday data setup", "Apex schedule setup", "Agentforce agent activation", "Prompt template user assignment"]
+          },
+          "deliverables": ["Check-list manuelle de déploiement exécutée en production"],
+          "validation_criteria": [
+            "DONE WHEN: Check-list manuelle exécutée sans erreurs en production",
+            "VERIFIED BY: Vérification de l'exécution de la check-list"
+          ],
+          "test_approach": "Vérification manuelle de l'exécution"
+        },
+        {
+          "id": "JOR-035",
+          "name": "Valider la check-list manuelle de déploiement en production",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-034"],
+          "priority": "P1",
+          "implementation_spec": {
+            "validation_steps": ["Vérifier la configuration Email-to-Case", "Vérifier la configuration DKIM", "Vérifier la configuration Trust Layer", "Vérifier les données d'Entitlement", "Vérifier les jours fériés", "Vérifier la planification Apex", "Vérifier l'activation de l'agent Agentforce", "Vérifier l'assignation des modèles de prompt"],
+            "test_users": ["Agent support", "Responsable support", "Commercial"]
+          },
+          "deliverables": ["Check-list manuelle de déploiement validée en production"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les éléments de la check-list manuelle vérifiés en production",
+            "VERIFIED BY: Vérification des éléments de la check-list"
+          ],
+          "test_approach": "Vérification manuelle des éléments"
+        }
+      ]
+    }
+  ]
+}

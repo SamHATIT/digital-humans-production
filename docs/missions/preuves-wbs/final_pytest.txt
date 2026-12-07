@@ -23,17 +23,17 @@ sssss..ssssssssssss...........ssss...................................... [ 32%]
 ........................................................................ [ 82%]
 ........................................................................ [ 86%]
 ........................................................................ [ 90%]
-.............................................s.....s.................... [ 93%]
+..............................................s.....s................... [ 93%]
 ........................................................................ [ 97%]
-...........xx..xxxx.................................                     [100%]
+............xx..xxxx.................................                    [100%]
 =================================== FAILURES ===================================
 ________________ test_interrupteur_active_meme_ancrage[sophie] _________________
 
-client = <starlette.testclient.TestClient object at 0x7d1a456dfe30>
-db_session = <sqlalchemy.orm.session.Session object at 0x7d192977c9e0>
-interrupteur = <function interrupteur.<locals>.poser at 0x7d1929631d00>
+client = <starlette.testclient.TestClient object at 0x75d738dfb800>
+db_session = <sqlalchemy.orm.session.Session object at 0x75d739e79760>
+interrupteur = <function interrupteur.<locals>.poser at 0x75d855e22160>
 agent_id = 'sophie'
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d1a1ff37c50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75d85658cef0>
 
     @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
     def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
@@ -48,8 +48,8 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d1a1ff37c50>
 tests/test_f1_5_chat_ancre.py:92: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-client = <starlette.testclient.TestClient object at 0x7d1a456dfe30>
-t = {'execution': <app.models.execution.Execution object at 0x7d1a1ff9b5c0>, 'project': <app.models.project.Project object at 0x7d1a41e6eed0>, 'user': <User lotb-f15onsophie@example.test (team)>}
+client = <starlette.testclient.TestClient object at 0x75d738dfb800>
+t = {'execution': <app.models.execution.Execution object at 0x75d739e6f2f0>, 'project': <app.models.project.Project object at 0x75d8501bd970>, 'user': <User lotb-f15onsophie@example.test (team)>}
 agent_id = 'sophie', message = 'pas de souci majeur ?'
 
     def _systeme(client, t, agent_id, message=QUESTION):
@@ -66,14 +66,14 @@ E        +  where 503 = <Response [503 Service Unavailable]>.status_code
 
 tests/test_f1_5_chat_ancre.py:50: AssertionError
 ---------------------------- Captured stderr setup -----------------------------
-2026-12-07 10:33:42,647 [INFO] app.services.notification_service: NotificationService: Connection pool created
-2026-12-07 10:33:42,648 [INFO] app.main: NotificationService initialized
+2026-12-07 11:28:39,819 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-07 11:28:39,820 [INFO] app.main: NotificationService initialized
 ------------------------------ Captured log setup ------------------------------
 INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
 INFO     app.main:main.py:294 NotificationService initialized
 ----------------------------- Captured stderr call -----------------------------
-2026-12-07 10:33:42,717 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué [request_id=d0265d3dba7040f8be0e67d7f9a57341]
-2026-12-07 10:33:42,822 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+2026-12-07 11:28:39,938 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué [request_id=023a7645e99d41f88a37ee88c6f5becc]
+2026-12-07 11:28:40,071 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
         ^
 
@@ -81,8 +81,8 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' importe
     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
     at packageResolve (node:internal/modules/esm/resolve:772:81)
     at moduleResolve (node:internal/modules/esm/resolve:859:18)
-    a [request_id=d0265d3dba7040f8be0e67d7f9a57341]
-2026-12-07 10:33:42,859 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+    a [request_id=023a7645e99d41f88a37ee88c6f5becc]
+2026-12-07 11:28:40,093 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
 ------------------------------ Captured log call -------------------------------
 INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué
 ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
@@ -96,24 +96,24 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' importe
     a
 INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
 --------------------------- Captured stderr teardown ---------------------------
-2026-12-07 10:33:42,897 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
-2026-12-07 10:33:42,898 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
-2026-12-07 10:33:42,898 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
-2026-12-07 10:33:42,898 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
-2026-12-07 10:33:43,089 [INFO] app.services.notification_service: NotificationService: Connection pool closed
-2026-12-07 10:33:43,089 [INFO] app.main: NotificationService shutdown complete
-2026-12-07 10:33:43,093 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+2026-12-07 11:28:40,136 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-07 11:28:40,136 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:40,137 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:40,137 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:40,350 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-07 11:28:40,350 [INFO] app.main: NotificationService shutdown complete
+2026-12-07 11:28:40,354 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.5 s)
 ---------------------------- Captured log teardown -----------------------------
 INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
 INFO     app.main:main.py:413 NotificationService shutdown complete
-ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.5 s)
 ________________ test_interrupteur_active_meme_ancrage[marcus] _________________
 
-client = <starlette.testclient.TestClient object at 0x7d1a41eb4950>
-db_session = <sqlalchemy.orm.session.Session object at 0x7d1a41e4e510>
-interrupteur = <function interrupteur.<locals>.poser at 0x7d1a4563f560>
+client = <starlette.testclient.TestClient object at 0x75d739eb35f0>
+db_session = <sqlalchemy.orm.session.Session object at 0x75d8723357c0>
+interrupteur = <function interrupteur.<locals>.poser at 0x75d738e1c540>
 agent_id = 'marcus'
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d1a41eb4ce0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75d8539f02c0>
 
     @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
     def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
@@ -128,8 +128,8 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d1a41eb4ce0>
 tests/test_f1_5_chat_ancre.py:92: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-client = <starlette.testclient.TestClient object at 0x7d1a41eb4950>
-t = {'execution': <app.models.execution.Execution object at 0x7d1a41e4f800>, 'project': <app.models.project.Project object at 0x7d1927001370>, 'user': <User lotb-f15onmarcus@example.test (team)>}
+client = <starlette.testclient.TestClient object at 0x75d739eb35f0>
+t = {'execution': <app.models.execution.Execution object at 0x75d739dde7e0>, 'project': <app.models.project.Project object at 0x75d739e3e1b0>, 'user': <User lotb-f15onmarcus@example.test (team)>}
 agent_id = 'marcus', message = 'pas de souci majeur ?'
 
     def _systeme(client, t, agent_id, message=QUESTION):
@@ -146,14 +146,14 @@ E        +  where 503 = <Response [503 Service Unavailable]>.status_code
 
 tests/test_f1_5_chat_ancre.py:50: AssertionError
 ---------------------------- Captured stderr setup -----------------------------
-2026-12-07 10:33:44,536 [INFO] app.services.notification_service: NotificationService: Connection pool created
-2026-12-07 10:33:44,536 [INFO] app.main: NotificationService initialized
+2026-12-07 11:28:41,878 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-07 11:28:41,878 [INFO] app.main: NotificationService initialized
 ------------------------------ Captured log setup ------------------------------
 INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
 INFO     app.main:main.py:294 NotificationService initialized
 ----------------------------- Captured stderr call -----------------------------
-2026-12-07 10:33:44,638 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué [request_id=bc4fe0d77f4e48088d758199c7cf66e5]
-2026-12-07 10:33:44,714 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+2026-12-07 11:28:41,950 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué [request_id=996a7122ac2b41918a441119c068a0e2]
+2026-12-07 11:28:42,017 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
         ^
 
@@ -161,8 +161,8 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' importe
     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
     at packageResolve (node:internal/modules/esm/resolve:772:81)
     at moduleResolve (node:internal/modules/esm/resolve:859:18)
-    a [request_id=bc4fe0d77f4e48088d758199c7cf66e5]
-2026-12-07 10:33:44,737 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+    a [request_id=996a7122ac2b41918a441119c068a0e2]
+2026-12-07 11:28:42,034 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
 ------------------------------ Captured log call -------------------------------
 INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué
 ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
@@ -176,13 +176,13 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' importe
     a
 INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
 --------------------------- Captured stderr teardown ---------------------------
-2026-12-07 10:33:44,746 [INFO] app.services.notification_service: NotificationService: Connection pool closed
-2026-12-07 10:33:44,747 [INFO] app.main: NotificationService shutdown complete
-2026-12-07 10:33:44,748 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
-2026-12-07 10:33:44,768 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
-2026-12-07 10:33:44,768 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
-2026-12-07 10:33:44,768 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
-2026-12-07 10:33:44,768 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:42,052 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-07 11:28:42,052 [INFO] app.main: NotificationService shutdown complete
+2026-12-07 11:28:42,053 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+2026-12-07 11:28:42,171 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-07 11:28:42,172 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:42,172 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 11:28:42,172 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
 ---------------------------- Captured log teardown -----------------------------
 INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
 INFO     app.main:main.py:413 NotificationService shutdown complete
@@ -456,10 +456,10 @@ tests/test_full_flow.py::test_08_phased_build_executor
   /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_08_phased_build_executor returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
     warnings.warn(
 
-tests/test_fusion_atelier_studio.py::test_enveloppe_du_wbs_sur_bolt_couvre_la_duree_mesuree
+tests/test_fusion_atelier_studio.py::test_route_de_la_version_editable_montee_dans_l_application_fusionnee
 tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
-tests/test_vague2_c_gl22_consentement_opus.py::test_chat_execution_marcus_pro_repli_sonnet_dit_au_client
-tests/test_vague3_reprise_phases.py::test_phase2_5_atteint_marcus
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_dont_le_job_tourne_ailleurs
+tests/test_vague3_reprise_phases.py::test_phase2_5_rappelle_bien_emma
   /root/workspace/wt-wbs-passes/backend/app/services/pm_orchestrator_service_v2.py:2891: RuntimeWarning: coroutine 'Pool._maintain_min_size' was never awaited
     logger.debug(f"Notification failed (non-critical): {e}")
   Enable tracemalloc to get traceback where the object was allocated.
@@ -925,4 +925,4 @@ tests/test_wizard_phase5.py::test_connection_validator_integration
 =========================== short test summary info ============================
 FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
 FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
-2 failed, 1930 passed, 57 skipped, 7 xfailed, 1238 warnings in 1434.94s (0:23:54)
+2 failed, 1931 passed, 57 skipped, 7 xfailed, 1238 warnings in 1677.71s (0:27:57)

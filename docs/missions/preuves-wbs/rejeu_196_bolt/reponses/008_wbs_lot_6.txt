@@ -1,0 +1,542 @@
+{
+  "artifact_id": "WBS-LOT6-001",
+  "title": "Work Breakdown Structure — Lot 6/9 : Apex — classes et triggers (2/2)",
+  "phases": [
+    {
+      "id": "PHASE-L6-01",
+      "name": "Développement Apex — Triggers et handlers (EmailMessage, CaseComment, ContentDocumentLink)",
+      "duration_weeks": 2,
+      "entry_criteria": "Lots 1-5 terminés, objets et métadonnées personnalisées déployés, accès à l'org cible",
+      "exit_criteria": "Triggers EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger déployés, handlers impliqués, tests unitaires > 95 % de couverture",
+      "tasks": [
+        {
+          "id": "L6-001",
+          "name": "Créer le trigger EmailMessageTrigger sur EmailMessage (before insert, after insert)",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-53"],
+          "uc_refs": ["UC-001-01", "UC-009-04", "UC-015-01", "UC-016-02", "UC-024-02", "UC-026-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["EmailMessage", "Case", "DH_Agentforce_Agent_User", "DH_Send_Block__e", "DH_AI_Draft_Request__e"],
+          "implementation_spec": {
+            "class_name": "EmailMessageTrigger",
+            "type": "Trigger",
+            "object": "EmailMessage",
+            "events": ["before insert", "after insert"],
+            "handler_class": "EmailMessageTriggerHandler",
+            "processing_logic": [
+              "BEFORE INSERT : pour chaque EmailMessage avec Incoming = false et ParentId de préfixe '500', requête groupée des Case parents (AI_Draft_Status__c, Is_Anonymized__c).",
+              "Bloquer l'envoi (addError) si AI_Draft_Status__c vaut 'Brouillon généré' ou 'En cours de génération' : message 'Une proposition IA est en attente de validation. Validez-la ou rejetez-la avant d'envoyer un email.'",
+              "Bloquer si l'émetteur possède la Custom Permission DH_Agentforce_Agent_User (FeatureManagement.checkPermission) : message 'L'agent IA n'est pas autorisé à envoyer des emails.'",
+              "Bloquer si la requête est anonymisée.",
+              "Pour chaque blocage, publier un événement DH_Send_Block__e via EventBus.publish (PublishBehavior = PublishImmediately) avec Case_Id__c, User_Id__c, Block_Reason__c, Attempt_Date__c.",
+              "Les réponses automatiques Email-to-Case émises par l'utilisateur Automated Process ne sont pas bloquées.",
+              "Fail-closed : en cas d'exception lors de la lecture du Case, bloquer l'email sortant avec le motif 'Contrôle de validation indisponible'.",
+              "AFTER INSERT : emails sortants -> CaseMilestoneCompletionService.completeFirstResponse(setCaseIds, MessageDate) et passage AI_Draft_Status__c de 'Validé' à 'Envoyé'.",
+              "AFTER INSERT : emails entrants sur une requête existante dont AI_Draft_Status__c est 'Envoyé', 'Rejeté' ou 'Erreur' et IsClosed = false : publication de DH_AI_Draft_Request__e (Reason__c = 'Nouvel email client').",
+              "Garde anti-récursion statique et traitement entièrement groupé (une requête SOQL, un DML)."
+            ],
+            "error_handling": "Try-catch autour de la lecture du Case ; addError en cas d'exception",
+            "test_class": "EmailMessageTriggerTest",
+            "test_scenarios": [
+              "Email sortant avec AI_Draft_Status__c = 'Brouillon généré' -> addError",
+              "Email sortant avec AI_Draft_Status__c = 'En cours de génération' -> addError",
+              "Utilisateur avec Custom Permission DH_Agentforce_Agent_User -> addError",
+              "Case anonymisé -> addError",
+              "Email sortant par Automated Process -> pas de blocage",
+              "Exception de lecture du Case -> addError 'Contrôle de validation indisponible'",
+              "Email sortant après insertion -> completeFirstResponse appelé, AI_Draft_Status__c = 'Envoyé'",
+              "Email entrant sur requête 'Envoyé'/'Rejeté'/'Erreur' ouverte -> DH_AI_Draft_Request__e publié",
+              "Email entrant sur requête fermée -> pas de publication"
+            ],
+            "governor_considerations": "Toutes les requêtes SOQL groupées ; un seul DML ; garde statique pour éviter la récursion"
+          },
+          "deliverables": ["EmailMessageTrigger déployé", "EmailMessageTriggerHandler implémenté", "EmailMessageTriggerTest déployé"],
+          "validation_criteria": [
+            "DONE WHEN: EmailMessageTrigger et EmailMessageTriggerHandler déployés avec la logique complète (blocage fail-closed, publication DH_Send_Block__e, completeFirstResponse, DH_AI_Draft_Request__e)",
+            "VERIFIED BY: Elena exécute EmailMessageTriggerTest, couverture ≥ 95 %, scénarios négatifs validés"
+          ],
+          "test_approach": "Tests unitaires Elena avec scénarios positifs et négatifs"
+        },
+        {
+          "id": "L6-002",
+          "name": "Créer le handler EmailMessageTriggerHandler",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-53"],
+          "uc_refs": ["UC-001-01", "UC-009-04", "UC-015-01", "UC-016-02", "UC-024-02", "UC-026-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": ["L6-001"],
+          "priority": "P1",
+          "prerequisites": ["EmailMessage", "Case", "DH_Agentforce_Agent_User", "DH_Send_Block__e", "DH_AI_Draft_Request__e", "CaseMilestoneCompletionService"],
+          "implementation_spec": {
+            "class_name": "EmailMessageTriggerHandler",
+            "type": "Apex Class (Trigger Handler)",
+            "processing_logic": [
+              "Méthode beforeInsert : traitement du blocage fail-closed",
+              "Méthode afterInsert : traitement des emails sortants (CaseMilestoneCompletionService.completeFirstResponse, mise à jour AI_Draft_Status__c) et des emails entrants (publication DH_AI_Draft_Request__e)",
+              "Garde statique (Boolean isRecursive) pour éviter la récursion",
+              "Traitement groupé : une requête SOQL, un seul DML"
+            ],
+            "error_handling": "Exceptions loggées via System.debug ; blocage addError en cas d'échec de lecture du Case",
+            "test_class": "EmailMessageTriggerTest",
+            "governor_considerations": "Limites de requêtes SOQL et DML respectées via groupement"
+          },
+          "deliverables": ["EmailMessageTriggerHandler déployé"],
+          "validation_criteria": [
+            "DONE WHEN: EmailMessageTriggerHandler implémenté avec toutes les méthodes de logique (beforeInsert, afterInsert, garde statique)",
+            "VERIFIED BY: Elena vérifie la compilation et exécute les tests de EmailMessageTriggerTest"
+          ],
+          "test_approach": "Tests unitaires couverts par EmailMessageTriggerTest"
+        },
+        {
+          "id": "L6-003",
+          "name": "Créer les tests unitaires EmailMessageTriggerTest",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-53"],
+          "uc_refs": ["UC-001-01", "UC-009-04", "UC-015-01", "UC-016-02", "UC-024-02", "UC-026-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L6-002"],
+          "priority": "P1",
+          "prerequisites": ["EmailMessageTrigger", "EmailMessageTriggerHandler"],
+          "implementation_spec": {
+            "class_name": "EmailMessageTriggerTest",
+            "type": "Apex Test Class (@IsTest)",
+            "test_scenarios": [
+              "Email sortant avec AI_Draft_Status__c = 'Brouillon généré' -> addError",
+              "Email sortant avec AI_Draft_Status__c = 'En cours de génération' -> addError",
+              "Utilisateur avec Custom Permission DH_Agentforce_Agent_User -> addError",
+              "Case anonymisé -> addError",
+              "Email sortant par Automated Process -> pas de blocage",
+              "Exception de lecture du Case -> addError 'Contrôle de validation indisponible'",
+              "Email sortant après insertion -> completeFirstResponse appelé, AI_Draft_Status__c = 'Envoyé'",
+              "Email entrant sur requête 'Envoyé'/'Rejeté'/'Erreur' ouverte -> DH_AI_Draft_Request__e publié",
+              "Email entrant sur requête fermée -> pas de publication"
+            ],
+            "coverage_target": "≥ 95 %",
+            "governor_considerations": "Données de test créées dans @TestSetup ; pas de SeeAllData"
+          },
+          "deliverables": ["EmailMessageTriggerTest déployé", "Couverture ≥ 95 %"],
+          "validation_criteria": [
+            "DONE WHEN: EmailMessageTriggerTest déployé et tous les scénarios exécutés avec succès",
+            "VERIFIED BY: Elena lance apex:test:run et valide la couverture ≥ 95 %"
+          ],
+          "test_approach": "Tests unitaires Apex avec assertions sur addError et événements publiés"
+        },
+        {
+          "id": "L6-004",
+          "name": "Créer le trigger CaseCommentTrigger sur CaseComment (after insert)",
+          "task_type": "dev_apex",
+          "gap_refs": [],
+          "uc_refs": ["UC-009-04", "UC-024-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["CaseComment", "Case", "CaseMilestoneCompletionService"],
+          "implementation_spec": {
+            "class_name": "CaseCommentTrigger",
+            "type": "Trigger",
+            "object": "CaseComment",
+            "events": ["after insert"],
+            "handler_class": "CaseCommentTriggerHandler",
+            "processing_logic": [
+              "Filtrer les commentaires avec IsPublished = true",
+              "Appel de CaseMilestoneCompletionService.completeFirstResponse(setParentIds, CreatedDate)",
+              "Trigger minimal : aucune autre logique"
+            ],
+            "error_handling": "Exceptions loggées via System.debug",
+            "test_class": "CaseCommentTriggerTest",
+            "governor_considerations": "Traitement groupé ; une requête SOQL si nécessaire"
+          },
+          "deliverables": ["CaseCommentTrigger déployé", "CaseCommentTriggerHandler implémenté"],
+          "validation_criteria": [
+            "DONE WHEN: CaseCommentTrigger déployé et CaseCommentTriggerHandler implémenté",
+            "VERIFIED BY: Elena exécute CaseCommentTriggerTest et valide l'appel de completeFirstResponse"
+          ],
+          "test_approach": "Tests unitaires Elena"
+        },
+        {
+          "id": "L6-005",
+          "name": "Créer le handler CaseCommentTriggerHandler",
+          "task_type": "dev_apex",
+          "gap_refs": [],
+          "uc_refs": ["UC-009-04", "UC-024-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L6-004"],
+          "priority": "P1",
+          "prerequisites": ["CaseCommentTrigger", "CaseMilestoneCompletionService"],
+          "implementation_spec": {
+            "class_name": "CaseCommentTriggerHandler",
+            "type": "Apex Class (Trigger Handler)",
+            "processing_logic": [
+              "Méthode afterInsert : filtrer IsPublished = true, collecter les ParentIds, appeler CaseMilestoneCompletionService.completeFirstResponse(setParentIds, CreatedDate)"
+            ],
+            "error_handling": "Exceptions loggées via System.debug",
+            "test_class": "CaseCommentTriggerTest",
+            "governor_considerations": "Traitement groupé"
+          },
+          "deliverables": ["CaseCommentTriggerHandler déployé"],
+          "validation_criteria": [
+            "DONE WHEN: CaseCommentTriggerHandler implémenté et compilé",
+            "VERIFIED BY: Elena valide l'exécution via CaseCommentTriggerTest"
+          ],
+          "test_approach": "Tests unitaires couverts par CaseCommentTriggerTest"
+        },
+        {
+          "id": "L6-006",
+          "name": "Créer les tests unitaires CaseCommentTriggerTest",
+          "task_type": "test_unit",
+          "gap_refs": [],
+          "uc_refs": ["UC-009-04", "UC-024-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["L6-005"],
+          "priority": "P1",
+          "prerequisites": ["CaseCommentTrigger", "CaseCommentTriggerHandler"],
+          "implementation_spec": {
+            "class_name": "CaseCommentTriggerTest",
+            "type": "Apex Test Class (@IsTest)",
+            "test_scenarios": [
+              "Commentaire publié (IsPublished = true) -> completeFirstResponse appelé avec le ParentId",
+              "Commentaire non publié (IsPublished = false) -> pas d'appel",
+              "Plusieurs commentaires publiés -> traitement groupé"
+            ],
+            "coverage_target": "> 90 %",
+            "governor_considerations": "Données de test dans @TestSetup"
+          },
+          "deliverables": ["CaseCommentTriggerTest déployé"],
+          "validation_criteria": [
+            "DONE WHEN: CaseCommentTriggerTest déployé et tous les scénarios exécutés",
+            "VERIFIED BY: Elena lance apex:test:run et valide la couverture"
+          ],
+          "test_approach": "Tests unitaires Apex"
+        },
+        {
+          "id": "L6-007",
+          "name": "Créer le trigger ContentDocumentLinkTrigger sur ContentDocumentLink (after insert)",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-56"],
+          "uc_refs": ["UC-003-01", "UC-003-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["ContentDocumentLink", "EmailMessage", "Case"],
+          "implementation_spec": {
+            "class_name": "ContentDocumentLinkTrigger",
+            "type": "Trigger",
+            "object": "ContentDocumentLink",
+            "events": ["after insert"],
+            "handler_class": "ContentDocumentLinkTriggerHandler",
+            "processing_logic": [
+              "Pour chaque lien dont LinkedEntityId a le préfixe '02s' (EmailMessage) :",
+              "Requête groupée des EmailMessage (ParentId) et filtrage des ParentId de préfixe '500'",
+              "Les EmailMessage non rattachés à une requête sont ignorés",
+              "Requête sur les ContentDocumentLink existants (LinkedEntityId IN caseIds AND ContentDocumentId IN docIds) pour contrôle anti-doublon",
+              "Insertion des nouveaux liens (LinkedEntityId = CaseId, ShareType = 'V', Visibility = 'InternalUsers') avec Database.insert(list, false)",
+              "Garde statique pour empêcher la récursion sur les liens créés"
+            ],
+            "error_handling": "Exceptions loggées via System.debug ; Database.insert partiel",
+            "test_class": "ContentDocumentLinkTriggerTest",
+            "governor_considerations": "Requêtes groupées ; Database.insert avec allOrNone = false"
+          },
+          "deliverables": ["ContentDocumentLinkTrigger déployé", "ContentDocumentLinkTriggerHandler implémenté"],
+          "validation_criteria": [
+            "DONE WHEN: ContentDocumentLinkTrigger déployé et ContentDocumentLinkTriggerHandler implémenté",
+            "VERIFIED BY: Elena exécute ContentDocumentLinkTriggerTest et valide la création des liens"
+          ],
+          "test_approach": "Tests unitaires Elena"
+        },
+        {
+          "id": "L6-008",
+          "name": "Créer le handler ContentDocumentLinkTriggerHandler",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-56"],
+          "uc_refs": ["UC-003-01", "UC-003-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L6-007"],
+          "priority": "P1",
+          "prerequisites": ["ContentDocumentLinkTrigger", "EmailMessage", "Case"],
+          "implementation_spec": {
+            "class_name": "ContentDocumentLinkTriggerHandler",
+            "type": "Apex Class (Trigger Handler)",
+            "processing_logic": [
+              "Méthode afterInsert : filtrer LinkedEntityId préfixe '02s', requêter les EmailMessage (ParentId), filtrer ParentId préfixe '500'",
+              "Contrôle anti-doublon via requête sur ContentDocumentLink existants",
+              "Insertion des nouveaux liens (LinkedEntityId = CaseId, ShareType = 'V', Visibility = 'InternalUsers') avec Database.insert(list, false)",
+              "Garde statique anti-récursion"
+            ],
+            "error_handling": "Exceptions loggées via System.debug",
+            "test_class": "ContentDocumentLinkTriggerTest",
+            "governor_considerations": "Requêtes groupées ; Database.insert partiel"
+          },
+          "deliverables": ["ContentDocumentLinkTriggerHandler déployé"],
+          "validation_criteria": [
+            "DONE WHEN: ContentDocumentLinkTriggerHandler implémenté et compilé",
+            "VERIFIED BY: Elena valide l'exécution via ContentDocumentLinkTriggerTest"
+          ],
+          "test_approach": "Tests unitaires couverts par ContentDocumentLinkTriggerTest"
+        },
+        {
+          "id": "L6-009",
+          "name": "Créer les tests unitaires ContentDocumentLinkTriggerTest",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-56"],
+          "uc_refs": ["UC-003-01", "UC-003-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["L6-008"],
+          "priority": "P1",
+          "prerequisites": ["ContentDocumentLinkTrigger", "ContentDocumentLinkTriggerHandler"],
+          "implementation_spec": {
+            "class_name": "ContentDocumentLinkTriggerTest",
+            "type": "Apex Test Class (@IsTest)",
+            "test_scenarios": [
+              "Lien vers EmailMessage rattaché à une requête -> création du lien sur la requête (ShareType V, InternalUsers)",
+              "Lien vers EmailMessage non rattaché à une requête -> ignoré",
+              "Lien déjà existant -> pas de duplication (anti-doublon)",
+              "Lien vers un objet non EmailMessage -> ignoré"
+            ],
+            "coverage_target": "> 90 %",
+            "governor_considerations": "Données de test dans @TestSetup"
+          },
+          "deliverables": ["ContentDocumentLinkTriggerTest déployé"],
+          "validation_criteria": [
+            "DONE WHEN: ContentDocumentLinkTriggerTest déployé et tous les scénarios exécutés",
+            "VERIFIED BY: Elena lance apex:test:run et valide la couverture"
+          ],
+          "test_approach": "Tests unitaires Apex"
+        },
+        {
+          "id": "L6-010",
+          "name": "Créer la classe DH_CaseEntitlementService",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-58"],
+          "uc_refs": ["UC-008-01", "UC-008-02", "UC-009-01"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["Case", "Entitlement", "Offer_SLA_Setting__mdt", "Parametre_SLA__mdt", "BusinessHours", "DH_Case_BeforeInsert_Intake"],
+          "implementation_spec": {
+            "class_name": "DH_CaseEntitlementService",
+            "api_name": "DH_CaseEntitlementService",
+            "label": "DH Case Entitlement Service",
+            "type": "Apex Class (Invocable)",
+            "invocable_methods": [
+              {
+                "name": "assignEntitlement",
+                "label": "Assign Case Entitlement",
+                "inputs": ["caseIds: List<Id>"],
+                "outputs": ["List<Id> entitlementIds"]
+              }
+            ],
+            "processing_logic": [
+              "assignEntitlement :",
+              "(1) Une seule requête SOQL sur Case (Id, AccountId, Account.Offre__c, Offre_Souscrite__c, Severity__c, Priority, IsClosed, EntitlementId) pour tous les Id reçus ; les requêtes clôturées sont ignorées.",
+              "(2) Offre retenue = Offre_Souscrite__c, sinon Account.Offre__c, sinon 'Free' avec SLA_To_Verify__c = true.",
+              "(3) Chargement unique de Offer_SLA_Setting__mdt (getAll(), sans SOQL) pour résoudre Entitlement_Name__c, Blocking_Entitlement_Name__c et Business_Hours_Name__c ; l'Entitlement 24/7 est retenu si l'offre vaut 'Enterprise' et Severity__c = 'Bloquant'.",
+              "(4) Une requête SOQL sur Entitlement (Name IN :noms AND Status = 'Active' AND Account.Name = 'Digital·Humans – Référentiel SLA') et une sur BusinessHours (Name IN :noms AND IsActive = true), puis résolution en mémoire (Map<String, Id>).",
+              "(5) Méthode statique computeSlaThresholds(String offer, String priority, Boolean blocking) qui lit Parametre_SLA__mdt (Priority__c, Warning_Threshold_Percent__c, Target_Minutes__c) pour calculer le seuil d'alerte en minutes = Target_Minutes__c × Warning_Threshold_Percent__c / 100.",
+              "(6) Un seul DML : Database.update(casesToUpdate, false) sur EntitlementId, BusinessHoursId, Is_Blocking_24_7__c et SLA_To_Verify__c ; les erreurs partielles sont journalisées (System.debug + retour d'une entrée nulle dans la liste de sortie, sans exception).",
+              "La sortie conserve l'ordre de l'entrée (EntitlementId affecté ou null).",
+              "Idempotente : aucun DML si l'Entitlement calculé est déjà celui de la requête.",
+              "without sharing (appel système), accès aux métadonnées personnalisées via getAll() pour ne consommer aucune limite SOQL.",
+              "Aucun Id ni nom en dur : tout provient des CMDT."
+            ],
+            "error_handling": "Erreurs partielles journalisées (System.debug) ; retour d'entrée nulle sans exception",
+            "test_class": "DH_CaseEntitlementServiceTest",
+            "governor_considerations": "Une requête SOQL Case, une requête SOQL Entitlement, une requête SOQL BusinessHours ; getAll() pour les CMDT ; un seul DML"
+          },
+          "deliverables": ["DH_CaseEntitlementService déployé"],
+          "validation_criteria": [
+            "DONE WHEN: DH_CaseEntitlementService déployé avec assignEntitlement et computeSlaThresholds",
+            "VERIFIED BY: Elena exécute DH_CaseEntitlementServiceTest et valide la logique d'affectation"
+          ],
+          "test_approach": "Tests unitaires Elena"
+        },
+        {
+          "id": "L6-011",
+          "name": "Créer les tests unitaires DH_CaseEntitlementServiceTest",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-58"],
+          "uc_refs": ["UC-008-01", "UC-008-02", "UC-009-01"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L6-010"],
+          "priority": "P1",
+          "prerequisites": ["DH_CaseEntitlementService"],
+          "implementation_spec": {
+            "class_name": "DH_CaseEntitlementServiceTest",
+            "api_name": "DH_CaseEntitlementServiceTest",
+            "label": "Tests de DH_CaseEntitlementService",
+            "type": "Classe de test (@IsTest)",
+            "test_scenarios": [
+              "Une requête par offre reçoit l'Entitlement attendu",
+              "Enterprise + Severity__c = 'Bloquant' reçoit DH_SLA_Enterprise_Bloquant et Is_Blocking_24_7__c = true",
+              "Offre vide ou inconnue : repli Free et SLA_To_Verify__c = true",
+              "Lot de 200 requêtes : une seule requête SOQL Entitlement et un seul DML (vérifié par Limits)",
+              "Requête clôturée ignorée",
+              "Entitlement introuvable : sortie nulle sans exception",
+              "Idempotence : aucun DML au second appel",
+              "computeSlaThresholds renvoie 80 % de la cible pour chaque priorité"
+            ],
+            "coverage_target": "> 90 %",
+            "data_setup": "@TestSetup : compte référentiel 'Digital·Humans – Référentiel SLA' avec cinq Entitlements actifs, deux BusinessHours, comptes de test Free, Pro, Team et Enterprise",
+            "governor_considerations": "Pas de SeeAllData ; métadonnées personnalisées via enregistrements déployés ou fournisseur de données injectable (@TestVisible)"
+          },
+          "deliverables": ["DH_CaseEntitlementServiceTest déployé", "Couverture > 90 %"],
+          "validation_criteria": [
+            "DONE WHEN: DH_CaseEntitlementServiceTest déployé et tous les scénarios exécutés avec succès",
+            "VERIFIED BY: Elena lance apex:test:run et valide la couverture > 90 %"
+          ],
+          "test_approach": "Tests unitaires Apex avec assertions sur les Entitlements affectés"
+        },
+        {
+          "id": "L6-012",
+          "name": "Créer la classe CaseAnonymizationBatch",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-63"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "prerequisites": ["Case", "EmailMessage", "CaseComment", "ContentDocumentLink", "GDPR_Anonymization_Log__c", "Bypass_GDPR_Validation"],
+          "implementation_spec": {
+            "class_name": "CaseAnonymizationBatch",
+            "type": "Database.Batchable<SObject>, Database.Stateful",
+            "processing_logic": [
+              "Requêtes clôturées depuis plus de 3 ans, hors Legal_Hold__c et déjà anonymisées",
+              "Vidage des champs personnels et IA",
+              "Suppression d'EmailMessage, CaseComment et ContentDocument non partagés",
+              "Journal GDPR_Anonymization_Log__c",
+              "Vidage de la Corbeille",
+              "Contrôle des liens de fichiers avant suppression"
+            ],
+            "error_handling": "Exceptions loggées ; continuation du batch en cas d'erreur sur un enregistrement",
+            "test_class": "CaseAnonymizationBatchTest",
+            "governor_considerations": "Batch Stateful ; lot de 100 ; requêtes groupées"
+          },
+          "deliverables": ["CaseAnonymizationBatch déployé"],
+          "validation_criteria": [
+            "DONE WHEN: CaseAnonymizationBatch déployé avec la logique de vidage et de journalisation",
+            "VERIFIED BY: Elena exécute CaseAnonymizationBatchTest et valide le vidage des champs personnels"
+          ],
+          "test_approach": "Tests unitaires Elena"
+        },
+        {
+          "id": "L6-013",
+          "name": "Créer le scheduler CaseAnonymizationScheduler",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-63"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L6-012"],
+          "priority": "P1",
+          "prerequisites": ["CaseAnonymizationBatch"],
+          "implementation_spec": {
+            "class_name": "CaseAnonymizationScheduler",
+            "type": "Schedulable",
+            "processing_logic": [
+              "Cron : 02:00 Europe/Paris",
+              "Database.executeBatch(new CaseAnonymizationBatch(), 100)"
+            ],
+            "error_handling": "Exceptions loggées via System.debug",
+            "test_class": "CaseAnonymizationSchedulerTest",
+            "governor_considerations": "Limites de planification respectées"
+          },
+          "deliverables": ["CaseAnonymizationScheduler déployé"],
+          "validation_criteria": [
+            "DONE WHEN: CaseAnonymizationScheduler déployé et planifié à 02:00 Europe/Paris",
+            "VERIFIED BY: Elena valide la planification et exécute CaseAnonymizationSchedulerTest"
+          ],
+          "test_approach": "Tests unitaires Elena"
+        },
+        {
+          "id": "L6-014",
+          "name": "Créer les tests unitaires CaseAnonymizationBatchTest et CaseAnonymizationSchedulerTest",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-63"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L6-013"],
+          "priority": "P1",
+          "prerequisites": ["CaseAnonymizationBatch", "CaseAnonymizationScheduler"],
+          "implementation_spec": {
+            "class_names": ["CaseAnonymizationBatchTest", "CaseAnonymizationSchedulerTest"],
+            "type": "Apex Test Classes (@IsTest)",
+            "test_scenarios": [
+              "Case clôturée depuis plus de 3 ans, hors Legal_Hold__c -> vidage des champs personnels et IA",
+              "Case avec Legal_Hold__c -> pas de vidage",
+              "Case déjà anonymisée -> pas de vidage",
+              "Suppression des EmailMessage, CaseComment et ContentDocument non partagés",
+              "Création d'un enregistrement GDPR_Anonymization_Log__c",
+              "Vidage de la Corbeille",
+              "Scheduler exécute le batch à 02:00 Europe/Paris avec lot de 100",
+              "Utilisateur d'exécution porte Bypass_GDPR_Validation"
+            ],
+            "coverage_target": "> 80 %",
+            "data_setup": "@TestSetup : données à ClosedDate antidatée",
+            "governor_considerations": "Pas de SeeAllData ; données de test créées dans @TestSetup"
+          },
+          "deliverables": ["CaseAnonymizationBatchTest déployé", "CaseAnonymizationSchedulerTest déployé"],
+          "validation_criteria": [
+            "DONE WHEN: Les deux classes de test déployées et tous les scénarios exécutés",
+            "VERIFIED BY: Elena lance apex:test:run et valide la couverture et le vidage GDPR"
+          ],
+          "test_approach": "Tests unitaires Apex avec assertions sur le vidage et la journalisation"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-L6-01",
+      "name": "Triggers et handlers Apex terminés",
+      "target_date": "Fin de Phase L6-01",
+      "criteria": "EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger déployés et testés"
+    },
+    {
+      "id": "MS-L6-02",
+      "name": "Services d'affectation et anonymisation terminés",
+      "target_date": "Fin de Phase L6-01",
+      "criteria": "DH_CaseEntitlementService, CaseAnonymizationBatch, CaseAnonymizationScheduler déployés et testés"
+    }
+  ],
+  "critical_path": ["L6-001", "L6-002", "L6-003", "L6-010", "L6-011", "L6-012", "L6-013", "L6-014"],
+  "risks_and_mitigations": [
+    {
+      "risk": "Défaut de récursion dans les triggers causing infinite loops",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Garde statique (Boolean isRecursive) dans chaque handler ; tests de récursion inclus"
+    },
+    {
+      "risk": "Limites de requêtes SOQL dépassées lors du traitement en masse",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Traitement entièrement groupé ; une requête SOQL par contexte ; vérification via Limits dans les tests"
+    },
+    {
+      "risk": "Vidage GDPR incomplet ou incorrect",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Tests unitaires complets sur CaseAnonymizationBatch ; revue par l'équipe légale"
+    },
+    {
+      "risk": "Affectation d'Entitlement incorrecte après rattrapage",
+      "probability": "Low",
+      "impact": "Medium",
+      "mitigation": "Tests d'idempotence et de rattrapage dans DH_CaseEntitlementServiceTest"
+    }
+  ]
+}

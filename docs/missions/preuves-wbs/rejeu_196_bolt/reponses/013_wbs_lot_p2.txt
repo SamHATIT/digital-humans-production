@@ -1,0 +1,230 @@
+{
+  "phases": [
+    {
+      "id": "AIS-P1",
+      "name": "Data Migration — Reference and Configuration Data Loads",
+      "tasks": [
+        {
+          "id": "AIS-001",
+          "name": "Analyse des sources de données de référence et des données de démarrage",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "source_systems": ["Tableur de référence du responsable support", "Architecture AD-05", "Architecture AD-07"],
+            "target_objects": ["Case_Routing_Rule__c", "Offer_SLA_Setting__mdt", "Support_Queue_Setting__mdt", "AI_Guardrail_Rule__mdt"],
+            "data_quality_checks": ["Vérification des doublons de mots-clés", "Validation des valeurs de picklist", "Vérification des références de métadonnées personnalisées"],
+            "output": "Fiche de mapping source vers cible avec règles de transformation"
+          },
+          "deliverables": ["Fiche de mapping source vers cible", "Liste des anomalies de données sources"],
+          "validation_criteria": [
+            "DONE WHEN: Chaque source de données de référence est identifiée et cartographiée vers un objet cible",
+            "VERIFIED BY: Aisha présente la fiche de mapping validée par le responsable support"
+          ],
+          "test_approach": "Revue manuelle de la fiche de mapping avec le responsable support"
+        },
+        {
+          "id": "AIS-002",
+          "name": "Préparation du jeu de données de démarrage des règles de routage",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-001", "TASK-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object": "Case_Routing_Rule__c",
+            "fields": ["Name", "Keyword__c", "Priority_Order__c", "Applicable_Offer__c", "Category__c", "Queue__c", "Is_Active__c"],
+            "data_volume": "200 règles maximum actives",
+            "transformation_rules": ["Mots-clés stockés en minuscules", "Variantes multiples par règle", "Règles génériques et spécifiques par offre"],
+            "load_method": "Data Loader ou script Apex anonyme post-déploiement"
+          },
+          "deliverables": ["Fichier CSV de règles de routage", "Script de chargement des données"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les règles de routage sont chargées et actives dans Case_Routing_Rule__c",
+            "VERIFIED BY: SOQL SELECT COUNT() FROM Case_Routing_Rule__c WHERE Is_Active__c = true"
+          ],
+          "test_approach": "Test de chargement en sandbox avec vérification du nombre de règles actives"
+        },
+        {
+          "id": "AIS-003",
+          "name": "Préparation du jeu de données de démarrage des articles Knowledge",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-001", "TASK-024"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object": "Knowledge__kav",
+            "article_type": "FAQ_Support",
+            "languages": ["fr", "en_US"],
+            "data_volume": "6 articles prioritaires",
+            "transformation_rules": ["Traduction en_US pour chaque article FR", "Publication des articles", "Remplissage des champs Theme__c et Content__c"],
+            "load_method": "Data Loader ou import Knowledge"
+          },
+          "deliverables": ["6 articles Knowledge publiés en FR et en_US", "Fiche de traduction"],
+          "validation_criteria": [
+            "DONE WHEN: 6 articles Knowledge sont publiés en FR et en_US avec traduction",
+            "VERIFIED BY: Vérification dans Knowledge que les articles sont publiés et traduits"
+          ],
+          "test_approach": "Test de publication et de traduction des articles Knowledge"
+        },
+        {
+          "id": "AIS-004",
+          "name": "Préparation du jeu de données de démarrage des métadonnées personnalisées SLA",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-001", "TASK-012", "TASK-013", "TASK-014"],
+          "priority": "P1",
+          "implementation_spec": {
+            "objects": ["Offer_SLA_Setting__mdt", "Offer_Priority__mdt", "Parametre_SLA__mdt"],
+            "fields": ["Offer__c", "SlaProcess", "BusinessHours", "StartDate", "EndDate", "Priority__c", "Queue__c", "SLA_Hours__c"],
+            "data_volume": "5 offres (DH Free, DH Pro, DH Team, DH Enterprise, DH Enterprise Bloquant)",
+            "transformation_rules": ["Alignement avec les noms lus dans Offer_SLA_Setting__mdt", "StartDate fixée, sans EndDate", "BusinessHours et SlaProcess configurés"],
+            "load_method": "Data Loader ou script Apex anonyme post-déploiement"
+          },
+          "deliverables": ["Fichier CSV de métadonnées SLA", "Script de chargement des données"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les métadonnées personnalisées SLA sont chargées et alignées",
+            "VERIFIED BY: SOQL SELECT Id, Offer__c, BusinessHours FROM Offer_SLA_Setting__mdt"
+          ],
+          "test_approach": "Test de chargement des métadonnées personnalisées en sandbox"
+        },
+        {
+          "id": "AIS-005",
+          "name": "Préparation du jeu de données de démarrage des paramètres de file d'attente",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-001", "TASK-015"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object": "Support_Queue_Setting__mdt",
+            "fields": ["Category__c", "Queue__c", "Capacity__c"],
+            "data_volume": "6 files Case",
+            "transformation_rules": ["Mapping catégorie vers file d'attente", "Capacité de 5 pour DH_Case_Routing"],
+            "load_method": "Data Loader ou script Apex anonyme post-déploiement"
+          },
+          "deliverables": ["Fichier CSV de paramètres de file d'attente", "Script de chargement des données"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les paramètres de file d'attente sont chargés et alignés",
+            "VERIFIED BY: SOQL SELECT Category__c, Queue__c FROM Support_Queue_Setting__mdt"
+          ],
+          "test_approach": "Test de chargement des paramètres de file d'attente en sandbox"
+        },
+        {
+          "id": "AIS-006",
+          "name": "Préparation du jeu de données de démarrage des règles de garde-fou IA",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-001", "TASK-016"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object": "AI_Guardrail_Rule__mdt",
+            "fields": ["Pattern__c", "Message__c", "Is_Active__c"],
+            "data_volume": "Règles déterministe des engagements interdits",
+            "transformation_rules": ["Patterns de remboursement, d'avoir, de remise ou d'envoi d'email déclarés"],
+            "load_method": "Data Loader ou script Apex anonyme post-déploiement"
+          },
+          "deliverables": ["Fichier CSV de règles de garde-fou IA", "Script de chargement des données"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les règles de garde-fou IA sont chargées et actives",
+            "VERIFIED BY: SOQL SELECT Pattern__c, Is_Active__c FROM AI_Guardrail_Rule__mdt"
+          ],
+          "test_approach": "Test de chargement des règles de garde-fou IA en sandbox"
+        },
+        {
+          "id": "AIS-007",
+          "name": "Préparation du jeu de données de démarrage des paramètres de qualification des leads",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-001", "TASK-017"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object": "Lead_Qualification_Settings__mdt",
+            "fields": ["Go_Live_Date__c", "Bypass_Lead_Qualification_Lock__c"],
+            "data_volume": "Paramètres de protection des leads",
+            "transformation_rules": ["Date de mise en production", "Contournement contrôlé"],
+            "load_method": "Data Loader ou script Apex anonyme post-déploiement"
+          },
+          "deliverables": ["Fichier CSV de paramètres de qualification des leads", "Script de chargement des données"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les paramètres de qualification des leads sont chargés",
+            "VERIFIED BY: SOQL SELECT Go_Live_Date__c FROM Lead_Qualification_Settings__mdt"
+          ],
+          "test_approach": "Test de chargement des paramètres de qualification des leads en sandbox"
+        },
+        {
+          "id": "AIS-008",
+          "name": "Chargement des données de référence post-déploiement (compte référentiel et Entitlements)",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-002", "AIS-003", "AIS-004", "AIS-005", "AIS-006", "AIS-007", "TASK-026", "TASK-098"],
+          "priority": "P1",
+          "implementation_spec": {
+            "objects": ["Account", "Entitlement", "EntitlementProcess", "MilestoneType"],
+            "data_volume": "Compte technique 'Digital·Humans – Référentiel SLA' avec 5 Entitlements actifs",
+            "transformation_rules": ["Offre__c, SlaProcess, BusinessHours et StartDate fixée, sans EndDate", "Alignement avec les noms lus dans Offer_SLA_Setting__mdt"],
+            "load_method": "Script Anonymous Apex post-déploiement",
+            "notes": "Les Entitlements ne sont pas déployables par métadonnées"
+          },
+          "deliverables": ["Script Anonymous Apex de chargement des données de référence", "Compte référentiel et Entitlements créés"],
+          "validation_criteria": [
+            "DONE WHEN: Le compte technique 'Digital·Humans – Référentiel SLA' et les 5 Entitlements sont créés",
+            "VERIFIED BY: SOQL SELECT Id, Name FROM Account WHERE Name = 'Digital·Humans – Référentiel SLA'"
+          ],
+          "test_approach": "Test d'exécution du script Anonymous Apex en sandbox et validation des données de référence"
+        },
+        {
+          "id": "AIS-009",
+          "name": "Planification du batch d'anonymisation RGPD",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["TASK-143", "TASK-144"],
+          "priority": "P2",
+          "implementation_spec": {
+            "object": "CaseAnonymizationScheduler",
+            "schedule": "02:00 quotidien",
+            "batch_size": 100,
+            "all_or_none": false,
+            "recycle_bin_cleanup": true,
+            "legal_hold_check": true,
+            "load_method": "Déploiement du scheduler et du batch Apex"
+          },
+          "deliverables": ["Scheduler d'anonymisation RGPD configuré", "Batch d'anonymisation déployé"],
+          "validation_criteria": [
+            "DONE WHEN: Le scheduler d'anonymisation RGPD est planifié à 02:00 quotidien",
+            "VERIFIED BY: Vérification de la planification du scheduler dans Setup"
+          ],
+          "test_approach": "Test de planification du scheduler d'anonymisation RGPD"
+        },
+        {
+          "id": "AIS-010",
+          "name": "Reconciliation et validation de la qualité des données chargées",
+          "task_type": "dev_data_model",
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-008", "AIS-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "checks": ["Complétude des données de référence", "Alignement avec les métadonnées personnalisées", "Consistance des règles de routage", "Publication des articles Knowledge"],
+            "output": "Rapport de reconciliation avec anomalies et actions correctives",
+            "load_method": "Rapports Salesforce et requêtes SOQL"
+          },
+          "deliverables": ["Rapport de reconciliation des données", "Liste des anomalies et actions correctives"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les données de référence sont chargées et validées sans anomalies critiques",
+            "VERIFIED BY: Elena valide le rapport de reconciliation et les données chargées"
+          ],
+          "test_approach": "Validation de la qualité des données chargées par Elena"
+        }
+      ]
+    }
+  ]
+}

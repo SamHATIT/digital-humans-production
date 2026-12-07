@@ -1,0 +1,1713 @@
+{
+  "phases": [
+    {
+      "id": "ELE3-P1",
+      "name": "Tests d'intégration — Flows de création et de suivi de requête",
+      "tasks": [
+        {
+          "id": "ELE3-001",
+          "name": "Tester le Flow DH_Case_BeforeInsert_Intake (qualification, langue, offre, routage)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_BeforeInsert_Intake",
+            "trigger": "Case before insert",
+            "elements_sequence": [
+              {"type": "Get Records", "label": "Get_Offre_SLA_Setting", "object": "Offer_SLA_Setting__mdt", "filter": "Offer__c = Case.Offre__c"},
+              {"type": "Get Records", "label": "Get_Entitlement", "object": "Entitlement", "filter": "Name = 'Digital·Humans – Référentiel SLA'"},
+              {"type": "Get Records", "label": "Get_BusinessHours", "object": "BusinessHours", "filter": "DeveloperName = 'Support_Standard'"},
+              {"type": "Decision", "label": "Dec_Incident_Bloquant", "condition": "Case.Offre__c = 'DH Enterprise Bloquant'"},
+              {"type": "Assignment", "label": "Asg_Offre_Et_Langue", "field_assignments": ["Case.Offre__c", "Case.Case_Language__c"]},
+              {"type": "Assignment", "label": "Asg_Categorie_Priorite", "field_assignments": ["Case.Category__c", "Case.Routing_Priority__c"]},
+              {"type": "Assignment", "label": "Asg_File_Cible", "field_assignments": ["Case.OwnerId"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_BeforeInsert_IntakeTest", "Coverage > 90% on decision branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test class covers all decision branches including bloquant and non-bloquant offers",
+            "VERIFIED BY: Run apex:test:run in scratch org, verify 100% of Get Records and Decision outcomes executed"
+          ],
+          "test_approach": "Apex unit test with mocked Custom Metadata and BusinessHours"
+        },
+        {
+          "id": "ELE3-002",
+          "name": "Tester le Flow DH_Case_BeforeUpdate_Tracking (statut, SLA, re-routage)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-081", "TASK-083", "TASK-084"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_BeforeUpdate_Tracking",
+            "trigger": "Case before update",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Statut_Manuel", "condition": "Case.Status = 'Manuel'"},
+              {"type": "Decision", "label": "Dec_Passage_Bloquant", "condition": "Case.Offre__c = 'DH Enterprise Bloquant' AND Case.Status = 'Nouveau'"},
+              {"type": "Assignment", "label": "Asg_SLA_Breach_Date", "field_assignments": ["Case.SLA_Breach_Date__c"]},
+              {"type": "Assignment", "label": "Asg_Manually_Rerouted", "field_assignments": ["Case.Manually_Rerouted__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_BeforeUpdate_TrackingTest", "Coverage > 90% on status and SLA branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test covers statut Manuel, passage bloquant, et re-routage manuel",
+            "VERIFIED BY: Run apex:test:run, verify SLA_Breach_Date__c and Manually_Rerouted__c populated correctly"
+          ],
+          "test_approach": "Apex unit test with mocked Entitlement and BusinessHours"
+        },
+        {
+          "id": "ELE3-003",
+          "name": "Tester le Flow DH_Case_AfterInsert_Followup (tâche SLA et IA asynchrone)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-082", "TASK-085", "TASK-086"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterInsert_Followup",
+            "trigger": "Case after insert",
+            "elements_sequence": [
+              {"type": "Create Record", "label": "Create_SLA_Milestone", "object": "CaseMilestone", "field_assignments": ["CaseId", "MilestoneTypeId", "StartDate"]},
+              {"type": "Publish Platform Event", "label": "Publish_DH_AI_Draft_Request", "event": "DH_AI_Draft_Request__e", "field_assignments": ["CaseId", "Case_Language__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_AfterInsert_FollowupTest", "Coverage > 90% on milestone creation and event publish"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies CaseMilestone created and DH_AI_Draft_Request__e published",
+            "VERIFIED BY: Run apex:test:run, verify platform event captured by subscriber"
+          ],
+          "test_approach": "Apex unit test with mocked Entitlement Process and Platform Event"
+        },
+        {
+          "id": "ELE3-004",
+          "name": "Tester le Flow DH_Case_AfterUpdate_SLA_Warning (alerte 80 %)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-083", "TASK-098"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterUpdate_SLA_Warning",
+            "trigger": "Case after update",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Warning_80", "condition": "Case.SLA_Warning_Sent__c = false AND Case.SLA_Remaining_Percentage__c <= 80"},
+              {"type": "Send Custom Notification", "label": "Send_SLA_Warning", "notification_type": "DH_SLA_Alert"},
+              {"type": "Send Email", "label": "Send_SLA_Warning_Email", "template": "DH_SLA_Warning_80"},
+              {"type": "Assignment", "label": "Asg_Warning_Sent", "field_assignments": ["Case.SLA_Warning_Sent__c = true"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_AfterUpdate_SLA_WarningTest", "Coverage > 90% on warning and notification branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies custom notification and email sent at 80% threshold",
+            "VERIFIED BY: Run apex:test:run, verify SLA_Warning_Sent__c set to true"
+          ],
+          "test_approach": "Apex unit test with mocked CustomNotificationType and Email Alert"
+        },
+        {
+          "id": "ELE3-005",
+          "name": "Tester le Flow DH_Case_AfterUpdate_SLA_Breach (escalade 100 %)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-084", "TASK-098"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_AfterUpdate_SLA_Breach",
+            "trigger": "Case after update",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Breach_100", "condition": "Case.SLA_Breached__c = false AND Case.SLA_Remaining_Percentage__c <= 0"},
+              {"type": "Create Record", "label": "Create_SLA_Breach", "object": "SLA_Breach__c", "field_assignments": ["CaseId", "BreachDate"]},
+              {"type": "Assignment", "label": "Asg_Escalade", "field_assignments": ["Case.OwnerId = Support_Escalade queue owner"]},
+              {"type": "Assignment", "label": "Asg_Breached", "field_assignments": ["Case.SLA_Breached__c = true"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_AfterUpdate_SLA_BreachTest", "Coverage > 90% on breach and escalation branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies SLA_Breach__c created and case escalated to Support_Escalade",
+            "VERIFIED BY: Run apex:test:run, verify SLA_Breached__c set to true and owner changed"
+          ],
+          "test_approach": "Apex unit test with mocked Entitlement Process and queue owner"
+        },
+        {
+          "id": "ELE3-006",
+          "name": "Tester le Flow DH_AI_Generate_Draft (génération de proposition IA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-085", "TASK-147", "TASK-154"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Generate_Draft",
+            "trigger": "Platform Event DH_AI_Draft_Request__e",
+            "elements_sequence": [
+              {"type": "Action", "label": "Lire_Offre_Client", "action": "CustomerOfferAction", "parameters": ["CaseId"]},
+              {"type": "Action", "label": "Rechercher_Articles_Knowledge", "action": "KnowledgeSearchAction", "parameters": ["Case.Subject", "Case.Language"]},
+              {"type": "Action", "label": "Rediger_Proposition", "action": "GenAiFunction", "parameters": ["Prompt DH_Draft_Reply", "Knowledge articles", "Offer details"]},
+              {"type": "Action", "label": "Enregistrer_Proposition_Reponse", "action": "ResponseProposalAction", "parameters": ["CaseId", "Proposal text"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_AI_Generate_DraftTest", "Coverage > 90% on GenAiFunction calls"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI proposal generated and saved via ResponseProposalAction",
+            "VERIFIED BY: Run apex:test:run, verify AI_Draft_Status__c updated and proposal stored"
+          ],
+          "test_approach": "Apex unit test with mocked GenAiFunction and KnowledgeSearchAction"
+        },
+        {
+          "id": "ELE3-007",
+          "name": "Tester le Flow DH_AI_Draft_Request_Subscriber (régénération de proposition)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-086", "TASK-089"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Draft_Request_Subscriber",
+            "trigger": "Platform Event DH_AI_Draft_Request__e",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Regenerate", "condition": "Event.Reason = 'Regenerate'"},
+              {"type": "Action", "label": "Call_DH_Regenerate_AI_Proposal", "flow": "DH_Regenerate_AI_Proposal"}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_AI_Draft_Request_SubscriberTest", "Coverage > 90% on regeneration branch"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies regeneration flow called when event reason is Regenerate",
+            "VERIFIED BY: Run apex:test:run, verify DH_Regenerate_AI_Proposal flow executed"
+          ],
+          "test_approach": "Apex unit test with mocked Platform Event"
+        },
+        {
+          "id": "ELE3-008",
+          "name": "Tester le Flow DH_Send_Block_Log_Subscriber (journalisation des blocages)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-087", "TASK-133"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Send_Block_Log_Subscriber",
+            "trigger": "Platform Event DH_Send_Block__e",
+            "elements_sequence": [
+              {"type": "Create Record", "label": "Create_Send_Block_Log", "object": "AI_Send_Block_Log__c", "field_assignments": ["CaseId", "BlockReason", "BlockedBy"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Send_Block_Log_SubscriberTest", "Coverage > 90% on log creation"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI_Send_Block_Log__c record created with block details",
+            "VERIFIED BY: Run apex:test:run, verify log record fields populated"
+          ],
+          "test_approach": "Apex unit test with mocked Platform Event"
+        },
+        {
+          "id": "ELE3-009",
+          "name": "Tester le Flow DH_Validate_AI_Response (validation humaine de réponse IA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-088", "TASK-101", "TASK-102"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Validate_AI_Response",
+            "trigger": "Quick Action Case.DH_Validate_AI_Response",
+            "elements_sequence": [
+              {"type": "Screen", "label": "Validation_Response", "fields": ["AI_Response_Status__c", "AI_Rejection_Reason__c"]},
+              {"type": "Decision", "label": "Dec_Validated", "condition": "AI_Response_Status__c = 'Validated'"},
+              {"type": "Action", "label": "Send_Email_If_Validated", "action": "EmailMessageTrigger", "parameters": ["CaseId", "Proposal text"]},
+              {"type": "Assignment", "label": "Asg_Validated", "field_assignments": ["Case.AI_Response_Status__c = 'Validated'"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Validate_AI_ResponseTest", "Coverage > 90% on validation branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test covers validated and rejected paths with email sending",
+            "VERIFIED BY: Run apex:test:run, verify AI_Response_Status__c and email sent"
+          ],
+          "test_approach": "Apex unit test with mocked Quick Action and EmailMessageTrigger"
+        },
+        {
+          "id": "ELE3-010",
+          "name": "Tester le Flow DH_Regenerate_AI_Proposal (régénération manuelle)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-089", "TASK-154"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Regenerate_AI_Proposal",
+            "trigger": "Quick Action Case.DH_Regenerate_AI_Proposal",
+            "elements_sequence": [
+              {"type": "Action", "label": "Rediger_Proposition", "action": "GenAiFunction", "parameters": ["Prompt DH_Draft_Reply", "Knowledge articles", "Offer details"]},
+              {"type": "Action", "label": "Enregistrer_Proposition_Reponse", "action": "ResponseProposalAction", "parameters": ["CaseId", "Proposal text"]},
+              {"type": "Assignment", "label": "Asg_Regeneration_Count", "field_assignments": ["Case.AI_Draft_Regeneration_Count__c++"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Regenerate_AI_ProposalTest", "Coverage > 90% on regeneration logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies regeneration count incremented and new proposal saved",
+            "VERIFIED BY: Run apex:test:run, verify AI_Draft_Regeneration_Count__c incremented"
+          ],
+          "test_approach": "Apex unit test with mocked GenAiFunction"
+        },
+        {
+          "id": "ELE3-011",
+          "name": "Tester le Flow DH_Summarize_Case (résumé de requête)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-090", "TASK-146"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Summarize_Case",
+            "trigger": "Quick Action Case.DH_Summarize_Case",
+            "elements_sequence": [
+              {"type": "Action", "label": "Generate_Summary", "action": "GenAiFunction", "parameters": ["Prompt DH_Case_Summary", "Case details"]},
+              {"type": "Assignment", "label": "Asg_Summary", "field_assignments": ["Case.AI_Summary__c", "Case.AI_Summary_Date__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Summarize_CaseTest", "Coverage > 90% on summary generation"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI_Summary__c and AI_Summary_Date__c populated",
+            "VERIFIED BY: Run apex:test:run, verify summary text stored"
+          ],
+          "test_approach": "Apex unit test with mocked GenAiFunction"
+        },
+        {
+          "id": "ELE3-012",
+          "name": "Tester le Flow DH_Agent_Get_Case_Context (contexte agent)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-101", "TASK-149"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Get_Case_Context",
+            "trigger": "Autolaunched",
+            "elements_sequence": [
+              {"type": "Get Records", "label": "Get_Case_Details", "object": "Case", "filter": "Id = CaseId"},
+              {"type": "Get Records", "label": "Get_Contact_Details", "object": "Contact", "filter": "Id = Case.ContactId"},
+              {"type": "Assignment", "label": "Asg_Context", "field_assignments": ["Case.AI_Agent_Context__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Agent_Get_Case_ContextTest", "Coverage > 90% on context retrieval"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI_Agent_Context__c populated with case and contact data",
+            "VERIFIED BY: Run apex:test:run, verify context excludes anonymized cases"
+          ],
+          "test_approach": "Apex unit test with mocked Case and Contact records"
+        },
+        {
+          "id": "ELE3-013",
+          "name": "Tester le Flow DH_Agent_Record_Topic (enregistrement de sujet)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-102", "TASK-162"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Record_Topic",
+            "trigger": "Autolaunched",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Topic", "condition": "Agent topic detected"},
+              {"type": "Assignment", "label": "Asg_Topic", "field_assignments": ["Case.AI_Agent_Topic__c", "Case.AI_Previous_Topic__c", "Case.AI_Topic_Transition_Count__c++"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Agent_Record_TopicTest", "Coverage > 90% on topic recording"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI_Agent_Topic__c and transition count updated",
+            "VERIFIED BY: Run apex:test:run, verify topic transition count incremented"
+          ],
+          "test_approach": "Apex unit test with mocked Agent topic detection"
+        },
+        {
+          "id": "ELE3-014",
+          "name": "Tester le Flow DH_AI_Forbidden_Commitment_Escalation (escalade engagement interdit)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-103", "TASK-161"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Forbidden_Commitment_Escalation",
+            "trigger": "Autolaunched",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Forbidden", "condition": "AI_Guardrail_Rule__mdt matched"},
+              {"type": "Create Record", "label": "Create_Guardrail_Violation", "object": "AI_Guardrail_Violation__c", "field_assignments": ["CaseId", "ViolationType", "Details"]},
+              {"type": "Assignment", "label": "Asg_Escalate", "field_assignments": ["Case.OwnerId = Support_Escalade queue owner"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_AI_Forbidden_Commitment_EscalationTest", "Coverage > 90% on escalation branch"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI_Guardrail_Violation__c created and case escalated",
+            "VERIFIED BY: Run apex:test:run, verify violation record and owner change"
+          ],
+          "test_approach": "Apex unit test with mocked Custom Metadata guardrail rules"
+        },
+        {
+          "id": "ELE3-015",
+          "name": "Tester le Flow DH_Prompt_Language_Instruction (instruction de langue du prompt)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-104", "TASK-150"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Prompt_Language_Instruction",
+            "trigger": "Template-Triggered Prompt Flow",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Language", "condition": "Case.Case_Language__c = 'fr' OR 'en_US'"},
+              {"type": "Assignment", "label": "Asg_Language_Instruction", "field_assignments": ["Prompt language instruction"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Prompt_Language_InstructionTest", "Coverage > 90% on language branches"],
+          "validation_criteria": [
+            "DONE WHEN: Test covers FR and EN language instruction paths",
+            "VERIFIED BY: Run apex:test:run, verify correct language instruction applied"
+          ],
+          "test_approach": "Apex unit test with mocked Case language"
+        },
+        {
+          "id": "ELE3-016",
+          "name": "Tester le Flow DH_Link_Contact_Manually (rattachement manuel de contact)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-105"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Link_Contact_Manually",
+            "trigger": "Quick Action Case.DH_Link_Contact",
+            "elements_sequence": [
+              {"type": "Screen", "label": "Select_Contact", "fields": ["Contact"]},
+              {"type": "Decision", "label": "Dec_Contact_Selected", "condition": "Contact selected"},
+              {"type": "Assignment", "label": "Asg_Contact", "field_assignments": ["Case.ContactId = Selected Contact"]},
+              {"type": "Assignment", "label": "Asg_Match_Status", "field_assignments": ["Case.Contact_Match_Status__c = 'Matched']"}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Link_Contact_ManuallyTest", "Coverage > 90% on contact linking"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies Case.ContactId updated and Contact_Match_Status__c set",
+            "VERIFIED BY: Run apex:test:run, verify contact linked to case"
+          ],
+          "test_approach": "Apex unit test with mocked Quick Action and Contact selection"
+        },
+        {
+          "id": "ELE3-017",
+          "name": "Tester le Flow DH_AI_Stuck_Draft_Cleanup (nettoyage des brouillons bloqués)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-106"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Stuck_Draft_Cleanup",
+            "trigger": "Scheduled Flow (daily)",
+            "elements_sequence": [
+              {"type": "Get Records", "label": "Get_Stuck_Drafts", "object": "Case", "filter": "AI_Draft_Status__c = 'Stuck' AND LastModifiedDate < TODAY - 1"},
+              {"type": "Loop", "label": "Loop_Drafts", "collection": "Stuck drafts"},
+              {"type": "Assignment", "label": "Asg_Clear_Draft", "field_assignments": ["Case.AI_Draft_Status__c = 'Cleared'", "Case.AI_Draft_Content__c = null"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_AI_Stuck_Draft_CleanupTest", "Coverage > 90% on cleanup logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies stuck drafts cleared and AI_Draft_Status__c updated",
+            "VERIFIED BY: Run apex:test:run, verify no SOQL in loop and all stuck drafts processed"
+          ],
+          "test_approach": "Apex unit test with mocked Case records"
+        },
+        {
+          "id": "ELE3-018",
+          "name": "Tester le Flow DH_SLA_Milestone_Violation_Action (violation de jalon SLA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-107", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_SLA_Milestone_Violation_Action",
+            "trigger": "Entitlement Process milestone violation",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Violation", "condition": "Milestone not completed within SLA"},
+              {"type": "Assignment", "label": "Asg_Violation", "field_assignments": ["Case.SLA_Milestone_Violated__c = true"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_SLA_Milestone_Violation_ActionTest", "Coverage > 90% on violation detection"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies SLA_Milestone_Violated__c set on milestone breach",
+            "VERIFIED BY: Run apex:test:run, verify violation flag set"
+          ],
+          "test_approach": "Apex unit test with mocked Entitlement Process milestone"
+        },
+        {
+          "id": "ELE3-019",
+          "name": "Tester le Flow DH_SLA_Milestone_Warning_80 (avertissement de jalon 80 %)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-108", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_SLA_Milestone_Warning_80",
+            "trigger": "Entitlement Process milestone warning",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Warning", "condition": "Milestone completion > 80% of SLA time"},
+              {"type": "Assignment", "label": "Asg_Warning", "field_assignments": ["Case.SLA_Warning_Sent__c = true"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_SLA_Milestone_Warning_80Test", "Coverage > 90% on warning logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies warning set at 80% of SLA time",
+            "VERIFIED BY: Run apex:test:run, verify SLA_Warning_Sent__c set to true"
+          ],
+          "test_approach": "Apex unit test with mocked Entitlement Process milestone"
+        },
+        {
+          "id": "ELE3-020",
+          "name": "Tester le Flow DH_Case_Offer_Priority_Assignment (assignment de priorité)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-109", "TASK-013"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_Offer_Priority_Assignment",
+            "trigger": "Case record-triggered",
+            "elements_sequence": [
+              {"type": "Get Records", "label": "Get_Offer_Priority", "object": "Offer_Priority__mdt", "filter": "Offer__c = Case.Offre__c"},
+              {"type": "Assignment", "label": "Asg_Priority", "field_assignments": ["Case.Routing_Priority__c = Offer_Priority__mdt.Priority__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_Case_Offer_Priority_AssignmentTest", "Coverage > 90% on priority assignment"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies Routing_Priority__c set from Offer_Priority__mdt",
+            "VERIFIED BY: Run apex:test:run, verify priority mapping correct per offer"
+          ],
+          "test_approach": "Apex unit test with mocked Custom Metadata"
+        },
+        {
+          "id": "ELE3-021",
+          "name": "Tester le Flow DH_CaseMilestone_Completion_Tracking (suivi de jalon)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-110", "TASK-123],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_CaseMilestone_Completion_Tracking",
+            "trigger": "Case after update",
+            "elements_sequence": [
+              {"type": "Decision", "label": "Dec_Milestone_Completed", "condition": "CaseMilestone.Status = 'Completed'"},
+              {"type": "Action", "label": "Update_SLA_Metrics", "action": "CaseMilestoneCompletionService", "parameters": ["CaseId", "MilestoneTypeId"]},
+              {"type": "Assignment", "label": "Asg_Completion_Date", "field_assignments": ["Case.First_Response_Date__c", "Case.First_Response_Time_Hours__c"]}
+            ],
+            "fault_path": "Log error in AI_Send_Block_Log__c"
+          },
+          "deliverables": ["Test class DH_CaseMilestone_Completion_TrackingTest", "Coverage > 90% on completion tracking"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies CaseMilestoneCompletionService called and metrics updated",
+            "VERIFIED BY: Run apex:test:run, verify First_Response_Date__c and First_Response_Time_Hours__c set"
+          ],
+          "test_approach": "Apex unit test with mocked CaseMilestoneCompletionService"
+        }
+      ]
+    },
+    {
+      "id": "ELE3-P2",
+      "name": "Tests d'intégration — Composants LWC et pages Lightning",
+      "tasks": [
+        {
+          "id": "ELE3-022",
+          "name": "Tester le composant LWC dhAiProposalPanel (panel de proposition IA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-178", "TASK-088", "TASK-089"],
+          "priority": "P1",
+          "implementation_spec": {
+            "component_name": "dhAiProposalPanel",
+            "target": "lightning:recordFlex",
+            "api_properties": [
+              {"name": "recordId", "type": "String", "decorator": "@api"},
+              {"name": "proposalText", "type": "String", "decorator": "@track"},
+              {"name": "isValidated", "type": "Boolean", "decorator": "@track"}
+            ],
+            "wire_adapters": [
+              {"adapter": "lightning:recordFlex", "object": "Case", "fields": ["Id", "AI_Draft_Status__c", "AI_Response_Status__c"]}
+            ],
+            "computed_properties": ["hasProposal", "canValidate"],
+            "html_structure": "Lightning datatable with proposal text, validate/reject buttons, regeneration button",
+            "css_notes": "SLDS styling, responsive layout, error state styling"
+          },
+          "deliverables": ["Jest test suite for dhAiProposalPanel", "Coverage > 80% on component logic"],
+          "validation_criteria": [
+            "DONE WHEN: Jest tests pass for proposal display, validation, and regeneration",
+            "VERIFIED BY: Run jest tests, verify component renders correctly with mock data"
+          ],
+          "test_approach": "Jest unit tests with mocked Apex methods and LWC test utilities"
+        },
+        {
+          "id": "ELE3-023",
+          "name": "Tester le composant LWC dhCaseAlertsBanner (bannière d'alertes)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-179", "TASK-083", "TASK-084"],
+          "priority": "P1",
+          "implementation_spec": {
+            "component_name": "dhCaseAlertsBanner",
+            "target": "lightning:recordFlex",
+            "api_properties": [
+              {"name": "recordId", "type": "String", "decorator": "@api"},
+              {"name": "alerts", "type": "String[]", "decorator": "@track"}
+            ],
+            "wire_adapters": [
+              {"adapter": "lightning:recordFlex", "object": "Case", "fields": ["SLA_Warning_Sent__c", "SLA_Breached__c", "AI_Guardrail_Violation__c"]}
+            ],
+            "computed_properties": ["hasSLAWarning", "hasSLA Breach", "hasGuardrailViolation"],
+            "html_structure": "Lightning banner with alert icons and messages for SLA warning, breach, and guardrail violations",
+            "css_notes": "SLDS banner styling, color-coded alerts (yellow for warning, red for breach)"
+          },
+          "deliverables": ["Jest test suite for dhCaseAlertsBanner", "Coverage > 80% on alert logic"],
+          "validation_criteria": [
+            "DONE WHEN: Jest tests pass for alert display based on case fields",
+            "VERIFIED BY: Run jest tests, verify banner shows correct alerts"
+          ],
+          "test_approach": "Jest unit tests with mocked Apex methods and LWC test utilities"
+        },
+        {
+          "id": "ELE3-024",
+          "name": "Tester le composant LWC dhAiAdoptionTile (tuile d'adoption IA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-180", "TASK-243],
+          "priority": "P2",
+          "implementation_spec": {
+            "component_name": "dhAiAdoptionTile",
+            "target": "lightning:homePage",
+            "api_properties": [
+              {"name": "acceptanceRate", "type": "Number", "decorator": "@wire"},
+              {"name": "proposalCount", "type": "Number", "decorator": "@wire"}
+            ],
+            "wire_adapters": [
+              {"adapter": "lightning:homePage", "object": "Case", "fields": ["AI_Response_Status__c"]}
+            ],
+            "computed_properties": ["acceptancePercentage", "trendIndicator"],
+            "html_structure": "Lightning tile with acceptance rate percentage, trend indicator, and proposal count",
+            "css_notes": "SLDS tile styling, color-coded based on acceptance rate thresholds"
+          },
+          "deliverables": ["Jest test suite for dhAiAdoptionTile", "Coverage > 80% on tile logic"],
+          "validation_criteria": [
+            "DONE WHEN: Jest tests pass for acceptance rate calculation and display",
+            "VERIFIED BY: Run jest tests, verify tile displays correct metrics"
+          ],
+          "test_approach": "Jest unit tests with mocked Apex methods and LWC test utilities"
+        },
+        {
+          "id": "ELE3-025",
+          "name": "Tester la page Lightning DH_Case_Record_Page (page d'enregistrement requête)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-172", "TASK-178", "TASK-179"],
+          "priority": "P1",
+          "implementation_spec": {
+            "page_name": "DH_Case_Record_Page",
+            "type": "Lightning Record Page",
+            "components": [
+              {"name": "dhAiProposalPanel", "region": "Right sidebar"},
+              {"name": "dhCaseAlertsBanner", "region": "Top banner"},
+              {"name": "Knowledge component", "region": "Related list"},
+              {"name": "Files related list", "region": "Related list"},
+              {"name": "SLA Milestone component", "region": "Related list"}
+            ],
+            "fields": ["Case_Number", "Subject", "Status", "Offre__c", "Category__c", "Routing_Priority__c", "AI_Draft_Status__c", "AI_Response_Status__c", "SLA_Warning_Sent__c", "SLA_Breached__c"],
+            "validation_rules": ["Case_VR_Qualification_Required", "Case_VR_Offer_Frozen", "Case_VR_AI_Status_Required_On_Close", "Prevent_Edit_Anonymized_Case"]
+          },
+          "deliverables": ["Test script for DH_Case_Record_Page", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all components render and validation rules fire correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify page layout and validation behavior"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        },
+        {
+          "id": "ELE3-026",
+          "name": "Tester la page Lightning DH_Case_Sales_Record_Page (page commerciale)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-173", "TASK-058],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_name": "DH_Case_Sales_Record_Page",
+            "type": "Lightning Record Page",
+            "components": [
+              {"name": "Case fields", "region": "Main section"},
+              {"name": "Sales team related list", "region": "Related list"},
+              {"name": "Sharing information", "region": "Sidebar"}
+            ],
+            "fields": ["Case_Number", "Subject", "Category__c", "Offre__c", "OwnerId"],
+            "sharing_rules": ["Case_Share_Demande_Commerciale_Sales"]
+          },
+          "deliverables": ["Test script for DH_Case_Sales_Record_Page", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies page renders with correct fields and sharing rules applied",
+            "VERIFIED BY: Execute test script in sandbox, verify page layout and sharing behavior"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        },
+        {
+          "id": "ELE3-027",
+          "name": "Tester la page Lightning DH_Case_Routing_Rule_Record_Page (page de règle de routage)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-174", "TASK-008],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_name": "DH_Case_Routing_Rule_Record_Page",
+            "type": "Lightning Record Page",
+            "components": [
+              {"name": "Rule fields", "region": "Main section"},
+              {"name": "Keyword variants related list", "region": "Related list"},
+              {"name": "Priority order", "region": "Sidebar"}
+            ],
+            "fields": ["Name", "Keyword__c", "Priority_Order__c", "Applicable_Offer__c", "File_Cible__c"],
+            "objects": ["Case_Routing_Rule__c"]
+          },
+          "deliverables": ["Test script for DH_Case_Routing_Rule_Record_Page", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies page renders with routing rule fields and variants",
+            "VERIFIED BY: Execute test script in sandbox, verify page layout and field visibility"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        },
+        {
+          "id": "ELE3-028",
+          "name": "Tester la page Lightning DH_Knowledge_Record_Page (page d'article Knowledge)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-175", "TASK-024],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_name": "DH_Knowledge_Record_Page",
+            "type": "Lightning Record Page",
+            "components": [
+              {"name": "Article fields", "region": "Main section"},
+              {"name": "Validation rule status", "region": "Sidebar"},
+              {"name": "Language selector", "region": "Top bar"}
+            ],
+            "fields": ["Title", "Content__c", "Theme__c", "Language__c", "Status"],
+            "validation_rules": ["Knowledge Theme__c / Content__c validation rule"]
+          },
+          "deliverables": ["Test script for DH_Knowledge_Record_Page", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies page renders with article fields and validation rules",
+            "VERIFIED BY: Execute test script in sandbox, verify page layout and validation behavior"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        },
+        {
+          "id": "ELE3-029",
+          "name": "Tester la page Lightning DH_AI_Guardrail_Violation_Record_Page (page de violation)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-176", "TASK-010],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_name": "DH_AI_Guardrail_Violation_Record_Page",
+            "type": "Lightning Record Page",
+            "components": [
+              {"name": "Violation fields", "region": "Main section"},
+              {"name": "Case reference", "region": "Related list"},
+              {"name": "Escalation status", "region": "Sidebar"}
+            ],
+            "fields": ["Name", "CaseId", "ViolationType__c", "Details__c", "CreatedDate"],
+            "objects": ["AI_Guardrail_Violation__c"]
+          },
+          "deliverables": ["Test script for DH_AI_Guardrail_Violation_Record_Page", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies page renders with violation fields and case reference",
+            "VERIFIED BY: Execute test script in sandbox, verify page layout and field visibility"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        },
+        {
+          "id": "ELE3-030",
+          "name": "Tester la page Lightning DH_Support_Home (page d'accueil support)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-177", "TASK-183, "TASK-184, "TASK-185],
+          "priority": "P2",
+          "implementation_spec": {
+            "page_name": "DH_Support_Home",
+            "type": "Lightning Home Page",
+            "components": [
+              {"name": "Open cases by queue and offer report", "region": "Left column"},
+              {"name": "SLA performance report", "region": "Center column"},
+              {"name": "Average first response time report", "region": "Right column"},
+              {"name": "Cases to link list view", "region": "Bottom section"}
+            ],
+            "reports": ["DH_Open_Cases_By_Queue_Offer", "DH_SLA_Performance_By_Offer", "DH_Avg_First_Response_Time"],
+            "list_views": ["Requêtes à rattacher"]
+          },
+          "deliverables": ["Test script for DH_Support_Home", "Coverage > 90% on page interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all reports and list views render correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify dashboard components display data"
+          ],
+          "test_approach": "Selenium or Playwright test script for page interactions"
+        }
+      ]
+    },
+    {
+      "id": "ELE3-P3",
+      "name": "Tests d'intégration — Rapports et tableaux de bord",
+      "tasks": [
+        {
+          "id": "ELE3-031",
+          "name": "Tester le rapport DH_Open_Cases_By_Queue_Offer",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-183, "TASK-070, "TASK-071, "TASK-072, "TASK-073, "TASK-074, "TASK-075],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Open_Cases_By_Queue_Offer",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["Queue", "Offer"],
+            "filters": ["Status != Closed"],
+            "charts": ["Bar chart by queue", "Pie chart by offer"]
+          },
+          "deliverables": ["Test script for DH_Open_Cases_By_Queue_Offer", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct case counts by queue and offer",
+            "VERIFIED BY: Execute test script in sandbox, verify report data matches expected counts"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-032",
+          "name": "Tester le rapport DH_SLA_Performance_By_Offer",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-184, "TASK-123, "TASK-098],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_SLA_Performance_By_Offer",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["Offer"],
+            "filters": ["Status = Closed"],
+            "charts": ["Line chart SLA met over time", "Bar chart SLA met by offer"]
+          },
+          "deliverables": ["Test script for DH_SLA_Performance_By_Offer", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct SLA performance metrics by offer",
+            "VERIFIED BY: Execute test script in sandbox, verify SLA_Met__c and First_Response_Time_Hours__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-033",
+          "name": "Tester le rapport DH_Avg_First_Response_Time",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-185, "TASK-123, "TASK-098],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Avg_First_Response_Time",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["Status = Closed"],
+            "charts": ["Single value average first response time"]
+          },
+          "deliverables": ["Test script for DH_Avg_First_Response_Time", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct average first response time",
+            "VERIFIED BY: Execute test script in sandbox, verify First_Response_Time_Hours__c average calculation"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-034",
+          "name": "Tester le rapport DH_Cases_By_Category_30D",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-186, "TASK-002, "TASK-003],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Cases_By_Category_30D",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["Category"],
+            "filters": ["CreatedDate >= LAST_N_DAYS:30"],
+            "charts": ["Bar chart by category"]
+          },
+          "deliverables": ["Test script for DH_Cases_By_Category_30D", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct case counts by category for last 30 days",
+            "VERIFIED BY: Execute test script in sandbox, verify Category__c grouping and date filter"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-035",
+          "name": "Tester le rapport DH_AI_Acceptance_Rate",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-187, "TASK-088, "TASK-089],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Acceptance_Rate",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["AI_Response_Status__c != null"],
+            "charts": ["Single value acceptance rate percentage"]
+          },
+          "deliverables": ["Test script for DH_AI_Acceptance_Rate", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct AI acceptance rate",
+            "VERIFIED BY: Execute test script in sandbox, verify AI_Response_Status__c = 'Validated' count"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-036",
+          "name": "Tester le rapport DH_Routing_Accuracy",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-188, "TASK-008, "TASK-079],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_Routing_Accuracy",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["Manually_Rerouted__c = false OR Routing_Error__c = null"],
+            "charts": ["Single value routing accuracy percentage"]
+          },
+          "deliverables": ["Test script for DH_Routing_Accuracy", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct routing accuracy percentage",
+            "VERIFIED BY: Execute test script in sandbox, verify Manually_Rerouted__c and Routing_Error__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-037",
+          "name": "Tester le rapport DH_Cases_To_Link",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-189, "TASK-002, "TASK-003],
+          "priority": "P2",
+          "implementation_spec": {
+            "report_name": "DH_Cases_To_Link",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["Contact_Match_Status__c = 'Unmatched' OR ContactId = null"],
+            "charts": ["List of cases needing contact linking"]
+          },
+          "deliverables": ["Test script for DH_Cases_To_Link", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns cases needing contact linking",
+            "VERIFIED BY: Execute test script in sandbox, verify Contact_Match_Status__c and ContactId filters"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-038",
+          "name": "Tester le rapport DH_SLA_Breaches_By_Offer_Queue",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-190, "TASK-084, "TASK-070, "TASK-071, "TASK-072, "TASK-073, "TASK-074, "TASK-075],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_SLA_Breaches_By_Offer_Queue",
+            "type": "Custom Report",
+            "object": "SLA_Breach__c",
+            "grouping": ["Offer", "Queue"],
+            "filters": ["None"],
+            "charts": ["Bar chart by offer and queue"]
+          },
+          "deliverables": ["Test script for DH_SLA_Breaches_By_Offer_Queue", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct SLA breach counts by offer and queue",
+            "VERIFIED BY: Execute test script in sandbox, verify SLA_Breach__c data grouped correctly"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-039",
+          "name": "Tester le rapport DH_AI_Classification_Accuracy",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-191, "TASK-021, "TASK-130],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Classification_Accuracy",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["AI_Classification_Overridden__c = false"],
+            "charts": ["Single value classification accuracy percentage"]
+          },
+          "deliverables": ["Test script for DH_AI_Classification_Accuracy", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns correct AI classification accuracy",
+            "VERIFIED BY: Execute test script in sandbox, verify AI_Classification_Overridden__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-040",
+          "name": "Tester le rapport DH_AI_Guardrail_Violations",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-192, "TASK-010, "TASK-103],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Guardrail_Violations",
+            "type": "Custom Report",
+            "object": "AI_Guardrail_Violation__c",
+            "grouping": ["None"],
+            "filters": ["None"],
+            "charts": ["List of guardrail violations"]
+          },
+          "deliverables": ["Test script for DH_AI_Guardrail_Violations", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns all AI guardrail violations",
+            "VERIFIED BY: Execute test script in sandbox, verify AI_Guardrail_Violation__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-041",
+          "name": "Tester le rapport DH_AI_Send_Blocks",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-193, "TASK-009, "TASK-133],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_AI_Send_Blocks",
+            "type": "Custom Report",
+            "object": "AI_Send_Block_Log__c",
+            "grouping": ["None"],
+            "filters": ["None"],
+            "charts": ["List of send blocks"]
+          },
+          "deliverables": ["Test script for DH_AI_Send_Blocks", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns all AI send blocks",
+            "VERIFIED BY: Execute test script in sandbox, verify AI_Send_Block_Log__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-042",
+          "name": "Tester le rapport DH_GDPR_Anonymization_Log",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-194, "TASK-011, "TASK-143, "TASK-144],
+          "priority": "P1",
+          "implementation_spec": {
+            "report_name": "DH_GDPR_Anonymization_Log",
+            "type": "Custom Report",
+            "object": "GDPR_Anonymization_Log__c",
+            "grouping": ["None"],
+            "filters": ["None"],
+            "charts": ["List of anonymization records"]
+          },
+          "deliverables": ["Test script for DH_GDPR_Anonymization_Log", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns all GDPR anonymization records",
+            "VERIFIED BY: Execute test script in sandbox, verify GDPR_Anonymization_Log__c data"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-043",
+          "name": "Tester le rapport DH_Sales_Requests_Open",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-195, "TASK-058, "TASK-074],
+          "priority": "P2",
+          "implementation_spec": {
+            "report_name": "DH_Sales_Requests_Open",
+            "type": "Custom Report",
+            "object": "Case",
+            "grouping": ["None"],
+            "filters": ["Category__c = 'Demande commerciale' AND Status != Closed"],
+            "charts": ["List of open sales requests"]
+          },
+          "deliverables": ["Test script for DH_Sales_Requests_Open", "Coverage > 90% on report data"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies report returns open sales requests",
+            "VERIFIED BY: Execute test script in sandbox, verify Category__c and Status filters"
+          ],
+          "test_approach": "Selenium or Playwright test script for report execution"
+        },
+        {
+          "id": "ELE3-044",
+          "name": "Tester le tableau de bord DH_Support_Dashboard",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-196, "TASK-183, "TASK-184, "TASK-185, "TASK-186, "TASK-187, "TASK-188],
+          "priority": "P1",
+          "implementation_spec": {
+            "dashboard_name": "DH_Support_Dashboard",
+            "type": "Lightning Dashboard",
+            "components": [
+              {"name": "DH_Open_Cases_By_Queue_Offer report", "region": "Top left"},
+              {"name": "DH_SLA_Performance_By_Offer report", "region": "Top right"},
+              {"name": "DH_Avg_First_Response_Time report", "region": "Bottom left"},
+              {"name": "DH_Cases_By_Category_30D report", "region": "Bottom right"},
+              {"name": "DH_AI_Acceptance_Rate report", "region": "Bottom center"},
+              {"name": "DH_Routing_Accuracy report", "region": "Bottom right"}
+            ]
+          },
+          "deliverables": ["Test script for DH_Support_Dashboard", "Coverage > 90% on dashboard interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all dashboard components render and display data",
+            "VERIFIED BY: Execute test script in sandbox, verify dashboard layout and data display"
+          ],
+          "test_approach": "Selenium or Playwright test script for dashboard interactions"
+        },
+        {
+          "id": "ELE3-045",
+          "name": "Tester le tableau de bord DH_AI_Compliance_Dashboard",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-197, "TASK-192, "TASK-193, "TASK-194],
+          "priority": "P1",
+          "implementation_spec": {
+            "dashboard_name": "DH_AI_Compliance_Dashboard",
+            "type": "Lightning Dashboard",
+            "components": [
+              {"name": "DH_AI_Guardrail_Violations report", "region": "Top left"},
+              {"name": "DH_AI_Send_Blocks report", "region": "Top right"},
+              {"name": "DH_GDPR_Anonymization_Log report", "region": "Bottom left"},
+              {"name": "DH_AI_Classification_Accuracy report", "region": "Bottom right"}
+            ]
+          },
+          "deliverables": ["Test script for DH_AI_Compliance_Dashboard", "Coverage > 90% on dashboard interactions"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all dashboard components render and display data",
+            "VERIFIED BY: Execute test script in sandbox, verify dashboard layout and data display"
+          ],
+          "test_approach": "Selenium or Playwright test script for dashboard interactions"
+        }
+      ]
+    },
+    {
+      "id": "ELE3-P4",
+      "name": "Tests d'intégration — Agentforce Agent DH_Support_Agent",
+      "tasks": [
+        {
+          "id": "ELE3-046",
+          "name": "Tester l'Agentforce Agent DH_Support_Agent (script et sujets)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 3,
+          "dependencies": ["TASK-157, "TASK-167, "TASK-163, "TASK-164, "TASK-165, "TASK-166],
+          "priority": "P1",
+          "implementation_spec": {
+            "agent_name": "DH_Support_Agent",
+            "type": "Agentforce Agent",
+            "script_elements": [
+              {"name": "Entry block", "description": "4 sujets déclarés"},
+              {"name": "Topic DH_Topic_Facturation", "action": "GenAiFunction Lire_Offre_Client"},
+              {"name": "Topic DH_Topic_Incident_Technique", "action": "GenAiFunction Rechercher_Articles_Knowledge"},
+              {"name": "Topic DH_Topic_Question_Produit", "action": "GenAiFunction Rechercher_Articles_Knowledge"},
+              {"name": "Topic DH_Topic_Demande_Commerciale", "action": "GenAiFunction Lire_Offre_Client"}
+            ],
+            "guardrails": ["AIGuardrailValidator fail-closed", "No refund/discount/commitment actions"],
+            "test_definition": "DH_Support_Agent_Tests (AiEvaluationDefinition)"
+          },
+          "deliverables": ["AiEvaluationDefinition DH_Support_Agent_Tests", "Test results with >95% pass rate"],
+          "validation_criteria": [
+            "DONE WHEN: Agent tests pass for all 4 topics with guardrail compliance",
+            "VERIFIED BY: Run Agentforce Testing Center, verify all test scenarios pass"
+          ],
+          "test_approach": "Agentforce Testing Center with AiEvaluationDefinition"
+        },
+        {
+          "id": "ELE3-047",
+          "name": "Tester les actions GenAiFunction de l'agent (Lire_Offre_Client, Rechercher_Articles_Knowledge, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-151, "TASK-152, "TASK-153, "TASK-154, "TASK-160, "TASK-161, "TASK-162],
+          "priority": "P1",
+          "implementation_spec": {
+            "actions": [
+              {"name": "Lire_Offre_Client", "class": "CustomerOfferAction", "type": "InvocableMethod"},
+              {"name": "Rechercher_Articles_Knowledge", "class": "KnowledgeSearchAction", "type": "InvocableMethod"},
+              {"name": "Rediger_Proposition", "class": "GenAiFunction", "type": "GenAiFunction"},
+              {"name": "Enregistrer_Proposition_Reponse", "class": "ResponseProposalAction", "type": "InvocableMethod"},
+              {"name": "Escalader_Engagement_Interdit", "class": "GenAiFunction", "type": "GenAiFunction"},
+              {"name": "Enregistrer_Sujet_Actif", "class": "GenAiFunction", "type": "GenAiFunction"}
+            ],
+            "test_scenarios": ["Valid input", "Invalid input", "Null parameters", "Error handling"]
+          },
+          "deliverables": ["Test classes for all GenAiFunction actions", "Coverage > 90% on action logic"],
+          "validation_criteria": [
+            "DONE WHEN: All GenAiFunction actions tested with valid and invalid inputs",
+            "VERIFIED BY: Run apex:test:run, verify all action test scenarios pass"
+          ],
+          "test_approach": "Apex unit tests with mocked dependencies"
+        },
+        {
+          "id": "ELE3-048",
+          "name": "Tester les GenAiPlugin de sujets (4 sujets)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-163, "TASK-164, "TASK-165, "TASK-166],
+          "priority": "P2",
+          "implementation_spec": {
+            "plugins": [
+              {"name": "DH_Topic_Facturation", "type": "GenAiPlugin"},
+              {"name": "DH_Topic_Incident_Technique", "type": "GenAiPlugin"},
+              {"name": "DH_Topic_Question_Produit", "type": "GenAiPlugin"},
+              {"name": "DH_Topic_Demande_Commerciale", "type": "GenAiPlugin"}
+            ],
+            "test_scenarios": ["Topic activation", "Topic deactivation", "Action routing"]
+          },
+          "deliverables": ["Test script for GenAiPlugin topics", "Coverage > 90% on topic logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all 4 topics activate and route correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify topic activation and action routing"
+          ],
+          "test_approach": "Selenium or Playwright test script for topic interactions"
+        },
+        {
+          "id": "ELE3-049",
+          "name": "Tester l'AiEvaluationDefinition DH_Support_Agent_Tests (Testing Center)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-159, "TASK-168, "TASK-046],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_definition": "DH_Support_Agent_Tests",
+            "type": "AiEvaluationDefinition",
+            "test_scenarios": [
+              {"name": "Topic Facturation", "expected_action": "Lire_Offre_Client"},
+              {"name": "Topic Incident Technique", "expected_action": "Rechercher_Articles_Knowledge"},
+              {"name": "Topic Question Produit", "expected_action": "Rechercher_Articles_Knowledge"},
+              {"name": "Topic Demande Commerciale", "expected_action": "Lire_Offre_Client"},
+              {"name": "Guardrail violation", "expected_action": "Escalader_Engagement_Interdit"},
+              {"name": "Forbidden commitment", "expected_action": "Escalade to Support_Escalade"}
+            ],
+            "pass_criteria": "100% of scenarios pass with correct actions"
+          },
+          "deliverables": ["AiEvaluationDefinition DH_Support_Agent_Tests", "Test results with 100% pass rate"],
+          "validation_criteria": [
+            "DONE WHEN: All Agentforce test scenarios pass with correct actions",
+            "VERIFIED BY: Run Agentforce Testing Center, verify all test scenarios pass"
+          ],
+          "test_approach": "Agentforce Testing Center with AiEvaluationDefinition"
+        },
+        {
+          "id": "ELE3-050",
+          "name": "Tester l'activation conditionnée de l'agent (release gate)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-169, "TASK-046],
+          "priority": "P1",
+          "implementation_spec": {
+            "activation_criteria": [
+              "DH_Support_Agent_Tests pass with 100% success rate",
+              "AIGuardrailValidator tests pass with 100% success rate",
+              "No guardrail violations in test data"
+            ],
+            "release_gate": "Agent activation blocked if any test fails"
+          },
+          "deliverables": ["Test script for agent activation gate", "Coverage > 90% on activation logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies agent activation blocked on test failure",
+            "VERIFIED BY: Execute test script in sandbox, verify activation gate behavior"
+          ],
+          "test_approach": "Selenium or Playwright test script for activation gate"
+        }
+      ]
+    },
+    {
+      "id": "ELE3-P5",
+      "name": "Tests d'intégration — Anonymisation RGPD et sécurité",
+      "tasks": [
+        {
+          "id": "ELE3-051",
+          "name": "Tester l'intégration RGPD — CaseAnonymizationBatch et CaseAnonymizationScheduler",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-143, "TASK-144, "TASK-011, "TASK-034],
+          "priority": "P1",
+          "implementation_spec": {
+            "batch_class": "CaseAnonymizationBatch",
+            "scheduler_class": "CaseAnonymizationScheduler",
+            "objects": ["GDPR_Anonymization_Log__c", "Case", "EmailMessage", "CaseComment", "ContentDocumentLink"],
+            "test_scenarios": [
+              {"name": "Batch execution with 100 cases", "expected": "All cases anonymized correctly"},
+              {"name": "ContentDocumentLink check before deletion", "expected": "Shared files not deleted"},
+              {"name": "Bypass_GDPR_Validation permission", "expected": "Batch runs with bypass permission"},
+              {"name": "Recycle bin emptying", "expected": "Recycle bin emptied after 15 days"}
+            ],
+            "governor_considerations": ["Batch size 100", "allOrNone = false", "Database.emptyRecycleBin in finish"]
+          },
+          "deliverables": ["Test classes for CaseAnonymizationBatch and CaseAnonymizationScheduler", "Coverage > 90% on batch logic"],
+          "validation_criteria": [
+            "DONE WHEN: All RGPD anonymization test scenarios pass",
+            "VERIFIED BY: Run apex:test:run, verify batch execution and log creation"
+          ],
+          "test_approach": "Apex unit tests with Test.setCreatedDate for ClosedDate"
+        },
+        {
+          "id": "ELE3-052",
+          "name": "Tester la règle de validation Prevent_Edit_Anonymized_Case et Custom Permission Bypass_GDPR_Validation",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-093, "TASK-034, "TASK-048],
+          "priority": "P1",
+          "implementation_spec": {
+            "rule_name": "Prevent_Edit_Anonymized_Case",
+            "object": "Case",
+            "formula": "AND(IsAnonymized__c = true, NOT($User.CustomPermissions.Bypass_GDPR_Validation__c))",
+            "error_message": "Impossible de modifier une requête anonymisée sans permission Bypass_GDPR_Validation",
+            "custom_permission": "Bypass_GDPR_Validation",
+            "test_scenarios": ["Edit attempt without bypass", "Edit attempt with bypass", "Non-anonymized case edit"]
+          },
+          "deliverables": ["Test class for Prevent_Edit_Anonymized_Case", "Coverage > 90% on validation rule"],
+          "validation_criteria": [
+            "DONE WHEN: Test covers all validation rule scenarios with and without bypass",
+            "VERIFIED BY: Run apex:test:run, verify validation rule blocks and allows correctly"
+          ],
+          "test_approach": "Apex unit test with mocked Custom Permission"
+        },
+        {
+          "id": "ELE3-053",
+          "name": "Tester la sécurité et les permissions (profils, permission sets, groupes publics)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-027, "TASK-028, "TASK-029, "TASK-030, "TASK-031, "TASK-032, "TASK-033, "TASK-034, "TASK-035, "TASK-036, "TASK-037, "TASK-038, "TASK-039, "TASK-040, "TASK-041, "TASK-042, "TASK-043, "TASK-044, "TASK-045, "TASK-046, "TASK-047, "TASK-048, "TASK-049, "TASK-050, "TASK-051, "TASK-052, "TASK-053, "TASK-054, "TASK-055, "TASK-056, "TASK-057, "TASK-058, "TASK-059, "TASK-060, "TASK-061, "TASK-062, "TASK-063, "TASK-064],
+          "priority": "P1",
+          "implementation_spec": {
+            "roles": ["DH_Responsable_Support", "DH_Agent_Support"],
+            "groups": ["Support_Team", "Support_Managers", "Sales_Team"],
+            "profiles": ["DH Support Utilisateur", "DH Integration Utilisateur"],
+            "custom_permissions": ["Bypass_GDPR_Validation", "Bypass_Offer_Freeze", "Bypass_Lead_Qualification_Lock", "Validate_AI_Response", "Bypass_Case_Validation", "DH_Bypass_Case_Validation", "DH_Agentforce_Agent_User", "DH_Automation_User"],
+            "permission_sets": ["DH_Support_Agent", "DH_Support_Manager", "DH_Knowledge_Reader", "DH_Knowledge_Author", "DH_Sales_Case_Reader", "DH_Agentforce_Support_Agent", "DH_GDPR_Batch_Runner", "DH_Lead_Qualification_Bypass", "DH_Email_To_Case_Context", "DH_Bypass_Case_Validation", "DH_Agentforce_Admin"],
+            "permission_set_groups": ["DH_PSG_Support_Agent", "DH_PSG_Support_Manager", "DH_PSG_Sales_Reader", "DH_PSG_Support_Admin"],
+            "sharing_rules": ["Case_Share_Demande_Commerciale_Sales", "Case_Share_Support_Team_Collaboration", "Case_Share_Escalation_Queue_Managers", "Guardrail_Violation_Share_Managers", "Guardrail_Violation_Share_Support_Read", "GDPR_Log_Share_Managers", "Send_Block_Log_Share_Managers"],
+            "test_scenarios": ["Agent can access support cases", "Manager can escalate cases", "Sales can access commercial requests", "GDPR batch runner can anonymize cases", "Knowledge author can edit articles"]
+          },
+          "deliverables": ["Test script for security and permissions", "Coverage > 90% on security matrix"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all profiles, permission sets, and sharing rules work correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify access levels and permissions"
+          ],
+          "test_approach": "Selenium or Playwright test script for security testing"
+        },
+        {
+          "id": "ELE3-054",
+          "name": "Tester la conformité IA (guardrail violations, send blocks, classification accuracy)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-103, "TASK-161, "TASK-127, "TASK-128, "TASK-130, "TASK-010, "TASK-009, "TASK-131],
+          "priority": "P1",
+          "implementation_spec": {
+            "components": [
+              {"name": "AIGuardrailValidator", "class": "AIGuardrailValidator", "type": "Apex service"},
+              {"name": "AIProposalHashAction", "class": "AIProposalHashAction", "type": "InvocableMethod"},
+              {"name": "CaseClassificationAction", "class": "CaseClassificationAction", "type": "InvocableMethod"},
+              {"name": "AI_Guardrail_Violation__c", "type": "Custom Object"},
+              {"name": "AI_Send_Block_Log__c", "type": "Custom Object"}
+            ],
+            "test_scenarios": [
+              {"name": "Forbidden commitment detected", "expected": "Guardrail violation created"},
+              {"name": "Send block logged", "expected": "Send block log created"},
+              {"name": "Classification accuracy calculated", "expected": "Accuracy percentage correct"},
+              {"name": "Guardrail validator fail-closed", "expected": "Blocked on forbidden content"}
+            ],
+            "governor_considerations": ["Fail-closed behavior", "Immediate publish for logging"]
+          },
+          "deliverables": ["Test classes for AI compliance components", "Coverage > 90% on compliance logic"],
+          "validation_criteria": [
+            "DONE WHEN: All AI compliance test scenarios pass with correct behavior",
+            "VERIFIED BY: Run apex:test:run, verify guardrail violations and send blocks logged"
+          ],
+          "test_approach": "Apex unit tests with mocked dependencies"
+        },
+        {
+          "id": "ELE3-055",
+          "name": "Tester l'email-to-case et les pièces jointes (EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-132, "TASK-133, "TASK-135, "TASK-136, "TASK-138, "TASK-139, "TASK-067, "TASK-068, "TASK-069, "TASK-003, "TASK-004],
+          "priority": "P1",
+          "implementation_spec": {
+            "triggers": [
+              {"name": "EmailMessageTrigger", "object": "EmailMessage", "events": ["before insert", "after insert"]},
+              {"name": "CaseCommentTrigger", "object": "CaseComment", "events": ["after insert"]},
+              {"name": "ContentDocumentLinkTrigger", "object": "ContentDocumentLink", "events": ["after insert"]}
+            ],
+            "handlers": ["EmailMessageTriggerHandler", "CaseCommentTriggerHandler", "ContentDocumentLinkTriggerHandler"],
+            "test_scenarios": [
+              {"name": "Incoming email creates case", "expected": "Case created with email details"},
+              {"name": "Outgoing email blocked", "expected": "Send block logged and email not sent"},
+              {"name": "Case comment creates follow-up", "expected": "Case updated with comment"},
+              {"name": "Attachment linked to case", "expected": "ContentDocumentLink created"},
+              {"name": "Duplicate attachment detection", "expected": "Duplicate not created"},
+              {"name": "Email threading", "expected": "Email linked to existing case"}
+            ],
+            "governor_considerations": ["Fail-closed on outgoing emails", "Automated Process exemption", "Custom Permission for agent user"]
+          },
+          "deliverables": ["Test classes for all email and attachment triggers", "Coverage > 90% on trigger logic"],
+          "validation_criteria": [
+            "DONE WHEN: All email-to-case and attachment test scenarios pass",
+            "VERIFIED BY: Run apex:test:run, verify trigger behavior and handler execution"
+          ],
+          "test_approach": "Apex unit tests with mocked EmailMessage, CaseComment, and ContentDocumentLink"
+        },
+        {
+          "id": "ELE3-056",
+          "name": "Tester le routage et les files (Omni-Channel, files Case, règles d'assignation)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-070, "TASK-071, "TASK-072, "TASK-073, "TASK-074, "TASK-075, "TASK-079, "TASK-080, "TASK-081, "TASK-082],
+          "priority": "P1",
+          "implementation_spec": {
+            "queues": ["Support_Facturation", "Support_Incident_Technique", "Support_Question_Produit", "Support_Demande_Commerciale", "Support_General", "Support_Escalade"],
+            "groups": ["Support_Team", "Support_Managers"],
+            "routing_config": "DH_Case_Routing (capacité 5)",
+            "supervisor": "Omni-Channel Supervisor",
+            "assignment_rules": "Inactive",
+            "test_scenarios": [
+              {"name": "Case routed to correct queue based on category", "expected": "Case assigned to correct queue"},
+              {"name": "Support_Escalade not in Omni-Channel", "expected": "Escalade queue not in Omni-Channel"},
+              {"name": "Routing priority not used natively", "expected": "Priority used for list view sorting only"},
+              {"name": "Assignment rules inactive", "expected": "Flow calculates owner, not assignment rules"}
+            ],
+            "fields": ["Routing_Priority__c", "Manually_Rerouted__c", "Routing_Error__c"]
+          },
+          "deliverables": ["Test script for routing and queues", "Coverage > 90% on routing logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all queues configured and routing works correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify case routing and queue assignment"
+          ],
+          "test_approach": "Selenium or Playwright test script for routing testing"
+        },
+        {
+          "id": "ELE3-057",
+          "name": "Tester les heures ouvrées et les jours fériés (BusinessHours, Holidays)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-010, "TASK-012, "TASK-013, "TASK-014, "TASK-015, "TASK-016, "TASK-017, "TASK-018, "TASK-019, "TASK-020, "TASK-021, "TASK-022, "TASK-023, "TASK-024, "TASK-025, "TASK-026, "TASK-027, "TASK-028, "TASK-029, "TASK-030, "TASK-031, "TASK-032, "TASK-033, "TASK-034, "TASK-035, "TASK-036, "TASK-037, "TASK-038, "TASK-039, "TASK-040, "TASK-041, "TASK-042, "TASK-043, "TASK-044, "TASK-045, "TASK-046, "TASK-047, "TASK-048, "TASK-049, "TASK-050, "TASK-051, "TASK-052, "TASK-053, "TASK-054, "TASK-055, "TASK-056, "TASK-057, "TASK-058, "TASK-059, "TASK-060, "TASK-061, "TASK-062, "TASK-063, "TASK-064],
+          "priority": "P1",
+          "implementation_spec": {
+            "business_hours": ["Support Standard (lun-ven 09h-18h, Europe/Paris)", "Support 24/7"],
+            "holidays": ["1er janv.", "1er mai", "8 mai", "14 juil.", "15 août", "1er nov.", "11 nov.", "25 déc.", "lundi de Pâques", "Ascension", "lundi de Pentecôte"],
+            "holiday_type": ["Fixes récurrents", "Mobiles"],
+            "associated_business_hours": "Support Standard",
+            "test_scenarios": [
+              {"name": "SLA calculation with Support Standard hours", "expected": "SLA calculated correctly with business hours"},
+              {"name": "SLA calculation with Support 24/7 hours", "expected": "SLA calculated correctly with 24/7 hours"},
+              {"name": "Holiday exclusion from SLA calculation", "expected": "Holidays excluded from SLA time"},
+              {"name": "Mobile holiday annual update", "expected": "Mobile holidays updated annually"}
+            ],
+            "fields": ["BusinessHoursId", "SLA_Breach_Date__c", "SLA_Warning_Sent__c", "SLA_Breached__c"]
+          },
+          "deliverables": ["Test script for business hours and holidays", "Coverage > 90% on SLA calculation"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies SLA calculation with business hours and holidays",
+            "VERIFIED BY: Execute test script in sandbox, verify SLA dates calculated correctly"
+          ],
+          "test_approach": "Selenium or Playwright test script for SLA calculation testing"
+        },
+        {
+          "id": "ELE3-058",
+          "name": "Tester les modèles d'email et les alertes (Lightning templates, Email Alert)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-029, "TASK-076, "TASK-077, "TASK-078, "TASK-098, "TASK-010, "TASK-011, "TASK-012, "TASK-013, "TASK-014, "TASK-015, "TASK-016, "TASK-017, "TASK-018, "TASK-019, "TASK-020, "TASK-021, "TASK-022, "TASK-023, "TASK-024, "TASK-025, "TASK-026, "TASK-027, "TASK-028, "TASK-029, "TASK-030, "TASK-031, "TASK-032, "TASK-033, "TASK-034, "TASK-035, "TASK-036, "TASK-037, "TASK-038, "TASK-039, "TASK-040, "TASK-041, "TASK-042, "TASK-043, "TASK-044, "TASK-045, "TASK-046, "TASK-047, "TASK-048, "TASK-049, "TASK-050, "TASK-051, "TASK-052, "TASK-053, "TASK-054, "TASK-055, "TASK-056, "TASK-057, "TASK-058, "TASK-059, "TASK-060, "TASK-061, "TASK-062, "TASK-063, "TASK-064],
+          "priority": "P1",
+          "implementation_spec": {
+            "templates": ["DH_Case_Reply_FR", "DH_Case_Reply_EN", "DH_SLA_Warning_FR", "Email Alert Case.DH_SLA_Warning_80"],
+            "notification_types": ["SLA_Warning_Notification", "SLA_Breach_Notification", "DH_SLA_Alert"],
+            "test_scenarios": [
+              {"name": "Email template FR selected for French case", "expected": "DH_Case_Reply_FR used"},
+              {"name": "Email template EN selected for English case", "expected": "DH_Case_Reply_EN used"},
+              {"name": "SLA warning email sent at 80%", "expected": "DH_SLA_Warning_80 email sent"},
+              {"name": "Custom notification sent for SLA events", "expected": "DH_SLA_Alert notification sent"}
+            ],
+            "fields": ["Case_Language__c", "SLA_Warning_Sent__c", "SLA_Breached__c"]
+          },
+          "deliverables": ["Test script for email templates and alerts", "Coverage > 90% on email logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies correct email templates and notifications sent",
+            "VERIFIED BY: Execute test script in sandbox, verify email templates and notifications"
+          ],
+          "test_approach": "Selenium or Playwright test script for email testing"
+        },
+        {
+          "id": "ELE3-059",
+          "name": "Tester les données de référence (règles de routage, articles Knowledge, métadonnées SLA)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-241, "TASK-242, "TASK-243, "TASK-244, "TASK-245, "TASK-246, "TASK-247, "TASK-248, "TASK-008, "TASK-024, "TASK-012, "TASK-013, "TASK-014, "TASK-015, "TASK-016, "TASK-017],
+          "priority": "P1",
+          "implementation_spec": {
+            "data_sets": [
+              {"name": "Case_Routing_Rule__c", "count": "Initial set of rules", "description": "Keywords in lowercase, multiple variants, generic and offer-specific rules"},
+              {"name": "Knowledge articles", "count": "6 priority articles", "languages": ["fr", "en_US"], "status": "Published"},
+              {"name": "Offer_SLA_Setting__mdt", "count": "5 offers", "fields": ["Offre__c", "SlaProcess", "BusinessHours", "StartDate"]},
+              {"name": "Support_Queue_Setting__mdt", "count": "6 queues", "fields": ["Queue__c", "Category__c"]},
+              {"name": "AI_Guardrail_Rule__mdt", "count": "Forbidden commitment patterns", "fields": ["Pattern__c", "Message__c"]},
+              {"name": "Lead_Qualification_Settings__mdt", "count": "Go-live date", "fields": ["GoLiveDate__c"]}
+            ],
+            "test_scenarios": [
+              {"name": "Routing rules loaded correctly", "expected": "All rules active and prioritized"},
+              {"name": "Knowledge articles published in FR and EN", "expected": "Articles available in both languages"},
+              {"name": "SLA settings aligned with offer names", "expected": "Offer names match Offer_SLA_Setting__mdt"},
+              {"name": "Queue mapping correct", "expected": "Queue mapping matches category mapping"}
+            ],
+            "validation_criteria": ["90% routing correct", "50% AI acceptance rate"]
+          },
+          "deliverables": ["Test script for reference data", "Coverage > 90% on data validation"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies all reference data loaded and aligned correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify data integrity and alignment"
+          ],
+          "test_approach": "Selenium or Playwright test script for data validation"
+        },
+        {
+          "id": "ELE3-060",
+          "name": "Tester la charge de 200 requêtes (performance et limites)",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079, "TASK-080, "TASK-081, "TASK-082, "TASK-083, "TASK-084, "TASK-085, "TASK-086, "TASK-087, "TASK-088, "TASK-089, "TASK-090, "TASK-091, "TASK-092, "TASK-093, "TASK-094, "TASK-095, "TASK-096, "TASK-097, "TASK-098, "TASK-099, "TASK-100, "TASK-101, "TASK-102, "TASK-103, "TASK-104, "TASK-105, "TASK-106, "TASK-107, "TASK-108, "TASK-109, "TASK-110, "TASK-111, "TASK-112, "TASK-113, "TASK-114, "TASK-115, "TASK-116, "TASK-117, "TASK-118, "TASK-119, "TASK-120, "TASK-121, "TASK-122, "TASK-123, "TASK-124, "TASK-125, "TASK-126, "TASK-127, "TASK-128, "TASK-129, "TASK-130, "TASK-131, "TASK-132, "TASK-133, "TASK-134, "TASK-135, "TASK-136, "TASK-137, "TASK-138, "TASK-139, "TASK-140, "TASK-141, "TASK-142, "TASK-143, "TASK-144, "TASK-145, "TASK-146, "TASK-147, "TASK-148, "TASK-149, "TASK-150, "TASK-151, "TASK-152, "TASK-153, "TASK-154, "TASK-155, "TASK-156, "TASK-157, "TASK-158, "TASK-159, "TASK-160, "TASK-161, "TASK-162, "TASK-163, "TASK-164, "TASK-165, "TASK-166, "TASK-167, "TASK-168, "TASK-169, "TASK-170, "TASK-171, "TASK-172, "TASK-173, "TASK-174, "TASK-175, "TASK-176, "TASK-177, "TASK-178, "TASK-179, "TASK-180, "TASK-181, "TASK-182, "TASK-183, "TASK-184, "TASK-185, "TASK-186, "TASK-187, "TASK-188, "TASK-189, "TASK-190, "TASK-191, "TASK-192, "TASK-193, "TASK-194, "TASK-195, "TASK-196, "TASK-197, "TASK-198, "TASK-199, "TASK-200, "TASK-201, "TASK-202, "TASK-203, "TASK-204, "TASK-205, "TASK-206, "TASK-207, "TASK-208, "TASK-209, "TASK-210, "TASK-211, "TASK-212, "TASK-213, "TASK-214, "TASK-215, "TASK-216, "TASK-217, "TASK-218, "TASK-219, "TASK-220, "TASK-221, "TASK-222, "TASK-223, "TASK-224, "TASK-225, "TASK-226, "TASK-227, "TASK-228, "TASK-229, "TASK-230, "TASK-231, "TASK-232, "TASK-233, "TASK-234, "TASK-235, "TASK-236, "TASK-237, "TASK-238, "TASK-239, "TASK-240, "TASK-241, "TASK-242, "TASK-243, "TASK-244, "TASK-245, "TASK-246, "TASK-247, "TASK-248, "TASK-249, "TASK-250, "TASK-251, "TASK-252, "TASK-253, "TASK-254, "TASK-255, "TASK-256, "TASK-257, "TASK-258, "TASK-259, "TASK-260, "TASK-261, "TASK-262, "TASK-263, "TASK-264, "TASK-265, "TASK-266, "TASK-267, "TASK-268, "TASK-269, "TASK-270, "TASK-271, "TASK-272, "TASK-273, "TASK-274, "TASK-275, "TASK-276, "TASK-277, "TASK-278, "TASK-279, "TASK-280, "TASK-281, "TASK-282, "TASK-283, "TASK-284, "TASK-285, "TASK-286, "TASK-287, "TASK-288, "TASK-289, "TASK-290, "TASK-291, "TASK-292, "TASK-293, "TASK-294, "TASK-295, "TASK-296, "TASK-297, "TASK-298, "TASK-299, "TASK-300, "TASK-301, "TASK-302, "TASK-303, "TASK-304, "TASK-305, "TASK-306, "TASK-307, "TASK-308, "TASK-309],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_type": "Load test",
+            "volume": "200 cases",
+            "scenario": "Bulk case creation via Email-to-Case simulation",
+            "governor_limits": ["50 SOQL", "10 seconds CPU time", "No SOQL in loops"],
+            "test_scenarios": [
+              {"name": "Bulk case creation", "expected": "All 200 cases created within limits"},
+              {"name": "Flow execution without governor exceptions", "expected": "No LimitException thrown"},
+              {"name": "SLA calculation for all cases", "expected": "SLA calculated for all 200 cases"},
+              {"name": "Routing accuracy measurement", "expected": "Routing accuracy measured for all cases"}
+            ],
+            "success_criteria": ["All 200 cases created", "No governor exceptions", "CPU time < 10 seconds", "SOQL < 50"]
+          },
+          "deliverables": ["Load test script for 200 cases", "Performance report with governor limit verification"],
+          "validation_criteria": [
+            "DONE WHEN: Load test completes with all 200 cases created within governor limits",
+            "VERIFIED BY: Run load test in sandbox, verify governor limits and performance metrics"
+          ],
+          "test_approach": "Apex bulk test with Test.startTest and Test.stopTest, verify limits"
+        }
+      ]
+    },
+    {
+      "id": "ELE3-P6",
+      "name": "Tests UAT — Scénarios métier bout en bout",
+      "tasks": [
+        {
+          "id": "ELE3-061",
+          "name": "Préparer le plan de test et les scénarios UAT",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-081, "TASK-082, "TASK-083, "TASK-084, "TASK-085, "TASK-086, "TASK-087, "TASK-088, "TASK-089, "TASK-090, "TASK-091, "TASK-092, "TASK-093, "TASK-094, "TASK-095, "TASK-096, "TASK-097, "TASK-098, "TASK-099, "TASK-100, "TASK-101, "TASK-102, "TASK-103, "TASK-104, "TASK-105, "TASK-106, "TASK-107, "TASK-108, "TASK-109, "TASK-110, "TASK-111, "TASK-112, "TASK-113, "TASK-114, "TASK-115, "TASK-116, "TASK-117, "TASK-118, "TASK-119, "TASK-120, "TASK-121, "TASK-122, "TASK-123, "TASK-124, "TASK-125, "TASK-126, "TASK-127, "TASK-128, "TASK-129, "TASK-130, "TASK-131, "TASK-132, "TASK-133, "TASK-134, "TASK-135, "TASK-136, "TASK-137, "TASK-138, "TASK-139, "TASK-140, "TASK-141, "TASK-142, "TASK-143, "TASK-144, "TASK-145, "TASK-146, "TASK-147, "TASK-148, "TASK-149, "TASK-150, "TASK-151, "TASK-152, "TASK-153, "TASK-154, "TASK-155, "TASK-156, "TASK-157, "TASK-158, "TASK-159, "TASK-160, "TASK-161, "TASK-162, "TASK-163, "TASK-164, "TASK-165, "TASK-166, "TASK-167, "TASK-168, "TASK-169, "TASK-170, "TASK-171, "TASK-172, "TASK-173, "TASK-174, "TASK-175, "TASK-176, "TASK-177, "TASK-178, "TASK-179, "TASK-180, "TASK-181, "TASK-182, "TASK-183, "TASK-184, "TASK-185, "TASK-186, "TASK-187, "TASK-188, "TASK-189, "TASK-190, "TASK-191, "TASK-192, "TASK-193, "TASK-194, "TASK-195, "TASK-196, "TASK-197, "TASK-198, "TASK-199, "TASK-200, "TASK-201, "TASK-202, "TASK-203, "TASK-204, "TASK-205, "TASK-206, "TASK-207, "TASK-208, "TASK-209, "TASK-210, "TASK-211, "TASK-212, "TASK-213, "TASK-214, "TASK-215, "TASK-216, "TASK-217, "TASK-218, "TASK-219, "TASK-220, "TASK-221, "TASK-222, "TASK-223, "TASK-224, "TASK-225, "TASK-226, "TASK-227, "TASK-228, "TASK-229, "TASK-230, "TASK-231, "TASK-232, "TASK-233, "TASK-234, "TASK-235, "TASK-236, "TASK-237, "TASK-238, "TASK-239, "TASK-240, "TASK-241, "TASK-242, "TASK-243, "TASK-244, "TASK-245, "TASK-246, "TASK-247, "TASK-248, "TASK-249, "TASK-250, "TASK-251, "TASK-252, "TASK-253, "TASK-254, "TASK-255, "TASK-256, "TASK-257, "TASK-258, "TASK-259, "TASK-260, "TASK-261, "TASK-262, "TASK-263, "TASK-264, "TASK-265, "TASK-266, "TASK-267, "TASK-268, "TASK-269, "TASK-270, "TASK-271, "TASK-272, "TASK-273, "TASK-274, "TASK-275, "TASK-276, "TASK-277, "TASK-278, "TASK-279, "TASK-280, "TASK-281, "TASK-282, "TASK-283, "TASK-284, "TASK-285, "TASK-286, "TASK-287, "TASK-288, "TASK-289, "TASK-290, "TASK-291, "TASK-292, "TASK-293, "TASK-294, "TASK-295, "TASK-296, "TASK-297, "TASK-298, "TASK-299, "TASK-300, "TASK-301, "TASK-302, "TASK-303, "TASK-304, "TASK-305, "TASK-306, "TASK-307, "TASK-308, "TASK-309],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_plan": "Plan de test et scénarios UAT",
+            "test_scenarios": [
+              {"name": "Email-to-Case → qualification → routage → SLA par offre", "steps": ["Email received", "Case created", "Qualification performed", "Case routed", "SLA calculated"]},
+              {"name": "Vendredi 17h — SLA expire le week-end", "steps": ["Case created Friday 17h", "SLA calculated with business hours", "SLA extends to Monday"]},
+              {"name": "Samedi bloquant — DH Enterprise Bloquant", "steps": ["Case created Saturday", "24/7 SLA applied", "SLA calculated correctly"]},
+              {"name": "14 juillet — jour férié", "steps": ["Case created 14 juillet", "Holiday excluded from SLA", "SLA extended"]},
+              {"name": "Contacts uniques, multiples et absents", "steps": ["Single contact linked", "Multiple contacts matched", "No contact found"]},
+              {"name": "Pièces jointes", "steps": ["Attachment uploaded", "File linked to case", "Duplicate detection"]},
+              {"name": "Gel de l'offre", "steps": ["Offer frozen", "Edit blocked", "Bypass used by authorized user"]},
+              {"name": "Blocage d'envoi", "steps": ["AI proposal not validated", "Email blocked", "Send block logged"]},
+              {"name": "Anonymisation", "steps": ["Case anonymized", "Fields cleared", "Log created"]},
+              {"name": "Test de charge de 200 requêtes", "steps": ["200 cases created", "Governor limits respected", "Performance acceptable"]}
+            ],
+            "success_criteria": ["100% des requêtes rattachées", "90% de routage correct", "50% d'acceptation IA"]
+          },
+          "deliverables": ["Test plan document", "UAT test scenarios documented", "Success criteria defined"],
+          "validation_criteria": [
+            "DONE WHEN: Test plan and UAT scenarios documented with success criteria",
+            "VERIFIED BY: Review test plan document, verify all scenarios covered"
+          ],
+          "test_approach": "Documentation and scenario planning"
+        },
+        {
+          "id": "ELE3-062",
+          "name": "Exécuter les tests UAT — scénarios bout en bout",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 4,
+          "dependencies": ["ELE3-061, "TASK-201, "TASK-203, "TASK-204],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_environment": "UAT Sandbox",
+            "test_scenarios": [
+              {"name": "Email-to-Case → qualification → routage → SLA par offre", "expected": "Case created, qualified, routed, SLA calculated"},
+              {"name": "Vendredi 17h — SLA expire le week-end", "expected": "SLA extends to Monday with business hours"},
+              {"name": "Samedi bloquant — DH Enterprise Bloquant", "expected": "24/7 SLA applied, SLA calculated correctly"},
+              {"name": "14 juillet — jour férié", "expected": "Holiday excluded from SLA calculation"},
+              {"name": "Contacts uniques, multiples et absents", "expected": "Contact linking works for all scenarios"},
+              {"name": "Pièces jointes", "expected": "Attachments linked correctly, duplicates detected"},
+              {"name": "Gel de l'offre", "expected": "Offer frozen, edits blocked without bypass"},
+              {"name": "Blocage d'envoi", "expected": "Unvalidated proposals blocked, send blocks logged"},
+              {"name": "Anonymisation", "expected": "Case anonymized, fields cleared, log created"},
+              {"name": "Test de charge de 200 requêtes", "expected": "All 200 cases created within governor limits"}
+            ],
+            "success_criteria": ["100% des requêtes rattachées", "90% de routage correct", "50% d'acceptation IA"],
+            "test_execution": "Manual execution with business users"
+          },
+          "deliverables": ["UAT test execution report", "Bug log with severity levels", "Test results summary"],
+          "validation_criteria": [
+            "DONE WHEN: All UAT scenarios executed and results documented",
+            "VERIFIED BY: Review UAT test execution report, verify success criteria met"
+          ],
+          "test_approach": "Manual UAT execution with business users, bug tracking"
+        },
+        {
+          "id": "ELE3-063",
+          "name": "Mesurer les critères de succès UAT (100% rattachement, 90% routage, 50% acceptation IA)",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["ELE3-062, "TASK-243, "TASK-248, "TASK-250],
+          "priority": "P1",
+          "implementation_spec": {
+            "metrics": [
+              {"name": "Requêtes rattachées", "target": "100%", "measurement": "Cases with ContactId populated / Total cases"},
+              {"name": "Routage correct", "target": "90%", "measurement": "Cases routed to correct queue / Total cases"},
+              {"name": "Acceptation IA", "target": "50%", "measurement": "AI proposals validated / Total AI proposals"}
+            ],
+            "measurement_method": "Reports and dashboards",
+            "reporting_frequency": "Weekly during first month",
+            "dashboard": "DH_Support_Dashboard and DH_AI_Compliance_Dashboard"
+          },
+          "deliverables": ["Success criteria measurement report", "Dashboard screenshots", "Metrics analysis"],
+          "validation_criteria": [
+            "DONE WHEN: Success criteria measured and reported against targets",
+            "VERIFIED BY: Review measurement report, verify metrics meet or exceed targets"
+          ],
+          "test_approach": "Report analysis and dashboard review"
+        },
+        {
+          "id": "ELE3-064",
+          "name": "Tester la procédure annuelle de mise à jour des jours fériés mobiles",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-010, "TASK-012, "TASK-013, "TASK-014, "TASK-015, "TASK-016, "TASK-017, "TASK-018, "TASK-019, "TASK-020, "TASK-021, "TASK-022, "TASK-023, "TASK-024, "TASK-025, "TASK-026, "TASK-027, "TASK-028, "TASK-029, "TASK-030, "TASK-031, "TASK-032, "TASK-033, "TASK-034, "TASK-035, "TASK-036, "TASK-037, "TASK-038, "TASK-039, "TASK-040, "TASK-041, "TASK-042, "TASK-043, "TASK-044, "TASK-045, "TASK-046, "TASK-047, "TASK-048, "TASK-049, "TASK-050, "TASK-051, "TASK-052, "TASK-053, "TASK-054, "TASK-055, "TASK-056, "TASK-057, "TASK-058, "TASK-059, "TASK-060, "TASK-061, "TASK-062, "TASK-063, "TASK-064],
+          "priority": "P2",
+          "implementation_spec": {
+            "procedure": "Annual update of mobile holidays",
+            "test_scenarios": [
+              {"name": "Mobile holiday added", "expected": "Holiday added to Support Standard BusinessHours"},
+              {"name": "Reminder task created", "expected": "Recurring task created for responsible"},
+              {"name": "SLA calculation updated", "expected": "SLA recalculated with new holiday"}
+            ],
+            "reminder": "Recurring task for responsible person"
+          },
+          "deliverables": ["Test script for holiday update procedure", "Coverage > 90% on holiday logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies holiday update procedure works correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify holiday added and SLA recalculated"
+          ],
+          "test_approach": "Selenium or Playwright test script for holiday update"
+        },
+        {
+          "id": "ELE3-065",
+          "name": "Tester la procédure de validation des propositions IA et de release de l'agent",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["ELE3-046, "TASK-169, "TASK-046, "TASK-065],
+          "priority": "P1",
+          "implementation_spec": {
+            "procedures": [
+              {"name": "AI proposal validation", "steps": ["AI proposal generated", "Human validation", "Email sent or blocked"]},
+              {"name": "Agent release gate", "steps": ["Agent tests pass", "Guardrail tests pass", "Agent activated"]}
+            ],
+            "test_scenarios": [
+              {"name": "AI proposal validated and sent", "expected": "Email sent with validated proposal"},
+              {"name": "AI proposal rejected", "expected": "Email blocked, rejection reason logged"},
+              {"name": "Agent activation blocked on test failure", "expected": "Agent not activated if tests fail"},
+              {"name": "Agent activated on test success", "expected": "Agent activated after tests pass"}
+            ],
+            "release_gate": "Agent activation conditioned on test results"
+          },
+          "deliverables": ["Test script for AI validation and agent release", "Coverage > 90% on validation logic"],
+          "validation_criteria": [
+            "DONE WHEN: Test verifies AI validation and agent release gate work correctly",
+            "VERIFIED BY: Execute test script in sandbox, verify validation and activation behavior"
+          ],
+          "test_approach": "Selenium or Playwright test script for validation and release"
+        }
+      ]
+    }
+  ]
+}

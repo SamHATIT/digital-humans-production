@@ -1,0 +1,443 @@
+{
+  "artifact_id": "WBS-LOT-05",
+  "title": "Work Breakdown Structure - Lot 5 - Apex Classes and Triggers (1/2)",
+  "phases": [
+    {
+      "id": "PHASE-L5-01",
+      "name": "Apex - Case Milestone Completion Service and Trigger",
+      "duration_weeks": 1,
+      "entry_criteria": "CaseMilestone__c and Case fields exist, CaseMilestoneCompletionService class available",
+      "exit_criteria": "CaseCommentTrigger and CaseMilestoneCompletionService deployed, unit tests pass, SLA tracking verified",
+      "tasks": [
+        {
+          "id": "L5-001",
+          "name": "Create CaseMilestoneCompletionService class with completeFirstResponse",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-54"],
+          "uc_refs": ["UC-009-04", "UC-012-02", "UC-024-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseMilestoneCompletionService",
+            "type": "Service + @InvocableMethod",
+            "processing_logic": [
+              "1. Méthode @InvocableMethod completeFirstResponse(Set<Id> caseIds, Datetime responseDate).",
+              "2. Sélectionner les CaseMilestone où CaseId IN caseIds, MilestoneType.Name = 'Première réponse' et IsCompleted = false.",
+              "3. Renseigner CompletionDate = responseDate et mettre à jour les enregistrements sélectionnés.",
+              "4. Relire ActualElapsedTimeInHrs et IsViolated.",
+              "5. Mettre à jour Case.First_Response_Date__c, First_Response_Time_Hours__c, SLA_Met__c = NOT IsViolated et First_Response_Completed__c = true.",
+              "6. Si un SLA_Breach__c existe, renseigner Actual_Response_Date__c et Delay_Minutes__c = (responseDate - Target_Date__c) en minutes.",
+              "7. Idempotente : sortie immédiate si First_Response_Completed__c = true.",
+              "8. Déclarer la classe avec sharing désactivé (without sharing)."
+            ],
+            "error_handling": "Aucune exception n'est remontée. Si aucune milestone n'est trouvée, sortie silencieuse.",
+            "test_class": "CaseMilestoneCompletionServiceTest",
+            "test_scenarios": [
+              "Créer une Case avec une CaseMilestone 'Première réponse' non complétée, appeler completeFirstResponse, vérifier que CompletionDate est renseigné et Case.First_Response_Completed__c = true.",
+              "Appeler à nouveau avec les mêmes données, vérifier l'idempotence (pas de modification).",
+              "Vérifier que SLA_Met__c est mis à jour selon IsViolated.",
+              "Vérifier le calcul de Delay_Minutes__c si SLA_Breach__c existe."
+            ],
+            "governor_considerations": "SOQL limité aux milestones concernés, pas de requêtes dans des boucles."
+          },
+          "deliverables": ["CaseMilestoneCompletionService.cls", "CaseMilestoneCompletionServiceTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: CaseMilestoneCompletionService.cls déployée avec la méthode completeFirstResponse implémentée selon la logique spécifiée.",
+            "VERIFIED BY: Elena exécute CaseMilestoneCompletionServiceTest et vérifie que tous les tests passent avec couverture >75%."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        },
+        {
+          "id": "L5-002",
+          "name": "Create CaseCommentTrigger after insert with handler",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-54"],
+          "uc_refs": ["UC-009-04", "UC-024-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L5-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "trigger_name": "CaseCommentTrigger",
+            "type": "Trigger (after insert)",
+            "processing_logic": [
+              "1. Déclarer le trigger sur CaseComment (after insert).",
+              "2. Filtrer les commentaires où IsPublished = true.",
+              "3. Appeler CaseMilestoneCompletionService.completeFirstResponse avec les CaseIds et la date de réponse.",
+              "4. Un commentaire de l'utilisateur de l'agent ne doit pas compléter le jalon."
+            ],
+            "error_handling": "Try-catch autour de l'appel au service, journalisation en cas d'erreur sans faire échouer le trigger.",
+            "test_class": "CaseCommentTriggerTest",
+            "test_scenarios": [
+              "Créer un commentaire publié sur une Case, vérifier que CaseMilestoneCompletionService est appelé.",
+              "Créer un commentaire non publié, vérifier que le service n'est pas appelé.",
+              "Vérifier que le jalon n'est pas complété par un commentaire d'agent."
+            ],
+            "governor_considerations": "Bulkify : collecter les CaseIds uniques avant l'appel au service."
+          },
+          "deliverables": ["CaseCommentTrigger.cls", "CaseCommentTrigger.cls-meta.xml", "CaseCommentTriggerTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: CaseCommentTrigger déployé avec filtre IsPublished = true et appel à CaseMilestoneCompletionService.",
+            "VERIFIED BY: Elena exécute CaseCommentTriggerTest et vérifie que les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L5-02",
+      "name": "Apex - Knowledge Search and Customer Offer Actions",
+      "duration_weeks": 1,
+      "entry_criteria": "Knowledge__kav, Case, Account, Entitlement objects exist, Offer_SLA_Setting__mdt disponible",
+      "exit_criteria": "KnowledgeSearchAction et CustomerOfferAction déployées, unit tests pass, résultats corrects",
+      "tasks": [
+        {
+          "id": "L5-003",
+          "name": "Create KnowledgeSearchAction invocable class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-59"],
+          "uc_refs": ["UC-022-01", "UC-014-01", "UC-027-01"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "KnowledgeSearchAction",
+            "type": "@InvocableMethod (label 'Rechercher_Articles_Knowledge')",
+            "processing_logic": [
+              "1. Entrées : searchText (obligatoire), category (facultatif), language ('fr' par défaut).",
+              "2. Requête SOSL : FIND :searchText IN ALL FIELDS RETURNING Knowledge__kav(Id, KnowledgeArticleId, Title, Summary, UrlName WHERE PublishStatus = 'Online' AND Language = :langCode AND Theme__c = :mappedTheme si renseigné) LIMIT 5.",
+              "3. Si aucun résultat avec thème, repli sans filtre de thème.",
+              "4. Sortie : liste d'articles et message 'Aucun article publié ne correspond à cette demande.' si la liste est vide.",
+              "5. Aucune exception n'est remontée.",
+              "6. Déclarer la classe avec sharing."
+            ],
+            "error_handling": "Aucune exception n'est remontée. En cas d'erreur SOSL, retourner une liste vide et le message par défaut.",
+            "test_class": "KnowledgeSearchActionTest",
+            "test_scenarios": [
+              "Rechercher avec un texte existant, vérifier que les articles publiés sont retournés.",
+              "Rechercher avec un texte inexistant, vérifier que le message 'Aucun article publié...' est retourné.",
+              "Vérifier le filtre par langue et thème.",
+              "Vérifier la limite de 5 résultats."
+            ],
+            "governor_considerations": "SOSL avec LIMIT 5, pas de requêtes dans des boucles."
+          },
+          "deliverables": ["KnowledgeSearchAction.cls", "KnowledgeSearchAction.cls-meta.xml", "KnowledgeSearchActionTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: KnowledgeSearchAction déployée avec label 'Rechercher_Articles_Knowledge' et logique SOSL complète.",
+            "VERIFIED BY: Elena exécute KnowledgeSearchActionTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        },
+        {
+          "id": "L5-004",
+          "name": "Create CustomerOfferAction invocable class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-59"],
+          "uc_refs": ["UC-022-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": ["L5-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CustomerOfferAction",
+            "type": "@InvocableMethod (label 'Lire_Offre_Client')",
+            "processing_logic": [
+              "1. Entrée : caseId.",
+              "2. Lire Case.AccountId, Offre_Souscrite__c, Account.Offre__c et l'Entitlement de la requête (Name, SlaProcess.Name, EndDate).",
+              "3. Sorties : offer, serviceLevel (libellé SLA issu d'Offer_SLA_Setting__mdt), entitlementEndDate et statusMessage.",
+              "4. Si AccountId est nul : statusMessage = 'Client non identifié'.",
+              "5. Si l'offre est vide ou l'Entitlement inactif ou expiré : 'Sans offre active'.",
+              "6. Les contrats ne sont pas utilisés (AD-01) ; aucune donnée de prix n'est exposée.",
+              "7. Déclarer la classe avec sharing."
+            ],
+            "error_handling": "Aucune exception n'est remontée. Retourner des valeurs par défaut en cas d'erreur.",
+            "test_class": "CustomerOfferActionTest",
+            "test_scenarios": [
+              "Case avec AccountId nul, vérifier statusMessage = 'Client non identifié'.",
+              "Case avec offre vide, vérifier statusMessage = 'Sans offre active'.",
+              "Case avec Entitlement expiré, vérifier statusMessage = 'Sans offre active'.",
+              "Case avec offre et Entitlement valides, vérifier offer, serviceLevel et entitlementEndDate."
+            ],
+            "governor_considerations": "SOQL limité à Case, Account et Entitlement, pas de requêtes dans des boucles."
+          },
+          "deliverables": ["CustomerOfferAction.cls", "CustomerOfferAction.cls-meta.xml", "CustomerOfferActionTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: CustomerOfferAction déployée avec label 'Lire_Offre_Client' et logique complète.",
+            "VERIFIED BY: Elena exécute CustomerOfferActionTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L5-03",
+      "name": "Apex - Response Proposal, Guardrail Validator and Hash Action",
+      "duration_weeks": 1,
+      "entry_criteria": "Case, AI_Guardrail_Rule__mdt, AI_Proposal_Truncated__c fields exist",
+      "exit_criteria": "ResponseProposalAction, AIGuardrailValidator et AIProposalHashAction déployées, unit tests pass, fail-closed behavior verified",
+      "tasks": [
+        {
+          "id": "L5-005",
+          "name": "Create AIGuardrailValidator service class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-60"],
+          "uc_refs": ["UC-017-03"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "AIGuardrailValidator",
+            "type": "Classe de service",
+            "processing_logic": [
+              "1. Charger AI_Guardrail_Rule__mdt où Is_Active__c = true.",
+              "2. Appliquer chaque Pattern__c (expression régulière insensible à la casse) sur le texte normalisé sans accents.",
+              "3. Exemples de motifs : rembours, avoir, remise, geste commercial, livr(é|ée|aison) (le|avant|d'ici), refund, discount, delivery date.",
+              "4. Retourner un résultat (isBlocked, violationType, matchedRule).",
+              "5. Fail-closed : en cas d'exception (métadonnées absentes ou expression régulière invalide), isBlocked = true avec violationType = 'Contrôle indisponible'."
+            ],
+            "error_handling": "Fail-closed : en cas d'exception, isBlocked = true avec violationType = 'Contrôle indisponible'.",
+            "test_class": "AIGuardrailValidatorTest",
+            "test_scenarios": [
+              "Texte contenant 'rembours', vérifier isBlocked = true.",
+              "Texte propre, vérifier isBlocked = false.",
+              "Métadonnées absentes, vérifier fail-closed (isBlocked = true).",
+              "Expression régulière invalide, vérifier fail-closed."
+            ],
+            "governor_considerations": "SOQL limité à AI_Guardrail_Rule__mdt, pas de requêtes dans des boucles."
+          },
+          "deliverables": ["AIGuardrailValidator.cls", "AIGuardrailValidatorTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: AIGuardrailValidator déployée avec fail-closed behavior et motifs de garde-rail.",
+            "VERIFIED BY: Elena exécute AIGuardrailValidatorTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        },
+        {
+          "id": "L5-006",
+          "name": "Create AIProposalHashAction invocable class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-60"],
+          "uc_refs": ["UC-016-01"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L5-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "AIProposalHashAction",
+            "type": "@InvocableMethod",
+            "processing_logic": [
+              "1. computeHash(text) : EncodingUtil.convertToHex(Crypto.generateDigest('SHA-256', Blob.valueOf(normalizedText))).",
+              "2. Normalisation des espaces et retrait des balises HTML vides avant le hash.",
+              "3. Retourner le hash SHA-256 hexadécimal."
+            ],
+            "error_handling": "Aucune exception n'est remontée. Retourner une chaîne vide en cas d'erreur.",
+            "test_class": "AIProposalHashActionTest",
+            "test_scenarios": [
+              "Calculer le hash d'un texte, vérifier qu'il est non vide et au format hexadécimal.",
+              "Vérifier que deux textes identiques produisent le même hash.",
+              "Vérifier la normalisation des espaces et retrait des balises HTML."
+            ],
+            "governor_considerations": "Aucune limite de gouverneur spécifique."
+          },
+          "deliverables": ["AIProposalHashAction.cls", "AIProposalHashAction.cls-meta.xml", "AIProposalHashActionTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: AIProposalHashAction déployée avec computeHash implémenté selon la spécification.",
+            "VERIFIED BY: Elena exécute AIProposalHashActionTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        },
+        {
+          "id": "L5-007",
+          "name": "Create ResponseProposalAction invocable class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-60"],
+          "uc_refs": ["UC-022-03", "UC-015-01", "UC-016-01", "UC-017-03"],
+          "assigned_agent": "Diego",
+          "effort_days": 3,
+          "dependencies": ["L5-005", "L5-006"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "ResponseProposalAction",
+            "type": "@InvocableMethod (label 'Enregistrer_Proposition_Reponse')",
+            "processing_logic": [
+              "1. Entrées : caseId, proposalHtml, sourceArticles (liste Id|Title|UrlName) et activeTopic.",
+              "2. Refus avec message explicite si Case.IsClosed = true, si Is_Anonymized__c = true ou si AI_Draft_Status__c = 'Validé'.",
+              "3. Appeler AIGuardrailValidator.validate(proposalHtml, activeTopic) : en cas de violation, rien n'est enregistré, DH_AI_Forbidden_Commitment_Escalation est appelé (Flow.Interview) et l'action renvoie le message de transfert.",
+              "4. Sinon : troncature à 32 768 caractères (AI_Proposal_Truncated__c), calcul du SHA-256 (Crypto.generateDigest), puis mise à jour de AI_Proposed_Response__c, AI_Knowledge_Sources__c, AI_Draft_Generated_Date__c, AI_Original_Proposal_Hash__c, AI_Has_Proposal__c = true et AI_Draft_Status__c = 'Brouillon généré'.",
+              "5. Les champs de validation et d'évaluation précédents sont réinitialisés."
+            ],
+            "error_handling": "En cas de violation de garde-rail, appeler le flow DH_AI_Forbidden_Commitment_Escalation et retourner le message de transfert. Rien n'est enregistré.",
+            "test_class": "ResponseProposalActionTest",
+            "test_scenarios": [
+              "Case fermée, vérifier refus avec message explicite.",
+              "Case anonymisée, vérifier refus avec message explicite.",
+              "AI_Draft_Status__c = 'Validé', vérifier refus avec message explicite.",
+              "Proposition avec violation de garde-rail, vérifier que rien n'est enregistré et que le flow d'escalade est appelé.",
+              "Proposition valide, vérifier que AI_Proposed_Response__c, AI_Knowledge_Sources__c, AI_Draft_Generated_Date__c, AI_Original_Proposal_Hash__c, AI_Has_Proposal__c et AI_Draft_Status__c sont mis à jour.",
+              "Vérifier la troncature à 32 768 caractères.",
+              "Vérifier que les champs de validation et d'évaluation précédents sont réinitialisés."
+            ],
+            "governor_considerations": "SOQL limité à Case, pas de requêtes dans des boucles. Appel de flow via Flow.Interview."
+          },
+          "deliverables": ["ResponseProposalAction.cls", "ResponseProposalAction.cls-meta.xml", "ResponseProposalActionTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: ResponseProposalAction déployée avec refus, validation de garde-rail, troncature, hash et mise à jour des champs.",
+            "VERIFIED BY: Elena exécute ResponseProposalActionTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L5-04",
+      "name": "Apex - Case Classification Action",
+      "duration_weeks": 1,
+      "entry_criteria": "Case, AI_Category__c, AI_Classification_Status__c fields exist, ConnectApi.EinsteinLLM available",
+      "exit_criteria": "CaseClassificationAction déployée, unit tests pass, LLM simulation works, category validation correct",
+      "tasks": [
+        {
+          "id": "L5-008",
+          "name": "Create CaseClassificationAction invocable class",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-61"],
+          "uc_refs": ["UC-021-01"],
+          "assigned_agent": "Diego",
+          "effort_days": 3,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseClassificationAction",
+            "type": "@InvocableMethod",
+            "processing_logic": [
+              "1. Appeler ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate('DH_Case_Classification', inputs Case).",
+              "2. Analyser le JSON retourné avec JSON.deserializeUntyped.",
+              "3. Contrôler la catégorie par rapport aux valeurs de Schema.Case.AI_Category__c.getDescribe().getPicklistValues() : une valeur inconnue devient 'Autre' avec AI_Classification_Status__c = 'Anomalie', sinon le statut vaut 'Classée'.",
+              "4. Contrôler la priorité par rapport à High/Medium/Low (Medium par défaut).",
+              "5. Mettre à jour AI_Category__c, AI_Priority__c, AI_Classification_Rationale__c (2 000 caractères), AI_Classification_Date__c, AI_Original_Category__c = TEXT(Category__c) et AI_Original_Priority__c = TEXT(Priority).",
+              "6. JSON illisible : statut 'Erreur'."
+            ],
+            "error_handling": "JSON illisible : statut 'Erreur'. Gestion des erreurs ConnectApi.",
+            "test_class": "CaseClassificationActionTest",
+            "test_scenarios": [
+              "Simulation du LLM avec une catégorie valide, vérifier que AI_Category__c et AI_Classification_Status__c = 'Classée' sont mis à jour.",
+              "Simulation du LLM avec une catégorie inconnue, vérifier que AI_Category__c = 'Autre' et AI_Classification_Status__c = 'Anomalie'.",
+              "Simulation du LLM avec JSON illisible, vérifier que AI_Classification_Status__c = 'Erreur'.",
+              "Vérifier que AI_Original_Category__c = TEXT(Category__c) et AI_Original_Priority__c = TEXT(Priority).",
+              "Vérifier la troncature de AI_Classification_Rationale__c à 2 000 caractères."
+            ],
+            "governor_considerations": "Appel ConnectApi.EinsteinLLM, pas de requêtes SOQL dans des boucles."
+          },
+          "deliverables": ["CaseClassificationAction.cls", "CaseClassificationAction.cls-meta.xml", "CaseClassificationActionTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: CaseClassificationAction déployée avec appel à ConnectApi.EinsteinLLM, analyse JSON et mise à jour des champs AI_*.",
+            "VERIFIED BY: Elena exécute CaseClassificationActionTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L5-05",
+      "name": "Apex - Case Email Defaults Handler",
+      "duration_weeks": 1,
+      "entry_criteria": "Case, Case_Language__c, AI_Draft_Status__c, AI_Proposed_Response__c, ValidatedFromAddress fields exist",
+      "exit_criteria": "CaseEmailDefaultsHandler déployée, unit tests pass, email template selection verified",
+      "tasks": [
+        {
+          "id": "L5-009",
+          "name": "Create CaseEmailDefaultsHandler QuickActionDefaultsHandler",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-62"],
+          "uc_refs": ["UC-027-02", "UC-016-01"],
+          "assigned_agent": "Diego",
+          "effort_days": 2,
+          "dependencies": ["L5-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseEmailDefaultsHandler",
+            "type": "Implémente QuickAction.QuickActionDefaultsHandler",
+            "processing_logic": [
+              "1. Pour l'action Case.SendEmail (Email de la console) : sélectionner le modèle Lightning DH_Case_Reply_FR ou DH_Case_Reply_EN selon Case_Language__c.",
+              "2. Si AI_Draft_Status__c = 'Validé', insérer AI_Proposed_Response__c dans HtmlBody.",
+              "3. Fixer ValidatedFromAddress = support@digital-humans.fr.",
+              "4. N'insérer jamais de proposition non validée."
+            ],
+            "error_handling": "Aucune exception n'est remontée. En cas d'erreur, retourner les valeurs par défaut.",
+            "test_class": "CaseEmailDefaultsHandlerTest",
+            "test_scenarios": [
+              "Case_Language__c = 'fr', vérifier que le modèle DH_Case_Reply_FR est sélectionné.",
+              "Case_Language__c = 'en', vérifier que le modèle DH_Case_Reply_EN est sélectionné.",
+              "AI_Draft_Status__c = 'Validé', vérifier que AI_Proposed_Response__c est inséré dans HtmlBody.",
+              "AI_Draft_Status__c != 'Validé', vérifier qu'aucune proposition n'est insérée.",
+              "Vérifier que ValidatedFromAddress = support@digital-humans.fr."
+            ],
+            "governor_considerations": "SOQL limité à Case, pas de requêtes dans des boucles."
+          },
+          "deliverables": ["CaseEmailDefaultsHandler.cls", "CaseEmailDefaultsHandler.cls-meta.xml", "CaseEmailDefaultsHandlerTest.cls"],
+          "validation_criteria": [
+            "DONE WHEN: CaseEmailDefaultsHandler déployée avec sélection de modèle selon la langue et insertion de proposition validée uniquement.",
+            "VERIFIED BY: Elena exécute CaseEmailDefaultsHandlerTest et vérifie que tous les tests passent."
+          ],
+          "test_approach": "Test unitaire Apex avec Elena"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-L5-01",
+      "name": "Case Milestone Completion Service and Trigger Complete",
+      "target_date": "End of Phase L5-01",
+      "criteria": "CaseMilestoneCompletionService and CaseCommentTrigger deployed, unit tests pass"
+    },
+    {
+      "id": "MS-L5-02",
+      "name": "Knowledge Search and Customer Offer Actions Complete",
+      "target_date": "End of Phase L5-02",
+      "criteria": "KnowledgeSearchAction and CustomerOfferAction deployed, unit tests pass"
+    },
+    {
+      "id": "MS-L5-03",
+      "name": "Response Proposal, Guardrail Validator and Hash Action Complete",
+      "target_date": "End of Phase L5-03",
+      "criteria": "ResponseProposalAction, AIGuardrailValidator and AIProposalHashAction deployed, unit tests pass, fail-closed verified"
+    },
+    {
+      "id": "MS-L5-04",
+      "name": "Case Classification Action Complete",
+      "target_date": "End of Phase L5-04",
+      "criteria": "CaseClassificationAction deployed, unit tests pass, LLM simulation works"
+    },
+    {
+      "id": "MS-L5-05",
+      "name": "Case Email Defaults Handler Complete",
+      "target_date": "End of Phase L5-05",
+      "criteria": "CaseEmailDefaultsHandler deployed, unit tests pass, email template selection verified"
+    }
+  ],
+  "critical_path": ["L5-001", "L5-002", "L5-005", "L5-007", "L5-008", "L5-009"],
+  "risks_and_mitigations": [
+    {
+      "risk": "ConnectApi.EinsteinLLM non disponible en test",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Simuler le LLM dans les tests unitaires avec des réponses JSON prédéfinies."
+    },
+    {
+      "risk": "SOSL Knowledge__kav retourne trop de résultats",
+      "probability": "Low",
+      "impact": "Medium",
+      "mitigation": "Utiliser LIMIT 5 et repli sans filtre de thème si aucun résultat."
+    },
+    {
+      "risk": "Fail-closed behavior du guardrail pas testé",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Tester explicitement les cas d'exception et métadonnées absentes."
+    }
+  ]
+}

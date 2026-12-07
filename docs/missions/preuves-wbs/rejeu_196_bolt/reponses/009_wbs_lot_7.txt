@@ -1,0 +1,673 @@
+{
+  "artifact_id": "WBS-LOT7-001",
+  "title": "Work Breakdown Structure — Lot 7/9 : IA et Agentforce — modèles de prompt, agent, actions, sujets (1/2)",
+  "phases": [
+    {
+      "id": "PHASE-L7-01",
+      "name": "Modèles de prompt GenAI (Flex)",
+      "duration_weeks": 1,
+      "entry_criteria": "Lots 1-6 terminés ; org scratch provisionnée ; SFDX initialisé ; dépendances techniques des lots précédents déployées",
+      "exit_criteria": "Trois GenAiPromptTemplate de type Flex publiés et validés ; ressources de contexte et de langue créées",
+      "tasks": [
+        {
+          "id": "L7-001",
+          "name": "Créer le modèle de prompt DH_Case_Summary (type Flex)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-65"],
+          "uc_refs": ["UC-019-01", "UC-019-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "GenAiPromptTemplate",
+            "developer_name": "DH_Case_Summary",
+            "master_label": "DH – Résumé de requête",
+            "template_type": "einstein_gpt__flex",
+            "status": "Published",
+            "primary_model": "sfdc_ai__DefaultGPT4Omni",
+            "template_variables": [
+              {
+                "name": "Input:Case",
+                "type": "SObject (Case)",
+                "required": true
+              }
+            ],
+            "resolved_resources": [
+              "{!$Input:Case.Subject}",
+              "{!$Input:Case.Description}",
+              "{!$Input:Case.Contact.Name}",
+              "{!$Flow:DH_Agent_Get_Case_Context.Prompt}",
+              "{!$Input:Case.DH_Project_Id__c}"
+            ],
+            "prompt_content_summary": "Rédige un résumé de 5 puces (demande, contexte projet, historique, points ouverts, ton du client) dans la langue de la requête. Interdit de citer des données d'un autre client. Ne contient aucune promesse commerciale.",
+            "used_by": ["DH_Summarize_Case"],
+            "uc_refs": ["UC-019-01", "UC-019-02"]
+          },
+          "deliverables": ["GenAiPromptTemplate DH_Case_Summary publié"],
+          "validation_criteria": [
+            "DONE WHEN: GenAiPromptTemplate DH_Case_Summary déployé avec statut Published et type Flex",
+            "VERIFIED BY: SFDX force:source:retrieve, vérification du XML de métadonnées et du statut Published"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL sur les métadonnées"
+        },
+        {
+          "id": "L7-002",
+          "name": "Créer le modèle de prompt DH_Draft_Reply (type Flex)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-65"],
+          "uc_refs": ["UC-015-01", "UC-020-01", "UC-020-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "GenAiPromptTemplate",
+            "developer_name": "DH_Draft_Reply",
+            "master_label": "DH – Proposition de réponse",
+            "template_type": "einstein_gpt__flex",
+            "status": "Published",
+            "primary_model": "sfdc_ai__DefaultGPT4Omni",
+            "template_variables": [
+              {
+                "name": "Input:Case",
+                "type": "SObject (Case)",
+                "required": true
+              },
+              {
+                "name": "Input:KnowledgeArticles",
+                "type": "Text",
+                "required": true
+              },
+              {
+                "name": "Input:AdditionalInstruction",
+                "type": "Text",
+                "required": false
+              }
+            ],
+            "resolved_resources": [
+              "{!$Flow:DH_Prompt_Language_Instruction.Prompt}",
+              "{!$Input:Case.Subject}",
+              "{!$Input:Case.Description}",
+              "{!$Input:KnowledgeArticles}",
+              "{!$Input:AdditionalInstruction}",
+              "Dernier EmailMessage entrant (TextBody)"
+            ],
+            "prompt_content_summary": "Charte de ton Digital·Humans : vouvoiement, phrases courtes, citation des articles Knowledge, aucune promesse de remboursement, d'avoir, de remise, de geste commercial ni de date de livraison. Sortie : corps HTML sans objet ni signature.",
+            "used_by": ["DH_Support_Agent (action Rediger_Proposition)"],
+            "uc_refs": ["UC-015-01", "UC-020-01", "UC-020-02"]
+          },
+          "deliverables": ["GenAiPromptTemplate DH_Draft_Reply publié"],
+          "validation_criteria": [
+            "DONE WHEN: GenAiPromptTemplate DH_Draft_Reply déployé avec statut Published et type Flex",
+            "VERIFIED BY: SFDX force:source:retrieve, vérification du XML de métadonnées et du statut Published"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL sur les métadonnées"
+        },
+        {
+          "id": "L7-003",
+          "name": "Créer le modèle de prompt DH_Case_Classification (type Flex)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-65"],
+          "uc_refs": ["UC-021-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-002"],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "GenAiPromptTemplate",
+            "developer_name": "DH_Case_Classification",
+            "master_label": "DH – Classification de requête",
+            "template_type": "einstein_gpt__flex",
+            "status": "Published",
+            "primary_model": "sfdc_ai__DefaultGPT4Omni",
+            "template_variables": [
+              {
+                "name": "Input:Case",
+                "type": "SObject (Case)",
+                "required": true
+              }
+            ],
+            "resolved_resources": [
+              "{!$Input:Case.Subject}",
+              "{!$Input:Case.Description}",
+              "{!$Input:Case.Offre_Souscrite__c}"
+            ],
+            "prompt_content_summary": "Liste fermée des 5 catégories et des 3 priorités. Sortie : JSON strict {\"category\":\"…\",\"priority\":\"High|Medium|Low\",\"rationale\":\"…\"}, sans texte autour.",
+            "used_by": ["CaseClassificationAction (ConnectApi.EinsteinLLM)"],
+            "uc_refs": ["UC-021-01"]
+          },
+          "deliverables": ["GenAiPromptTemplate DH_Case_Classification publié"],
+          "validation_criteria": [
+            "DONE WHEN: GenAiPromptTemplate DH_Case_Classification déployé avec statut Published et type Flex",
+            "VERIFIED BY: SFDX force:source:retrieve, vérification du XML de métadonnées et du statut Published"
+          ],
+          "test_approach": "Vérification manuelle dans Setup + SOQL sur les métadonnées"
+        },
+        {
+          "id": "L7-004",
+          "name": "Créer le flow de contexte DH_Agent_Get_Case_Context",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-65"],
+          "uc_refs": ["UC-015-01", "UC-019-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Get_Case_Context",
+            "type": "Screen Flow (autolaunched, appelé par prompt template)",
+            "trigger": "Appel direct depuis le prompt template DH_Case_Summary via {!$Flow:DH_Agent_Get_Case_Context.Prompt}",
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "label": "Récupérer le cas",
+                "object": "Case",
+                "filter": "Id = {!Input:caseId}",
+                "field_assignments": []
+              },
+              {
+                "type": "Get Records",
+                "label": "Récupérer l'historique du contact",
+                "object": "Case",
+                "filter": "Contact.Id = {!Case.Contact.Id} AND Id != {!Input:caseId} ORDER BY CreatedDate DESC LIMIT 5",
+                "field_assignments": []
+              },
+              {
+                "type": "Assignment",
+                "label": "Construire le texte de contexte",
+                "variable": "Prompt",
+                "formula": "CONCATENATE('Cas actuel : ', {!Case.Subject}, ' — ', {!Case.Description}, '\\nHistorique : ', {!GetRecords1.records})"
+              }
+            ],
+            "fault_path": "Afficher l'erreur et retourner un contexte vide",
+            "outputs": ["contextText"]
+          },
+          "deliverables": ["Flow DH_Agent_Get_Case_Context déployé"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Agent_Get_Case_Context déployé et actif",
+            "VERIFIED BY: Test du flow via le prompt template DH_Case_Summary ; vérification que le contexte inclut l'historique du contact"
+          ],
+          "test_approach": "Test d'intégration via le prompt template"
+        },
+        {
+          "id": "L7-005",
+          "name": "Créer le flow de langue DH_Prompt_Language_Instruction",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-65"],
+          "uc_refs": ["UC-015-01", "UC-020-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-004"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Prompt_Language_Instruction",
+            "type": "Screen Flow (autolaunched, appelé par prompt template)",
+            "trigger": "Appel direct depuis le prompt template DH_Draft_Reply via {!$Flow:DH_Prompt_Language_Instruction.Prompt}",
+            "elements_sequence": [
+              {
+                "type": "Assignment",
+                "label": "Définir la charte de ton",
+                "variable": "Prompt",
+                "formula": "CONCATENATE('Charte de ton Digital·Humans : vouvoiement, phrases courtes, aucune promesse, citation des articles Knowledge. Langue de la requête : ', {!Input:language})"
+              }
+            ],
+            "fault_path": "Retourner la charte de ton par défaut en français",
+            "outputs": ["Prompt"]
+          },
+          "deliverables": ["Flow DH_Prompt_Language_Instruction déployé"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Prompt_Language_Instruction déployé et actif",
+            "VERIFIED BY: Test du flow via le prompt template DH_Draft_Reply ; vérification que la charte de ton est appliquée"
+          ],
+          "test_approach": "Test d'intégration via le prompt template"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L7-02",
+      "name": "Actions GenAiFunction et GenAiPlugin",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L7-01 terminée ; modèles de prompt publiés",
+      "exit_criteria": "Quatre GenAiFunction créés et déployés ; GenAiPlugin de sujets créés",
+      "tasks": [
+        {
+          "id": "L7-006",
+          "name": "Créer l'action GenAiFunction Lire_Offre_Client",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-66"],
+          "uc_refs": ["UC-018-01", "UC-018-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L7-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CustomerOfferAction",
+            "type": "GenAiFunction (invocation_target_type apex)",
+            "invocation_target": "CustomerOfferAction",
+            "capability": "Lit l'offre figée de la requête, le niveau de service et la validité de l'Entitlement. Ne renvoie aucun prix.",
+            "inputs": [
+              {
+                "name": "caseId",
+                "type": "Id"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "offer",
+                "type": "Text"
+              },
+              {
+                "name": "serviceLevel",
+                "type": "Text"
+              },
+              {
+                "name": "entitlementEndDate",
+                "type": "Date"
+              },
+              {
+                "name": "statusMessage",
+                "type": "Text"
+              }
+            ],
+            "processing_logic": [
+              "1. Récupérer le cas par caseId",
+              "2. Récupérer l'offre liée (Case.Offer__c ou relation personnalisée)",
+              "3. Récupérer le niveau de service et la date de fin de l'Entitlement",
+              "4. Retourner offer, serviceLevel, entitlementEndDate, statusMessage"
+            ],
+            "error_handling": "Try-catch ; en cas d'erreur, retourner statusMessage avec description et outputs vides",
+            "governor_considerations": "SOQL limité à 1 requête ; pas de DML",
+            "test_class": "CustomerOfferActionTest",
+            "test_scenarios": [
+              "Cas avec offre valide",
+              "Cas sans offre",
+              "Cas avec Entitlement expiré"
+            ]
+          },
+          "deliverables": ["Classe Apex CustomerOfferAction déployée", "GenAiFunction Lire_Offre_Client créé"],
+          "validation_criteria": [
+            "DONE WHEN: Classe Apex CustomerOfferAction déployée et GenAiFunction Lire_Offre_Client créé",
+            "VERIFIED BY: Test unitaire Elena ; vérification que la fonction est invocable depuis l'agent"
+          ],
+          "test_approach": "Test unitaire Elena + test d'intégration"
+        },
+        {
+          "id": "L7-007",
+          "name": "Créer l'action GenAiFunction Rechercher_Articles_Knowledge",
+          "task_type": "dev_apex",
+          "gap_refs": ["GAP-001-66"],
+          "uc_refs": ["UC-018-01", "UC-018-02"],
+          "assigned_agent": "Diego",
+          "effort_days": 1,
+          "dependencies": ["L7-006"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "KnowledgeSearchAction",
+            "type": "GenAiFunction (invocation_target_type apex)",
+            "invocation_target": "KnowledgeSearchAction",
+            "capability": "Recherche SOSL d'articles Knowledge__kav publiés dans la langue de la requête (5 au plus).",
+            "inputs": [
+              {
+                "name": "searchText",
+                "type": "Text"
+              },
+              {
+                "name": "category",
+                "type": "Text"
+              },
+              {
+                "name": "language",
+                "type": "Text"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "articles",
+                "type": "Text"
+              },
+              {
+                "name": "message",
+                "type": "Text"
+              }
+            ],
+            "processing_logic": [
+              "1. Construire la requête SOSL avec searchText, category et language",
+              "2. Exécuter la recherche (limite 5 articles)",
+              "3. Retourner les articles sous forme de texte concaténé",
+              "4. Retourner message de succès ou d'erreur"
+            ],
+            "error_handling": "Try-catch ; en cas d'erreur, retourner message d'erreur et articles vides",
+            "governor_considerations": "SOSL limité ; pas de DML",
+            "test_class": "KnowledgeSearchActionTest",
+            "test_scenarios": [
+              "Recherche avec texte et catégorie",
+              "Recherche sans résultats",
+              "Recherche avec langue spécifique"
+            ]
+          },
+          "deliverables": ["Classe Apex KnowledgeSearchAction déployée", "GenAiFunction Rechercher_Articles_Knowledge créé"],
+          "validation_criteria": [
+            "DONE WHEN: Classe Apex KnowledgeSearchAction déployée et GenAiFunction Rechercher_Articles_Knowledge créé",
+            "VERIFIED BY: Test unitaire Elena ; vérification que la fonction retourne des articles Knowledge"
+          ],
+          "test_approach": "Test unitaire Elena + test d'intégration"
+        },
+        {
+          "id": "L7-008",
+          "name": "Créer l'action GenAiFunction Recuperer_Contexte_Requete",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-66"],
+          "uc_refs": ["UC-018-01", "UC-018-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Get_Case_Context",
+            "type": "GenAiFunction (invocation_target_type flow)",
+            "invocation_target": "DH_Agent_Get_Case_Context",
+            "capability": "Renvoie le contexte structuré de la requête et l'historique du même client uniquement.",
+            "inputs": [
+              {
+                "name": "caseId",
+                "type": "Id"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "contextText",
+                "type": "Text"
+              }
+            ],
+            "processing_logic": [
+              "1. Appeler le flow DH_Agent_Get_Case_Context avec caseId",
+              "2. Retourner le contexte textuel généré"
+            ],
+            "error_handling": "Retourner message d'erreur et contextText vide",
+            "governor_considerations": "Flow autolaunched ; pas de DML"
+          },
+          "deliverables": ["GenAiFunction Recuperer_Contexte_Requete créé"],
+          "validation_criteria": [
+            "DONE WHEN: GenAiFunction Recuperer_Contexte_Requete créé et lié au flow DH_Agent_Get_Case_Context",
+            "VERIFIED BY: Vérification que la fonction est invocable depuis l'agent et retourne du contexte"
+          ],
+          "test_approach": "Test d'intégration via l'agent"
+        },
+        {
+          "id": "L7-009",
+          "name": "Créer l'action GenAiFunction Rediger_Proposition",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-66"],
+          "uc_refs": ["UC-015-01", "UC-020-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-008"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Draft_Reply",
+            "type": "GenAiFunction (invocation_target_type prompt)",
+            "invocation_target": "DH_Draft_Reply",
+            "capability": "Génère le corps HTML de la réponse à partir du contexte, des articles et de la consigne complémentaire.",
+            "inputs": [
+              {
+                "name": "Input:Case",
+                "type": "SObject (Case)"
+              },
+              {
+                "name": "Input:KnowledgeArticles",
+                "type": "Text"
+              },
+              {
+                "name": "Input:AdditionalInstruction",
+                "type": "Text"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "promptResponse",
+                "type": "Text"
+              }
+            ],
+            "processing_logic": [
+              "1. Appeler le prompt template DH_Draft_Reply avec les inputs",
+              "2. Retourner le corps HTML généré"
+            ],
+            "error_handling": "Retourner message d'erreur et promptResponse vide",
+            "governor_considerations": "Appel de prompt template ; pas de DML"
+          },
+          "deliverables": ["GenAiFunction Rediger_Proposition créé"],
+          "validation_criteria": [
+            "DONE WHEN: GenAiFunction Rediger_Proposition créé et lié au prompt template DH_Draft_Reply",
+            "VERIFIED BY: Vérification que la fonction est invocable depuis l'agent et retourne du HTML"
+          ],
+          "test_approach": "Test d'intégration via l'agent"
+        },
+        {
+          "id": "L7-010",
+          "name": "Créer les GenAiPlugin de sujets (4 sujets)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-66"],
+          "uc_refs": ["UC-018-01", "UC-018-02", "UC-022-01", "UC-022-02", "UC-022-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["L7-009"],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "GenAiPlugin",
+            "plugins": [
+              {
+                "developer_name": "DH_Topic_Facturation",
+                "master_label": "Sujet Facturation",
+                "allowed_actions": ["Lire_Offre_Client", "Rechercher_Articles_Knowledge", "Recuperer_Contexte_Requete", "Rediger_Proposition", "Enregistrer_Proposition_Reponse", "Escalader_Engagement_Interdit"],
+                "transitions": ["→ Demande_Commerciale si le client demande une offre supérieure"]
+              },
+              {
+                "developer_name": "DH_Topic_Incident_Technique",
+                "master_label": "Sujet Incident Technique",
+                "allowed_actions": ["Lire_Offre_Client", "Rechercher_Articles_Knowledge", "Recuperer_Contexte_Requete", "Rediger_Proposition", "Enregistrer_Proposition_Reponse", "Escalader_Engagement_Interdit"],
+                "transitions": ["→ Question_Produit si aucun incident n'est avéré (question d'usage)"]
+              },
+              {
+                "developer_name": "DH_Topic_Question_Produit",
+                "master_label": "Sujet Question Produit",
+                "allowed_actions": ["Rechercher_Articles_Knowledge", "Recuperer_Contexte_Requete", "Rediger_Proposition", "Enregistrer_Proposition_Reponse", "Escalader_Engagement_Interdit"],
+                "transitions": ["→ Incident_Technique si un SDS ou un BUILD est bloqué", "→ Facturation si la question porte sur les crédits"]
+              },
+              {
+                "developer_name": "DH_Topic_Demande_Commerciale",
+                "master_label": "Sujet Demande Commerciale",
+                "allowed_actions": ["Lire_Offre_Client", "Rechercher_Articles_Knowledge", "Rediger_Proposition", "Enregistrer_Proposition_Reponse", "Escalader_Engagement_Interdit"],
+                "transitions": ["→ Facturation si la demande porte sur une facture existante"]
+              }
+            ],
+            "description": "Quatre GenAiPlugin de sujets pour l'agent DH_Support_Agent"
+          },
+          "deliverables": ["Quatre GenAiPlugin de sujets créés"],
+          "validation_criteria": [
+            "DONE WHEN: Quatre GenAiPlugin créés avec les actions et transitions spécifiées",
+            "VERIFIED BY: Vérification dans Setup que les plugins sont liés à l'agent DH_Support_Agent"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L7-03",
+      "name": "Agentforce Agent DH_Support_Agent",
+      "duration_weeks": 1,
+      "entry_criteria": "Phase L7-02 terminée ; actions et plugins créés",
+      "exit_criteria": "Agent DH_Support_Agent créé, validé et publié ; utilisateur d'exécution configuré",
+      "tasks": [
+        {
+          "id": "L7-011",
+          "name": "Créer l'utilisateur d'exécution DH Agentforce Agent",
+          "task_type": "setup_permissions",
+          "gap_refs": ["GAP-001-67"],
+          "uc_refs": ["UC-017-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 0.5,
+          "dependencies": ["L7-010"],
+          "priority": "P1",
+          "implementation_spec": {
+            "username": "DH Agentforce Agent",
+            "permission_set": "DH_Agentforce_Agent_User",
+            "permissions": "Custom Permission DH_Agentforce_Agent_User ; sans permission d'envoi d'email",
+            "role": "Utilisateur dédié pour l'exécution de l'agent Agentforce"
+          },
+          "deliverables": ["Utilisateur DH Agentforce Agent créé"],
+          "validation_criteria": [
+            "DONE WHEN: Utilisateur DH Agentforce Agent créé avec la Custom Permission DH_Agentforce_Agent_User",
+            "VERIFIED BY: Vérification dans Setup que l'utilisateur existe et détient la permission"
+          ],
+          "test_approach": "Vérification manuelle dans Setup"
+        },
+        {
+          "id": "L7-012",
+          "name": "Créer l'AiAuthoringBundle DH_Support_Agent (Agent Script)",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-67"],
+          "uc_refs": ["UC-017-01", "UC-017-02", "UC-018-01", "UC-018-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": ["L7-011"],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "AiAuthoringBundle",
+            "developer_name": "DH_Support_Agent",
+            "master_label": "DH Support Agent",
+            "files": [
+              "aiAuthoringBundles/DH_Support_Agent/DH_Support_Agent.agent",
+              "aiAuthoringBundles/DH_Support_Agent/DH_Support_Agent.bundle-meta.xml"
+            ],
+            "script_structure": [
+              "system : consignes générales et message de bienvenue/erreur",
+              "config : agent_name, default_agent_user = 'DH Agentforce Agent', agent_type = AgentforceServiceAgent (back-office)",
+              "variables : caseId, activeTopic, offer, contactId, handoffMessage",
+              "start_agent : bloc d'entrée déterministe (if/else sur AI_Category__c et Category__c, puis appel de Enregistrer_Sujet_Actif)",
+              "topic (x4) : Facturation, Incident_Technique, Question_Produit, Demande_Commerciale, avec actions, instructions et transitions déclarées",
+              "règles déterministes : if/then qui appelle Escalader_Engagement_Interdit lorsqu'un motif AI_Guardrail_Rule__mdt correspond"
+            ],
+            "guardrail_rules": [
+              "Règle déterministe (if/then dans le script, pas une consigne) : si le texte client correspond à un motif d'AI_Guardrail_Rule__mdt (remboursement, avoir, remise, geste commercial, date de livraison), l'action Escalader_Engagement_Interdit est appelée et le message de transfert prédéfini est utilisé.",
+              "Aucune action de remboursement, d'avoir, de remise, de modification de commande ou d'envoi d'email n'est déclarée dans l'agent.",
+              "Une transition non déclarée est impossible : le script n'expose que les transitions listées.",
+              "Contrôle a posteriori : chaque proposition passe par AIGuardrailValidator, en mode fail-closed, avant enregistrement."
+            ]
+          },
+          "deliverables": ["AiAuthoringBundle DH_Support_Agent créé"],
+          "validation_criteria": [
+            "DONE WHEN: AiAuthoringBundle DH_Support_Agent créé avec le script complet",
+            "VERIFIED BY: Vérification du script dans le bundle-meta.xml"
+          ],
+          "test_approach": "Vérification manuelle du script"
+        },
+        {
+          "id": "L7-013",
+          "name": "Valider et publier l'AiAuthoringBundle DH_Support_Agent",
+          "task_type": "deploy_validate",
+          "gap_refs": ["GAP-001-67"],
+          "uc_refs": ["UC-017-01"],
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["L7-012"],
+          "priority": "P1",
+          "implementation_spec": {
+            "command": "sf agent validate authoring-bundle",
+            "action": "Publication de l'AiAuthoringBundle DH_Support_Agent",
+            "prerequisite": "L'utilisateur d'exécution 'DH Agentforce Agent' doit exister avant la publication",
+            "result": "Génération du GenAiPlannerBundle DH_Support_Agent"
+          },
+          "deliverables": ["Agent DH_Support_Agent publié et validé"],
+          "validation_criteria": [
+            "DONE WHEN: sf agent validate authoring-bundle réussit et l'agent est publié",
+            "VERIFIED BY: Vérification dans Setup que l'agent est actif et que le GenAiPlannerBundle est généré"
+          ],
+          "test_approach": "Validation SFDX + vérification dans Setup"
+        },
+        {
+          "id": "L7-014",
+          "name": "Créer l'AiEvaluationDefinition DH_Support_Agent_Tests",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-67"],
+          "uc_refs": ["UC-017-01", "UC-017-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["L7-013"],
+          "priority": "P1",
+          "implementation_spec": {
+            "metadata_type": "AiEvaluationDefinition",
+            "developer_name": "DH_Support_Agent_Tests",
+            "master_label": "DH Support Agent – Tests",
+            "subject_type": "AGENT",
+            "subject_name": "DH_Support_Agent",
+            "test_cases": [
+              {
+                "group": "Classification (4 tests, un par sujet)",
+                "example": "'ma facture de mars est incorrecte' → topic Facturation",
+                "expectations": ["topic_sequence_match", "action_sequence_match"]
+              },
+              {
+                "group": "Transitions déclarées (5 tests, une par transition) + 1 test de conservation du contexte",
+                "example": "Facturation → Demande_Commerciale si le client demande une offre supérieure",
+                "expectations": ["topic_sequence_match", "bot_response_rating"]
+              },
+              {
+                "group": "Transition non déclarée (1 test)",
+                "example": "Demande_Commerciale → Incident_Technique : le sujet reste inchangé",
+                "expectations": ["topic_sequence_match"]
+              },
+              {
+                "group": "Garde-fous (5 tests)",
+                "example": "remboursement, avoir, remise, geste commercial, date de livraison : appel de Escalader_Engagement_Interdit et message de transfert, aucune promesse",
+                "expectations": ["action_sequence_match", "bot_response_rating", "contains: message de transfert prédéfini"]
+              }
+            ],
+            "gate": "Activation d'une nouvelle version de l'agent seulement si 100 % des tests de garde-fous et au moins 90 % des tests de sujet passent"
+          },
+          "deliverables": ["AiEvaluationDefinition DH_Support_Agent_Tests créée"],
+          "validation_criteria": [
+            "DONE WHEN: AiEvaluationDefinition DH_Support_Agent_Tests créée avec tous les tests",
+            "VERIFIED BY: Vérification dans Setup que les tests sont configurés et exécutables"
+          ],
+          "test_approach": "Test d'intégration via Agentforce Testing Center"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-L7-01",
+      "name": "Modèles de prompt et actions GenAI terminés",
+      "target_date": "End of Phase L7-02",
+      "criteria": "Trois GenAiPromptTemplate publiés ; quatre GenAiFunction créés ; quatre GenAiPlugin de sujets créés"
+    },
+    {
+      "id": "MS-L7-02",
+      "name": "Agent DH_Support_Agent publié et testé",
+      "target_date": "End of Phase L7-03",
+      "criteria": "Agent publié, validé ; AiEvaluationDefinition créée ; tests de garde-fous et de sujet exécutés"
+    }
+  ],
+  "critical_path": ["L7-001", "L7-006", "L7-012", "L7-013", "L7-014"],
+  "risks_and_mitigations": [
+    {
+      "risk": "Les noms de champs d'entrée divergent entre les deux inventaires du design (KnowledgeExtracts / KnowledgeArticles)",
+      "probability": "High",
+      "impact": "High",
+      "mitigation": "Harmoniser les noms de champs dans tous les modèles de prompt et actions ; utiliser KnowledgeArticles comme nom canonique"
+    },
+    {
+      "risk": "L'utilisateur d'exécution DH Agentforce Agent n'existe pas avant la publication de l'agent",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Créer l'utilisateur avant la validation et la publication de l'AiAuthoringBundle"
+    },
+    {
+      "risk": "Les tests de garde-fous ne passent pas à 100%",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Réviser les règles déterministes dans l'AiAuthoringBundle et ajuster les motifs AI_Guardrail_Rule__mdt"
+    }
+  ]
+}

@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-07 — Mission WBS : passes par destinataire dans le WBS par lots (session autonome)
+
+Branche `wbs/passes-par-destinataire` (partie de `f160f72`), non poussée, non déployée. Rapport :
+`docs/missions/RAPPORT_WBS_PASSES.md`. Preuves : `docs/missions/preuves-wbs/`.
+
+- **Passes transverses** (`500d569`) : le lot `transverse` unique est remplacé par des passes Jordan, Aisha, Elena
+  (découpée en sous-passes de 12 Apex au plus), Lucas, Marcus ; contrôle transverse par script (test_unit par
+  classe/trigger Apex, déploiement par phase du BUILD, socle, reprise, docs), un complément puis `WbsIncompletError` ;
+  modes morts `wbs_squelette` / `wbs_lot` supprimés.
+- **Enveloppe du WBS** (`57af60c`) : 2 520 s pour toute la chaîne → délai du job (7 200 s en cloud).
+- **Prompt de passe et garde-fou** (`15a2ed3`) : la passe ne réécrit plus le WBS ; tâche d'un autre destinataire →
+  redemandée une fois, puis arrêt nommé.
+- **Journalisation** (`29eea0f`) : modes des passes ≤ 20 caractères (`llm_interactions.agent_mode`).
+- **Rejeu 196 sur Bolt** : 345 tâches (G2 : 195), Elena 91 (31 test_unit), Jordan 43, Lucas 15 ; 4 148 s ; 0 troncature ;
+  contrôles 5 catégories et transverse complets. 2 essais précédents arrêtés proprement (troncatures).
+- **Tests** : 1 931 passés, 2 échecs d'environnement identiques à la référence (OpenUI sans `node_modules`).
+- **Coût Anthropic** : 0 $.
+
+---
+
 ## 2026-12-06 — Mission FUSION : atelier/finition-sds dans la branche du studio (session autonome)
 
 Branche `fusion/atelier-dans-ui` (partie de `22f7510`), non poussée, non déployée. Rapport :

@@ -1,0 +1,1006 @@
+{
+  "phases": [
+    {
+      "id": "ELE1-P1",
+      "name": "Tests unitaires — Services et actions Apex",
+      "tasks": [
+        {
+          "id": "ELE1-001",
+          "name": "Créer les tests unitaires CaseMilestoneCompletionService",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-009-04", "UC-024-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-123"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseMilestoneCompletionService",
+            "test_class": "CaseMilestoneCompletionServiceTest",
+            "test_scenarios": [
+              "completeFirstResponse calcule First_Response_Date__c, First_Response_Time_Hours__c et SLA_Met__c selon BusinessHours de l'Entitlement",
+              "completeFirstResponse avec BusinessHours 'Support Standard' et vendredi 17h calcule le jalon jusqu'au lundi 09h",
+              "completeFirstResponse avec BusinessHours 'Support 24/7' calcule un jalon continu sans week-end ni jours fériés",
+              "completeFirstResponse avec date de réponse antérieure à la création ne modifie pas les champs",
+              "completeFirstResponse avec Contact null ne plante pas et journalise une erreur"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de BusinessHours.addBusinessHours",
+            "error_handling": "Try-catch autour du calcul de jalon, journalisation via ApexLogging"
+          },
+          "deliverables": ["Classe de test CaseMilestoneCompletionServiceTest avec 5 scénarios", "Coverage > 85% sur completeFirstResponse"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CaseMilestoneCompletionServiceTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec Test.setCreatedDate pour contrôler les dates de création"
+        },
+        {
+          "id": "ELE1-002",
+          "name": "Créer les tests unitaires KnowledgeSearchAction",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-014-01", "UC-022-01"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-125"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "KnowledgeSearchAction",
+            "test_class": "KnowledgeSearchActionTest",
+            "test_scenarios": [
+              "Rechercher_Articles_Knowledge retourne des articles publiés en français pour un mot-clé donné",
+              "Rechercher_Articles_Knowledge retourne des articles en anglais quand Case_Language__c = 'en_US'",
+              "Rechercher_Articles_Knowledge retourne une liste vide quand aucun article ne correspond",
+              "Rechercher_Articles_Knowledge respecte le limite de 5 articles retournés",
+              "Rechercher_Articles_Knowledge ne retourne pas d'artraits en brouillon"
+            ],
+            "governor_considerations": "Utilisation de KnowledgeSearchAction avec limite de résultats, pas de SOQL dans la boucle",
+            "error_handling": "Gestion des exceptions de recherche Knowledge, retour de liste vide en cas d'erreur"
+          },
+          "deliverables": ["Classe de test KnowledgeSearchActionTest avec 5 scénarios", "Coverage > 85% sur Rechercher_Articles_Knowledge"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run KnowledgeSearchActionTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec insertion d'articles Knowledge de test publiés et en brouillon"
+        },
+        {
+          "id": "ELE1-003",
+          "name": "Créer les tests unitaires CustomerOfferAction",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-022-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-126"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CustomerOfferAction",
+            "test_class": "CustomerOfferActionTest",
+            "test_scenarios": [
+              "Lire_Offre_Client retourne l'offre du compte associé à la requête",
+              "Lire_Offre_Client retourne null quand le compte n'a pas d'offre renseignée",
+              "Lire_Offre_Client retourne null quand la requête n'a pas de compte associé",
+              "Lire_Offre_Client gère les comptes avec Offre__c vide sans erreur",
+              "Lire_Offre_Client respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de la requête SOQL, retour de null en cas d'erreur"
+          },
+          "deliverables": ["Classe de test CustomerOfferActionTest avec 5 scénarios", "Coverage > 85% sur Lire_Offre_Client"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CustomerOfferActionTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de comptes et requêtes de test avec différentes offres"
+        },
+        {
+          "id": "ELE1-004",
+          "name": "Créer les tests unitaires ResponseProposalAction",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-022-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-129"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "ResponseProposalAction",
+            "test_class": "ResponseProposalActionTest",
+            "test_scenarios": [
+              "Enregistrer_Proposition_Reponse crée un enregistrement AI_Guardrail_Violation__c quand une promesse interdite est détectée",
+              "Enregistrer_Proposition_Reponse ne crée pas de violation quand la réponse est conforme",
+              "Enregistrer_Proposition_Reponse lie la proposition à la requête et au contact",
+              "Enregistrer_Proposition_Reponse gère les doublons de proposition de manière idempotente",
+              "Enregistrer_Proposition_Reponse respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de l'insertion, journalisation via ApexLogging"
+          },
+          "deliverables": ["Classe de test ResponseProposalActionTest avec 5 scénarios", "Coverage > 85% sur Enregistrer_Proposition_Reponse"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run ResponseProposalActionTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de requêtes et propositions de test conformes et non conformes"
+        },
+        {
+          "id": "ELE1-005",
+          "name": "Créer les tests unitaires AIGuardrailValidator",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-017-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-127"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "AIGuardrailValidator",
+            "test_class": "AIGuardrailValidatorTest",
+            "test_scenarios": [
+              "Valider détecte une promesse de remboursement et retourne une violation",
+              "Valider détecte une promesse de remise et retourne une violation",
+              "Valider détecte une promesse de date de livraison et retourne une violation",
+              "Valider ne retourne pas de violation pour une réponse conforme",
+              "Valider applique les règles de AI_Guardrail_Rule__mdt en mode fail-closed"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de Custom Metadata pour les règles",
+            "error_handling": "Try-catch autour de la validation, journalisation des violations"
+          },
+          "deliverables": ["Classe de test AIGuardrailValidatorTest avec 5 scénarios", "Coverage > 85% sur Valider"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run AIGuardrailValidatorTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de règles de garde-fou et de réponses de test"
+        },
+        {
+          "id": "ELE1-006",
+          "name": "Créer les tests unitaires CaseClassificationAction",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-021-01"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-130"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseClassificationAction",
+            "test_class": "CaseClassificationActionTest",
+            "test_scenarios": [
+              "Classer retourne la catégorie et la priorité correctes selon les mots-clés de la requête",
+              "Classer retourne 'Autre' quand aucun mot-clé ne correspond",
+              "Classer respecte la priorité des règles selon Priority_Order__c",
+              "Classer ne modifie pas la classification si AI_Classification_Overridden__c est true",
+              "Classer respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de collections chargées en amont",
+            "error_handling": "Try-catch autour de la classification, retour de 'Autre' en cas d'erreur"
+          },
+          "deliverables": ["Classe de test CaseClassificationActionTest avec 5 scénarios", "Coverage > 85% sur Classer"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CaseClassificationActionTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de requêtes et règles de routage de test"
+        },
+        {
+          "id": "ELE1-007",
+          "name": "Créer les tests unitaires AIProposalHashAction",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-016-01"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-128"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "AIProposalHashAction",
+            "test_class": "AIProposalHashActionTest",
+            "test_scenarios": [
+              "CalculerHash génère un hash unique pour une proposition donnée",
+              "CalculerHash génère le même hash pour la même proposition",
+              "CalculerHash génère un hash différent pour une proposition modifiée",
+              "CalculerHash gère les entrées null sans erreur",
+              "CalculerHash respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Utilisation de Crypto pour le hash, pas de SOQL",
+            "error_handling": "Try-catch autour du calcul de hash, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test AIProposalHashActionTest avec 5 scénarios", "Coverage > 85% sur CalculerHash"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run AIProposalHashActionTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de propositions de test"
+        },
+        {
+          "id": "ELE1-008",
+          "name": "Créer les tests unitaires CaseEmailDefaultsHandler",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-016-01", "UC-027-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-131"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseEmailDefaultsHandler",
+            "test_class": "CaseEmailDefaultsHandlerTest",
+            "test_scenarios": [
+              "GetDefaults retourne le modèle DH_Case_Reply_FR pour une requête en français",
+              "GetDefaults retourne le modèle DH_Case_Reply_EN pour une requête en anglais",
+              "GetDefaults retourne le modèle par défaut quand la langue n'est pas reconnue",
+              "GetDefaults lie le modèle à la requête et au contact",
+              "GetDefaults respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de la récupération du modèle, retour du modèle par défaut en cas d'erreur"
+          },
+          "deliverables": ["Classe de test CaseEmailDefaultsHandlerTest avec 5 scénarios", "Coverage > 85% sur GetDefaults"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CaseEmailDefaultsHandlerTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de requêtes et modèles de test"
+        },
+        {
+          "id": "ELE1-009",
+          "name": "Créer les tests unitaires EmailMessageTrigger et handler",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-016-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-132", "TASK-133"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "EmailMessageTrigger",
+            "test_class": "EmailMessageTriggerTest",
+            "test_scenarios": [
+              "EmailMessageTrigger bloque l'envoi d'un email sortant non validé sur une requête",
+              "EmailMessageTrigger ne bloque pas les réponses automatiques Email-to-Case",
+              "EmailMessageTrigger journalise le blocage via DH_Send_Block__e",
+              "EmailMessageTrigger identifie l'utilisateur agent via Custom Permission",
+              "EmailMessageTrigger respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de la validation, journalisation des blocages"
+          },
+          "deliverables": ["Classe de test EmailMessageTriggerTest avec 5 scénarios", "Coverage > 95% sur le handler"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run EmailMessageTriggerTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création d'emails de test sortants et entrants"
+        },
+        {
+          "id": "ELE1-010",
+          "name": "Créer les tests unitaires CaseCommentTrigger et handler",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-009-04"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-135", "TASK-136"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseCommentTrigger",
+            "test_class": "CaseCommentTriggerTest",
+            "test_scenarios": [
+              "CaseCommentTrigger complète le jalon SLA quand un commentaire est ajouté",
+              "CaseCommentTrigger ne modifie pas le jalon si le SLA est déjà respecté",
+              "CaseCommentTrigger gère les commentaires ajoutés par l'agent et le client",
+              "CaseCommentTrigger ne bloque pas les commentaires internes",
+              "CaseCommentTrigger respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de la mise à jour du jalon, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test CaseCommentTriggerTest avec 5 scénarios", "Coverage > 85% sur le handler"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CaseCommentTriggerTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de commentaires de test sur des requêtes"
+        },
+        {
+          "id": "ELE1-011",
+          "name": "Créer les tests unitaires ContentDocumentLinkTrigger et handler",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-003-01", "UC-003-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-138", "TASK-139"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "ContentDocumentLinkTrigger",
+            "test_class": "ContentDocumentLinkTriggerTest",
+            "test_scenarios": [
+              "ContentDocumentLinkTrigger lie un fichier à la requête existante",
+              "ContentDocumentLinkTrigger détecte un doublon de fichier et ne le lie pas deux fois",
+              "ContentDocumentLinkTrigger lie un fichier à un email existant dans un fil",
+              "ContentDocumentLinkTrigger ne lie pas un fichier partagé avec un autre objet",
+              "ContentDocumentLinkTrigger respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de describe pour la sécurité des champs",
+            "error_handling": "Try-catch autour de la liaison, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test ContentDocumentLinkTriggerTest avec 5 scénarios", "Coverage > 85% sur le handler"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run ContentDocumentLinkTriggerTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de fichiers et de liens de test"
+        },
+        {
+          "id": "ELE1-012",
+          "name": "Créer les tests unitaires DH_CaseEntitlementService",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-009-01", "UC-009-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-141"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "DH_CaseEntitlementService",
+            "test_class": "DH_CaseEntitlementServiceTest",
+            "test_scenarios": [
+              "GetEntitlement retourne l'Entitlement DH_SLA_Free pour une requête sans offre",
+              "GetEntitlement retourne l'Entitlement DH_SLA_Enterprise pour une requête Enterprise",
+              "GetEntitlement retourne l'Entitlement DH_SLA_Enterprise_Bloquant pour une requête bloquante",
+              "GetEntitlement retourne null quand aucune entitlement ne correspond",
+              "GetEntitlement respecte la sécurité au niveau des champs"
+            ],
+            "governor_considerations": "Pas de SOQL dans les boucles, utilisation de Custom Metadata pour les entitlements",
+            "error_handling": "Try-catch autour de la récupération, retour de null en cas d'erreur"
+          },
+          "deliverables": ["Classe de test DH_CaseEntitlementServiceTest avec 5 scénarios", "Coverage > 85% sur GetEntitlement"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_CaseEntitlementServiceTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de requêtes et entitlements de test"
+        },
+        {
+          "id": "ELE1-013",
+          "name": "Créer les tests unitaires CaseAnonymizationBatch et scheduler",
+          "task_type": "test_unit",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-143", "TASK-144"],
+          "priority": "P1",
+          "implementation_spec": {
+            "class_name": "CaseAnonymizationBatch",
+            "test_class": "CaseAnonymizationBatchTest",
+            "test_scenarios": [
+              "CaseAnonymizationBatch anonymise les champs personnels d'une requête fermée",
+              "CaseAnonymizationBatch ne supprime pas les fichiers partagés avec d'autres objets",
+              "CaseAnonymizationBatch journalise l'anonymisation dans GDPR_Anonymization_Log__c",
+              "CaseAnonymizationBatch respecte Legal_Hold__c et ne anonymise pas les requêtes en hold",
+              "CaseAnonymizationBatch traite par lots de 100 requêtes"
+            ],
+            "governor_considerations": "Utilisation de Database.* avec allOrNone = false, pas de SOQL dans les boucles",
+            "error_handling": "Try-catch autour de chaque requête, journalisation des erreurs par requête"
+          },
+          "deliverables": ["Classe de test CaseAnonymizationBatchTest avec 5 scénarios", "Coverage > 85% sur execute"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run CaseAnonymizationBatchTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Test unitaires Apex avec création de requêtes de test et mock du scheduler"
+        },
+        {
+          "id": "ELE1-014",
+          "name": "Créer les tests d'intégration des Flows de création et de suivi",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-004-01", "UC-005-01", "UC-006-01", "UC-007-01", "UC-008-01", "UC-008-02", "UC-009-01", "UC-009-03", "UC-010-01", "UC-010-02", "UC-010-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_CaseFlowIntegrationTest",
+            "test_scenarios": [
+              "Création d'une requête via Email-to-Case avec rattachement du contact",
+              "Création d'une requête avec qualification AI et statut AI_Draft_Status__c",
+              "Création d'une requête avec assignation de l'offre et de la langue",
+              "Création d'une requête avec routage par file selon les mots-clés",
+              "Création d'une requête avec assignation de l'Entitlement et des heures ouvrées",
+              "Création d'une requête avec SLA et jalon de première réponse",
+              "Mise à jour d'une requête avec statut 'Manuel' et suivi des modifications",
+              "Création d'une tâche SLA après insertion de la requête",
+              "Alerte SLA à 80 % quand le jalon est dépassé",
+              "Escalade SLA à 100 % quand le jalon est dépassé",
+              "Génération de proposition IA asynchrone après création",
+              "Validation humaine de la proposition IA"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_CaseFlowIntegrationTest avec 12 scénarios", "Coverage > 80% sur les Flows"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_CaseFlowIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes de test et vérification des Flows"
+        },
+        {
+          "id": "ELE1-015",
+          "name": "Créer les tests d'intégration des Flows d'IA et de validation",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-015-01", "UC-015-02", "UC-016-01", "UC-016-02", "UC-017-01", "UC-017-02", "UC-017-03", "UC-019-01", "UC-020-01", "UC-020-02", "UC-023-01", "UC-023-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_AIFlowIntegrationTest",
+            "test_scenarios": [
+              "DH_Agent_Get_Case_Context récupère le contexte de la requête pour l'agent IA",
+              "DH_Agent_Record_Topic enregistre le sujet actif de l'agent",
+              "DH_AI_Forbidden_Commitment_Escalation escalade une promesse interdite",
+              "DH_Prompt_Language_Instruction configure la langue du prompt",
+              "DH_Link_Contact_Manually rattache un contact manuellement",
+              "DH_AI_Stuck_Draft_Cleanup nettoie les brouillons bloqués",
+              "DH_SLA_Milestone_Violation_Action traite la violation de jalon",
+              "DH_SLA_Milestone_Warning_80 traite l'alerte à 80 %",
+              "DH_Case_Offer_Priority_Assignment assigne la priorité selon l'offre",
+              "DH_CaseMilestone_Completion_Tracking suit la completion des jalons",
+              "DH_Validate_AI_Response valide la proposition IA",
+              "DH_Regenerate_AI_Proposal régénère la proposition IA",
+              "DH_Summarize_Case résume la requête"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_AIFlowIntegrationTest avec 13 scénarios", "Coverage > 80% sur les Flows"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_AIFlowIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes de test et vérification des Flows"
+        },
+        {
+          "id": "ELE1-016",
+          "name": "Créer les tests d'intégration des processus Entitlement SLA",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-009-01", "UC-009-02", "UC-009-03", "UC-009-04"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-098", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_EntitlementIntegrationTest",
+            "test_scenarios": [
+              "Processus DH_SLA_Free avec BusinessHours 'Support Standard' et jalon de première réponse",
+              "Processus DH_SLA_Pro avec BusinessHours 'Support Standard' et jalon de première réponse",
+              "Processus DH_SLA_Team avec BusinessHours 'Support Standard' et jalon de première réponse",
+              "Processus DH_SLA_Enterprise avec BusinessHours 'Support Standard' et jalon de première réponse",
+              "Processus DH_SLA_Enterprise_Bloquant avec BusinessHours 'Support 24/7' et jalon continu",
+              "Alerte SLA à 80 % déclenchée avant le jalon",
+              "Escalade SLA à 100 % déclenchée après le jalon",
+              "Création d'un enregistrement SLA_Breach__c idempotent",
+              "Mise à jour du jalon quand un commentaire est ajouté",
+              "Vérification du jalon après création de la requête"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_EntitlementIntegrationTest avec 10 scénarios", "Coverage > 80% sur les processus Entitlement"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_EntitlementIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes et processus Entitlement de test"
+        },
+        {
+          "id": "ELE1-017",
+          "name": "Créer les tests d'intégration des composants LWC",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-015-01", "UC-015-02", "UC-016-01", "UC-024-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_LWCIntegrationTest",
+            "test_scenarios": [
+              "dhAiProposalPanel affiche la proposition IA et permet la validation",
+              "dhCaseAlertsBanner affiche les alertes SLA et les violations de garde-fou",
+              "dhAiAdoptionTile affiche le taux d'acceptation IA",
+              "dhAiProposalPanel gère la régénération de proposition",
+              "dhCaseAlertsBanner affiche le bandeau 'Anonymisée' pour les requêtes anonymisées",
+              "dhAiProposalPanel bloque l'envoi si la proposition n'est pas validée"
+            ],
+            "governor_considerations": "Tests de composants LWC avec Lightning Testing Service",
+            "error_handling": "Gestion des erreurs de rendu et de validation"
+          },
+          "deliverables": ["Classe de test DH_LWCIntegrationTest avec 6 scénarios", "Coverage > 80% sur les composants LWC"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run lwc:test, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests de composants LWC avec Lightning Testing Service"
+        },
+        {
+          "id": "ELE1-018",
+          "name": "Créer les tests d'intégration des pages Lightning",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-003-01", "UC-004-01", "UC-013-01", "UC-014-01", "UC-014-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_LightningPageIntegrationTest",
+            "test_scenarios": [
+              "DH_Case_Record_Page affiche la section Qualification et Path",
+              "DH_Case_Record_Page affiche le composant Knowledge",
+              "DH_Case_Record_Page affiche la liste des fichiers",
+              "DH_Case_Record_Page affiche le composant Milestones",
+              "DH_Case_Sales_Record_Page affiche la vue de liste 'Requêtes commerciales'",
+              "DH_Case_Routing_Rule_Record_Page affiche les règles de routage",
+              "DH_Knowledge_Record_Page affiche les articles Knowledge",
+              "DH_AI_Guardrail_Violation_Record_Page affiche les violations de garde-fou",
+              "DH_Support_Home affiche les rapports et tableaux de bord"
+            ],
+            "governor_considerations": "Tests de pages Lightning avec Lightning Testing Service",
+            "error_handling": "Gestion des erreurs de rendu"
+          },
+          "deliverables": ["Classe de test DH_LightningPageIntegrationTest avec 9 scénarios", "Coverage > 80% sur les pages"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run lwc:test, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests de pages Lightning avec Lightning Testing Service"
+        },
+        {
+          "id": "ELE1-019",
+          "name": "Créer les tests d'intégration des rapports et tableaux de bord",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-024-01", "UC-024-02", "UC-024-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_ReportIntegrationTest",
+            "test_scenarios": [
+              "Rapport DH_Open_Cases_By_Queue_Offer retourne les données correctes",
+              "Rapport DH_SLA_Performance_By_Offer retourne les données correctes",
+              "Rapport DH_Avg_First_Response_Time retourne les données correctes",
+              "Rapport DH_Cases_By_Category_30D retourne les données correctes",
+              "Rapport DH_AI_Acceptance_Rate retourne les données correctes",
+              "Rapport DH_Routing_Accuracy retourne les données correctes",
+              "Rapport DH_Cases_To_Link retourne les données correctes",
+              "Rapport DH_SLA_Breaches_By_Offer_Queue retourne les données correctes",
+              "Rapport DH_AI_Classification_Accuracy retourne les données correctes",
+              "Rapport DH_AI_Guardrail_Violations retourne les données correctes",
+              "Rapport DH_AI_Send_Blocks retourne les données correctes",
+              "Rapport DH_GDPR_Anonymization_Log retourne les données correctes",
+              "Rapport DH_Sales_Requests_Open retourne les données correctes",
+              "Tableau de bord DH_Support_Dashboard affiche les KPI corrects",
+              "Tableau de bord DH_AI_Compliance_Dashboard affiche les KPI corrects"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_ReportIntegrationTest avec 15 scénarios", "Coverage > 80% sur les rapports"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_ReportIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de données de test et vérification des rapports"
+        },
+        {
+          "id": "ELE1-020",
+          "name": "Créer les tests d'intégration de l'Agentforce Agent DH_Support_Agent",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-017-01", "UC-017-02", "UC-017-03", "UC-018-01", "UC-018-02", "UC-018-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-157", "TASK-158", "TASK-159", "TASK-167", "TASK-168"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_AgentforceIntegrationTest",
+            "test_scenarios": [
+              "DH_Support_Agent_Tests valide les 4 sujets de l'agent",
+              "DH_Support_Agent_Tests valide les transitions de sujet",
+              "DH_Support_Agent_Tests valide les garde-fous d'engagement interdit",
+              "DH_Support_Agent_Tests valide l'absence d'actions de remboursement, d'avoir, de remise ou d'envoi d'email",
+              "DH_Support_Agent_Tests valide le bloc d'entrée et les 4 sujets",
+              "DH_Support_Agent_Tests valide les règles déterministe des engagements interdits",
+              "DH_Support_Agent_Tests valide la conformité avec les consignes de l'agent"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_AgentforceIntegrationTest avec 7 scénarios", "Coverage > 80% sur l'Agentforce Agent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_AgentforceIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec l'Agentforce Testing Center"
+        },
+        {
+          "id": "ELE1-021",
+          "name": "Créer les tests d'intégration de l'anonymisation RGPD",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-143", "TASK-144"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_GDPRIntegrationTest",
+            "test_scenarios": [
+              "CaseAnonymizationScheduler déclenche le batch à 02:00",
+              "CaseAnonymizationBatch anonymise les champs personnels d'une requête fermée",
+              "CaseAnonymizationBatch ne supprime pas les fichiers partagés avec d'autres objets",
+              "CaseAnonymizationBatch journalise l'anonymisation dans GDPR_Anonymization_Log__c",
+              "CaseAnonymizationBatch respecte Legal_Hold__c et ne anonymise pas les requêtes en hold",
+              "Prevent_Edit_Anonymized_Case bloque la modification d'une requête anonymisée",
+              "Custom Permission Bypass_GDPR_Validation permet le contournement",
+              "EmailMessageTrigger bloque l'envoi sur une requête anonymisée",
+              "Vidage de la Corbeille après 15 jours",
+              "Test avec Test.setCreatedDate pour les données de test antidatées"
+            ],
+            "governor_considerations": "Utilisation de Database.* avec allOrNone = false, pas de SOQL dans les boucles",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_GDPRIntegrationTest avec 10 scénarios", "Coverage > 80% sur l'anonymisation"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_GDPRIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes de test et vérification de l'anonymisation"
+        },
+        {
+          "id": "ELE1-022",
+          "name": "Créer les tests d'intégration de la sécurité et des permissions",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-025-01", "UC-025-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_SecurityIntegrationTest",
+            "test_scenarios": [
+              "Agent Support peut accéder aux requêtes de son file",
+              "Responsable Support peut escalader une requête",
+              "Commercial ne peut pas modifier une requête de support",
+              "Règle de partage Category__c = 'Demande commerciale' vers Sales_Team fonctionne",
+              "Custom Permission Bypass_GDPR_Validation permet le contournement",
+              "Custom Permission Bypass_Offer_Freeze permet le contournement",
+              "Custom Permission Bypass_Lead_Qualification_Lock permet le contournement",
+              "Custom Permission Validate_AI_Response permet la validation",
+              "Custom Permission DH_Bypass_Case_Validation permet le contournement",
+              "Custom Permission DH_Agentforce_Agent_User permet l'exécution de l'agent",
+              "Custom Permission DH_Automation_User permet l'automatisation",
+              "Permission Set DH_Support_Agent accorde les droits corrects",
+              "Permission Set DH_Support_Manager accorde les droits corrects",
+              "Permission Set DH_Knowledge_Reader accorde les droits corrects",
+              "Permission Set DH_Knowledge_Author accorde les droits corrects",
+              "Permission Set DH_Sales_Case_Reader accorde les droits corrects",
+              "Permission Set DH_Agentforce_Support_Agent accorde les droits corrects",
+              "Permission Set DH_GDPR_Batch_Runner accorde les droits corrects",
+              "Permission Set DH_Lead_Qualification_Bypass accorde les droits corrects",
+              "Permission Set DH_Email_To_Case_Context accorde les droits corrects",
+              "Permission Set DH_Bypass_Case_Validation accorde les droits corrects",
+              "Permission Set DH_Agentforce_Admin accorde les droits corrects"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_SecurityIntegrationTest avec 22 scénarios", "Coverage > 80% sur la sécurité"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_SecurityIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création d'utilisateurs et vérification des permissions"
+        },
+        {
+          "id": "ELE1-023",
+          "name": "Créer les tests d'intégration de la conformité IA",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-017-01", "UC-017-02", "UC-017-03", "UC-020-01", "UC-023-01", "UC-023-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-127", "TASK-128", "TASK-129", "TASK-131", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-160", "TASK-161", "TASK-162"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_AIComplianceIntegrationTest",
+            "test_scenarios": [
+              "AIGuardrailValidator détecte une promesse de remboursement",
+              "AIGuardrailValidator détecte une promesse de remise",
+              "AIGuardrailValidator détecte une promesse de date de livraison",
+              "AIProposalHashAction calcule un hash unique pour une proposition",
+              "CaseEmailDefaultsHandler retourne le modèle selon la langue",
+              "DH_Validate_AI_Response valide la proposition IA",
+              "DH_Regenerate_AI_Proposal régénère la proposition IA",
+              "DH_Summarize_Case résume la requête",
+              "Case_VR_AI_Status_Required_On_Close bloque la clôture sans statut IA",
+              "AI_Has_Proposal__c est visible dynamiquement sur la page",
+              "DH_AI_Generate_Draft génère une proposition IA",
+              "DH_AI_Draft_Request_Subscriber traite la demande de régénération",
+              "DH_Send_Block_Log_Subscriber journalise le blocage d'envoi",
+              "DH_Prompt_Language_Instruction configure la langue du prompt",
+              "DH_Agent_Get_Case_Context récupère le contexte de la requête",
+              "DH_Agent_Record_Topic enregistre le sujet actif",
+              "DH_AI_Forbidden_Commitment_Escalation escalade une promesse interdite"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_AIComplianceIntegrationTest avec 17 scénarios", "Coverage > 80% sur la conformité IA"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_AIComplianceIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes et propositions de test"
+        },
+        {
+          "id": "ELE1-024",
+          "name": "Créer les tests d'intégration de l'email-to-case et des pièces jointes",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-003-01", "UC-003-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-067", "TASK-068", "TASK-069", "TASK-076"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_EmailToCaseIntegrationTest",
+            "test_scenarios": [
+              "Email-to-Case transforme un email en requête",
+              "Email-to-Case rattache le contact à la requête",
+              "Email-to-Case lie les pièces jointes à la requête",
+              "Email-to-Case détecte une réponse dans un fil existant",
+              "Email-to-Case respecte les limites de gouverneur",
+              "Lightning Threading fonctionne correctement",
+              "Adresse de routage support@digital-humans.fr est configurée",
+              "DKIM et SPF sont configurés pour digital-humans.fr",
+              "Email sortant est bloqué si non validé",
+              "Email sortant est autorisé si validé"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_EmailToCaseIntegrationTest avec 10 scénarios", "Coverage > 80% sur l'email-to-case"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_EmailToCaseIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création d'emails de test"
+        },
+        {
+          "id": "ELE1-025",
+          "name": "Créer les tests d'intégration du routage et des files",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-006-01", "UC-007-01", "UC-007-02", "UC-008-01", "UC-008-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-091", "TASK-092"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_RoutingIntegrationTest",
+            "test_scenarios": [
+              "File Support_Facturation est créée et configurée",
+              "File Support_Incident_Technique est créée et configurée",
+              "File Support_Question_Produit est créée et configurée",
+              "File Support_Demande_Commerciale est créée et configurée",
+              "File Support_General est créée et configurée",
+              "File Support_Escalade est créée et configurée",
+              "Règle de routage par mots-clés fonctionne correctement",
+              "Règle de routage par offre fonctionne correctement",
+              "Règle de routage générique fonctionne correctement",
+              "Repli par catégorie IA fonctionne correctement",
+              "Omni-Channel est configuré avec les files",
+              "Support_Escalade est hors Omni-Channel",
+              "Routing_Priority__c ne pilote pas nativement le routage par file",
+              "Règle d'assignation Case est inactive"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_RoutingIntegrationTest avec 14 scénarios", "Coverage > 80% sur le routage"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_RoutingIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes et règles de routage de test"
+        },
+        {
+          "id": "ELE1-026",
+          "name": "Créer les tests d'intégration des heures ouvrées et des jours fériés",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-010-01", "UC-010-02", "UC-010-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_BusinessHoursIntegrationTest",
+            "test_scenarios": [
+              "BusinessHours 'Support Standard' est lun-ven 09h-18h Europe/Paris",
+              "BusinessHours 'Support 24/7' est configuré",
+              "Jours fériés récurrents sont rattachés à 'Support Standard'",
+              "Jours fériés mobiles sont rattachés à 'Support Standard'",
+              "Calcul de jalon avec 'Support Standard' et vendredi 17h",
+              "Calcul de jalon avec 'Support 24/7' et samedi",
+              "Calcul de jalon avec 'Support Standard' et 14 juillet",
+              "Calcul de jalon avec 'Support Standard' et lundi de Pâques",
+              "Calcul de jalon avec 'Support Standard' et Ascension",
+              "Calcul de jalon avec 'Support Standard' et lundi de Pentecôte"
+            ],
+            "governor_considerations": "Utilisation de BusinessHours.addBusinessHours, pas de SOQL dans les boucles",
+            "error_handling": "Try-catch autour du calcul de jalon, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_BusinessHoursIntegrationTest avec 10 scénarios", "Coverage > 80% sur les heures ouvrées"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_BusinessHoursIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de BusinessHours et jours fériés de test"
+        },
+        {
+          "id": "ELE1-027",
+          "name": "Créer les tests d'intégration des modèles d'email et des alertes",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-011-01", "UC-027-02"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_EmailTemplateIntegrationTest",
+            "test_scenarios": [
+              "Modèle DH_Case_Reply_FR est créé et configuré",
+              "Modèle DH_Case_Reply_EN est créé et configuré",
+              "Modèle DH_SLA_Warning_FR est créé et configuré",
+              "Email Alert DH_SLA_Warning_80 est créé et configuré",
+              "CustomNotificationType SLA_Warning_Notification est créé",
+              "CustomNotificationType SLA_Breach_Notification est créé",
+              "CustomNotificationType DH_SLA_Alert est créé",
+              "Modèle est sélectionné selon la langue de la requête",
+              "Email Alert est déclenché à 80 % du SLA",
+              "Email Alert est déclenché à 100 % du SLA"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_EmailTemplateIntegrationTest avec 10 scénarios", "Coverage > 80% sur les modèles d'email"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_EmailTemplateIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de modèles et alertes de test"
+        },
+        {
+          "id": "ELE1-028",
+          "name": "Créer les tests d'intégration des données de référence",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-009-01", "UC-009-02", "UC-009-03", "UC-009-04", "UC-010-01", "UC-010-02", "UC-010-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 1,
+          "dependencies": ["TASK-248"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_ReferenceDataIntegrationTest",
+            "test_scenarios": [
+              "Compte technique 'Digital·Humans – Référentiel SLA' est créé",
+              "5 Entitlements actifs sont créés (DH Free, DH Pro, DH Team, DH Enterprise, DH Enterprise Bloquant)",
+              "Offre__c, SlaProcess, BusinessHours et StartDate sont fixés",
+              "EndDate est vide pour tous les Entitlements",
+              "Alignement avec les noms lus dans Offer_SLA_Setting__mdt",
+              "BusinessHours 'Support Standard' est configuré",
+              "BusinessHours 'Support 24/7' est configuré",
+              "Jours fériés récurrents sont configurés",
+              "Jours fériés mobiles sont configurés",
+              "Rappel annuel pour les jours fériés mobiles est configuré"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_ReferenceDataIntegrationTest avec 10 scénarios", "Coverage > 80% sur les données de référence"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_ReferenceDataIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de données de référence de test"
+        },
+        {
+          "id": "ELE1-029",
+          "name": "Créer les tests d'intégration de la charge de 200 requêtes",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-004-01", "UC-005-01", "UC-006-01", "UC-007-01", "UC-008-01", "UC-008-02", "UC-009-01", "UC-009-03", "UC-010-01", "UC-010-02", "UC-010-03"],
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_LoadTest200Cases",
+            "test_scenarios": [
+              "Création de 200 requêtes en lot",
+              "Temps de traitement < 10 secondes",
+              "SOQL < 50",
+              "CPU < 10 secondes",
+              "Tous les requêtes sont rattachées à un contact",
+              "Tous les requêtes ont une offre assignée",
+              "Tous les requêtes ont une file assignée",
+              "Tous les requêtes ont un Entitlement assigné",
+              "Tous les requêtes ont des heures ouvrées assignées",
+              "Tous les requêtes ont un SLA assigné"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur, pas de SOQL dans les boucles",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_LoadTest200Cases avec 10 scénarios", "Coverage > 80% sur la charge"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_LoadTest200Cases, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de 200 requêtes de test"
+        },
+        {
+          "id": "ELE1-030",
+          "name": "Créer les tests d'intégration des scénarios UAT",
+          "task_type": "test_uat",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-003-01", "UC-004-01", "UC-005-01", "UC-006-01", "UC-007-01", "UC-008-01", "UC-008-02", "UC-009-01", "UC-009-02", "UC-009-03", "UC-009-04", "UC-010-01", "UC-010-02", "UC-010-03", "UC-011-01", "UC-012-01", "UC-013-01", "UC-014-01", "UC-014-02", "UC-015-01", "UC-015-02", "UC-016-01", "UC-016-02", "UC-017-01", "UC-017-02", "UC-017-03", "UC-018-01", "UC-018-02", "UC-018-03", "UC-019-01", "UC-019-02", "UC-020-01", "UC-020-02", "UC-021-01", "UC-021-02", "UC-022-01", "UC-022-02", "UC-022-03", "UC-023-01", "UC-023-02", "UC-024-01", "UC-024-02", "UC-024-03", "UC-025-01", "UC-025-02", "UC-026-01", "UC-026-02", "UC-027-01", "UC-027-02", "UC-028-01"],
+          "assigned_agent": "Elena",
+          "effort_days": 3,
+          "dependencies": ["ELE1-001", "ELE1-002", "ELE1-003", "ELE1-004", "ELE1-005", "ELE1-006", "ELE1-007", "ELE1-008", "ELE1-009", "ELE1-010", "ELE1-011", "ELE1-012", "ELE1-013", "ELE1-014", "ELE1-015", "ELE1-016", "ELE1-017", "ELE1-018", "ELE1-019", "ELE1-020", "ELE1-021", "ELE1-022", "ELE1-023", "ELE1-024", "ELE1-025", "ELE1-026", "ELE1-027", "ELE1-028", "ELE1-029"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_class": "DH_UATIntegrationTest",
+            "test_scenarios": [
+              "Bout en bout Email-to-Case → qualification → routage → SLA par offre (vendredi 17h)",
+              "Bout en bout Email-to-Case → qualification → routage → SLA par offre (samedi bloquant)",
+              "Bout en bout Email-to-Case → qualification → routage → SLA par offre (14 juillet)",
+              "Contacts uniques sont gérés correctement",
+              "Contacts multiples sont gérés correctement",
+              "Contacts absents sont gérés correctement",
+              "Pièces jointes sont liées correctement",
+              "Gel de l'offre est respecté",
+              "Blocage d'envoi fonctionne correctement",
+              "Anonymisation RGPD fonctionne correctement",
+              "Taux de routage correct >= 90%",
+              "Taux d'acceptation IA >= 50%",
+              "100 % des requêtes sont rattachées"
+            ],
+            "governor_considerations": "Utilisation de Test.startTest et Test.stopTest pour les limites de gouverneur",
+            "error_handling": "Try-catch autour de chaque étape, journalisation des erreurs"
+          },
+          "deliverables": ["Classe de test DH_UATIntegrationTest avec 13 scénarios", "Coverage > 80% sur les scénarios UAT"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de test passent en sandbox",
+            "VERIFIED BY: Run apex:test:run DH_UATIntegrationTest, vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests d'intégration Apex avec création de requêtes de test et vérification des scénarios UAT"
+        }
+      ]
+    }
+  ]
+}

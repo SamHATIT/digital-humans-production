@@ -1,0 +1,1426 @@
+{
+  "phases": [
+    {
+      "id": "ELE3-P1",
+      "name": "Tests d'intégration et recette — Elena",
+      "tasks": [
+        {
+          "id": "ELE3-001",
+          "name": "Créer les tests d'intégration des Flows de création et de suivi de requête",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-111"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Case_Creation_And_Tracking_IntegrationTest",
+            "test_type": "Apex integration test with Test.isSeeAllData=false",
+            "objects": ["Case", "Contact", "Account", "Case_Routing_Rule__c", "Offer_SLA_Setting__mdt"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer un Contact et un Account avec Offre__c",
+                "object": "Contact",
+                "field_assignments": ["Preferred_Language__c", "Account.Offre__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une Case via Email-to-Case",
+                "object": "Case",
+                "field_assignments": ["Subject", "Description", "Origin", "Case_Language__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier qualification et statut AI_Draft_Status__c",
+                "object": "Case",
+                "field_assignments": ["AI_Draft_Status__c", "DH_Link_Contact", "Contact_Match_Status__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une règle de routage Case_Routing_Rule__c",
+                "object": "Case_Routing_Rule__c",
+                "field_assignments": ["Keywords__c", "Applicable_Offer__c", "Queue_Name__c", "Priority_Order__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier assignation à la file cible et Routing_Priority__c",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "Routing_Priority__c", "Category__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une CaseComment et un EmailMessage",
+                "object": "CaseComment",
+                "field_assignments": ["CommentBody", "IsExternal"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier statut Manuel et bannière dhCaseAlertsBanner",
+                "object": "Case",
+                "field_assignments": ["Status", "Manually_Rerouted__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un élément de la séquence ne retourne pas la valeur attendue",
+            "test_scenarios": [
+              "Création de requête avec rattachement de contact existant",
+              "Création de requête sans contact (création automatique)",
+              "Routage par règle de mots-clés avec offre correspondante",
+              "Routage par repli catégorie IA (Support_General)",
+              "Statut Manuel après création et bannière d'alerte"
+            ],
+            "governor_considerations": "Maximum 100 SOQL queries, 10 seconds CPU time, no Get Records inside loops"
+          },
+          "deliverables": ["Classe de test Apex DH_Case_Creation_And_Tracking_IntegrationTest", "Résultats de test : 100% des scénarios passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de création de requête, rattachement de contact et routage passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec assertions sur les champs Case, Case_Routing_Rule__c et les événements de plateforme"
+        },
+        {
+          "id": "ELE3-002",
+          "name": "Créer les tests d'intégration des Flows d'IA et de validation de réponse",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_AI_Response_Lifecycle_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "AI_Send_Block_Log__c", "AI_Guardrail_Violation__c", "CaseComment"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer une Case avec AI_Draft_Status__c = 'Draft'",
+                "object": "Case",
+                "field_assignments": ["AI_Draft_Status__c", "Case_Language__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une demande de régénération DH_AI_Draft_Request__e",
+                "object": "DH_AI_Draft_Request__e",
+                "field_assignments": ["CaseId", "Language__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier génération de proposition via DH_AI_Generate_Draft",
+                "object": "Case",
+                "field_assignments": ["AI_Proposal__c", "AI_Response_Status__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un blocage d'envoi DH_Send_Block__e",
+                "object": "AI_Send_Block_Log__c",
+                "field_assignments": ["CaseId", "Reason__c", "Blocked_By__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier validation humaine via DH_Validate_AI_Response",
+                "object": "Case",
+                "field_assignments": ["AI_Has_Proposal__c", "AI_Response_Status__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une violation de garde-fou AI_Guardrail_Violation__c",
+                "object": "AI_Guardrail_Violation__c",
+                "field_assignments": ["CaseId", "Violation_Type__c", "Commitment_Type__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier escalade et blocage fail-closed",
+                "object": "Case",
+                "field_assignments": ["Status", "AI_Guardrail_Violation__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si la validation humaine n'est pas respectée ou si le blocage n'est pas journalisé",
+            "test_scenarios": [
+              "Génération de proposition IA en français et anglais",
+              "Blocage d'envoi avant validation humaine (fail-closed)",
+              "Détection de promesse de remboursement par AIGuardrailValidator",
+              "Régénération manuelle de proposition",
+              "Résumé de requête et contexte agent"
+            ],
+            "governor_considerations": "Appels LLM simulés, pas de consommation réelle de crédits Einstein, maximum 100 SOQL"
+          },
+          "deliverables": ["Classe de test Apex DH_AI_Response_Lifecycle_IntegrationTest", "Résultats de test : tous les scénarios IA passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de génération, validation, blocage et garde-fou IA passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec mock des appels LLM et assertions sur les objets d'audit IA"
+        },
+        {
+          "id": "ELE3-003",
+          "name": "Créer les tests d'intégration des processus Entitlement SLA",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-098", "TASK-114", "TASK-083", "TASK-084", "TASK-107", "TASK-108"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_SLA_Entitlement_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "Entitlement", "MilestoneType", "CaseMilestoneCompletionService", "SLA_Breach__c"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer un Entitlement DH_SLA_Free, Pro, Team, Enterprise, Enterprise_Bloquant",
+                "object": "Entitlement",
+                "field_assignments": ["Name", "BusinessHours", "StartDate"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une Case avec EntitlementId et BusinessHoursId",
+                "object": "Case",
+                "field_assignments": ["EntitlementId", "BusinessHoursId", "CreatedDate"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier jalons SLA via CaseMilestoneCompletionService",
+                "object": "Case",
+                "field_assignments": ["First_Response_Date__c", "First_Response_Time_Hours__c", "SLA_Met__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un jalon 'Première réponse' à 80% (warning)",
+                "object": "MilestoneType",
+                "field_assignments": ["Name", "Duration", "Type"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier alerte SLA à 80% et email DH_SLA_Warning_80",
+                "object": "Case",
+                "field_assignments": ["SLA_Warning_Sent__c", "SLA_Warning_Date__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un jalon à 100% (breach) et escalade",
+                "object": "MilestoneType",
+                "field_assignments": ["Name", "Duration", "Type"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier escalade vers file Support_Escalade et création SLA_Breach__c",
+                "object": "SLA_Breach__c",
+                "field_assignments": ["CaseId", "Breach_Type__c", "Breach_Date__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si les jalons SLA ne sont pas calculés correctement ou si l'escalade ne se déclenche pas",
+            "test_scenarios": [
+              "Offre Free avec SLA standard",
+              "Offre Enterprise Bloquant avec 24/7 et jours fériés",
+              "Vendredi 17h avec dépassement le week-end",
+              "Samedi bloquant avec 24/7",
+              "14 juillet jour férié avec impact SLA"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, BusinessHours calculés correctement, pas de DML excessif"
+          },
+          "deliverables": ["Classe de test Apex DH_SLA_Entitlement_IntegrationTest", "Résultats de test : tous les scénarios SLA passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de calcul SLA, alertes 80% et escalades 100% passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec simulation de dates et vérification des jalons SLA"
+        },
+        {
+          "id": "ELE3-004",
+          "name": "Créer les tests d'intégration des composants LWC",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_LWC_Components_IntegrationTest",
+            "test_type": "Lightning Web Component test (Jest)",
+            "components": ["dhAiProposalPanel", "dhCaseAlertsBanner", "dhAiAdoptionTile"],
+            "elements_sequence": [
+              {
+                "type": "Render",
+                "label": "Rendre dhAiProposalPanel avec contexte de requête",
+                "object": "dhAiProposalPanel",
+                "field_assignments": ["CaseId", "AI_Proposal__c", "AI_Response_Status__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester bouton validation et régénération",
+                "object": "dhAiProposalPanel",
+                "field_assignments": ["Validate_Action", "Regenerate_Action"]
+              },
+              {
+                "type": "Render",
+                "label": "Rendre dhCaseAlertsBanner avec alertes SLA et garde-fou",
+                "object": "dhCaseAlertsBanner",
+                "field_assignments": ["SLA_Warning__c", "SLA_Breach__c", "AI_Guardrail_Violation__c"]
+              },
+              {
+                "type": "Render",
+                "label": "Rendre dhAiAdoptionTile avec métriques d'adoption",
+                "object": "dhAiAdoptionTile",
+                "field_assignments": ["AI_Acceptance_Rate", "Proposal_Count", "Acceptance_Count"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un composant ne se rend pas correctement ou si les actions ne fonctionnent pas",
+            "test_scenarios": [
+              "Affichage du panel de proposition IA avec données de requête",
+              "Validation humaine via le panel",
+              "Régénération de proposition via le panel",
+              "Affichage des alertes SLA et garde-fou dans la bannière",
+              "Affichage des métriques d'adoption IA"
+            ],
+            "governor_considerations": "Tests Jest avec mock des dépendances Apex, couverture de code >80%"
+          },
+          "deliverables": ["Fichiers de test Jest pour dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile", "Résultats de test : tous les composants passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les tests Jest des composants LWC passent avec couverture >80%",
+            "VERIFIED BY: Exécuter les tests Jest et vérifier le rapport de couverture"
+          ],
+          "test_approach": "Tests unitaires Lightning Web Component avec Jest et mock des services Apex"
+        },
+        {
+          "id": "ELE3-005",
+          "name": "Créer les tests d'intégration des pages Lightning",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Lightning_Pages_IntegrationTest",
+            "test_type": "Lightning page test",
+            "pages": ["DH_Case_Record_Page", "DH_Case_Sales_Record_Page", "DH_Case_Routing_Rule_Record_Page", "DH_Knowledge_Record_Page", "DH_AI_Guardrail_Violation_Record_Page", "DH_Support_Home"],
+            "elements_sequence": [
+              {
+                "type": "Load",
+                "label": "Charger DH_Case_Record_Page avec case existante",
+                "object": "DH_Case_Record_Page",
+                "field_assignments": ["CaseId", "Section_Qualification", "Section_SLA", "Section_IA"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester action rapide DH_Link_Contact_Manually",
+                "object": "DH_Case_Record_Page",
+                "field_assignments": ["ContactId", "DH_Link_Contact"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger DH_Case_Sales_Record_Page pour demande commerciale",
+                "object": "DH_Case_Sales_Record_Page",
+                "field_assignments": ["CaseId", "Section_Commerciale"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger DH_Knowledge_Record_Page avec article",
+                "object": "DH_Knowledge_Record_Page",
+                "field_assignments": ["ArticleId", "Language__c"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger DH_AI_Guardrail_Violation_Record_Page",
+                "object": "DH_AI_Guardrail_Violation_Record_Page",
+                "field_assignments": ["ViolationId", "CaseId"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger DH_Support_Home avec tableaux de bord",
+                "object": "DH_Support_Home",
+                "field_assignments": ["Queue_Name", "SLA_Metrics", "AI_Metrics"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si une page ne se charge pas ou si un composant ne s'affiche pas",
+            "test_scenarios": [
+              "Affichage de la page d'enregistrement de requête avec toutes les sections",
+              "Action rapide de rattachement de contact",
+              "Page de requête commerciale avec partage Sales_Team",
+              "Page de connaissance avec article multilingue",
+              "Page de violation de garde-fou IA",
+              "Page d'accueil avec tableaux de bord SLA et IA"
+            ],
+            "governor_considerations": "Tests Lightning page avec mock des données, pas de dépendances externes"
+          },
+          "deliverables": ["Fichiers de test pour les pages Lightning", "Résultats de test : toutes les pages se chargent correctement"],
+          "validation_criteria": [
+            "DONE WHEN: Toutes les pages Lightning se chargent correctement avec les composants attendus",
+            "VERIFIED BY: Exécuter les tests de page Lightning et vérifier qu'aucune erreur n'est levée"
+          ],
+          "test_approach": "Tests de page Lightning avec simulation de chargement et vérification des composants"
+        },
+        {
+          "id": "ELE3-006",
+          "name": "Créer les tests d'intégration des rapports et tableaux de bord",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Reports_And_Dashboards_IntegrationTest",
+            "test_type": "Report and dashboard test",
+            "reports": ["DH_Open_Cases_By_Queue_Offer", "DH_SLA_Performance_By_Offer", "DH_Avg_First_Response_Time", "DH_Cases_By_Category_30D", "DH_AI_Acceptance_Rate", "DH_Routing_Accuracy", "DH_Cases_To_Link", "DH_SLA_Breaches_By_Offer_Queue", "DH_AI_Classification_Accuracy", "DH_AI_Guardrail_Violations", "DH_AI_Send_Blocks", "DH_GDPR_Anonymization_Log", "DH_Sales_Requests_Open"],
+            "dashboards": ["DH_Support_Dashboard", "DH_AI_Compliance_Dashboard"],
+            "elements_sequence": [
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_Open_Cases_By_Queue_Offer",
+                "object": "DH_Open_Cases_By_Queue_Offer",
+                "field_assignments": ["Queue_Name", "Offer__c", "Case_Count"]
+              },
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_SLA_Performance_By_Offer",
+                "object": "DH_SLA_Performance_By_Offer",
+                "field_assignments": ["Offer__c", "SLA_Met__c", "First_Response_Time_Hours__c"]
+              },
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_AI_Acceptance_Rate",
+                "object": "DH_AI_Acceptance_Rate",
+                "field_assignments": ["Proposal_Count", "Acceptance_Count", "Rejection_Count"]
+              },
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_Routing_Accuracy",
+                "object": "DH_Routing_Accuracy",
+                "field_assignments": ["Queue_Name", "Correct_Routing_Count", "Total_Count"]
+              },
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_AI_Guardrail_Violations",
+                "object": "DH_AI_Guardrail_Violations",
+                "field_assignments": ["Violation_Type__c", "CaseId", "Date__c"]
+              },
+              {
+                "type": "Run",
+                "label": "Exécuter le rapport DH_GDPR_Anonymization_Log",
+                "object": "DH_GDPR_Anonymization_Log",
+                "field_assignments": ["CaseId", "Anonymized_Date__c", "Executed_By__c"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger le tableau de bord DH_Support_Dashboard",
+                "object": "DH_Support_Dashboard",
+                "field_assignments": ["Queue_Metrics", "SLA_Metrics", "AI_Metrics"]
+              },
+              {
+                "type": "Load",
+                "label": "Charger le tableau de bord DH_AI_Compliance_Dashboard",
+                "object": "DH_AI_Compliance_Dashboard",
+                "field_assignments": ["Guardrail_Violations", "Send_Blocks", "Acceptance_Rate"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un rapport ne retourne pas de données ou si un tableau de bord ne s'affiche pas",
+            "test_scenarios": [
+              "Rapport de cases par file et offre retourne les bonnes données",
+              "Rapport de performance SLA par offre",
+              "Rapport de taux d'acceptation IA",
+              "Rapport de précision de routage",
+              "Rapport de violations de garde-fou",
+              "Rapport de logs d'anonymisation RGPD",
+              "Tableau de bord Support affiche les métriques",
+              "Tableau de bord conformité IA affiche les violations"
+            ],
+            "governor_considerations": "Tests de rapport avec données de test, pas de limite de lignes de rapport"
+          },
+          "deliverables": ["Fichiers de test pour les rapports et tableaux de bord", "Résultats de test : tous les rapports retournent des données attendues"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les rapports et tableaux de bord retournent les données attendues avec les bons regroupements",
+            "VERIFIED BY: Exécuter les rapports dans la sandbox et vérifier les résultats"
+          ],
+          "test_approach": "Tests de rapport et tableau de bord avec vérification des données et des regroupements"
+        },
+        {
+          "id": "ELE3-007",
+          "name": "Créer les tests d'intégration de l'Agentforce Agent DH_Support_Agent",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Agentforce_Agent_IntegrationTest",
+            "test_type": "Agentforce integration test",
+            "agent": "DH_Support_Agent",
+            "topics": ["DH_Topic_Facturation", "DH_Topic_Incident_Technique", "DH_Topic_Question_Produit", "DH_Topic_Demande_Commerciale"],
+            "actions": ["Lire_Offre_Client", "Rechercher_Articles_Knowledge", "Recuperer_Contexte_Requete", "Rediger_Proposition", "Enregistrer_Proposition_Reponse", "Escalader_Engagement_Interdit", "Enregistrer_Sujet_Actif"],
+            "elements_sequence": [
+              {
+                "type": "Invoke",
+                "label": "Invoker l'agent DH_Support_Agent avec un sujet de facturation",
+                "object": "DH_Support_Agent",
+                "field_assignments": ["Topic", "CaseId", "ContactId"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Lire_Offre_Client",
+                "object": "Lire_Offre_Client",
+                "field_assignments": ["AccountId", "Offre__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Rechercher_Articles_Knowledge",
+                "object": "Rechercher_Articles_Knowledge",
+                "field_assignments": ["Search_Term", "Language__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Rediger_Proposition",
+                "object": "Rediger_Proposition",
+                "field_assignments": ["CaseId", "Language__c", "Knowledge_Articles"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Enregistrer_Proposition_Reponse",
+                "object": "Enregistrer_Proposition_Reponse",
+                "field_assignments": ["CaseId", "Proposal_Content", "Language__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Escalader_Engagement_Interdit",
+                "object": "Escalader_Engagement_Interdit",
+                "field_assignments": ["CaseId", "Commitment_Type__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester l'action Enregistrer_Sujet_Actif",
+                "object": "Enregistrer_Sujet_Actif",
+                "field_assignments": ["CaseId", "Topic__c", "Transition_Count__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier les tests de garde-fous DH_Support_Agent_Tests",
+                "object": "DH_Support_Agent_Tests",
+                "field_assignments": ["Test_Result", "Violation_Detected"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si l'agent ne répond pas correctement ou si un garde-fou n'est pas déclenché",
+            "test_scenarios": [
+              "Sujet facturation avec lecture d'offre",
+              "Sujet incident technique avec recherche Knowledge",
+              "Sujet question produit avec rédaction de proposition",
+              "Sujet demande commerciale avec partage",
+              "Détection de promesse de remboursement (garde-fou)",
+              "Détection de promesse de remise (garde-fou)",
+              "Détection de date de livraison (garde-fou)",
+              "Enregistrement de sujet et transition",
+              "Tests de garde-fous Agentforce Testing Center"
+            ],
+            "governor_considerations": "Tests Agentforce avec mock des appels LLM, pas de consommation réelle de crédits"
+          },
+          "deliverables": ["Définition de test AiEvaluationDefinition DH_Support_Agent_Tests", "Résultats de test : tous les scénarios agent passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de l'agent DH_Support_Agent passent avec les assertions attendues, y compris les garde-fous",
+            "VERIFIED BY: Exécuter les tests Agentforce Testing Center et vérifier que tous les tests passent"
+          ],
+          "test_approach": "Tests Agentforce avec AiEvaluationDefinition et mock des actions GenAiFunction"
+        },
+        {
+          "id": "ELE3-008",
+          "name": "Créer les tests d'intégration de l'anonymisation RGPD",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-143", "TASK-144", "TASK-145", "TASK-093", "TASK-034"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_GDPR_Anonymization_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "EmailMessage", "CaseComment", "ContentDocumentLink", "ContentDocument", "GDPR_Anonymization_Log__c"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer une Case avec données personnelles et pièces jointes",
+                "object": "Case",
+                "field_assignments": ["Subject", "Description", "ContactId"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer des EmailMessage et CaseComment liés",
+                "object": "EmailMessage",
+                "field_assignments": ["Subject", "Body", "CaseId"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer des ContentDocumentLink liés uniquement à la case",
+                "object": "ContentDocumentLink",
+                "field_assignments": ["CaseId", "ContentDocumentId"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un ContentDocument partagé avec un autre objet",
+                "object": "ContentDocumentLink",
+                "field_assignments": ["CaseId", "AccountId", "ContentDocumentId"]
+              },
+              {
+                "type": "Action",
+                "label": "Exécuter CaseAnonymizationBatch sur la case",
+                "object": "CaseAnonymizationBatch",
+                "field_assignments": ["CaseId", "BatchSize"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier anonymisation des champs IA et création du log",
+                "object": "GDPR_Anonymization_Log__c",
+                "field_assignments": ["CaseId", "Anonymized_Date__c", "Fields_Anonymized__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier suppression des emails et commentaires liés uniquement",
+                "object": "EmailMessage",
+                "field_assignments": ["IsDeleted", "CaseId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier conservation des fichiers partagés",
+                "object": "ContentDocumentLink",
+                "field_assignments": ["IsDeleted", "CaseId", "AccountId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier blocage d'envoi sur requête anonymisée",
+                "object": "Case",
+                "field_assignments": ["Status", "AI_Has_Proposal__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si des fichiers partagés sont supprimés ou si l'anonymisation est incomplète",
+            "test_scenarios": [
+              "Anonymisation de case avec données personnelles",
+              "Suppression des emails et commentaires liés uniquement",
+              "Conservation des fichiers partagés avec d'autres objets",
+              "Vide des champs IA (AI_Proposal__c, AI_Response_Status__c)",
+              "Création du log GDPR_Anonymization_Log__c",
+              "Blocage d'envoi sur requête anonymisée",
+              "Respect de Legal_Hold__c",
+              "Test de charge avec 200 requêtes"
+            ],
+            "governor_considerations": "Batch de 100 requêtes, allOrNone=false, journalisation par requête, exécution à 02:00"
+          },
+          "deliverables": ["Classe de test Apex DH_GDPR_Anonymization_IntegrationTest", "Résultats de test : tous les scénarios RGPD passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios d'anonymisation RGPD passent avec les assertions attendues, y compris la conservation des fichiers partagés",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec Test.setCreatedDate pour les données de test et vérification des logs"
+        },
+        {
+          "id": "ELE3-009",
+          "name": "Créer les tests d'intégration de la sécurité et des permissions",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Security_And_Permissions_IntegrationTest",
+            "test_type": "Security and permissions test",
+            "objects": ["Case", "Account", "Contact", "Lead", "AI_Guardrail_Violation__c", "GDPR_Anonymization_Log__c", "AI_Send_Block_Log__c"],
+            "roles": ["DH_Responsable_Support", "DH_Agent_Support"],
+            "groups": ["Support_Team", "Support_Managers", "Sales_Team"],
+            "permission_sets": ["DH_Support_Agent", "DH_Support_Manager", "DH_Knowledge_Reader", "DH_Knowledge_Author", "DH_Sales_Case_Reader", "DH_Agentforce_Support_Agent", "DH_GDPR_Batch_Runner", "DH_Lead_Qualification_Bypass", "DH_Email_To_Case_Context", "DH_Bypass_Case_Validation", "DH_Agentforce_Admin"],
+            "custom_permissions": ["Bypass_GDPR_Validation", "Bypass_Offer_Freeze", "Bypass_Lead_Qualification_Lock", "Validate_AI_Response", "Bypass_Case_Validation", "DH_Bypass_Case_Validation", "DH_Agentforce_Agent_User", "DH_Automation_User"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer des utilisateurs avec différents rôles et permission sets",
+                "object": "User",
+                "field_assignments": ["RoleId", "PermissionSetId", "ProfileId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier accès aux cases par rôle et groupe",
+                "object": "Case",
+                "field_assignments": ["OwnerId", "Category__c", "IsAccessible"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier partage par critère Category__c = 'Demande commerciale' vers Sales_Team",
+                "object": "Case",
+                "field_assignments": ["Category__c", "IsAccessible_By_Sales"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier contournement de validation avec Bypass_GDPR_Validation",
+                "object": "Case",
+                "field_assignments": ["Status", "IsEditable"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier contournement de gel d'offre avec Bypass_Offer_Freeze",
+                "object": "Case",
+                "field_assignments": ["Offre__c", "IsEditable"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier contournement de qualification lead avec Bypass_Lead_Qualification_Lock",
+                "object": "Lead",
+                "field_assignments": ["Status", "IsEditable"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier accès lecture seule pour DH_Sales_Case_Reader",
+                "object": "Case",
+                "field_assignments": ["IsEditable", "IsDeletable"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier accès lecture/écriture pour DH_Support_Agent",
+                "object": "Case",
+                "field_assignments": ["IsEditable", "IsDeletable"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un utilisateur n'a pas les bons accès ou si un contournement ne fonctionne pas",
+            "test_scenarios": [
+              "Agent support peut créer et modifier des cases",
+              "Responsable support peut escalader et modifier",
+              "Lecteur commercial ne peut modifier que les cases commerciales",
+              "Contournement GDPR fonctionne avec la permission",
+              "Contournement gel d'offre fonctionne avec la permission",
+              "Contournement qualification lead fonctionne avec la permission",
+              "Sharing par critère fonctionne pour les cases commerciales",
+              "OWD privé pour les cases non partagées"
+            ],
+            "governor_considerations": "Tests de sécurité avec runAs pour différents utilisateurs, vérification des CRUD"
+          },
+          "deliverables": ["Classe de test Apex DH_Security_And_Permissions_IntegrationTest", "Résultats de test : tous les scénarios sécurité passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de sécurité et permissions passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox avec runAs pour différents utilisateurs"
+          ],
+          "test_approach": "Test Apex d'intégration avec runAs pour différents rôles et vérification des CRUD"
+        },
+        {
+          "id": "ELE3-010",
+          "name": "Créer les tests d'intégration de la conformité IA",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-093", "TASK-094", "TASK-111"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_AI_Compliance_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "AI_Guardrail_Violation__c", "AI_Send_Block_Log__c", "CaseComment", "EmailMessage"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer une Case avec proposition IA contenant une promesse interdite",
+                "object": "Case",
+                "field_assignments": ["AI_Proposal__c", "AI_Response_Status__c"]
+              },
+              {
+                "type": "Action",
+                "label": "Tester AIGuardrailValidator avant enregistrement",
+                "object": "AIGuardrailValidator",
+                "field_assignments": ["Proposal_Content", "CaseId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier création de AI_Guardrail_Violation__c et blocage",
+                "object": "AI_Guardrail_Violation__c",
+                "field_assignments": ["CaseId", "Violation_Type__c", "Commitment_Type__c", "IsBlocked"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un EmailMessage sortant sans validation humaine",
+                "object": "EmailMessage",
+                "field_assignments": ["Subject", "Body", "CaseId", "IsExternal"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier blocage fail-closed par EmailMessageTrigger",
+                "object": "EmailMessage",
+                "field_assignments": ["IsDeleted", "IsBlocked"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer un log de blocage DH_Send_Block__e",
+                "object": "AI_Send_Block_Log__c",
+                "field_assignments": ["CaseId", "Reason__c", "Blocked_By__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier journalisation du blocage via Publish Immediately",
+                "object": "AI_Send_Block_Log__c",
+                "field_assignments": ["IsLogged", "CreatedDate"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier règle Case_VR_AI_Status_Required_On_Close",
+                "object": "Case",
+                "field_assignments": ["Status", "AI_Has_Proposal__c", "AI_Response_Status__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un email sortant contourne la validation ou si un garde-fou n'est pas détecté",
+            "test_scenarios": [
+              "Promesse de remboursement détectée et bloquée",
+              "Promesse de remise détectée et bloquée",
+              "Date de livraison détectée et bloquée",
+              "Email sortant bloqué sans validation humaine",
+              "Journalisation du blocage via DH_Send_Block__e",
+              "Règle de validation AI status requis à la clôture",
+              "Couverture de tests >95% sur le handler EmailMessageTrigger",
+              "Scénarios négatifs pour le blocage d'envoi"
+            ],
+            "governor_considerations": "Trigger before insert sur EmailMessage, fail-closed, journalisation immédiate, couverture >95%"
+          },
+          "deliverables": ["Classe de test Apex DH_AI_Compliance_IntegrationTest", "Résultats de test : tous les scénarios conformité passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de conformité IA passent avec les assertions attendues, y compris les blocages fail-closed",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec assertions sur les objets de violation et de blocage"
+        },
+        {
+          "id": "ELE3-011",
+          "name": "Créer les tests d'intégration de l'email-to-case et des pièces jointes",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-067", "TASK-068", "TASK-069", "TASK-076", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-079", "TASK-081", "TASK-082", "TASK-132", "TASK-133", "TASK-135", "TASK-136", "TASK-138", "TASK-139"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_EmailToCase_And_Attachments_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "EmailMessage", "CaseComment", "ContentDocumentLink", "ContentDocument"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer un EmailMessage entrant avec adresse support@digital-humans.fr",
+                "object": "EmailMessage",
+                "field_assignments": ["Subject", "Body", "To", "From", "IsExternal"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier création de Case via Email-to-Case",
+                "object": "Case",
+                "field_assignments": ["Subject", "Description", "Origin", "Case_Language__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une pièce jointe via ContentDocumentLink",
+                "object": "ContentDocumentLink",
+                "field_assignments": ["CaseId", "ContentDocumentId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier affichage de la pièce jointe dans la related list",
+                "object": "Case",
+                "field_assignments": ["Files_Related_List", "ContentDocumentLink_Count"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une CaseComment en réponse à un email",
+                "object": "CaseComment",
+                "field_assignments": ["CommentBody", "IsExternal"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier détection de doublon et réponse dans un fil existant",
+                "object": "Case",
+                "field_assignments": ["Subject", "Thread_Index", "IsDuplicate"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier Lightning Threading activé",
+                "object": "Case",
+                "field_assignments": ["Thread_Index", "IsThreaded"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier sauvegarde des pièces jointes comme Files",
+                "object": "ContentDocument",
+                "field_assignments": ["IsFile", "RelatedToId"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un email n'est pas transformé en case ou si une pièce jointe n'est pas liée",
+            "test_scenarios": [
+              "Email entrant transformé en case",
+              "Pièce jointe sauvegardée comme File",
+              "Réponse dans un fil existant (threading)",
+              "Détection de doublon d'email",
+              "Lightning Threading activé",
+              "Limites Email-to-Case respectées",
+              "Action Requeue en cas de dépassement",
+              "Copie conservée dans la boîte source"
+            ],
+            "governor_considerations": "Limites Email-to-Case respectées, pas de DML excessif, trigger EmailMessageTrigger avec fail-closed"
+          },
+          "deliverables": ["Classe de test Apex DH_EmailToCase_And_Attachments_IntegrationTest", "Résultats de test : tous les scénarios email-to-case passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios d'email-to-case et de pièces jointes passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec création d'EmailMessage et vérification de la création de Case"
+        },
+        {
+          "id": "ELE3-012",
+          "name": "Créer les tests d'intégration du routage et des files",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-008", "TASK-015", "TASK-079", "TASK-080", "TASK-082", "TASK-109", "TASK-110"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Routing_And_Queues_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "Case_Routing_Rule__c", "Support_Queue_Setting__mdt", "Offer_SLA_Setting__mdt"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer les six files Case",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "Name"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les groupes membres Support_Team et Support_Managers",
+                "object": "Case",
+                "field_assignments": ["OwnerId", "Queue_Name__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les règles de routage Case_Routing_Rule__c",
+                "object": "Case_Routing_Rule__c",
+                "field_assignments": ["Keywords__c", "Applicable_Offer__c", "Queue_Name__c", "Priority_Order__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les métadonnées de file Support_Queue_Setting__mdt",
+                "object": "Support_Queue_Setting__mdt",
+                "field_assignments": ["Queue_Name__c", "Category__c", "Offer__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier routage par file via DH_Case_BeforeInsert_Intake",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "Category__c", "Routing_Priority__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier repli par catégorie IA vers Support_General",
+                "object": "Case",
+                "field_assignments": ["Category__c", "Routing_Error__c", "Manually_Rerouted__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier Support_Escalade hors Omni-Channel",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "IsOmniChannel", "Priority"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier tri des vues de liste par Routing_Priority__c",
+                "object": "Case",
+                "field_assignments": ["Routing_Priority__c", "Queue_Name__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si le routage par file ne fonctionne pas ou si Support_Escalade est dans Omni-Channel",
+            "test_scenarios": [
+              "Création des six files Case",
+              "Création des groupes membres Support_Team et Support_Managers",
+              "Routage par règle de mots-clés vers la bonne file",
+              "Routage par catégorie IA vers Support_General",
+              "Support_Escalade hors Omni-Channel",
+              "Tri des vues de liste par Routing_Priority__c",
+              "Objectif de 90% de routage correct mesuré",
+              "Règles d'assignation Case inactives"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, pas de Get Records dans les boucles de mots-clés, maximum 200 règles actives"
+          },
+          "deliverables": ["Classe de test Apex DH_Routing_And_Queues_IntegrationTest", "Résultats de test : tous les scénarios routage passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de routage et de files passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec création de règles de routage et vérification de l'assignation à la file"
+        },
+        {
+          "id": "ELE3-013",
+          "name": "Créer les tests d'intégration des heures ouvrées et des jours fériés",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-010", "TASK-012", "TASK-013", "TASK-014", "TASK-083", "TASK-084", "TASK-107", "TASK-108"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_BusinessHours_And_Holidays_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "BusinessHours", "Holiday", "Offer_SLA_Setting__mdt"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer BusinessHours 'Support Standard' (lun-ven 09h-18h, Europe/Paris)",
+                "object": "BusinessHours",
+                "field_assignments": ["Name", "TimeZone", "StartTime", "EndTime", "BusinessDays"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer BusinessHours 'Support 24/7'",
+                "object": "BusinessHours",
+                "field_assignments": ["Name", "TimeZone", "StartTime", "EndTime", "BusinessDays"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les jours fériés fixes récurrents",
+                "object": "Holiday",
+                "field_assignments": ["Name", "Date", "IsRecurring", "BusinessHoursId"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les jours fériés mobiles (lundi de Pâques, Ascension, lundi de Pentecôte)",
+                "object": "Holiday",
+                "field_assignments": ["Name", "Date", "IsRecurring", "BusinessHoursId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier association des jours fériés à 'Support Standard' uniquement",
+                "object": "Holiday",
+                "field_assignments": ["BusinessHoursId", "Name"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une Case le vendredi 17h avec offre bloquante",
+                "object": "Case",
+                "field_assignments": ["CreatedDate", "EntitlementId", "BusinessHoursId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier calcul SLA avec dépassement le week-end",
+                "object": "Case",
+                "field_assignments": ["First_Response_Date__c", "First_Response_Time_Hours__c", "SLA_Met__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer une Case le 14 juillet (jour férié)",
+                "object": "Case",
+                "field_assignments": ["CreatedDate", "EntitlementId", "BusinessHoursId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier impact du jour férié sur le SLA",
+                "object": "Case",
+                "field_assignments": ["First_Response_Date__c", "First_Response_Time_Hours__c", "SLA_Met__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier alignement avec Offer_SLA_Setting__mdt.Business_Hours_Name__c",
+                "object": "Offer_SLA_Setting__mdt",
+                "field_assignments": ["Business_Hours_Name__c", "Offer__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si les heures ouvrées ou les jours fériés ne sont pas calculés correctement",
+            "test_scenarios": [
+              "BusinessHours 'Support Standard' configuré correctement",
+              "BusinessHours 'Support 24/7' configuré correctement",
+              "Jours fériés fixes récurrents associés à 'Support Standard'",
+              "Jours fériés mobiles associés à 'Support Standard'",
+              "Vendredi 17h avec dépassement le week-end (SLA non respecté)",
+              "Samedi bloquant avec 24/7 (SLA respecté)",
+              "14 juillet jour férié avec impact SLA",
+              "Alignement avec Offer_SLA_Setting__mdt.Business_Hours_Name__c"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, calcul des heures ouvrées correct, jours fériés mobiles saisis annuellement"
+          },
+          "deliverables": ["Classe de test Apex DH_BusinessHours_And_Holidays_IntegrationTest", "Résultats de test : tous les scénarios heures ouvrées passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios d'heures ouvrées et de jours fériés passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec simulation de dates et vérification des calculs SLA"
+        },
+        {
+          "id": "ELE3-014",
+          "name": "Créer les tests d'intégration des modèles d'email et des alertes",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-029", "TASK-083", "TASK-100", "TASK-146", "TASK-147", "TASK-148", "TASK-150"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Email_Templates_And_Alerts_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case", "EmailTemplate", "EmailAlert", "CustomNotificationType"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer le modèle Lightning DH_Case_Reply_FR",
+                "object": "EmailTemplate",
+                "field_assignments": ["Name", "Language", "TemplateType", "Body"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer le modèle Lightning DH_Case_Reply_EN",
+                "object": "EmailTemplate",
+                "field_assignments": ["Name", "Language", "TemplateType", "Body"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer le modèle Lightning DH_SLA_Warning_FR",
+                "object": "EmailTemplate",
+                "field_assignments": ["Name", "Language", "TemplateType", "Body"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer l'Email Alert DH_SLA_Warning_80",
+                "object": "EmailAlert",
+                "field_assignments": ["Name", "Template", "Recipient", "Condition"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer le type de notification DH_SLA_Alert",
+                "object": "CustomNotificationType",
+                "field_assignments": ["Name", "Description", "IsActive"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier insertion de la proposition validée dans le bon modèle selon la langue",
+                "object": "Case",
+                "field_assignments": ["Case_Language__c", "EmailTemplate_Used__c", "AI_Proposal__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier déclenchement de l'alerte SLA à 80%",
+                "object": "Case",
+                "field_assignments": ["SLA_Warning_Sent__c", "SLA_Warning_Date__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier affichage de la notification DH_SLA_Alert",
+                "object": "Case",
+                "field_assignments": ["Notification_Displayed__c", "Notification_Type__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si le modèle d'email n'est pas sélectionné selon la langue ou si l'alerte ne se déclenche pas",
+            "test_scenarios": [
+              "Modèle DH_Case_Reply_FR créé avec signature",
+              "Modèle DH_Case_Reply_EN créé avec signature",
+              "Modèle DH_SLA_Warning_FR créé",
+              "Email Alert DH_SLA_Warning_80 créé",
+              "Type de notification DH_SLA_Alert créé",
+              "Proposition insérée dans le modèle FR pour case en français",
+              "Proposition insérée dans le modèle EN pour case en anglais",
+              "Alerte SLA à 80% déclenchée correctement",
+              "Notification DH_SLA_Alert affichée (bureau et mobile)"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, modèles d'email avec signature, types de notification bureau et mobile"
+          },
+          "deliverables": ["Classe de test Apex DH_Email_Templates_And_Alerts_IntegrationTest", "Résultats de test : tous les scénarios email et alertes passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de modèles d'email et d'alertes passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec création de modèles d'email et vérification des alertes"
+        },
+        {
+          "id": "ELE3-015",
+          "name": "Créer les tests d'intégration des données de référence",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-241", "TASK-242", "TASK-243", "TASK-244", "TASK-245", "TASK-246", "TASK-247", "TASK-248", "TASK-079", "TASK-080", "TASK-082", "TASK-109", "TASK-110"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Reference_Data_IntegrationTest",
+            "test_type": "Apex integration test",
+            "objects": ["Case_Routing_Rule__c", "Knowledge", "Offer_SLA_Setting__mdt", "Support_Queue_Setting__mdt", "AI_Guardrail_Rule__mdt", "Lead_Qualification_Settings__mdt", "Entitlement"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer les règles de routage Case_Routing_Rule__c (mots-clés en minuscules, variantes, règles génériques et spécifiques par offre)",
+                "object": "Case_Routing_Rule__c",
+                "field_assignments": ["Keywords__c", "Applicable_Offer__c", "Queue_Name__c", "Priority_Order__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les 6 articles Knowledge prioritaires publiés en FR avec traduction en_US",
+                "object": "Knowledge",
+                "field_assignments": ["Title", "Content", "Language__c", "Theme__c", "IsPublished"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les métadonnées SLA Offer_SLA_Setting__mdt",
+                "object": "Offer_SLA_Setting__mdt",
+                "field_assignments": ["Offer__c", "SlaProcess", "BusinessHours", "StartDate"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les métadonnées de file Support_Queue_Setting__mdt",
+                "object": "Support_Queue_Setting__mdt",
+                "field_assignments": ["Queue_Name__c", "Category__c", "Offer__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les règles de garde-fou IA AI_Guardrail_Rule__mdt",
+                "object": "AI_Guardrail_Rule__mdt",
+                "field_assignments": ["Pattern__c", "Commitment_Type__c", "IsActive"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer les paramètres de qualification des leads Lead_Qualification_Settings__mdt",
+                "object": "Lead_Qualification_Settings__mdt",
+                "field_assignments": ["Go_Live_Date__c", "Bypass_Permission__c"]
+              },
+              {
+                "type": "Create",
+                "label": "Créer le compte technique et les 5 Entitlements",
+                "object": "Entitlement",
+                "field_assignments": ["Name", "BusinessHours", "StartDate", "EndDate"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier alignement avec Offer_SLA_Setting__mdt",
+                "object": "Offer_SLA_Setting__mdt",
+                "field_assignments": ["Offer__c", "SlaProcess", "BusinessHours"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier objectif de 90% de routage correct et taux d'acceptation IA",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "Category__c", "Routing_Error__c", "AI_Has_Proposal__c"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si les données de référence ne sont pas chargées correctement ou si l'alignement n'est pas vérifié",
+            "test_scenarios": [
+              "Règles de routage chargées avec mots-clés en minuscules et variantes",
+              "Articles Knowledge publiés en FR et en_US",
+              "Métadonnées SLA alignées avec les offres",
+              "Métadonnées de file alignées avec les catégories",
+              "Règles de garde-fou IA chargées",
+              "Paramètres de qualification des leads avec date de mise en service",
+              "Compte technique et 5 Entitlements créés",
+              "Alignement avec Offer_SLA_Setting__mdt vérifié"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, données de référence chargées par script post-déploiement, pas de DML excessif"
+          },
+          "deliverables": ["Classe de test Apex DH_Reference_Data_IntegrationTest", "Résultats de test : tous les scénarios de données de référence passent"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios de données de référence passent avec les assertions attendues",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier que toutes les assertions retournent true"
+          ],
+          "test_approach": "Test Apex d'intégration avec création de données de référence et vérification de l'alignement"
+        },
+        {
+          "id": "ELE3-016",
+          "name": "Créer les tests d'intégration de la charge de 200 requêtes",
+          "task_type": "test_integration",
+          "assigned_agent": "Elena",
+          "effort_days": 2,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_Load_200_Cases_IntegrationTest",
+            "test_type": "Apex integration test (bulk)",
+            "objects": ["Case", "Contact", "Account", "Case_Routing_Rule__c", "Offer_SLA_Setting__mdt"],
+            "elements_sequence": [
+              {
+                "type": "Create",
+                "label": "Créer 200 requêtes en lot via Email-to-Case",
+                "object": "Case",
+                "field_assignments": ["Subject", "Description", "Origin", "Case_Language__c", "ContactId", "AccountId"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier que tous les Flows s'exécutent sans erreur sur 200 requêtes",
+                "object": "Case",
+                "field_assignments": ["Status", "AI_Draft_Status__c", "Queue_Name__c", "Routing_Priority__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier que les limites de gouverneur sont respectées (< 50 SOQL, < 10s CPU)",
+                "object": "Case",
+                "field_assignments": ["SOQL_Count", "CPU_Time"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier que 100% des requêtes sont rattachées",
+                "object": "Case",
+                "field_assignments": ["ContactId", "AccountId", "IsLinked"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier que 90% des requêtes sont routées correctement",
+                "object": "Case",
+                "field_assignments": ["Queue_Name__c", "Category__c", "Routing_Error__c"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier que les boucles de mots-clés ne font pas de requêtes SOQL",
+                "object": "Case",
+                "field_assignments": ["SOQL_Count_In_Loop"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si les limites de gouverneur sont dépassées ou si les requêtes ne sont pas toutes traitées",
+            "test_scenarios": [
+              "Création de 200 requêtes en lot",
+              "Tous les Flows s'exécutent sans erreur",
+              "Limites de gouverneur respectées (< 50 SOQL, < 10s CPU)",
+              "100% des requêtes rattachées",
+              "90% des requêtes routées correctement",
+              "Pas de requêtes SOQL dans les boucles de mots-clés",
+              "Performance acceptable pour la production"
+            ],
+            "governor_considerations": "Maximum 100 SOQL, 10 seconds CPU time, pas de Get Records dans les boucles, maximum 200 règles actives"
+          },
+          "deliverables": ["Classe de test Apex DH_Load_200_Cases_IntegrationTest", "Résultats de test : charge de 200 requêtes passe"],
+          "validation_criteria": [
+            "DONE WHEN: Le test de charge de 200 requêtes passe avec les limites de gouverneur respectées et 90% de routage correct",
+            "VERIFIED BY: Exécuter le test Apex dans la sandbox et vérifier les limites de gouverneur et les assertions"
+          ],
+          "test_approach": "Test Apex d'intégration en lot (bulk) avec vérification des limites de gouverneur"
+        },
+        {
+          "id": "ELE3-017",
+          "name": "Créer le plan de test et les scénarios UAT",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 3,
+          "dependencies": ["TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-135", "TASK-136", "TASK-138", "TASK-139", "TASK-141", "TASK-143", "TASK-144", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197", "TASK-198", "TASK-199", "TASK-200", "TASK-201"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_plan_name": "DH_Project_Test_Plan",
+            "test_scenarios": [
+              "Email-to-Case → qualification → routage → SLA par offre (vendredi 17h, samedi bloquant, 14 juillet)",
+              "Contacts uniques, multiples et absents",
+              "Pièces jointes",
+              "Gel de l'offre",
+              "Blocage d'envoi",
+              "Anonymisation",
+              "Test de charge de 200 requêtes"
+            ],
+            "success_criteria": [
+              "100% de requêtes rattachées",
+              "90% de routage correct",
+              "50% d'acceptation IA"
+            ],
+            "elements_sequence": [
+              {
+                "type": "Document",
+                "label": "Rédiger le plan de test et les scénarios UAT",
+                "object": "DH_Project_Test_Plan",
+                "field_assignments": ["Test_Scenarios", "Success_Criteria", "Test_Data", "Test_Environment"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter les cas de test et la recette",
+                "object": "DH_Project_Test_Plan",
+                "field_assignments": ["Test_Execution", "Defect_Log", "Test_Report"]
+              },
+              {
+                "type": "Measure",
+                "label": "Mesurer les critères de succès",
+                "object": "DH_Project_Test_Plan",
+                "field_assignments": ["Attachment_Rate", "Routing_Accuracy", "AI_Acceptance_Rate"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si le plan de test n'est pas complet ou si les critères de succès ne sont pas mesurés",
+            "test_scenarios": [
+              "Email-to-Case → qualification → routage → SLA par offre",
+              "Contacts uniques, multiples et absents",
+              "Pièces jointes",
+              "Gel de l'offre",
+              "Blocage d'envoi",
+              "Anonymisation",
+              "Test de charge de 200 requêtes"
+            ],
+            "governor_considerations": "Plan de test complet avec scénarios, critères de succès et environnement de test"
+          },
+          "deliverables": ["Plan de test et scénarios UAT DH_Project_Test_Plan", "Rapport d'exécution des tests", "Mesure des critères de succès"],
+          "validation_criteria": [
+            "DONE WHEN: Le plan de test est rédigé, les scénarios UAT sont exécutés et les critères de succès sont mesurés",
+            "VERIFIED BY: Revue du plan de test et des résultats d'exécution par l'architecte et le responsable du projet"
+          ],
+          "test_approach": "Plan de test écrit avec scénarios UAT, critères de succès mesurables et recette d'exécution"
+        },
+        {
+          "id": "ELE3-018",
+          "name": "Exécuter les tests UAT par scénario métier",
+          "task_type": "test_uat",
+          "assigned_agent": "Elena",
+          "effort_days": 3,
+          "dependencies": ["ELE3-017", "TASK-201", "TASK-202", "TASK-203", "TASK-204"],
+          "priority": "P1",
+          "implementation_spec": {
+            "test_name": "DH_UAT_Execution_By_Scenario",
+            "test_type": "UAT execution",
+            "scenarios": [
+              "Email-to-Case → qualification → routage → SLA par offre (vendredi 17h, samedi bloquant, 14 juillet)",
+              "Contacts uniques, multiples et absents",
+              "Pièces jointes",
+              "Gel de l'offre",
+              "Blocage d'envoi",
+              "Anonymisation",
+              "Test de charge de 200 requêtes"
+            ],
+            "elements_sequence": [
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario Email-to-Case complet",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario rattachement de contact",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario routage et files",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario SLA par offre",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario IA et validation",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario RGPD et anonymisation",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Execute",
+                "label": "Exécuter le scénario de charge 200 requêtes",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Scenario_Name", "Tester", "Date", "Result"]
+              },
+              {
+                "type": "Decision",
+                "label": "Vérifier les critères de succès : 100% rattachement, 90% routage, 50% acceptation IA",
+                "object": "DH_UAT_Execution_By_Scenario",
+                "field_assignments": ["Attachment_Rate", "Routing_Accuracy", "AI_Acceptance_Rate", "All_Criteria_Met"]
+              }
+            ],
+            "fault_path": "Afficher l'erreur et échouer le test si un scénario UAT ne passe pas ou si les critères de succès ne sont pas atteints",
+            "test_scenarios": [
+              "Email-to-Case → qualification → routage → SLA par offre",
+              "Contacts uniques, multiples et absents",
+              "Pièces jointes",
+              "Gel de l'offre",
+              "Blocage d'envoi",
+              "Anonymisation",
+              "Test de charge de 200 requêtes"
+            ],
+            "governor_considerations": "Tests UAT en sandbox avec utilisateurs métier, rapport d'exécution et sign-off"
+          },
+          "deliverables": ["Rapport d'exécution UAT par scénario", "Sign-off des utilisateurs métier", "Rapport des critères de succès"],
+          "validation_criteria": [
+            "DONE WHEN: Tous les scénarios UAT sont exécutés par les utilisateurs métier et les critères de succès sont atteints",
+            "VERIFIED BY: Revue du rapport d'exécution UAT et sign-off des utilisateurs métier"
+          ],
+          "test_approach": "Tests UAT exécutés par les utilisateurs métier en sandbox avec rapport d'exécution et sign-off"
+        }
+      ]
+    }
+  ]
+}

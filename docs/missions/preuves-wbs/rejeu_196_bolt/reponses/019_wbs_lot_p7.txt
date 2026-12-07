@@ -1,0 +1,145 @@
+{
+  "phases": [
+    {
+      "id": "MAR-P1",
+      "name": "Architecture Review — Foundation, Data Model and Security",
+      "tasks": [
+        {
+          "id": "MAR-001",
+          "name": "Review architecture of data model and security model for Case, custom objects and custom metadata",
+          "task_type": "doc_technical",
+          "gap_refs": ["GAP-001-26", "GAP-001-79"],
+          "uc_refs": ["UC-001-01", "UC-005-01", "UC-009-01", "UC-025-01", "UC-025-02"],
+          "assigned_agent": "Marcus",
+          "effort_days": 1,
+          "dependencies": ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021", "TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027", "TASK-028", "TASK-029", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064"],
+          "priority": "P1",
+          "implementation_spec": {
+            "review_scope": "Data model and security architecture",
+            "objects_reviewed": ["Case", "Case_Routing_Rule__c", "AI_Send_Block_Log__c", "AI_Guardrail_Violation__c", "GDPR_Anonymization_Log__c", "Offer_SLA_Setting__mdt", "Offer_Priority__mdt", "Parametre_SLA__mdt", "Support_Queue_Setting__mdt", "AI_Guardrail_Rule__mdt", "Lead_Qualification_Settings__mdt"],
+            "security_reviewed": ["OWD", "Sharing rules", "Public groups", "Roles", "Profiles", "Permission sets", "Custom permissions", "Permission set groups"],
+            "review_criteria": "Verify object relationships, field types, indexes, sharing rules, CRUD matrix and permission set assignments match the architecture design"
+          },
+          "deliverables": ["Architecture review report for data model and security model", "List of design gaps and required adjustments"],
+          "validation_criteria": [
+            "DONE WHEN: All objects, fields, sharing rules, profiles, permission sets and custom permissions from the architecture are reviewed against the design document",
+            "VERIFIED BY: Marcus signs off the review report; Elena verifies no missing objects or fields in the deployed metadata"
+          ],
+          "test_approach": "Design review against the architecture document"
+        }
+      ]
+    },
+    {
+      "id": "MAR-P2",
+      "name": "Architecture Review — Integration, Email-to-Case and Queue Configuration",
+      "tasks": [
+        {
+          "id": "MAR-002",
+          "name": "Review Email-to-Case, Email-to-Case routing, queues and outbound email configuration architecture",
+          "task_type": "doc_technical",
+          "gap_refs": ["GAP-001-27", "GAP-001-29"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-003-01", "UC-003-02", "UC-006-01", "UC-007-01", "UC-007-02", "UC-008-01", "UC-008-02", "UC-010-01", "UC-010-02", "UC-010-03", "UC-011-01", "UC-012-01", "UC-012-02", "UC-020-01", "UC-020-02", "UC-027-02"],
+          "assigned_agent": "Marcus",
+          "effort_days": 1,
+          "dependencies": ["TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-078", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-098", "TASK-099", "TASK-100"],
+          "priority": "P1",
+          "implementation_spec": {
+            "review_scope": "Email-to-Case, queues, outbound email, SLA flows and email templates",
+            "components_reviewed": ["Email-to-Case configuration", "Support queues", "Omni-Channel routing", "Outbound email DKIM/SPF", "Email templates", "Email alerts", "Custom notification types", "SLA warning and breach flows"],
+            "review_criteria": "Verify routing logic, queue assignment, SLA calculation, email template language mapping and alert configuration match the architecture design"
+          },
+          "deliverables": ["Architecture review report for integration and queue configuration", "List of design gaps and required adjustments"],
+          "validation_criteria": [
+            "DONE WHEN: Email-to-Case, queues, routing, outbound email, SLA flows, email templates and alerts are reviewed against the architecture design",
+            "VERIFIED BY: Marcus signs off the review report; Elena verifies no configuration gaps in the deployed metadata"
+          ],
+          "test_approach": "Design review against the architecture document"
+        }
+      ]
+    },
+    {
+      "id": "MAR-P3",
+      "name": "Architecture Review — AI, Agentforce, Guardrails and LLM Configuration",
+      "tasks": [
+        {
+          "id": "MAR-003",
+          "name": "Review AI, Agentforce, guardrails, LLM and Trust Layer architecture",
+          "task_type": "doc_technical",
+          "gap_refs": ["GAP-001-30"],
+          "uc_refs": ["UC-014-01", "UC-014-02", "UC-015-01", "UC-015-02", "UC-016-01", "UC-016-02", "UC-017-01", "UC-017-02", "UC-017-03", "UC-018-01", "UC-018-02", "UC-018-03", "UC-019-01", "UC-019-02", "UC-020-01", "UC-020-02", "UC-021-01", "UC-021-02", "UC-022-01", "UC-022-02", "UC-022-03", "UC-023-01", "UC-023-02", "UC-024-01", "UC-024-02", "UC-024-03", "UC-026-01", "UC-026-02", "UC-027-01", "UC-027-02"],
+          "assigned_agent": "Marcus",
+          "effort_days": 1,
+          "dependencies": ["TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-135", "TASK-136", "TASK-138", "TASK-139", "TASK-141", "TASK-143", "TASK-144", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156", "TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "implementation_spec": {
+            "review_scope": "AI generation, validation, guardrails, Agentforce agent, topics, actions and Trust Layer",
+            "components_reviewed": ["Prompt templates", "GenAiFunction actions", "GenAiPlugin topics", "Agentforce agent", "AiEvaluationDefinition", "AIGuardrailValidator", "ResponseProposalAction", "CaseEmailDefaultsHandler", "CaseClassificationAction", "KnowledgeSearchAction", "CustomerOfferAction", "AIProposalHashAction", "Trust Layer configuration", "Custom notification types", "LWC components"],
+            "review_criteria": "Verify fail-closed guardrails, human validation steps, Agentforce testing, Trust Layer masking, LWC wiring and AI lifecycle flows match the architecture design"
+          },
+          "deliverables": ["Architecture review report for AI, Agentforce and guardrails", "List of design gaps and required adjustments"],
+          "validation_criteria": [
+            "DONE WHEN: AI flows, Agentforce agent, guardrails, Trust Layer, LWC components and prompt templates are reviewed against the architecture design",
+            "VERIFIED BY: Marcus signs off the review report; Elena verifies no missing guardrail or validation steps in the deployed metadata"
+          ],
+          "test_approach": "Design review against the architecture document"
+        }
+      ]
+    },
+    {
+      "id": "MAR-P4",
+      "name": "Architecture Review — Reporting, Dashboards, LWC and Lightning Pages",
+      "tasks": [
+        {
+          "id": "MAR-004",
+          "name": "Review reporting, dashboards, LWC components and Lightning pages architecture",
+          "task_type": "doc_technical",
+          "gap_refs": [],
+          "uc_refs": ["UC-002-01", "UC-004-01", "UC-004-02", "UC-006-01", "UC-007-01", "UC-007-02", "UC-008-01", "UC-008-02", "UC-013-01", "UC-014-01", "UC-014-02", "UC-017-03", "UC-018-01", "UC-018-02", "UC-019-01", "UC-019-02", "UC-021-01", "UC-021-02", "UC-023-01", "UC-023-02", "UC-024-01", "UC-024-02", "UC-024-03", "UC-026-02", "UC-027-01"],
+          "assigned_agent": "Marcus",
+          "effort_days": 1,
+          "dependencies": ["TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "implementation_spec": {
+            "review_scope": "Reports, dashboards, Lightning pages and LWC components",
+            "components_reviewed": ["Report folders", "Custom report types", "Reports", "Dashboards", "Lightning pages", "LWC components dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile"],
+            "review_criteria": "Verify report metrics, dashboard KPIs, page layouts, field visibility and LWC wiring match the architecture design"
+          },
+          "deliverables": ["Architecture review report for reporting, dashboards and UI", "List of design gaps and required adjustments"],
+          "validation_criteria": [
+            "DONE WHEN: Reports, dashboards, Lightning pages and LWC components are reviewed against the architecture design",
+            "VERIFIED BY: Marcus signs off the review report; Elena verifies no missing reports or components in the deployed metadata"
+          ],
+          "test_approach": "Design review against the architecture document"
+        }
+      ]
+    },
+    {
+      "id": "MAR-P5",
+      "name": "Architecture Review — GDPR Anonymization, Deployment Pipeline and Go-Live Readiness",
+      "tasks": [
+        {
+          "id": "MAR-005",
+          "name": "Review GDPR anonymization, deployment pipeline and go-live readiness architecture",
+          "task_type": "doc_technical",
+          "gap_refs": ["GAP-001-80", "GAP-001-81", "GAP-001-82"],
+          "uc_refs": ["UC-001-01", "UC-002-01", "UC-003-01", "UC-003-02", "UC-004-01", "UC-004-02", "UC-005-01", "UC-005-02", "UC-006-01", "UC-007-01", "UC-009-02", "UC-011-01", "UC-012-01", "UC-016-02", "UC-026-01", "UC-026-02", "UC-028-01"],
+          "assigned_agent": "Marcus",
+          "effort_days": 1,
+          "dependencies": ["TASK-143", "TASK-144", "TASK-145", "TASK-202", "TASK-203", "TASK-204", "TASK-205", "TASK-206", "TASK-207", "TASK-208", "TASK-209", "TASK-210", "TASK-211", "TASK-212", "TASK-213", "TASK-214", "TASK-215", "TASK-216", "TASK-217", "TASK-218", "TASK-219", "TASK-220", "TASK-221", "TASK-222", "TASK-223", "TASK-224", "TASK-225", "TASK-226", "TASK-227", "TASK-228", "TASK-229", "TASK-230", "TASK-231", "TASK-232", "TASK-233", "TASK-234", "TASK-235", "TASK-236", "TASK-237", "TASK-238", "TASK-239", "TASK-240", "TASK-241", "TASK-242", "TASK-243", "TASK-244", "TASK-245", "TASK-246", "TASK-247", "TASK-248", "TASK-249", "TASK-250", "TASK-251", "TASK-252", "TASK-253", "TASK-254", "TASK-255", "TASK-256", "TASK-257", "TASK-258", "TASK-259", "TASK-260", "TASK-261", "TASK-262", "TASK-263", "TASK-264", "TASK-265", "TASK-266", "TASK-267", "TASK-268", "TASK-269", "TASK-270", "TASK-271", "TASK-272", "TASK-273", "TASK-274", "TASK-275", "TASK-276", "TASK-277", "TASK-278", "TASK-279", "TASK-280", "TASK-281", "TASK-282", "TASK-283", "TASK-284", "TASK-285", "TASK-286", "TASK-287", "TASK-288", "TASK-289", "TASK-290", "TASK-291", "TASK-292", "TASK-293", "TASK-294", "TASK-295", "TASK-296", "TASK-297", "TASK-298", "TASK-299", "TASK-300", "TASK-301", "TASK-302", "TASK-303", "TASK-304", "TASK-305", "TASK-306", "TASK-307", "TASK-308", "TASK-309", "TASK-310", "TASK-311", "TASK-312", "TASK-313", "TASK-314", "TASK-315", "TASK-316", "TASK-317", "TASK-318", "TASK-319", "TASK-320", "TASK-321", "TASK-322", "TASK-323", "TASK-324", "TASK-325", "TASK-326", "TASK-327", "TASK-328", "TASK-329", "TASK-330", "TASK-331", "TASK-332", "TASK-333", "TASK-334", "TASK-335", "TASK-336", "TASK-337", "TASK-338", "TASK-339", "TASK-340"],
+          "priority": "P1",
+          "implementation_spec": {
+            "review_scope": "GDPR anonymization, deployment pipeline, post-deployment scripts, manual checklist, testing and documentation",
+            "components_reviewed": ["CaseAnonymizationBatch", "CaseAnonymizationScheduler", "GDPR_Anonymization_Log__c", "Prevent_Edit_Anonymized_Case validation rule", "Bypass_GDPR_Validation custom permission", "Deployment pipeline order", "Post-deployment Anonymous Apex script", "Manual deployment checklist", "Test plan and UAT scenarios", "User guides and training materials", "Technical documentation"],
+            "review_criteria": "Verify anonymization logic, deployment order, post-deployment data creation, manual checklist items, test coverage and documentation completeness match the architecture design"
+          },
+          "deliverables": ["Architecture review report for GDPR, deployment and go-live readiness", "List of design gaps and required adjustments"],
+          "validation_criteria": [
+            "DONE WHEN: GDPR anonymization, deployment pipeline, post-deployment scripts, manual checklist, testing and documentation are reviewed against the architecture design",
+            "VERIFIED BY: Marcus signs off the review report; Elena verifies test coverage and Jordan verifies deployment checklist completeness"
+          ],
+          "test_approach": "Design review against the architecture document"
+        }
+      ]
+    }
+  ]
+}
