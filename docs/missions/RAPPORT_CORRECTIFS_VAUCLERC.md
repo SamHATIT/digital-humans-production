@@ -2,7 +2,7 @@
 
 Nuit du 07 au 08/12/2026, session autonome, branche `correctifs/vauclerc-20261207` (rien de poussé).
 Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh-discipline-de-preuve`.
-**Rapport en cours : il est mis à jour à chaque lot.**
+**Rapport final** (lots A à D faits et prouvés, E analysé et planifié sans code).
 
 ## Synthèse (à lire en premier)
 
@@ -519,3 +519,36 @@ le dit lui-même : « la mise en pause … préparée et décrite, non branchée
 - **Exécution réellement en pause** (statut visible « en attente du client » dans la progression)
   ou seulement l'appel ? Le plan ci-dessus met l'appel en pause et pose une marque lisible. Un vrai
   statut toucherait la machine à états (24 états).
+
+---
+
+## Suite complète finale (exécutée)
+
+`docs/missions/preuves-correctifs-vauclerc/suite_finale_41ef808.txt`, sur HEAD `41ef808`, même
+base de test et même commande que la référence :
+
+| | Référence `f711501` (avant lot A) | Finale `41ef808` (après lot D) |
+|---|---|---|
+| Passés | 1 928 | **1 986** |
+| Échecs | 23 | **22** |
+| Ignorés / xfail | 57 / 7 | 57 / 7 |
+
+- **Aucun nouvel échec.** Les 22 échecs restants figurent tous dans la référence (`comm` des deux
+  listes) : 20 viennent du commit de config `4f8f544` (point 4 des décisions), et 2 sont
+  `test_f1_5` (environnement).
+- **Un échec de la référence a disparu** :
+  `test_vague1_b_bill01_reservation_atomique::test_n_debits_simultanes_pour_un_solde_de_n_moins_un`.
+  Aucun de mes commits ne touche `credit_service.py` (`git log` vide sur ce fichier). C'est un test
+  de concurrence : je le crois **instable**, pas corrigé. Cette hypothèse n'est pas vérifiée par des
+  passages répétés.
+- +58 passés : les 56 tests des quatre fichiers `test_vauclerc_*` (13 + 22 + 13 + 8), le test
+  parallèle ajouté à `test_g3_elena_decoupe` (lot C), et `bill01`.
+
+## Ce qui n'a pas été fait, et pourquoi
+
+- **Lot E (code)** : voir la section E. Il faut d'abord tes décisions (point 5).
+- **Mesures sur 198** : l'accès à `dh_ui_db` a été refusé (point 1). Toutes les mesures hors ligne
+  sont faites sur la doublure 196. Les scripts sont prêts à être relancés sur 198.
+- **Aucun rejeu Bolt** : aucun lot ne l'a rendu indispensable.
+- **Rien n'est poussé ni déployé.** Aucune unité, base ou autre worktree n'a été touché. Aucun appel
+  Anthropic.
