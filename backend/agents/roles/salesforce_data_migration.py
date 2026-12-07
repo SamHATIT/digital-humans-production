@@ -7,6 +7,7 @@ P3 Refactoring: Transformed from subprocess-only script to importable class.
 Can be used via direct import (DataMigrationAgent.run()) or CLI (python salesforce_data_migration.py --mode ...).
 """
 
+from app.services.llm_router_service import get_llm_router
 import json
 import re
 import time
@@ -343,7 +344,7 @@ class DataMigrationAgent(BaseAgent):
 
         # Call LLM
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-            prompt, max_tokens=64000, temperature=0.3, execution_id=execution_id
+            prompt, max_tokens=get_llm_router().get_max_tokens_for_agent("data_migration"), temperature=0.3, execution_id=execution_id
         )
 
         execution_time = time.time() - start_time

@@ -137,10 +137,14 @@ max_tokens:
     # 64 000 en dur après avoir MESURÉ 50 933 jetons de sortie pour Jordan sur Sonnet
     # (rejeu de 196). 32 000 recréerait la troncature : 64 000 gardé, signalé à Sam
     # (RAPPORT_MISSION_G.md, décisions prises seul). Changer la valeur ici suffit.
-    jordan:             64000
-    devops:             64000
+    # 07/12 (test Vauclerc) : Jordan coupé à 64 000 sur Sonnet 5.5 ; 128 000 accepté par l'API (vérifié).
+    jordan:             128000
+    devops:             128000
     lucas:              64000
     trainer:            64000
+    # 07/12 (test Vauclerc) : Aisha avait 64 000 en dur dans le code (60 129 mesurés) ; lu ici désormais.
+    aisha:              128000
+    data_migration:     128000
 
   # Surcharge par SITE D'APPEL. Ce ne sont PAS des agents : ils n'ont pas de
   # fiche, pas de tier, et n'apparaissent pas dans agent_tier_map. Les melanger
@@ -159,7 +163,8 @@ max_tokens:
 
     # G3 (06/12) : un appel de la spec QA découpée d'Elena (socle, ou lot de 10 UC).
     # Sortie mesurée par lot : voir RAPPORT_MISSION_G.md (rejeu Bolt de 196).
-    qa_spec_lot:            32000
+    # 07/12 (test Vauclerc) : socle d'Elena coupé à 32 000 sur Sonnet.
+    qa_spec_lot:            64000
 
 # =============================================================================
 # Routage par TÂCHE — mission G (06/12/2026)
@@ -178,7 +183,7 @@ max_tokens:
 # Toute clé ou option inconnue arrête le démarrage (règle 6).
 routage_par_tache:
   marcus/wbs:
-    fournisseur: "gpu_nemotron/nemotron"     # Bolt, sur le Spark
+    fournisseur: "anthropic/claude-sonnet"   # Sonnet : décision de Sam du 07/12 (test Vauclerc : WBS sur Bolt en échec au lot 1 ; Sonnet prévu en production)
     motif: >-
       Décision de Sam du 06/12 : WBS en local, découpé par lots, « je préfère lent
       et bien ». Aucun repli : un WBS sur Sonnet coûterait 4 à 13 $ (F3 §3), ce
@@ -189,7 +194,7 @@ routage_par_tache:
     # passe la plus grosse 19 902 (essai 3). Passe : ~2 × 19 902. Lot : 64 000 inchangé (2 × 49 711
     # dépasserait le plafond antérieur ; une boucle de lot reste coupée à 64 000).
     plafond_sortie:
-      lot: 64000      # lots de conception et leur complément
+      lot: 128000     # lots de conception et leur complément — 128 000 pour Sonnet 5.5 (07/12, test Vauclerc : lot 2 coupé à 64 000 ; max_tokens 128 000 accepté par l'API, vérifié)
       passe: 40000    # passes par destinataire, sous-passes, complément transverse
 
 profiles:
