@@ -1,0 +1,4 @@
+[183s finish=stop]
+lot 4 : cause illisible = JSON non analysable : Expecting ',' delimiter: line 305 column 15 (char 13432) ; tâches = 0 ; cause Jordan = None
+[200s finish=stop]
+lot 9 : cause illisible = None ; tâches = 27 ; cause Jordan = None

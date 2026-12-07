@@ -1,0 +1,13 @@
+passe Jordan : 7 tâches ; cause_hors_passe : None
+  JOR-001 | setup_environment | phase=None | deps=0 | Check target Salesforce org connection and repository access for BUILD
+  JOR-002 | deploy_execute | phase=1 | deps=25 | Deploy BUILD phase 1 — data_model
+  JOR-003 | deploy_execute | phase=2 | deps=24 | Deploy BUILD phase 2 — business_logic
+  JOR-004 | deploy_execute | phase=3 | deps=17 | Deploy BUILD phase 3 — ui_components
+  JOR-005 | deploy_execute | phase=4 | deps=45 | Deploy BUILD phase 4 — automation
+  JOR-006 | deploy_execute | phase=5 | deps=57 | Deploy BUILD phase 5 — security
+  JOR-007 | deploy_execute | phase=6 | deps=18 | Deploy BUILD phase 6 — data_migration
+WBS essai 3, passe Jordan remplacée : 317 tâches ; {'Raj': 154, 'Elena': 91, 'Diego': 23, 'Jordan': 15, 'Lucas': 15, 'Aisha': 10, 'Marcus': 5, 'Zara': 3, 'MANUAL': 1}
+  5 catégories : {}
+  transverse (tel quel, tâches Jordan des lots comprises) : {'plafond_jordan': ["15 tâches Jordan pour un plafond de 8 (1 connexion de l'org + 1 déploiement par phase du BUILD avec développement + 1 de marge)"]}
+  tâches Jordan venues des lots de l'essai 3 : [('TASK-119', 'deploy_prepare', 'Préparer le package de déploiement Lot 4'), ('TASK-120', 'deploy_execute', 'Déployer le package Lot 4 en sandbox'), ('TASK-121', 'deploy_validate', 'Valider le déploiement Lot 4 en sandbox'), ('TASK-158', 'deploy_validate', "Valider et publier l'AiAuthoringBundle DH_Support_"), ('TASK-169', 'deploy_validate', 'Validate Agentforce Agent Deployment and Release G'), ('TASK-202', 'deploy_prepare', 'Préparation du package de déploiement'), ('TASK-203', 'deploy_execute', 'Déploiement en production'), ('TASK-204', 'deploy_validate', 'Validation post-déploiement')]
+  transverse (sans ces 8 tâches, que la règle des lots refuse désormais) : {}

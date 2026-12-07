@@ -1,0 +1,1166 @@
+{
+  "artifact_id": "WBS-LOT-4-001",
+  "title": "Work Breakdown Structure - Lot 4: Declarative Automation (Flows, Validation Rules, Events, Entitlements)",
+  "phases": [
+    {
+      "id": "PHASE-L4-01",
+      "name": "Flow: DH_Agent_Get_Case_Context",
+      "duration_weeks": 1,
+      "entry_criteria": "Case object and fields AI_Agent_Context__c, AI_Agent_Topic__c, AI_Previous_Topic__c, AI_Topic_Transition_Count__c available from prior lot",
+      "exit_criteria": "Flow deployed, agent action exposed, context text written to Case",
+      "tasks": [
+        {
+          "id": "L4-001",
+          "name": "Create Autolaunched Flow DH_Agent_Get_Case_Context",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-50"],
+          "uc_refs": ["UC-019-02", "UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": [],
+          "prerequisites": ["Case object fields AI_Agent_Context__c, AI_Agent_Topic__c, AI_Previous_Topic__c, AI_Topic_Transition_Count__c"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Get_Case_Context",
+            "flow_type": "Autolaunched Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action invocable de l'agent (Recuperer_Contexte_Requete) et ressource du prompt DH_Case_Summary",
+              "condition": "Entrée : caseId. Sortie : contextText (Text)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "purpose": "Sujet, description, offre figée, catégorie, langue et ContactId."
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Historique",
+                "object": "Case",
+                "filter": "ContactId = {!Get_Case.ContactId} AND Id <> {!caseId} AND Is_Anonymized__c = false",
+                "purpose": "Historique du même client uniquement : aucune donnée d'un autre client.",
+                "sort": "CreatedDate décroissant, 10 enregistrements maximum",
+                "condition": "exécuté uniquement si ContactId n'est pas nul"
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Derniers_Emails",
+                "object": "EmailMessage",
+                "filter": "ParentId = {!caseId}",
+                "purpose": "Fil de la conversation.",
+                "sort": "MessageDate décroissant, 5 enregistrements maximum"
+              },
+              {
+                "type": "Loop",
+                "name": "Loop_Historique",
+                "purpose": "Concaténer CaseNumber | Category__c | Status | Subject | AI_Summary__c (tronqué à 500 caractères)."
+              },
+              {
+                "type": "Assignment",
+                "name": "Asg_Contexte",
+                "field_assignments": [
+                  {
+                    "field": "contextText",
+                    "source": "Bloc structuré 'REQUÊTE / OFFRE / LANGUE / HISTORIQUE / ÉCHANGES', limité à 30 000 caractères"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Contexte",
+                "object": "Case",
+                "field_assignments": [
+                  {
+                    "field": "Id",
+                    "source": "caseId"
+                  },
+                  {
+                    "field": "AI_Agent_Context__c",
+                    "source": "contextText"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Chemin d'erreur : Update Case AI_Escalation_Reason__c = 'Contexte IA indisponible'. La sortie contextText vide est interprétée par l'Agent Script comme une demande d'escalade vers l'humain."
+          },
+          "deliverables": ["DH_Agent_Get_Case_Context flow deployed", "Agent action Recuperer_Contexte_Requete exposed", "Case.AI_Agent_Context__c populated on invocation"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Agent_Get_Case_Context deployed with Get_Case, Get_Historique, Get_Derniers_Emails, Loop_Historique, Asg_Contexte, Upd_Contexte elements in order",
+            "VERIFIED BY: Elena deploys to scratch org, invokes agent action with a CaseId, asserts Case.AI_Agent_Context__c contains structured context and is <= 30 000 characters"
+          ],
+          "test_approach": "Elena integration test: invoke flow with known CaseId, verify context text structure and length limit"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-02",
+      "name": "Flow: DH_Agent_Record_Topic",
+      "duration_weeks": 1,
+      "entry_criteria": "Case fields AI_Agent_Topic__c, AI_Previous_Topic__c, AI_Topic_Transition_Count__c available from prior lot",
+      "exit_criteria": "Flow deployed, agent action exposed, topic transitions tracked on Case",
+      "tasks": [
+        {
+          "id": "L4-002",
+          "name": "Create Autolaunched Flow DH_Agent_Record_Topic",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-50"],
+          "uc_refs": ["UC-018-01", "UC-018-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 3,
+          "dependencies": [],
+          "prerequisites": ["Case fields AI_Agent_Topic__c, AI_Previous_Topic__c, AI_Topic_Transition_Count__c"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Agent_Record_Topic",
+            "flow_type": "Autolaunched Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action invocable appelée par l'Agent Script à l'entrée d'un sujet ou lors d'une transition déclarée",
+              "condition": "Entrées : caseId, newTopic (Facturation | Incident_Technique | Question_Produit | Demande_Commerciale), isTransition (Boolean)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "purpose": "Lire AI_Agent_Topic__c et AI_Topic_Transition_Count__c."
+              },
+              {
+                "type": "Decision",
+                "name": "Dec_Transition",
+                "conditions": [
+                  {
+                    "label": "Transition",
+                    "criteria": "isTransition = true AND Get_Case.AI_Agent_Topic__c <> newTopic"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (première entrée)"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Transition",
+                "object": "Case",
+                "field_assignments": [
+                  {
+                    "field": "Id",
+                    "source": "caseId"
+                  },
+                  {
+                    "field": "AI_Previous_Topic__c",
+                    "source": "Get_Case.AI_Agent_Topic__c"
+                  },
+                  {
+                    "field": "AI_Agent_Topic__c",
+                    "source": "newTopic"
+                  },
+                  {
+                    "field": "AI_Topic_Transition_Count__c",
+                    "source": "BLANKVALUE(Get_Case.AI_Topic_Transition_Count__c,0) + 1"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Entree",
+                "object": "Case",
+                "field_assignments": [
+                  {
+                    "field": "Id",
+                    "source": "caseId"
+                  },
+                  {
+                    "field": "AI_Agent_Topic__c",
+                    "source": "newTopic"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Chemin d'erreur : sortie success = false. L'Agent Script conserve le sujet courant, mais aucune transition non déclarée n'est possible côté script."
+          },
+          "deliverables": ["DH_Agent_Record_Topic flow deployed", "Agent action exposed for topic recording", "Case.AI_Agent_Topic__c, AI_Previous_Topic__c, AI_Topic_Transition_Count__c updated correctly"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Agent_Record_Topic deployed with Dec_Transition, Upd_Transition, Upd_Entree elements in order",
+            "VERIFIED BY: Elena integration test: invoke flow with newTopic on existing topic, verify AI_Previous_Topic__c set and AI_Topic_Transition_Count__c incremented"
+          ],
+          "test_approach": "Elena integration test: verify topic transition tracking and count increment"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-03",
+      "name": "Flow: DH_AI_Forbidden_Commitment_Escalation",
+      "duration_weeks": 1,
+      "entry_criteria": "Case fields Requires_Human_Decision__c, Forbidden_Request_Count__c available; AI_Guardrail_Rule__mdt and AI_Guardrail_Violation__c available from prior lot",
+      "exit_criteria": "Flow deployed, agent action exposed, fail-closed behavior verified",
+      "tasks": [
+        {
+          "id": "L4-003",
+          "name": "Create Autolaunched Flow DH_AI_Forbidden_Commitment_Escalation",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-51"],
+          "uc_refs": ["UC-017-01", "UC-017-02", "UC-017-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case fields Requires_Human_Decision__c, Forbidden_Request_Count__c; AI_Guardrail_Rule__mdt; AI_Guardrail_Violation__c"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Forbidden_Commitment_Escalation",
+            "flow_type": "Autolaunched Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action invocable appelée par l'Agent Script (règle déterministe) ou par AIGuardrailValidator",
+              "condition": "Entrées : caseId, commitmentType (Remboursement | Avoir | Remise | Geste commercial | Date de livraison), activeTopic, blockedText (facultatif), matchedRule (facultatif)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "purpose": "Lire Forbidden_Request_Count__c."
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Regle_Seuil",
+                "object": "AI_Guardrail_Rule__mdt",
+                "filter": "Violation_Type__c = {!commitmentType} AND Is_Active__c = true",
+                "purpose": "Lire Escalation_Threshold__c."
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Case_Decision_Humaine",
+                "object": "Case",
+                "field_assignments": [
+                  {
+                    "field": "Id",
+                    "source": "caseId"
+                  },
+                  {
+                    "field": "Requires_Human_Decision__c",
+                    "value": "true"
+                  },
+                  {
+                    "field": "Forbidden_Request_Count__c",
+                    "source": "BLANKVALUE(Get_Case.Forbidden_Request_Count__c,0) + 1"
+                  }
+                ]
+              },
+              {
+                "type": "Create Records",
+                "name": "Create_Violation",
+                "object": "AI_Guardrail_Violation__c",
+                "field_assignments": [
+                  {
+                    "field": "Case__c",
+                    "source": "caseId"
+                  },
+                  {
+                    "field": "Violation_Type__c",
+                    "source": "commitmentType"
+                  },
+                  {
+                    "field": "Blocked_Response__c",
+                    "source": "blockedText"
+                  },
+                  {
+                    "field": "Matched_Rule__c",
+                    "source": "matchedRule"
+                  },
+                  {
+                    "field": "Active_Topic__c",
+                    "source": "activeTopic"
+                  },
+                  {
+                    "field": "Review_Status__c",
+                    "value": "À revoir"
+                  }
+                ]
+              },
+              {
+                "type": "Decision",
+                "name": "Dec_Seuil_Atteint",
+                "conditions": [
+                  {
+                    "label": "Seuil",
+                    "criteria": "Get_Case.Forbidden_Request_Count__c + 1 >= Get_Regle_Seuil.Escalation_Threshold__c"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default"
+                  }
+                ]
+              },
+              {
+                "type": "Action",
+                "name": "Notifier_Responsable",
+                "purpose": "Branche Seuil : notification DH_SLA_Alert au groupe DH_Support_Managers avec le texte 'Décision humaine requise (' & commitmentType & ')'."}
+              },
+              {
+                "type": "Assignment",
+                "name": "Asg_Message_Transfert",
+                "field_assignments": [
+                  {
+                    "field": "handoffMessage",
+                    "source": "Texte prédéfini FR/EN : 'Cette demande relève de notre équipe, qui reviendra vers vous personnellement.' Aucune formulation d'engagement."
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Fail-closed : si le Flow échoue, ResponseProposalAction refuse d'enregistrer la proposition et positionne AI_Draft_Status__c = 'Erreur'."
+          },
+          "deliverables": ["DH_AI_Forbidden_Commitment_Escalation flow deployed", "Agent action exposed for forbidden commitment escalation", "AI_Guardrail_Violation__c created on violation", "Case.Requires_Human_Decision__c set to true"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_AI_Forbidden_Commitment_Escalation deployed with Get_Case, Get_Regle_Seuil, Upd_Case_Decision_Humaine, Create_Violation, Dec_Seuil_Atteint, Notifier_Responsable, Asg_Message_Transfert elements in order",
+            "VERIFIED BY: Elena integration test: invoke flow with commitmentType, verify AI_Guardrail_Violation__c record created and Case.Forbidden_Request_Count__c incremented"
+          ],
+          "test_approach": "Elena integration test: verify fail-closed behavior and violation record creation"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-04",
+      "name": "Flow: DH_Prompt_Language_Instruction",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field Case_Language__c available from prior lot; prompt template DH_Draft_Reply available from prior lot",
+      "exit_criteria": "Flow deployed as prompt resource, language instruction added correctly",
+      "tasks": [
+        {
+          "id": "L4-004",
+          "name": "Create Template-Triggered Prompt Flow DH_Prompt_Language_Instruction",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-52"],
+          "uc_refs": ["UC-020-02", "UC-027-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "prerequisites": ["Case field Case_Language__c; prompt template DH_Draft_Reply"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Prompt_Language_Instruction",
+            "flow_type": "Template-Triggered Prompt Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Ressource Flow du modèle de prompt DH_Draft_Reply",
+              "condition": "Entrée : Case (objet)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Decision",
+                "name": "Dec_Langue",
+                "conditions": [
+                  {
+                    "label": "Anglais",
+                    "criteria": "TEXT({!Case.Case_Language__c}) = 'en'"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (français)"
+                  }
+                ]
+              },
+              {
+                "type": "Action",
+                "name": "Add_Prompt_Instructions_EN",
+                "purpose": "'Add Prompt Instructions' : 'Write the whole reply in English, using the English version of the Knowledge articles when available.'"
+              },
+              {
+                "type": "Action",
+                "name": "Add_Prompt_Instructions_FR",
+                "purpose": "'Add Prompt Instructions' : 'Rédige toute la réponse en français, en vouvoyant le client.'"
+              }
+            ],
+            "fault_path": "En l'absence de langue, la branche Default (français) s'applique : aucun cas d'erreur fonctionnelle."
+          },
+          "deliverables": ["DH_Prompt_Language_Instruction flow deployed as prompt resource", "English instruction added when Case_Language__c = en", "French instruction added by default"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Prompt_Language_Instruction deployed with Dec_Langue, Add_Prompt_Instructions_EN, Add_Prompt_Instructions_FR elements",
+            "VERIFIED BY: Elena verifies flow metadata: Dec_Langue checks Case_Language__c = 'en', correct Add Prompt Instructions actions on each branch"
+          ],
+          "test_approach": "Elena metadata verification: inspect flow definition for correct decision criteria and prompt instructions"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-05",
+      "name": "Flow: DH_Link_Contact_Manually",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field Contact_Match_Status__c available from prior lot",
+      "exit_criteria": "Flow deployed, quick action exposed, contact linked correctly",
+      "tasks": [
+        {
+          "id": "L4-005",
+          "name": "Create Screen Flow DH_Link_Contact_Manually",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-49"],
+          "uc_refs": ["UC-002-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case field Contact_Match_Status__c"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Link_Contact_Manually",
+            "flow_type": "Screen Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Action rapide Case.DH_Link_Contact",
+              "condition": "Variable d'entrée recordId"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!recordId}",
+                "purpose": "Lire SuppliedEmail."
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Candidats",
+                "object": "Contact",
+                "filter": "Email = {!Get_Case.SuppliedEmail}",
+                "purpose": "Contacts en doublon proposés."
+              },
+              {
+                "type": "Screen",
+                "name": "Scr_Choix",
+                "purpose": "Data Table des candidats (Name, Account.Name, Email) et champ de recherche Lookup Contact pour un autre choix."
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Rattachement",
+                "object": "Case",
+                "field_assignments": [
+                  {
+                    "field": "Id",
+                    "source": "recordId"
+                  },
+                  {
+                    "field": "ContactId",
+                    "source": "Contact choisi"
+                  },
+                  {
+                    "field": "AccountId",
+                    "source": "Contact choisi.AccountId"
+                  },
+                  {
+                    "field": "Contact_Match_Status__c",
+                    "value": "Manuel"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Chemin d'erreur : écran affichant le message d'erreur. L'offre figée n'est pas recalculée, conformément à AD-01 et Case_VR_Offer_Frozen ; le responsable peut la corriger via Bypass_Offer_Freeze."
+          },
+          "deliverables": ["DH_Link_Contact_Manually flow deployed", "Quick action Case.DH_Link_Contact exposed", "Case.ContactId, AccountId, Contact_Match_Status__c updated on link"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Link_Contact_Manually deployed with Get_Case, Get_Candidats, Scr_Choix, Upd_Rattachement elements in order",
+            "VERIFIED BY: Elena integration test: invoke quick action on Case with SuppliedEmail, select candidate Contact, verify Case.ContactId, AccountId, Contact_Match_Status__c = 'Manuel'"
+          ],
+          "test_approach": "Elena integration test: verify contact linking and field updates"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-06",
+      "name": "Flow: DH_AI_Stuck_Draft_Cleanup",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field AI_Draft_Status__c available from prior lot",
+      "exit_criteria": "Scheduled Flow deployed, stuck drafts reset to Erreur hourly",
+      "tasks": [
+        {
+          "id": "L4-006",
+          "name": "Create Scheduled Flow DH_AI_Stuck_Draft_Cleanup",
+          "task_type": "dev_flow",
+          "gap_refs": [],
+          "uc_refs": ["UC-015-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "prerequisites": ["Case field AI_Draft_Status__c"],
+          "priority": "P2",
+          "implementation_spec": {
+            "flow_api_name": "DH_AI_Stuck_Draft_Cleanup",
+            "flow_type": "Scheduled Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Scheduled – toutes les heures (planification horaire de 07:00 à 22:00, 16 instances via planificateur de Flow)",
+              "condition": "AI_Draft_Status__c = 'En cours de génération' AND LastModifiedDate < NOW() - 30 minutes"
+            },
+            "elements_sequence": [
+              {
+                "type": "Update Records",
+                "name": "Upd_Statut_Erreur",
+                "object": "$Record",
+                "field_assignments": [
+                  {
+                    "field": "AI_Draft_Status__c",
+                    "value": "Erreur"
+                  },
+                  {
+                    "field": "AI_Escalation_Reason__c",
+                    "value": "Génération IA expirée (plus de 30 min)"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Email d'erreur Flow aux administrateurs."
+          },
+          "deliverables": ["DH_AI_Stuck_Draft_Cleanup scheduled flow deployed", "Hourly schedule 07:00-22:00 configured", "Stuck drafts reset to Erreur status"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_AI_Stuck_Draft_Cleanup deployed with hourly schedule and Upd_Statut_Erreur element",
+            "VERIFIED BY: Elena verifies flow metadata: schedule 07:00-22:00, condition AI_Draft_Status__c = 'En cours de génération' AND LastModifiedDate < NOW() - 30 minutes, Update Records sets AI_Draft_Status__c = 'Erreur'"
+          ],
+          "test_approach": "Elena metadata verification: inspect flow trigger and element configuration"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-07",
+      "name": "Flow: DH_SLA_Milestone_Violation_Action",
+      "duration_weeks": 1,
+      "entry_criteria": "Case fields SLA_Breached__c, IsClosed, IsEscalated, Offre_Souscrite__c, First_Response_Completed__c available; SLA_Breach__c object available from prior lot",
+      "exit_criteria": "Flow deployed as milestone action, SLA_Breach__c created on violation, Case.SLA_Breached__c set",
+      "tasks": [
+        {
+          "id": "L4-007",
+          "name": "Create Autolaunched Flow DH_SLA_Milestone_Violation_Action",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-25"],
+          "uc_refs": ["UC-012-01", "UC-012-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case fields SLA_Breached__c, IsClosed, IsEscalated, Offre_Souscrite__c, First_Response_Completed__c; SLA_Breach__c object"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_SLA_Milestone_Violation_Action",
+            "flow_type": "Autolaunched Flow",
+            "trigger": {
+              "object": "CaseMilestone",
+              "event": "Entitlement Process Violation Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Breached__c)",
+              "condition": "Appelé par la Milestone Action de type Flow à 100 % du temps du jalon 'Première réponse' dans les cinq processus DH_SLA_*. Variable d'entrée : caseId (Text). Aucune condition d'entrée côté Entitlement Process : les gardes sont portées par le Flow."
+            },
+            "variables": [
+              {
+                "name": "caseId",
+                "type": "Text",
+                "direction": "input"
+              },
+              {
+                "name": "varJournalise",
+                "type": "Boolean",
+                "direction": "output"
+              }
+            ],
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "purpose": "Lire IsClosed, IsEscalated, SLA_Breached__c, Offre_Souscrite__c et First_Response_Completed__c.",
+                "field_assignments": [
+                  {
+                    "field": "varCase",
+                    "source": "Enregistrement Case complet (champs ci-dessus)"
+                  }
+                ]
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Rupture_Existante",
+                "object": "SLA_Breach__c",
+                "filter": "Case__c = {!caseId} AND Milestone_Type__c = 'Première réponse'",
+                "purpose": "Contrôle d'idempotence partagé avec DH_Case_AfterUpdate_SLA_Breach : une seule rupture par requête et par jalon.",
+                "field_assignments": [
+                  {
+                    "field": "varRuptureExistante",
+                    "source": "Premier enregistrement trouvé (nul si aucun)"
+                  }
+                ]
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Jalon",
+                "object": "CaseMilestone",
+                "filter": "CaseId = {!caseId} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = false",
+                "purpose": "Lire TargetDate pour renseigner Target_Date__c.",
+                "field_assignments": [
+                  {
+                    "field": "varTargetDate",
+                    "source": "Get_Jalon.TargetDate"
+                  }
+                ]
+              },
+              {
+                "type": "Decision",
+                "name": "Already_Logged",
+                "conditions": [
+                  {
+                    "label": "Non journalisé",
+                    "criteria": "Get_Rupture_Existante IS NULL AND Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (rupture déjà journalisée, requête clôturée ou réponse déjà envoyée : aucune action, varJournalise = false)"
+                  }
+                ]
+              },
+              {
+                "type": "Create Records",
+                "name": "Create_SLA_Breach_Milestone",
+                "object": "SLA_Breach__c",
+                "filter": "Branche Non journalisé",
+                "field_assignments": [
+                  {
+                    "field": "Case__c",
+                    "value": "{!caseId}"
+                  },
+                  {
+                    "field": "Milestone_Type__c",
+                    "value": "Première réponse"
+                  },
+                  {
+                    "field": "Target_Date__c",
+                    "source": "varTargetDate"
+                  },
+                  {
+                    "field": "Breach_Date__c",
+                    "value": "{!$Flow.CurrentDateTime}"
+                  },
+                  {
+                    "field": "Offer__c",
+                    "source": "Get_Case.Offre_Souscrite__c"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Case_Rupture",
+                "object": "Case",
+                "filter": "Id = {!caseId} AND SLA_Breached__c = false",
+                "field_assignments": [
+                  {
+                    "field": "SLA_Breached__c",
+                    "value": "true"
+                  }
+                ],
+                "purpose": "Garantit que SLA_Breached__c est positionné même si la mise à jour de champ du processus est ignorée. Le changement déclenche DH_Case_AfterUpdate_SLA_Breach, qui réutilise la rupture déjà créée (pas de doublon) et porte l'escalade (IsEscalated, Status, OwnerId = Support_Escalade). Ce Flow ne positionne volontairement pas IsEscalated, afin de ne pas court-circuiter Dec_Deja_Escaladee."
+              }
+            ],
+            "fault_path": "Chemin d'erreur sur chaque Create/Update : création d'une Task à priorité haute (WhatId = caseId, sujet 'Violation SLA non journalisée') pour le premier membre de DH_Support_Managers, puis email d'erreur Flow aux administrateurs DH_Support_Admins. L'échec ne bloque pas le processus de droits : la mise à jour de champ SLA_Breached__c du processus reste le filet de sécurité."
+          },
+          "deliverables": ["DH_SLA_Milestone_Violation_Action flow deployed", "Flow declared as milestone action in position 1 in all 5 DH_SLA_* processes", "SLA_Breach__c created on violation, Case.SLA_Breached__c set to true"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_SLA_Milestone_Violation_Action deployed with Get_Case, Get_Rupture_Existante, Get_Jalon, Already_Logged, Create_SLA_Breach_Milestone, Upd_Case_Rupture elements in order",
+            "VERIFIED BY: Elena integration test: trigger milestone violation action, verify SLA_Breach__c created with correct fields and Case.SLA_Breached__c = true"
+          ],
+          "test_approach": "Elena integration test: verify SLA_Breach__c creation and Case.SLA_Breached__c update"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-08",
+      "name": "Flow: DH_SLA_Milestone_Warning_80",
+      "duration_weeks": 1,
+      "entry_criteria": "Case fields SLA_Warning_Sent__c, Priority, OwnerId, IsClosed, First_Response_Completed__c available; Parametre_SLA__mdt available from prior lot",
+      "exit_criteria": "Flow deployed as milestone action, warning sent at 80%, task created for High priority",
+      "tasks": [
+        {
+          "id": "L4-008",
+          "name": "Create Autolaunched Flow DH_SLA_Milestone_Warning_80",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-25"],
+          "uc_refs": ["UC-011-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case fields SLA_Warning_Sent__c, Priority, OwnerId, IsClosed, First_Response_Completed__c; Parametre_SLA__mdt"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_SLA_Milestone_Warning_80",
+            "flow_type": "Autolaunched Flow",
+            "trigger": {
+              "object": "CaseMilestone",
+              "event": "Entitlement Process Warning Action (action de jalon de type Flow, déclarée en position 1, avant la mise à jour de champ SLA_Warning_Sent__c)",
+              "condition": "Déclenché à 80 % du temps du jalon 'Première réponse' (3 456 / 1 152 / 384 / 192 min selon l'offre). Variable d'entrée : caseId (Text)."
+            },
+            "variables": [
+              {
+                "name": "caseId",
+                "type": "Text",
+                "direction": "input"
+              },
+              {
+                "name": "varTaskOwnerId",
+                "type": "Text",
+                "direction": "local"
+              }
+            ],
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Case",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "purpose": "Lire Priority, OwnerId, IsClosed, SLA_Warning_Sent__c, First_Response_Completed__c et CaseNumber."
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Parametre_SLA",
+                "object": "Parametre_SLA__mdt",
+                "filter": "Priority__c = {!Get_Case.Priority}",
+                "purpose": "Lire le seuil d'alerte (Warning_Threshold_Percent__c, 80 par défaut) et Create_Task_On_Warning__c. Si aucun enregistrement ne correspond, le Flow retient 80 et ne crée pas de tâche."
+              },
+              {
+                "type": "Decision",
+                "name": "Check_Case_Open",
+                "conditions": [
+                  {
+                    "label": "Ouvert",
+                    "criteria": "Get_Case.IsClosed = false AND Get_Case.First_Response_Completed__c = false AND Get_Case.SLA_Warning_Sent__c = false"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (requête clôturée, réponse déjà envoyée ou alerte déjà émise : sortie sans action)"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Upd_Case_Warning",
+                "object": "Case",
+                "filter": "Id = {!caseId}",
+                "field_assignments": [
+                  {
+                    "field": "SLA_Warning_Sent__c",
+                    "value": "true"
+                  }
+                ],
+                "purpose": "Le changement déclenche DH_Case_AfterUpdate_SLA_Warning (notification cloche, email DH_SLA_Warning_80). Le Flow ne duplique pas l'envoi des alertes."
+              },
+              {
+                "type": "Decision",
+                "name": "Dec_Tache_Priorite_Haute",
+                "conditions": [
+                  {
+                    "label": "Tache_Requise",
+                    "criteria": "Get_Parametre_SLA.Create_Task_On_Warning__c = true AND Get_Case.Priority = 'High'"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default"
+                  }
+                ]
+              },
+              {
+                "type": "Create Records",
+                "name": "Create_Tache_Suivi_SLA",
+                "object": "Task",
+                "filter": "Branche Tache_Requise ; varTaskOwnerId = IF(LEFT(Get_Case.OwnerId, 3) = '005', Get_Case.OwnerId, premier membre User de DH_Support_Managers)",
+                "field_assignments": [
+                  {
+                    "field": "WhatId",
+                    "value": "{!caseId}"
+                  },
+                  {
+                    "field": "OwnerId",
+                    "source": "varTaskOwnerId"
+                  },
+                  {
+                    "field": "Subject",
+                    "source": "'SLA à ' & TEXT(Get_Parametre_SLA.Warning_Threshold_Percent__c) & ' % – répondre à la requête ' & Get_Case.CaseNumber"
+                  },
+                  {
+                    "field": "Priority",
+                    "value": "High"
+                  },
+                  {
+                    "field": "Status",
+                    "value": "Not Started"
+                  },
+                  {
+                    "field": "ActivityDate",
+                    "value": "{!$Flow.CurrentDate}"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Chemin d'erreur sur Upd_Case_Warning et Create_Tache_Suivi_SLA : création d'une Task 'Alerte SLA non distribuée' pour le propriétaire (ou pour DH_Support_Managers si le propriétaire est une file) et email d'erreur Flow aux administrateurs. Idempotent : un second appel trouve SLA_Warning_Sent__c = true et sort sans action, ce qui évite toute alerte en double avec la mise à jour de champ du processus."
+          },
+          "deliverables": ["DH_SLA_Milestone_Warning_80 flow deployed", "Flow declared as milestone action in position 1 in all 5 DH_SLA_* processes", "Case.SLA_Warning_Sent__c set to true at 80%", "Task created for High priority cases"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_SLA_Milestone_Warning_80 deployed with Get_Case, Get_Parametre_SLA, Check_Case_Open, Upd_Case_Warning, Dec_Tache_Priorite_Haute, Create_Tache_Suivi_SLA elements in order",
+            "VERIFIED BY: Elena integration test: trigger warning action, verify Case.SLA_Warning_Sent__c = true and Task created for High priority"
+          ],
+          "test_approach": "Elena integration test: verify warning flag and task creation for High priority"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-09",
+      "name": "Flow: DH_Case_Offer_Priority_Assignment",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field Offre_Souscrite__c available from prior lot; Offer_Priority__mdt available from prior lot",
+      "exit_criteria": "Flow deployed as before-create trigger, priority assigned from offer",
+      "tasks": [
+        {
+          "id": "L4-009",
+          "name": "Create Record-Triggered Flow DH_Case_Offer_Priority_Assignment",
+          "task_type": "dev_flow",
+          "gap_refs": [],
+          "uc_refs": ["UC-007-01", "UC-007-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case field Offre_Souscrite__c; Offer_Priority__mdt"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_Case_Offer_Priority_Assignment",
+            "flow_type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "Before Create (before save), ordre d'exécution 2 dans Flow Trigger Explorer, après DH_Case_BeforeInsert_Intake",
+              "condition": "Priority IS NULL (filet de sécurité : la priorité est normalement déjà calculée par DH_Case_BeforeInsert_Intake)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Offer_Priority",
+                "object": "Offer_Priority__mdt",
+                "filter": "Offer_Code__c = TEXT({!$Record.Offre_Souscrite__c}) AND Is_Active__c = true",
+                "purpose": "Lire Default_Priority__c (High, Medium ou Low) pour l'offre du client."
+              },
+              {
+                "type": "Decision",
+                "name": "Offer_Found",
+                "conditions": [
+                  {
+                    "label": "Offre trouvée",
+                    "criteria": "Get_Offer_Priority IS NOT NULL AND Get_Offer_Priority.Default_Priority__c IS NOT BLANK"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (offre vide ou inconnue)"
+                  }
+                ]
+              },
+              {
+                "type": "Assignment",
+                "name": "Asg_Priorite_Offre",
+                "purpose": "Branche Offre trouvée",
+                "field_assignments": [
+                  {
+                    "field": "$Record.Priority",
+                    "value": "{!Get_Offer_Priority.Default_Priority__c}"
+                  }
+                ]
+              },
+              {
+                "type": "Assignment",
+                "name": "Asg_Priorite_Defaut",
+                "purpose": "Branche Default : priorité Medium et vérification manuelle du SLA",
+                "field_assignments": [
+                  {
+                    "field": "$Record.Priority",
+                    "value": "Medium"
+                  },
+                  {
+                    "field": "$Record.SLA_To_Verify__c",
+                    "value": "true"
+                  }
+                ]
+              }
+            ],
+            "fault_path": "Before save : aucun DML ni chemin d'erreur susceptible d'annuler la création d'une requête Email-to-Case. Si Offer_Priority__mdt ne renvoie rien, la branche Default fixe Medium et SLA_To_Verify__c = true, ce qui déclenche la tâche de vérification de DH_Case_AfterInsert_Followup. Une exception inattendue est remontée par l'email d'erreur Flow. Le Flow ne modifie jamais une priorité déjà renseignée."
+          },
+          "deliverables": ["DH_Case_Offer_Priority_Assignment flow deployed", "Flow order 2 in Flow Trigger Explorer after DH_Case_BeforeInsert_Intake", "Case.Priority assigned from Offer_Priority__mdt based on Offre_Souscrite__c"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_Case_Offer_Priority_Assignment deployed as before-create trigger with order 2, Get_Offer_Priority, Offer_Found, Asg_Priorite_Offre, Asg_Priorite_Defaut elements",
+            "VERIFIED BY: Elena integration test: create Case with Offre_Souscrite__c matching Offer_Priority__mdt, verify Priority set correctly; create Case with unknown offer, verify Priority = Medium and SLA_To_Verify__c = true"
+          ],
+          "test_approach": "Elena integration test: verify priority assignment from offer and default fallback"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-10",
+      "name": "Flow: DH_CaseMilestone_Completion_Tracking",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field First_Response_Completed__c available; SLA_Breach__c object with Resolved__c field available from prior lot",
+      "exit_criteria": "Flow deployed as after-save trigger, breach closed on milestone completion",
+      "tasks": [
+        {
+          "id": "L4-010",
+          "name": "Create Record-Triggered Flow DH_CaseMilestone_Completion_Tracking",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-42"],
+          "uc_refs": ["UC-009-04", "UC-012-02", "UC-024-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 2,
+          "dependencies": [],
+          "prerequisites": ["Case field First_Response_Completed__c; SLA_Breach__c object with Resolved__c field"],
+          "priority": "P1",
+          "implementation_spec": {
+            "flow_api_name": "DH_CaseMilestone_Completion_Tracking",
+            "flow_type": "Record-Triggered Flow",
+            "trigger": {
+              "object": "Case",
+              "event": "After Save (mise à jour). Le déclenchement porte sur Case, car CaseMilestone n'est pas disponible comme objet déclencheur de Flow ; la complétion du jalon est détectée via le champ que positionne CaseMilestoneCompletionService.",
+              "condition": "ISCHANGED(First_Response_Completed__c) AND First_Response_Completed__c = true (équivalent fonctionnel de CaseMilestone IsCompleted = true avec PRIORVALUE(IsCompleted) = false)"
+            },
+            "elements_sequence": [
+              {
+                "type": "Get Records",
+                "name": "Get_Jalon_Complete",
+                "object": "CaseMilestone",
+                "filter": "CaseId = {!$Record.Id} AND MilestoneType.Name = 'Première réponse' AND IsCompleted = true",
+                "purpose": "Confirmer la complétion du jalon et lire IsViolated et CompletionDate."
+              },
+              {
+                "type": "Get Records",
+                "name": "Get_Open_Breach",
+                "object": "SLA_Breach__c",
+                "filter": "Case__c = {!$Record.Id} AND Resolved__c = false",
+                "purpose": "Rechercher la violation ouverte à clore (une seule par requête et par jalon, voir Get_Rupture_Existante)."
+              },
+              {
+                "type": "Decision",
+                "name": "Breach_Exists",
+                "conditions": [
+                  {
+                    "label": "Violation ouverte",
+                    "criteria": "Get_Open_Breach IS NOT NULL AND Get_Jalon_Complete IS NOT NULL"
+                  },
+                  {
+                    "label": "Default",
+                    "criteria": "Default (réponse dans les délais : aucune violation à clore)"
+                  }
+                ]
+              },
+              {
+                "type": "Update Records",
+                "name": "Close_Breach",
+                "object": "SLA_Breach__c",
+                "filter": "Id = {!Get_Open_Breach.Id}",
+                "field_assignments": [
+                  {
+                    "field": "Resolved__c",
+                    "value": "true"
+                  }
+                ],
+                "purpose": "Clore la violation. Actual_Response_Date__c et Delay_Minutes__c sont déjà renseignés par CaseMilestoneCompletionService et ne sont pas réécrits ici."
+              },
+              {
+                "type": "Update Records",
+                "name": "Update_Case_Milestone_Status",
+                "object": "$Record",
+                "field_assignments": [
+                  {
+                    "field": "IsEscalated",
+                    "value": "false"
+                  }
+                ],
+                "purpose": "Retirer le drapeau d'escalade une fois la première réponse envoyée (branche Violation ouverte uniquement). SLA_Breached__c et SLA_Breach_Date__c restent inchangés : la violation reste visible dans les rapports. La requête n'est pas réaffectée automatiquement et reste dans sa file."
+              }
+            ],
+            "fault_path": "Chemin d'erreur sur Close_Breach et Update_Case_Milestone_Status : création d'une Task pour DH_Support_Managers ('Violation SLA non clôturée') et email d'erreur Flow. Pas de boucle : la condition d'entrée ne porte que sur le changement de First_Response_Completed__c, et la mise à jour d'IsEscalated ne la réactive pas. CaseMilestoneCompletionService reste la source de vérité des champs de complétion."
+          },
+          "deliverables": ["DH_CaseMilestone_Completion_Tracking flow deployed", "Flow triggered on ISCHANGED(First_Response_Completed__c) = true", "Open SLA_Breach__c closed (Resolved__c = true) when milestone completed", "Case.IsEscalated set to false on completion"],
+          "validation_criteria": [
+            "DONE WHEN: Flow DH_CaseMilestone_Completion_Tracking deployed with Get_Jalon_Complete, Get_Open_Breach, Breach_Exists, Close_Breach, Update_Case_Milestone_Status elements in order",
+            "VERIFIED BY: Elena integration test: set First_Response_Completed__c = true on Case with open SLA_Breach__c, verify SLA_Breach__c.Resolved__c = true and Case.IsEscalated = false"
+          ],
+          "test_approach": "Elena integration test: verify breach closure and escalation flag reset on milestone completion"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-11",
+      "name": "Validation Rule: Case_Closed_Requires_Resolution",
+      "duration_weeks": 1,
+      "entry_criteria": "Case field Resolution_Summary__c available from prior lot; Custom Permission DH_Bypass_Case_Validation available from prior lot",
+      "exit_criteria": "Validation rule deployed, closure blocked without resolution summary",
+      "tasks": [
+        {
+          "id": "L4-011",
+          "name": "Create Validation Rule Case_Closed_Requires_Resolution",
+          "task_type": "dev_validation",
+          "gap_refs": [],
+          "uc_refs": ["UC-024-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "prerequisites": ["Case field Resolution_Summary__c; Custom Permission DH_Bypass_Case_Validation"],
+          "priority": "P1",
+          "implementation_spec": {
+            "rule_name": "Case_Closed_Requires_Resolution",
+            "object": "Case",
+            "label": "Clôture exige un résumé de résolution",
+            "active": true,
+            "formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+            "error_condition_formula": "AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+            "error_message": "Renseignez le résumé de résolution avant de clôturer le Case.",
+            "error_display_field": "Resolution_Summary__c",
+            "description": "Empêche la clôture d'une requête sans résumé de résolution. La règle ne s'applique qu'au changement de Status vers la valeur 'Closed' ; si l'org déclare d'autres statuts fermés (IsClosed = true), la valeur de picklist doit être alignée avec la liste des statuts de clôture du data_model. L'anonymisation RGPD ne modifie pas Status et n'est donc pas concernée. Les Flows qui clôturent une requête doivent renseigner Resolution_Summary__c. Contournement réservé aux administrateurs et aux imports via la Custom Permission DH_Bypass_Case_Validation.",
+            "prerequisite_fields": [
+              {
+                "object": "Case",
+                "api_name": "Resolution_Summary__c",
+                "type": "LongTextArea(2000)",
+                "required": false,
+                "description": "Résumé de la résolution saisi par l'agent avant la clôture. Obligatoire à la clôture par la règle Case_Closed_Requires_Resolution, facultatif sinon. Vidé par CaseAnonymizationBatch."
+              }
+            ]
+          },
+          "deliverables": ["Validation rule Case_Closed_Requires_Resolution deployed", "Closure blocked when Resolution_Summary__c blank", "Bypass via DH_Bypass_Case_Validation custom permission"],
+          "validation_criteria": [
+            "DONE WHEN: Validation rule Case_Closed_Requires_Resolution deployed with formula AND(ISCHANGED(Status), ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution_Summary__c), NOT($Permission.DH_Bypass_Case_Validation))",
+            "VERIFIED BY: Elena test: attempt to close Case without Resolution_Summary__c, verify error message displayed; close with summary, verify success; close with DH_Bypass_Case_Validation permission, verify success"
+          ],
+          "test_approach": "Elena test: verify validation rule blocks closure without summary and allows with bypass permission"
+        }
+      ]
+    },
+    {
+      "id": "PHASE-L4-12",
+      "name": "Entitlement Configuration: 5 SLA Processes",
+      "duration_weeks": 1,
+      "entry_criteria": "Entitlement Management enabled; MilestoneType 'Première réponse' created; SLA_Breach__c object available from prior lot",
+      "exit_criteria": "5 Entitlement Processes configured with milestone actions and field updates",
+      "tasks": [
+        {
+          "id": "L4-012",
+          "name": "Configure Entitlement Management and 5 SLA Processes",
+          "task_type": "dev_flow",
+          "gap_refs": ["GAP-001-25"],
+          "uc_refs": ["UC-009-01", "UC-009-02", "UC-009-03", "UC-011-01", "UC-012-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 5,
+          "dependencies": [],
+          "prerequisites": ["Entitlement Management enabled; MilestoneType 'Première réponse' (No Recurrence); SLA_Breach__c object"],
+          "priority": "P1",
+          "implementation_spec": {
+            "entitlement_processes": [
+              {
+                "name": "DH_SLA_Free",
+                "business_hours": "Support Standard",
+                "milestone": "Première réponse = 4 320 min (72 h ouvrées)",
+                "warning_action": "À 3 456 min (80 %) : mise à jour de champ Case.SLA_Warning_Sent__c = true",
+                "violation_action": "À 4 320 min : mise à jour de champ Case.SLA_Breached__c = true"
+              },
+              {
+                "name": "DH_SLA_Pro",
+                "business_hours": "Support Standard",
+                "milestone": "1 440 min (24 h ouvrées)",
+                "warning_action": "1 152 min : SLA_Warning_Sent__c = true",
+                "violation_action": "1 440 min : SLA_Breached__c = true"
+              },
+              {
+                "name": "DH_SLA_Team",
+                "business_hours": "Support Standard",
+                "milestone": "480 min (8 h ouvrées)",
+                "warning_action": "384 min : SLA_Warning_Sent__c = true",
+                "violation_action": "480 min : SLA_Breached__c = true"
+              },
+              {
+                "name": "DH_SLA_Enterprise",
+                "business_hours": "Support Standard",
+                "milestone": "240 min (4 h ouvrées)",
+                "warning_action": "192 min (3 h 12) : SLA_Warning_Sent__c = true",
+                "violation_action": "240 min : SLA_Breached__c = true"
+              },
+              {
+                "name": "DH_SLA_Enterprise_Bloquant",
+                "business_hours": "Support 24/7",
+                "milestone": "240 min (4 h calendaires, 7j/7)",
+                "warning_action": "192 min : SLA_Warning_Sent__c = true",
+                "violation_action": "240 min : SLA_Breached__c = true"
+              }
+            ],
+            "milestone_flow_actions": {
+              "entitlement_processes": ["DH_SLA_Free", "DH_SLA_Pro", "DH_SLA_Team", "DH_SLA_Enterprise", "DH_SLA_Enterprise_Bloquant"],
+              "milestone": "Première réponse",
+              "warning_actions_order": [
+                "1. Flow DH_SLA_Milestone_Warning_80 (caseId = Case.Id)",
+                "2. Mise à jour de champ Case.SLA_Warning_Sent__c = true (déjà en place, conservée comme filet de sécurité)"
+              ],
+              "violation_actions_order": [
+                "1. Flow DH_SLA_Milestone_Violation_Action (caseId = Case.Id)",
+                "2. Mise à jour de champ Case.SLA_Breached__c = true (déjà en place, conservée comme filet de sécurité)"
+              ],
+              "idempotence": "Les deux actions d'un même niveau sont idempotentes entre elles : le Flow teste SLA_Warning_Sent__c / SLA_Breached__c et l'existence de SLA_Breach__c ; la mise à jour de champ qui suit ne produit pas de nouveau changement (ISCHANGED faux). Les Flows d'alerte (DH_Case_AfterUpdate_SLA_Warning) et d'escalade (DH_Case_AfterUpdate_SLA_Breach) ne se déclenchent donc qu'une seule fois par jalon.",
+              "completion": "DH_CaseMilestone_Completion_Tracking clôt la violation (SLA_Breach__c.Resolved__c = true) lorsque CaseMilestoneCompletionService positionne First_Response_Completed__c = true."
+            },
+            "entitlement_configuration": {
+              "milestone_types": [
+                {
+                  "name": "Première réponse",
+                  "recurrence": "No Recurrence"
+                }
+              ],
+              "notes": "Le critère de sortie des processus est IsClosed = true. Le critère d'entrée du jalon est First_Response_Completed__c = false. Les heures ouvrées du jalon sont celles de la requête (Case.BusinessHoursId, positionné par le Flow). Les cinq Entitlements de référence sont rattachés au compte 'Digital·Humans – Référentiel SLA' (AD-07)."
+            }
+          },
+          "deliverables": ["Entitlement Management enabled", "MilestoneType 'Première réponse' created with No Recurrence", "5 Entitlement Processes DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant configured", "Milestone actions: Flow DH_SLA_Milestone_Warning_80 and DH_SLA_Milestone_Violation_Action in position 1, followed by field updates"],
+          "validation_criteria": [
+            "DONE WHEN: 5 Entitlement Processes configured with correct milestone times, warning actions at 80%, violation actions at 100%, Flow actions DH_SLA_Milestone_Warning_80 and DH_SLA_Milestone_Violation_Action in position 1",
+            "VERIFIED BY: Elena verifies Entitlement Process configuration: milestone times, warning/violation thresholds, Flow action order, entry criteria First_Response_Completed__c = false, exit criteria IsClosed = true"
+          ],
+          "test_approach": "Elena verification: inspect Entitlement Process metadata for correct configuration of all 5 processes"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "MS-L4-01",
+      "name": "All Lot 4 Flows Deployed",
+      "target_date": "End of Phase L4-10",
+      "criteria": "All 7 flows deployed and verified: DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_CaseMilestone_Completion_Tracking"
+    },
+    {
+      "id": "MS-L4-02",
+      "name": "SLA Milestone Flows and Entitlement Processes Configured",
+      "target_date": "End of Phase L4-12",
+      "criteria": "DH_SLA_Milestone_Violation_Action and DH_SLA_Milestone_Warning_80 deployed as milestone actions in all 5 DH_SLA_* processes; validation rule Case_Closed_Requires_Resolution active"
+    }
+  ],
+  "risks_and_mitigations": [
+    {
+      "risk": "CaseMilestone not available as Flow trigger object; completion tracking relies on First_Response_Completed__c field change",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "DH_CaseMilestone_Completion_Tracking uses Case after-save trigger on ISCHANGED(First_Response_Completed__c); CaseMilestoneCompletionService positions the field"
+    },
+    {
+      "risk": "SLA_Breach__c.Resolved__c field missing from object definition in prior lot",
+      "probability": "Medium",
+      "impact": "High",
+      "mitigation": "Confirm Resolved__c field exists on SLA_Breach__c before deploying DH_CaseMilestone_Completion_Tracking; add field if missing"
+    },
+    {
+      "risk": "Entitlement Process Flow actions may not be supported in all Salesforce versions",
+      "probability": "Medium",
+      "impact": "Medium",
+      "mitigation": "Field updates remain as safety net; Flow actions are idempotent and tested per process"
+    },
+    {
+      "risk": "DH_AI_Forbidden_Commitment_Escalation fail-closed behavior may block legitimate proposals if Flow errors",
+      "probability": "Low",
+      "impact": "High",
+      "mitigation": "Flow error handling creates Task and emails admins; ResponseProposalAction sets AI_Draft_Status__c = 'Erreur' on failure"
+    }
+  ]
+}
+
+[183s finish=stop]

@@ -21,6 +21,9 @@ Branche `wbs/passes-par-destinataire` (partie de `f160f72`), non poussée, non d
 - **Rejeu 196 sur Bolt** : 345 tâches (G2 : 195), Elena 91 (31 test_unit), Jordan 43, Lucas 15 ; 4 148 s ; 0 troncature ;
   contrôles 5 catégories et transverse complets. 2 essais précédents arrêtés proprement (troncatures).
 - **Tests** : 1 931 passés, 2 échecs d'environnement identiques à la référence (OpenUI sans `node_modules`).
+- **Complément Jordan** (`bc02010`, décision de Sam) : Jordan = connexion de l'org + 1 déploiement par phase du BUILD,
+  plafond 1 + phases + 1 contrôlé (passe ou lot fautif redemandé une fois, puis arrêt) ; lots sans tâche Jordan.
+  Passe Jordan rejouée seule sur Bolt (contexte réel de l'essai 3) : 7 tâches en 67 s ; contrôle transverse complet.
 - **Coût Anthropic** : 0 $.
 
 ---

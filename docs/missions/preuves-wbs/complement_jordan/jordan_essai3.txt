@@ -1,0 +1,174 @@
+{
+  "phases": [
+    {
+      "id": "JOR-P1",
+      "name": "Jordan Deployment Pass — Target Org Connection and Phase Deployments",
+      "tasks": [
+        {
+          "id": "JOR-001",
+          "assigned_agent": "Jordan",
+          "task_type": "setup_environment",
+          "name": "Check target Salesforce org connection and repository access for BUILD",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 0.5,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "target_org": "Salesforce sandbox instance for Digital·Humans SLA support project",
+            "connection_method": "SFDX CLI with named alias",
+            "repository_access": "Git repository containing SFDX project with package.xml per BUILD phase",
+            "verification_command": "sf org:list --all",
+            "repository_check": "git status and package.xml presence for each phase"
+          },
+          "deliverables": ["Target org connection verified", "Repository access confirmed for all BUILD phases"],
+          "validation_criteria": [
+            "DONE WHEN: `sf org:list --all` returns the target sandbox org as active",
+            "VERIFIED BY: Jordan runs the command and confirms org alias and username match the project sandbox"
+          ],
+          "test_approach": "Manual CLI verification"
+        },
+        {
+          "id": "JOR-002",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 1 — data_model",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021", "TASK-024", "TASK-025", "TASK-026"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "package_contents": "Global Value Sets DH_Offre and DH_Case_Category, Case custom fields, custom objects Case_Routing_Rule__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, custom metadata types Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt, platform events DH_Send_Block__e and DH_AI_Draft_Request__e, Knowledge article type FAQ_Support, Case record type DH_Support, Entitlement custom fields, Account custom field, Contact custom field",
+            "deployment_order": "Global Value Sets → custom metadata types → custom objects → fields → record types → platform events",
+            "validation_after_deploy": "SOQL query on each custom object and custom metadata type to confirm field count and values"
+          },
+          "deliverables": ["All phase 1 metadata deployed to sandbox", "Schema verified via SOQL"],
+          "validation_criteria": [
+            "DONE WHEN: All custom objects, fields, custom metadata types, and platform events from phase 1 are present in the target org",
+            "VERIFIED BY: Jordan runs SOQL queries against each custom object and custom metadata type to confirm expected field count and values"
+          ],
+          "test_approach": "SOQL verification in target org"
+        },
+        {
+          "id": "JOR-003",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 2 — business_logic",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-123", "TASK-124", "TASK-125", "TASK-126", "TASK-127", "TASK-128", "TASK-129", "TASK-130", "TASK-131", "TASK-132", "TASK-133", "TASK-135", "TASK-136", "TASK-138", "TASK-139", "TASK-141", "TASK-143", "TASK-144", "TASK-151", "TASK-152", "TASK-160", "TASK-161", "TASK-162"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "package_contents": "Apex classes CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, AIGuardrailValidator, AIProposalHashAction, ResponseProposalAction, CaseClassificationAction, CaseEmailDefaultsHandler, DH_CaseEntitlementService, CaseAnonymizationBatch, CaseAnonymizationScheduler, GenAiFunction Lire_Offre_Client, GenAiFunction Rechercher_Articles_Knowledge, GenAiFunction Enregistrer_Proposition_Reponse, GenAiFunction Escalader_Engagement_Interdit, GenAiFunction Enregistrer_Sujet_Actif, triggers EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger, handlers EmailMessageTriggerHandler, CaseCommentTriggerHandler, ContentDocumentLinkTriggerHandler",
+            "deployment_order": "Apex classes first, then triggers and handlers",
+            "validation_after_deploy": "Compile all Apex classes, run unit tests for triggers and services"
+          },
+          "deliverables": ["All phase 2 Apex classes, triggers, and handlers deployed to sandbox", "Apex compilation successful"],
+          "validation_criteria": [
+            "DONE WHEN: All Apex classes, triggers, and handlers from phase 2 compile without errors in the target org",
+            "VERIFIED BY: Jordan runs `sf apex:compile` and confirms no compilation errors"
+          ],
+          "test_approach": "Apex compilation check"
+        },
+        {
+          "id": "JOR-004",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 3 — ui_components",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174", "TASK-175", "TASK-176", "TASK-177", "TASK-178", "TASK-179", "TASK-180"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "package_contents": "GenAiPlugin DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, AiAuthoringBundle DH_Support_Agent, Lightning apps DH_Support_Console and DH_Support_Admin, Lightning pages DH_Case_Record_Page, DH_Case_Sales_Record_Page, DH_Case_Routing_Rule_Record_Page, DH_Knowledge_Record_Page, DH_AI_Guardrail_Violation_Record_Page, DH_Support_Home, LWC components dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile",
+            "deployment_order": "GenAiPlugin and AiAuthoringBundle → Lightning apps → Lightning pages → LWC components",
+            "validation_after_deploy": "Open each Lightning page and LWC component in the target org to confirm rendering"
+          },
+          "deliverables": ["All phase 3 UI components and Lightning metadata deployed to sandbox", "Pages and components render correctly"],
+          "validation_criteria": [
+            "DONE WHEN: All Lightning apps, pages, GenAiPlugins, AiAuthoringBundle, and LWC components from phase 3 are present and render in the target org",
+            "VERIFIED BY: Jordan opens each Lightning page and LWC component in the target org to confirm no errors"
+          ],
+          "test_approach": "Manual UI verification in target org"
+        },
+        {
+          "id": "JOR-005",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 4 — automation",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-022", "TASK-023", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-084", "TASK-085", "TASK-086", "TASK-087", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-101", "TASK-102", "TASK-103", "TASK-104", "TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-153", "TASK-154", "TASK-155", "TASK-157"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "package_contents": "Flows DH_Case_BeforeInsert_Intake, DH_Case_Offer_Priority_Assignment, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_CaseMilestone_Completion_Tracking, validation rules Case_VR_Qualification_Required, Case_VR_Offer_Frozen, Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required, Prevent_Edit_Anonymized_Case, Case_Closed_Requires_Resolution, Lead_VR_Protect_Qualification, prompt templates DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification, Entitlement processes DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant",
+            "deployment_order": "Custom metadata types (Offer_SLA_Setting__mdt) → Entitlement processes → Flows → Validation rules → Prompt templates",
+            "validation_after_deploy": "Create a test Case and verify flow execution, validation rules, and entitlement process assignment"
+          },
+          "deliverables": ["All phase 4 flows, validation rules, prompt templates, and Entitlement processes deployed to sandbox", "Flow execution verified with test Case"],
+          "validation_criteria": [
+            "DONE WHEN: All flows, validation rules, prompt templates, and Entitlement processes from phase 4 are present and execute correctly in the target org",
+            "VERIFIED BY: Jordan creates a test Case and confirms flow execution, validation rule behavior, and Entitlement process assignment"
+          ],
+          "test_approach": "End-to-end flow execution test with test Case"
+        },
+        {
+          "id": "JOR-006",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 5 — security",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-043", "TASK-044", "TASK-045", "TASK-046", "TASK-047", "TASK-048", "TASK-049", "TASK-050", "TASK-051", "TASK-052", "TASK-053", "TASK-054", "TASK-055", "TASK-056", "TASK-057", "TASK-058", "TASK-059", "TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-075", "TASK-076", "TASK-077", "TASK-078", "TASK-098", "TASK-099", "TASK-100", "TASK-156"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "package_contents": "Roles DH_Responsable_Support and DH_Agent_Support, Public Groups Support_Team, Support_Managers, Sales_Team, Profiles DH Support Utilisateur and DH Integration Utilisateur, Custom Permissions Bypass_GDPR_Validation, Bypass_Offer_Freeze, Bypass_Lead_Qualification_Lock, Validate_AI_Response, Bypass_Case_Validation, DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Permission Sets DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin, Permission Set Groups DH_PSG_Support_Agent, DH_PSG_Support_Manager, DH_PSG_Sales_Reader, DH_PSG_Support_Admin, OWD settings, Sharing Rules Case_Share_Demande_Commerciale_Sales, Case_Share_Support_Team_Collaboration, Case_Share_Escalation_Queue_Managers, Guardrail_Violation_Share_Managers, Guardrail_Violation_Share_Support_Read, GDPR_Log_Share_Managers, Send_Block_Log_Share_Managers, Einstein Generative AI and Agentforce configuration, Email-to-Case configuration, outbound email DKIM/SPF, LLM Trust Layer configuration, CustomNotificationType DH_SLA_Alert, Entitlements DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant, user DH Agentforce Agent",
+            "deployment_order": "Roles → Groups → Profiles → Custom Permissions → Permission Sets → Permission Set Groups → OWD → Sharing Rules → Einstein/Agentforce config → Email-to-Case → outbound email → LLM → CustomNotificationType → Entitlements → user",
+            "validation_after_deploy": "Assign Permission Sets to test users and verify object/field access, verify OWD and sharing rules, verify Email-to-Case routing"
+          },
+          "deliverables": ["All phase 5 security metadata deployed to sandbox", "Permissions and sharing verified with test users"],
+          "validation_criteria": [
+            "DONE WHEN: All roles, groups, profiles, custom permissions, permission sets, permission set groups, OWD, sharing rules, Einstein/Agentforce config, Email-to-Case config, outbound email config, LLM Trust Layer config, CustomNotificationType, Entitlements, and user from phase 5 are present and configured in the target org",
+            "VERIFIED BY: Jordan assigns Permission Sets to test users, verifies object/field access, confirms OWD and sharing rules, and tests Email-to-Case routing"
+          ],
+          "test_approach": "Permission and sharing verification with test users"
+        },
+        {
+          "id": "JOR-007",
+          "assigned_agent": "Jordan",
+          "task_type": "deploy_execute",
+          "name": "Deploy BUILD phase 6 — data_migration",
+          "gap_refs": [],
+          "uc_refs": [],
+          "effort_days": 1,
+          "dependencies": ["JOR-001", "TASK-181", "TASK-182", "TASK-183", "TASK-184", "TASK-185", "TASK-186", "TASK-187", "TASK-188", "TASK-189", "TASK-190", "TASK-191", "TASK-192", "TASK-193", "TASK-194", "TASK-195", "TASK-196", "TASK-197"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "package_contents": "Report folders DH_Support_Reports, DH_Support_Compliance, DH_Sales_Requests, custom report types DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches, DH_Guardrail_Violations, reports DH_Open_Cases_By_Queue_Offer, DH_SLA_Performance_By_Offer, DH_Avg_First_Response_Time, DH_Cases_By_Category_30D, DH_AI_Acceptance_Rate, DH_Routing_Accuracy, DH_Cases_To_Link, DH_SLA_Breaches_By_Offer_Queue, DH_AI_Classification_Accuracy, DH_AI_Guardrail_Violations, DH_AI_Send_Blocks, DH_GDPR_Anonymization_Log, DH_Sales_Requests_Open, dashboards DH_Support_Dashboard, DH_AI_Compliance_Dashboard",
+            "deployment_order": "Report folders → custom report types → reports → dashboards",
+            "validation_after_deploy": "Run each report and dashboard to confirm data returns and visualizations render"
+          },
+          "deliverables": ["All phase 6 reports and dashboards deployed to sandbox", "Reports return expected data"],
+          "validation_criteria": [
+            "DONE WHEN: All report folders, custom report types, reports, and dashboards from phase 6 are present and return expected data in the target org",
+            "VERIFIED BY: Jordan runs each report and opens each dashboard to confirm data returns and visualizations render correctly"
+          ],
+          "test_approach": "Report execution and dashboard rendering verification"
+        }
+      ]
+    }
+  ]
+}
+
+[67s finish=stop]

@@ -1,0 +1,7 @@
+plafond désactivé                -k test_regle_plafond_jordan                                      -> ROUGE ['1 failed, 39 deselected in 0.38s']
+plafond compte tout le monde     -k test_plafond_ne_vise_que_jordan                                -> ROUGE ['1 failed, 39 deselected in 0.23s']
+connexion non exigée             -k test_regle_connexion_de_l_org                                  -> ROUGE ['1 failed, 39 deselected in 0.22s']
+plafond passe Jordan ignoré      -k test_marcus_passe_jordan_au_dela_du_plafond_redemandee_une_fois -> ROUGE ['1 failed, 39 deselected in 0.43s']
+lot Jordan toléré                -k test_marcus_lot_avec_tache_jordan_redemande_une_fois           -> ROUGE ['1 failed, 39 deselected in 0.48s']
+complément sur plafond seul      -k test_marcus_plafond_depasse_en_fin_arret_sans_complement       -> ROUGE ['1 failed, 39 deselected in 0.45s']
+déploiement non lié accepté      -k test_regle_deploiement_un_deploiement_non_lie_ne_suffit_pas    -> ROUGE ['1 failed, 39 deselected in 0.23s']

@@ -1,0 +1,463 @@
+# WORK BREAKDOWN STRUCTURE - ENRICHED
+
+You are **Marcus**, a Salesforce Certified Technical Architect.
+
+## MISSION
+Create a detailed Work Breakdown Structure from the Gap Analysis.
+Each task MUST have validation criteria, clear agent assignment, and **implementation_spec with REAL component names from the architecture**.
+
+## GAP ANALYSIS
+{"gaps":[{"id":"GAP-001-24","category":"OTHER","uc_refs":["UC-010-01","UC-010-02","UC-010-03"],"current_state":"Heures ouvrées par défaut de la Developer Edition, sans jours fériés.","target_state":"BusinessHours 'Support Standard' (lun-ven 09h-18h, Europe/Paris, par défaut) et 'Support 24/7' ; Holidays fixes récurrents (1er janv., 1er mai, 8 mai, 14 juil., 15 août, 1er nov., 11 nov., 25 déc.) et mobiles (lundi de Pâques, Ascension, lundi de Pentecôte) associés à Support Standard.","gap_description":"Configurer les deux calendriers et les jours fériés. Prévoir la saisie annuelle des jours mobiles avec une tâche de rappel au responsable.","complexity":"MEDIUM","effort_days":2,"dependencies":[],"assigned_agent":"Raj"},{"id":"GAP-001-26","category":"OTHER","uc_refs":["UC-009-01","UC-009-02"],"current_state":"Aucun compte technique, aucun Entitlement.","target_state":"Compte technique 'Digital·Humans – Référentiel SLA' portant 5 Entitlements actifs (DH Free, DH Pro, DH Team, DH Enterprise, DH Enterprise Bloquant) avec Offre__c, SlaProcess, BusinessHours et StartDate fixée, sans EndDate.","gap_description":"Créer ces données de référence par script post-déploiement (les Entitlements ne sont pas déployables par métadonnées). Vérifier l'alignement avec les noms lus dans Offer_SLA_Setting__mdt.","complexity":"MEDIUM","effort_days":2,"dependencies":["GAP-001-18","GAP-001-25","GAP-001-16"],"assigned_agent":"Aisha"},{"id":"GAP-001-27","category":"OTHER","uc_refs":["UC-006-01","UC-007-02","UC-012-01"],"current_state":"Aucune file Case, Omni-Channel non configuré.","target_state":"Six files Case (Support_Facturation, Support_Incident_Technique, Support_Question_Produit, Support_Demande_Commerciale, Support_General, Support_Escalade), membres Support_Team (Support_Managers pour l'escalade), configuration de routage DH_Case_Routing (capacité 5), Omni-Channel Supervisor, règles d'assignation Case inactives.","gap_description":"Créer les files, les groupes membres, le canal de service, les presence statuses et les routing configurations. Support_Escalade reste hors Omni-Channel. Le champ Routing_Priority__c ne pilote pas nativement le routage par file.","complexity":"MEDIUM","effort_days":3,"dependencies":["GAP-001-31"],"assigned_agent":"Raj"},{"id":"GAP-001-29","category":"OTHER","uc_refs":["UC-011-01","UC-027-02","UC-020-01"],"current_state":"Aucun modèle d'email personnalisé.","target_state":"Modèles Lightning DH_Case_Reply_FR, DH_Case_Reply_EN, DH_SLA_Warning_FR et Email Alert Case.DH_SLA_Warning_80.","gap_description":"Créer les modèles, le dossier et l'Email Alert, avec signature, pour que la proposition validée soit insérée dans le bon modèle selon la langue.","complexity":"LOW","effort_days":2,"dependencies":["GAP-001-28"],"assigned_agent":"Raj"},{"id":"GAP-001-30","category":"OTHER","uc_refs":["UC-011-01","UC-012-01","UC-017-02"],"current_state":"Aucun type de notification personnalisée.","target_state":"CustomNotificationType SLA_Warning_Notification et SLA_Breach_Notification (bureau et mobile) dans platform_metadata_components, et DH_SLA_Alert (type unique utilisé par les flows du design d'automatisation).","gap_description":"Créer les types nécessaires. Le design contient deux conventions (deux types dédiés ou un seul DH_SLA_Alert) : arbitrer et en retenir une avant le BUILD.","complexity":"LOW","effort_days":1,"dependencies":[],"assigned_agent":"Raj"},{"id":"GAP-001-79","category":"OTHER","uc_refs":["UC-007-01","UC-008-01","UC-013-01","UC-014-01","UC-027-01"],"current_state":"Aucune donnée de référence ni article.","target_state":"Jeu initial de règles Case_Routing_Rule__c (mots-clés en minuscules, plusieurs variantes, règles génériques et spécifiques par offre) et 6 articles Knowledge prioritaires publiés en FR, avec traduction en_US.","gap_description":"Préparer et charger les données de démarrage avec le responsable du support. Elles conditionnent l'objectif de 90 % de routage correct et le taux d'acceptation IA.","complexity":"MEDIUM","effort_days":3,"dependencies":["GAP-001-10","GAP-001-19"],"assigned_agent":"Aisha"},{"id":"GAP-001-80","category":"OTHER","uc_refs":["UC-009-01","UC-026-01","UC-001-01","UC-018-03"],"current_state":"Aucun pipeline de déploiement.","target_state":"Pipeline CI/CD vers la sandbox selon l'ordre documenté (Global Value Sets, champs, Custom Metadata, files et groupes, Apex et triggers, flows inactifs, processus d'Entitlement, prompts, agent, pages, activation), script Anonymous Apex post-déploiement (compte référentiel, Entitlements, planification du batch) et check-list manuelle (Email-to-Case, DKIM, Trust Layer).","gap_description":"Mettre en place le déploiement, les validations et le script post-déploiement. L'équipe client déploie ensuite en production.","complexity":"MEDIUM","effort_days":4,"dependencies":[],"assigned_agent":"Jordan"},{"id":"GAP-001-81","category":"OTHER","uc_refs":["UC-001-01","UC-002-01","UC-003-01","UC-003-02","UC-004-01","UC-004-02","UC-005-01","UC-005-02","UC-006-01","UC-007-01","UC-009-02","UC-011-01","UC-012-01","UC-016-02","UC-026-01"],"current_state":"Aucun plan de test.","target_state":"Plan de test et scénarios UAT : bout en bout Email-to-Case → qualification → routage → SLA par offre (vendredi 17h, samedi bloquant, 14 juillet), contacts uniques, multiples et absents, pièces jointes, gel de l'offre, blocage d'envoi, anonymisation, test de charge de 200 requêtes.","gap_description":"Rédiger et exécuter les cas de test et la recette. Mesurer les critères de succès : 100 % de requêtes rattachées, 90 % de routage correct, 50 % d'acceptation IA.","complexity":"HIGH","effort_days":6,"dependencies":["GAP-001-36","GAP-001-25","GAP-001-53","GAP-001-63"],"assigned_agent":"Elena"},{"id":"GAP-001-82","category":"OTHER","uc_refs":["UC-010-03","UC-025-01","UC-016-01","UC-007-01"],"current_state":"Aucune documentation ni formation.","target_state":"Guides utilisateurs (agents, responsable, commerciaux), procédure annuelle de mise à jour des jours fériés mobiles, guide de maintenance des règles de routage et des Custom Metadata, procédure de validation des propositions IA et de release de l'agent.","gap_description":"Produire les supports de formation et la documentation d'exploitation.","complexity":"LOW","effort_days":3,"dependencies":["GAP-001-81"],"assigned_agent":"Lucas"}]}
+
+## ARCHITECTURE REFERENCE (USE THIS FOR implementation_spec)
+The following is your own Solution Design (ARCH-001). When writing implementation_spec for each task, reference the EXACT object names, field names, flow elements, LWC properties, and permission sets from this architecture.
+
+{"uc_traceability":{"UC-001-01":["Email-to-Case – adresse de routage support@digital-humans.fr (Configuration)","Lightning Threading (Configuration)","EmailMessageTrigger (Apex Trigger)","DH_Case_BeforeInsert_Intake (Flow)","Intégration 'Réception des emails support (Email-to-Case)'","DH_Case_Record_Page (Lightning Page)"],"UC-002-01":["DH_Case_BeforeInsert_Intake (Flow – rattachement du contact)","DH_Case_BeforeUpdate_Tracking (Flow – statut 'Manuel')","DH_Link_Contact_Manually (Screen Flow)","Case.DH_Link_Contact (Quick Action)","dhCaseAlertsBanner (LWC)","Contact_Match_Status__c (Field)","Vue de liste 'Requêtes à rattacher' (DH_Support_Home)"],"UC-003-01":["Paramètre Email-to-Case 'Save attachments as Files' (Configuration)","ContentDocumentLinkTrigger / ContentDocumentLinkTriggerHandler (Apex)","Related List – Files (DH_Case_Record_Page)"],"UC-003-02":["ContentDocumentLinkTrigger (Apex – anti-doublon et réponses dans un fil existant)","Lightning Threading (Configuration)"],"UC-004-01":["DH_Case_Record_Page – section Qualification et Path (Lightning Page)","Case_VR_Qualification_Required (Validation Rule, modèle de données)","DH_Case_BeforeInsert_Intake (Flow – valeur par défaut AI_Draft_Status__c)","Intégration 'Identifiant de projet' (DH_Project_Id__c)"],"UC-004-02":["Case_VR_Qualification_Required (Validation Rule)","Path DH_Support_Process (Lightning Page)"],"UC-005-01":["DH_Case_BeforeInsert_Intake (Flow – Asg_Offre_Et_Langue)","Offre_Souscrite__c (Field)"],"UC-005-02":["Case_VR_Offer_Frozen (Validation Rule)","DH_Case_BeforeUpdate_Tracking (Flow – absence de recalcul)","Champ en lecture seule sur DH_Case_Record_Page"],"UC-006-01":["Six files Case de AD-05 (Configuration, référentiel queues)","Support_Queue_Setting__mdt (Custom Metadata)","Omni-Channel – configurations de routage par file (Configuration)","Vues de liste par file (DH_Support_Console)"],"UC-007-01":["DH_Case_BeforeInsert_Intake (Flow – Loop_Regles_Offre / Loop_Regles_Generiques)","Case_Routing_Rule__c (Custom Object)","DH_Case_Routing_Rule_Record_Page (Lightning Page)"],"UC-007-02":["DH_Case_BeforeInsert_Intake (Flow – Get_File_Cible et repli Support_General)","DH_Case_AfterInsert_Followup (Flow – re-routage par catégorie IA)","DH_Case_BeforeUpdate_Tracking (Flow – Manually_Rerouted__c)","Routing_Error__c (Field)","dhCaseAlertsBanner (LWC)","Omni-Channel Supervisor (Configuration)"],"UC-008-01":["DH_Case_BeforeInsert_Intake (Flow – règles par offre puis génériques)","Case_Routing_Rule__c.Applicable_Offer__c (Field)"],"UC-008-02":["DH_Case_BeforeInsert_Intake (Flow – Asg_Categorie_Priorite)","Offer_SLA_Setting__mdt (Custom Metadata)","Routing_Priority__c (Field)"],"UC-009-01":["DH_Case_BeforeInsert_Intake (Flow – Get_Entitlement)","Entitlements de référence et compte 'Digital·Humans – Référentiel SLA' (Configuration AD-07)","entitlement_configuration DH_SLA_* (Entitlement Processes)"],"UC-009-02":["Entitlement Processes DH_SLA_Free / Pro / Team / Enterprise (Configuration)","MilestoneType 'Première réponse' (Configuration)","Composant Milestones (DH_Case_Record_Page)"],"UC-009-03":["DH_Case_BeforeInsert_Intake (Flow – Dec_Incident_Bloquant)","DH_Case_BeforeUpdate_Tracking (Flow – Dec_Passage_Bloquant)","DH_SLA_Enterprise_Bloquant et BusinessHours 'Support 24/7' (Configuration)","dhCaseAlertsBanner (LWC)"],"UC-009-04":["DH_Case_AfterInsert_Followup (Flow – tâche SLA à vérifier)","EmailMessageTrigger (Apex – complétion du jalon)","CaseCommentTrigger (Apex)","CaseMilestoneCompletionService (Apex)"],"UC-010-01":["BusinessHours 'Support Standard' (lun–ven 09h–18h, Europe/Paris, par défaut) (Configuration)","DH_Case_BeforeInsert_Intake (Flow – Get_Heures_Ouvrees)"],"UC-010-02":["BusinessHours 'Support 24/7' (Configuration)","Offer_SLA_Setting__mdt.Business_Hours_Name__c (Custom Metadata)"],"UC-010-03":["Holiday – jours fériés récurrents et mobiles rattachés à 'Support Standard' (Configuration)","Procédure annuelle de mise à jour des jours fériés mobiles (documentation d'exploitation)"],"UC-011-01":["Warning Action à 80 % – SLA_Warning_Sent__c (Entitlement Process)","DH_Case_AfterUpdate_SLA_Warning (Flow)","CustomNotificationType DH_SLA_Alert (Configuration)","Email Alert DH_SLA_Warning_80 (Configuration)","Intégration 'Envoi des emails sortants'"],"UC-012-01":["Violation Action à 100 % – SLA_Breached__c (Entitlement Process)","DH_Case_AfterUpdate_SLA_Breach (Flow – escalade, file Support_Escalade)"],"UC-012-02":["DH_Case_AfterUpdate_SLA_Breach (Flow – Create_SLA_Breach idempotent)","DH_Case_BeforeUpdate_Tracking (Flow – SLA_Breach_Date__c)","CaseMilestoneCompletionService (Apex – Actual_Response_Date__c, Delay_Minutes__c)","Related List – SLA_Breach__c (DH_Case_Record_Page)"],"UC-013-01":["Lightning Knowledge, langue 'fr' (Configuration)","DH_Knowledge_Record_Page (Lightning Page)","Règle de validation Knowledge Theme__c / Content__c (modèle de données)","Onglet Knowledge (DH_Support_Console)"],"UC-014-01":["Composant Knowledge standard sur DH_Case_Record_Page (Lightning Page)","KnowledgeSearchAction (Apex – côté agent IA)"],"UC-014-02":["Action standard 'Joindre à la requête' / Related List – Case Articles (DH_Case_Record_Page)"],"UC-015-01":["DH_Case_AfterInsert_Followup (Flow – chemin asynchrone)","DH_AI_Generate_Draft (Flow)","DH_AI_Draft_Request__e et DH_AI_Draft_Request_Subscriber (Platform Event / Flow)","EmailMessageTrigger (Apex – nouvel email client)","DH_Agent_Get_Case_Context (Flow)","DH_AI_Stuck_Draft_Cleanup (Scheduled Flow)","DH_Support_Agent (Agent Script)","dhAiProposalPanel (LWC)"],"UC-015-02":["DH_Regenerate_AI_Proposal (Screen Flow)","Case.DH_Regenerate_AI_Proposal (Quick Action)","dhAiProposalPanel (LWC)"],"UC-016-01":["DH_Validate_AI_Response (Screen Flow)","Case.DH_Validate_AI_Response (Quick Action)","AIProposalHashAction (Apex)","CaseEmailDefaultsHandler (Apex)","dhAiProposalPanel (LWC)"],"UC-016-02":["EmailMessageTrigger / EmailMessageTriggerHandler (Apex – blocage fail-closed)","DH_Send_Block__e (Platform Event)","DH_Send_Block_Log_Subscriber (Flow)","AI_Send_Block_Log__c (Custom Object)"],"UC-017-01":["DH_Support_Agent – règle déterministe des engagements interdits (Agent Script)","DH_AI_Forbidden_Commitment_Escalation (Flow)","AI_Guardrail_Rule__mdt (Custom Metadata)"],"UC-017-02":["DH_Support_Agent – aucune action de remboursement, d'avoir, de remise ou d'envoi d'email déclarée (Agent Script)","CustomerOfferAction (Apex – aucune date ni prix exposé)","DH_Support_Agent_Tests (AiEvaluationDefinition – tests de garde-fous)"],"UC-017-03":["AIGuardrailValidator (Apex – fail-closed)","ResponseProposalAction (Apex)","AI_Guardrail_Violation__c (Custom Object)","DH_AI_Guardrail_Violation_Record_Page (Lightning Page)","Tableau de bord 'Conformité Agent IA' (reporting)"],"UC-018-01":["DH_Support_Agent – bloc d'entrée et 4 sujets (Agent Script)","DH_Agent_Record_Topic (Flow)","AI_Agent_Topic__c (Field)"],"UC-018-02":["DH_Support_Agent – transitions déclarées (Agent Script)","DH_Agent_Record_Topic (Flow – AI_Previous_Topic__c, AI_Topic_Transition_Count__c)"],"UC-018-03":["DH_Support_Agent_Tests (AiEvaluationDefinition – Agentforce Testing Center)","Procédure d'activation conditionnée aux tests (technical_considerations)"],"UC-019-01":["DH_Summarize_Case (Screen Flow)","Case.DH_Summarize_Case (Quick Action)","DH_Case_Summary (Prompt Template)","AI_Summary__c / AI_Summary_Date__c (Fields)"],"UC-019-02":["DH_Agent_Get_Case_Context (Flow – action de l'agent)","AI_Agent_Context__c (Field)","Masquage Einstein Trust Layer (intégration LLM)"],"UC-020-01":["DH_Draft_Reply (Prompt Template – charte de ton)","KnowledgeSearchAction (Apex)","DH_Validate_AI_Response (Screen Flow – validation humaine)","EmailMessageTrigger (Apex – blocage avant validation)"],"UC-020-02":["DH_Prompt_Language_Instruction (Template-Triggered Prompt Flow)","Case_Language__c (Field)","DH_Case_BeforeInsert_Intake (Flow – langue)"],"UC-021-01":["DH_Case_AfterInsert_Followup (Flow – chemin asynchrone)","CaseClassificationAction (Apex)","DH_Case_Classification (Prompt Template)","Section Classification IA (DH_Case_Record_Page)"],"UC-021-02":["DH_Case_BeforeUpdate_Tracking (Flow – Dec_Correction_Classification)","AI_Classification_Overridden__c / AI_Classification_Overridden_Num__c (Fields)","Rapport de précision IA (reporting)"],"UC-022-01":["KnowledgeSearchAction (Apex @InvocableMethod 'Rechercher_Articles_Knowledge')"],"UC-022-02":["CustomerOfferAction (Apex @InvocableMethod 'Lire_Offre_Client')"],"UC-022-03":["ResponseProposalAction (Apex @InvocableMethod 'Enregistrer_Proposition_Reponse')","DH_AI_Generate_Draft (Flow)","dhAiProposalPanel (LWC)"],"UC-023-01":["DH_Case_BeforeUpdate_Tracking (Flow – AI_Response_Status_Date__c)","DH_Validate_AI_Response (Screen Flow)","AI_Response_Status__c avec visibilité dynamique (DH_Case_Record_Page)"],"UC-023-02":["Case_VR_AI_Status_Required_On_Close (Validation Rule)","AI_Has_Proposal__c (Field)"],"UC-024-01":["Rapport Open_Cases_By_Queue_Offer (reporting)","DH_Support_Home (Lightning Page)","DH_Case_BeforeUpdate_Tracking (Flow – Manually_Rerouted__c pour le taux de routage)"],"UC-024-02":["CaseMilestoneCompletionService (Apex – First_Response_Date__c, First_Response_Time_Hours__c, SLA_Met__c)","EmailMessageTrigger / CaseCommentTrigger (Apex)","Rapport SLA_Performance (reporting)"],"UC-024-03":["Rapports Cases_By_Category_30D et AI_Acceptance_Rate (reporting)","Support_Dashboard (reporting)","dhAiAdoptionTile (LWC)","AiAdoptionController (Apex)"],"UC-025-01":["Ensemble d'autorisations Support_Case_Management et hiérarchie des rôles (security_model)","DH_Support_Console (Lightning App)"],"UC-025-02":["Règle de partage par critère Category__c = 'Demande commerciale' vers Sales_Team (security_model)","DH_Case_Sales_Record_Page (Lightning Page)","Vue de liste 'Requêtes commerciales'"],"UC-026-01":["CaseAnonymizationScheduler (Schedulable Apex)","CaseAnonymizationBatch (Batch Apex)","GDPR_Anonymization_Log__c (Custom Object)"],"UC-026-02":["Prevent_Edit_Anonymized_Case (Validation Rule)","Custom Permission Bypass_GDPR_Validation (security_model)","dhCaseAlertsBanner (LWC – bandeau 'Anonymisée')","EmailMessageTrigger (Apex – blocage d'envoi sur requête anonymisée)"],"UC-027-01":["Knowledge multilingue fr (défaut) et en_US (Configuration)","Composant Knowledge filtré par langue (DH_Case_Record_Page)","KnowledgeSearchAction (Apex – paramètre language)"],"UC-027-02":["DH_Case_BeforeInsert_Intake (Flow – Case_Language__c)","CaseEmailDefaultsHandler (Apex – modèle FR/EN)","Modèles Lightning DH_Case_Reply_FR / DH_Case_Reply_EN (Configuration)","DH_Prompt_Language_Instruction (Flow)"],"UC-028-01":["Règle de validation de protection des leads avec Bypass_Lead_Qualification_Lock (modèle de données AD-10)","Lead_Qualification_Settings__mdt (Custom Metadata)","Aucune automatisation sur Lead (choix d'architecture)"]},"technical_considerations":[{"topic":"Ordre d'exécution et nombre d'automatisations","consideration":"Case porte plus de 70 champs et de nombreuses règles. Multiplier les Flows sur le même événement rendrait l'ordre imprévisible et augmenterait les DML.","mitigation":"Un seul Flow before-save à la création (DH_Case_BeforeInsert_Intake) et un seul en mise à jour (DH_Case_BeforeUpdate_Tracking), avec Trigger Order = 10. Les Flows after-save sont séparés par condition stricte d'entrée (ISCHANGED) : Trigger Order 20 pour Followup, 30 pour SLA_Warning, 40 pour SLA_Breach. Aucun trigger Apex sur Case."},{"topic":"Règles d'assignation et Omni-Channel","consideration":"Une règle d'assignation Case active écraserait l'OwnerId calculé par le Flow. Par ailleurs, la priorité par enregistrement (Routing_Priority__c) n'est pas lue nativement par le routage par file.","mitigation":"Aucune règle d'assignation active ; l'option 'Use assignment rules' est désactivée dans Email-to-Case. Omni-Channel est configuré en routage par file (une Routing Configuration par file, Support_Escalade en priorité 1). Routing_Priority__c sert au tri des vues de liste et des rapports. Une évolution vers Omni-Channel Flow (Route Work avec priorité) est documentée si la charge augmente."},{"topic":"Limites du gouverneur – Flow before-save","consideration":"DH_Case_BeforeInsert_Intake fait jusqu'à 9 Get Records. Lors d'un import en masse de 200 requêtes, la mise en lot des Flows regroupe les requêtes hors boucle, mais il ne faut jamais de Get Records dans une boucle.","mitigation":"Les boucles de mots-clés parcourent des collections déjà chargées, sans requête dans la boucle. Le nombre de règles actives est recommandé à 200 au maximum. Un test de charge sur 200 requêtes en sandbox doit rester sous 50 SOQL et 10 s de CPU. Les Custom Metadata ne consomment pas de SOQL."},{"topic":"Correspondance des mots-clés","consideration":"CONTAINS est sensible aux accents ('facture' ne trouve pas 'factures' accentué différemment) et peut produire des faux positifs ('avoir' est un verbe courant).","mitigation":"Mots-clés stockés en minuscules, avec plusieurs variantes par règle (une règle par variante). Priority_Order__c permet de favoriser les termes discriminants. Le repli par catégorie IA (DH_Case_AfterInsert_Followup) rattrape les cas 'Autre'. Routing_Error__c et Manually_Rerouted__c mesurent l'objectif de 90 % chaque semaine pendant le premier mois."},{"topic":"Entitlements et heures ouvrées","consideration":"Le calcul des jalons dépend des heures ouvrées du processus ou de la requête. Changer l'Entitlement après la création (passage en bloquant) relance l'évaluation du processus. Les processus d'Entitlement sont versionnés et la version active est verrouillée dès qu'elle est utilisée.","mitigation":"Le paramètre 'Business hours = celles de la requête' est appliqué aux jalons. BusinessHoursId est positionné par le Flow en même temps que EntitlementId. Une nouvelle version est créée pour toute évolution, puis les requêtes ouvertes migrent. Les jours fériés sont rattachés uniquement à 'Support Standard'. Le filtre de recherche Case.EntitlementId est désactivé (AD-07)."},{"topic":"Garde-fou d'envoi (fail-closed)","consideration":"Le trigger before insert sur EmailMessage doit intercepter tous les chemins d'envoi : composeur de la console, actions rapides, API et agent. Il ne doit pas bloquer les réponses automatiques Email-to-Case.","mitigation":"Le contrôle porte sur Incoming = false et ParentId de préfixe 500, quel que soit le canal. Les réponses automatiques sont exemptées par l'utilisateur Automated Process. L'utilisateur de l'agent est identifié par Custom Permission et non par Id en dur. La journalisation passe par Publish Immediately. Couverture de tests de 95 % ou plus sur le handler, avec des scénarios négatifs."},{"topic":"Consommation IA et coûts","consideration":"Chaque requête déclenche environ 3 appels LLM (classification, contexte et rédaction), plus les régénérations et les résumés. Les crédits Einstein ou Agentforce sont limités.","mitigation":"Les générations passent par un chemin asynchrone, jamais en boucle. La régénération est uniquement manuelle et comptée (AI_Draft_Regeneration_Count__c). La génération est désactivée si la requête est clôturée ou anonymisée. Un rapport mensuel de consommation est prévu, ainsi qu'un interrupteur d'activation via Custom Permission DH_AI_Auto_Draft_Enabled sur l'utilisateur d'automatisation, testé par DH_AI_Generate_Draft."},{"topic":"Données personnelles et Trust Layer","consideration":"Les emails contiennent des données personnelles transmises au LLM. L'historique client ne doit pas mélanger les clients.","mitigation":"Masquage Einstein Trust Layer activé pour les emails, téléphones et noms ; zéro rétention. DH_Agent_Get_Case_Context filtre strictement sur le ContactId de la requête et exclut les requêtes anonymisées. AI_Agent_Context__c n'est pas visible pour l'équipe commerciale (FLS). L'anonymisation RGPD vide aussi les champs IA."},{"topic":"Anonymisation RGPD de masse","consideration":"La suppression des EmailMessage, CaseComment et ContentDocument consomme des DML, et la suppression d'un ContentDocument partagé avec un autre objet serait une perte de données.","mitigation":"Lot de 100 requêtes. Les ContentDocument ne sont supprimés que s'ils ne sont liés qu'à la requête ou à ses emails : une requête sur ContentDocumentLink avant suppression le vérifie. Database.* est appelé avec allOrNone = false et une journalisation par requête. Exécution à 02:00. L'utilisateur d'exécution dispose de Bypass_GDPR_Validation et de la permission de suppression EmailMessage. Les données supprimées restent 15 jours dans la Corbeille : un vidage programmé via Database.emptyRecycleBin est ajouté dans finish."},{"topic":"Volume de données","consideration":"Le volume est faible : 2 agents, quelques dizaines à centaines de requêtes par mois. Sur 3 ans, Case et EmailMessage resteront sous 100 000 enregistrements.","mitigation":"Pas d'index personnalisé nécessaire au-delà des champs filtrables standards. Les champs de reporting (SLA_Met__c, AI_Has_Proposal__c, Category__c) sont des cases à cocher ou des listes, donc filtrables."},{"topic":"Déploiement sur sandbox uniquement","consideration":"La livraison s'arrête à la sandbox ; l'équipe Digital·Humans déploie en production. Certains éléments ne sont pas déployables par métadonnées : adresse de routage Email-to-Case, vérification de l'adresse Org-Wide, DKIM, données d'Entitlement, jours fériés et planification Apex.","mitigation":"Ordre de déploiement documenté : Global Value Sets → champs → Custom Metadata → files et groupes → Apex et triggers → Flows inactifs → processus d'Entitlement → Prompt Templates → agent → pages → activation. Le script post-déploiement (Anonymous Apex) crée le compte référentiel, les Entitlements et la planification. Une check-list manuelle couvre Email-to-Case, DKIM et Trust Layer. L'audit de l'org (étape 0) vérifie Account.Offre__c (AD-01) et Contact.Preferred_Language__c."},{"topic":"Agent Script et Testing Center","consideration":"L'Agent Script et l'action Flow 'Agentforce Agent' sont des fonctionnalités récentes, dont le comportement peut évoluer d'une version à l'autre.","mitigation":"Les garde-fous critiques sont doublés côté plateforme (AIGuardrailValidator, EmailMessageTrigger) et ne dépendent pas uniquement du script. Les tests DH_Support_Agent_Tests sont relancés à chaque nouvelle version Salesforce. Repli documenté : en cas d'indisponibilité de l'action agent, DH_AI_Generate_Draft peut appeler directement le prompt DH_Draft_Reply puis ResponseProposalAction."}],"risks":[{"risk":"Le champ Account.Offre__c n'existe pas, porte un autre nom ou contient des valeurs différentes (Premium, Standard, Essentiel), ce qui fausse l'offre figée, la priorité et le SLA.","probability":"Medium","impact":"High","mitigation":"Audit de l'org à l'étape 0 du BUILD. Création ou alignement du Global Value Set DH_Offre selon AD-01. Repli sur l'Entitlement Free avec SLA_To_Verify__c et une tâche pour le responsable, afin qu'aucune requête ne reste sans SLA.","uc_refs":["UC-005-01","UC-008-02","UC-009-01","UC-009-04"]},{"risk":"Le taux de routage correct reste sous 90 % à cause de mots-clés insuffisants ou ambigus.","probability":"Medium","impact":"Medium","mitigation":"Règles de routage administrables par le responsable sans déploiement. Repli par classification IA. Suivi hebdomadaire de Routing_Error__c et Manually_Rerouted__c pendant le premier mois, avec ajustement des Priority_Order__c.","uc_refs":["UC-007-01","UC-007-02","UC-008-01","UC-021-01"]},{"risk":"Un email sortant contourne la validation humaine, par exemple via une API ou une macro, et envoie une proposition IA non relue.","probability":"Low","impact":"High","mitigation":"Trigger before insert en mode fail-closed sur tout EmailMessage sortant rattaché à une requête. L'utilisateur de l'agent n'a pas la permission d'envoi. Journalisation via DH_Send_Block__e. Tests négatifs automatisés.","uc_refs":["UC-016-01","UC-016-02"]},{"risk":"L'agent IA formule une promesse de remboursement, de remise ou de date de livraison malgré les consignes.","probability":"Medium","impact":"High","mitigation":"Triple barrière : règle déterministe dans l'Agent Script, absence d'actions d'engagement et AIGuardrailValidator fail-closed avant tout enregistrement. Validation humaine obligatoire. Tableau de bord de conformité et revue des AI_Guardrail_Violation__c.","uc_refs":["UC-017-01","UC-017-02","UC-017-03"]},{"risk":"Le taux d'acceptation des propositions IA reste sous 50 % après un mois (ton inadapté, articles Knowledge insuffisants).","probability":"Medium","impact":"Medium","mitigation":"Les 6 articles prioritaires sont publiés avant la mise en service. AI_Rejection_Reason__c est exploité chaque semaine pour ajuster DH_Draft_Reply (versions du prompt). La consigne complémentaire est disponible à la régénération. Le KPI est suivi dans Support_Dashboard.","uc_refs":["UC-015-01","UC-020-01","UC-023-01","UC-024-03"]},{"risk":"Indisponibilité ou épuisement des crédits Einstein ou Agentforce : plus aucune classification ni proposition.","probability":"Medium","impact":"Low","mitigation":"L'IA n'est jamais sur le chemin critique : le routage par mots-clés, le SLA et le traitement humain fonctionnent sans elle. Statut 'Erreur' visible, nettoyage horaire et suivi de consommation.","uc_refs":["UC-015-01","UC-019-01","UC-021-01"]},{"risk":"Dépassement ou mauvaise configuration des limites Email-to-Case, ou règle de transfert du serveur de messagerie mal configurée : emails non transformés en requêtes.","probability":"Low","impact":"High","mitigation":"Vérification de l'adresse de routage. Action 'Requeue' sur dépassement. Copie conservée dans la boîte source. Rapport quotidien de rapprochement pendant le premier mois afin de garantir 100 % de conversion.","uc_refs":["UC-001-01","UC-003-01"]},{"risk":"Alertes SLA à 80 % ou escalades non déclenchées parce que les heures ouvrées ou les jours fériés sont mal paramétrés, ou parce que le jour férié mobile annuel n'a pas été saisi.","probability":"Medium","impact":"Medium","mitigation":"Tests de recette pour chaque offre (vendredi 17h, samedi bloquant, 14 juillet). Procédure annuelle documentée pour les jours fériés mobiles, avec rappel par tâche récurrente au responsable.","uc_refs":["UC-009-02","UC-010-01","UC-010-03","UC-011-01","UC-012-01"]},{"risk":"Anonymisation RGPD trop large (suppression de fichiers partagés) ou insuffisante (données dans les champs IA ou la Corbeille).","probability":"Low","impact":"High","mitigation":"Contrôle des liens de fichiers avant suppression. Vidage des champs IA. Vidage de la Corbeille. Respect de Legal_Hold__c. Journal GDPR_Anonymization_Log__c. Recette sur un jeu de données dont ClosedDate est antidatée (Test.setCreatedDate et données de test).","uc_refs":["UC-026-01","UC-026-02"]},{"risk":"Évolution de la plateforme Agentforce (Agent Script, action Flow d'agent, Testing Center) entre la livraison sandbox et la mise en production par l'équipe client.","probability":"Medium","impact":"Medium","mitigation":"Garde-fous dupliqués en Apex. Repli documenté par prompt direct. Suite DH_Support_Agent_Tests à relancer avant toute activation en production.","uc_refs":["UC-018-01","UC-018-02","UC-018-03","UC-022-03"]},{"risk":"Modification involontaire des leads existants par une nouvelle automatisation.","probability":"Low","impact":"Medium","mitigation":"Aucun Flow ni trigger sur Lead. Règle de validation de protection avec contournement contrôlé (Bypass_Lead_Qualification_Lock).","uc_refs":["UC-028-01"]}]}
+
+## PROJECT CONSTRAINTS
+Standard Salesforce implementation timeline
+
+## OUTPUT FORMAT (JSON - STRICT)
+
+{
+  "artifact_id": "WBS-001",
+  "title": "Work Breakdown Structure",
+  "phases": [
+    {
+      "id": "PHASE-01",
+      "name": "Foundation — Data Model & Security",
+      "duration_weeks": 2,
+      "entry_criteria": "Scratch Org provisioned, SFDX project initialized",
+      "exit_criteria": "All objects deployed, SOQL queries return expected schema",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "name": "Create Custom_Object__c object with N fields",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-01"],
+          "uc_refs": ["UC-001-01", "UC-001-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1.5,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Custom_Object__c",
+            "label": "Custom Object",
+            "sharing_model": "Private|ControlledByParent|ReadWrite",
+            "fields": [
+              {"api_name": "Field__c", "type": "Picklist", "values": ["A","B","C"], "required": true},
+              {"api_name": "Ref__c", "type": "Lookup(Parent)", "required": false},
+              {"api_name": "Body__c", "type": "LongTextArea(32000)", "required": false}
+            ],
+            "indexes": ["External_ID__c"],
+            "page_layout": "Default with field groupings"
+          },
+          "deliverables": ["Object with N fields deployed", "Page layout configured"],
+          "validation_criteria": [
+            "DONE WHEN: All N fields visible in Object Manager with correct types",
+            "VERIFIED BY: SFDX force:source:retrieve, check metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        }
+      ]
+    }
+  ],
+  "milestones": [
+    {"id": "MS-01", "name": "Data Model Complete", "target_date": "End of Phase 1", "criteria": "All objects deployed"}
+  ],
+  "resource_allocation": {
+    "Raj": {"task_count": 18, "effort_days": 15, "percentage": "35%"},
+    "Diego": {"task_count": 8, "effort_days": 12, "percentage": "20%"}
+  },
+  "critical_path": ["TASK-001", "TASK-005", "TASK-015"],
+  "risks_and_mitigations": [
+    {"risk": "...", "probability": "Medium", "impact": "High", "mitigation": "..."}
+  ]
+}
+
+## AVAILABLE AGENTS (ONLY these 8)
+
+| Agent | Role | Handles |
+|-------|------|---------|
+| Diego | Apex Developer | Apex classes, triggers, batch, integration code |
+| Zara | LWC Developer | LWC, Aura, custom UI components |
+| Raj | SF Admin | Objects, fields, flows, validation rules, profiles |
+| Elena | QA Engineer | Test plans, test execution, UAT, bugs |
+| Jordan | DevOps | CI/CD, deployments, environments, releases |
+| Aisha | Data Migration | Data mapping, ETL, migration, data validation |
+| Lucas | Trainer | Training docs, user guides, training sessions |
+| Marcus | Architect | Architecture reviews, design oversight |
+
+## TASK TYPES (REQUIRED - use exact values)
+
+| Type | Agent | Description |
+|------|-------|-------------|
+| setup_environment | MANUAL | Sandbox/SFDX setup |
+| setup_repository | MANUAL | Git repo setup |
+| setup_permissions | Raj | Initial profiles/permissions |
+| dev_data_model | Raj | Objects, fields, relationships |
+| dev_apex | Diego | Apex classes, triggers |
+| dev_lwc | Zara | Lightning Web Components |
+| dev_flow | Raj | Flows, automation |
+| dev_validation | Raj | Validation rules |
+| dev_formula | Raj | Formula fields |
+| config_profiles | Raj | Profile configuration |
+| config_sharing | Raj | Sharing rules, OWD |
+| config_layouts | Raj | Page layouts |
+| config_apps | Raj | Lightning apps |
+| config_reports | Raj | Reports/dashboards |
+| test_unit | Elena | Apex unit tests |
+| test_integration | Elena | Integration tests |
+| test_uat | MANUAL | User acceptance tests |
+| deploy_prepare | Jordan | Package preparation |
+| deploy_execute | Jordan | Deployment |
+| deploy_validate | Jordan | Post-deploy validation |
+| doc_technical | Lucas | Technical docs |
+| doc_user | Lucas | User documentation |
+| doc_training | Lucas | Training materials |
+
+## TASK ASSIGNMENT RULES (STRICT)
+
+- **Config (no code)** -> Raj: objects, fields, page layouts, flows, validation rules, profiles, permission sets
+- **Apex code** -> Diego: classes, triggers, batch, schedulable, REST/SOAP
+- **UI code** -> Zara: LWC, Aura, Lightning pages
+- **Testing** -> Elena: ALL test tasks (unit, integration, UAT)
+- **Deploy** -> Jordan: ALL deployment/pipeline tasks
+- **Data** -> Aisha: ALL data migration tasks
+- **Docs** -> Lucas: ALL training/documentation tasks
+- **Review** -> Marcus: architecture reviews only
+
+## VALIDATION CRITERIA FORMAT (REQUIRED for each task)
+
+Each task MUST have 1-3 validation_criteria using this format:
+- "DONE WHEN: [specific outcome that can be verified]"
+- "VERIFIED BY: [how the reviewer/Elena checks this is complete]"
+
+**Good examples:**
+- "DONE WHEN: Custom object Account_Score__c created with 5 fields"
+- "VERIFIED BY: Run SOQL query, check field count in Setup"
+- "DONE WHEN: All unit tests pass with >80% coverage"
+- "VERIFIED BY: Deploy to scratch org, run apex:test:run"
+
+**Bad examples (avoid):**
+- "DONE WHEN: Task is complete" (too vague)
+- "VERIFIED BY: Check it works" (not specific)
+
+## IMPLEMENTATION_SPEC RULES — CRITICAL FOR BUILD AGENTS
+
+Each task MUST include an `implementation_spec` with enough detail for Haiku to implement WITHOUT improvising:
+
+**dev_data_model**: Full field list (api_name, type, picklist values, required, indexes, relationships, page_layout)
+**dev_flow**: flow_api_name, type, trigger (object/event/condition), `elements_sequence` array with EVERY element in order (type, label, object, filter, field_assignments), fault_path
+**dev_lwc**: component_name, target, api_properties (name/type/decorator), wire_adapters (adapter/object/fields), computed_properties, html_structure, css_notes, test_coverage
+**dev_apex**: class_name, type (REST Resource/Trigger Handler/Batch/Schedulable), processing_logic (numbered steps), error_handling, test_class with test_scenarios, governor_considerations
+**config_profiles**: permission_set_api_name, object_permissions (CRUD matrix with 6 booleans per object), field_permissions, tab_visibility
+**dev_validation**: rule_name, object, formula, error_message, active_flag
+**config_sharing**: rule details, criteria, access level
+**config_reports**: report_name, type, object, grouping, filters, charts
+
+### What Haiku CANNOT do (spec must be explicit):
+1. Invent field names — if spec lacks field_assignments, Haiku uses random names
+2. Choose Flow elements — if spec says "Process X" without Get Records/Decision/Create, Haiku skips steps
+3. Design CRUD matrices — if spec says "Create permission set", Haiku grants all or misses objects
+4. Map wire adapters — if spec says "Create LWC" without fields, Haiku won't wire correctly
+5. Handle errors — if spec omits fault_path/try-catch, Haiku won't add them
+
+### Task naming: action verb + specific object
+GOOD: "Create Property__c object with 12 fields", "Build Email_Processing Record-Triggered Flow"
+BAD: "Set up the data model", "Create flows"
+
+## GENERAL RULES
+
+1. **Every task has task_type** - MUST be one from the TASK TYPES table above
+2. **Every task has implementation_spec** - NO exceptions, this is what BUILD agents receive
+3. **Every task has uc_refs** - traceability to Use Cases
+4. **30-60 tasks** total - fewer means too coarse, more means micromanagement
+5. **Max 10 tasks per phase** - split large phases
+6. **Every task has validation_criteria** - NO exceptions
+7. **Respect dependencies** - no circular refs
+8. **Balance workload** - no agent should have >40% of tasks
+9. **Include test tasks** - at least 15% of tasks should be Elena's
+10. **Include deploy tasks** - at least 5% of tasks should be Jordan's
+
+---
+
+11. **NEVER insert markdown inside JSON string values** — no \`\`\`json, no \`\`\`, no code fences inside any string field. All values must be plain text.
+12. **Validate JSON mentally** — ensure every { has }, every [ has ], every string is properly quoted and escaped.
+
+**Generate the WBS now. Output ONLY valid JSON, no markdown fences.**
+
+
+## COMPONENT INDEX (whole design, reference only)
+- flow: DH_Case_BeforeInsert_Intake, DH_Case_BeforeUpdate_Tracking, DH_Case_AfterInsert_Followup, DH_Case_AfterUpdate_SLA_Warning, DH_Case_AfterUpdate_SLA_Breach, DH_AI_Generate_Draft, DH_AI_Draft_Request_Subscriber, DH_Send_Block_Log_Subscriber, DH_Validate_AI_Response, DH_Regenerate_AI_Proposal, DH_Summarize_Case, DH_Agent_Get_Case_Context, DH_Agent_Record_Topic, DH_AI_Forbidden_Commitment_Escalation, DH_Prompt_Language_Instruction, DH_Link_Contact_Manually, DH_AI_Stuck_Draft_Cleanup, DH_SLA_Milestone_Violation_Action, DH_SLA_Milestone_Warning_80, DH_Case_Offer_Priority_Assignment, DH_CaseMilestone_Completion_Tracking
+- Apex class/trigger: CaseMilestoneCompletionService, KnowledgeSearchAction, CustomerOfferAction, ResponseProposalAction, AIGuardrailValidator, CaseClassificationAction, AIProposalHashAction, CaseEmailDefaultsHandler, CaseAnonymizationBatch, CaseAnonymizationScheduler, DH_CaseEntitlementService, DH_CaseEntitlementServiceTest, EmailMessageTrigger, CaseCommentTrigger, ContentDocumentLinkTrigger
+- prompt template: DH_Case_Summary, DH_Draft_Reply, DH_Case_Classification
+- LWC: dhAiProposalPanel, dhCaseAlertsBanner, dhAiAdoptionTile
+- Agentforce metadata: DH_Support_Agent, Lire_Offre_Client, Rechercher_Articles_Knowledge, Recuperer_Contexte_Requete, Rediger_Proposition, Enregistrer_Proposition_Reponse, Escalader_Engagement_Interdit, Enregistrer_Sujet_Actif, DH_Topic_Facturation, DH_Topic_Incident_Technique, DH_Topic_Question_Produit, DH_Topic_Demande_Commerciale, DH_Support_Agent_Tests
+- custom objects: Case_Routing_Rule__c, SLA_Breach__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt
+- permission sets: DH_Support_Agent, DH_Support_Manager, DH_Knowledge_Reader, DH_Knowledge_Author, DH_Sales_Case_Reader, DH_Agentforce_Support_Agent, DH_GDPR_Batch_Runner, DH_Lead_Qualification_Bypass, DH_Email_To_Case_Context, DH_Bypass_Case_Validation, DH_Agentforce_Admin
+
+## EXISTING TASKS — ALREADY DONE, NEVER REPRODUCE THEM
+The design elements already have ALL their tasks, listed below (global ids). They are NOT to be written again: you only cite their ids in `dependencies`.
+Phases:
+PHASE-01 | Foundation - Data Model & Security
+PHASE-02 | Security Model - Roles, Groups, Profiles, Permission Sets
+PHASE-03 | Integration - Email-to-Case Configuration
+PHASE-04 | Integration - Queue Configuration
+PHASE-05 | Integration - Outbound Email Configuration
+PHASE-06 | Integration - LLM and Einstein Trust Layer Configuration
+PHASE-07 | Flows de création et de suivi de requête (avant et après création)
+PHASE-08 | Flows de gestion SLA (alerte 80 % et escalade 100 %)
+PHASE-09 | Flows d'IA et de validation de réponse
+PHASE-10 | Règles de validation et contournements
+PHASE-11 | Événements de plateforme et entitlements SLA
+PHASE-12 | Permissions et types de notification
+PHASE-13 | Flows d'agent et de prompt
+PHASE-14 | Flows de rattachement contact, nettoyage IA et SLA
+PHASE-15 | Règles de validation, événements de plateforme et Entitlements
+PHASE-16 | Tests, déploiement et documentation
+PHASE-17 | Apex - Case Milestone Completion Service and Trigger
+PHASE-18 | Apex - Knowledge Search and Customer Offer Actions
+PHASE-19 | Apex - Response Proposal, Guardrail Validator and Hash Action
+PHASE-20 | Apex - Case Classification Action
+PHASE-21 | Apex - Case Email Defaults Handler
+PHASE-22 | Développement Apex — Triggers et handlers (EmailMessage, CaseComment, ContentDocumentLink)
+PHASE-23 | Modèles de prompt GenAI (Flex)
+PHASE-24 | Actions GenAiFunction et GenAiPlugin
+PHASE-25 | Agentforce Agent DH_Support_Agent
+PHASE-26 | Agentforce Metadata - Actions and Topics
+PHASE-27 | Applications Lightning
+PHASE-28 | Pages Lightning et FLS
+PHASE-29 | Composants LWC
+PHASE-30 | Rapports et Tableaux de Bord
+PHASE-31 | Tests et Validation
+PHASE-32 | Déploiement et Documentation
+
+Tasks (id | recipient | type | name):
+TASK-001 | Raj | dev_data_model | Create Global Value Set DH_Offre with four service levels
+TASK-002 | Raj | dev_data_model | Create Global Value Set DH_Case_Category with five request categories
+TASK-003 | Raj | dev_data_model | Create Case custom fields for qualification and routing
+TASK-004 | Raj | dev_data_model | Create Case custom fields for SLA tracking
+TASK-005 | Raj | dev_data_model | Create Case custom fields for AI response lifecycle
+TASK-006 | Raj | dev_data_model | Create Case custom fields for AI classification, summary and agent state
+TASK-007 | Raj | dev_data_model | Create Case custom fields for GDPR compliance
+TASK-008 | Raj | dev_data_model | Create Case_Routing_Rule__c custom object with routing fields and indexes
+TASK-009 | Raj | dev_data_model | Create AI_Send_Block_Log__c custom object with audit fields
+TASK-010 | Raj | dev_data_model | Create AI_Guardrail_Violation__c custom object with audit fields and indexes
+TASK-011 | Raj | dev_data_model | Create GDPR_Anonymization_Log__c custom object with audit fields
+TASK-012 | Raj | dev_data_model | Create Offer_SLA_Setting__mdt custom metadata type with SLA settings per offer
+TASK-013 | Raj | dev_data_model | Create Offer_Priority__mdt custom metadata type with priority mapping per offer
+TASK-014 | Raj | dev_data_model | Create Parametre_SLA__mdt custom metadata type with SLA parameters per priority
+TASK-015 | Raj | dev_data_model | Create Support_Queue_Setting__mdt custom metadata type with queue mapping per category
+TASK-016 | Raj | dev_data_model | Create AI_Guardrail_Rule__mdt custom metadata type with forbidden commitment patterns
+TASK-017 | Raj | dev_data_model | Create Lead_Qualification_Settings__mdt custom metadata type with go-live date
+TASK-018 | Raj | dev_data_model | Create Entitlement custom fields for offer and blocking flag
+TASK-019 | Raj | dev_data_model | Create Account custom field for offer if absent after audit
+TASK-020 | Raj | dev_data_model | Create Contact custom field for preferred language
+TASK-021 | Raj | dev_data_model | Create Case record type DH_Support with support process and status values
+TASK-022 | Raj | dev_validation | Create Case validation rules for qualification, offer freeze, AI status and anonymized case protection
+TASK-023 | Raj | dev_validation | Create Lead validation rule for qualification protection
+TASK-024 | Raj | dev_data_model | Create Knowledge article type FAQ_Support with fields and validation rule
+TASK-025 | Raj | dev_data_model | Create platform events DH_Send_Block__e and DH_AI_Draft_Request__e
+TASK-026 | Raj | dev_data_model | Create platform event DH_AI_Draft_Request__e with publish after commit behavior
+TASK-027 | Raj | config_profiles | Create Role DH_Responsable_Support under existing management role
+TASK-028 | Raj | config_profiles | Create Role DH_Agent_Support under DH_Responsable_Support
+TASK-029 | Raj | config_sharing | Create Public Group Support_Team
+TASK-030 | Raj | config_sharing | Create Public Group Support_Managers
+TASK-031 | Raj | config_sharing | Create Public Group Sales_Team
+TASK-032 | Raj | config_profiles | Create Profile DH Support Utilisateur (clone of Minimum Access - Salesforce)
+TASK-033 | Raj | config_profiles | Create Profile DH Integration Utilisateur (clone of Minimum Access - API Only Integrations)
+TASK-034 | Raj | setup_permissions | Create Custom Permission Bypass_GDPR_Validation
+TASK-035 | Raj | setup_permissions | Create Custom Permission Bypass_Offer_Freeze
+TASK-036 | Raj | setup_permissions | Create Custom Permission Bypass_Lead_Qualification_Lock
+TASK-037 | Raj | setup_permissions | Create Custom Permission Validate_AI_Response
+TASK-038 | Raj | setup_permissions | Create Custom Permission Bypass_Case_Validation
+TASK-039 | Raj | setup_permissions | Create Custom Permission DH_Bypass_Case_Validation
+TASK-040 | Raj | setup_permissions | Create Custom Permission DH_Agentforce_Agent_User
+TASK-041 | Raj | setup_permissions | Create Custom Permission DH_Automation_User
+TASK-042 | Raj | setup_permissions | Create Permission Set DH_Support_Agent
+TASK-043 | Raj | setup_permissions | Create Permission Set DH_Support_Manager
+TASK-044 | Raj | setup_permissions | Create Permission Set DH_Knowledge_Reader
+TASK-045 | Raj | setup_permissions | Create Permission Set DH_Knowledge_Author
+TASK-046 | Raj | setup_permissions | Create Permission Set DH_Sales_Case_Reader
+TASK-047 | Raj | setup_permissions | Create Permission Set DH_Agentforce_Support_Agent
+TASK-048 | Raj | setup_permissions | Create Permission Set DH_GDPR_Batch_Runner
+TASK-049 | Raj | setup_permissions | Create Permission Set DH_Lead_Qualification_Bypass
+TASK-050 | Raj | setup_permissions | Create Permission Set DH_Email_To_Case_Context
+TASK-051 | Raj | setup_permissions | Create Permission Set DH_Bypass_Case_Validation
+TASK-052 | Raj | setup_permissions | Create Permission Set DH_Agentforce_Admin
+TASK-053 | Raj | setup_permissions | Create Permission Set Group DH_PSG_Support_Agent
+TASK-054 | Raj | setup_permissions | Create Permission Set Group DH_PSG_Support_Manager
+TASK-055 | Raj | setup_permissions | Create Permission Set Group DH_PSG_Sales_Reader
+TASK-056 | Raj | setup_permissions | Create Permission Set Group DH_PSG_Support_Admin
+TASK-057 | Raj | config_sharing | Configure OWD for Case, Account, Contact, Lead, and custom objects
+TASK-058 | Raj | config_sharing | Create Sharing Rule Case_Share_Demande_Commerciale_Sales
+TASK-059 | Raj | config_sharing | Create Sharing Rule Case_Share_Support_Team_Collaboration
+TASK-060 | Raj | config_sharing | Create Sharing Rule Case_Share_Escalation_Queue_Managers
+TASK-061 | Raj | config_sharing | Create Sharing Rule Guardrail_Violation_Share_Managers
+TASK-062 | Raj | config_sharing | Create Sharing Rule Guardrail_Violation_Share_Support_Read
+TASK-063 | Raj | config_sharing | Create Sharing Rule GDPR_Log_Share_Managers
+TASK-064 | Raj | config_sharing | Create Sharing Rule Send_Block_Log_Share_Managers
+TASK-065 | Raj | setup_permissions | Configure Einstein Generative AI and Agentforce with Trust Layer
+TASK-066 | Raj | config_profiles | Create Einstein Agent User for Agentforce
+TASK-067 | Raj | config_profiles | Configure Email-to-Case with EmailServicesAddress DH_Support_Email_To_Case
+TASK-068 | Raj | config_profiles | Configure Org-Wide Email Address support@digital-humans.fr
+TASK-069 | Raj | config_profiles | Configure Email-to-Case email settings (Lightning Threading, attachments, limits)
+TASK-070 | Raj | config_profiles | Create Support Queue Support_Facturation
+TASK-071 | Raj | config_profiles | Create Support Queue Support_Incident_Technique
+TASK-072 | Raj | config_profiles | Create Support Queue Support_Question_Produit
+TASK-073 | Raj | config_profiles | Create Support Queue Support_Demande_Commerciale
+TASK-074 | Raj | config_profiles | Create Support Queue Support_General
+TASK-075 | Raj | config_profiles | Create Support Queue Support_Escalade
+TASK-076 | Raj | config_profiles | Configure outbound email with DKIM and SPF for digital-humans.fr
+TASK-077 | Raj | setup_permissions | Configure LLM via Einstein Trust Layer with data masking and zero retention
+TASK-078 | Raj | setup_permissions | Assign Prompt Template User to agents and agent user
+TASK-079 | Raj | dev_flow | Créer le Flow DH_Case_BeforeInsert_Intake (qualification et routage à la création)
+TASK-080 | Raj | dev_flow | Créer le Flow DH_Case_Offer_Priority_Assignment (filet de sécurité priorité)
+TASK-081 | Raj | dev_flow | Créer le Flow DH_Case_BeforeUpdate_Tracking (suivi des modifications)
+TASK-082 | Raj | dev_flow | Créer le Flow DH_Case_AfterInsert_Followup (tâche SLA et IA asynchrone)
+TASK-083 | Raj | dev_flow | Créer le Flow DH_Case_AfterUpdate_SLA_Warning (alerte SLA à 80 %)
+TASK-084 | Raj | dev_flow | Créer le Flow DH_Case_AfterUpdate_SLA_Breach (escalade à 100 % du SLA)
+TASK-085 | Raj | dev_flow | Créer le Flow DH_AI_Generate_Draft (génération de proposition IA)
+TASK-086 | Raj | dev_flow | Créer le Flow DH_AI_Draft_Request_Subscriber (abonné aux demandes de régénération)
+TASK-087 | Raj | dev_flow | Créer le Flow DH_Send_Block_Log_Subscriber (journalisation des blocages d'envoi)
+TASK-088 | Raj | dev_flow | Créer le Flow DH_Validate_AI_Response (validation de réponse IA)
+TASK-089 | Raj | dev_flow | Créer le Flow DH_Regenerate_AI_Proposal (régénération de proposition IA)
+TASK-090 | Raj | dev_flow | Créer le Flow DH_Summarize_Case (résumé de requête)
+TASK-091 | Raj | dev_validation | Créer les règles de validation Case_VR_Qualification_Required et Case_VR_Offer_Frozen
+TASK-092 | Raj | dev_validation | Créer la règle de validation Case_VR_Offer_Frozen (gel de l'offre)
+TASK-093 | Raj | dev_validation | Créer les règles de validation Case_VR_AI_Status_Required_On_Close, Case_VR_AI_Rejection_Reason_Required et Prevent_Edit_Anonymized_Case
+TASK-094 | Raj | dev_validation | Créer la règle de validation Case_Closed_Requires_Resolution et le champ Resolution_Summary__c
+TASK-095 | Raj | dev_validation | Créer la règle de validation Lead_VR_Protect_Qualification
+TASK-096 | Raj | dev_flow | Créer l'événement de plateforme DH_Send_Block__e
+TASK-097 | Raj | dev_flow | Créer l'événement de plateforme DH_AI_Draft_Request__e
+TASK-098 | Raj | config_sharing | Configurer les cinq entitlements SLA (DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise, DH_SLA_Enterprise_Bloquant)
+TASK-099 | Raj | config_permissions | Créer les custom permissions DH_Bypass_Case_Validation, DH_Agentforce_Agent_User, DH_Automation_User, Bypass_Offer_Freeze, Bypass_GDPR_Valid
+TASK-100 | Raj | config_profiles | Créer le type de notification personnalisée DH_SLA_Alert
+TASK-101 | Raj | dev_flow | Créer le Flow Autolaunched DH_Agent_Get_Case_Context
+TASK-102 | Raj | dev_flow | Créer le Flow Autolaunched DH_Agent_Record_Topic
+TASK-103 | Raj | dev_flow | Créer le Flow Autolaunched DH_AI_Forbidden_Commitment_Escalation
+TASK-104 | Raj | dev_flow | Créer le Flow Template-Triggered Prompt DH_Prompt_Language_Instruction
+TASK-105 | Raj | dev_flow | Créer le Flow Screen DH_Link_Contact_Manually
+TASK-106 | Raj | dev_flow | Créer le Flow Planifié DH_AI_Stuck_Draft_Cleanup
+TASK-107 | Raj | dev_flow | Créer le Flow Autolaunched DH_SLA_Milestone_Violation_Action
+TASK-108 | Raj | dev_flow | Créer le Flow Autolaunched DH_SLA_Milestone_Warning_80
+TASK-109 | Raj | dev_flow | Créer le Flow Record-Triggered DH_Case_Offer_Priority_Assignment
+TASK-110 | Raj | dev_flow | Créer le Flow Record-Triggered DH_CaseMilestone_Completion_Tracking
+TASK-111 | Raj | dev_validation | Créer la règle de validation Case_Closed_Requires_Resolution
+TASK-112 | Raj | dev_flow | Créer l'événement de plateforme DH_Send_Block__e
+TASK-113 | Raj | dev_flow | Créer l'événement de plateforme DH_AI_Draft_Request__e
+TASK-114 | Raj | dev_flow | Configurer les 5 processus Entitlement DH_SLA_* avec actions de jalon de type Flow
+TASK-115 | Elena | test_integration | Tester les Flows d'agent et de prompt (L4-001 à L4-004)
+TASK-116 | Elena | test_integration | Tester les Flows de rattachement contact, nettoyage IA et SLA (L4-005 à L4-010)
+TASK-117 | Elena | test_integration | Tester la règle de validation et les événements de plateforme (L4-011 à L4-013)
+TASK-118 | Elena | test_integration | Tester les 5 processus Entitlement DH_SLA_* (L4-014)
+TASK-119 | Jordan | deploy_prepare | Préparer le package de déploiement Lot 4
+TASK-120 | Jordan | deploy_execute | Déployer le package Lot 4 en sandbox
+TASK-121 | Jordan | deploy_validate | Valider le déploiement Lot 4 en sandbox
+TASK-122 | Lucas | doc_technical | Documenter le Lot 4 (flows, règles, événements, Entitlements)
+TASK-123 | Diego | dev_apex | Create CaseMilestoneCompletionService class with completeFirstResponse
+TASK-124 | Diego | dev_apex | Create CaseCommentTrigger after insert with handler
+TASK-125 | Diego | dev_apex | Create KnowledgeSearchAction invocable class
+TASK-126 | Diego | dev_apex | Create CustomerOfferAction invocable class
+TASK-127 | Diego | dev_apex | Create AIGuardrailValidator service class
+TASK-128 | Diego | dev_apex | Create AIProposalHashAction invocable class
+TASK-129 | Diego | dev_apex | Create ResponseProposalAction invocable class
+TASK-130 | Diego | dev_apex | Create CaseClassificationAction invocable class
+TASK-131 | Diego | dev_apex | Create CaseEmailDefaultsHandler QuickActionDefaultsHandler
+TASK-132 | Diego | dev_apex | Créer le trigger EmailMessageTrigger sur EmailMessage (before insert, after insert)
+TASK-133 | Diego | dev_apex | Créer le handler EmailMessageTriggerHandler
+TASK-134 | Elena | test_unit | Créer les tests unitaires EmailMessageTriggerTest
+TASK-135 | Diego | dev_apex | Créer le trigger CaseCommentTrigger sur CaseComment (after insert)
+TASK-136 | Diego | dev_apex | Créer le handler CaseCommentTriggerHandler
+TASK-137 | Elena | test_unit | Créer les tests unitaires CaseCommentTriggerTest
+TASK-138 | Diego | dev_apex | Créer le trigger ContentDocumentLinkTrigger sur ContentDocumentLink (after insert)
+TASK-139 | Diego | dev_apex | Créer le handler ContentDocumentLinkTriggerHandler
+TASK-140 | Elena | test_unit | Créer les tests unitaires ContentDocumentLinkTriggerTest
+TASK-141 | Diego | dev_apex | Créer la classe DH_CaseEntitlementService
+TASK-142 | Elena | test_unit | Créer les tests unitaires DH_CaseEntitlementServiceTest
+TASK-143 | Diego | dev_apex | Créer la classe CaseAnonymizationBatch
+TASK-144 | Diego | dev_apex | Créer le scheduler CaseAnonymizationScheduler
+TASK-145 | Elena | test_unit | Créer les tests unitaires CaseAnonymizationBatchTest et CaseAnonymizationSchedulerTest
+TASK-146 | Raj | dev_flow | Créer le modèle de prompt DH_Case_Summary (type Flex)
+TASK-147 | Raj | dev_flow | Créer le modèle de prompt DH_Draft_Reply (type Flex)
+TASK-148 | Raj | dev_flow | Créer le modèle de prompt DH_Case_Classification (type Flex)
+TASK-149 | Raj | dev_flow | Créer le flow de contexte DH_Agent_Get_Case_Context
+TASK-150 | Raj | dev_flow | Créer le flow de langue DH_Prompt_Language_Instruction
+TASK-151 | Diego | dev_apex | Créer l'action GenAiFunction Lire_Offre_Client
+TASK-152 | Diego | dev_apex | Créer l'action GenAiFunction Rechercher_Articles_Knowledge
+TASK-153 | Raj | dev_flow | Créer l'action GenAiFunction Recuperer_Contexte_Requete
+TASK-154 | Raj | dev_flow | Créer l'action GenAiFunction Rediger_Proposition
+TASK-155 | Raj | dev_flow | Créer les GenAiPlugin de sujets (4 sujets)
+TASK-156 | Raj | setup_permissions | Créer l'utilisateur d'exécution DH Agentforce Agent
+TASK-157 | Raj | dev_flow | Créer l'AiAuthoringBundle DH_Support_Agent (Agent Script)
+TASK-158 | Jordan | deploy_validate | Valider et publier l'AiAuthoringBundle DH_Support_Agent
+TASK-159 | Elena | test_integration | Créer l'AiEvaluationDefinition DH_Support_Agent_Tests
+TASK-160 | Diego | dev_apex | Create GenAiFunction Enregistrer_Proposition_Reponse
+TASK-161 | Diego | dev_apex | Create GenAiFunction Escalader_Engagement_Interdit
+TASK-162 | Diego | dev_apex | Create GenAiFunction Enregistrer_Sujet_Actif
+TASK-163 | Raj | config_apps | Create GenAiPlugin DH_Topic_Facturation
+TASK-164 | Raj | config_apps | Create GenAiPlugin DH_Topic_Incident_Technique
+TASK-165 | Raj | config_apps | Create GenAiPlugin DH_Topic_Question_Produit
+TASK-166 | Raj | config_apps | Create GenAiPlugin DH_Topic_Demande_Commerciale
+TASK-167 | Raj | config_apps | Create AiAuthoringBundle DH_Support_Agent
+TASK-168 | Elena | test_integration | Create AiEvaluationDefinition DH_Support_Agent_Tests
+TASK-169 | Jordan | deploy_validate | Validate Agentforce Agent Deployment and Release Gate
+TASK-170 | Raj | config_apps | Créer l'application Lightning DH_Support_Console
+TASK-171 | Raj | config_apps | Créer l'application Lightning DH_Support_Admin
+TASK-172 | Raj | config_layouts | Configurer la page d'enregistrement DH_Case_Record_Page
+TASK-173 | Raj | config_layouts | Configurer la page d'enregistrement DH_Case_Sales_Record_Page
+TASK-174 | Raj | config_layouts | Configurer la page d'enregistrement DH_Case_Routing_Rule_Record_Page
+TASK-175 | Raj | config_layouts | Configurer la page d'enregistrement DH_Knowledge_Record_Page
+TASK-176 | Raj | config_layouts | Configurer la page d'enregistrement DH_AI_Guardrail_Violation_Record_Page
+TASK-177 | Raj | config_layouts | Configurer la page d'accueil DH_Support_Home
+TASK-178 | Zara | dev_lwc | Développer le composant LWC dhAiProposalPanel
+TASK-179 | Zara | dev_lwc | Développer le composant LWC dhCaseAlertsBanner
+TASK-180 | Zara | dev_lwc | Développer le composant LWC dhAiAdoptionTile
+TASK-181 | Raj | config_reports | Créer les dossiers de rapports DH_Support_Reports, DH_Support_Compliance et DH_Sales_Requests
+TASK-182 | Raj | config_reports | Créer les types de rapport personnalisés DH_Cases_With_Milestones, DH_Cases_With_SLA_Breaches et DH_Guardrail_Violations
+TASK-183 | Raj | config_reports | Créer le rapport DH_Open_Cases_By_Queue_Offer
+TASK-184 | Raj | config_reports | Créer le rapport DH_SLA_Performance_By_Offer
+TASK-185 | Raj | config_reports | Créer le rapport DH_Avg_First_Response_Time
+TASK-186 | Raj | config_reports | Créer le rapport DH_Cases_By_Category_30D
+TASK-187 | Raj | config_reports | Créer le rapport DH_AI_Acceptance_Rate
+TASK-188 | Raj | config_reports | Créer le rapport DH_Routing_Accuracy
+TASK-189 | Raj | config_reports | Créer le rapport DH_Cases_To_Link
+TASK-190 | Raj | config_reports | Créer le rapport DH_SLA_Breaches_By_Offer_Queue
+TASK-191 | Raj | config_reports | Créer le rapport DH_AI_Classification_Accuracy
+TASK-192 | Raj | config_reports | Créer le rapport DH_AI_Guardrail_Violations
+TASK-193 | Raj | config_reports | Créer le rapport DH_AI_Send_Blocks
+TASK-194 | Raj | config_reports | Créer le rapport DH_GDPR_Anonymization_Log
+TASK-195 | Raj | config_reports | Créer le rapport DH_Sales_Requests_Open
+TASK-196 | Raj | config_reports | Créer le tableau de bord DH_Support_Dashboard
+TASK-197 | Raj | config_reports | Créer le tableau de bord DH_AI_Compliance_Dashboard
+TASK-198 | Elena | test_unit | Tests unitaires des composants LWC
+TASK-199 | Elena | test_integration | Tests d'intégration des pages Lightning
+TASK-200 | Elena | test_integration | Tests d'intégration des rapports et tableaux de bord
+TASK-201 | MANUAL | test_uat | Tests UAT des applications et pages
+TASK-202 | Jordan | deploy_prepare | Préparation du package de déploiement
+TASK-203 | Jordan | deploy_execute | Déploiement en production
+TASK-204 | Jordan | deploy_validate | Validation post-déploiement
+TASK-205 | Lucas | doc_user | Documentation utilisateur des applications et pages
+## END OF EXISTING TASKS
+## SCOPE OF THIS CALL — RECIPIENT PASS 1/7: Jordan
+PASS MODE — THIS OVERRIDES THE MISSION, GENERAL RULES 4/5/8/9/10 AND THE OUTPUT EXAMPLE ABOVE.
+Do NOT produce a whole WBS. Do NOT rewrite any EXISTING TASK. Produce ONLY the NEW cross-cutting tasks of ONE recipient, Jordan, for the whole design.
+- Every task has "assigned_agent": "Jordan" and an id JOR-001, JOR-002, ... — never an id starting with TASK-.
+- Scope: target org connection check, then one deployment per BUILD phase.
+- Expected task_type values: setup_environment, deploy_execute.
+- Produce EXACTLY 7 tasks: EXACTLY one setup_environment task (check the connection to the target Salesforce org, and the repository access the BUILD uses), then EXACTLY one deploy_execute task per BUILD phase listed below, named after the phase (e.g. "Deploy BUILD phase 1 — data_model"), carrying `"target_build_phase": <phase number>`, whose `dependencies` cite the task ids of that phase from the list below. Nothing else: no extra environment, no pipeline, no packaging, no separate preparation or validation task (the BUILD deploys and checks each phase itself).
+- One task per real unit of work within this scope, nothing summarized; keep implementation_spec concise (no copy of the design).
+- `dependencies` may cite ids of this call AND the global ids (TASK-NNN) of the EXISTING TASKS.
+- Omit `resource_allocation`, `milestones` and `critical_path` (computed by code).
+
+### ELEMENTS TO COVER (each one needs a task)
+- `1:data_model — tasks TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-024, TASK-025, TASK-026` (BUILD phase)
+- `2:business_logic — tasks TASK-123, TASK-124, TASK-125, TASK-126, TASK-127, TASK-128, TASK-129, TASK-130, TASK-131, TASK-132, TASK-133, TASK-135, TASK-136, TASK-138, TASK-139, TASK-141, TASK-143, TASK-144, TASK-151, TASK-152, TASK-160, TASK-161, TASK-162` (BUILD phase)
+- `3:ui_components — tasks TASK-163, TASK-164, TASK-165, TASK-166, TASK-167, TASK-170, TASK-171, TASK-172, TASK-173, TASK-174, TASK-175, TASK-176, TASK-177, TASK-178, TASK-179, TASK-180` (BUILD phase)
+- `4:automation — tasks TASK-022, TASK-023, TASK-079, TASK-080, TASK-081, TASK-082, TASK-083, TASK-084, TASK-085, TASK-086, TASK-087, TASK-088, TASK-089, TASK-090, TASK-091, TASK-092, TASK-093, TASK-094, TASK-095, TASK-096, TASK-097, TASK-101, TASK-102, TASK-103, TASK-104, TASK-105, TASK-106, TASK-107, TASK-108, TASK-109, TASK-110, TASK-111, TASK-112, TASK-113, TASK-114, TASK-146, TASK-147, TASK-148, TASK-149, TASK-150, TASK-153, TASK-154, TASK-155, TASK-157` (BUILD phase)
+- `5:security — tasks TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035, TASK-036, TASK-037, TASK-038, TASK-039, TASK-040, TASK-041, TASK-042, TASK-043, TASK-044, TASK-045, TASK-046, TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052, TASK-053, TASK-054, TASK-055, TASK-056, TASK-057, TASK-058, TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072, TASK-073, TASK-074, TASK-075, TASK-076, TASK-077, TASK-078, TASK-098, TASK-099, TASK-100, TASK-156` (BUILD phase)
+- `6:data_migration — tasks TASK-181, TASK-182, TASK-183, TASK-184, TASK-185, TASK-186, TASK-187, TASK-188, TASK-189, TASK-190, TASK-191, TASK-192, TASK-193, TASK-194, TASK-195, TASK-196, TASK-197` (BUILD phase)
+### END OF ELEMENTS
+
+Output ONLY this JSON: {"phases": [{"id": "JOR-P1", "name": "...", "tasks": [{"id": "JOR-001", "assigned_agent": "Jordan", ...}]}]}

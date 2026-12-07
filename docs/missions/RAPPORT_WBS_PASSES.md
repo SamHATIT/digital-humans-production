@@ -3,13 +3,13 @@
 Session autonome du 07/12/2026, branche `wbs/passes-par-destinataire` (worktree `/root/workspace/wt-wbs-passes`),
 départ `f160f72` (= `d24b76f` + la fiche de mission). Non poussée, rien fusionné. Coût Anthropic : **0 $**.
 
-## Pour Sam (5 lignes)
+## Pour Sam (5 lignes) — mis à jour après le complément Jordan (07/12, `bc02010`)
 
-1. **WBS prêt pour Vauclerc : oui, avec deux risques chiffrés** (§ 6) : 1 rejeu sur 3 a fini en arrêt propre sur une sortie emballée de Bolt, et le job de reprise d'architecture est serré à 7 200 s.
-2. **Répartition sur 196, avant (G2) → après (rejeu n° 3)** : Raj 143 → 154 · Elena 17 → **91** (`test_unit` 5 → **31**, chaque classe/trigger Apex en a au moins un) · Jordan 5 → **43** (4 environnements, 1 dépôt, prepare/execute/validate pour chacune des 6 phases du BUILD) · Diego 20 → 23 · Lucas 4 → **15** · Aisha 2 → 10 · Marcus 1 → 5 · Zara 3 → 3. Total : 195 → **345 tâches**.
-3. **Durée du WBS sur Bolt : 4 148 s (69 min)**, contre 1 818 s pour G2. Détail : 9 lots ≈ 2 730 s, dont ~9 min de deux reprises pour JSON illisible ; 7 passes ≈ 1 420 s. 19 appels, 0 troncature.
-4. **Contrôles complets** : les 5 catégories (flow 21/21, Apex 15/15, prompt 3/3, LWC 3/3, Agentforce 13/13) et le nouveau contrôle transverse : `{}` dans les métadonnées et `{}` recalculé par script sur le livrable.
-5. **À faire avant de lancer** : pour avoir de la marge, poser `DH_JOB_TIMEOUT_ARCHITECTURE_SECONDS=10800` dans `anthropic.env`. Je ne l'ai pas modifié. Ce réglage relève aussi l'enveloppe du WBS, qui suit désormais le délai du job.
+1. **WBS prêt pour Vauclerc : oui, avec deux risques chiffrés** (§ 5) : 1 rejeu complet sur 3 s'est arrêté proprement sur une sortie emballée de Bolt, et le job de reprise d'architecture est serré à 7 200 s.
+2. **Jordan : 43 → 7 tâches** (rejouées sur Bolt, contexte réel de l'essai 3) : 1 vérification de la connexion de l'org, puis 1 déploiement par phase du BUILD (6), chacun dépendant des tâches de sa phase. Il est plafonné par script à 1 + nombre de phases + 1 = 8 ; les lots ne créent plus de tâches Jordan (§ 8).
+3. **Répartition sur 196, avant (G2) → après** : Elena 17 → **91** (`test_unit` 5 → **31**, chaque classe/trigger Apex couvert) · Lucas 4 → **15** · Aisha 2 → 10 · Marcus 1 → 5 · Jordan 5 → **7** · Raj 143 → 154 · Diego 20 → 23 · Zara 3 → 3. Total : environ 310 tâches (essai 3 recalculé avec le nouveau Jordan, sans les 8 tâches Jordan des lots).
+4. **Durée du WBS sur Bolt : 4 148 s (69 min)** à l'essai 3, contre 1 818 s pour G2. La nouvelle passe Jordan prend 67 s au lieu d'environ 155 s. Contrôles : les 5 catégories et le contrôle transverse sont complets.
+5. **À faire avant de lancer** : pour avoir de la marge, poser `DH_JOB_TIMEOUT_ARCHITECTURE_SECONDS=10800` dans `anthropic.env`. Je ne l'ai pas modifié. Ce réglage relève aussi l'enveloppe du WBS, qui suit le délai du job.
 
 ---
 
@@ -119,3 +119,35 @@ Trois anciens tests ont été adaptés, sans baisser aucun seuil :
 - `backend/app/services/pm_orchestrator_service_v2.py` (enveloppe du WBS, commentaire)
 - `backend/tests/test_wbs_passes.py` (nouveau, 34 tests), `test_f1_1a_wbs_decoupe.py`, `test_g2_wbs_lot_illisible.py`, `test_fusion_atelier_studio.py`
 - `docs/missions/preuves-wbs/` (tous les fichiers de preuve cités ci-dessus)
+
+
+## 8. Complément Jordan (décision de Sam du 07/12, fiche `MISSION_WBS_COMPLEMENT_JORDAN.md`)
+
+**Constat mesuré** : à l'essai 3, Jordan avait 43 tâches. 35 venaient de sa passe, qui demandait plusieurs environnements, un dépôt, une chaîne CI/CD et le trio préparation/exécution/validation pour chaque phase. Les **8 autres venaient des lots de conception**, qui créaient leurs propres déploiements (TASK-119 à 121 dans le lot 4, TASK-158 et 169 dans Agentforce, TASK-202 à 204 dans l'interface ; `complement_jordan/controle.txt`).
+
+**Correctif (`bc02010`)** :
+- **Passe Jordan** : exactement 1 `setup_environment` (connexion de l'org cible et accès au dépôt utilisé par le BUILD), puis exactement 1 `deploy_execute` par phase du BUILD qui contient du développement. Chaque déploiement porte le nom de sa phase, `target_build_phase` et ses dépendances. Rien d'autre.
+- **Contrôle transverse** : au moins un `setup_environment` ; un `deploy_execute` lié pour chaque phase avec développement ; **plafond Jordan = 1 + nombre de phases + 1** sur tout le WBS (8 pour 196).
+  - Motif du plafond : une connexion, une livraison par phase (`phased_build_executor` appelle `JordanDeployService` à la fin de chaque phase), et une tâche de marge si l'accès au dépôt fait l'objet d'une tâche à part.
+  - Le trio préparation/exécution/validation et `setup_repository` ne sont plus exigés (contrôle négatif testé).
+- **Refus** :
+  - une passe Jordan au-delà du plafond est redemandée une fois avec la cause, puis le WBS s'arrête (`WbsIncompletError`) ;
+  - **décision prise seul** : un **lot** qui rend une tâche Jordan est redemandé une fois, de la même façon, et les lots ont pour consigne de ne pas en créer. Sans cela, le plafond aurait été dépassé par les lots en fin de WBS, sans remède possible ;
+  - un plafond dépassé au contrôle final arrête le WBS **sans appel de complément** : un complément ajoute des tâches, il ne peut pas en retirer.
+
+**Preuves** :
+- **Tests** : 22 échecs avant le correctif (`complement_jordan_tests_rouges.txt`), puis `test_wbs_passes` + F1 + G2 + fusion + types : **123 passés, 1 ignoré**. Mutations des nouvelles règles : **7/7 détectées** (`complement_jordan_mutations.txt`).
+- **Passe Jordan seule, rejouée sur Bolt** avec le contexte réel de l'essai 3 : conception 1222 et résumé des 205 tâches de ses lots, reconstruit depuis les réponses brutes (`complement_jordan/essai3.py`, `jordan_essai3.txt`). Résultat : **67 s, fin normale, 7 tâches** :
+  - `JOR-001 setup_environment` « Check target Salesforce org connection and repository access for BUILD » ;
+  - `JOR-002` à `JOR-007` : un `deploy_execute` « Deploy BUILD phase N — <phase> » pour chacune des phases 1 à 6, avec 25, 24, 17, 45, 57 et 18 dépendances.
+- **Contrôle sur le WBS de l'essai 3 dont la passe Jordan est remplacée** (`complement_jordan/controle.txt`) :
+  - 5 catégories : `{}` ;
+  - transverse tel quel : `plafond_jordan` (15 tâches pour 8), dû aux 8 tâches Jordan des lots de l'essai 3 ;
+  - transverse sans ces 8 tâches, que la règle des lots refuse désormais : **`{}`, complet**.
+- **Les lots respectent-ils la consigne ?** Lots 4 et 9 rejoués sur Bolt avec le nouveau prompt (`complement_jordan/lot4.txt`, `lot9.txt`) : **0 tâche Jordan** dans chacun (ils en produisaient 3 à l'essai 3). Le lot 9 est lisible (27 tâches). La réponse du lot 4 est un JSON illisible (12 tâches, toutes Raj, dans le brut) : le mécanisme G2 existant l'aurait redemandé une fois, sans rapport avec la règle Jordan.
+
+**Ce qui n'est pas vérifié** :
+- **pas de rejeu complet** (règle de proportion de Sam du 28/11) : le WBS assemblé par le code final, de bout en bout, n'a pas été mesuré ;
+- les lots 1-3 et 5-8 n'ont pas été rejoués avec la nouvelle consigne ; si l'un d'eux rendait encore une tâche Jordan, il serait redemandé une fois (environ 2 à 5 min) ;
+- les passes postérieures à Jordan (p3 à p7) de l'essai 3 citaient des ids globaux calculés avec les 35 anciennes tâches Jordan. Dans le réassemblage, une référence vers une tâche décalée peut pointer à côté ou finir dans `prerequisites` ; ce n'est pas le cas dans un vrai passage, où ces ids sont calculés sur la nouvelle passe ;
+- suite complète non relancée : je n'ai touché qu'au WBS (consigne de la fiche, § 4). La dernière suite complète (`29eea0f`) donnait 1 931 passés et 2 échecs d'environnement.
