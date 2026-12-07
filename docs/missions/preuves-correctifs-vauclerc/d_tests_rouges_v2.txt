@@ -1,0 +1,13 @@
+# Lot D — tests rejoués sur HEAD 2ef12ae (avant correctif), version finale du fichier de test (8 tests)
+E       AssertionError: assert 'Service Cloud' in ''
+E       AssertionError: <section id='sec-5' class='block'>
+E       AssertionError: un patch est devenu la conception : {'content': {'lwc': []}}
+E       AssertionError: assert 'ancien-modifie' == 'recent'
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_second_agent_voit_la_fiche_modifiee_entre_deux_agents
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_controle_la_fiche_ne_depend_pas_du_cache_de_session
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_sds_affiche_le_produit_de_la_fiche_pas_celui_du_brief_initial
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_greenfield_la_section_existant_dit_qu_il_n_y_a_pas_d_org
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_un_patch_de_section_n_est_jamais_la_conception
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_plus_recent_l_emporte_meme_apres_mise_a_jour
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_un_patch_de_gap_ne_remplace_pas_l_analyse_des_ecarts
+7 failed, 1 passed in 11.63s

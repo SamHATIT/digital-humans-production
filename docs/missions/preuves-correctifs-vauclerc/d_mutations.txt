@@ -1,0 +1,11 @@
+DÉTECTÉE — fiche non injectée dans le prompt : 1 failed, 7 passed in 9.93s
+DÉTECTÉE — fiche lue par l'objet de session (cache) : 2 failed, 6 passed in 9.68s
+DÉTECTÉE — ligne greenfield retirée du bloc : 1 failed, 7 passed in 11.41s
+DÉTECTÉE — SDS : produit du brief conservé : 1 failed, 7 passed in 10.22s
+DÉTECTÉE — SDS : greenfield jamais détecté : 1 failed, 7 passed in 8.63s
+DÉTECTÉE — SDS : greenfield toujours vrai (contrôle projet existant) : 1 failed, 7 passed in 8.35s
+DÉTECTÉE — SDS : édition cible non lue : 1 failed, 7 passed in 9.54s
+DÉTECTÉE — patch accepté comme artefact : 1 failed, 7 passed in 19.07s
+NON DÉTECTÉE — conception reprise de la boucle : 8 passed in 9.96s
+DÉTECTÉE — patch ET conception acceptés depuis la boucle (les deux filtres retirés) : 2 failed, 6 passed in 10.38s
+DÉTECTÉE — tri par id retiré : 1 failed, 7 passed in 18.39s

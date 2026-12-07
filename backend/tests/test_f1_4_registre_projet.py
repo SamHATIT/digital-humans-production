@@ -146,7 +146,12 @@ async def test_sans_fait_etabli_le_prompt_reste_identique(db_session, monkeypatc
     monkeypatch.setitem(agent_executor.MIGRATED_AGENTS, "architect", _AgentEspion)
     _AgentEspion.vus = []
     await PMOrchestratorServiceV2(db_session)._run_agent_interne("architect", {}, ex.id, projet.id, mode="design")
-    assert "retour_client" not in _AgentEspion.vus[0]
+    # Correctifs Vauclerc, lot D : la fiche projet en vigueur est désormais TOUJOURS injectée
+    # (décision de Sam du 07/12). L'invariant devient : sans fait établi, le bloc ne contient
+    # que la fiche — aucune section de faits ni de retour client.
+    from app.services import fiche_projet
+    bloc = _AgentEspion.vus[0].get("retour_client") or ""
+    assert bloc == fiche_projet.bloc_prompt(fiche_projet.lire(db_session, projet.id)), bloc
 
 
 # ── Réintroduction muette : tracée, jamais silencieuse ──────────────────────

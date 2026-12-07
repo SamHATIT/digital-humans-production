@@ -2459,6 +2459,18 @@ class PMOrchestratorServiceV2:
             )
         return retour
 
+    def _fiche_projet(self, execution_id: int, project_id: int) -> Optional[str]:
+        """Correctifs Vauclerc, lot D — bloc « fiche projet en vigueur », relu en base (pas
+        l'objet `Project` de la session, qui peut être périmé). Une fiche illisible n'arrête pas
+        l'agent mais est tracée en ERREUR et sur l'exécution (règle 6 : jamais en silence)."""
+        from app.services import fiche_projet
+        try:
+            return fiche_projet.bloc_prompt(fiche_projet.lire(self.db, project_id))
+        except Exception as e:
+            logger.error(f"[Vauclerc D] fiche du projet {project_id} illisible : {e}")
+            self._tracer_degradation(execution_id, "fiche_projet_illisible", str(e))
+            return None
+
     def _faits_projet(self, execution_id: int, project_id: int) -> Optional[str]:
         """F1.4 — bloc « faits établis du projet » pour le prompt, ou None.
 
@@ -2586,7 +2598,10 @@ class PMOrchestratorServiceV2:
             # leçon admise qui s'applique, le prompt reste identique à l'octet près.
             lecons = self._savoir_faire(agent_id, mode, task_data["input_content"], execution_id)
             from app.services import savoir_faire
-            bloc = "\n\n".join(x for x in (faits, savoir_faire.bloc_prompt(lecons), retour) if x)
+            # Correctifs Vauclerc, lot D : la fiche projet en vigueur, relue en base à chaque
+            # appel d'agent (décision de Sam du 07/12 : une CR peut tomber à n'importe quelle étape).
+            fiche = self._fiche_projet(execution_id, project_id)
+            bloc = "\n\n".join(x for x in (fiche, faits, savoir_faire.bloc_prompt(lecons), retour) if x)
             if bloc:
                 task_data["retour_client"] = bloc
 
@@ -3897,11 +3912,18 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         """Load existing artifacts from a previous execution."""
         artifacts = {}
         
+        # Correctifs Vauclerc, lot D : tri par id explicite (le plus récent l'emporte, même
+        # après une mise à jour qui déplace une ligne ancienne en fin de table) ; les
+        # correctifs partiels (`_patch_`) ne sont jamais un artefact ; conception, couverture
+        # et WBS ne viennent QUE de la règle unique version_en_vigueur (plus bas). Avant : sans
+        # conception complète, un patch de section devenait ARCHITECTURE.
         deliverables = self.db.query(AgentDeliverable).filter(
             AgentDeliverable.execution_id == execution_id
-        ).all()
+        ).order_by(AgentDeliverable.id).all()
         
         for d in deliverables:
+            if "_patch_" in (d.deliverable_type or ""):
+                continue
             if d.content:
                 content = d.content if isinstance(d.content, dict) else json.loads(d.content)
                 
@@ -3911,7 +3933,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 elif "uc_digest" in d.deliverable_type:
                     artifacts["UC_DIGEST"] = content
                 elif "coverage_report" in d.deliverable_type:
-                    artifacts["COVERAGE"] = content
+                    continue   # Vauclerc D : version_en_vigueur seule (plus bas)
                 elif "use_cases" in d.deliverable_type:
                     artifacts["USE_CASES"] = content
                 elif "as_is" in d.deliverable_type:
@@ -3919,9 +3941,9 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 elif "gap" in d.deliverable_type:
                     artifacts["GAP"] = content
                 elif "solution_design" in d.deliverable_type or "architecture" in d.deliverable_type:
-                    artifacts["ARCHITECTURE"] = content
+                    continue   # Vauclerc D : version_en_vigueur seule (plus bas)
                 elif "wbs" in d.deliverable_type:
-                    artifacts["WBS"] = content
+                    continue   # Vauclerc D : version_en_vigueur seule (plus bas)
                 elif "apex" in d.deliverable_type:
                     artifacts["APEX_SPECS"] = content
                 elif "lwc" in d.deliverable_type:

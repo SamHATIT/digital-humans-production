@@ -258,6 +258,17 @@ CATALOGUE_FR: Dict[str, str] = {
     "5.1 Organization": "5.1 Organisation",
     "5.2 Standard Objects in Org": "5.2 Objets standard de l'org",
     "Custom fields": "Champs personnalisés",
+    # Correctifs Vauclerc, lot D — greenfield
+    "No existing Salesforce org: this is a greenfield project.":
+        "Pas d'org Salesforce existante : il s'agit d'un projet greenfield.",
+    "The objects listed below are the standard baseline of the new org, not an inventory of a client org.":
+        "Les objets ci-dessous sont la base standard de la nouvelle org, pas l'inventaire d'une org du client.",
+    "5.1 Target org": "5.1 Org cible",
+    "Target edition": "Édition cible",
+    "Salesforce product": "Produit Salesforce",
+    "not stated in the brief": "non précisée dans le brief",
+    "not stated on the project sheet": "non précisé sur la fiche projet",
+    "5.2 Standard baseline objects": "5.2 Objets standard de base",
 
     # ── 6. Conception de la solution ───────────────────────────────────────
     "Solution Design": "Conception de la solution",

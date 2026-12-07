@@ -9,7 +9,17 @@
                     'permission_sets_custom', 'permission_sets_standard',
                     'profiles_standard'] %}<section id='sec-5' class='block'>
 <div class='act'><span class='act-num'>{{ _("— Scene V") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 05") }}</span></div><h1 class='sec-h1'><span>{{ _("As-Is Analysis") }}</span> <em class='brass'>{{ _("(Marcus — Solution Architect)") }}</em></h1>
-<p>{{ _("Marcus inspected the existing Salesforce org to baseline what is already in place before designing the target architecture.") }}</p>
+{# Correctifs Vauclerc, lot D : en greenfield, pas d'org existante — la référence standard
+   de Marcus n'est pas présentée comme l'org du client (constat exécution 198). #}
+{% if as_is.greenfield %}<p class='note'><strong>{{ _("No existing Salesforce org: this is a greenfield project.") }}</strong> {{ _("The objects listed below are the standard baseline of the new org, not an inventory of a client org.") }}</p>
+<h2 id='sub-5-1' class='sec-h2'><span>{{ _("5.1 Target org") }}</span></h2>
+<table class='tbl'>
+<tbody>
+<tr><td><strong>{{ _("Target edition") }}</strong></td><td>{{ as_is.cible.edition or _("not stated in the brief") }}</td></tr>
+<tr><td><strong>{{ _("Salesforce product") }}</strong></td><td>{{ as_is.cible.produit or _("not stated on the project sheet") }}</td></tr>
+</tbody></table>
+<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 Standard baseline objects") }}</span> <em class='brass'>({{ as_is.standard_objects | length }})</em></h2>
+{% else %}<p>{{ _("Marcus inspected the existing Salesforce org to baseline what is already in place before designing the target architecture.") }}</p>
 <h2 id='sub-5-1' class='sec-h2'><span>{{ _("5.1 Organization") }}</span></h2>
 {% set ordered_keys = [] %}{% for k in ORG_ORDER %}{% if k in as_is.organization %}{% set _ = ordered_keys.append(k) %}{% endif %}{% endfor %}{% if ordered_keys %}<table class='tbl'>
 {% set first_key = ordered_keys[0] %}<thead><tr>
@@ -25,7 +35,7 @@
 {% endfor %}</tbody></table>
 {% endif %}
 <h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 Standard Objects in Org") }}</span> <em class='brass'>({{ as_is.standard_objects | length }})</em></h2>
-<table class='tbl'>
+{% endif %}<table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Object") }}</strong></th>
 <th><strong>{{ _("Custom fields") }}</strong></th>

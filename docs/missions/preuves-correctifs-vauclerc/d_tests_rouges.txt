@@ -1,0 +1,37 @@
+E       AssertionError: assert 'Service Cloud' in ''
+E       ImportError: cannot import name 'fiche_projet' from 'app.services' (/root/workspace/wt-correctifs-vauclerc/backend/app/services/__init__.py)
+E       assert 'Manufacturing Cloud' in "<section id='sec-1' class='block'>\n<div class='act'><span class='act-num'>— Scène I</span><span class='act-sep'></sp...ie en 28 exigences métier structurées, puis par Olivia en 57 cas d'usage — voir les sections 2 et 3.</p>\n</section>\n"
+E       AssertionError: <section id='sec-5' class='block'>
+E         <div class='act'><span class='act-num'>— Scène V</span><span class='act-sep'></span><span class='act-tag'>Artefact 05</span></div><h1 class='sec-h1'><span>Analyse de l'existant</span> <em class='brass'>(Marcus — Solution Architect)</em></h1>
+E         <p>Marcus a examiné l'org Salesforce existante pour établir ce qui est déjà en place avant de concevoir l'architecture cible.</p>
+E         <h2 id='sub-5-1' class='sec-h2'><span>5.1 Organisation</span></h2>
+E         <table class='tbl'>
+E         <thead><tr>
+E         <th><strong>edition</strong></th>
+E         <th>Developer Edition</th>
+E         </tr></thead>
+E         <tbody>
+E         <tr>
+E         <td><strong>api version</strong></td>
+E         <td>67.0</td>
+E         </tr>
+E         <tr>
+E         <td><strong>release</strong></td>
+E         <td>Summer '26</td>
+E         </tr>
+E         <tr>
+E         <td><strong>custom objects</strong></td>
+E         <td>0</td>
+E         </tr>
+E         <tr>
+E         <td><strong>apex classes</strong></td>
+E         <td>0</td>
+E         </tr>
+E         <tr>
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_second_agent_voit_la_fiche_modifiee_entre_deux_agents
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_controle_la_fiche_ne_depend_pas_du_cache_de_session
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_sds_affiche_le_produit_de_la_fiche_pas_celui_du_brief_initial
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_greenfield_la_section_existant_dit_qu_il_n_y_a_pas_d_org
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_un_patch_de_section_n_est_jamais_la_conception
+FAILED tests/test_vauclerc_d_fiche_projet.py::test_le_plus_recent_l_emporte_meme_apres_mise_a_jour
+6 failed, 1 passed in 12.15s

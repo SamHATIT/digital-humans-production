@@ -152,7 +152,8 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
         cur.execute("""
             SELECT e.id AS exec_id, e.status::text, e.started_at, e.completed_at,
                    e.total_cost AS cost_usd,
-                   p.id AS project_id, p.name, p.description, p.business_requirements, p.language
+                   p.id AS project_id, p.name, p.description, p.business_requirements, p.language,
+                   p.salesforce_product, p.project_type
             FROM executions e
             JOIN projects p ON p.id = e.project_id
             WHERE e.id = %s
@@ -176,6 +177,9 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
             "business_requirements": row["business_requirements"] or "",
             # Mission F5 — GL-12 : français par défaut, comme `projects.language`.
             "language": (row["language"] or "fr").lower(),
+            # Correctifs Vauclerc, lot D : la fiche en vigueur (colonnes), pas le brief figé.
+            "salesforce_product": row["salesforce_product"] or "",
+            "project_type": (row["project_type"] or "").strip().lower(),
         },
     }
 
@@ -378,6 +382,33 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
         elif line.startswith("-"):
             needs.append(line[1:].strip())
     return needs
+
+
+_PREFIXE_PRODUIT = "produit salesforce :"
+_PREFIXE_EDITION = "édition salesforce :"
+
+
+def besoins_selon_fiche(needs: list[str], produit: str) -> list[str]:
+    """Correctifs Vauclerc, lot D — la ligne « Produit Salesforce : … » du brief est écrite À LA
+    CRÉATION (assistant) et n'est jamais remise à jour ; une demande de changement modifie la
+    colonne `projects.salesforce_product`. La colonne fait foi : la ligne du brief est remplacée
+    par sa valeur (ou retirée si la colonne est vide — rien n'est deviné)."""
+    sortie = []
+    for n in needs:
+        if n.strip().lower().startswith(_PREFIXE_PRODUIT):
+            if produit:
+                sortie.append(f"Produit Salesforce : {produit}")
+            continue
+        sortie.append(n)
+    return sortie
+
+
+def edition_cible(needs: list[str]) -> str:
+    """Édition déclarée dans le brief (« Édition Salesforce : X »), ou chaîne vide."""
+    for n in needs:
+        if n.strip().lower().startswith(_PREFIXE_EDITION):
+            return n.split(":", 1)[1].strip()
+    return ""
 
 
 # ─── 2. Business Requirements (sec-2) ──────────────────────────────────────
@@ -929,10 +960,16 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     brs = collect_business_requirements(execution_id)
     ucs = collect_use_cases(execution_id)
     digest = collect_uc_digest(execution_id)
-    initial_needs = _parse_initial_needs(meta["project"]["business_requirements"])
+    besoins_bruts = _parse_initial_needs(meta["project"]["business_requirements"])
+    initial_needs = besoins_selon_fiche(besoins_bruts, meta["project"]["salesforce_product"])
     
     # Lot B — sections 5, 7, 8
     as_is = collect_as_is(execution_id)
+    # Correctifs Vauclerc, lot D : en greenfield il n'y a PAS d'org existante ; la référence
+    # standard décrite par Marcus n'est pas l'org du client (constat 198 : « Developer Edition »).
+    as_is["greenfield"] = meta["project"]["project_type"] == "greenfield"
+    as_is["cible"] = {"edition": edition_cible(besoins_bruts),
+                      "produit": meta["project"]["salesforce_product"]}
     gap = collect_gap_analysis(execution_id)
     # sec-8 utilise 'coverage' deja collecte ci-dessus
     
