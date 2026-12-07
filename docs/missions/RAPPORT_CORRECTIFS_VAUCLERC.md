@@ -13,10 +13,13 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
 | A — livrables d'Aisha / Jordan analysés, 12.7 / 12.8 demandées | `3c7357f` | 10 tests rouges puis 13 verts ; réponses réelles de 196 : Aisha et Elena lues, Jordan et Lucas (coupées) refusées avec la cause |
 | B — un extrait par expert, aucune liste coupée | `5e8fb66` | sur la doublure 196 : tous les manques reproduits avant, plus aucun après (57 et 95 UC) ; entrées −27 % (Jordan, Aisha), −4 % (Lucas), Elena identique à l'octet ; mutations 6/6 |
 | C — Elena dans son délai, annulation effective, échec visible | `8ac5c86` | faux agent lent : 17 appels sur 20 après le délai avant, **0** après ; Elena sur 198 prévue 49 → 22 min (enveloppe 3 600 s) ; échec dit dans le fil, la couverture et la section du SDS ; mutations 10/10 |
+| D — fiche projet en vigueur, greenfield, artefacts en vigueur | `41ef808` | fiche modifiée par une autre session entre deux agents : le second voit la nouvelle valeur ; SDS section 1 = colonne, section 5 greenfield « pas d'org existante » (contrôle : projet existant inchangé) ; 7 rouges puis 8 verts ; mutations 10/11 (1 équivalent attendu) |
 
 ### Pas fait / en cours
 
-- D, E : en cours (voir plus bas).
+- **E — pause du consentement Opus : non codé**, choix fait seul et motivé. La pause doit traverser
+  quatre délais imbriqués et deux paramètres sont à toi. L'analyse et le plan précis sont dans la
+  section E.
 
 ### Ce que Sam doit décider
 
@@ -37,6 +40,12 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
    et `test_fusion_atelier_studio::délai de transport`. Ils encodent l'ancienne décision (WBS sur
    Bolt). Je n'y ai pas touché : c'est à toi de dire si la décision du 07/12 est durable (alors les
    tests suivent) ou temporaire.
+5. **Lot E, avant le code** : la durée d'attente et de relance (je propose 15 min + 15 min), ce
+   qu'est une relance (fil seul, ou aussi un e-mail), et si l'exécution doit afficher un statut
+   « en attente du client » (machine à états) ou seulement l'appel en pause.
+6. **Lot D, invalidation explicite** : le schéma `agent_deliverables` n'a aucun marqueur « invalidé ».
+   La règle `version_en_vigueur` fait foi. Si tu veux pouvoir invalider une conception à la main, il
+   faut une colonne ou un type dédié.
 
 ### Effet attendu
 
@@ -59,6 +68,10 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
   C supprime les appels après annulation : sur 198, 6 lots d'Elena (4 à 9) à ≈ 0,6 $, soit
   **≈ 3,6 $ évités** (chiffre de la mission, non remesuré). Il évite aussi le second passage des
   experts quand le premier échouait au délai. Le parallèle ne change pas le nombre d'appels.
+- **Qualité, lot D** : une demande de changement acceptée en cours d'exécution est vue par chaque agent
+  suivant et par le SDS (ligne produit). Une section 5 greenfield ne décrit plus une org inexistante.
+  **Coût** : ≈ 290 jetons d'entrée par appel d'agent (fiche complète), soit ≈ 0,06 $ pour 100 appels
+  sur Sonnet (estimation).
 
 ---
 
@@ -307,3 +320,202 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
 - Le débit réel de Sonnet avec 6 appels simultanés : aucun appel cette nuit.
 - L'affichage du message `alerte_execution` dans le studio : lu dans `frontend/src/studio/donnees.ts`
   (tout rôle autre que `user` est rendu comme un message de l'agent), pas vu à l'écran.
+
+---
+
+## Lot D — fiche projet en vigueur, existant greenfield, artefacts en vigueur
+
+### Constat (lu, puis reproduit par les tests rouges)
+
+- La ligne « Produit Salesforce : Service Cloud » de la section 1 vient du **texte**
+  `projects.business_requirements`, écrit une fois à la création par l'assistant (bloc « Contexte »)
+  et jamais remis à jour. La colonne `projects.salesforce_product`, que modifie une demande de
+  changement, n'était lue ni par le SDS (`collect_execution_metadata` ne la sélectionnait pas) ni de
+  façon garantie par les agents.
+- Section 5 : aucune branche greenfield. Le gabarit annonce « Marcus a examiné l'org existante » et
+  affiche l'`organization` de la référence standard (« Developer Edition »).
+- `_load_existing_artifacts` : aucun `ORDER BY`. Un type contenant `solution_design`, y compris
+  `…_patch_…`, devient ARCHITECTURE. **Mesuré** : sur une petite table, PostgreSQL choisit un
+  parcours d'index et la mise à jour HOT garde l'ordre d'insertion, donc le défaut d'ordre ne se voit
+  pas toujours. En parcours séquentiel, la ligne ancienne mise à jour l'emporte sur la plus récente.
+
+### Choix (décision de Sam du 07/12 : « chaque agent le lit en démarrant »)
+
+**Relire à chaque appel d'agent** plutôt qu'invalider un cache. L'orchestrateur n'a aucun cache de la
+fiche à invalider : le seul « cache » est l'objet `Project` de la session SQLAlchemy, qui peut être
+périmé. Une lecture de colonnes coûte une requête par appel d'agent, négligeable devant un appel LLM.
+
+### Correctif (`41ef808`)
+
+- `app/services/fiche_projet.py` :
+  - `lire()` fait un SELECT de colonnes, hors cache de session. Un projet introuvable lève une
+    erreur : rien n'est deviné.
+  - `bloc_prompt()` produit le bloc « PROJECT SHEET IN FORCE » : la fiche prévaut sur le brief
+    initial. En greenfield, il précise « there is NO existing Salesforce org ».
+- Orchestrateur `_run_agent_interne` : le bloc est placé **en tête** de `retour_client`, à chaque
+  appel. Une fiche illisible laisse l'agent tourner, mais la dégradation `fiche_projet_illisible` est
+  tracée (journal ERREUR et exécution, règle 6).
+- SDS :
+  - `collect_execution_metadata` lit `salesforce_product` et `project_type`.
+  - La ligne « Produit Salesforce : » du brief est remplacée par la colonne. Elle est retirée si la
+    colonne est vide.
+  - En greenfield, la section 5 dit « Pas d'org Salesforce existante : il s'agit d'un projet
+    greenfield ». Elle donne une table « Org cible » : l'édition vient de la ligne « Édition
+    Salesforce : » du brief, le produit de la fiche. La 5.2 devient « Objets standard de base ».
+    Un projet existant garde l'ancien rendu.
+- `_load_existing_artifacts` :
+  - tri `ORDER BY id` ;
+  - les types `_patch_` sont ignorés ;
+  - conception, couverture et WBS viennent **uniquement** de `version_en_vigueur`, déjà appliquée en
+    fin de fonction.
+- **« Types invalidés exclus »** (mission) : le schéma `agent_deliverables` n'a **aucun marqueur
+  d'invalidation** (colonnes lues dans `app/models/agent_deliverable.py`). La conception en vigueur
+  est donc décidée par la règle unique `version_en_vigueur`, que la boucle ne court-circuite plus. Si
+  une invalidation explicite est voulue, il faut une colonne ou un type dédié : c'est une décision de
+  schéma, non prise cette nuit.
+
+### Preuves exécutées
+
+- `tests/test_vauclerc_d_fiche_projet.py`, 8 tests. Rejoués sur le code d'avant (`2ef12ae`, worktree
+  jetable) : **7 échecs, 1 contrôle vert** (`d_tests_rouges_v2.txt`). Après le correctif : **8 passés**.
+  - La fiche est modifiée par une **autre session** entre deux `_run_agent` : le second agent voit
+    « Manufacturing Cloud » et plus « Service Cloud », ainsi que la mention greenfield.
+  - Contrôle : l'objet de session est bien périmé, et `lire()` voit pourtant la nouvelle valeur.
+  - Section 1 du SDS (doublure 196) : « Produit Salesforce : Manufacturing Cloud », et la ligne du
+    brief a disparu. Contrôle : « Secteur : Agentforce » reste.
+  - Greenfield : section 5 avec « Pas d'org Salesforce existante », « Enterprise Edition » et
+    « Manufacturing Cloud », sans `<th>Developer Edition</th>`. **Contrôle négatif** : un projet
+    existant garde la table et « Developer Edition ».
+  - Un patch de conception n'est jamais ARCHITECTURE. Un patch de gap ne remplace pas l'analyse des
+    écarts.
+  - Le plus récent l'emporte, même après une mise à jour de l'ancienne ligne (parcours séquentiel
+    forcé, `SET LOCAL`).
+- Trois de ces tests ont été corrigés après leur premier passage rouge (`d_tests_rouges.txt`, 6/7
+  rouges). Ce sont des défauts de mes propres tests, dits ici :
+  - (a) la prose du client dans 196 cite « Service Cloud ». Elle n'est pas réécrite (voir plus bas) :
+    l'assertion porte sur la ligne structurée ;
+  - (b) le brief contenait déjà « Édition : Unlimited ». Le test remplace cette ligne au lieu d'en
+    ajouter une seconde ;
+  - (c) le test d'ordre **passait avant le correctif**. Il force maintenant le parcours séquentiel et
+    échoue bien sur l'ancien code.
+- Mutations (`d_mutations.txt`) : **10/11 détectées**. La mutation non détectée remet la conception
+  dans la boucle seule : c'est un mutant équivalent, car `version_en_vigueur` réécrit ARCHITECTURE
+  juste après. Retirer à la fois ce filtre et celui des patchs est détecté. Le test « patch de gap » a
+  été ajouté après une première série où la mutation « patch accepté » n'était pas détectée. Il
+  échoue sur l'ancien code.
+- Deux tests existants ajustés (régressions causées par ce lot, trouvées par les suites voisines) :
+  - `test_f5_gl12` : sa fausse ligne SQL ne contenait pas les nouvelles colonnes ;
+  - `test_f1_4::sans_fait_etabli` : l'invariant « aucun `retour_client` » devient « le bloc contient
+    exactement la fiche ». C'est voulu (décision de Sam).
+- Suites voisines (F1.3, F1.4, F4.2, savoir-faire, coffre, UI lot B, vagues 2 et 3, GL-12, SDS,
+  Vauclerc, version en vigueur, registre) : **711 passés, 0 échec** (après les deux ajustements ; premier passage 708 / 2).
+
+### Effet attendu
+
+- **Qualité** : une demande de changement acceptée en cours d'exécution est vue par chaque agent
+  suivant, et par la rédaction du SDS (section 1). Une section 5 greenfield ne décrit plus une org
+  inexistante comme celle du client.
+- **Coût** : le bloc fait environ 660 caractères, soit **≈ 290 jetons** pour une fiche complète en
+  greenfield (estimation à 2,3 caractères par jeton). Il est ajouté une fois par appel d'agent, et
+  plus si l'agent le répète dans chacun de ses appels LLM. Ordre de grandeur pour 100 appels :
+  29 000 jetons d'entrée, **≈ 0,06 $ sur Sonnet**. Non mesuré sur 198.
+
+### Non fait / limites
+
+- La **prose libre** du brief et de la description (« gérer tout le support dans Service Cloud »)
+  n'est pas réécrite : ce sont les mots du client. Seule la ligne structurée l'est. Les agents
+  reçoivent la consigne que la fiche prévaut.
+- Le « Secteur : Autre » vu en 198 vient aussi du brief. Il n'y a pas de colonne secteur à jour
+  pour le corriger (`grep -iE "sector|industry|edition"` sur `app/models/project.py` : aucune colonne).
+- L'édition cible vient du brief, pas d'une colonne : il n'y en a pas non plus. Si l'édition change
+  par demande de changement, le SDS ne le verra pas.
+
+---
+
+## Lot E — pause réelle sur le consentement Opus : analyse et plan (pas de code)
+
+**Décision prise seule : pas de code cette nuit.** La mission autorise ce choix (« sans code à moitié
+fait »). Deux raisons, détaillées plus bas :
+
+- une pause qui tient doit traverser **quatre délais imbriqués**, dont deux que j'ai moi-même posés
+  ou modifiés au lot C ;
+- deux paramètres relèvent de Sam : la durée d'attente, et ce qu'est une « relance ».
+
+Le code ci-dessous a été lu, pas exécuté.
+
+### Où le repli se décide aujourd'hui (lu)
+
+`LLMRouterService._appliquer_consentement_opus` (`llm_router_service.py`, vers la ligne 1573) :
+
+1. `verifier_pour_appel` répond `plafond`, c'est-à-dire « consommés + estimation de l'appel > accepté
+   + suppléments du fil ».
+2. Le routeur choisit aussitôt `repli_sans_consentement`, pose la marque `degraded`
+   (`opus_repli_sonnet`) et rend `avis_repli`.
+
+La carte du fil (`studio_consentement.lire_consommation`) s'allume à 80 % ou au plafond, et propose
+`2 × crédits par appel`. Ces crédits par appel sont ceux de l'écran de lancement, divisés par
+`APPELS_MARCUS_MAX`. Rien ne relie ce montant à l'estimation de l'appel **suivant réel**. Le module
+le dit lui-même : « la mise en pause … préparée et décrite, non branchée ».
+
+### Les quatre délais qu'une pause doit traverser (lus)
+
+| Couche | Valeur | Effet d'une pause de N minutes |
+|---|---|---|
+| Enveloppe d'agent `_delai_enveloppe` (orchestrateur) | 600 à 3 600 s, et Elena ≥ 1 200 s (lot C) | délai dépassé → le jeton d'annulation du lot C est annulé → l'appel en pause est refusé (`AppelAnnuleError`) → l'agent échoue |
+| `complete_sync` (appel depuis une boucle active) | `2 × délai du fournisseur le plus lent + 60`, soit ≥ 1 260 s | `future.result(timeout)` coupe l'attente |
+| Job ARQ `delai_tache("sds")` | 7 200 s en cloud | tout le SDS, pause comprise, doit tenir dedans |
+| Lots d'Elena en parallèle (lot C) | 3 threads | un lot en pause bloque un fil du pool ; les autres continuent sur Opus tant qu'ils tiennent dans le plafond, d'où le mélange de modèles constaté |
+
+### Plan précis (≈ une demi-journée avec ses preuves)
+
+1. **Module `app/services/pause_opus.py`** :
+   - `attendre_decision(db_factory, execution_id, user_id, besoin, delai_s, relance_s)` ;
+   - la fonction note l'id du dernier complément, puis interroge `opus_consent_complements` toutes
+     les `DH_OPUS_PAUSE_SONDAGE_S` (5 s par défaut) ;
+   - à chaque tour, elle appelle `annulation.verifier()` : une exécution annulée sort de la pause ;
+   - elle rend `supplement`, `bascule` ou `sans_reponse`.
+2. **Routeur** : sur le code `plafond`, et **seulement si un jeton d'annulation est posé** (c'est-à-dire
+   dans un agent lancé par l'orchestrateur, jamais dans la boucle du serveur), appeler la pause avant
+   le repli :
+   - réponse `supplement` → revérifier, puis servir Opus ;
+   - réponse `bascule` → repli actuel, avec le motif du client ;
+   - pas de réponse au délai → relance, puis nouvelle attente `relance_s` ;
+   - toujours pas de réponse → repli **avec le motif « sans réponse du client »**, sur la marque
+     `degraded` et dans le fil.
+
+   Hors agent (route HTTP, chat), le comportement actuel reste, et le journal le dit.
+3. **Montant proposé ≥ appel suivant** :
+   - le routeur écrit la demande en cours (estimation de l'appel, plafond, consommés) dans une marque
+     `pause_consentement_opus` sur l'exécution ;
+   - `lire_consommation` propose `max(2 × par_appel, consommés + estimation − plafond)` ;
+   - test : un appel estimé à 3 × par_appel donne une proposition qui le couvre.
+4. **Enveloppe suspendue pendant la pause** : le `Jeton` du lot C gagne un compteur `en_pause_s`, et
+   `_run_agent_interne` remplace `asyncio.wait_for(…, timeout)` par une boucle `asyncio.wait` dont
+   l'échéance recule de la durée de pause. Même principe pour `complete_sync`, ou bien la pause
+   n'est autorisée que hors boucle active (le cas des agents, qui appellent depuis leur thread).
+5. **Job ARQ** : la pause totale admise est bornée par
+   `delai_tache("sds") − durée déjà écoulée − marge`. Si elle ne tient pas, le repli est immédiat
+   et dit, jamais une coupure muette du job.
+6. **Elena en parallèle** : à la première pause, les lots non lancés attendent (même drapeau que
+   l'arrêt du lot C). Sinon les autres lots passent sur Opus puis Sonnet, et le modèle est encore
+   mélangé.
+7. **Preuves prévues** :
+   - test rouge sur l'actuel : au plafond, l'appel part sur Sonnet en moins d'une seconde ;
+   - verts :
+     - supplément écrit par une autre session pendant la pause → Opus servi ;
+     - bascule → Sonnet, motif client ;
+     - silence → relance tracée, puis Sonnet avec le motif « sans réponse » ;
+     - annulation pendant la pause → aucun appel ;
+     - enveloppe d'agent non dépassée par une pause plus longue qu'elle ;
+     - hors agent → comportement actuel inchangé (contrôle négatif) ;
+   - mutations sur chaque branche.
+
+### Ce que Sam doit fixer avant le code
+
+- **Durée d'attente et de relance** par défaut. Ma proposition : 15 min, puis 15 min. Une pause plus
+  longue occupe une place ARQ (`max_jobs = 10`) et rapproche le job de ses 7 200 s.
+- **Ce qu'est une « relance »** : un second message dans le fil seulement, ou aussi un e-mail ou une
+  notification ? Le code actuel n'a qu'un canal sûr : le fil.
+- **Exécution réellement en pause** (statut visible « en attente du client » dans la progression)
+  ou seulement l'appel ? Le plan ci-dessus met l'appel en pause et pose une marque lisible. Un vrai
+  statut toucherait la machine à états (24 états).

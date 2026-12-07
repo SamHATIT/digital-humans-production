@@ -5,6 +5,28 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-08 — Correctifs issus du test Vauclerc (exécution 198), session autonome
+
+Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
+`docs/missions/RAPPORT_CORRECTIFS_VAUCLERC.md`. Preuves : `docs/missions/preuves-correctifs-vauclerc/`.
+
+- **Lot A** (`3c7357f`) : JSON des livrables de Jordan, Aisha et Lucas analysé par une fonction commune
+  (`sortie_json.lire_sortie_json`), réparations sans perte seulement, sinon `SortieIllisibleError` nommée ; le
+  SDS lit les deux formes ; prompt de Jordan : `testing_strategy` et `release_schedule` obligatoires (12.7 / 12.8
+  étaient vides parce que jamais demandées).
+- **Lot B** (`5e8fb66`) : un extrait par expert (`extraits_experts`) ; au-delà de la limite, un résumé déclaré
+  remplace l'entrée, jamais une coupe ; volumes, reprise et risques ajoutés au contexte commun.
+- **Lot C** (`8ac5c86`) : jeton d'annulation vérifié par la barrière du routeur (aucun appel après délai ou
+  annulation) ; lots d'Elena en parallèle (3, `DH_ELENA_LOTS_CONCURRENCE`) et enveloppe proportionnelle ; expert
+  en échec dit dans le fil, la couverture et la section du SDS.
+- **Lot D** (`41ef808`) : fiche projet relue en base à chaque appel d'agent (`fiche_projet`) ; SDS : produit de
+  la fiche, section 5 « pas d'org existante » en greenfield ; `_load_existing_artifacts` trié par id, patchs
+  ignorés, conception/couverture/WBS par `version_en_vigueur` seule.
+- **Lot E** : non codé ; analyse et plan dans le rapport (pause du consentement Opus, quatre délais imbriqués,
+  paramètres à fixer par Sam).
+
+---
+
 ## 2026-12-07 — Mission WBS : passes par destinataire dans le WBS par lots (session autonome)
 
 Branche `wbs/passes-par-destinataire` (partie de `f160f72`), non poussée, non déployée. Rapport :
