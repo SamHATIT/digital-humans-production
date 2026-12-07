@@ -1,0 +1,481 @@
+{
+  "phases": [
+    {
+      "id": "JOR-P1",
+      "name": "Environments and Source Repository",
+      "tasks": [
+        {
+          "id": "JOR-001",
+          "name": "Provision Dev, Integration, UAT and Production Sandboxes",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "environments": ["dev", "integration", "UAT", "production"],
+            "org_type": "Sandbox",
+            "features": ["Agentforce", "Einstein Generative AI", "Omni-Channel", "Email-to-Case"],
+            "admin_user": "admin@digital-humans.sandbox.com",
+            "api_version": "v60.0"
+          },
+          "deliverables": ["Four sandboxes provisioned with Agentforce enabled", "Admin credentials shared with Raj, Diego, Zara, Elena, Aisha, Lucas"],
+          "validation_criteria": [
+            "DONE WHEN: All four sandboxes are accessible and Agentforce is enabled in each",
+            "VERIFIED BY: Login to each org and confirm Agentforce license and feature availability"
+          ],
+          "test_approach": "Manual login verification by Jordan"
+        },
+        {
+          "id": "JOR-002",
+          "name": "Initialize Git Repository and Branch Strategy",
+          "task_type": "setup_repository",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "repo_name": "digital-humans-support",
+            "branches": ["main", "develop", "feature/*", "release/*", "hotfix/*"],
+            "protection_rules": ["Require pull request reviews", "Require status checks", "Require branches to be up to date"],
+            "ci_cd_tool": "GitHub Actions",
+            "sfdx_version": "latest"
+          },
+          "deliverables": ["Git repository initialized with branch protection rules", "CI/CD pipeline configuration file committed"],
+          "validation_criteria": [
+            "DONE WHEN: Repository exists with main, develop, feature, release, and hotfix branches",
+            "VERIFIED BY: Git clone and branch list verification"
+          ],
+          "test_approach": "Git branch listing and protection rule verification"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P2",
+      "name": "CI/CD Pipeline and Deployment",
+      "tasks": [
+        {
+          "id": "JOR-003",
+          "name": "Configure CI/CD Pipeline for Digital Humans Support",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 2,
+          "dependencies": ["JOR-002"],
+          "priority": "P1",
+          "implementation_spec": {
+            "pipeline_tool": "GitHub Actions",
+            "stages": ["validate", "deploy_dev", "deploy_integration", "deploy_uat", "deploy_production"],
+            "trigger_events": ["push_to_develop", "pull_request_to_main", "release_tag"],
+            "sfdx_commands": ["sfdx force:source:validate", "sfdx force:source:deploy", "sfdx force:apex:test:run"],
+            "post_deploy_script": "scripts/post-deploy-anonymous-apex.cli",
+            "checklist_script": "scripts/deployment-checklist.md"
+          },
+          "deliverables": ["GitHub Actions workflow file with 5 stages", "Post-deployment Anonymous Apex script", "Deployment checklist markdown"],
+          "validation_criteria": [
+            "DONE WHEN: Pipeline triggers on push to develop and pull request to main",
+            "VERIFIED BY: Pipeline run logs show successful validation and deployment stages"
+          ],
+          "test_approach": "Trigger pipeline via test commit and verify stage execution"
+        },
+        {
+          "id": "JOR-004",
+          "name": "Prepare Deployment Package for Phase 1 Data Model",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-001", "TASK-002", "TASK-003", "TASK-004", "TASK-005", "TASK-006", "TASK-007", "TASK-008", "TASK-009", "TASK-010", "TASK-011", "TASK-012", "TASK-013", "TASK-014", "TASK-015", "TASK-016", "TASK-017", "TASK-018", "TASK-019", "TASK-020", "TASK-021", "TASK-022", "TASK-023", "TASK-024", "TASK-025", "TASK-026", "TASK-027", "TASK-028", "TASK-029", "TASK-030", "TASK-031", "TASK-136", "TASK-137", "TASK-138", "TASK-139", "TASK-140", "TASK-142", "TASK-143", "TASK-144"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "package_name": "phase-1-data-model",
+            "components": ["Global Value Sets", "Custom Objects", "Custom Fields", "Custom Metadata Types", "Platform Events"],
+            "deployment_order": ["Global Value Sets", "Custom Metadata Types", "Custom Objects", "Custom Fields", "Platform Events"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 1", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 1 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-005",
+          "name": "Execute Deployment of Phase 1 Data Model",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-004"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:data:soql:ql -q \"SELECT Id, DeveloperName FROM CustomObject\" -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 1", "Verification SOQL output", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 1 components deployed successfully to dev sandbox",
+            "VERIFIED BY: SOQL query returns expected schema and record counts"
+          ],
+          "test_approach": "SOQL query verification by Jordan"
+        },
+        {
+          "id": "JOR-006",
+          "name": "Validate Deployment of Phase 1 Data Model",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-005"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "validation_checklist": ["Global Value Sets deployed", "Custom Objects deployed", "Custom Fields deployed", "Custom Metadata Types deployed", "Platform Events deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 1 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 1 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        },
+        {
+          "id": "JOR-007",
+          "name": "Prepare Deployment Package for Phase 2 Business Logic",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-105", "TASK-106", "TASK-107", "TASK-108", "TASK-109", "TASK-110", "TASK-111", "TASK-112", "TASK-113", "TASK-114", "TASK-115", "TASK-116", "TASK-117", "TASK-118", "TASK-119", "TASK-123", "TASK-124", "TASK-133", "TASK-134", "TASK-135"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "package_name": "phase-2-business-logic",
+            "components": ["Apex Classes", "Apex Triggers", "GenAI Functions", "GenAI Plugins"],
+            "deployment_order": ["Apex Classes", "Apex Triggers", "GenAI Functions", "GenAI Plugins"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 2", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 2 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-008",
+          "name": "Execute Deployment of Phase 2 Business Logic",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-007"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:apex:test:run -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 2", "Apex test results", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 2 components deployed successfully to dev sandbox",
+            "VERIFIED BY: Apex tests pass with >80% coverage"
+          ],
+          "test_approach": "Apex test execution and coverage verification"
+        },
+        {
+          "id": "JOR-009",
+          "name": "Validate Deployment of Phase 2 Business Logic",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-008"],
+          "priority": "P1",
+          "target_build_phase": 2,
+          "implementation_spec": {
+            "validation_checklist": ["Apex Classes deployed", "Apex Triggers deployed", "GenAI Functions deployed", "GenAI Plugins deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 2 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 2 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        },
+        {
+          "id": "JOR-010",
+          "name": "Prepare Deployment Package for Phase 3 UI Components",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-043", "TASK-047", "TASK-048", "TASK-052", "TASK-055", "TASK-056", "TASK-146", "TASK-147", "TASK-148", "TASK-149", "TASK-150", "TASK-151", "TASK-152", "TASK-153", "TASK-154", "TASK-155", "TASK-156"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "package_name": "phase-3-ui-components",
+            "components": ["Lightning Web Components", "Lightning Pages", "Lightning Apps", "Custom Notification Types"],
+            "deployment_order": ["Lightning Web Components", "Lightning Pages", "Lightning Apps", "Custom Notification Types"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 3", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 3 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-011",
+          "name": "Execute Deployment of Phase 3 UI Components",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-010"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:source:list -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 3", "Verification output", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 3 components deployed successfully to dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory verification"
+        },
+        {
+          "id": "JOR-012",
+          "name": "Validate Deployment of Phase 3 UI Components",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-011"],
+          "priority": "P1",
+          "target_build_phase": 3,
+          "implementation_spec": {
+            "validation_checklist": ["Lightning Web Components deployed", "Lightning Pages deployed", "Lightning Apps deployed", "Custom Notification Types deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 3 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 3 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        },
+        {
+          "id": "JOR-013",
+          "name": "Prepare Deployment Package for Phase 4 Automation Flows",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-060", "TASK-061", "TASK-062", "TASK-063", "TASK-064", "TASK-065", "TASK-066", "TASK-067", "TASK-068", "TASK-069", "TASK-070", "TASK-071", "TASK-072", "TASK-073", "TASK-074", "TASK-076", "TASK-077", "TASK-078", "TASK-079", "TASK-080", "TASK-081", "TASK-082", "TASK-083", "TASK-088", "TASK-089", "TASK-090", "TASK-091", "TASK-092", "TASK-093", "TASK-094", "TASK-095", "TASK-096", "TASK-097", "TASK-098", "TASK-099", "TASK-120", "TASK-121", "TASK-122", "TASK-125", "TASK-126", "TASK-128", "TASK-129", "TASK-130"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "package_name": "phase-4-automation-flows",
+            "components": ["Record-Triggered Flows", "Screen Flows", "Scheduled Flows", "Platform Events", "Custom Metadata Types"],
+            "deployment_order": ["Custom Metadata Types", "Platform Events", "Record-Triggered Flows", "Screen Flows", "Scheduled Flows"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 4", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 4 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-014",
+          "name": "Execute Deployment of Phase 4 Automation Flows",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-013"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:source:list -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 4", "Verification output", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 4 components deployed successfully to dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory verification"
+        },
+        {
+          "id": "JOR-015",
+          "name": "Validate Deployment of Phase 4 Automation Flows",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-014"],
+          "priority": "P1",
+          "target_build_phase": 4,
+          "implementation_spec": {
+            "validation_checklist": ["Record-Triggered Flows deployed", "Screen Flows deployed", "Scheduled Flows deployed", "Platform Events deployed", "Custom Metadata Types deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 4 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 4 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        },
+        {
+          "id": "JOR-016",
+          "name": "Prepare Deployment Package for Phase 5 Security",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-032", "TASK-033", "TASK-034", "TASK-035", "TASK-036", "TASK-037", "TASK-038", "TASK-039", "TASK-040", "TASK-041", "TASK-042", "TASK-044", "TASK-045", "TASK-046", "TASK-050", "TASK-053", "TASK-054", "TASK-058", "TASK-075", "TASK-100", "TASK-101", "TASK-102", "TASK-127"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "package_name": "phase-5-security",
+            "components": ["Permission Sets", "Permission Set Groups", "Custom Permissions", "Profiles", "Roles", "Sharing Rules", "OWD Settings"],
+            "deployment_order": ["Profiles", "Roles", "Permission Sets", "Permission Set Groups", "Custom Permissions", "Sharing Rules", "OWD Settings"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 5", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 5 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-017",
+          "name": "Execute Deployment of Phase 5 Security",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-016"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:source:list -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 5", "Verification output", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 5 components deployed successfully to dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory verification"
+        },
+        {
+          "id": "JOR-018",
+          "name": "Validate Deployment of Phase 5 Security",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-017"],
+          "priority": "P1",
+          "target_build_phase": 5,
+          "implementation_spec": {
+            "validation_checklist": ["Permission Sets deployed", "Permission Set Groups deployed", "Custom Permissions deployed", "Profiles deployed", "Roles deployed", "Sharing Rules deployed", "OWD Settings deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 5 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 5 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        },
+        {
+          "id": "JOR-019",
+          "name": "Prepare Deployment Package for Phase 6 Data Migration",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["TASK-157", "TASK-158", "TASK-159", "TASK-160", "TASK-161", "TASK-162", "TASK-163", "TASK-164", "TASK-165", "TASK-166", "TASK-167", "TASK-168", "TASK-169", "TASK-170", "TASK-171", "TASK-172", "TASK-173", "TASK-174"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "package_name": "phase-6-data-migration",
+            "components": ["Reports", "Dashboards", "List Views", "Report Folders"],
+            "deployment_order": ["Report Folders", "Reports", "Dashboards", "List Views"],
+            "package_xml": "package.xml",
+            "destructive_changes": "none"
+          },
+          "deliverables": ["package.xml for Phase 6", "destructiveChanges.xml (empty)", "README with deployment order"],
+          "validation_criteria": [
+            "DONE WHEN: package.xml includes all Phase 6 components in correct order",
+            "VERIFIED BY: SFDX force:source:validate on package.xml passes without errors"
+          ],
+          "test_approach": "SFDX validate command execution"
+        },
+        {
+          "id": "JOR-020",
+          "name": "Execute Deployment of Phase 6 Data Migration",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-019"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "target_org": "dev",
+            "deployment_command": "sfdx force:source:deploy -p package.xml -u dev",
+            "rollback_plan": "sfdx force:source:deploy -p destructiveChanges.xml -u dev",
+            "verification_command": "sfdx force:source:list -u dev"
+          },
+          "deliverables": ["Deployment log for Phase 6", "Verification output", "Rollback confirmation if needed"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 6 components deployed successfully to dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory verification"
+        },
+        {
+          "id": "JOR-021",
+          "name": "Validate Deployment of Phase 6 Data Migration",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-020"],
+          "priority": "P1",
+          "target_build_phase": 6,
+          "implementation_spec": {
+            "validation_checklist": ["Reports deployed", "Dashboards deployed", "List Views deployed", "Report Folders deployed"],
+            "verification_command": "sfdx force:source:list -u dev",
+            "error_handling": "If any component missing, redeploy missing components only"
+          },
+          "deliverables": ["Phase 6 deployment validation report", "Component inventory list"],
+          "validation_criteria": [
+            "DONE WHEN: All Phase 6 components present in dev sandbox",
+            "VERIFIED BY: SFDX force:source:list output matches package.xml contents"
+          ],
+          "test_approach": "Component inventory comparison"
+        }
+      ]
+    }
+  ]
+}
+
+[82s finish=stop]

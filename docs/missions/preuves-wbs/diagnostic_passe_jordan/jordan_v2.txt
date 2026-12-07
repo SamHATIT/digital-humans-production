@@ -1,0 +1,250 @@
+{
+  "phases": [
+    {
+      "id": "JOR-P1",
+      "name": "Environments and Source Repository",
+      "tasks": [
+        {
+          "id": "JOR-001",
+          "name": "Provision Dev, Integration, UAT, and Production Sandboxes",
+          "task_type": "setup_environment",
+          "assigned_agent": "Jordan",
+          "effort_days": 2,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "environments": [
+              {
+                "name": "Dev Sandbox",
+                "purpose": "Developer scratch org and source deployment target",
+                "edition": "Enterprise",
+                "features": ["Agentforce", "Einstein Generative AI", "Omni-Channel"]
+              },
+              {
+                "name": "Integration Sandbox",
+                "purpose": "CI/CD integration and full build validation",
+                "edition": "Enterprise",
+                "features": ["Agentforce", "Einstein Generative AI", "Omni-Channel"]
+              },
+              {
+                "name": "UAT Sandbox",
+                "purpose": "User acceptance testing and client validation",
+                "edition": "Enterprise",
+                "features": ["Agentforce", "Einstein Generative AI", "Omni-Channel"]
+              },
+              {
+                "name": "Production Sandbox",
+                "purpose": "Production environment for client handover",
+                "edition": "Enterprise",
+                "features": ["Agentforce", "Einstein Generative AI", "Omni-Channel"]
+              }
+            ],
+            "provisioning_steps": [
+              "Request and provision four sandbox orgs via Salesforce support or self-service",
+              "Enable Agentforce, Einstein Generative AI, and Omni-Channel on each org",
+              "Configure org-wide email address support@digital-humans.fr on Production Sandbox",
+              "Verify API access and OAuth client configuration for each org",
+              "Document org IDs and URLs in deployment configuration"
+            ]
+          },
+          "deliverables": ["Four provisioned sandboxes with required features enabled", "Org credentials and URLs documented"],
+          "validation_criteria": [
+            "DONE WHEN: All four sandboxes are provisioned with Agentforce, Einstein Generative AI, and Omni-Channel enabled",
+            "VERIFIED BY: Log in to each org, verify feature enablement in Setup, and record org IDs"
+          ],
+          "test_approach": "Manual verification in each org"
+        },
+        {
+          "id": "JOR-002",
+          "name": "Initialize Git Repository and CI/CD Pipeline",
+          "task_type": "setup_repository",
+          "assigned_agent": "Jordan",
+          "effort_days": 2,
+          "dependencies": ["JOR-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "repository": {
+              "platform": "GitHub or GitLab",
+              "branch_strategy": "GitFlow with main, develop, and feature branches",
+              "initial_commit": "Empty repository with README and .gitignore"
+            },
+            "ci_cd_pipeline": {
+              "platform": "GitHub Actions or GitLab CI",
+              "stages": ["validate", "deploy_dev", "deploy_integration", "deploy_uat", "validate_production"],
+              "steps": [
+                {
+                  "stage": "validate",
+                  "actions": ["SFDX CLI version check", "force:source:deploy --checkonly to Dev Sandbox"]
+                },
+                {
+                  "stage": "deploy_dev",
+                  "actions": ["force:source:deploy to Dev Sandbox", "run Apex tests", "run Flow tests"]
+                },
+                {
+                  "stage": "deploy_integration",
+                  "actions": ["force:source:deploy to Integration Sandbox", "run integration tests"]
+                },
+                {
+                  "stage": "deploy_uat",
+                  "actions": ["force:source:deploy to UAT Sandbox", "run UAT smoke tests"]
+                },
+                {
+                  "stage": "validate_production",
+                  "actions": ["force:source:deploy --checkonly to Production Sandbox", "run post-deployment validation script"]
+                }
+              ]
+            },
+            "deployment_order": [
+              "Global Value Sets",
+              "Custom fields",
+              "Custom Metadata Types",
+              "Files and groups",
+              "Apex classes and triggers",
+              "Inactive Flows",
+              "Entitlement Processes",
+              "Prompt Templates",
+              "Agentforce Agent",
+              "Lightning Pages",
+              "Activation"
+            ]
+          },
+          "deliverables": ["Git repository initialized with branch strategy", "CI/CD pipeline configured with all stages", "Deployment order documented"],
+          "validation_criteria": [
+            "DONE WHEN: Repository is initialized, CI/CD pipeline runs successfully on push, and deployment order is documented",
+            "VERIFIED BY: Trigger a test pipeline run, verify all stages pass, and review deployment order documentation"
+          ],
+          "test_approach": "Manual pipeline trigger and verification"
+        }
+      ]
+    },
+    {
+      "id": "JOR-P2",
+      "name": "Build Phase 1 — Data Model Deployment",
+      "tasks": [
+        {
+          "id": "JOR-003",
+          "name": "Prepare Deployment Package for Data Model Components",
+          "task_type": "deploy_prepare",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-002"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "source_components": [
+              "TASK-001 Global Value Set DH_Offre",
+              "TASK-002 Global Value Set DH_Case_Category",
+              "TASK-003 Case record type DH_Support",
+              "TASK-004 Case custom fields for qualification and routing",
+              "TASK-005 Case custom fields for SLA tracking",
+              "TASK-006 Case custom fields for AI response lifecycle",
+              "TASK-007 Case custom fields for AI classification, summary, and agent state",
+              "TASK-008 Case custom fields for GDPR compliance",
+              "TASK-009 Custom object Case_Routing_Rule__c",
+              "TASK-010 Custom object AI_Send_Block_Log__c",
+              "TASK-011 Custom object AI_Guardrail_Violation__c",
+              "TASK-012 Custom object GDPR_Anonymization_Log__c",
+              "TASK-013 Platform event DH_Send_Block__e",
+              "TASK-014 Platform event DH_AI_Draft_Request__e",
+              "TASK-015 Custom Metadata Type Offer_SLA_Setting__mdt",
+              "TASK-016 Custom Metadata Type Offer_Priority__mdt",
+              "TASK-017 Custom Metadata Type Parametre_SLA__mdt",
+              "TASK-018 Custom Metadata Type Support_Queue_Setting__mdt",
+              "TASK-019 Custom Metadata Type AI_Guardrail_Rule__mdt",
+              "TASK-020 Custom Metadata Type Lead_Qualification_Settings__mdt",
+              "TASK-021 Contact custom field Preferred_Language__c",
+              "TASK-022 Account custom field Offre__c",
+              "TASK-023 Entitlement custom fields Offre__c and Is_Blocking_Entitlement__c",
+              "TASK-024 Custom object SLA_Breach__c",
+              "TASK-025 Custom object Case_Routing_Rule__c",
+              "TASK-026 Custom object SLA_Breach__c",
+              "TASK-027 Custom object AI_Send_Block_Log__c",
+              "TASK-028 Custom object AI_Guardrail_Violation__c",
+              "TASK-029 Custom object GDPR_Anonymization_Log__c",
+              "TASK-030 Custom Metadata Types Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt",
+              "TASK-031 Custom Metadata Types AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt",
+              "TASK-136 GenAiPlugin DH_Topic_Facturation",
+              "TASK-137 GenAiPlugin DH_Topic_Incident_Technique",
+              "TASK-138 GenAiPlugin DH_Topic_Question_Produit",
+              "TASK-139 GenAiPlugin DH_Topic_Demande_Commerciale",
+              "TASK-140 AiAuthoringBundle DH_Support_Agent",
+              "TASK-142 GenAiPromptTemplate DH_Case_Summary",
+              "TASK-143 GenAiPromptTemplate DH_Draft_Reply",
+              "TASK-144 GenAiPromptTemplate DH_Case_Classification"
+            ],
+            "package_manifest": "package.xml with all metadata types in deployment order",
+            "pre_deployment_checks": [
+              "Verify all source files are committed to Git",
+              "Verify no syntax errors in metadata XML",
+              "Verify Custom Metadata Type definitions are complete"
+            ]
+          },
+          "deliverables": ["Deployment package manifest for all data model components", "Pre-deployment validation checklist completed"],
+          "validation_criteria": [
+            "DONE WHEN: Package manifest includes all 37 data model components in correct order",
+            "VERIFIED BY: Review package.xml against component list, verify all files exist in repository"
+          ],
+          "test_approach": "Manual review of package manifest"
+        },
+        {
+          "id": "JOR-004",
+          "name": "Execute Deployment of Data Model Components to Dev Sandbox",
+          "task_type": "deploy_execute",
+          "assigned_agent": "Jordan",
+          "effort_days": 2,
+          "dependencies": ["JOR-003"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "deployment_command": "sfdx force:source:deploy --target-org dev-sandbox --checkonly",
+            "deployment_order": [
+              "Global Value Sets (DH_Offre, DH_Case_Category)",
+              "Case record type and custom fields",
+              "Custom objects (Case_Routing_Rule__c, AI_Send_Block_Log__c, AI_Guardrail_Violation__c, GDPR_Anonymization_Log__c, SLA_Breach__c)",
+              "Platform events (DH_Send_Block__e, DH_AI_Draft_Request__e)",
+              "Custom Metadata Types (Offer_SLA_Setting__mdt, Offer_Priority__mdt, Parametre_SLA__mdt, Support_Queue_Setting__mdt, AI_Guardrail_Rule__mdt, Lead_Qualification_Settings__mdt)",
+              "Contact and Account custom fields (Preferred_Language__c, Offre__c)",
+              "Entitlement custom fields (Offre__c, Is_Blocking_Entitlement__c)",
+              "GenAiPlugins and AiAuthoringBundle",
+              "GenAiPromptTemplates"
+            ],
+            "rollback_plan": "If deployment fails, revert to last known good commit and re-deploy"
+          },
+          "deliverables": ["Data model components deployed to Dev Sandbox", "Deployment logs captured"],
+          "validation_criteria": [
+            "DONE WHEN: All data model components deployed successfully to Dev Sandbox with no errors",
+            "VERIFIED BY: Run SOQL queries to verify objects and fields exist, check Custom Metadata Type records in Setup"
+          ],
+          "test_approach": "SOQL verification and Setup inspection"
+        },
+        {
+          "id": "JOR-005",
+          "name": "Validate Data Model Deployment on Dev Sandbox",
+          "task_type": "deploy_validate",
+          "assigned_agent": "Jordan",
+          "effort_days": 1,
+          "dependencies": ["JOR-004"],
+          "priority": "P1",
+          "target_build_phase": 1,
+          "implementation_spec": {
+            "validation_checklist": [
+              "Verify Case_Routing_Rule__c has all fields and indexes",
+              "Verify AI_Send_Block_Log__c has all fields and indexes",
+              "Verify AI_Guardrail_Violation__c has all fields and indexes",
+              "Verify GDPR_Anonymization_Log__c has all fields and indexes",
+              "Verify SLA_Breach__c has all fields and indexes",
+              "Verify Offer_SLA_Setting__mdt has 4 records (DH Free, DH Pro, DH Team, DH Enterprise)",
+              "Verify Offer_Priority__mdt has 4 records",
+              "Verify Parametre_SLA__mdt has 4 records",
+              "Verify Support_Queue_Setting__mdt has 6 records",
+              "Verify AI_Guardrail_Rule__mdt has initial records",
+              "Verify Lead_Qualification_Settings__mdt has 1 record",
+              "Verify Contact.Preferred_Language__c exists",
+              "Verify Account.Offre__c exists",
+              "Verify Entitlement.Offre__c and Entitlement.Is_Blocking_Entitlement__c exist",
+              "Verify GenAiPlugins and AiAuthoringBundle are deployed",
+              "Verify GenAiPromptTemplates are deployed"
+            ],
+            "validation_command": "sfdx force:data:soql:query --target-org dev-sandbox --
+
+[59s finish=length]

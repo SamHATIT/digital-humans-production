@@ -240,7 +240,7 @@ class FauxLLMPasses:
         return json.dumps({"phases": [{"id": "PHASE-01", "name": "x", "tasks": ts}]}), 100, 50, "faux", "faux", 0.0
 
     def _passe(self, prompt, bloc):
-        dest = re.search(r"- Recipient: (\w+)", prompt).group(1)
+        dest = re.search(re.escape(wp.MARQUEUR_PASSE) + r" \d+/\d+: (\w+)", prompt).group(1)
         if dest == "Jordan":
             ts = [_t("J-1", "setup_environment", dest), _t("J-2", "setup_repository", dest),
                   _t("J-3", "deploy_prepare", dest)]
@@ -366,3 +366,55 @@ def test_enveloppe_du_wbs_couvre_la_chaine_d_appels(monkeypatch):
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "design") == 1800
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "gap") == 1800
     assert PMOrchestratorServiceV2._delai_enveloppe("qa", "spec") == 1200
+
+
+# ── Rejeu du 07/12 : la passe Jordan a réécrit tout le WBS (64 000 jetons) ──
+
+def test_prompt_de_passe_annonce_un_mode_qui_remplace_la_mission(donnees):
+    wbs_lots = _wbs(_t("TASK-001", "dev_data_model", "Raj"))
+    passe = wp.plan_passes(donnees["conception"], wbs_lots)[0]
+    bloc = wp.bloc_passe(1, 7, passe, [])
+    assert "OVERRIDES THE MISSION" in bloc and "Do NOT produce a whole WBS" in bloc
+    assert "never an id starting with TASK-" in bloc and '"JOR-001"' in bloc
+    assert "NEVER REPRODUCE" in wp.bloc_commun(wbs_lots)
+
+
+def test_cause_hors_passe():
+    assert wp.cause_hors_passe(_wbs(_t("J1", "deploy_execute", "Jordan")), "Jordan") is None
+    cause = wp.cause_hors_passe(_wbs(_t("J1", "deploy_execute", "Jordan"), _t("TASK-001", "dev_data_model", "Raj")),
+                                "Jordan")
+    assert cause and "Raj" in cause
+
+
+class FauxLLMRecopie(FauxLLMPasses):
+    """La passe numéro `recopier` (rang global d'appel) recopie une tâche existante (Raj)."""
+
+    def __init__(self, recopier=(), **kw):
+        super().__init__(**kw)
+        self.recopier = set(recopier)
+
+    def __call__(self, prompt, *a, **k):
+        contenu, *reste = super().__call__(prompt, *a, **k)
+        if len(self.prompts) in self.recopier:
+            d = json.loads(contenu)
+            d["phases"][0]["tasks"].append(_t("TASK-001", "dev_data_model", "Raj", "Objet recopié"))
+            contenu = json.dumps(d)
+        return (contenu, *reste)
+
+
+def test_passe_qui_recopie_est_redemandee_une_fois(architecte, donnees, monkeypatch):
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMRecopie(recopier={n_lots + 1})
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert len(faux.prompts) == n_lots + n_passes + 1
+    assert "Raj" in faux.prompts[n_lots + 1] and "Jordan" in res["metadata"]["reprises"][0]["cause"]
+    assert all(str(t.get("name")) != "Objet recopié" for t in wp.taches(res["content"]))
+
+
+def test_passe_qui_recopie_deux_fois_arret_nomme(architecte, donnees, monkeypatch):
+    n_lots, _ = _passes_attendues(donnees)
+    faux = FauxLLMRecopie(recopier={n_lots + 1, n_lots + 2})
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert not res["success"] and "WbsIncompletError" in res["error"]
+    assert len(faux.prompts) == n_lots + 2, "aucune passe après l'arrêt"

@@ -1,0 +1,370 @@
+{
+  "artifact_id": "WBS-001",
+  "title": "Work Breakdown Structure",
+  "phases": [
+    {
+      "id": "PHASE-01",
+      "name": "Foundation — Data Model & Security",
+      "duration_weeks": 2,
+      "entry_criteria": "Scratch Org provisioned, SFDX project initialized",
+      "exit_criteria": "All objects deployed, SOQL queries return expected schema",
+      "tasks": [
+        {
+          "id": "TASK-001",
+          "name": "Create Global Value Set DH_Offre with four service levels",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-005-01", "UC-008-02", "UC-009-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "gvs_api_name": "DH_Offre",
+            "label": "Offre DH",
+            "values": ["DH Free", "DH Pro", "DH Team", "DH Enterprise", "DH Enterprise Bloquant"],
+            "default_value": "DH Free"
+          },
+          "deliverables": ["Global Value Set DH_Offre deployed with 5 values"],
+          "validation_criteria": [
+            "DONE WHEN: Global Value Set DH_Offre exists in Object Manager with 5 values",
+            "VERIFIED BY: SFDX force:source:retrieve, check GVS metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "TASK-002",
+          "name": "Create Global Value Set DH_Case_Category with five request categories",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-007-01", "UC-021-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "gvs_api_name": "DH_Case_Category",
+            "label": "Catégorie de requête",
+            "values": ["Facturation", "Incident Technique", "Question Produit", "Demande Commerciale", "Autre"],
+            "default_value": "Autre"
+          },
+          "deliverables": ["Global Value Set DH_Case_Category deployed with 5 values"],
+          "validation_criteria": [
+            "DONE WHEN: Global Value Set DH_Case_Category exists in Object Manager with 5 values",
+            "VERIFIED BY: SFDX force:source:retrieve, check GVS metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "TASK-003",
+          "name": "Create Case record type DH_Support with support process statuses",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-004-01", "UC-004-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "record_type_api_name": "DH_Support",
+            "label": "Support DH",
+            "statuses": ["New", "Qualification", "In Progress", "Waiting for Customer", "Resolved", "Closed"],
+            "default_status": "New"
+          },
+          "deliverables": ["Case record type DH_Support deployed with statuses"],
+          "validation_criteria": [
+            "DONE WHEN: Case record type DH_Support exists with defined statuses",
+            "VERIFIED BY: SFDX force:source:retrieve, check record type metadata"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "TASK-004",
+          "name": "Create Case custom fields for qualification and routing",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-004-01", "UC-005-01", "UC-008-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["TASK-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "fields": [
+              {"api_name": "Asg_Offre_Et_Langue__c", "type": "Text(255)", "required": false},
+              {"api_name": "Offre__c", "type": "Text(255)", "required": false},
+              {"api_name": "Case_Language__c", "type": "Text(255)", "required": false},
+              {"api_name": "Category__c", "type": "Picklist(DH_Case_Category)", "required": false},
+              {"api_name": "Routing_Priority__c", "type": "Number(2,0)", "required": false},
+              {"api_name": "Routing_Error__c", "type": "Checkbox", "required": false},
+              {"api_name": "Manually_Rerouted__c", "type": "Checkbox", "required": false},
+              {"api_name": "Contact_Match_Status__c", "type": "Picklist", "values": ["Matched", "Unmatched", "Manual"], "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "DH_Case_Record_Page - Qualification and Path section"
+          },
+          "deliverables": ["Case custom fields for qualification and routing deployed"],
+          "validation_criteria": [
+            "DONE WHEN: All 8 Case custom fields visible in Object Manager with correct types",
+            "VERIFIED BY: SFDX force:source:retrieve, check field metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-005",
+          "name": "Create Case custom fields for SLA tracking",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-009-02", "UC-010-01", "UC-011-01", "UC-012-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["TASK-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "fields": [
+              {"api_name": "First_Response_Date__c", "type": "DateTime", "required": false},
+              {"api_name": "First_Response_Time_Hours__c", "type": "Number(4,2)", "required": false},
+              {"api_name": "SLA_Met__c", "type": "Checkbox", "required": false},
+              {"api_name": "SLA_Warning_Sent__c", "type": "Checkbox", "required": false},
+              {"api_name": "SLA_Breached__c", "type": "Checkbox", "required": false},
+              {"api_name": "SLA_Breach_Date__c", "type": "DateTime", "required": false},
+              {"api_name": "Delay_Minutes__c", "type": "Number(4,0)", "required": false},
+              {"api_name": "BusinessHoursId__c", "type": "Text(18)", "required": false},
+              {"api_name": "EntitlementId__c", "type": "Text(18)", "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "DH_Case_Record_Page - SLA section"
+          },
+          "deliverables": ["Case custom fields for SLA tracking deployed"],
+          "validation_criteria": [
+            "DONE WHEN: All 9 Case custom fields for SLA tracking visible in Object Manager",
+            "VERIFIED BY: SFDX force:source:retrieve, check field metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-006",
+          "name": "Create Case custom fields for AI response lifecycle",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-015-01", "UC-016-01", "UC-020-01", "UC-023-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["TASK-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "fields": [
+              {"api_name": "AI_Draft_Status__c", "type": "Picklist", "values": ["Draft", "Pending Validation", "Validated", "Rejected", "Sent"], "required": false},
+              {"api_name": "AI_Has_Proposal__c", "type": "Checkbox", "required": false},
+              {"api_name": "AI_Response_Status__c", "type": "Picklist", "values": ["Pending", "In Progress", "Completed", "Error"], "required": false},
+              {"api_name": "AI_Response_Status_Date__c", "type": "DateTime", "required": false},
+              {"api_name": "AI_Rejection_Reason__c", "type": "TextArea(1000)", "required": false},
+              {"api_name": "AI_Draft_Regeneration_Count__c", "type": "Number(1,0)", "required": false},
+              {"api_name": "AI_Agent_Context__c", "type": "TextArea(1000)", "required": false},
+              {"api_name": "AI_Agent_Topic__c", "type": "Text(255)", "required": false},
+              {"api_name": "AI_Previous_Topic__c", "type": "Text(255)", "required": false},
+              {"api_name": "AI_Topic_Transition_Count__c", "type": "Number(1,0)", "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "DH_Case_Record_Page - AI Response section"
+          },
+          "deliverables": ["Case custom fields for AI response lifecycle deployed"],
+          "validation_criteria": [
+            "DONE WHEN: All 10 Case custom fields for AI response lifecycle visible in Object Manager",
+            "VERIFIED BY: SFDX force:source:retrieve, check field metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-007",
+          "name": "Create Case custom fields for AI classification, summary, and agent state",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-019-01", "UC-021-01", "UC-021-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["TASK-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "fields": [
+              {"api_name": "AI_Classification__c", "type": "Picklist", "values": ["Facturation", "Incident Technique", "Question Produit", "Demande Commerciale", "Autre"], "required": false},
+              {"api_name": "AI_Classification_Overridden__c", "type": "Checkbox", "required": false},
+              {"api_name": "AI_Classification_Overridden_Num__c", "type": "Number(1,0)", "required": false},
+              {"api_name": "AI_Summary__c", "type": "TextArea(4000)", "required": false},
+              {"api_name": "AI_Summary_Date__c", "type": "DateTime", "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "DH_Case_Record_Page - Classification IA section"
+          },
+          "deliverables": ["Case custom fields for AI classification and summary deployed"],
+          "validation_criteria": [
+            "DONE WHEN: All 5 Case custom fields for AI classification and summary visible in Object Manager",
+            "VERIFIED BY: SFDX force:source:retrieve, check field metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-008",
+          "name": "Create Case custom fields for GDPR compliance",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-026-01", "UC-026-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": ["TASK-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "fields": [
+              {"api_name": "Legal_Hold__c", "type": "Checkbox", "required": false},
+              {"api_name": "Anonymized__c", "type": "Checkbox", "required": false},
+              {"api_name": "Anonymization_Date__c", "type": "DateTime", "required": false}
+            ],
+            "indexes": [],
+            "page_layout": "DH_Case_Record_Page - GDPR section"
+          },
+          "deliverables": ["Case custom fields for GDPR compliance deployed"],
+          "validation_criteria": [
+            "DONE WHEN: All 3 Case custom fields for GDPR compliance visible in Object Manager",
+            "VERIFIED BY: SFDX force:source:retrieve, check field metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-009",
+          "name": "Create custom object Case_Routing_Rule__c with fields and indexes",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-79"],
+          "uc_refs": ["UC-007-01", "UC-008-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "label": "Case Routing Rule",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "Keyword__c", "type": "Text(255)", "required": true},
+              {"api_name": "Category__c", "type": "Picklist(DH_Case_Category)", "required": true},
+              {"api_name": "Priority_Order__c", "type": "Number(2,0)", "required": true},
+              {"api_name": "Applicable_Offer__c", "type": "Picklist(DH_Offre)", "required": false},
+              {"api_name": "Is_Active__c", "type": "Checkbox", "required": true},
+              {"api_name": "Description__c", "type": "TextArea(1000)", "required": false}
+            ],
+            "indexes": ["Keyword__c"],
+            "page_layout": "DH_Case_Routing_Rule_Record_Page"
+          },
+          "deliverables": ["Case_Routing_Rule__c object deployed with fields and indexes"],
+          "validation_criteria": [
+            "DONE WHEN: Case_Routing_Rule__c object exists in Object Manager with 6 fields and Keyword__c index",
+            "VERIFIED BY: SFDX force:source:retrieve, check object metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-010",
+          "name": "Create custom object AI_Send_Block_Log__c with fields and indexes",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Send_Block_Log__c",
+            "label": "AI Send Block Log",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "CaseId__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Blocked_Date__c", "type": "DateTime", "required": true},
+              {"api_name": "Blocked_By__c", "type": "Text(255)", "required": true},
+              {"api_name": "Reason__c", "type": "TextArea(1000)", "required": true},
+              {"api_name": "EmailMessageId__c", "type": "Text(18)", "required": false}
+            ],
+            "indexes": ["CaseId__c"],
+            "page_layout": "Default"
+          },
+          "deliverables": ["AI_Send_Block_Log__c object deployed with fields and indexes"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Send_Block_Log__c object exists in Object Manager with 5 fields and CaseId__c index",
+            "VERIFIED BY: SFDX force:source:retrieve, check object metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-011",
+          "name": "Create custom object AI_Guardrail_Violation__c with fields and indexes",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-017-03"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "AI_Guardrail_Violation__c",
+            "label": "AI Guardrail Violation",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "CaseId__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Violation_Type__c", "type": "Picklist", "values": ["Forbidden Commitment", "Refund", "Discount", "Delivery Date", "Email Declaration"], "required": true},
+              {"api_name": "Violation_Date__c", "type": "DateTime", "required": true},
+              {"api_name": "Proposed_Text__c", "type": "TextArea(4000)", "required": true},
+              {"api_name": "Resolved__c", "type": "Checkbox", "required": false}
+            ],
+            "indexes": ["CaseId__c"],
+            "page_layout": "DH_AI_Guardrail_Violation_Record_Page"
+          },
+          "deliverables": ["AI_Guardrail_Violation__c object deployed with fields and indexes"],
+          "validation_criteria": [
+            "DONE WHEN: AI_Guardrail_Violation__c object exists in Object Manager with 5 fields and CaseId__c index",
+            "VERIFIED BY: SFDX force:source:retrieve, check object metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-012",
+          "name": "Create custom object GDPR_Anonymization_Log__c with fields and indexes",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-026-01"],
+          "assigned_agent": "Raj",
+          "effort_days": 1,
+          "dependencies": [],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "GDPR_Anonymization_Log__c",
+            "label": "GDPR Anonymization Log",
+            "sharing_model": "Private",
+            "fields": [
+              {"api_name": "CaseId__c", "type": "Lookup(Case)", "required": true},
+              {"api_name": "Anonymization_Date__c", "type": "DateTime", "required": true},
+              {"api_name": "Records_Anonymized__c", "type": "Number(4,0)", "required": true},
+              {"api_name": "Status__c", "type": "Picklist", "values": ["Success", "Partial", "Failed"], "required": true},
+              {"api_name": "Notes__c", "type": "TextArea(1000)", "required": false}
+            ],
+            "indexes": ["CaseId__c"],
+            "page_layout": "Default"
+          },
+          "deliverables": ["GDPR_Anonymization_Log__c object deployed with fields and indexes"],
+          "validation_criteria": [
+            "DONE WHEN: GDPR_Anonymization_Log__c object exists in Object Manager with 5 fields and CaseId__c index",
+            "VERIFIED BY: SFDX force:source:retrieve, check object metadata XML"
+          ],
+          "test_approach": "Manual verification in Setup + SOQL"
+        },
+        {
+          "id": "TASK-013",
+          "name": "Create platform event DH_Send_Block__e with fields and publish behavior",
+          "task_type": "dev_data_model",
+          "gap_refs": [],
+          "uc_refs": ["UC-016-02"],
+          "assigned_agent": "Raj",
+          "effort_days": 1
+
+[59s finish=length]

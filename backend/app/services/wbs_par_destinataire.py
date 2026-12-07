@@ -273,42 +273,62 @@ def resume_taches(ts: Sequence[Dict[str, Any]]) -> str:
 
 
 def bloc_commun(wbs_lots: Dict[str, Any]) -> str:
-    """Partie commune à toutes les passes (avant MARQUEUR_CACHE) : phases et tâches des lots."""
+    """Partie commune à toutes les passes (avant MARQUEUR_CACHE) : phases et tâches des lots.
+
+    Rejeu du 07/12 (196, Bolt) : avec un résumé présenté comme simple « référence », la passe
+    Jordan a réécrit tout le WBS depuis TASK-001 et a été coupée à 64 000 jetons. Le résumé
+    est donc annoncé comme une liste de tâches EXISTANTES à ne jamais reproduire."""
     phases = "\n".join(f"{p.get('id')} | {p.get('name')}" for p in wbs_lots.get("phases") or []
                        if isinstance(p, dict))
     return "\n".join([
-        "## WBS ALREADY PRODUCED FOR THE DESIGN ELEMENTS (global ids, reference)",
+        "## EXISTING TASKS — ALREADY DONE, NEVER REPRODUCE THEM",
+        "The design elements already have ALL their tasks, listed below (global ids). They are NOT to "
+        "be written again: you only cite their ids in `dependencies`.",
         "Phases:", phases or "(none)", "",
         "Tasks (id | recipient | type | name):", resume_taches(taches(wbs_lots)),
+        "## END OF EXISTING TASKS",
     ])
 
 
 def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequence[Dict[str, Any]]) -> str:
     titre = passe["destinataire"] + (f" — {passe['sous_passe']}" if passe.get("sous_passe") else "")
+    dest, pre = passe["destinataire"], passe["prefixe"]
     lignes = [
         f"{MARQUEUR_PASSE} {numero}/{total}: {titre}",
-        "The WBS is produced in several calls; code assembles them. The design elements already have "
-        "their tasks (list above). This call produces the cross-cutting work of ONE recipient for the "
-        "WHOLE design.",
-        f"- Recipient: {passe['destinataire']} — every task has \"assigned_agent\": \"{passe['destinataire']}\".",
+        "PASS MODE — THIS OVERRIDES THE MISSION, GENERAL RULES 4/5/8/9/10 AND THE OUTPUT EXAMPLE ABOVE.",
+        "Do NOT produce a whole WBS. Do NOT rewrite any EXISTING TASK. Produce ONLY the NEW cross-cutting "
+        f"tasks of ONE recipient, {dest}, for the whole design.",
+        f"- Every task has \"assigned_agent\": \"{dest}\" and an id {pre}-001, {pre}-002, ... — never an "
+        "id starting with TASK-.",
         f"- Scope: {passe['perimetre']}.",
         f"- Expected task_type values: {', '.join(passe['types']) or 'any type of the TASK TYPES table that fits the scope'}.",
         f"- {passe['consigne']}",
-        "- Be EXHAUSTIVE within this scope — one task per real unit of work, nothing summarized. Do NOT "
-        "repeat a task already listed.",
-        f"- Output the WBS JSON schema above (`phases` with `tasks`), with phases of your own for this work. "
-        f"Task ids: {passe['prefixe']}-001, {passe['prefixe']}-002, ... `dependencies` may cite ids of this "
-        "call AND the global ids (TASK-NNN) of the tasks listed above.",
-        "- General rules 4, 5, 8, 9 and 10 (global counts and percentages) apply to the assembled WBS, not "
-        "to this call: ignore them here. Omit `resource_allocation` (computed by code).",
+        "- One task per real unit of work within this scope, nothing summarized; keep implementation_spec "
+        "concise (no copy of the design).",
+        "- `dependencies` may cite ids of this call AND the global ids (TASK-NNN) of the EXISTING TASKS.",
+        "- Omit `resource_allocation`, `milestones` and `critical_path` (computed by code).",
     ]
     if deja_passes:
-        lignes += ["", "Tasks already produced by the previous recipient passes (do not repeat them):",
+        lignes += ["", "Tasks already produced by the previous recipient passes (existing too — do not repeat):",
                    resume_taches(deja_passes)]
     lignes += ["", wbs_decoupe.MARQUEUR_ELEMENTS]
     lignes += [f"- `{n}` ({lib})" for lib, n in passe["elements"]] or ["(none: see the scope)"]
-    lignes += [wbs_decoupe.MARQUEUR_FIN]
+    lignes += [wbs_decoupe.MARQUEUR_FIN, "",
+               f"Output ONLY this JSON: {{\"phases\": [{{\"id\": \"{pre}-P1\", \"name\": \"...\", "
+               f"\"tasks\": [{{\"id\": \"{pre}-001\", \"assigned_agent\": \"{dest}\", ...}}]}}]}}"]
     return "\n".join(lignes)
+
+
+def cause_hors_passe(partie: Any, destinataire: str) -> Optional[str]:
+    """Pourquoi la réponse d'une passe n'est pas la sienne ; None si elle l'est. Une tâche
+    affectée à un autre destinataire (la passe a recopié des tâches existantes) rend la réponse
+    inutilisable : elle est redemandée une fois avec la cause, jamais filtrée en silence."""
+    autres = sorted({str(t.get("assigned_agent")) for t in taches(partie) if isinstance(partie, dict)
+                     and str(t.get("assigned_agent") or "").lower() != destinataire.lower()})
+    if autres:
+        return (f"la passe de {destinataire} contient des tâches affectées à {', '.join(autres)} "
+                "(tâches existantes recopiées ?) : seules les nouvelles tâches de ce destinataire sont attendues")
+    return None
 
 
 def bloc_complement_transverse(manque: Dict[str, List[str]]) -> str:

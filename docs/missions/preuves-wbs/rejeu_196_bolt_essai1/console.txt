@@ -1,0 +1,140 @@
+09:19:18 base jetable wbs_rejeu_cloud_sans_anthropic_1796635158 profil cloud
+2026-12-07 09:19:20,019 [WARNING] app.salesforce_config: [SalesforceConfig] No default Salesforce org configured (missing: org_alias, username, org_id, instance_url). Operations that need one will fail explicitly rather than fall back to another org. Set SF_ORG_ALIAS / SF_USERNAME / SF_ORG_ID / SF_INSTANCE_URL in backend/.env if a default org is wanted.
+/root/workspace/wt-wbs-passes/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+  from . import business_requirements, project_chat, sds_versions, change_requests
+2026-12-07 09:19:21,826 [INFO] app.main: Schema auto-creation skipped — AUTO_CREATE_SCHEMA non pose (DEBUG=True) : pas de create_all au boot. Le schema appartient a Alembic ('alembic upgrade head', lance par le deploiement). Poser AUTO_CREATE_SCHEMA=true pour une base jetable.
+2026-12-07 09:19:21,826 [CRITICAL] app.main: GARDE-FOU DE CHIFFREMENT INERTE. CREDENTIALS_ENCRYPTION_KEY est absente et DEBUG=True : config.validate_encryption_key ne l'exige qu'a DEBUG=False, il ne s'oppose donc a rien. Les credentials Salesforce et Git sont chiffres avec une cle DERIVEE de SECRET_KEY — le meme secret signe les JWT, et toute rotation de SECRET_KEY rend l'ensemble des credentials illisibles d'un coup.
+Sequence de sortie, l'ordre est imperatif (details dans docs/audit-20260821/BASCULE_DEBUG_FALSE.md) :
+  1. generer une cle Fernet ;
+  2. python scripts/rotate_encryption_key.py --old-secret-key-derived --new-key <cle> --apply ;
+  3. poser CREDENTIALS_ENCRYPTION_KEY dans backend/.env ;
+  4. redemarrer et verifier ;
+  5. alors seulement, DEBUG=False.
+09:19:23 model_pricing : lignes nemotron-lightning et nemotron-bolt des migrations 014/027
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 09:19:23,423 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 09:19:23,423 [WARNING] app.services.llm_router_service: ANTHROPIC_API_KEY not set, Anthropic disabled
+2026-12-07 09:19:23,424 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/root/workspace/wt-wbs-passes/backend/config/llm_routing.yaml
+2026-12-07 09:19:23,424 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 10 surcharges par agent, 6 par contexte.
+09:19:23 ROUTAGE marcus/wbs en profil cloud -> gpu_nemotron/nemotron | anthropic enregistré : False
+2026-12-07 09:19:23,518 [INFO] agents.roles.salesforce_solution_architect: [F1.1a] WBS en 9 lots de conception + passes par destinataire ; éléments à couvrir : {'flow': 21, 'apex': 15, 'modele_prompt': 3, 'lwc': 3, 'agentforce': 13}
+2026-12-07 09:19:23,539 [INFO] prompts.prompt_service: Loaded prompts for marcus_architect
+2026-12-07 09:19:23,539 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:19:23,607 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:19:23,642 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=1
+2026-12-07 09:23:15,803 [INFO] app.services.credit_service: [CreditService] settled reservation=1 user=2 credits=26 tokens=(32642,19291)
+2026-12-07 09:23:15,822 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:23:15,822 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #1 for marcus
+2026-12-07 09:23:15,866 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:23:15,891 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:23:15,893 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:23:15,907 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:23:15,944 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=2
+2026-12-07 09:26:51,356 [INFO] app.services.credit_service: [CreditService] settled reservation=2 user=2 credits=23 tokens=(16379,19094)
+2026-12-07 09:26:51,368 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:26:51,368 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #2 for marcus
+2026-12-07 09:26:51,392 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:26:51,421 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:26:51,423 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:26:51,450 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:26:51,479 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=3
+2026-12-07 09:36:54,891 [INFO] app.services.credit_service: [CreditService] settled reservation=3 user=2 credits=55 tokens=(21601,49711)
+2026-12-07 09:36:54,898 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:36:54,898 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #3 for marcus
+2026-12-07 09:36:54,919 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:36:54,950 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:36:54,951 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:36:54,966 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:36:54,984 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=4
+2026-12-07 09:39:42,061 [INFO] app.services.credit_service: [CreditService] settled reservation=4 user=2 credits=17 tokens=(15327,13313)
+2026-12-07 09:39:42,066 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:39:42,066 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #4 for marcus
+2026-12-07 09:39:42,078 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:39:42,088 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:39:42,089 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:39:42,104 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:39:42,116 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=5
+2026-12-07 09:41:25,508 [INFO] app.services.credit_service: [CreditService] settled reservation=5 user=2 credits=9 tokens=(6124,7204)
+2026-12-07 09:41:25,513 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:41:25,514 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #5 for marcus
+2026-12-07 09:41:25,520 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:41:25,525 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:41:25,525 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:41:25,535 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:41:25,548 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=6
+2026-12-07 09:43:01,652 [INFO] app.services.credit_service: [CreditService] settled reservation=6 user=2 credits=8 tokens=(6676,6184)
+2026-12-07 09:43:01,688 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:43:01,688 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #6 for marcus
+2026-12-07 09:43:01,724 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:43:01,738 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:43:01,739 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:43:01,764 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:43:01,804 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=7
+2026-12-07 09:44:45,473 [INFO] app.services.credit_service: [CreditService] settled reservation=7 user=2 credits=9 tokens=(7957,7362)
+2026-12-07 09:44:45,480 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:44:45,480 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #7 for marcus
+2026-12-07 09:44:45,488 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:44:45,494 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:44:45,494 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:44:45,506 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:44:45,521 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=8
+2026-12-07 09:46:13,806 [INFO] app.services.credit_service: [CreditService] settled reservation=8 user=2 credits=8 tokens=(6914,5995)
+2026-12-07 09:46:13,819 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:46:13,820 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #8 for marcus
+2026-12-07 09:46:13,834 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:46:13,840 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:46:13,841 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:46:13,853 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:46:13,870 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=9
+2026-12-07 09:49:23,469 [INFO] app.services.credit_service: [CreditService] settled reservation=9 user=2 credits=18 tokens=(12087,15524)
+2026-12-07 09:49:23,476 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:49:23,477 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+📝 [LLM Logger] Logged interaction #9 for marcus
+2026-12-07 09:49:23,486 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:49:23,498 [INFO] agents.roles.salesforce_solution_architect: JSON parsed successfully (via cleaner)
+2026-12-07 09:49:23,708 [INFO] agents.roles.salesforce_solution_architect: Calling Claude API (Architect tier)...
+2026-12-07 09:49:23,723 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=gpu_nemotron/nemotron
+2026-12-07 09:49:23,737 [INFO] app.services.credit_service: [CreditService] reserved user=2 model=nemotron-bolt credits=77 reservation=10
+2026-12-07 09:59:16,539 [INFO] app.services.credit_service: [CreditService] settled reservation=10 user=2 credits=69 tokens=(20598,64000)
+2026-12-07 09:59:16,540 [ERROR] app.services.troncature: [F1.1] Réponse tronquée à max_tokens=64000 (agent=architect, modèle=nemotron-bolt, stop_reason=length, execution=196) — transmission bloquée
+2026-12-07 09:59:16,549 [INFO] app.services.llm_service: [Budget] +$0.0000 (execution 196)
+2026-12-07 09:59:16,549 [INFO] agents.roles.salesforce_solution_architect: Using gpu_nemotron / nemotron-bolt (cost: $0.0000)
+❌ [LLM Logger] Failed to log: (psycopg2.errors.StringDataRightTruncation) value too long for type character varying(20)
+
+[SQL: INSERT INTO llm_interactions (execution_id, task_id, agent_id, agent_mode, prompt, rag_context, previous_feedback, response, parsed_files, tokens_input, tokens_output, model, provider, execution_time_seconds, success, error_message) VALUES (%(execution_id)s, %(task_id)s, %(agent_id)s, %(agent_mode)s, %(prompt)s, %(rag_context)s, %(previous_feedback)s, %(response)s, %(parsed_files)s, %(tokens_input)s, %(tokens_output)s, %(model)s, %(provider)s, %(execution_time_seconds)s, %(success)s, %(error_message)s) RETURNING llm_interactions.id, llm_interactions.created_at]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/20/9h9h)
+2026-12-07 09:59:16,557 [INFO] agents.roles.salesforce_solution_architect: LLM interaction logged
+2026-12-07 09:59:16,558 [ERROR] agents.roles.salesforce_solution_architect: SolutionArchitectAgent error in mode 'wbs': WBS : le lot passe_1_Jordan a atteint la limite de sortie ; les lots suivants ne sont pas appelés
+Traceback (most recent call last):
+  File "/root/workspace/wt-wbs-passes/backend/agents/roles/salesforce_solution_architect.py", line 615, in run
+    return self._execute(mode, input_data, execution_id, project_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-wbs-passes/backend/agents/roles/salesforce_solution_architect.py", line 633, in _execute
+    return self._executer_wbs_par_lots(input_data, execution_id, project_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-wbs-passes/backend/agents/roles/salesforce_solution_architect.py", line 866, in _executer_wbs_par_lots
+    partie = self._lot_wbs_lisible(
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-wbs-passes/backend/agents/roles/salesforce_solution_architect.py", line 749, in _lot_wbs_lisible
+    partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/workspace/wt-wbs-passes/backend/agents/roles/salesforce_solution_architect.py", line 784, in _appel_lot_wbs
+    raise troncature.SortieTronqueeError(
+app.services.troncature.SortieTronqueeError: WBS : le lot passe_1_Jordan a atteint la limite de sortie ; les lots suivants ne sont pas appelés
+09:59:16 WBS : ÉCHEC SortieTronqueeError: WBS : le lot passe_1_Jordan a atteint la limite de sortie ; les lots suivants ne sont pas appelés 2393.1 s troncatures 1
+09:59:16   troncature : {'agent_type': 'architect', 'execution_id': 196, 'provider': 'gpu_nemotron', 'model': 'nemotron-bolt', 'max_tokens': 64000, 'tokens_out': 64000, 'stop_reason': 'length'}
+09:59:16 COÛT TOTAL du rejeu : 0.0000 USD sur 9 appels ; sans execution_id : 0
+09:59:16 base jetable détruite wbs_rejeu_cloud_sans_anthropic_1796635158

@@ -742,12 +742,21 @@ class SolutionArchitectAgent(BaseAgent):
     # ------------------------------------------------------------------
     # F1.1(a) — WBS par lots de sections, contrôle de complétude par script
     # ------------------------------------------------------------------
-    def _lot_wbs_lisible(self, numero: str, prompt: str, execution_id: int, cumul: dict,
-                         reprises: list) -> dict:
-        """G2 (06/12) : un lot au JSON illisible est redemandé UNE fois, avec la cause ; au
-        second échec, arrêt nommé (WbsIncompletError). Décision de Sam : un nouvel essai, oui."""
-        partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
+    @staticmethod
+    def _cause_partie(partie: Any, destinataire: Optional[str]) -> Optional[str]:
         cause = wbs_decoupe.cause_illisible(partie)
+        if cause is None and destinataire:
+            cause = wbs_par_destinataire.cause_hors_passe(partie, destinataire)
+        return cause
+
+    def _lot_wbs_lisible(self, numero: str, prompt: str, execution_id: int, cumul: dict,
+                         reprises: list, destinataire: Optional[str] = None) -> dict:
+        """G2 (06/12) : un lot au JSON illisible est redemandé UNE fois, avec la cause ; au
+        second échec, arrêt nommé (WbsIncompletError). Décision de Sam : un nouvel essai, oui.
+        Mission WBS (07/12) : pour une passe (`destinataire`), une tâche d'un autre destinataire
+        rend aussi la réponse inutilisable (rejeu 196 : la passe Jordan recopiait le WBS)."""
+        partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
+        cause = self._cause_partie(partie, destinataire)
         if cause is None:
             return partie
         logger.warning(f"[G2] WBS lot {numero} illisible ({cause}) : redemandé une fois")
@@ -756,7 +765,7 @@ class SolutionArchitectAgent(BaseAgent):
                    f"Cause: {cause}\nAnswer again for the same elements, with ONE complete and valid "
                    f"JSON object (the WBS schema above, with `phases`), and nothing else.")
         partie = self._appel_lot_wbs(f"{numero}_reprise", reprise, execution_id, cumul)
-        cause2 = wbs_decoupe.cause_illisible(partie)
+        cause2 = self._cause_partie(partie, destinataire)
         if cause2 is not None:
             raise wbs_decoupe.WbsIncompletError(
                 f"lot {numero} illisible deux fois ({cause} ; puis {cause2}) : le WBS n'est pas assemblé")
@@ -866,7 +875,7 @@ class SolutionArchitectAgent(BaseAgent):
             partie = self._lot_wbs_lisible(
                 f"passe_{k}_{passe['destinataire']}",
                 self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
-                execution_id, cumul, reprises)
+                execution_id, cumul, reprises, destinataire=passe["destinataire"])
             parties.append(partie)
             wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
             n = sum(len(p.get("tasks") or []) for p in partie["phases"] if isinstance(p, dict))

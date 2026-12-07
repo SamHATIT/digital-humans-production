@@ -1,0 +1,101 @@
+[
+ {
+  "id": 1,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_1",
+  "execution_id": 196,
+  "tokens_input": 32642,
+  "tokens_output": 19291,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 2,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_2",
+  "execution_id": 196,
+  "tokens_input": 16379,
+  "tokens_output": 19094,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 3,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_3",
+  "execution_id": 196,
+  "tokens_input": 21601,
+  "tokens_output": 49711,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 4,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_4",
+  "execution_id": 196,
+  "tokens_input": 15327,
+  "tokens_output": 13313,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 5,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_5",
+  "execution_id": 196,
+  "tokens_input": 6124,
+  "tokens_output": 7204,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 6,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_6",
+  "execution_id": 196,
+  "tokens_input": 6676,
+  "tokens_output": 6184,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 7,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_7",
+  "execution_id": 196,
+  "tokens_input": 7957,
+  "tokens_output": 7362,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 8,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_8",
+  "execution_id": 196,
+  "tokens_input": 6914,
+  "tokens_output": 5995,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ },
+ {
+  "id": 9,
+  "agent_id": "marcus",
+  "agent_mode": "wbs_lot_9",
+  "execution_id": 196,
+  "tokens_input": 12087,
+  "tokens_output": 15524,
+  "model": "nemotron-bolt",
+  "success": true,
+  "error_message": null
+ }
+]

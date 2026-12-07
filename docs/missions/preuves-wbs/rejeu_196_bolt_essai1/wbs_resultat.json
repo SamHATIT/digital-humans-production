@@ -1,0 +1,4 @@
+{
+ "success": false,
+ "error": "SortieTronqueeError: WBS : le lot passe_1_Jordan a atteint la limite de sortie ; les lots suivants ne sont pas appelés"
+}
