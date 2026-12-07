@@ -185,7 +185,7 @@ Trois anciens tests ont été adaptés, sans baisser aucun seuil :
   - Plafond lu dans la config (`max_tokens` effectivement passé à 40 000 / 64 000), avec contrôle négatif paramétré sur 6 valeurs illisibles, plus un contrôle positif.
 - **Règle 2, un test vert pour une mauvaise raison** : `test_plafond_illisible_refuse_au_demarrage` passait **avant** le correctif. Le message « option inconnue » contenait lui aussi le mot `plafond_sortie`. J'ai resserré l'assertion (`\.plafond_sortie : `, le préfixe propre à la validation) et ajouté un contrôle positif ; le test est maintenant rouge sans le correctif.
 - **Mutations : 7/7 détectées** (`complement_reprise/mutations.txt`) : pas de reprise sur coupure, coupure acceptée, registre partagé, coupures non remontées, plafond en dur, validation absente, plafond absent deviné.
-- **Suites WBS + F1 + G2 + fusion : 128 passés** (`complement_reprise/suites_wbs_fusion.txt`). Suite complète : voir ci-dessous.
+- **Suites WBS + F1 + G2 + fusion : 128 passés** (`complement_reprise/suites_wbs_fusion.txt`). **Suite complète sur `ba08d46` : 1 949 passés, 2 échecs** (`complement_reprise/suite_complete_ba08d46.txt`). Ce sont les 2 mêmes échecs `test_f1_5_chat_ancre::test_interrupteur_active_meme_ancrage[sophie|marcus]` que sur la référence `d24b76f` (1 897 passés), donc aucune régression.
 - **Appel réel à Bolt** (`complement_reprise/sonde_coupure.py`, `sonde_coupure_bolt.txt`), routé `marcus/wbs` → `gpu_nemotron/nemotron`, Anthropic non enregistré.
   - Demande de 300 jetons : le routeur applique son plancher GPU de 2 000.
   - Résultat : **2 000 jetons de sortie, `stop_reason=length`, une entrée dans le registre de troncatures**, en 29 à 31 s.
