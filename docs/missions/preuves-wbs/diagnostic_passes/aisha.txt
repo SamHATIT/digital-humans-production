@@ -1,0 +1,314 @@
+{
+  "phases": [
+    {
+      "id": "AIS-P1",
+      "name": "Data Migration — Reference Data Loads",
+      "tasks": [
+        {
+          "id": "AIS-001",
+          "name": "Create technical account Digital·Humans – Référentiel SLA with 5 Entitlements",
+          "task_type": "setup_permissions",
+          "gap_refs": ["GAP-001-26"],
+          "uc_refs": ["UC-009-01", "UC-009-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-098", "TASK-023"],
+          "priority": "P1",
+          "implementation_spec": {
+            "account_name": "Digital·Humans – Référentiel SLA",
+            "account_fields": {
+              "Offre__c": "DH Enterprise",
+              "SlaProcess": "DH_SLA_Enterprise",
+              "BusinessHours": "Support Standard",
+              "StartDate": "2025-01-01",
+              "EndDate": null
+            },
+            "entitlements": [
+              {"name": "DH Free", "process": "DH_SLA_Free", "business_hours": "Support Standard"},
+              {"name": "DH Pro", "process": "DH_SLA_Pro", "business_hours": "Support Standard"},
+              {"name": "DH Team", "process": "DH_SLA_Team", "business_hours": "Support Standard"},
+              {"name": "DH Enterprise", "process": "DH_SLA_Enterprise", "business_hours": "Support Standard"},
+              {"name": "DH Enterprise Bloquant", "process": "DH_SLA_Enterprise_Bloquant", "business_hours": "Support 24/7"}
+            ],
+            "validation": "EntitlementProcess active, Offer__c aligned with Offer_SLA_Setting__mdt values, no EndDate"
+          },
+          "deliverables": ["Account record created", "5 Entitlements active and linked", "Entitlement processes DH_SLA_* configured"],
+          "validation_criteria": [
+            "DONE WHEN: Account 'Digital·Humans – Référentiel SLA' exists with 5 active Entitlements matching Offer_SLA_Setting__mdt",
+            "VERIFIED BY: SOQL query on Entitlement and EntitlementProcess records, confirm StartDate set and EndDate null"
+          ],
+          "test_approach": "SOQL verification in scratch org"
+        },
+        {
+          "id": "AIS-002",
+          "name": "Load Case routing rules and 6 Knowledge articles",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-79"],
+          "uc_refs": ["UC-007-01", "UC-008-01", "UC-013-01", "UC-014-01", "UC-027-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 3,
+          "dependencies": ["TASK-009", "TASK-015", "TASK-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "routing_rules": [
+              {"name": "Facturation", "keywords": ["facture", "factures", "facturation", "billing"], "category": "Support_Facturation", "priority": 10},
+              {"name": "Incident Technique", "keywords": ["incident", "panne", "erreur", "bug", "crash"], "category": "Support_Incident_Technique", "priority": 10},
+              {"name": "Question Produit", "keywords": ["question", "produit", "fonction", "comment"], "category": "Support_Question_Produit", "priority": 10},
+              {"name": "Demande Commerciale", "keywords": ["achat", "devis", "contrat", "licence", "commercial"], "category": "Support_Demande_Commerciale", "priority": 10},
+              {"name": "General", "keywords": ["autre", "divers", "general"], "category": "Support_General", "priority": 100}
+            ],
+            "knowledge_articles": [
+              {"title": "Comment ouvrir un ticket facturation", "language": "fr", "category": "Support_Facturation"},
+              {"title": "Dépannage incident technique", "language": "fr", "category": "Support_Incident_Technique"},
+              {"title": "Guide produit", "language": "fr", "category": "Support_Question_Produit"},
+              {"title": "Offres commerciales", "language": "fr", "category": "Support_Demande_Commerciale"},
+              {"title": "Support général", "language": "fr", "category": "Support_General"},
+              {"title": "Escalade", "language": "fr", "category": "Support_Escalade"}
+            ],
+            "validation": "Keywords lowercase, variants per rule, generic rules lower priority, articles published FR and en_US"
+          },
+          "deliverables": ["Case_Routing_Rule__c records loaded", "6 Knowledge articles published FR + en_US"],
+          "validation_criteria": [
+            "DONE WHEN: All routing rules and Knowledge articles loaded, articles published in both languages",
+            "VERIFIED BY: SOQL query on Case_Routing_Rule__c and KnowledgeArticle records, check language and publish status"
+          ],
+          "test_approach": "SOQL verification in scratch org"
+        },
+        {
+          "id": "AIS-003",
+          "name": "Create BusinessHours Support Standard and Support 24/7 with holidays",
+          "task_type": "setup_permissions",
+          "gap_refs": ["GAP-001-24"],
+          "uc_refs": ["UC-010-01", "UC-010-02", "UC-010-03"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-044"],
+          "priority": "P1",
+          "implementation_spec": {
+            "business_hours": [
+              {"name": "Support Standard", "timezone": "Europe/Paris", "hours": "09:00-18:00", "days": "Monday-Friday", "default": true},
+              {"name": "Support 24/7", "timezone": "Europe/Paris", "hours": "00:00-23:59", "days": "Monday-Sunday", "default": false}
+            ],
+            "holidays": [
+              {"name": "Jour de l'an", "date": "01-01", "recurring": true},
+              {"name": "Fête du travail", "date": "05-01", "recurring": true},
+              {"name": "Ascension", "date": "05-08", "recurring": true},
+              {"name": "Fête nationale", "date": "07-14", "recurring": true},
+              {"name": "Assomption", "date": "08-15", "recurring": true},
+              {"name": "Toussaint", "date": "11-01", "recurring": true},
+              {"name": "Armistice", "date": "11-11", "recurring": true},
+              {"name": "Noël", "date": "12-25", "recurring": true},
+              {"name": "Lundi de Pâques", "date": "mobile", "recurring": true},
+              {"name": "Lundi de Pentecôte", "date": "mobile", "recurring": true}
+            ],
+            "validation": "Holidays attached to Support Standard, mobile holidays require annual reminder task"
+          },
+          "deliverables": ["2 BusinessHours configured", "8 fixed + 2 mobile holidays attached to Support Standard"],
+          "validation_criteria": [
+            "DONE WHEN: BusinessHours Support Standard and Support 24/7 configured with correct hours/timezone, all holidays attached to Support Standard",
+            "VERIFIED BY: Check BusinessHours and Holiday records in Setup, verify timezone and hours"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-004",
+          "name": "Create Custom Notification Types for SLA alerts",
+          "task_type": "setup_permissions",
+          "gap_refs": ["GAP-001-30"],
+          "uc_refs": ["UC-011-01", "UC-012-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["TASK-047"],
+          "priority": "P2",
+          "implementation_spec": {
+            "notification_types": [
+              {"name": "SLA_Warning_Notification", "channels": ["desktop", "mobile"]},
+              {"name": "SLA_Breach_Notification", "channels": ["desktop", "mobile"]},
+              {"name": "DH_SLA_Alert", "channels": ["desktop", "mobile"], "unique": true}
+            ],
+            "validation": "Arbitrate between two conventions, retain one before build"
+          },
+          "deliverables": ["3 Custom Notification Types created"],
+          "validation_criteria": [
+            "DONE WHEN: Custom Notification Types SLA_Warning_Notification, SLA_Breach_Notification, DH_SLA_Alert created with desktop and mobile channels",
+            "VERIFIED BY: Check Custom Notification Type records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-005",
+          "name": "Create email templates and Email Alert for SLA warning",
+          "task_type": "setup_permissions",
+          "gap_refs": ["GAP-001-29"],
+          "uc_refs": ["UC-011-01", "UC-027-02", "UC-020-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-047"],
+          "priority": "P2",
+          "implementation_spec": {
+            "templates": [
+              {"name": "DH_Case_Reply_FR", "language": "fr", "signature": true},
+              {"name": "DH_Case_Reply_EN", "language": "en", "signature": true},
+              {"name": "DH_SLA_Warning_FR", "language": "fr", "signature": true}
+            ],
+            "email_alert": {"name": "Case.DH_SLA_Warning_80", "template": "DH_SLA_Warning_FR", "trigger": "SLA_Warning_Sent__c"},
+            "validation": "Template selected by Case_Language__c, signature included"
+          },
+          "deliverables": ["3 email templates created", "1 Email Alert configured"],
+          "validation_criteria": [
+            "DONE WHEN: Email templates DH_Case_Reply_FR, DH_Case_Reply_EN, DH_SLA_Warning_FR and Email Alert Case.DH_SLA_Warning_80 created",
+            "VERIFIED BY: Check Email Template and Email Alert records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-006",
+          "name": "Create Omni-Channel files, groups, routing configs, and presence statuses",
+          "task_type": "config_apps",
+          "gap_refs": ["GAP-001-27"],
+          "uc_refs": ["UC-006-01", "UC-007-02", "UC-012-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 3,
+          "dependencies": ["TASK-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "queues": [
+              {"name": "Support_Facturation", "capacity": 5},
+              {"name": "Support_Incident_Technique", "capacity": 5},
+              {"name": "Support_Question_Produit", "capacity": 5},
+              {"name": "Support_Demande_Commerciale", "capacity": 5},
+              {"name": "Support_General", "capacity": 5},
+              {"name": "Support_Escalade", "capacity": 5, "omni_channel": false}
+            ],
+            "groups": [
+              {"name": "Support_Team", "members": ["agents"]},
+              {"name": "Support_Managers", "members": ["managers"]}
+            ],
+            "routing": {"DH_Case_Routing": "queue-based", "escalate_priority": 1},
+            "presence": ["Available", "Busy", "Away", "Offline"],
+            "validation": "Support_Escalade excluded from Omni-Channel, routing by queue not by Routing_Priority__c"
+          },
+          "deliverables": ["6 queues configured", "2 groups created", "1 routing configuration", "4 presence statuses"],
+          "validation_criteria": [
+            "DONE WHEN: All 6 queues, 2 groups, routing configuration, and presence statuses configured in Omni-Channel",
+            "VERIFIED BY: Check Omni-Channel configuration in Setup, verify Support_Escalade excluded"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-007",
+          "name": "Create Case record types, page layouts, and Lightning pages",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-27", "GAP-001-79"],
+          "uc_refs": ["UC-001-01", "UC-004-01", "UC-006-01", "UC-013-01", "UC-014-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-003", "TASK-048"],
+          "priority": "P1",
+          "implementation_spec": {
+            "record_types": ["DH_Support", "DH_Sales"],
+            "page_layouts": [
+              {"name": "DH_Case_Record_Page", "sections": ["Qualification", "Path", "Files", "Knowledge", "SLA", "AI"]},
+              {"name": "DH_Case_Sales_Record_Page", "sections": ["Commercial", "Files", "Knowledge"]},
+              {"name": "DH_Case_Routing_Rule_Record_Page", "sections": ["Rule Details", "Keywords"]},
+              {"name": "DH_Knowledge_Record_Page", "sections": ["Article Content", "Language"]},
+              {"name": "DH_AI_Guardrail_Violation_Record_Page", "sections": ["Violation Details"]}
+            ],
+            "lightning_pages": ["DH_Support_Console", "DH_Support_Home", "DH_Sales_Console"],
+            "validation": "Page layouts include required sections, Lightning pages configured with navigation"
+          },
+          "deliverables": ["2 record types", "5 page layouts", "3 Lightning pages"],
+          "validation_criteria": [
+            "DONE WHEN: Record types, page layouts, and Lightning pages created with correct sections and navigation",
+            "VERIFIED BY: Check Record Type, Page Layout, and Lightning Page records in Setup"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-008",
+          "name": "Create reports and dashboards for SLA, routing, and AI adoption",
+          "task_type": "config_reports",
+          "gap_refs": ["GAP-001-81"],
+          "uc_refs": ["UC-024-01", "UC-024-02", "UC-024-03"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-157", "TASK-158"],
+          "priority": "P2",
+          "implementation_spec": {
+            "reports": [
+              {"name": "DH_Open_Cases_By_Queue_Offer", "object": "Case", "grouping": ["Queue", "Offer__c"]},
+              {"name": "DH_SLA_Performance_By_Offer", "object": "Case", "fields": ["First_Response_Time_Hours__c", "SLA_Met__c"]},
+              {"name": "DH_Cases_By_Category_30D", "object": "Case", "grouping": ["Category__c"], "filter": "Last 30 days"},
+              {"name": "DH_AI_Acceptance_Rate", "object": "Case", "fields": ["AI_Has_Proposal__c", "AI_Response_Status__c"]},
+              {"name": "DH_Routing_Accuracy", "object": "Case", "fields": ["Routing_Error__c", "Manually_Rerouted__c"]}
+            ],
+            "dashboards": ["DH_Support_Dashboard", "DH_AI_Compliance_Dashboard"],
+            "validation": "Reports include required fields and groupings, dashboards display key metrics"
+          },
+          "deliverables": ["5 reports created", "2 dashboards configured"],
+          "validation_criteria": [
+            "DONE WHEN: All reports and dashboards created with correct fields, groupings, and filters",
+            "VERIFIED BY: Check Report and Dashboard records in Setup, verify field mappings"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-009",
+          "name": "Create lists and views for case management",
+          "task_type": "config_layouts",
+          "gap_refs": ["GAP-001-27"],
+          "uc_refs": ["UC-006-01", "UC-007-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["TASK-048"],
+          "priority": "P2",
+          "implementation_spec": {
+            "list_views": [
+              {"name": "DH_Cases_To_Link", "object": "Case", "filter": "Contact_Match_Status__c = 'Unlinked'"},
+              {"name": "DH_Sales_Requests", "object": "Case", "filter": "Category__c = 'Demande commerciale'"},
+              {"name": "DH_AI_Pending_Validation", "object": "Case", "filter": "AI_Response_Status__c = 'Pending'"},
+              {"name": "DH_Escalated", "object": "Case", "filter": "SLA_Breached__c = true"}
+            ],
+            "validation": "List views include correct filters and fields"
+          },
+          "deliverables": ["4 list views created"],
+          "validation_criteria": [
+            "DONE WHEN: All 4 list views created with correct filters and fields",
+            "VERIFIED BY: Check List View records in Setup, verify filter criteria"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-010",
+          "name": "Create data quality and reconciliation checks for migration",
+          "task_type": "test_integration",
+          "gap_refs": ["GAP-001-79", "GAP-001-81"],
+          "uc_refs": ["UC-001-01", "UC-009-01", "UC-010-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-001", "AIS-002", "AIS-003"],
+          "priority": "P1",
+          "implementation_spec": {
+            "checks": [
+              {"name": "Account Offre__c alignment", "query": "SELECT Id, Offre__c FROM Account WHERE Name = 'Digital·Humans – Référentiel SLA'"},
+              {"name": "Entitlement count", "query": "SELECT COUNT() FROM Entitlement WHERE Parent.Account.Name = 'Digital·Humans – Référentiel SLA'"},
+              {"name": "BusinessHours default", "query": "SELECT Id, Name, Default FROM BusinessHours WHERE Name IN ('Support Standard', 'Support 24/7')"},
+              {"name": "Holiday count", "query": "SELECT COUNT() FROM Holiday WHERE BusinessHoursId = :SupportStandardId"},
+              {"name": "Routing rules count", "query": "SELECT COUNT() FROM Case_Routing_Rule__c"},
+              {"name": "Knowledge articles count", "query": "SELECT COUNT() FROM KnowledgeArticle WHERE Language = 'fr' OR Language = 'en_US'"}
+            ],
+            "validation": "All checks return expected counts and values"
+          },
+          "deliverables": ["6 data quality checks documented and executed"],
+          "validation_criteria": [
+            "DONE WHEN: All data quality checks executed and return expected results",
+            "VERIFIED BY: SOQL query results match expected counts and values"
+          ],
+          "test_approach": "SOQL verification in scratch org"
+        }
+      ]
+    }
+  ]
+}
+
+[75s finish=stop]

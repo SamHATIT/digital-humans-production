@@ -418,3 +418,29 @@ def test_passe_qui_recopie_deux_fois_arret_nomme(architecte, donnees, monkeypatc
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert not res["success"] and "WbsIncompletError" in res["error"]
     assert len(faux.prompts) == n_lots + 2, "aucune passe après l'arrêt"
+
+
+# ── Rejeu du 07/12 : les appels des passes n'étaient pas journalisés ───────
+
+def test_modes_journalises_tiennent_dans_la_colonne(architecte, donnees, monkeypatch):
+    """`llm_interactions.agent_mode` est un String(20). Rejeu 196 : « wbs_lot_passe_1_Jordan »
+    (22) → StringDataRightTruncation, interaction perdue (dont la réponse tronquée d'Aisha)."""
+    from app.models.llm_interaction import LLMInteraction
+    largeur = LLMInteraction.__table__.c.agent_mode.type.length
+    modes = []
+    monkeypatch.setattr(architecte, "_log_interaction", lambda **k: modes.append(k["mode"]))
+    n_lots, _ = _passes_attendues(donnees)
+    # recopie à la 1re passe (→ reprise) et manque transverse (→ complément) : tous les noms passent
+    faux = FauxLLMRecopie(recopier={n_lots + 1}, oublier={"doc_user"})
+    faux_illisible_lot1 = faux.__call__
+
+    def appel(prompt, *a, **k):
+        if len(faux.prompts) == 0:
+            faux.prompts.append(prompt)
+            return "{ illisible", 1, 1, "faux", "faux", 0.0
+        return faux_illisible_lot1(prompt, *a, **k)
+    res = _lancer(architecte, donnees, appel, monkeypatch)
+    assert res["success"], res.get("error")
+    assert any(m.endswith("_r") for m in modes) and len(modes) == len(set(modes))
+    trop_longs = [m for m in modes if len(m) > largeur]
+    assert not trop_longs, trop_longs

@@ -344,6 +344,10 @@ try:
         "FROM llm_interactions ORDER BY id")).fetchall()
     (sortie / "llm_interactions.json").write_text(json.dumps(
         [dict(r._mapping) for r in lignes], ensure_ascii=False, indent=1, default=str))
+    # Mission WBS : réponse brute de chaque appel (une troncature doit pouvoir se relire).
+    (sortie / "reponses").mkdir(exist_ok=True)
+    for r in db.execute(text("SELECT id, agent_mode, response FROM llm_interactions ORDER BY id")).fetchall():
+        (sortie / "reponses" / f"{r.id:03d}_{r.agent_mode}.txt").write_text(r.response or "", encoding="utf-8")
     c, n = cout_cumule()
     dire(f"COÛT TOTAL du rejeu : {c:.4f} USD sur {n} appels ; sans execution_id :",
          sum(1 for r in lignes if r.execution_id is None))

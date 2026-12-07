@@ -764,7 +764,9 @@ class SolutionArchitectAgent(BaseAgent):
         reprise = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER FOR THIS LOT WAS ILLISIBLE (unusable)\n"
                    f"Cause: {cause}\nAnswer again for the same elements, with ONE complete and valid "
                    f"JSON object (the WBS schema above, with `phases`), and nothing else.")
-        partie = self._appel_lot_wbs(f"{numero}_reprise", reprise, execution_id, cumul)
+        # Mode journalisé « wbs_lot_<numero>_r » : llm_interactions.agent_mode est un String(20)
+        # (« wbs_lot_complement_reprise » faisait 26 caractères et n'était pas journalisé).
+        partie = self._appel_lot_wbs(f"{numero}_r", reprise, execution_id, cumul)
         cause2 = self._cause_partie(partie, destinataire)
         if cause2 is not None:
             raise wbs_decoupe.WbsIncompletError(
@@ -873,7 +875,7 @@ class SolutionArchitectAgent(BaseAgent):
             deja = wbs_par_destinataire.taches(wbs)[len(wbs_par_destinataire.taches(wbs_lots)):]
             bloc = wbs_par_destinataire.bloc_passe(k, len(plan), passe, deja)
             partie = self._lot_wbs_lisible(
-                f"passe_{k}_{passe['destinataire']}",
+                f"p{k}",  # mode « wbs_lot_p<k> » (String(20)) ; le destinataire est dans le bilan
                 self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
                 execution_id, cumul, reprises, destinataire=passe["destinataire"])
             parties.append(partie)
@@ -892,7 +894,7 @@ class SolutionArchitectAgent(BaseAgent):
         if manque_t:
             logger.warning(f"[WBS] transverse incomplet : {manque_t} — appel de complément")
             partie_c = self._lot_wbs_lisible(
-                "complement_transverse",
+                "ct",  # mode « wbs_lot_ct » (String(20))
                 self._prompt_passe_wbs(transverse, constraints, conception,
                                        wbs_par_destinataire.bloc_commun(wbs),
                                        wbs_par_destinataire.bloc_complement_transverse(manque_t)),

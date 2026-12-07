@@ -1,0 +1,7 @@
+10:32:03 base jetable wbs_rejeu_cloud_sans_anthropic_1796639522 profil cloud
+10:32:10 model_pricing : lignes nemotron-lightning et nemotron-bolt des migrations 014/027
+10:32:10 ROUTAGE marcus/wbs en profil cloud -> gpu_nemotron/nemotron | anthropic enregistré : False
+11:21:25 WBS : ÉCHEC SortieTronqueeError: WBS : le lot passe_2_Aisha a atteint la limite de sortie ; les lots suivants ne sont pas appelés 2955.1 s troncatures 1
+11:21:25   troncature : {'agent_type': 'architect', 'execution_id': 196, 'provider': 'gpu_nemotron', 'model': 'nemotron-bolt', 'max_tokens': 64000, 'tokens_out': 64000, 'stop_reason': 'length'}
+11:21:25 COÛT TOTAL du rejeu : 0.0000 USD sur 10 appels ; sans execution_id : 0
+11:21:25 base jetable détruite wbs_rejeu_cloud_sans_anthropic_1796639522

@@ -13,6 +13,10 @@ lots, transverse = wp.separer_transverse(wd.decouper(conception, gap["gaps"]))
 plan = wp.plan_passes(conception, wbs_lots)
 a = SolutionArchitectAgent()
 k = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-p = a._prompt_passe_wbs(transverse, "", conception, wp.bloc_commun(wbs_lots), wp.bloc_passe(k, len(plan), plan[k-1], []))
+deja = []
+if len(sys.argv) > 2:
+    s = open(sys.argv[2]).read(); s = s[:s.rfind("\n[")]
+    ja = json.loads(s); deja = [dict(t, id=f"TASK-{200+i:03d}") for i, t in enumerate(t for p in ja["phases"] for t in p["tasks"])]
+p = a._prompt_passe_wbs(transverse, "", conception, wp.bloc_commun(wbs_lots), wp.bloc_passe(k, len(plan), plan[k-1], deja))
 open(f'/tmp/wbsp/diag/prompt_{k}.txt', 'w').write(p.replace("\n<<<DH_CACHE_BREAK>>>\n", "\n"))
 print(len(p), plan[k-1]['destinataire'], [e[1][:60] for e in plan[k-1]['elements']])

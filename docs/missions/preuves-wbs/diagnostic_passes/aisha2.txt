@@ -1,0 +1,289 @@
+{
+  "phases": [
+    {
+      "id": "AIS-P1",
+      "name": "Data Migration — Reference Data and Configuration Loads",
+      "tasks": [
+        {
+          "id": "AIS-001",
+          "name": "Create technical account Digital·Humans – Référentiel SLA with 5 Entitlements",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-26"],
+          "uc_refs": ["UC-009-01", "UC-009-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-023"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Account",
+            "record_name": "Digital·Humans – Référentiel SLA",
+            "fields": [
+              {"api_name": "Offre__c", "type": "Text", "required": true},
+              {"api_name": "SlaProcess", "type": "Text", "required": true},
+              {"api_name": "BusinessHours", "type": "Text", "required": true},
+              {"api_name": "StartDate", "type": "Date", "required": true}
+            ],
+            "entitlements": [
+              {"name": "DH Free", "offer": "Free", "sla_process": "Standard", "business_hours": "Support Standard"},
+              {"name": "DH Pro", "offer": "Pro", "sla_process": "Standard", "business_hours": "Support Standard"},
+              {"name": "DH Team", "offer": "Team", "sla_process": "Standard", "business_hours": "Support Standard"},
+              {"name": "DH Enterprise", "offer": "Enterprise", "sla_process": "Standard", "business_hours": "Support Standard"},
+              {"name": "DH Enterprise Bloquant", "offer": "Enterprise Bloquant", "sla_process": "Standard", "business_hours": "Support 24/7"}
+            ],
+            "end_date": null,
+            "validation": "Verify alignment with Offer_SLA_Setting__mdt names"
+          },
+          "deliverables": ["Technical account created", "5 Entitlements active", "Alignment verified against Offer_SLA_Setting__mdt"],
+          "validation_criteria": [
+            "DONE WHEN: Account Digital·Humans – Référentiel SLA exists with 5 Entitlements and correct Offer__c, SlaProcess, BusinessHours, StartDate values",
+            "VERIFIED BY: SOQL query on Account and Entitlement records, compare with Offer_SLA_Setting__mdt metadata"
+          ],
+          "test_approach": "SOQL verification in sandbox"
+        },
+        {
+          "id": "AIS-002",
+          "name": "Create Case routing rules with keywords and offer-specific rules",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-79"],
+          "uc_refs": ["UC-007-01", "UC-008-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 3,
+          "dependencies": ["TASK-009", "TASK-019"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case_Routing_Rule__c",
+            "records": [
+              {"keywords": ["facture", "facturation", "billing"], "category": "Support_Facturation", "priority": 1},
+              {"keywords": ["incident", "panne", "technique", "error"], "category": "Support_Incident_Technique", "priority": 1},
+              {"keywords": ["question", "produit", "feature", "how to"], "category": "Support_Question_Produit", "priority": 1},
+              {"keywords": ["commerciale", "vente", "offre", "sales"], "category": "Support_Demande_Commerciale", "priority": 1},
+              {"keywords": ["autre", "divers", "general"], "category": "Support_General", "priority": 100}
+            ],
+            "keywords_case": "lowercase",
+            "multiple_variants_per_rule": true,
+            "generic_and_specific_by_offer": true
+          },
+          "deliverables": ["Initial set of Case_Routing_Rule__c records loaded", "Keywords in lowercase with variants", "Generic and offer-specific rules"],
+          "validation_criteria": [
+            "DONE WHEN: Case_Routing_Rule__c records loaded with keywords, categories, and priority order",
+            "VERIFIED BY: SOQL query to count records and verify keyword variants"
+          ],
+          "test_approach": "SOQL verification in sandbox"
+        },
+        {
+          "id": "AIS-003",
+          "name": "Create 6 priority Knowledge articles published in FR with en_US translation",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-79"],
+          "uc_refs": ["UC-013-01", "UC-027-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 3,
+          "dependencies": ["TASK-010", "TASK-015"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Knowledge",
+            "articles": [
+              {"title": "Comment payer ma facture", "category": "Support_Facturation", "language": "fr"},
+              {"title": "Comment résoudre un incident technique", "category": "Support_Incident_Technique", "language": "fr"},
+              {"title": "Comment utiliser une fonctionnalité", "category": "Support_Question_Produit", "language": "fr"},
+              {"title": "Comment demander une offre commerciale", "category": "Support_Demande_Commerciale", "language": "fr"},
+              {"title": "Questions générales sur le support", "category": "Support_General", "language": "fr"},
+              {"title": "Comment escalader un cas", "category": "Support_Escalade", "language": "fr"}
+            ],
+            "translation": "en_US for all 6 articles",
+            "status": "Published"
+          },
+          "deliverables": ["6 Knowledge articles published in FR", "en_US translations for all articles"],
+          "validation_criteria": [
+            "DONE WHEN: 6 Knowledge articles published in FR with en_US translations",
+            "VERIFIED BY: Knowledge article list in Setup, verify language and status"
+          ],
+          "test_approach": "Manual verification in Knowledge setup"
+        },
+        {
+          "id": "AIS-004",
+          "name": "Create BusinessHours Support Standard and Support 24/7",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-24"],
+          "uc_refs": ["UC-010-01", "UC-010-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-005"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "BusinessHours",
+            "records": [
+              {"name": "Support Standard", "timezone": "Europe/Paris", "hours": "Monday-Friday 09:00-18:00", "is_default": true},
+              {"name": "Support 24/7", "timezone": "Europe/Paris", "hours": "24/7", "is_default": false}
+            ]
+          },
+          "deliverables": ["BusinessHours Support Standard and Support 24/7 configured"],
+          "validation_criteria": [
+            "DONE WHEN: BusinessHours Support Standard (lun-ven 09h-18h, Europe/Paris, default) and Support 24/7 created",
+            "VERIFIED BY: BusinessHours setup page verification"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-005",
+          "name": "Create fixed and mobile holidays for Support Standard",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-24"],
+          "uc_refs": ["UC-010-03"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-004"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Holiday",
+            "business_hours": "Support Standard",
+            "fixed_holidays": ["1er janv.", "1er mai", "8 mai", "14 juil.", "15 août", "1er nov.", "11 nov.", "25 déc."],
+            "mobile_holidays": ["lundi de Pâques", "Ascension", "lundi de Pentecôte"],
+            "annual_entry_task": "Reminder task for responsible person to enter mobile holidays annually"
+          },
+          "deliverables": ["Fixed and mobile holidays configured for Support Standard", "Annual reminder task created"],
+          "validation_criteria": [
+            "DONE WHEN: All fixed and mobile holidays configured for Support Standard",
+            "VERIFIED BY: Holiday setup page verification for Support Standard business hours"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-006",
+          "name": "Create Case queues and Omni-Channel routing configurations",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-27"],
+          "uc_refs": ["UC-006-01", "UC-007-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 3,
+          "dependencies": ["TASK-043"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "Case",
+            "queues": [
+              {"name": "Support_Facturation", "capacity": 5},
+              {"name": "Support_Incident_Technique", "capacity": 5},
+              {"name": "Support_Question_Produit", "capacity": 5},
+              {"name": "Support_Demande_Commerciale", "capacity": 5},
+              {"name": "Support_General", "capacity": 5},
+              {"name": "Support_Escalade", "capacity": 5, "omni_channel": false}
+            ],
+            "members": ["Support_Team", "Support_Managers"],
+            "routing_config": "DH_Case_Routing",
+            "supervisor": "Omni-Channel Supervisor"
+          },
+          "deliverables": ["6 Case queues created", "Omni-Channel routing configured", "Support_Escalade excluded from Omni-Channel"],
+          "validation_criteria": [
+            "DONE WHEN: 6 Case queues created with Omni-Channel routing, Support_Escalade excluded",
+            "VERIFIED BY: Omni-Channel setup verification"
+          ],
+          "test_approach": "Manual verification in Omni-Channel setup"
+        },
+        {
+          "id": "AIS-007",
+          "name": "Create email templates and Email Alert for SLA warnings",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-29"],
+          "uc_refs": ["UC-011-01", "UC-027-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["TASK-047"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "EmailTemplate",
+            "templates": [
+              {"name": "DH_Case_Reply_FR", "language": "FR"},
+              {"name": "DH_Case_Reply_EN", "language": "EN"},
+              {"name": "DH_SLA_Warning_FR", "language": "FR", "alert": "DH_SLA_Warning_80"}
+            ],
+            "email_alert": "DH_SLA_Warning_80",
+            "signature": "Included in all templates"
+          },
+          "deliverables": ["3 email templates created", "Email Alert DH_SLA_Warning_80 configured"],
+          "validation_criteria": [
+            "DONE WHEN: Email templates DH_Case_Reply_FR, DH_Case_Reply_EN, DH_SLA_Warning_FR created with signature",
+            "VERIFIED BY: Email template setup verification"
+          ],
+          "test_approach": "Manual verification in Email template setup"
+        },
+        {
+          "id": "AIS-008",
+          "name": "Create Custom Notification Types for SLA alerts",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-30"],
+          "uc_refs": ["UC-011-01", "UC-012-01"],
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["TASK-047"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "CustomNotificationType",
+            "types": [
+              {"name": "SLA_Warning_Notification", "channels": ["desktop", "mobile"]},
+              {"name": "SLA_Breach_Notification", "channels": ["desktop", "mobile"]},
+              {"name": "DH_SLA_Alert", "type": "unique", "used_by": "automation flows"}
+            ]
+          },
+          "deliverables": ["3 Custom Notification Types created"],
+          "validation_criteria": [
+            "DONE WHEN: CustomNotificationType SLA_Warning_Notification, SLA_Breach_Notification, DH_SLA_Alert created",
+            "VERIFIED BY: Custom Notification Type setup verification"
+          ],
+          "test_approach": "Manual verification in Setup"
+        },
+        {
+          "id": "AIS-009",
+          "name": "Create Entitlement processes DH_SLA_Free, Pro, Team, Enterprise",
+          "task_type": "dev_data_model",
+          "gap_refs": ["GAP-001-26"],
+          "uc_refs": ["UC-009-02"],
+          "assigned_agent": "Aisha",
+          "effort_days": 2,
+          "dependencies": ["AIS-001"],
+          "priority": "P1",
+          "implementation_spec": {
+            "object_api_name": "EntitlementProcess",
+            "processes": [
+              {"name": "DH_SLA_Free", "milestone": "Première réponse"},
+              {"name": "DH_SLA_Pro", "milestone": "Première réponse"},
+              {"name": "DH_SLA_Team", "milestone": "Première réponse"},
+              {"name": "DH_SLA_Enterprise", "milestone": "Première réponse"}
+            ],
+            "milestone_type": "Première réponse",
+            "component": "Milestones on DH_Case_Record_Page"
+          },
+          "deliverables": ["4 Entitlement processes created with Première réponse milestone"],
+          "validation_criteria": [
+            "DONE WHEN: Entitlement processes DH_SLA_Free, DH_SLA_Pro, DH_SLA_Team, DH_SLA_Enterprise created",
+            "VERIFIED BY: Entitlement Processes setup verification"
+          ],
+          "test_approach": "Manual verification in Entitlement Processes setup"
+        },
+        {
+          "id": "AIS-010",
+          "name": "Create annual holiday update procedure and reminder task",
+          "task_type": "doc_training",
+          "gap_refs": ["GAP-001-24"],
+          "uc_refs": ["UC-010-03"],
+          "assigned_agent": "Aisha",
+          "effort_days": 1,
+          "dependencies": ["AIS-005"],
+          "priority": "P2",
+          "implementation_spec": {
+            "document": "Annual mobile holiday update procedure",
+            "reminder": "Recurring task for responsible person",
+            "content": "Procedure to enter mobile holidays (lundi de Pâques, Ascension, lundi de Pentecôte) annually"
+          },
+          "deliverables": ["Annual holiday update procedure documented", "Reminder task created"],
+          "validation_criteria": [
+            "DONE WHEN: Annual holiday update procedure documented and reminder task assigned",
+            "VERIFIED BY: Documentation review and task verification"
+          ],
+          "test_approach": "Document review"
+        }
+      ]
+    }
+  ]
+}
+
+[50s finish=stop]
