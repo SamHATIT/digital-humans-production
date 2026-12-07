@@ -344,3 +344,25 @@ def test_modes_morts_retires():
     from agents.roles.salesforce_solution_architect import SolutionArchitectAgent
     assert "wbs_squelette" not in SolutionArchitectAgent.VALID_MODES
     assert "wbs_lot" not in SolutionArchitectAgent.VALID_MODES
+
+
+# ── Enveloppe asyncio de l'orchestrateur autour du WBS ─────────────────────
+
+def test_enveloppe_du_wbs_couvre_la_chaine_d_appels(monkeypatch):
+    """Mesuré le 07/12 : `_delai_enveloppe("architect", "wbs")` = 2 520 s (transport Bolt 2 400 +
+    120) pour TOUT le WBS, alors que le WBS est une chaîne d'appels (9 lots + 7 passes sur 196,
+    chacun borné par le transport). G2 tenait (1 818 s) ; avec les passes, le WBS serait coupé.
+    L'enveloppe du WBS est donc celle du job (délai de la tâche « architecture » du profil)."""
+    from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
+    from app.workers.job_timeout import delai_tache
+    monkeypatch.setenv("DH_DEPLOYMENT_PROFILE", "cloud")
+    monkeypatch.delenv("DH_JOB_TIMEOUT_ARCHITECTURE_SECONDS", raising=False)
+    monkeypatch.delenv("DH_JOB_TIMEOUT_SECONDS", raising=False)
+    import app.services.llm_router_service as lrs
+    monkeypatch.setattr(lrs, "_router_instance", None, raising=False)
+    assert delai_tache("architecture") == 7200
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") == 7200
+    # Contrôle négatif : les autres modes de l'architecte et les autres agents ne changent pas.
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "design") == 1800
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "gap") == 1800
+    assert PMOrchestratorServiceV2._delai_enveloppe("qa", "spec") == 1200

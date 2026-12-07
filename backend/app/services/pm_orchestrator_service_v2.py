@@ -2351,6 +2351,13 @@ class PMOrchestratorServiceV2:
                 timeout_seconds = transport_s + 120
         except Exception as e:
             logger.warning(f"[AGENT-TIMEOUT-002] transport timeout lookup failed: {e}")
+        # Mission WBS (07/12) : le WBS n'est pas UN appel mais une chaîne (lots de conception puis
+        # passes par destinataire : 16 appels sur 196), chacun déjà borné par le délai de transport
+        # et par la détection de troncature. Une enveloppe d'un seul appel (2 520 s mesurés) le
+        # coupait ; la seule borne au-dessus de la chaîne est celle du job (tâche « architecture »).
+        if agent_id == "architect" and mode == "wbs":
+            from app.workers.job_timeout import delai_tache
+            timeout_seconds = max(timeout_seconds, delai_tache("architecture"))
         return timeout_seconds
 
     async def _run_agent(

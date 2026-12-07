@@ -419,7 +419,9 @@ def test_enveloppe_du_wbs_sur_bolt_couvre_la_duree_mesuree(monkeypatch):
     import app.services.llm_router_service as lrs
     monkeypatch.setattr(lrs, "_router_instance", None, raising=False)
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") >= 1818
-    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") == 2400 + 120
+    # Mission WBS (07/12) : le WBS est une chaîne d'appels ; son enveloppe est celle du job
+    # (7 200 s en cloud), au-dessus du délai de Bolt + marge (tests/test_wbs_passes.py).
+    assert PMOrchestratorServiceV2._delai_enveloppe("architect", "wbs") >= 2400 + 120
     assert PMOrchestratorServiceV2._delai_enveloppe("architect", "design") == 1800
     assert PMOrchestratorServiceV2._delai_enveloppe("qa", "spec") == 1200
 
