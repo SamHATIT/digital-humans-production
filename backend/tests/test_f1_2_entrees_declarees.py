@@ -147,7 +147,10 @@ def test_les_experts_recoivent_l_entree_reglee(contexte_196, monkeypatch, module
         from app.services import elena_decoupe
         attendu = elena_decoupe.entree_socle(entree)
     else:
-        attendu = eb.entree_expert(entree, focus)
+        # Correctifs Vauclerc, lot B (07/12) : Jordan et Aisha reçoivent l'extrait de leur sujet
+        # (extraits_experts), qui remplace pour eux la règle F1.2 (liste coupée en fin d'entrée).
+        from app.services import extraits_experts
+        attendu = extraits_experts.texte_expert(entree, focus)
     assert attendu in vus[0]
 
 

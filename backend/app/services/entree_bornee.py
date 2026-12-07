@@ -204,7 +204,13 @@ def pour_expert(input_content: str, limite: int = LIMITE_EXPERT) -> str:
         contexte = json.loads(input_content) if isinstance(input_content, str) else input_content
     except (json.JSONDecodeError, TypeError):
         contexte = None
-    if isinstance(contexte, dict) and "architecture" in contexte and contexte.get("focus") in SECTIONS_EXPERT:
-        return entree_expert(contexte, contexte["focus"], limite)
+    if isinstance(contexte, dict) and "architecture" in contexte:
+        # Correctifs Vauclerc, lot B : Jordan, Aisha (et Lucas, par son propre chemin) reçoivent
+        # un extrait par sujet, sans liste coupée. Elena (quality_assurance) garde la règle F1.2.
+        from app.services import extraits_experts
+        if contexte.get("focus") in extraits_experts.SUJETS:
+            return extraits_experts.texte_expert(contexte, contexte["focus"], limite)
+        if contexte.get("focus") in SECTIONS_EXPERT:
+            return entree_expert(contexte, contexte["focus"], limite)
     texte = input_content if isinstance(input_content, str) else _json(input_content)
     return borner(texte, limite, "requirements")

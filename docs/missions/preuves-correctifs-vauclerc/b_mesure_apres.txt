@@ -1,0 +1,76 @@
+Jeu : 196 réel — 57 UC, 345 tâches, 82 écarts
+
+## devops : 145,399 car. ≈ 63,217 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  flows                      OK
+  classes_apex               OK
+  triggers                   OK
+  phases_wbs                 OK
+  taches_jordan              OK
+
+## data : 201,286 car. ≈ 87,516 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  volumes                    OK
+  migration_considerations   OK
+  integrations               OK
+  taches_aisha               OK
+
+## trainer : 192,587 car. ≈ 83,733 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  criteres_acceptation       OK
+  acteurs                    OK
+  effectifs_wbs              OK
+  taches_lucas               OK
+  volumes_utilisateurs       OK
+
+## qa (Elena) : socle 354,257 car. ≈ 154,025 jetons ; 6 lots, le plus gros 59,326 car. ; empreinte b901246a7f75a935
+Jeu : 196 réel agrandi à 95 UC — 95 UC, 345 tâches, 82 écarts
+
+## devops : 153,860 car. ≈ 66,896 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  flows                      OK
+  classes_apex               OK
+  triggers                   OK
+  phases_wbs                 OK
+  taches_jordan              OK
+
+## data : 216,323 car. ≈ 94,053 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  volumes                    OK
+  migration_considerations   OK
+  integrations               OK
+  taches_aisha               OK
+
+## trainer : 223,026 car. ≈ 96,968 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  criteres_acceptation       OK
+  acteurs                    OK
+  effectifs_wbs              OK
+  taches_lucas               OK
+  volumes_utilisateurs       OK
+
+## qa (Elena) : socle 359,134 car. ≈ 156,145 jetons ; 10 lots, le plus gros 59,326 car. ; empreinte ad566d95fb9933fc

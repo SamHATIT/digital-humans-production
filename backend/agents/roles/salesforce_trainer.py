@@ -16,6 +16,7 @@ from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import entree_bornee  # Mission F1 — F1.2
+from app.services import extraits_experts  # Correctifs Vauclerc — lot B
 from app.services.sortie_json import lire_sortie_json  # Correctifs Vauclerc — lot A
 logger = logging.getLogger(__name__)
 
@@ -67,6 +68,29 @@ def get_sds_strategy_prompt(solution_design: str, use_cases: str, project_info: 
         "use_cases": entree_bornee.borner(use_cases, 80_000, "use_cases"),
         "project_info": entree_bornee.borner(project_info, 10_000, "project_info") if project_info else "",
         "wbs": entree_bornee.borner(wbs, 60_000, "wbs") if wbs else "",
+        "gaps": "(not provided)",
+    })
+
+
+#: Correctifs Vauclerc, lot B : taille maximale de l'entrée de Lucas (somme des quatre bornes
+#: d'avant : 120 000 + 80 000 + 10 000 + 60 000). Au-delà, l'extrait est résumé et déclaré.
+LIMITE_LUCAS = 270_000
+
+
+def get_sds_strategy_prompt_extrait(parties: Dict[str, Any], notes: list) -> str:
+    """Prompt `sds_strategy` depuis l'extrait de Lucas (`extraits_experts`), sans aucune coupe.
+
+    Avant (exécution 198) : UC coupés à 80 000 caractères (après UC-030-01 sur 95), WBS à
+    60 000 (après TASK-158 sur 356), critères d'acceptation, écarts et effectifs absents.
+    """
+    j = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    return PROMPT_SERVICE.render("lucas_trainer", "sds_strategy", {
+        "project_info": j({"project": parties.get("project") or {},
+                           "data_volume_estimates": parties.get("data_volume_estimates") or {}}),
+        "solution_design": "INPUT NOTES:\n- " + "\n- ".join(notes) + "\n\n" + j(parties.get("architecture") or {}),
+        "use_cases": j(parties.get("use_cases") or []),
+        "wbs": j({"wbs": parties.get("wbs") or {}, "your_wbs_tasks": parties.get("your_wbs_tasks") or []}),
+        "gaps": j(parties.get("gaps") or []),
     })
 
 
@@ -169,7 +193,13 @@ class TrainerAgent(BaseAgent):
         rag_context = self._get_rag_context(project_id=project_id)
 
         # Select prompt and artifact type based on mode
-        if mode == "sds_strategy":
+        if mode == "sds_strategy" and isinstance(input_data.get("architecture"), dict) \
+                and input_data.get("focus") in extraits_experts.SUJETS:
+            # Correctifs Vauclerc, lot B : extrait de Lucas, aucune liste coupée.
+            prompt = extraits_experts.texte_expert(
+                input_data, input_data["focus"], limite=LIMITE_LUCAS, rendu=get_sds_strategy_prompt_extrait)
+            artifact_type = "trainer_sds_strategy"
+        elif mode == "sds_strategy":
             # PROMPTS-006: Map common_context keys correctly
             # Orchestrator sends 'architecture', not 'solution_design'
             solution_design = input_data.get('architecture', input_data.get('solution_design', input_data.get('context', '')))

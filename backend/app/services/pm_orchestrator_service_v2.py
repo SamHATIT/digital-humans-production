@@ -63,6 +63,7 @@ from app.config import settings
 from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
 from app.services import troncature
+from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
 from app.services.llm_service import credit_owner, reset_credit_owner, set_credit_owner
@@ -4188,7 +4189,11 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             # F1.2 : tous les cas d'usage ; la règle écrite (entree_bornee) les compacte par sujet.
             "use_cases": self._get_use_cases(execution_id),
             "gaps": results["artifacts"].get("GAP", {}).get("content", {}).get("gaps", []),
-            "wbs": results["artifacts"].get("WBS", {}).get("content", {})
+            "wbs": results["artifacts"].get("WBS", {}).get("content", {}),
+            # Correctifs Vauclerc, lot B : volumes et effectifs (synthèse d'Emma), règles de
+            # reprise (analyse d'écarts), que les experts déclaraient manquants sur 198.
+            **complements_contexte(results["artifacts"].get("UC_DIGEST", {}).get("content", {}),
+                                   results["artifacts"].get("GAP", {}).get("content", {})),
         }
 
         async def run_sds_expert(agent_id: str) -> dict:

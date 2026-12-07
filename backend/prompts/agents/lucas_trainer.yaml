@@ -32,6 +32,9 @@ modes:
       ### Implementation Plan (WBS)
       $wbs
 
+      ### Gaps (what changes for the users)
+      $gaps
+
       ## YOUR MISSION
       Create a **training strategy based on the ACTUAL roles, features, and timeline** from the architecture — not generic Salesforce training.
 

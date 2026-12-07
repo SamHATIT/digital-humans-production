@@ -1,0 +1,76 @@
+Jeu : 196 réel — 57 UC, 345 tâches, 82 écarts
+
+## devops : 198,550 car. ≈ 86,326 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     MANQUE 49 — ex. [('Case', 'AI_Accepted_Num__c'), ('Case', 'AI_Classification_Date__c'), ('Case', 'Anonymization_Due_Date__c')]
+  regles_validation          MANQUE 1 — ex. ['Knowledge_VR_Theme_Content_Required']
+  flows                      OK
+  classes_apex               OK
+  triggers                   OK
+  phases_wbs                 OK
+  taches_jordan              OK
+
+## data : 275,152 car. ≈ 119,631 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  volumes                    MANQUE 3 — ex. ['ContentDocument / ContentDocumentLink', 'SLA / CMDT (Offer_Priority__mdt, AI_Guardrail_Rule__mdt, Parametre_SLA__mdt)', 'BusinessHours / Holiday']
+  migration_considerations   MANQUE 7 — ex. ["L'org est une Developer Edition vierge : il n'y a aucune migration de données existantes, seulement la création de données de référence (compte technique, 5 Entitlements, jours fériés, règles de routage, articles Knowledge) par script post-déploiement et chargement dédié.", 'Étape 0 du BUILD : auditer Account.Offre__c (existence, nom, valeurs) et Contact.Preferred_Language__c, ainsi que Lead_Score__c et Target_Tier__c. Si Account.Offre__c existe avec des valeurs Premium, Standard ou Essentiel, conserver la liste locale et aligner Case.Offre_Souscrite__c sur elle.', "Éléments non déployables par métadonnées : adresse de routage Email-to-Case, vérification de l'adresse Org-Wide, règle de transfert du serveur de messagerie, DKIM/SPF, Entitlements, jours fériés, planification Apex, activation du Trust Layer. Ils sont traités par script ou check-list manuelle."]
+  integrations               OK
+  taches_aisha               OK
+
+## trainer : 201,176 car. ≈ 87,468 jetons
+  uc                         OK
+  taches_wbs                 MANQUE 177 — ex. ['TASK-169', 'TASK-170', 'TASK-171']
+  ecarts                     MANQUE 82 — ex. ['GAP-001-01', 'GAP-001-02', 'GAP-001-03']
+  criteres_acceptation       MANQUE 208 — ex. ["GIVEN Email-to-Case est activé et l'adresse support@digital-humans.fr est configurée comme adresse de routage WHEN un client envoie un nouvel email à cette adresse THEN un Case est créé avec Origin = 'Email', Subject = objet de l'email et Description = corps de l'email", "GIVEN un Case a été créé depuis un email WHEN l'agent consulte la requête THEN l'email original est visible dans un EmailMessage lié (ParentId = Case.Id) avec ses pièces jointes", "GIVEN un client répond à un email de suivi contenant le jeton de fil d'une requête existante WHEN l'email est reçu THEN aucun nouveau Case n'est créé et l'EmailMessage est rattaché à la requête existante"]
+  acteurs                    OK
+  effectifs_wbs              MANQUE 4 — ex. ['Zara', 'MANUAL', 'Aisha']
+  taches_lucas               MANQUE 14 — ex. ['TASK-205', 'TASK-328', 'TASK-329']
+  volumes_utilisateurs       MANQUE 1 — ex. ['2 agents + 1 responsable']
+
+## qa (Elena) : socle 354,257 car. ≈ 154,025 jetons ; 6 lots, le plus gros 59,326 car. ; empreinte b901246a7f75a935
+Jeu : 196 réel agrandi à 95 UC — 95 UC, 345 tâches, 82 écarts
+
+## devops : 207,011 car. ≈ 90,005 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     MANQUE 49 — ex. [('Case', 'AI_Accepted_Num__c'), ('Case', 'AI_Classification_Date__c'), ('Case', 'Anonymization_Due_Date__c')]
+  regles_validation          MANQUE 1 — ex. ['Knowledge_VR_Theme_Content_Required']
+  flows                      OK
+  classes_apex               OK
+  triggers                   OK
+  phases_wbs                 OK
+  taches_jordan              OK
+
+## data : 290,189 car. ≈ 126,169 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  volumes                    MANQUE 3 — ex. ['ContentDocument / ContentDocumentLink', 'SLA / CMDT (Offer_Priority__mdt, AI_Guardrail_Rule__mdt, Parametre_SLA__mdt)', 'BusinessHours / Holiday']
+  migration_considerations   MANQUE 7 — ex. ["L'org est une Developer Edition vierge : il n'y a aucune migration de données existantes, seulement la création de données de référence (compte technique, 5 Entitlements, jours fériés, règles de routage, articles Knowledge) par script post-déploiement et chargement dédié.", 'Étape 0 du BUILD : auditer Account.Offre__c (existence, nom, valeurs) et Contact.Preferred_Language__c, ainsi que Lead_Score__c et Target_Tier__c. Si Account.Offre__c existe avec des valeurs Premium, Standard ou Essentiel, conserver la liste locale et aligner Case.Offre_Souscrite__c sur elle.', "Éléments non déployables par métadonnées : adresse de routage Email-to-Case, vérification de l'adresse Org-Wide, règle de transfert du serveur de messagerie, DKIM/SPF, Entitlements, jours fériés, planification Apex, activation du Trust Layer. Ils sont traités par script ou check-list manuelle."]
+  integrations               OK
+  taches_aisha               OK
+
+## trainer : 230,525 car. ≈ 100,228 jetons
+  uc                         MANQUE 6 — ex. ['UC-017-03-X1', 'UC-018-01-X1', 'UC-018-02-X1']
+  taches_wbs                 MANQUE 177 — ex. ['TASK-169', 'TASK-170', 'TASK-171']
+  ecarts                     MANQUE 82 — ex. ['GAP-001-01', 'GAP-001-02', 'GAP-001-03']
+  criteres_acceptation       MANQUE 350 — ex. ["GIVEN Email-to-Case est activé et l'adresse support@digital-humans.fr est configurée comme adresse de routage WHEN un client envoie un nouvel email à cette adresse THEN un Case est créé avec Origin = 'Email', Subject = objet de l'email et Description = corps de l'email", "GIVEN un Case a été créé depuis un email WHEN l'agent consulte la requête THEN l'email original est visible dans un EmailMessage lié (ParentId = Case.Id) avec ses pièces jointes", "GIVEN un client répond à un email de suivi contenant le jeton de fil d'une requête existante WHEN l'email est reçu THEN aucun nouveau Case n'est créé et l'EmailMessage est rattaché à la requête existante"]
+  acteurs                    OK
+  effectifs_wbs              MANQUE 4 — ex. ['Zara', 'MANUAL', 'Aisha']
+  taches_lucas               MANQUE 14 — ex. ['TASK-205', 'TASK-328', 'TASK-329']
+  volumes_utilisateurs       MANQUE 1 — ex. ['2 agents + 1 responsable']
+
+## qa (Elena) : socle 359,134 car. ≈ 156,145 jetons ; 10 lots, le plus gros 59,326 car. ; empreinte ad566d95fb9933fc
