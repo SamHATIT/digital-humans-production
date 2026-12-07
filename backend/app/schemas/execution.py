@@ -48,7 +48,10 @@ class ExecutionInDB(BaseModel):
 
     # PM Orchestrator fields
     selected_agents: Optional[List[str]] = None
-    agent_execution_status: Optional[Dict[str, Dict[str, Any]]] = None
+    # Statuts par agent ({agent: {state, progress, ...}}) ET clés à plat écrites
+    # par la pause / reprise du BUILD (build_paused: bool, paused_at / resumed_at :
+    # texte ISO) : chaque valeur n'est donc pas forcément un dictionnaire.
+    agent_execution_status: Optional[Dict[str, Any]] = None
     sds_document_path: Optional[str] = None
     total_tokens_used: int = 0
 
