@@ -256,6 +256,8 @@ def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
         "not to this lot: ignore them here. Omit `resource_allocation` (computed by code).",
         "- The COMPONENT INDEX lists the whole design for reference only: do NOT create tasks for "
         "components outside this lot.",
+        "- Do NOT create any Jordan task (org connection, deployment, environment): Jordan's tasks are "
+        "produced by a dedicated pass, one deployment per BUILD phase.",
     ]
     if lot["groupe"] == "transverse":
         lignes.append(

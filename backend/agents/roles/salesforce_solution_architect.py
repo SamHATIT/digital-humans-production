@@ -743,20 +743,25 @@ class SolutionArchitectAgent(BaseAgent):
     # F1.1(a) — WBS par lots de sections, contrôle de complétude par script
     # ------------------------------------------------------------------
     @staticmethod
-    def _cause_partie(partie: Any, destinataire: Optional[str]) -> Optional[str]:
+    def _cause_partie(partie: Any, destinataire: Optional[str], plafond: Optional[int] = None,
+                      lot: bool = False) -> Optional[str]:
         cause = wbs_decoupe.cause_illisible(partie)
         if cause is None and destinataire:
-            cause = wbs_par_destinataire.cause_hors_passe(partie, destinataire)
+            cause = wbs_par_destinataire.cause_hors_passe(partie, destinataire, plafond)
+        if cause is None and lot:
+            # Complément Jordan (07/12) : un lot de conception ne crée pas de tâche Jordan.
+            cause = wbs_par_destinataire.cause_jordan_dans_lot(partie)
         return cause
 
     def _lot_wbs_lisible(self, numero: str, prompt: str, execution_id: int, cumul: dict,
-                         reprises: list, destinataire: Optional[str] = None) -> dict:
+                         reprises: list, destinataire: Optional[str] = None,
+                         plafond: Optional[int] = None, lot: bool = False) -> dict:
         """G2 (06/12) : un lot au JSON illisible est redemandé UNE fois, avec la cause ; au
         second échec, arrêt nommé (WbsIncompletError). Décision de Sam : un nouvel essai, oui.
         Mission WBS (07/12) : pour une passe (`destinataire`), une tâche d'un autre destinataire
         rend aussi la réponse inutilisable (rejeu 196 : la passe Jordan recopiait le WBS)."""
         partie = self._appel_lot_wbs(numero, prompt, execution_id, cumul)
-        cause = self._cause_partie(partie, destinataire)
+        cause = self._cause_partie(partie, destinataire, plafond, lot)
         if cause is None:
             return partie
         logger.warning(f"[G2] WBS lot {numero} illisible ({cause}) : redemandé une fois")
@@ -767,7 +772,7 @@ class SolutionArchitectAgent(BaseAgent):
         # Mode journalisé « wbs_lot_<numero>_r » : llm_interactions.agent_mode est un String(20)
         # (« wbs_lot_complement_reprise » faisait 26 caractères et n'était pas journalisé).
         partie = self._appel_lot_wbs(f"{numero}_r", reprise, execution_id, cumul)
-        cause2 = self._cause_partie(partie, destinataire)
+        cause2 = self._cause_partie(partie, destinataire, plafond, lot)
         if cause2 is not None:
             raise wbs_decoupe.WbsIncompletError(
                 f"lot {numero} illisible deux fois ({cause} ; puis {cause2}) : le WBS n'est pas assemblé")
@@ -840,7 +845,7 @@ class SolutionArchitectAgent(BaseAgent):
         for i, lot in enumerate(lots, 1):
             bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
             partie = self._lot_wbs_lisible(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
-                                           execution_id, cumul, reprises)
+                                           execution_id, cumul, reprises, lot=True)
             parties.append(partie)
             bilan_lots.append({"lot": i, "titre": lot["titre"], "elements": len(lot["elements"]),
                                "gaps": len(lot["gaps"])})
@@ -854,7 +859,7 @@ class SolutionArchitectAgent(BaseAgent):
             partie_c = self._lot_wbs_lisible(
                 "complement",
                 self._prompt_lot_wbs(lot_c, constraints, conception, wbs_decoupe.bloc_complement(lot_c)),
-                execution_id, cumul, reprises)
+                execution_id, cumul, reprises, lot=True)
             parties.append(partie_c)
             wbs = wbs_decoupe.assembler(parties)
             manque = wbs_decoupe.elements_manquants(wbs, inv)
@@ -877,7 +882,9 @@ class SolutionArchitectAgent(BaseAgent):
             partie = self._lot_wbs_lisible(
                 f"p{k}",  # mode « wbs_lot_p<k> » (String(20)) ; le destinataire est dans le bilan
                 self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
-                execution_id, cumul, reprises, destinataire=passe["destinataire"])
+                execution_id, cumul, reprises, destinataire=passe["destinataire"],
+                plafond=(wbs_par_destinataire.plafond_jordan(wbs_lots) if passe["destinataire"] == "Jordan"
+                         else None))
             parties.append(partie)
             wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
             n = sum(len(p.get("tasks") or []) for p in partie["phases"] if isinstance(p, dict))
@@ -891,7 +898,9 @@ class SolutionArchitectAgent(BaseAgent):
         attendus_t = wbs_par_destinataire.attendus_transverse(wbs, conception)
         manque_t = wbs_par_destinataire.controle_transverse(wbs, conception)
         complement_t = False
-        if manque_t:
+        # Un complément ajoute des tâches, il n'en retire pas : un plafond Jordan dépassé seul
+        # arrête le WBS sans appel inutile (complément Jordan, 07/12).
+        if manque_t and set(manque_t) != {"plafond_jordan"}:
             logger.warning(f"[WBS] transverse incomplet : {manque_t} — appel de complément")
             partie_c = self._lot_wbs_lisible(
                 "ct",  # mode « wbs_lot_ct » (String(20))

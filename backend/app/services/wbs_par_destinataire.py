@@ -34,9 +34,11 @@ from app.services import wbs_decoupe
 #: (atelier, 28/11). Les passes de conception (Raj, Diego, Zara) sont couvertes par les lots
 #: de sections du studio ; seules les passes transverses sont appelées (PASSES_TRANSVERSES).
 PASSES: List[Tuple[str, str, str, List[str]]] = [
-    ("Jordan", "JOR", "environments, source repository, CI/CD pipeline, packaging, every deployment "
-     "and post-deployment validation", ["setup_environment", "setup_repository", "deploy_prepare",
-                                         "deploy_execute", "deploy_validate"]),
+    # Complément Jordan (décision de Sam, 07/12) : « il confirme la connexion de l'org et pousse les
+    # devs » — une livraison par phase du BUILD (JordanDeployService est appelé à la fin de chaque
+    # phase par phased_build_executor). Plus de trio prepare/execute/validate, CI/CD ni packaging.
+    ("Jordan", "JOR", "target org connection check, then one deployment per BUILD phase",
+     ["setup_environment", "deploy_execute"]),
     ("Raj", "RAJ1", "data model: custom and standard objects, fields, relationships, formula fields, "
      "record types, page layouts, Lightning apps", ["dev_data_model", "dev_formula", "config_layouts",
                                                      "config_apps"]),
@@ -132,6 +134,35 @@ def _lie_a_phase(t: Dict[str, Any], numero: int, nom: str, ids: set) -> bool:
     return any(str(d) in ids for d in t.get("dependencies") or [])
 
 
+def plafond_jordan(wbs: Dict[str, Any]) -> int:
+    """Nombre maximal de tâches Jordan : 1 connexion de l'org + 1 déploiement par phase du BUILD
+    qui contient du développement + 1 de marge (accès au dépôt, s'il fait l'objet d'une tâche à
+    part). 196 : 6 phases → 8. Complément Jordan, décision de Sam du 07/12 (« pourquoi Jordan
+    aurait 35 tâches ? »)."""
+    return 1 + len(developpement_par_phase_build(wbs)) + 1
+
+
+def _taches_jordan(ts: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return [t for t in ts if str(t.get("assigned_agent") or "").lower() == "jordan"]
+
+
+def _libelle_plafond(n: int, plafond: int) -> str:
+    return (f"{n} tâches Jordan pour un plafond de {plafond} (1 connexion de l'org + 1 déploiement par "
+            "phase du BUILD avec développement + 1 de marge)")
+
+
+def cause_jordan_dans_lot(partie: Any) -> Optional[str]:
+    """Un lot de conception ne crée pas de tâche Jordan (connexion et déploiements viennent de sa
+    passe). Rejeu 196, essai 3 : 8 tâches Jordan venaient des lots (déploiement par lot)."""
+    if not isinstance(partie, dict):
+        return None
+    n = len(_taches_jordan(taches(partie)))
+    if n:
+        return (f"le lot contient {n} tâche(s) affectée(s) à Jordan : la connexion de l'org et les "
+                "déploiements sont produits par la passe Jordan ; ne produire que les tâches du lot")
+    return None
+
+
 def attendus_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict[str, Any]:
     """Ce que le contrôle transverse exige pour ce WBS et cette conception."""
     inv = wbs_decoupe.inventaire(conception)
@@ -139,7 +170,8 @@ def attendus_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict
     return {
         "test_unit": list(inv.get("apex") or []),
         "deploiement": [f"{n}:{noms[n]}" for n in sorted(developpement_par_phase_build(wbs))],
-        "socle": ["deploy_prepare", *TYPES_SETUP],
+        "socle": ["setup_environment"],
+        "plafond_jordan": plafond_jordan(wbs),
         "reprise_donnees": reprise_decrite(conception),
         "documentation": list(TYPES_DOC),
     }
@@ -150,12 +182,14 @@ def controle_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict
 
     - `test_unit` : chaque classe et chaque trigger Apex inventoriés sont nommés (mot entier)
       par au moins une tâche `test_unit` ;
-    - `deploiement` : chaque phase du BUILD qui contient du développement a un
-      `deploy_execute` ET un `deploy_validate` qui lui sont liés — lien = champ
-      `target_build_phase` (numéro ou nom de la phase) ou dépendance directe vers une tâche
-      de développement de cette phase (pour `deploy_validate` : ou vers un `deploy_execute`
-      lié). Le BUILD déploie par phase : un déploiement unique en fin de projet ne suffit pas ;
-    - `socle` : au moins un `deploy_prepare`, un `setup_environment`, un `setup_repository` ;
+    - `deploiement` : chaque phase du BUILD qui contient du développement a un `deploy_execute`
+      lié — lien = champ `target_build_phase` (numéro ou nom de la phase) ou dépendance directe
+      vers une tâche de développement de cette phase. Le BUILD livre par phase (Diego a besoin
+      des champs de Raj) : un déploiement unique en fin de projet ne suffit pas ;
+    - `socle` : au moins un `setup_environment` (connexion de l'org cible) ;
+    - `plafond_jordan` : au plus :func:`plafond_jordan` tâches Jordan dans tout le WBS (complément
+      Jordan, décision de Sam du 07/12). Un complément ne pouvant pas retirer de tâches, un
+      dépassement à ce stade arrête le WBS sans appel de complément ;
     - `reprise_donnees` : si la conception décrit une reprise, au moins une tâche Aisha ;
     - `documentation` : au moins un `doc_technical`, un `doc_user`, un `doc_training`.
     """
@@ -171,16 +205,8 @@ def controle_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict
     dev = developpement_par_phase_build(wbs)
     noms = phases_build()
     executes = [t for t in ts if _type(t) == "deploy_execute"]
-    valides = [t for t in ts if _type(t) == "deploy_validate"]
-    sans_deploiement = []
-    for numero in sorted(dev):
-        ids = set(dev[numero])
-        ex = [t for t in executes if _lie_a_phase(t, numero, noms[numero], ids)]
-        ids_ex = ids | {str(t.get("id")) for t in ex}
-        va = [t for t in valides if _lie_a_phase(t, numero, noms[numero], ids_ex)]
-        absents = [k for k, v in (("deploy_execute", ex), ("deploy_validate", va)) if not v]
-        if absents:
-            sans_deploiement.append(f"{numero}:{noms[numero]} ({', '.join(absents)})")
+    sans_deploiement = [f"{n}:{noms[n]}" for n in sorted(dev)
+                        if not any(_lie_a_phase(t, n, noms[n], set(dev[n])) for t in executes)]
     if sans_deploiement:
         manque["deploiement"] = sans_deploiement
 
@@ -188,6 +214,9 @@ def controle_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict
     socle = [ty for ty in att["socle"] if ty not in types_presents]
     if socle:
         manque["socle"] = socle
+    n_jordan = len(_taches_jordan(ts))
+    if n_jordan > att["plafond_jordan"]:
+        manque["plafond_jordan"] = [_libelle_plafond(n_jordan, att["plafond_jordan"])]
     if att["reprise_donnees"] and not any(str(t.get("assigned_agent") or "").lower() == "aisha" for t in ts):
         manque["reprise_donnees"] = ["aucune tâche Aisha alors que la conception décrit une reprise de données"]
     docs = [ty for ty in TYPES_DOC if ty not in types_presents]
@@ -218,12 +247,13 @@ def plan_passes(conception: Dict[str, Any], wbs_lots: Dict[str, Any]) -> List[Di
         base = {"destinataire": dest, "prefixe": prefixe, "perimetre": perimetre, "types": list(types)}
         if dest == "Jordan":
             plan.append(dict(base, consigne=(
-                "Produce: at least one setup_environment task (every environment: dev, integration, UAT, "
-                "production) and one setup_repository task; the CI/CD pipeline; then, for EACH BUILD phase "
-                "listed below, one deploy_prepare, one deploy_execute and one deploy_validate task. Each of "
-                "these three tasks carries `\"target_build_phase\": <phase number>` and its `dependencies` "
-                "cite task ids of that phase from the list below (deploy_validate depends on the "
-                "deploy_execute of the same phase)."),
+                f"Produce EXACTLY {1 + len(dev)} tasks: EXACTLY one setup_environment task (check the "
+                "connection to the target Salesforce org, and the repository access the BUILD uses), then "
+                "EXACTLY one deploy_execute task per BUILD phase listed below, named after the phase "
+                "(e.g. \"Deploy BUILD phase 1 — data_model\"), carrying `\"target_build_phase\": <phase "
+                "number>`, whose `dependencies` cite the task ids of that phase from the list below. "
+                "Nothing else: no extra environment, no pipeline, no packaging, no separate preparation or "
+                "validation task (the BUILD deploys and checks each phase itself)."),
                 elements=[("BUILD phase", f"{n}:{noms[n]} — tasks {', '.join(dev[n])}") for n in sorted(dev)]))
         elif dest == "Aisha":
             plan.append(dict(base, consigne=(
@@ -319,7 +349,7 @@ def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequ
     return "\n".join(lignes)
 
 
-def cause_hors_passe(partie: Any, destinataire: str) -> Optional[str]:
+def cause_hors_passe(partie: Any, destinataire: str, plafond: Optional[int] = None) -> Optional[str]:
     """Pourquoi la réponse d'une passe n'est pas la sienne ; None si elle l'est. Une tâche
     affectée à un autre destinataire (la passe a recopié des tâches existantes) rend la réponse
     inutilisable : elle est redemandée une fois avec la cause, jamais filtrée en silence."""
@@ -328,6 +358,9 @@ def cause_hors_passe(partie: Any, destinataire: str) -> Optional[str]:
     if autres:
         return (f"la passe de {destinataire} contient des tâches affectées à {', '.join(autres)} "
                 "(tâches existantes recopiées ?) : seules les nouvelles tâches de ce destinataire sont attendues")
+    if plafond is not None and isinstance(partie, dict) and len(taches(partie)) > plafond:
+        return (_libelle_plafond(len(taches(partie)), plafond)
+                + " : produire exactement les tâches demandées, rien d'autre")
     return None
 
 
@@ -335,9 +368,9 @@ def bloc_complement_transverse(manque: Dict[str, List[str]]) -> str:
     consignes = {
         "test_unit": "one test_unit task (assigned_agent Elena) naming EACH of these Apex classes/triggers "
                      "with its exact API name",
-        "deploiement": "for EACH of these BUILD phases, the missing deploy_execute / deploy_validate tasks "
-                       "(assigned_agent Jordan) with `\"target_build_phase\": <phase number>`",
-        "socle": "one task of EACH of these task types (assigned_agent Jordan)",
+        "deploiement": "for EACH of these BUILD phases, ONE deploy_execute task (assigned_agent Jordan) "
+                       "with `\"target_build_phase\": <phase number>`",
+        "socle": "one setup_environment task (assigned_agent Jordan) checking the target org connection",
         "reprise_donnees": "the data migration tasks (assigned_agent Aisha) for the migration the design describes",
         "documentation": "one task of EACH of these task types (assigned_agent Lucas)",
     }

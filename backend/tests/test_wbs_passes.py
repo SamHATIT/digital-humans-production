@@ -44,13 +44,9 @@ def _complet(*retirer, extra=()):
         _t("U1", "test_unit", "Elena", "Tester OrderService"),
         _t("U2", "test_unit", "Elena", "Tester OrderServiceTest"),
         _t("U3", "test_unit", "Elena", "Tester OrderTrigger"),
-        _t("S1", "setup_environment", "Jordan"),
-        _t("S2", "setup_repository", "Jordan"),
-        _t("P1", "deploy_prepare", "Jordan"),
-        _t("E1", "deploy_execute", "Jordan", deps=["D1"]),
-        _t("V1", "deploy_validate", "Jordan", deps=["E1"]),
-        _t("E2", "deploy_execute", "Jordan", target_build_phase=2),
-        _t("V2", "deploy_validate", "Jordan", target_build_phase="business_logic"),
+        _t("S1", "setup_environment", "Jordan", "Vérifier la connexion de l'org cible"),
+        _t("E1", "deploy_execute", "Jordan", "Déployer data_model", deps=["D1"]),
+        _t("E2", "deploy_execute", "Jordan", "Déployer business_logic", target_build_phase=2),
         _t("O1", "doc_technical", "Lucas"),
         _t("O2", "doc_user", "Lucas"),
         _t("O3", "doc_training", "Lucas"),
@@ -82,21 +78,23 @@ def test_regle_test_unit_en_mot_entier():
 
 
 def test_regle_deploiement_par_phase_du_build():
-    manque = wp.controle_transverse(_complet("E2", "V2"), CONCEPTION)
-    assert manque == {"deploiement": ["2:business_logic (deploy_execute, deploy_validate)"]}
+    manque = wp.controle_transverse(_complet("E2"), CONCEPTION)
+    assert manque == {"deploiement": ["2:business_logic"]}
 
 
 def test_regle_deploiement_un_deploiement_non_lie_ne_suffit_pas():
     # Contrôle négatif : un deploy_execute / deploy_validate sans phase cible ni dépendance
     # vers le développement de la phase 2 ne la couvre pas.
-    wbs = _complet("E2", "V2", extra=[_t("E9", "deploy_execute", "Jordan"),
-                                     _t("V9", "deploy_validate", "Jordan", deps=["E9"])])
+    wbs = _complet("E2", extra=[_t("E9", "deploy_execute", "Jordan")])
     assert "deploiement" in wp.controle_transverse(wbs, CONCEPTION)
 
 
-def test_regle_deploiement_validation_exigee():
-    manque = wp.controle_transverse(_complet("V1"), CONCEPTION)
-    assert manque == {"deploiement": ["1:data_model (deploy_validate)"]}
+def test_complement_jordan_plus_de_trio_ni_de_depot_exiges():
+    """Décision de Sam (07/12) : Jordan vérifie la connexion de l'org et déploie phase par phase.
+    Contrôle négatif : ni deploy_prepare, ni deploy_validate, ni setup_repository ne sont exigés."""
+    types = {t["task_type"] for t in wp.taches(_complet())}
+    assert not types & {"deploy_prepare", "deploy_validate", "setup_repository"}
+    assert wp.controle_transverse(_complet(), CONCEPTION) == {}
 
 
 def test_regle_deploiement_ne_vise_que_les_phases_avec_developpement():
@@ -106,10 +104,24 @@ def test_regle_deploiement_ne_vise_que_les_phases_avec_developpement():
     assert att["deploiement"] == ["1:data_model", "2:business_logic"]
 
 
-@pytest.mark.parametrize("retire,attendu", [("S1", ["setup_environment"]), ("S2", ["setup_repository"]),
-                                            ("P1", ["deploy_prepare"])])
-def test_regle_socle(retire, attendu):
-    assert wp.controle_transverse(_complet(retire), CONCEPTION) == {"socle": attendu}
+def test_regle_connexion_de_l_org():
+    assert wp.controle_transverse(_complet("S1"), CONCEPTION) == {"socle": ["setup_environment"]}
+
+
+def test_regle_plafond_jordan():
+    # 2 phases du BUILD avec développement → plafond 1 + 2 + 1 = 4 tâches Jordan.
+    assert wp.plafond_jordan(_complet()) == 4
+    une = [_t("X1", "setup_environment", "Jordan", "Vérifier l'accès au dépôt")]
+    assert wp.controle_transverse(_complet(extra=une), CONCEPTION) == {}
+    deux = une + [_t("X2", "deploy_execute", "Jordan", "CI/CD inventée")]
+    manque = wp.controle_transverse(_complet(extra=deux), CONCEPTION)
+    assert list(manque) == ["plafond_jordan"] and "5" in manque["plafond_jordan"][0]
+
+
+def test_plafond_ne_vise_que_jordan():
+    # Contrôle négatif : beaucoup de tâches Elena ou Lucas ne déclenchent rien.
+    extra = [_t(f"I{i}", "test_integration", "Elena") for i in range(20)]
+    assert wp.controle_transverse(_complet(extra=extra), CONCEPTION) == {}
 
 
 @pytest.mark.parametrize("retire", ["O1", "O2", "O3"])
@@ -215,9 +227,12 @@ class FauxLLMPasses:
     """Faux modèle qui répond comme il faut à chaque lot et à chaque passe, sauf les types de
     `oublier` (et, si `oublier_au_complement`, aussi au complément transverse)."""
 
-    def __init__(self, oublier=(), oublier_au_complement=False, tronquer_au=None):
+    def __init__(self, oublier=(), oublier_au_complement=False, tronquer_au=None, jordan_en_trop=(),
+                 jordan_dans_lot=()):
         self.prompts, self.oublier, self.oublier_c = [], set(oublier), oublier_au_complement
         self.tronquer_au = tronquer_au
+        self.jordan_en_trop = list(jordan_en_trop)    # tâches en trop, par appel de la passe Jordan
+        self.jordan_dans_lot = set(jordan_dans_lot)   # rangs d'appel où un lot rend une tâche Jordan
 
     def __call__(self, prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
         self.prompts.append(prompt)
@@ -232,6 +247,8 @@ class FauxLLMPasses:
             ts = self._passe(prompt, bloc)
         else:
             ts = [_t("L-000", "dev_data_model", "Raj", "Objet du lot")]
+            if len(self.prompts) in self.jordan_dans_lot:
+                ts.append(_t("L-D", "deploy_execute", "Jordan", "Déployer le lot"))
             for i, (nom, lib) in enumerate(re.findall(r"- `([^`]+)` \(([^)]+)\)", bloc), 1):
                 type_, agent = _TYPE_ELEMENT.get(lib, ("config_apps", "Raj"))
                 ts.append(_t(f"L-{i:03d}", type_, agent, f"Construire {nom}"))
@@ -242,11 +259,11 @@ class FauxLLMPasses:
     def _passe(self, prompt, bloc):
         dest = re.search(re.escape(wp.MARQUEUR_PASSE) + r" \d+/\d+: (\w+)", prompt).group(1)
         if dest == "Jordan":
-            ts = [_t("J-1", "setup_environment", dest), _t("J-2", "setup_repository", dest),
-                  _t("J-3", "deploy_prepare", dest)]
+            ts = [_t("J-1", "setup_environment", dest, "Vérifier la connexion de l'org")]
             for k, (num, ids) in enumerate(re.findall(r"- `(\d+):\w+ — tasks ([^`]+)`", bloc)):
-                ts += [_t(f"J-E{k}", "deploy_execute", dest, deps=[ids.split(", ")[0]], target_build_phase=int(num)),
-                       _t(f"J-V{k}", "deploy_validate", dest, deps=[f"J-E{k}"])]
+                ts.append(_t(f"J-E{k}", "deploy_execute", dest, deps=[ids.split(", ")[0]], target_build_phase=int(num)))
+            n_trop = self.jordan_en_trop.pop(0) if self.jordan_en_trop else 0
+            ts += [_t(f"J-X{i}", "deploy_validate", dest) for i in range(n_trop)]
             return ts
         if dest == "Elena":
             noms = _noms_demandes(prompt)
@@ -305,7 +322,7 @@ def test_marcus_lots_puis_passes_complet(architecte, donnees, monkeypatch):
 
 
 def test_marcus_un_manque_transverse_est_complete_par_un_appel(architecte, donnees, monkeypatch):
-    faux = FauxLLMPasses(oublier={"doc_user", "setup_repository"})
+    faux = FauxLLMPasses(oublier={"doc_user", "setup_environment"})
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert res["success"], res.get("error")
     n_lots, n_passes = _passes_attendues(donnees)
@@ -444,3 +461,65 @@ def test_modes_journalises_tiennent_dans_la_colonne(architecte, donnees, monkeyp
     assert any(m.endswith("_r") for m in modes) and len(modes) == len(set(modes))
     trop_longs = [m for m in modes if len(m) > largeur]
     assert not trop_longs, trop_longs
+
+
+# ── Complément Jordan (décision de Sam, 07/12) ──────────────────────────────
+
+def test_consigne_jordan_reduite(donnees):
+    wbs_lots = _wbs(_t("TASK-001", "dev_data_model", "Raj"), _t("TASK-002", "dev_apex", "Diego"))
+    jordan = wp.plan_passes(donnees["conception"], wbs_lots)[0]
+    assert jordan["types"] == ["setup_environment", "deploy_execute"]
+    c = jordan["consigne"]
+    assert "EXACTLY one setup_environment" in c and "EXACTLY one deploy_execute" in c and "3 tasks" in c
+    assert "deploy_validate" not in c and "deploy_prepare" not in c and "setup_repository" not in c
+
+
+def test_les_lots_ne_creent_pas_de_taches_jordan(donnees):
+    lot = wd.decouper(donnees["conception"], donnees["gap"]["gaps"])[0]
+    assert "Do NOT create any Jordan task" in wd.bloc_lot(1, 9, lot)
+    assert wp.cause_jordan_dans_lot(_wbs(_t("L1", "dev_data_model", "Raj"))) is None
+    assert "Jordan" in wp.cause_jordan_dans_lot(_wbs(_t("L1", "deploy_execute", "Jordan")))
+
+
+def test_marcus_passe_jordan_au_dela_du_plafond_redemandee_une_fois(architecte, donnees, monkeypatch):
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMPasses(jordan_en_trop=[5, 0])
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert len(faux.prompts) == n_lots + n_passes + 1
+    rep = res["metadata"]["reprises"]
+    assert rep[0]["lot"] == "p1" and "plafond" in rep[0]["cause"]
+    ts = wp.taches(res["content"])
+    assert len([t for t in ts if t["assigned_agent"] == "Jordan"]) <= wp.plafond_jordan(res["content"])
+
+
+def test_marcus_passe_jordan_deux_fois_au_dela_arret_nomme(architecte, donnees, monkeypatch):
+    n_lots, _ = _passes_attendues(donnees)
+    faux = FauxLLMPasses(jordan_en_trop=[5, 5])
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert not res["success"] and "WbsIncompletError" in res["error"] and "plafond" in res["error"]
+    assert len(faux.prompts) == n_lots + 2
+
+
+def test_marcus_lot_avec_tache_jordan_redemande_une_fois(architecte, donnees, monkeypatch):
+    n_lots, n_passes = _passes_attendues(donnees)
+    faux = FauxLLMPasses(jordan_dans_lot={2})
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert res["success"], res.get("error")
+    assert len(faux.prompts) == n_lots + n_passes + 1
+    assert res["metadata"]["reprises"][0]["lot"] == "2" and "Jordan" in res["metadata"]["reprises"][0]["cause"]
+    ts = wp.taches(res["content"])
+    assert all(t["name"] != "Déployer le lot" for t in ts)
+
+
+def test_marcus_plafond_depasse_en_fin_arret_sans_complement(architecte, donnees, monkeypatch):
+    """Un complément ne peut pas retirer de tâches : un plafond dépassé à la fin arrête le WBS
+    sans appel inutile (ici, le complément transverse ajoute des tâches Jordan)."""
+    from app.services import wbs_par_destinataire as module
+    n_lots, n_passes = _passes_attendues(donnees)
+    monkeypatch.setattr(module, "plafond_jordan", lambda wbs: 1)
+    faux = FauxLLMPasses()
+    monkeypatch.setattr(module, "cause_hors_passe", lambda partie, d, plafond=None: None)
+    res = _lancer(architecte, donnees, faux, monkeypatch)
+    assert not res["success"] and "plafond_jordan" in res["error"]
+    assert len(faux.prompts) == n_lots + n_passes, "aucun complément pour un plafond dépassé"
