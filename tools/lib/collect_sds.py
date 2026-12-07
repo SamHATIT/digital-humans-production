@@ -730,6 +730,45 @@ def _contenu_expert(payload: Any) -> tuple[dict, str | None]:
     return payload, None
 
 
+# ─── Correctifs Vauclerc, lot C : état des sections d'experts ─────────────────
+def collect_echecs_experts(execution_id: int) -> dict[str, str]:
+    """{agent_id: cause} des experts en échec, lus dans `executions.degraded` (motif
+    `expert_failed`, détail « qa (Elena (QA)) : cause »). Le dernier échec d'un agent l'emporte."""
+    with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
+        cur.execute("SELECT degraded FROM executions WHERE id = %s", (execution_id,))
+        row = cur.fetchone()
+    brut = row["degraded"] if row else None
+    liste = json.loads(brut) if isinstance(brut, str) else (brut or [])
+    echecs: dict[str, str] = {}
+    for d in liste if isinstance(liste, list) else []:
+        if isinstance(d, dict) and d.get("motif") == "expert_failed" and d.get("detail"):
+            detail = str(d["detail"])
+            agent = detail.split(" ", 1)[0]
+            echecs[agent] = detail.split(" : ", 1)[1] if " : " in detail else detail
+    return echecs
+
+
+def _a_du_contenu(v: Any) -> bool:
+    """Vrai si `v` contient au moins une valeur non vide (structures vides imbriquées = vide :
+    `normalize_monitoring(None)` rend un dict de listes vides)."""
+    if isinstance(v, dict):
+        return any(_a_du_contenu(x) for x in v.values())
+    if isinstance(v, (list, tuple)):
+        return any(_a_du_contenu(x) for x in v)
+    return v not in (None, "", False)
+
+
+def _section_vide(donnees: dict) -> bool:
+    return not any(_a_du_contenu(v) for k, v in (donnees or {}).items() if not k.startswith("_"))
+
+
+def etat_sections_experts(execution_id: int, sections: dict[str, dict]) -> dict[str, dict]:
+    """Par agent : `vide` (rien à rendre) et `echec` (cause, ou None). Une section d'expert vide
+    n'est jamais muette (règle 6) ; un contenu d'un passage précédent est signalé comme tel."""
+    echecs = collect_echecs_experts(execution_id)
+    return {agent: {"vide": _section_vide(d), "echec": echecs.get(agent)} for agent, d in sections.items()}
+
+
 # ─── 9. Data Migration (sec-9) ─────────────────────────────────────────────
 def collect_data_migration(execution_id: int) -> dict[str, Any]:
     """Recupere data_data_specifications (Aisha).
@@ -905,6 +944,8 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     qa = collect_test_strategy(execution_id)
     devops = collect_devops(execution_id)
     wbs = collect_wbs(execution_id)  # F1.3 : section 13
+    etat_experts = etat_sections_experts(
+        execution_id, {"data": data_mig, "trainer": training, "qa": qa, "devops": devops})
     
     # Status mapping → label + CSS class. La couleur indique le degré de finition
     # (brass = approved/complete, sage = build done, ochre = in progress, terra = failed).
@@ -978,6 +1019,7 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
         "qa": qa,                 # sec-11 : test_strategy, traceability_matrix, test_cases,
                                    #          test_data_strategy, automation_plan, risk_assessment
         "wbs": wbs,               # sec-13 : phases[].tasks[] (F1.3)
+        "etat_experts": etat_experts,  # Vauclerc C : sections 9-12 vides ou en échec, dites
         "devops": devops,         # sec-12 : environment_strategy, metadata_inventory,
                                    #          deployment_sequence, ci_cd_pipeline, rollback_plan,
                                    #          monitoring, testing_strategy, release_schedule

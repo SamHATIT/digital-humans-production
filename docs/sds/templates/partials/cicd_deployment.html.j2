@@ -3,6 +3,7 @@
    (pas de corruption observee, _parse_error=None). #}
 <section id='sec-12' class='block'>
 <div class='act'><span class='act-num'>{{ _("— Scene XII") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 12") }}</span></div><h1 class='sec-h1'><span>{{ _("Deployment &amp; CI/CD") }}</span> <em class='brass'>{{ _("(Jordan — DevOps Engineer)") }}</em></h1>
+{% with etat = etat_experts.devops %}{% include 'partials/_etat_expert.html.j2' %}{% endwith %}
 <p>{{ _("Jordan defined the deployment strategy:") }} {{ devops.environment_strategy.environments | length }} {{ _("environments,") }} {{ devops.metadata_inventory | length }} {{ _("metadata components,") }} {{ devops.deployment_sequence | length }} {{ _("deployment phases.") }}</p>
 <h2 id='sub-12-1' class='sec-h2'><span>{{ _("12.1 Environments") }}</span> <em class='brass'>({{ devops.environment_strategy.environments | length }})</em></h2>
 <div class='figure-block'><div class='figure-caption'>{{ _("Figure 3 — Environment promotion path") }}</div>

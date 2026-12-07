@@ -1,0 +1,2 @@
+lots à la fois = 1 : 11 appels, durée prévue ≈ 2,935 s (49 min) ; enveloppe calculée = 7200 s ; ancienne enveloppe = 1200 s
+lots à la fois = 3 : 11 appels, durée prévue ≈ 1,344 s (22 min) ; enveloppe calculée = 3600 s ; ancienne enveloppe = 1200 s

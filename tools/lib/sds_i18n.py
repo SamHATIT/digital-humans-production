@@ -474,6 +474,11 @@ CATALOGUE_FR: Dict[str, str] = {
         "Lucas a conçu le plan d'accompagnement des utilisateurs : parcours par profil, indicateurs d'adoption et déploiement en plusieurs phases aligné sur le WBS du projet.",
     "10.1 User Personas": "10.1 Profils utilisateurs",
     "Total users estimated:": "Nombre d'utilisateurs estimé :",
+    # Correctifs Vauclerc, lot C : sections d'experts vides ou en échec.
+    "Section not produced:": "Section non produite :",
+    "no deliverable was recorded for this execution.": "aucun livrable n'a été enregistré pour cette exécution.",
+    "Warning: the last run of this specialist failed; the content below comes from an earlier run. Cause:":
+        "Attention : le dernier passage de ce spécialiste a échoué ; le contenu ci-dessous vient d'un passage précédent. Cause :",
     "role": "rôle",
     "training priority": "priorité de formation",
     "10.2 Curriculum": "10.2 Parcours de formation",

@@ -1,0 +1,40 @@
+E       AssertionError: 17 appel(s) LLM émis après l'annulation (sur 20)
+E       assert not [0.059277292995830067, 0.11059587899944745, 0.16306239100231323, 0.21426992600027006, 0.2652612469973974, 0.31618534699373413, ...]
+2026-12-07 18:54:32,646 [WARNING] app.services.pm_orchestrator_service_v2: [CircuitBreaker] check failed: '>=' not supported between instances of 'MagicMock' and 'int'
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:2543 [CircuitBreaker] check failed: '>=' not supported between instances of 'MagicMock' and 'int'
+ERROR    app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:2604 Agent faux_lent timed out after 0.2s
+E       AssertionError: 18 appel(s) LLM émis après l'annulation du job
+E       assert not [89577.840140316, 89577.891155207, 89577.942802317, 89577.993785728, 89578.045705363, 89578.096825266, ...]
+2026-12-07 18:54:34,292 [WARNING] app.services.pm_orchestrator_service_v2: [CircuitBreaker] check failed: '>=' not supported between instances of 'MagicMock' and 'int'
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:2543 [CircuitBreaker] check failed: '>=' not supported between instances of 'MagicMock' and 'int'
+E       ImportError: cannot import name 'annulation' from 'app.services' (/root/workspace/wt-correctifs-vauclerc/backend/app/services/__init__.py)
+E       TypeError: PMOrchestratorServiceV2._delai_enveloppe() takes from 1 to 2 positional arguments but 3 were given
+E       AssertionError: appels simultanés : 1 (plafond 3)
+E       assert 1 == 3
+E               AttributeError: module 'app.services.elena_decoupe' has no attribute 'concurrence_lots'
+E       ImportError: cannot import name 'annulation' from 'app.services' (/root/workspace/wt-correctifs-vauclerc/backend/app/services/__init__.py)
+        assert any(d["motif"] == "expert_failed" and "qa" in d["detail"] for d in ex.degraded or [])
+E       AssertionError: messages : []
+E       assert 0 >= 2
+E        +  where 0 = len(set())
+2026-12-07 18:54:38,066 [WARNING] app.services.pm_orchestrator_service_v2: [StateMachine] transition failed: Invalid transition: draft → sds_phase4_running
+2026-12-07 18:54:38,086 [WARNING] app.services.pm_orchestrator_service_v2: [Degradation] Execution 1 : expert_failed — qa (Elena (QA)) : Timeout (20 min)
+2026-12-07 18:54:38,086 [WARNING] app.services.pm_orchestrator_service_v2: [Phase 4] ⚠️ Elena (QA) failed (non-fatal): Timeout (20 min)
+2026-12-07 18:54:38,095 [WARNING] app.services.pm_orchestrator_service_v2: [StateMachine] transition failed: Invalid transition: draft → sds_phase4_complete
+2026-12-07 18:54:38,115 [WARNING] app.services.pm_orchestrator_service_v2: [StateMachine] transition failed: Invalid transition: draft → sds_phase5_running
+2026-12-07 18:54:38,164 [ERROR] app.services.pm_orchestrator_service_v2: [Phase 6] DOCX export failed: 
+2026-12-07 18:54:38,175 [WARNING] app.services.pm_orchestrator_service_v2: [StateMachine] transition failed: Invalid transition: draft → sds_complete
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4147 [StateMachine] transition failed: Invalid transition: draft → sds_phase4_running
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:2684 [Degradation] Execution 1 : expert_failed — qa (Elena (QA)) : Timeout (20 min)
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4300 [Phase 4] ⚠️ Elena (QA) failed (non-fatal): Timeout (20 min)
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4306 [StateMachine] transition failed: Invalid transition: draft → sds_phase4_complete
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4390 [StateMachine] transition failed: Invalid transition: draft → sds_phase5_running
+ERROR    app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:3241 [SDS] No BRs found for execution 1 in any source!
+ERROR    app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4615 [Phase 6] DOCX export failed: 
+WARNING  app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:4635 [StateMachine] transition failed: Invalid transition: draft → sds_complete
+        ex.degraded = [{"motif": "expert_failed", "detail": "qa (Elena (QA)) : Timeout (20 min)", "at": "x"}]
+E       assert ('non produite' in "<section id='sec-11' class='block'>\n<div class='act'><span class='act-num'>— scène xi</span><span class='act-sep'></...e / casecomment, avec assertions sur soql &lt; 100 et cpu &lt; 5 000 ms.</td>\n</tr>\n</tbody></table>\n</section>\n\n")
+E        +  where "<section id='sec-11' class='block'>\n<div class='act'><span class='act-num'>— scène xi</span><span class='act-sep'></...e / casecomment, avec assertions sur soql &lt; 100 et cpu &lt; 5 000 ms.</td>\n</tr>\n</tbody></table>\n</section>\n\n" = <built-in method lower of str object at 0x16fbe5c0>()
+E        +    where <built-in method lower of str object at 0x16fbe5c0> = "<section id='sec-11' class='block'>\n<div class='act'><span class='act-num'>— Scène XI</span><span class='act-sep'></...e / CaseComment, avec assertions sur SOQL &lt; 100 et CPU &lt; 5 000 ms.</td>\n</tr>\n</tbody></table>\n</section>\n\n".lower
+FAILED tests/test_vauclerc_c_experts.py::test_aucun_appel_llm_apres_le_delai
+FAILED tests/test_vauclerc_c_experts.py::test_aucun_appel_llm_apres_l_annulation_du_job

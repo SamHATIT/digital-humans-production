@@ -1,0 +1,12 @@
+DÉTECTÉE — barrière du routeur retirée : 3 failed, 10 passed in 15.15s
+NON DÉTECTÉE — annulation du finally seule retirée (mutant équivalent attendu) : 13 passed in 10.32s
+NON DÉTECTÉE — annulation de la branche délai seule retirée (mutant équivalent attendu) : 13 passed in 10.00s
+DÉTECTÉE — aucune annulation du jeton (toutes branches) : 2 failed, 11 passed in 14.11s
+DÉTECTÉE — lots d'Elena en série : 1 failed, 12 passed in 10.98s
+DÉTECTÉE — lots en attente lancés malgré un échec : 1 failed, 12 passed in 9.61s
+DÉTECTÉE — contexte non copié dans les lots : 2 failed, 11 passed in 9.85s
+DÉTECTÉE — délai d'Elena non proportionnel : 1 failed, 12 passed in 11.62s
+DÉTECTÉE — échec non écrit dans le fil : 1 failed, 12 passed in 9.62s
+DÉTECTÉE — couverture « intervenu » malgré l'échec : 1 failed, 12 passed in 9.78s
+DÉTECTÉE — section du SDS muette : 1 failed, 12 passed in 10.02s
+DÉTECTÉE — vide non récursif : 1 failed, 12 passed in 11.25s

@@ -30,6 +30,7 @@ from datetime import datetime
 import yaml
 import httpx
 from app.config import settings
+from app.services import annulation  # Correctifs Vauclerc — lot C
 
 try:
     from anthropic import Anthropic, AsyncAnthropic
@@ -1430,6 +1431,10 @@ class LLMRouterService:
     # ----------------------------------------------------------------------
 
     async def complete(self, request: LLMRequest) -> LLMResponse:
+        # Correctifs Vauclerc, lot C : un agent annulé (délai dépassé, job annulé, fin
+        # d'exécution) n'émet plus aucun appel. Avant : les lots d'Elena continuaient
+        # d'appeler Sonnet dix minutes après la fin de l'exécution 198.
+        annulation.verifier()
         # B1 : derniere barriere. Aucun appel ne part sans proprietaire de
         # credits declare, ou sans le chemin public explicite.
         self._verifier_proprietaire_credits(request)

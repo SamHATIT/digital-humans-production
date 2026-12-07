@@ -3,6 +3,7 @@
    sur exec 146 = 'recovered: per-occurrence heuristic'). #}
 <section id='sec-11' class='block'>
 <div class='act'><span class='act-num'>{{ _("— Scene XI") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 11") }}</span></div><h1 class='sec-h1'><span>{{ _("Test Strategy &amp; QA Approach") }}</span> <em class='brass'>{{ _("(Elena — QA Specialist)") }}</em></h1>
+{% with etat = etat_experts.qa %}{% include 'partials/_etat_expert.html.j2' %}{% endwith %}
 <p>{{ _("Elena defined the test strategy:") }} {{ qa.traceability_matrix | length }} {{ _("traceability entries,") }} {{ qa.test_cases | length }} {{ _("test cases, with full UC↔code traceability.") }}</p>
 <h2 id='sub-11-1' class='sec-h2'><span>{{ _("11.1 Strategy") }}</span></h2>
 <p>{{ qa.test_strategy.approach | etext }}</p>

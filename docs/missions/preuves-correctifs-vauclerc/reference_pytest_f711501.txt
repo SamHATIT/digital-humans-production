@@ -1,0 +1,1668 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+.............................................FF......................... [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+.............................F.......................................... [ 21%]
+......FFFFFFFFFFFFFFFF......FF.......................................... [ 25%]
+........................................................x.........ssssss [ 28%]
+sssss..ssssssssssss...........ssss...................................... [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........sss.ssssss...............sssss.......ss.ssss.ss.sss.sss......... [ 42%]
+........................................................................ [ 46%]
+......................................................................F. [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+................................................F...............s.....s. [ 92%]
+........................................................................ [ 96%]
+..............................xx..xxxx.................................  [100%]
+=================================== FAILURES ===================================
+________________ test_interrupteur_active_meme_ancrage[sophie] _________________
+
+client = <starlette.testclient.TestClient object at 0x7ce3140c71d0>
+db_session = <sqlalchemy.orm.session.Session object at 0x7ce34b453b00>
+interrupteur = <function interrupteur.<locals>.poser at 0x7ce233107f60>
+agent_id = 'sophie'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ce34b4222a0>
+
+    @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
+    def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
+        from app.services import openui_chat
+        interrupteur("1")
+        monkeypatch.setattr(openui_chat, "verifier_validateur", lambda: None)
+        t = _tenant(db_session, f"f15on{agent_id}")
+        _authentifier(t["user"])
+        _en_architecture(db_session, t)
+>       s = _systeme(client, t, agent_id)
+
+tests/test_f1_5_chat_ancre.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7ce3140c71d0>
+t = {'execution': <app.models.execution.Execution object at 0x7ce2581288f0>, 'project': <app.models.project.Project object at 0x7ce3492cdac0>, 'user': <User lotb-f15onsophie@example.test (team)>}
+agent_id = 'sophie', message = 'pas de souci majeur ?'
+
+    def _systeme(client, t, agent_id, message=QUESTION):
+        llm = _LLM("Réponse.")
+        with patch("app.services.llm_service.generate_llm_response", llm), \
+                patch("app.services.change_request_service.generate_llm_response",
+                      _LLM('{"is_change_request": false}')):
+            r = client.post(f"/api/pm-orchestrator/executions/{t['execution'].id}/chat",
+                            json={"message": message, "agent_id": agent_id})
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Interfaces OpenUI indisponibles : la réponse ne peut pas être contrôlée. Réessayez plus tard."}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_f1_5_chat_ancre.py:50: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 18:27:39,195 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-07 18:27:39,195 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:294 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:27:39,270 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué [request_id=b9f0d0b6c87446d98ff2a1456857108d]
+2026-12-07 18:27:39,333 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/ref-f711501/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:772:81)
+    at moduleResolve (node:internal/modules/esm/resolve:859:18)
+    at defaultReso [request_id=b9f0d0b6c87446d98ff2a1456857108d]
+2026-12-07 18:27:39,387 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, sophie : 1012 caractères, ~253 jetons estimés ; non tronqué
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/ref-f711501/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:772:81)
+    at moduleResolve (node:internal/modules/esm/resolve:859:18)
+    at defaultReso
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-07 18:27:39,471 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-07 18:27:39,471 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 18:27:39,471 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 18:27:39,471 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 18:27:39,624 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-07 18:27:39,624 [INFO] app.main: NotificationService shutdown complete
+2026-12-07 18:27:39,625 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:413 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+________________ test_interrupteur_active_meme_ancrage[marcus] _________________
+
+client = <starlette.testclient.TestClient object at 0x7ce23319fb60>
+db_session = <sqlalchemy.orm.session.Session object at 0x7ce34cc9ef90>
+interrupteur = <function interrupteur.<locals>.poser at 0x7ce233106160>
+agent_id = 'marcus'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ce330125a30>
+
+    @pytest.mark.parametrize("agent_id", ["sophie", "marcus", "emma"])
+    def test_interrupteur_active_meme_ancrage(client, db_session, interrupteur, agent_id, monkeypatch):
+        from app.services import openui_chat
+        interrupteur("1")
+        monkeypatch.setattr(openui_chat, "verifier_validateur", lambda: None)
+        t = _tenant(db_session, f"f15on{agent_id}")
+        _authentifier(t["user"])
+        _en_architecture(db_session, t)
+>       s = _systeme(client, t, agent_id)
+
+tests/test_f1_5_chat_ancre.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+client = <starlette.testclient.TestClient object at 0x7ce23319fb60>
+t = {'execution': <app.models.execution.Execution object at 0x7ce3301212b0>, 'project': <app.models.project.Project object at 0x7ce31413f3b0>, 'user': <User lotb-f15onmarcus@example.test (team)>}
+agent_id = 'marcus', message = 'pas de souci majeur ?'
+
+    def _systeme(client, t, agent_id, message=QUESTION):
+        llm = _LLM("Réponse.")
+        with patch("app.services.llm_service.generate_llm_response", llm), \
+                patch("app.services.change_request_service.generate_llm_response",
+                      _LLM('{"is_change_request": false}')):
+            r = client.post(f"/api/pm-orchestrator/executions/{t['execution'].id}/chat",
+                            json={"message": message, "agent_id": agent_id})
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Interfaces OpenUI indisponibles : la réponse ne peut pas être contrôlée. Réessayez plus tard."}
+E       assert 503 == 200
+E        +  where 503 = <Response [503 Service Unavailable]>.status_code
+
+tests/test_f1_5_chat_ancre.py:50: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-07 18:27:41,800 [INFO] app.services.notification_service: NotificationService: Connection pool created
+2026-12-07 18:27:41,801 [INFO] app.main: NotificationService initialized
+------------------------------ Captured log setup ------------------------------
+INFO     app.services.notification_service:notification_service.py:49 NotificationService: Connection pool created
+INFO     app.main:main.py:294 NotificationService initialized
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:27:41,894 [INFO] app.services.contexte_projet_chat: [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué [request_id=969dbe2ce7de4deb8d0381f2353ea415]
+2026-12-07 18:27:42,009 [ERROR] app.api.routes.hitl_routes: [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/ref-f711501/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:772:81)
+    at moduleResolve (node:internal/modules/esm/resolve:859:18)
+    at defaultReso [request_id=969dbe2ce7de4deb8d0381f2353ea415]
+2026-12-07 18:27:42,028 [INFO] httpx2: HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+------------------------------ Captured log call -------------------------------
+INFO     app.services.contexte_projet_chat:contexte_projet_chat.py:308 [Contexte chat] exécution 1, marcus : 977 caractères, ~245 jetons estimés ; non tronqué
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@openuidev/lang-core' imported from /tmp/ref-f711501/frontend/scripts/openui-valider.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    at packageResolve (node:internal/modules/esm/resolve:772:81)
+    at moduleResolve (node:internal/modules/esm/resolve:859:18)
+    at defaultReso
+INFO     httpx2:_client.py:1084 HTTP Request: POST http://testserver/api/pm-orchestrator/executions/1/chat "HTTP/1.1 503 Service Unavailable"
+--------------------------- Captured stderr teardown ---------------------------
+2026-12-07 18:27:42,042 [INFO] app.services.notification_service: NotificationService: Connection pool closed
+2026-12-07 18:27:42,043 [INFO] app.main: NotificationService shutdown complete
+2026-12-07 18:27:42,043 [ERROR] app.services.sonde_rag: [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+2026-12-07 18:27:42,064 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+2026-12-07 18:27:42,065 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 18:27:42,065 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+2026-12-07 18:27:42,065 [ERROR] app.services.llm_router_service: [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+---------------------------- Captured log teardown -----------------------------
+INFO     app.services.notification_service:notification_service.py:66 NotificationService: Connection pool closed
+INFO     app.main:main.py:413 NotificationService shutdown complete
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:421 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:421 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:421 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:421 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+______________ test_delai_de_transport_suit_le_routage_par_tache _______________
+
+    def test_delai_de_transport_suit_le_routage_par_tache():
+        r = LLMRouterService(profile="cloud")
+        bolt = r.providers["gpu_nemotron"]["timeout"]
+        assert bolt == 2400                                    # G3 : délai propre de Bolt
+>       assert r.get_transport_timeout_for_agent("architect", tache="wbs") == bolt
+E       AssertionError: assert 0 == 2400
+E        +  where 0 = <bound method LLMRouterService.get_transport_timeout_for_agent of <app.services.llm_router_service.LLMRouterService object at 0x7ce22c57eae0>>('architect', tache='wbs')
+E        +    where <bound method LLMRouterService.get_transport_timeout_for_agent of <app.services.llm_router_service.LLMRouterService object at 0x7ce22c57eae0>> = <app.services.llm_router_service.LLMRouterService object at 0x7ce22c57eae0>.get_transport_timeout_for_agent
+
+tests/test_fusion_atelier_studio.py:402: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:37,178 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:37,179 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:37,179 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:37,179 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:37,179 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:37,179 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:37,222 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:37,222 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:37,223 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-cloud] _
+
+profil = 'cloud', palier = None
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,730 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,776 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:57,776 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:57,776 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-freemium] _
+
+profil = 'freemium', palier = None
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:57,811 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,811 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:57,812 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,812 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,812 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,812 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,848 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:57,848 [INFO] app.services.llm_router_service: LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:57,848 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-on-premise] _
+
+profil = 'on-premise', palier = None
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:57,884 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,884 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:57,884 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,884 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,885 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,885 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,921 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:57,921 [INFO] app.services.llm_router_service: LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:57,921 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-test_gpu_complet] _
+
+profil = 'test_gpu_complet', palier = None
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:57,954 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,955 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:57,955 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:57,955 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,955 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,955 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:57,994 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:57,994 [INFO] app.services.llm_router_service: LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:57,994 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-cloud] _
+
+profil = 'cloud', palier = 'free'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,051 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,052 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,052 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,052 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,052 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,052 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,099 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,099 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,099 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-freemium] _
+
+profil = 'freemium', palier = 'free'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,141 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,183 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,184 [INFO] app.services.llm_router_service: LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,184 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-on-premise] _
+
+profil = 'on-premise', palier = 'free'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,220 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,258 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,259 [INFO] app.services.llm_router_service: LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,259 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-test_gpu_complet] _
+
+profil = 'test_gpu_complet', palier = 'free'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,297 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,297 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,297 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,298 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,298 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,298 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,342 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,342 [INFO] app.services.llm_router_service: LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,342 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-cloud] __
+
+profil = 'cloud', palier = 'pro'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,390 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,391 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,391 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,391 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,391 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,391 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,434 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,434 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,434 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-freemium] _
+
+profil = 'freemium', palier = 'pro'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,472 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,509 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,509 [INFO] app.services.llm_router_service: LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,509 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-on-premise] _
+
+profil = 'on-premise', palier = 'pro'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,544 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,580 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,580 [INFO] app.services.llm_router_service: LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,580 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-test_gpu_complet] _
+
+profil = 'test_gpu_complet', palier = 'pro'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,615 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,616 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,616 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,616 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,616 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,616 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,658 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,658 [INFO] app.services.llm_router_service: LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,658 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-cloud] _
+
+profil = 'cloud', palier = 'team'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,707 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,746 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,746 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,747 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-freemium] _
+
+profil = 'freemium', palier = 'team'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,786 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,822 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,822 [INFO] app.services.llm_router_service: LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,822 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=freemium, build_enabled=False, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-on-premise] _
+
+profil = 'on-premise', palier = 'team'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,858 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,912 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:58,912 [INFO] app.services.llm_router_service: LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:58,912 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=on-premise, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+_ test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-test_gpu_complet] _
+
+profil = 'test_gpu_complet', palier = 'team'
+
+    @pytest.mark.parametrize("profil", ["cloud", "freemium", "on-premise", "test_gpu_complet"])
+    @pytest.mark.parametrize("palier", [None, "free", "pro", "team"])
+    def test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier(profil, palier):
+        r = LLMRouterService(profile=profil)
+>       assert r._select_provider(_req(tache="wbs", palier=palier)) == BOLT
+E       AssertionError: assert 'anthropic/claude-sonnet' == 'gpu_nemotron/nemotron'
+E         - gpu_nemotron/nemotron
+E         + anthropic/claude-sonnet
+
+tests/test_g2_routage_par_tache.py:35: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:31:58,953 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,953 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:31:58,953 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:31:58,953 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,954 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:58,954 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:31:59,001 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:31:59,002 [INFO] app.services.llm_router_service: LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:31:59,002 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=test_gpu_complet, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+______ test_wbs_part_sur_bolt_en_profil_cloud_et_est_debite_a_l_execution ______
+
+db_session = <sqlalchemy.orm.session.Session object at 0x7ce22c3e0050>
+tarif_bolt = None, transport = ['anthropic/claude-sonnet']
+
+    def test_wbs_part_sur_bolt_en_profil_cloud_et_est_debite_a_l_execution(db_session, tarif_bolt, transport):
+        u = _compte(db_session)
+        e = _execution(db_session, u)
+        r = asyncio.run(LLMRouterService(profile="cloud").complete(_req(
+            tache="wbs", palier="pro", max_tokens=1000, user_id=u.id, execution_id=e.id)))
+>       assert r.success and transport == [BOLT]
+E       AssertionError: assert (True and ['anthropic/claude-sonnet'] == ['gpu_nemotron/nemotron']
+E        +  where True = LLMResponse(content='ok', provider='anthropic/claude-sonnet', model_id='claude-sonnet-5-5', tokens_in=1000, tokens_out...p_reason=None, continuations=0, cache_read_input_tokens=0, cache_creation_input_tokens=0, metadata={}, avis_repli=None).success
+E         At index 0 diff: 'anthropic/claude-sonnet' != 'gpu_nemotron/nemotron'
+E         Use -v to get more diff)
+
+tests/test_g2_routage_par_tache.py:86: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:03,006 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:03,055 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:32:03,055 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:32:03,055 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+2026-12-07 18:32:03,065 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=anthropic/claude-sonnet
+2026-12-07 18:32:03,107 [INFO] app.services.credit_service: [CreditService] reserved user=1 model=claude-sonnet-5-5 credits=6 reservation=1
+2026-12-07 18:32:03,179 [INFO] app.services.credit_service: [CreditService] settled reservation=1 user=1 credits=6 tokens=(1000,1000)
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+INFO     app.services.llm_router_service:llm_router_service.py:1444 LLM Request: agent=architect, profile=cloud, provider=anthropic/claude-sonnet
+INFO     app.services.credit_service:credit_service.py:396 [CreditService] reserved user=1 model=claude-sonnet-5-5 credits=6 reservation=1
+INFO     app.services.credit_service:credit_service.py:444 [CreditService] settled reservation=1 user=1 credits=6 tokens=(1000,1000)
+________________ test_echec_sans_repli_declare_remonte_tel_quel ________________
+
+db_session = <sqlalchemy.orm.session.Session object at 0x7ce22c3e8f50>
+tarif_bolt = None, transport = []
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ce23324ab40>
+
+    def test_echec_sans_repli_declare_remonte_tel_quel(db_session, tarif_bolt, transport, monkeypatch):
+        u = _compte(db_session)
+        e = _execution(db_session, u)
+        appels = []
+        _echec(monkeypatch, appels)
+        r = asyncio.run(LLMRouterService(profile="cloud").complete(_req(
+            tache="wbs", palier="pro", max_tokens=1000, user_id=u.id, execution_id=e.id)))
+        assert not r.success and "Bolt injoignable" in (r.error or "")
+>       assert appels == [BOLT], f"aucun autre fournisseur ne doit être essayé : {appels}"
+E       AssertionError: aucun autre fournisseur ne doit être essayé : ['anthropic/claude-sonnet']
+E       assert ['anthropic/claude-sonnet'] == ['gpu_nemotron/nemotron']
+E         At index 0 diff: 'anthropic/claude-sonnet' != 'gpu_nemotron/nemotron'
+E         Use -v to get more diff
+
+tests/test_g2_routage_par_tache.py:107: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:32:06,679 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+2026-12-07 18:32:06,679 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+2026-12-07 18:32:06,679 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+2026-12-07 18:32:06,679 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:06,679 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:06,680 [INFO] app.services.llm_router_service: [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+2026-12-07 18:32:06,719 [INFO] app.services.llm_router_service: Anthropic provider initialized
+2026-12-07 18:32:06,720 [INFO] app.services.llm_router_service: LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+2026-12-07 18:32:06,720 [INFO] app.services.llm_router_service: [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+2026-12-07 18:32:06,725 [INFO] app.services.llm_router_service: LLM Request: agent=architect, profile=cloud, provider=anthropic/claude-sonnet
+2026-12-07 18:32:06,813 [INFO] app.services.credit_service: [CreditService] reserved user=1 model=claude-sonnet-5-5 credits=6 reservation=1
+2026-12-07 18:32:06,814 [ERROR] app.services.llm_router_service: [ROUTAGE-TACHE] marcus/wbs : anthropic/claude-sonnet en échec, aucun repli déclaré (execution=1) : Bolt injoignable
+2026-12-07 18:32:06,941 [INFO] app.services.credit_service: [CreditService] released reservation=1 user=1 (Bolt injoignable)
+------------------------------ Captured log call -------------------------------
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'nemotron' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'inkling' sur http://127.0.0.1:18085/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'muse' sur http://127.0.0.1:18084/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4pro' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'dsv4flash' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:487 [LLM] Fournisseur GPU 'glm53' sur http://127.0.0.1:18110/v1
+INFO     app.services.llm_router_service:llm_router_service.py:530 Anthropic provider initialized
+INFO     app.services.llm_router_service:llm_router_service.py:303 LLM Router initialized : profile=cloud, build_enabled=True, config=/tmp/ref-f711501/backend/config/llm_routing.yaml
+INFO     app.services.llm_router_service:llm_router_service.py:723 [ROUTAGE] Coherence verifiee : 33 agents dans agent_tier_map, 12 surcharges par agent, 6 par contexte.
+INFO     app.services.llm_router_service:llm_router_service.py:1444 LLM Request: agent=architect, profile=cloud, provider=anthropic/claude-sonnet
+INFO     app.services.credit_service:credit_service.py:396 [CreditService] reserved user=1 model=claude-sonnet-5-5 credits=6 reservation=1
+ERROR    app.services.llm_router_service:llm_router_service.py:1471 [ROUTAGE-TACHE] marcus/wbs : anthropic/claude-sonnet en échec, aucun repli déclaré (execution=1) : Bolt injoignable
+INFO     app.services.credit_service:credit_service.py:473 [CreditService] released reservation=1 user=1 (Bolt injoignable)
+_____________ test_n_debits_simultanes_pour_un_solde_de_n_moins_un _____________
+
+db_session = <sqlalchemy.orm.session.Session object at 0x7ce22c24f140>
+socle = None
+
+    def test_n_debits_simultanes_pour_un_solde_de_n_moins_un(db_session, socle):
+        """Pro, solde pour N-1 débits, N débits en même temps : N-1 passent,
+        un est refusé, le solde vaut la somme du journal."""
+        utilisateur = _compte(db_session, "pro", solde=(N - 1) * CREDITS_PAR_APPEL)
+    
+        issues = _en_parallele(
+            _fabrique(db_session), N,
+            lambda svc: svc.charge(utilisateur.id, MODELE,
+                                   tokens_in=MAX_TOKENS, tokens_out=MAX_TOKENS),
+        )
+    
+>       assert not _issues(issues, "erreur"), _issues(issues, "erreur")
+E       AssertionError: [('erreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitte...rreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitted'))]
+E       assert not [('erreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitte...rreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitted'))]
+E        +  where [('erreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitte...rreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitted'))] = _issues([('erreur', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitte...', InvalidRequestError('This session is provisioning a new connection; concurrent operations are not permitted')), ...], 'erreur')
+
+tests/test_vague1_b_bill01_reservation_atomique.py:191: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-07 18:38:38,188 [INFO] app.services.credit_service: [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+2026-12-07 18:38:38,198 [INFO] app.services.credit_service: [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+2026-12-07 18:38:38,203 [INFO] app.services.credit_service: [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+2026-12-07 18:38:38,212 [INFO] app.services.credit_service: [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+------------------------------ Captured log call -------------------------------
+INFO     app.services.credit_service:credit_service.py:335 [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+INFO     app.services.credit_service:credit_service.py:335 [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+INFO     app.services.credit_service:credit_service.py:335 [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+INFO     app.services.credit_service:credit_service.py:335 [CreditService] charged user=1 model=modele-fictif-bill01 credits=10 tokens=(2000,2000)
+___________________ test_plafond_de_sortie_lu_dans_la_config ___________________
+
+architecte = <SolutionArchitectAgent agent_id='marcus' cost=$0.0000>
+donnees = {'conception': {'artifact_id': 'ARCH-001', 'automation_design': {'agentforce_design': {'agent': {'api_name': 'DH_Suppo...", 'id': 'PHASE-03', ...}], 'title': 'Work Breakdown Structure – Support Digital·Humans sur Service Cloud (ARCH-001)'}}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ce1d0995d60>
+
+    def test_plafond_de_sortie_lu_dans_la_config(architecte, donnees, monkeypatch):
+        from app.services.llm_router_service import get_llm_router
+        plafonds = get_llm_router().config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"]
+>       assert plafonds == {"lot": 64000, "passe": 40000}
+E       AssertionError: assert {'lot': 12800...passe': 40000} == {'lot': 64000, 'passe': 40000}
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'lot': 128000} != {'lot': 64000}
+E         Use -v to get more diff
+
+tests/test_wbs_passes.py:574: AssertionError
+=============================== warnings summary ===============================
+app/config.py:23
+  /tmp/ref-f711501/backend/app/config.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class Settings(BaseSettings):
+
+app/database.py:28
+  /tmp/ref-f711501/backend/app/database.py:28: MovedIn20Warning: The ``declarative_base()`` function is now available as sqlalchemy.orm.declarative_base(). (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    Base = declarative_base()
+
+app/schemas/user.py:70
+  /tmp/ref-f711501/backend/app/schemas/user.py:70: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class UserInDB(UserBase):
+
+app/schemas/project.py:60
+  /tmp/ref-f711501/backend/app/schemas/project.py:60: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectInDB(ProjectBase):
+
+app/schemas/agent.py:31
+  /tmp/ref-f711501/backend/app/schemas/agent.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentInDB(AgentBase):
+
+app/schemas/execution.py:40
+  /tmp/ref-f711501/backend/app/schemas/execution.py:40: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionInDB(BaseModel):
+
+app/schemas/output.py:24
+  /tmp/ref-f711501/backend/app/schemas/output.py:24: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class OutputInDB(OutputBase):
+
+app/schemas/artifact.py:78
+  /tmp/ref-f711501/backend/app/schemas/artifact.py:78: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ArtifactResponse(ArtifactBase):
+
+app/schemas/artifact.py:124
+  /tmp/ref-f711501/backend/app/schemas/artifact.py:124: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class GateResponse(GateBase):
+
+app/schemas/artifact.py:170
+  /tmp/ref-f711501/backend/app/schemas/artifact.py:170: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class QuestionResponse(QuestionBase):
+
+app/api/routes/projects.py:95
+  /tmp/ref-f711501/backend/app/api/routes/projects.py:95: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ProjectResponse(BaseModel):
+
+app/api/routes/projects.py:118
+  /tmp/ref-f711501/backend/app/api/routes/projects.py:118: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ExecutionSummary(BaseModel):
+
+app/api/routes/agent_tester.py:125
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/ref-f711501/backend/app/api/routes/agent_tester.py:125: SyntaxWarning: invalid escape sequence '\`'
+    """
+
+app/schemas/business_requirement.py:43
+  /tmp/ref-f711501/backend/app/schemas/business_requirement.py:43: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class BusinessRequirementResponse(BusinessRequirementBase):
+
+app/schemas/project_conversation.py:17
+  /tmp/ref-f711501/backend/app/schemas/project_conversation.py:17: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChatMessageResponse(BaseModel):
+
+app/schemas/sds_version.py:23
+  /tmp/ref-f711501/backend/app/schemas/sds_version.py:23: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class SDSVersionResponse(SDSVersionBase):
+
+app/api/routes/__init__.py:2
+  /tmp/ref-f711501/backend/app/api/routes/__init__.py:2: FastAPIDeprecationWarning: `example` has been deprecated, please use `examples` instead
+    from . import business_requirements, project_chat, sds_versions, change_requests
+
+app/schemas/change_request.py:53
+  /tmp/ref-f711501/backend/app/schemas/change_request.py:53: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class ChangeRequestResponse(ChangeRequestBase):
+
+app/api/routes/hitl_routes.py:128
+  /tmp/ref-f711501/backend/app/api/routes/hitl_routes.py:128: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class VersionEntry(BaseModel):
+
+app/schemas/deliverable.py:31
+  /tmp/ref-f711501/backend/app/schemas/deliverable.py:31: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AgentDeliverableResponse(AgentDeliverableBase):
+
+app/api/audit.py:1
+tests/test_lot_c_injection_commandes.py::test_aucun_shell_true_dans_backend_app
+  /tmp/ref-f711501/backend/app/api/audit.py:1: SyntaxWarning: invalid escape sequence '\|'
+    """
+
+app/api/audit.py:55
+  /tmp/ref-f711501/backend/app/api/audit.py:55: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    class AuditLogResponse(BaseModel):
+
+app/main.py:280
+  /tmp/ref-f711501/backend/app/main.py:280: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+../../../root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/fastapi/applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+app/main.py:386
+  /tmp/ref-f711501/backend/app/main.py:386: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+tests/test_auth.py: 2 warnings
+tests/test_lot_a_bis_sse_auth.py: 4 warnings
+tests/test_lot_a_ter_sse_pool.py: 1 warning
+tests/test_lot_b_cloisonnement.py: 20 warnings
+tests/test_lot_g_db_sessions.py: 3 warnings
+tests/test_mot_de_passe_oublie.py: 1 warning
+tests/test_vague1_a_sec12_inscription_et_conversations.py: 1 warning
+tests/test_vague1_d_bill06_dialogue_sans_projet.py: 9 warnings
+tests/test_vague1_d_bill11_refus_de_credits.py: 2 warnings
+tests/test_vague1_d_gl18_compteurs_execution.py: 7 warnings
+tests/test_vague2_a_prod09_upload_borne.py: 13 warnings
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 24 warnings
+tests/test_vague2_a_sec04_rag_cloisonnement.py: 4 warnings
+tests/test_vague2_b_gl25_alertes_fournisseurs.py: 11 warnings
+tests/test_vague2_b_sec18_dependances.py: 1 warning
+tests/test_vague_b_b1_credits.py: 1 warning
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 6 warnings
+tests/test_vague_b_b3_consentement.py: 1 warning
+tests/test_vague_b_b4_droits_rgpd.py: 13 warnings
+  /tmp/ref-f711501/backend/app/utils/auth.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+tests/test_exigences_derniere_execution.py::test_tout_valider_ne_touche_pas_les_executions_abandonnees
+  /tmp/ref-f711501/backend/app/api/routes/business_requirements.py:322: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_exigences_derniere_execution.py::test_exigence_ajoutee_a_la_main_rattachee_a_l_execution_courante
+  /tmp/ref-f711501/backend/app/api/routes/business_requirements.py:202: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    validated_at=datetime.utcnow(),
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/ref-f711501/backend/app/services/budget_service.py:318: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f1_4_registre_projet.py: 4 warnings
+tests/test_f4_2_savoir_faire.py: 2 warnings
+tests/test_ui_lot_a_retour_client.py: 32 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+  /tmp/ref-f711501/backend/app/services/budget_service.py:335: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_arq_ne_rejoue_pas_un_job_de_reprise_interrompu
+tests/test_f5_cal01_cal11_fonctions_worker.py::test_controle_le_meme_job_au_premier_essai_s_execute
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/arq/worker.py:877: DeprecationWarning: Call to deprecated close. (Use aclose() instead) -- Deprecated since version 5.0.1.
+    await self.pool.close(close_connection_pool=True)
+
+tests/test_f5_cal01_cal11_fonctions_worker.py: 1 warning
+tests/test_f5_cal02_delai_depasse.py: 2 warnings
+tests/test_f5_cal11_battement.py: 1 warning
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 3 warnings
+tests/test_vague1_c_injection_de_panne.py: 1 warning
+tests/test_vague1_c_prod05_reprise_checkpoint.py: 3 warnings
+  /tmp/ref-f711501/backend/app/workers/tasks.py:167: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_laisse_l_annulation_remonter
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/ref-f711501/backend/app/workers/tasks.py:43: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db.query(Execution).get(execution_id)
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 3 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/ref-f711501/backend/app/services/execution_state.py:221: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    execution.state_updated_at = datetime.utcnow()
+
+tests/test_f5_cal02_delai_depasse.py: 3 warnings
+tests/test_f5_cal03_reprise_inconnue.py: 2 warnings
+tests/test_f5_cal07_file_environnement.py: 1 warning
+tests/test_f5_cal11_battement.py: 3 warnings
+tests/test_state_machine.py: 179 warnings
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py: 3 warnings
+tests/test_vague1_c_cal02_annulation_et_reprise.py: 12 warnings
+tests/test_vague1_c_injection_de_panne.py: 43 warnings
+tests/test_vague1_c_prod04_demarrage_worker.py: 4 warnings
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_reprise_phases.py: 89 warnings
+  /tmp/ref-f711501/backend/app/services/execution_state.py:232: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "at": datetime.utcnow().isoformat(),
+
+tests/test_f5_cal02_delai_depasse.py::test_delai_depasse_sous_arq_reel
+tests/test_f5_cal02_delai_depasse.py::test_arret_du_worker_n_est_pas_un_delai_depasse
+tests/test_f5_cal02_delai_depasse.py::test_un_journal_texte_d_avant_est_conserve
+tests/test_f5_cal02_delai_depasse.py::test_un_code_inconnu_n_est_pas_servi_au_client
+  /tmp/ref-f711501/backend/tests/test_f5_cal02_delai_depasse.py:62: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/resume]
+tests/test_f5_cal03_reprise_inconnue.py::test_un_checkpoint_inconnu_est_refuse[/api/pm-orchestrator/execute/{eid}/retry]
+  /tmp/ref-f711501/backend/tests/test_f5_cal03_reprise_inconnue.py:82: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(ex.id).status == ExecutionStatus.FAILED
+
+tests/test_f5_cal07_file_environnement.py::test_start_build_enfile_sur_la_file_de_l_environnement_avec_un_job_identifie
+  /tmp/ref-f711501/backend/tests/test_f5_cal07_file_environnement.py:108: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(ex.id)
+
+tests/test_f5_cal11_battement.py::test_demarrage_job_en_cours_mais_battement_expire_est_orphelin
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_demarrage_battement_vivant_n_est_jamais_touche
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_rattrape_un_redemarrage_rapide
+tests/test_f5_cal11_battement.py::test_la_verification_periodique_ne_juge_que_sur_le_battement
+  /tmp/ref-f711501/backend/tests/test_f5_cal11_battement.py:52: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db.query(Execution).get(ex.id)
+
+tests/test_flow_steps.py::test_step_by_step
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_flow_steps.py::test_step_by_step returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_01_imports
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_01_imports returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_02_database
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_02_database returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_03_agents_executable
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_03_agents_executable returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_04_sfdx_connection
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_04_sfdx_connection returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_05_llm_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_05_llm_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_06_db_tables
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_06_db_tables returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_07_orchestrator_init
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_07_orchestrator_init returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_full_flow.py::test_08_phased_build_executor
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_full_flow.py::test_08_phased_build_executor returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_fusion_atelier_studio.py::test_parcours_refuse_une_base_qui_n_est_pas_celle_de_l_instance[atelier-valeurs3]
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+tests/test_vague2_c_gl22_consentement_opus.py::test_refus_enregistre_repli_annonce
+tests/test_vague3_reprise_phases.py::test_phase2_5_atteint_marcus
+  /tmp/ref-f711501/backend/app/services/pm_orchestrator_service_v2.py:2891: RuntimeWarning: coroutine 'Pool._maintain_min_size' was never awaited
+    logger.debug(f"Notification failed (non-critical): {e}")
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/ref-f711501/backend/app/api/routes/analytics.py:41: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_ago = datetime.utcnow() - timedelta(days=7)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/ref-f711501/backend/app/api/routes/analytics.py:101: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_start = datetime.utcnow() - timedelta(weeks=week_offset+1)
+
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+tests/test_lot_b_cloisonnement.py::test_analytics_cloisonnement
+  /tmp/ref-f711501/backend/app/api/routes/analytics.py:102: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    week_end = datetime.utcnow() - timedelta(weeks=week_offset)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_un_type_que_personne_ne_relira
+tests/test_ui_lot_a_retour_client.py::test_porte_refuse_une_approbation_avec_elements_a_modifier
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:328: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_porte_accepte_et_stocke_des_annotations_structurees
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_team_approuve_toujours_sa_porte_build
+tests/test_vague1_c_bill05_garde_build.py::test_un_compte_pro_approuve_toujours_une_porte_sds
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:247: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_enregistre_les_annotations
+tests/test_ui_lot_a_retour_client.py::test_reprise_br_sans_annotation_trace_une_decision_vide
+tests/test_ui_lot_a_retour_client.py::test_reprise_architecture_revise_enregistre_les_annotations
+tests/test_vague1_c_prod05_reprise_checkpoint.py::test_resume_apres_validation_des_br_reste_en_phase_2
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:304: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_l_export_ne_rattache_pas_la_conversation_d_un_tiers
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_controle_negatif_sa_propre_conversation_reste_rattachee
+tests/test_vague1_a_sec12_inscription_et_conversations.py::test_revendiquer_sa_session_la_rattache_puis_l_exporte
+tests/test_vague_b_b4_droits_rgpd.py::test_export_contient_les_projets_et_les_transactions
+tests/test_vague_b_b4_droits_rgpd.py::test_export_ne_contient_pas_les_donnees_d_un_autre_compte
+tests/test_vague_b_b4_droits_rgpd.py::test_controle_negatif_le_second_compte_est_intact
+  /tmp/ref-f711501/backend/app/services/account_service.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "genere_le": datetime.utcnow().isoformat(),
+
+tests/test_vague1_b_bill04_stripe_robuste.py: 12 warnings
+  /tmp/ref-f711501/backend/tests/test_vague1_b_bill04_stripe_robuste.py:171: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(User).get(utilisateur.id).subscription_tier
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py: 5 warnings
+tests/test_vague2_c_gl22_consentement_opus.py: 2 warnings
+tests/test_vague_b_b1_credits.py: 2 warnings
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 3 warnings
+  /tmp/ref-f711501/backend/app/services/budget_service.py:286: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_b_bill10_cout_usd_ecrit_une_fois.py: 2 warnings
+tests/test_vague2_c_gl22_consentement_opus.py: 2 warnings
+tests/test_vague_b_b1_credits.py: 5 warnings
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py: 3 warnings
+  /tmp/ref-f711501/backend/app/services/budget_service.py:230: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_track_tokens_n_ajoute_plus_de_cout
+  /tmp/ref-f711501/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:71: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_accumulate_cost_n_ecrit_plus_rien
+  /tmp/ref-f711501/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:102: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_bill10_cout_orchestrateur.py::test_un_cout_mesure_a_zero_ne_devient_pas_une_estimation
+  /tmp/ref-f711501/backend/tests/test_vague1_c_bill10_cout_orchestrateur.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_une_annulation_est_enregistree_sur_l_execution
+  /tmp/ref-f711501/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py::test_l_orchestrateur_s_arrete_entre_deux_phases
+  /tmp/ref-f711501/backend/tests/test_vague1_c_cal01_cal07_timeout_et_annulation.py:278: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_un_job_annule_marque_l_execution_failed
+  /tmp/ref-f711501/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:90: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_une_execution_terminee_n_est_pas_reecrite_par_une_annulation
+  /tmp/ref-f711501/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:148: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_cal02_annulation_et_reprise.py::test_la_prise_de_job_ne_journalise_plus_de_transition_refusee
+  /tmp/ref-f711501/backend/tests/test_vague1_c_cal02_annulation_et_reprise.py:212: RuntimeWarning: coroutine 'test_la_prise_de_job_ne_journalise_plus_de_transition_refusee.<locals>._arret' was never awaited
+    await service.execute_workflow(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_accepte_au_bon_montant_trace_le_consentement
+tests/test_vague2_c_gl22_consentement_opus.py::test_lancement_refuse_trace_et_annonce_le_repli
+tests/test_vague2_c_gl22_consentement_opus.py::test_controle_negatif_sans_opt_in_aucune_decision_demandee
+  /tmp/ref-f711501/backend/app/api/routes/orchestrator/execution_routes.py:169: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    started_at=datetime.utcnow(),
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+tests/test_vague1_c_enfilage_identifie.py::test_l_identifiant_est_ecrit_avant_l_enfilage
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+tests/test_vague1_c_enfilage_identifie.py::test_resume_reprend_sur_la_file_memorisee
+tests/test_vague1_c_enfilage_identifie.py::test_resume_sans_file_memorisee_prend_celle_du_worker
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/ref-f711501/backend/tests/test_vague1_c_enfilage_identifie.py:91: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(eid)
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_pose_un_identifiant_de_job_sur_l_execution
+  /tmp/ref-f711501/backend/tests/test_vague1_c_enfilage_identifie.py:134: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_le_lancement_memorise_la_file
+  /tmp/ref-f711501/backend/tests/test_vague1_c_enfilage_identifie.py:176: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = db_session.query(Execution).get(r.json()["execution_id"])
+
+tests/test_vague1_c_enfilage_identifie.py::test_resume_pose_un_nouvel_identifiant_de_job
+  /tmp/ref-f711501/backend/tests/test_vague1_c_enfilage_identifie.py:259: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_enfilage_identifie.py::test_retry_pose_un_identifiant_et_reprend_la_file
+  /tmp/ref-f711501/backend/tests/test_vague1_c_enfilage_identifie.py:277: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_une_panne_rag_marque_l_execution_degradee
+  /tmp/ref-f711501/backend/tests/test_vague1_c_gl10_rag_degrade.py:98: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_cent_requetes_en_panne_ne_font_pas_cent_alertes
+  /tmp/ref-f711501/backend/tests/test_vague1_c_gl10_rag_degrade.py:153: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_gl10_rag_degrade.py::test_sans_panne_rien_n_est_signale
+  /tmp/ref-f711501/backend/tests/test_vague1_c_gl10_rag_degrade.py:209: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_une_panne_laisse_l_execution_failed_avec_un_message
+  /tmp/ref-f711501/backend/tests/test_vague1_c_injection_de_panne.py:269: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_le_checkpoint_ne_recule_jamais
+  /tmp/ref-f711501/backend/tests/test_vague1_c_injection_de_panne.py:293: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/ref-f711501/backend/tests/test_vague1_c_injection_de_panne.py:355: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(vivante.id).status == ExecutionStatus.RUNNING, (
+
+tests/test_vague1_c_injection_de_panne.py::test_deux_workers_le_redemarrage_de_l_un_epargne_l_autre
+  /tmp/ref-f711501/backend/tests/test_vague1_c_injection_de_panne.py:359: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db_session.query(Execution).get(morte.id).status == ExecutionStatus.FAILED, (
+
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_dont_le_job_tourne_ailleurs
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_tue_pas_une_execution_en_file_et_garde_son_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_marque_failed_une_execution_dont_le_job_est_absent
+tests/test_vague1_c_prod04_demarrage_worker.py::test_le_demarrage_ne_decide_pas_sans_identifiant_de_job
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+tests/test_vague1_c_prod04_demarrage_worker.py::test_sans_redis_le_demarrage_ne_touche_a_rien
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod04_demarrage_worker.py:119: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    return db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:188: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_deja_approuvee_ne_se_repose_pas_sur_le_meme_contenu
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_se_repose_si_le_contenu_a_change
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_rejetee_se_repose
+tests/test_vague1_c_prod06_portes_hitl.py::test_sans_empreinte_le_comportement_d_origine_tient
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:221: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_de_la_porte
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod06_portes_hitl.py:123: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:216: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_la_pause_conserve_le_contenu_meme_depuis_un_etat_inattendu
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod06_portes_hitl.py:150: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_impossible_reste_soumettable
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod06_portes_hitl.py:200: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py::test_une_porte_dont_la_reprise_est_possible_est_bien_consommee
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod06_portes_hitl.py:236: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:142: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    execution = self.db.query(Execution).get(execution_id)
+
+tests/test_vague1_c_prod06_portes_hitl.py: 5 warnings
+tests/test_vague3_selection_phase4.py: 9 warnings
+  /tmp/ref-f711501/backend/app/services/validation_gate_service.py:146: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    project = self.db.query(Project).get(execution.project_id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_non_persiste_est_signale
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod07_succes_partiel.py:84: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_livrable_persiste_ne_signale_rien
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod07_succes_partiel.py:104: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_c_prod07_succes_partiel.py::test_un_expert_en_echec_est_trace
+  /tmp/ref-f711501/backend/tests/test_vague1_c_prod07_succes_partiel.py:151: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relue = db_session.query(Execution).get(execution.id)
+
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_de_soumission_dit_au_client_que_les_credits_manquent
+tests/test_vague1_d_bill11_refus_de_credits.py::test_la_route_restitue_le_repli_quand_il_a_servi
+tests/test_vague_b_b1bis_credits_hors_orchestrateur.py::test_l_analyse_d_impact_d_une_cr_facture_l_utilisateur_appelant
+  /tmp/ref-f711501/backend/app/api/routes/change_requests.py:278: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    cr.submitted_at = datetime.utcnow()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_au_dela_du_plafond_refuse_avant_lecture_du_corps
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/ref-f711501/backend/app/api/routes/documents.py:133: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_upload_sans_longueur_annoncee_coupe_au_plafond
+  /tmp/ref-f711501/backend/app/api/routes/documents.py:152: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_fichier_d_un_octet_de_trop_refuse_meme_sous_la_marge_multipart
+  /tmp/ref-f711501/backend/app/api/routes/documents.py:323: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    raise _refus_taille()
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/ref-f711501/backend/tests/test_vague2_a_prod09_upload_borne.py:254: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d1 = db.query(ProjectDocument).get(r1.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_deux_uploads_de_meme_nom_ne_partagent_pas_le_fichier
+  /tmp/ref-f711501/backend/tests/test_vague2_a_prod09_upload_borne.py:255: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    d2 = db.query(ProjectDocument).get(r2.json()["id"])
+
+tests/test_vague2_a_prod09_upload_borne.py::test_docx_dont_le_contenu_decompresse_depasse_la_borne_refuse
+  /tmp/ref-f711501/backend/app/api/routes/documents.py:246: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return _extraire_docx(file_path)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_texte_extrait_au_dela_de_la_borne_refuse_sans_aucun_embedding
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_d_octets_du_projet_refuse_l_upload_suivant
+  /tmp/ref-f711501/backend/app/api/routes/documents.py:324: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    _verifier_quota(project_id, taille, db)
+
+tests/test_vague2_a_prod09_upload_borne.py::test_quota_de_documents_du_projet
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1100: StarletteDeprecationWarning: 'HTTP_413_REQUEST_ENTITY_TOO_LARGE' is deprecated. Use 'HTTP_413_CONTENT_TOO_LARGE' instead.
+    result = context.run(func, *args)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/ref-f711501/backend/app/services/account_service.py:482: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/ref-f711501/backend/app/services/account_service.py:487: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:141: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    utilisateur = db.query(User).get(a["user"].id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_d_un_projet_par_le_crud_purge_chroma_et_fichiers
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:118: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(b["user"].id).is_active
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/ref-f711501/backend/app/services/account_service.py:280: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/ref-f711501/backend/app/services/account_service.py:284: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    self.db.query(User).get(effacement.user_id) if effacement.user_id else None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 10 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 14 warnings
+  /tmp/ref-f711501/backend/app/services/account_service.py:438: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes[nom] = {"fait": True, "detail": detail, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/ref-f711501/backend/app/services/account_service.py:465: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    etapes["base"] = {"fait": True, "a": datetime.utcnow().isoformat()}
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py: 4 warnings
+tests/test_vague_b_b4_droits_rgpd.py: 7 warnings
+  /tmp/ref-f711501/backend/app/services/account_service.py:468: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    effacement.termine_le = datetime.utcnow()
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:165: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).email.endswith("anonymised.invalid")
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:166: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = db.query(EffacementCompte).get(effacement.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:174: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    AccountService(db).supprimer(db.query(User).get(a["user"].id))
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_par_une_panne_chroma_puis_repris_idempotent
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:177: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:199: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_effacement_interrompu_pendant_l_etape_base_puis_repris
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:213: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(effacement.id).statut == "termine"
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_route_effacement_en_echec_repond_503_puis_reprise_par_le_meme_jeton
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:227: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(User).get(a["user"].id).is_active is False
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_suppression_document_en_echec_chroma_conserve_ligne_et_fichier
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:260: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(ProjectDocument).get(doc.id) is not None
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/ref-f711501/backend/app/services/account_service.py:303: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    effacement = self.db.query(EffacementCompte).get(effacement_id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_d1_cli_reprendre_signale_un_effacement_bloque
+  /tmp/ref-f711501/backend/app/services/account_service.py:308: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "a": datetime.utcnow().isoformat(),
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:334: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    relu = db.query(EffacementCompte).get(orphelin.id)
+
+tests/test_vague2_a_rgpd03_effacement_rejouable.py::test_un_effacement_orphelin_n_arrete_pas_la_reprise_des_autres
+  /tmp/ref-f711501/backend/tests/test_vague2_a_rgpd03_effacement_rejouable.py:338: LegacyAPIWarning: The Query.get() method is considered legacy as of the 1.x series of SQLAlchemy and becomes a legacy construct in 2.0. The method is now available as Session.get() (deprecated since: 2.0) (Background on SQLAlchemy 2.0 at: https://sqlalche.me/e/b8d9)
+    assert db.query(EffacementCompte).get(valide.id).statut == "termine"
+
+tests/test_wbs_task_types.py::test_wbs_task_type_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_type_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_wbs_task_executor_enum
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_wbs_task_executor_enum returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_config
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_config returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_type_inference
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_type_inference returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_automatable_filtering
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_automatable_filtering returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_task_execution_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_task_execution_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wbs_task_types.py::test_marcus_wbs_prompt
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wbs_task_types.py::test_marcus_wbs_prompt returned False, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_project_model_fields
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_project_model_fields returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_model
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_model returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_credential_encryption_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_credential_encryption_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_environment_service
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_environment_service returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_wizard_routes_registered
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_wizard_routes_registered returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+tests/test_wizard_phase5.py::test_connection_validator_integration
+  /root/workspace/digital-humans-production/backend/venv/lib/python3.12/site-packages/_pytest/python.py:198: PytestReturnNotNoneWarning: Expected None, but tests/test_wizard_phase5.py::test_connection_validator_integration returned True, which will be an error in a future version of pytest.  Did you mean to use `assert` instead of `return`?
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_fusion_atelier_studio.py::test_delai_de_transport_suit_le_routage_par_tache
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-cloud]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-freemium]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-on-premise]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[None-test_gpu_complet]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-cloud]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-freemium]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-on-premise]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[free-test_gpu_complet]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-cloud]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-freemium]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-on-premise]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[pro-test_gpu_complet]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-cloud]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-freemium]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-on-premise]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_de_marcus_sur_bolt_quel_que_soit_le_profil_et_le_palier[team-test_gpu_complet]
+FAILED tests/test_g2_routage_par_tache.py::test_wbs_part_sur_bolt_en_profil_cloud_et_est_debite_a_l_execution
+FAILED tests/test_g2_routage_par_tache.py::test_echec_sans_repli_declare_remonte_tel_quel
+FAILED tests/test_vague1_b_bill01_reservation_atomique.py::test_n_debits_simultanes_pour_un_solde_de_n_moins_un
+FAILED tests/test_wbs_passes.py::test_plafond_de_sortie_lu_dans_la_config - A...
+23 failed, 1928 passed, 57 skipped, 7 xfailed, 1240 warnings in 1504.89s (0:25:04)

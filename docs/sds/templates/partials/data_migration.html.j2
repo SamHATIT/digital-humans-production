@@ -9,6 +9,7 @@
    Le partial gere gracefully les sous-sections vides via {% if %} guards. #}
 <section id='sec-9' class='block'>
 <div class='act'><span class='act-num'>{{ _("— Scene IX") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 09") }}</span></div><h1 class='sec-h1'><span>{{ _("Data Migration Strategy") }}</span> <em class='brass'>{{ _("(Aisha — Data Specialist)") }}</em></h1>
+{% with etat = etat_experts.data %}{% include 'partials/_etat_expert.html.j2' %}{% endwith %}
 <p>{{ _("Aisha designed the data migration from legacy systems to the new Salesforce org.") }} {{ data_mig.data_assessment.source_systems | length }} {{ _("source systems,") }} {{ data_mig.data_assessment.target_objects | length }} {{ _("target objects.") }}</p>
 <h2 id='sub-9-1' class='sec-h2'><span>{{ _("9.1 Source Systems") }}</span></h2>
 {% for src in data_mig.data_assessment.source_systems %}<p><strong>{{ src.name }}</strong></p>

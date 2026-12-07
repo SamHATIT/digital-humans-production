@@ -63,6 +63,7 @@ from app.config import settings
 from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
 from app.services import troncature
+from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
@@ -2314,7 +2315,8 @@ class PMOrchestratorServiceV2:
         return {"success": False, "error": f"Phase {phase}: design response unparseable after {attempts} attempts"}
 
     @staticmethod
-    def _delai_enveloppe(agent_id: str, mode: Optional[str] = None) -> int:
+    def _delai_enveloppe(agent_id: str, mode: Optional[str] = None,
+                         input_data: Optional[Dict[str, Any]] = None) -> int:
         """Délai (s) de l'enveloppe asyncio.wait_for d'un appel d'agent (dynamic timeout).
 
         Fusion 06/12 : le délai de transport est lu pour la tâche (`mode`), routée par
@@ -2337,6 +2339,12 @@ class PMOrchestratorServiceV2:
             # asyncio.wait_for externe est independant du streaming et coupait
             # toujours a 600s. On l'aligne sur les autres agents a gros contexte.
             timeout_seconds = 1200  # 20 min for SDS expert sections
+            # Correctifs Vauclerc, lot C : la spec d'Elena n'est pas UN appel mais un socle, des
+            # lots (en parallèle sous un plafond) et un complément éventuel. 1 200 s ne
+            # couvraient pas 198 (socle 283 s + 10 lots en série de 230-300 s).
+            if agent_id == "qa" and mode == "spec":
+                from app.services import elena_decoupe
+                timeout_seconds = max(timeout_seconds, elena_decoupe.delai_spec(input_data))
 
         # AGENT-TIMEOUT-002 (28/11/2026, atelier) : l'enveloppe ne doit jamais
         # couper avant le delai de lecture du fournisseur. Sur Inkling (gpu_local,
@@ -2542,7 +2550,7 @@ class PMOrchestratorServiceV2:
         except Exception as e:
             logger.warning(f"[CircuitBreaker] check failed: {e}")
 
-        timeout_seconds = self._delai_enveloppe(agent_id, mode)
+        timeout_seconds = self._delai_enveloppe(agent_id, mode, input_data)
 
         try:
             from app.services.agent_executor import MIGRATED_AGENTS
@@ -2585,10 +2593,26 @@ class PMOrchestratorServiceV2:
             logger.debug(f"[P3] Running {agent_id} via direct import (mode={mode})")
 
             # Run in thread pool (agents do blocking LLM calls)
-            output_data = await asyncio.wait_for(
-                asyncio.to_thread(agent_instance.run, task_data),
-                timeout=timeout_seconds
-            )
+            # Correctifs Vauclerc, lot C : le jeton suit le thread (contexte copié par
+            # to_thread) ; il est annulé au délai, à l'annulation du job et à la sortie, et la
+            # barrière du routeur refuse alors tout nouvel appel LLM. Avant : wait_for
+            # abandonnait l'attente et le thread continuait d'appeler Sonnet (exécution 198).
+            jeton = annulation.Jeton()
+            marque = annulation.poser(jeton)
+            try:
+                output_data = await asyncio.wait_for(
+                    asyncio.to_thread(agent_instance.run, task_data),
+                    timeout=timeout_seconds
+                )
+            except asyncio.TimeoutError:
+                jeton.annuler(f"délai de {timeout_seconds} s dépassé pour {agent_id}")
+                raise
+            except asyncio.CancelledError:
+                jeton.annuler(f"job annulé pendant {agent_id}")
+                raise
+            finally:
+                jeton.annuler(f"appel de {agent_id} terminé")
+                annulation.retirer(marque)
 
             if output_data.get("success"):
                 if lecons:   # F4.2 : où chaque leçon a servi (métadonnées du livrable sauvegardé)
@@ -2648,6 +2672,40 @@ class PMOrchestratorServiceV2:
     #: etape obligatoire ou une persistance echouee interdit la finalisation ».
     #: Les autres (RAG tombe, expert en echec) sont tolerees — mais visibles.
     DEGRADATIONS_BLOQUANTES = ("deliverable_not_persisted",)
+
+    #: Correctifs Vauclerc, lot C — expert de la phase 4 → (prénom, section du SDS).
+    SECTIONS_EXPERTS_SDS = {
+        "data": ("Aisha", "9", "Reprise des données"),
+        "trainer": ("Lucas", "10", "Formation et accompagnement du changement"),
+        "qa": ("Elena", "11", "Stratégie de test"),
+        "devops": ("Jordan", "12", "Déploiement et CI/CD"),
+    }
+
+    def _signaler_echec_expert(self, execution_id: int, project_id: int, agent_id: str, cause: str) -> None:
+        """Correctifs Vauclerc, lot C : un expert en échec est dit dans le fil de Sophie et dans
+        le sien. Avant (exécution 198) : seul `executions.degraded` le savait, et le SDS disait
+        « Elena : intervenu » au-dessus d'une stratégie de test vide."""
+        from app.models.project_conversation import ProjectConversation
+        from app.services.agents_registry import try_resolve_agent_id
+        prenom, num, titre = self.SECTIONS_EXPERTS_SDS.get(agent_id, (agent_id, "?", agent_id))
+        texte = (f"{prenom} n'a pas produit sa partie du SDS : {cause}. La section {num} « {titre} » "
+                 "est signalée comme non produite dans le document ; elle doit être relancée avant "
+                 "validation du SDS.")
+        meta = json.dumps({"type": "expert_en_echec", "agent": agent_id, "section": num, "cause": cause},
+                          ensure_ascii=False)
+        fils = []
+        for nom in ("sophie", prenom.lower()):
+            fil = try_resolve_agent_id(nom) or nom
+            if fil not in fils:
+                fils.append(fil)
+        try:
+            for fil in fils:
+                self.db.add(ProjectConversation(project_id=project_id, execution_id=execution_id, agent_id=fil,
+                                                role="alerte_execution", message=texte, context_summary=meta))
+            self.db.commit()
+        except Exception as e:  # l'échec est déjà tracé sur l'exécution : on le dit, on ne masque rien
+            self.db.rollback()
+            logger.error(f"[Phase 4] échec de {agent_id} non écrit dans le fil : {e}")
 
     def _tracer_degradation(self, execution_id: int, motif: str, detail: str) -> None:
         """Note sur l'execution ce qui s'est mal passe sans l'arreter.
@@ -3768,12 +3826,22 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         lignes = ["## Couverture des specialistes", ""]
 
         retenus = choix.get("selected") or []
+        # Correctifs Vauclerc, lot C : un expert retenu mais en échec n'est pas « intervenu ».
+        echecs = {}
+        for d in execution.degraded or []:
+            if isinstance(d, dict) and d.get("motif") == "expert_failed" and d.get("detail"):
+                detail = str(d["detail"])
+                echecs[detail.split(" ", 1)[0]] = detail.split(" : ", 1)[-1]
         if retenus:
             lignes.append("**Specialistes intervenus**")
             lignes.append("")
             for agent in retenus:
                 nom = AGENT_DISPLAY_NAMES.get(agent, agent)
-                lignes.append(f"- {nom} : intervenu.")
+                if agent in echecs:
+                    num = self.SECTIONS_EXPERTS_SDS.get(agent, (None, "?"))[1]
+                    lignes.append(f"- {nom} : **en échec** ({echecs[agent]}) — section {num} non produite.")
+                else:
+                    lignes.append(f"- {nom} : intervenu.")
             lignes.append("")
 
         ecartes = choix.get("excluded") or {}
@@ -4296,6 +4364,10 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                         f"{agent_id} ({agent_name}) : "
                         f"{expert_result.get('error', 'echec sans message')}",
                     )
+                    # Correctifs Vauclerc, lot C : l'échec se voit aussi dans le fil (Sophie et
+                    # l'expert), pas seulement dans `executions.degraded`.
+                    self._signaler_echec_expert(execution_id, project_id, agent_id,
+                                                expert_result.get('error') or 'échec sans message')
                     # H21: Expert failures are non-fatal — warn and skip
                     logger.warning(f"[Phase 4] ⚠️ {agent_name} failed (non-fatal): {expert_result.get('error')}")
                     self._update_progress(execution, agent_id, "failed", 88, f"Skipped: {str(expert_result.get('error', 'Unknown'))[:50]}")

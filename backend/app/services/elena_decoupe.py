@@ -32,6 +32,46 @@ ARCHI_SOCLE_ENTIERES = ("data_model", "security_model", "integration_points", "t
 _COMPACT = {"ensure_ascii": False, "separators": (",", ":")}
 
 
+#: Correctifs Vauclerc, lot C — lots en parallèle, sous un plafond (`DH_ELENA_LOTS_CONCURRENCE`).
+#: Choix : sur 198, 1 socle (283 s) + 10 lots EN SÉRIE de 230-300 s ≈ 49 min, au-delà de
+#: l'enveloppe de l'agent (20 min) et proche de celle du job SDS (2 h, tout le pipeline compris).
+#: À 3 lots à la fois : 283 + 4 vagues × ~300 s ≈ 25 min, même coût (mêmes appels). 3 plutôt que
+#: plus : les quatre experts tournent déjà en parallèle (DH_EXPERTS_CONCURRENCE) ; 1 redonne la série.
+CONCURRENCE_LOTS_DEFAUT = 3
+#: Borne d'un appel (socle, lot, complément) pour le délai de l'enveloppe : 2 × la plus longue
+#: durée mesurée sur 198 (≈ 300 s), parce qu'un appel lent ne doit pas faire perdre la spec.
+DUREE_APPEL_S = 600
+
+
+def concurrence_lots() -> int:
+    """Nombre de lots d'Elena appelés en même temps (`DH_ELENA_LOTS_CONCURRENCE`, défaut 3).
+
+    Raises:
+        ValueError: valeur non entière ou inférieure à 1 (règle 6 : rien n'est deviné).
+    """
+    import os
+    brut = os.environ.get("DH_ELENA_LOTS_CONCURRENCE", "").strip()
+    if not brut:
+        return CONCURRENCE_LOTS_DEFAUT
+    try:
+        valeur = int(brut)
+    except ValueError:
+        raise ValueError(f"DH_ELENA_LOTS_CONCURRENCE={brut!r} : entier attendu") from None
+    if valeur < 1:
+        raise ValueError(f"DH_ELENA_LOTS_CONCURRENCE={brut!r} : au moins 1")
+    return valeur
+
+
+def delai_spec(contexte: Any) -> int:
+    """Délai (s) de l'enveloppe de la spec découpée : socle + vagues de lots + complément,
+    chacun borné par :data:`DUREE_APPEL_S`. 0 si le contexte n'est pas découpable."""
+    if not est_contexte_decoupable(contexte):
+        return 0
+    n_lots = len(decouper_ucs(contexte["use_cases"]))
+    vagues = -(-n_lots // concurrence_lots())
+    return (1 + vagues + 1) * DUREE_APPEL_S
+
+
 class ElenaIncompleteError(RuntimeError):
     """Spécification QA non assemblable : lot illisible deux fois, ou UC sans cas de test
     après l'appel de complément."""
