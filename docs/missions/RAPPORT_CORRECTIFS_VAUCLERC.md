@@ -12,10 +12,11 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
 |---|---|---|
 | A — livrables d'Aisha / Jordan analysés, 12.7 / 12.8 demandées | `3c7357f` | 10 tests rouges puis 13 verts ; réponses réelles de 196 : Aisha et Elena lues, Jordan et Lucas (coupées) refusées avec la cause |
 | B — un extrait par expert, aucune liste coupée | `5e8fb66` | sur la doublure 196 : tous les manques reproduits avant, plus aucun après (57 et 95 UC) ; entrées −27 % (Jordan, Aisha), −4 % (Lucas), Elena identique à l'octet ; mutations 6/6 |
+| C — Elena dans son délai, annulation effective, échec visible | `8ac5c86` | faux agent lent : 17 appels sur 20 après le délai avant, **0** après ; Elena sur 198 prévue 49 → 22 min (enveloppe 3 600 s) ; échec dit dans le fil, la couverture et la section du SDS ; mutations 10/10 |
 
 ### Pas fait / en cours
 
-- C, D, E : en cours (voir plus bas).
+- D, E : en cours (voir plus bas).
 
 ### Ce que Sam doit décider
 
@@ -28,6 +29,15 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
    Coût attendu : environ 1 000 à 2 000 jetons de sortie de plus par appel de Jordan (estimation, non
    mesurée), soit 0,01 à 0,02 $ sur Sonnet.
 
+3. **Lots d'Elena en parallèle, 3 à la fois** (`DH_ELENA_LOTS_CONCURRENCE`, 1 redonne la série). Avec
+   les trois autres experts, cela fait jusqu'à 6 appels Sonnet simultanés en phase 4. Si le fournisseur
+   limite le débit, baisser la valeur : aucun code à toucher.
+4. **20 tests de la suite échouent depuis le commit de config `4f8f544`** (WBS sur Sonnet, plafonds
+   relevés, décisions du 07/12). Ce sont `test_g2_routage_par_tache` (18), `test_wbs_passes::plafond`
+   et `test_fusion_atelier_studio::délai de transport`. Ils encodent l'ancienne décision (WBS sur
+   Bolt). Je n'y ai pas touché : c'est à toi de dire si la décision du 07/12 est durable (alors les
+   tests suivent) ou temporaire.
+
 ### Effet attendu
 
 - **Qualité** : l'erreur bloquante « sections 12.7 / 12.8 vides » de la porte (1257) a une cause
@@ -37,18 +47,34 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
   entier : 95/95 UC, critères d'acceptation, toutes les tâches du WBS (résumé par phase), écarts,
   effectifs, champs et règles de validation, volumes, règles de reprise. C'est mesuré hors ligne sur la
   doublure 196, pas sur 198.
+- **Qualité, lot C** : l'erreur bloquante « stratégie de test vide » (scène XI) avait pour cause
+  le délai d'Elena. Son enveloppe passe de 1 200 à 3 600 s, pour une durée prévue de 22 min sur 198.
+  Si un expert échoue quand même, le SDS le dit dans la section concernée et le fil prévient : la
+  porte ne découvre plus un vide muet.
 - **Coût** : A est neutre, hors les quelques jetons de Jordan ci-dessus. B réduit l'entrée par appel
   d'environ 23 000 jetons pour Jordan, 32 000 pour Aisha et 4 000 pour Lucas (estimation sur 196).
   À l'échelle de 198 (×1,3 environ), c'est ≈ 75 000 jetons d'entrée Sonnet par SDS, soit **≈ 0,15 $**
   (le double si les experts passent deux fois). C'est faible : le coût de 198 vient surtout des sorties
   d'Elena et d'Emma (voir la mission).
+  C supprime les appels après annulation : sur 198, 6 lots d'Elena (4 à 9) à ≈ 0,6 $, soit
+  **≈ 3,6 $ évités** (chiffre de la mission, non remesuré). Il évite aussi le second passage des
+  experts quand le premier échouait au délai. Le parallèle ne change pas le nombre d'appels.
 
 ---
 
 ## Mesure de référence
 
-- Suite complète, sur une copie figée de `f711501` (`/tmp/ref-f711501`) : *en cours au moment de
-  l'écriture, chiffre ajouté dès qu'il est connu*.
+- Suite complète, sur une copie figée de `f711501` (`/tmp/ref-f711501`), exécutée au début de la
+  nuit : **1 928 passés, 23 échecs**, 57 ignorés, 7 xfail, en 25 min
+  (`preuves-correctifs-vauclerc/reference_pytest_f711501.txt`).
+- Ce n'est pas le « 2 échecs » des rapports précédents (règle 4). Les 23 échecs :
+  - 18 dans `test_g2_routage_par_tache`, 1 dans `test_wbs_passes::test_plafond_de_sortie_lu_dans_la_config`,
+    1 dans `test_fusion_atelier_studio::test_delai_de_transport_suit_le_routage_par_tache`.
+    Ils suivent le commit de config `4f8f544` : WBS routé sur Sonnet, plafond du lot relevé à 128 000.
+    Les assertions attendent encore `gpu_nemotron/nemotron` et 64 000 (sorties lues dans le fichier).
+  - 2 dans `test_f1_5_chat_ancre::test_interrupteur_active_meme_ancrage` (déjà connus, environnement).
+  - 1 dans `test_vague1_b_bill01_reservation_atomique::test_n_debits_simultanes…` (concurrence ; non
+    analysé).
 
 ## Lot A — livrables d'Aisha et de Jordan
 
@@ -209,3 +235,75 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
   WBS avec leurs critères de validation (≈ 154 000 jetons sur 196, 197 000 sur 198). Le même résumé par
   phase le réduirait fortement. La mission demandait « sans régression » pour Elena : je n'y ai pas
   touché.
+
+## Lot C — Elena, annulation, visibilité
+
+### Constat remesuré
+
+- **Hypothèse de la mission confirmée par exécution** : `asyncio.wait_for(asyncio.to_thread(agent.run))`
+  n'arrête pas le thread.
+  - Test : un faux agent fait 20 appels LLM espacés de 50 ms, avec une enveloppe de 0,2 s.
+  - Avant le correctif, **17 appels sur 20 sont émis après le délai**, et 18 après l'annulation du job
+    (`c_tests_rouges.txt`).
+- `_delai_enveloppe` donnait 1 200 s à tous les experts, quel que soit le nombre de lots d'Elena (lu).
+- `render_expert_coverage` écrivait « intervenu » pour tout expert retenu, même en échec (lu, puis
+  vérifié par le test fonctionnel de la phase 4).
+
+### Correctif (`8ac5c86`)
+
+- **Annulation** (`backend/app/services/annulation.py`).
+  - Un jeton par appel d'agent, posé dans une ContextVar avant `to_thread` : le contexte est copié dans
+    le thread, comme le propriétaire des crédits et le registre des troncatures.
+  - Il est annulé au délai, à l'annulation du job et à la sortie.
+  - `LLMRouterService.complete`, la barrière par où passent tous les appels, refuse tout nouvel appel
+    d'un agent annulé (`AppelAnnuleError`).
+  - Limite : un appel déjà parti se termine ; aucun autre ne part.
+- **Délai d'Elena : choix de lots en parallèle sous un plafond**, avec une enveloppe proportionnelle.
+  - Motif : en série, 198 prendrait environ 49 min, plus que l'enveloppe et proche de celle du job SDS
+    (2 h pour tout le pipeline). À 3 lots à la fois, environ 22 min, pour le même coût (mêmes appels).
+  - Plafond : `DH_ELENA_LOTS_CONCURRENCE` (défaut 3, valeur illisible refusée).
+  - Enveloppe : (1 socle + ⌈lots / plafond⌉ vagues + 1 complément) × 600 s, où 600 s = 2 × la plus
+    longue durée de lot mesurée. Sur 198 : 3 600 s ; elle reste sous la borne du job (7 200 s).
+  - Chaque lot tourne dans une copie du contexte : crédits, troncatures et annulation le suivent.
+  - Après un premier échec (troncature, lot illisible deux fois, annulation), **aucun lot en attente ne
+    démarre**, comme pour la phase 4 (F1.1).
+- **Visibilité d'un expert en échec** :
+  - **Fil** : un message dans le fil de Sophie et dans celui de l'expert (rôle `alerte_execution` ; le
+    studio rend tout rôle autre que `user`). Il nomme la cause et la section N.
+  - **Statut** : `executions.degraded` (`expert_failed`), déjà exposé par l'API, et le statut d'agent
+    `failed`, inchangés. Il n'y a pas de nouveau statut d'exécution : cela demanderait une migration de
+    l'enum, jugée hors de proportion.
+  - **SDS** :
+    - la couverture dit « **en échec** (cause) — section N non produite » ;
+    - les sections 9 à 12 affichent « Section non produite : cause », ou « aucun livrable » sans cause
+      connue ;
+    - si le contenu vient d'un passage précédent, elles affichent « le dernier passage a échoué ».
+    - Les textes sont traduits (catalogue GL-12).
+
+### Preuves exécutées
+
+- `tests/test_vauclerc_c_experts.py` : rouges avant (`c_tests_rouges.txt`), **13 passés** après.
+- Contrôles négatifs :
+  - un agent dans son délai fait ses 20 appels ;
+  - sans échec, aucune mention dans la section 11 ;
+  - plafond 1 → un seul appel à la fois.
+- `test_g3_elena_decoupe` : les 2 tests qui comptent les appels dans l'ordre (appel 2 = lot 1, appel 3
+  = sa reprise) passent maintenant en série explicite (`DH_ELENA_LOTS_CONCURRENCE=1`). Un test parallèle
+  équivalent a été ajouté : un lot tronqué empêche les lots en attente.
+- Mutations (`c_mutations.txt`) : **10/10 détectées**.
+  - 2 mutants équivalents attendus ne le sont pas : retirer l'annulation du `finally` seule, ou de la
+    branche délai seule. L'autre branche annule aussi. Retirer **toutes** les annulations est détecté.
+  - Le test parallèle « lot tronqué » a été écrit après le code : la mutation qui retire le drapeau
+    d'arrêt le fait échouer, il discrimine donc bien.
+- Durée prévue sur 198 (`c_duree_elena_198.py` → `.txt`), mesurée sur le vrai agent avec des appels
+  simulés, socle 283 s et lots 265 s, divisés par 100 :
+  - **2 935 s (49 min) en série** ;
+  - **1 344 s (22 min) à 3 lots** ;
+  - 11 appels dans les deux cas.
+- Suites voisines (routeur, crédits, consentement, phase 4, reprise, SDS, F1, G3, G7) : **259 passés**.
+
+### Non vérifié
+
+- Le débit réel de Sonnet avec 6 appels simultanés : aucun appel cette nuit.
+- L'affichage du message `alerte_execution` dans le studio : lu dans `frontend/src/studio/donnees.ts`
+  (tout rôle autre que `user` est rendu comme un message de l'agent), pas vu à l'écran.
