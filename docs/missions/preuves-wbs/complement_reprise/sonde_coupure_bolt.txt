@@ -1,0 +1,5 @@
+[F1.1] Réponse tronquée à max_tokens=300 (agent=architect, modèle=nemotron-bolt, stop_reason=length, execution=None) — transmission bloquée
+routage marcus/wbs -> gpu_nemotron/nemotron | anthropic enregistré : False
+plafonds config : {'lot': 64000, 'passe': 40000}
+durée 29s ; succès=True ; jetons sortie=2000 ; contenu=7984 car. ; erreur=None
+registre de troncatures : [{"agent_type": "architect", "execution_id": null, "provider": "gpu_nemotron", "model": "nemotron-bolt", "max_tokens": 300, "tokens_out": 2000, "stop_reason": "length"}]

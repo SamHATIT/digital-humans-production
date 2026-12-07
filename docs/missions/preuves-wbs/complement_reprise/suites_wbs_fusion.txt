@@ -1,0 +1,2 @@
+128 passed in 39.63s
+  logger.debug(f"Notification failed (non-critical): {e}")

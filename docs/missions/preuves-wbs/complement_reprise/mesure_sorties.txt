@@ -1,0 +1,45 @@
+plafonds : {'lot': 64000, 'passe': 40000}
+
+== rejeu_196_bolt_essai1 (essai1)
+  wbs_lot_1        lot   sortie= 19291 succès=True  
+  wbs_lot_2        lot   sortie= 19094 succès=True  
+  wbs_lot_3        lot   sortie= 49711 succès=True  
+  wbs_lot_4        lot   sortie= 13313 succès=True  
+  wbs_lot_5        lot   sortie=  7204 succès=True  
+  wbs_lot_6        lot   sortie=  6184 succès=True  
+  wbs_lot_7        lot   sortie=  7362 succès=True  
+  wbs_lot_8        lot   sortie=  5995 succès=True  
+  wbs_lot_9        lot   sortie= 15524 succès=True  
+
+== rejeu_196_bolt_essai2 (essai2)
+  wbs_lot_1        lot   sortie= 28190 succès=True  
+  wbs_lot_1_reprise lot   sortie= 34680 succès=True  
+  wbs_lot_2        lot   sortie= 26328 succès=True  
+  wbs_lot_3        lot   sortie= 24622 succès=True  
+  wbs_lot_4        lot   sortie= 14006 succès=True  
+  wbs_lot_5        lot   sortie=  7544 succès=True  
+  wbs_lot_6        lot   sortie=  7713 succès=True  
+  wbs_lot_7        lot   sortie=  8219 succès=True  
+  wbs_lot_8        lot   sortie=  6881 succès=True  
+  wbs_lot_9        lot   sortie= 13910 succès=True  
+
+== rejeu_196_bolt (essai 3)
+  wbs_lot_1        lot   sortie= 34277 succès=True  
+  wbs_lot_1_r      lot   sortie= 19560 succès=True  
+  wbs_lot_2        lot   sortie= 26573 succès=True  
+  wbs_lot_3        lot   sortie= 59395 succès=True  
+  wbs_lot_3_r      lot   sortie= 18569 succès=True  
+  wbs_lot_4        lot   sortie= 18107 succès=True  
+  wbs_lot_5        lot   sortie=  6769 succès=True  
+  wbs_lot_6        lot   sortie=  8061 succès=True  
+  wbs_lot_7        lot   sortie=  8105 succès=True  
+  wbs_lot_8        lot   sortie=  6343 succès=True  
+  wbs_lot_9        lot   sortie= 17706 succès=True  
+  wbs_lot_p1       passe sortie= 12129 succès=True  
+  wbs_lot_p2       passe sortie=  3253 succès=True  
+  wbs_lot_p3       passe sortie= 17087 succès=True  
+  wbs_lot_p4       passe sortie= 16125 succès=True  
+  wbs_lot_p5       passe sortie= 30454 succès=True  
+  wbs_lot_p5_r     passe sortie= 19902 succès=True  
+  wbs_lot_p6       passe sortie=  7001 succès=True  
+  wbs_lot_p7       passe sortie=  5609 succès=True  

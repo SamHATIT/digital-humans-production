@@ -1,0 +1,7 @@
+pas de reprise sur coupure                   -k test_lot_coupe_puis_reussi_une_reprise_comptee       -> ROUGE ['1 failed, 51 deselected in 0.66s']
+coupure acceptée                             -k test_marcus_passe_tronquee_deux_fois_arrete_le_wbs   -> ROUGE ['1 failed, 51 deselected in 0.99s']
+registre partagé (arrêt F1.1 malgré reprise) -k test_lot_coupe_puis_reussi_une_reprise_comptee       -> ROUGE ['1 failed, 51 deselected in 0.65s']
+coupures non remontées                       -k test_wbs_s_arrete_au_premier_lot_tronque_deux_fois   -> ROUGE ['1 failed, 12 deselected in 0.51s']
+plafond en dur                               -k test_plafond_de_sortie_lu_dans_la_config             -> ROUGE ['1 failed, 51 deselected in 0.61s']
+validation du plafond absente                -k test_plafond_illisible_refuse_au_demarrage           -> ROUGE ['6 failed, 46 deselected in 0.79s']
+plafond absent deviné                        -k test_plafond_absent_refuse_a_l_appel                 -> ROUGE ['1 failed, 51 deselected in 0.49s']

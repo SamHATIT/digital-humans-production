@@ -3,13 +3,13 @@
 Session autonome du 07/12/2026, branche `wbs/passes-par-destinataire` (worktree `/root/workspace/wt-wbs-passes`),
 départ `f160f72` (= `d24b76f` + la fiche de mission). Non poussée, rien fusionné. Coût Anthropic : **0 $**.
 
-## Pour Sam (5 lignes) — mis à jour après le complément Jordan (07/12, `bc02010`)
+## Pour Sam (5 lignes) — mis à jour après le complément reprise (07/12)
 
-1. **WBS prêt pour Vauclerc : oui, avec deux risques chiffrés** (§ 5) : 1 rejeu complet sur 3 s'est arrêté proprement sur une sortie emballée de Bolt, et le job de reprise d'architecture est serré à 7 200 s.
-2. **Jordan : 43 → 7 tâches** (rejouées sur Bolt, contexte réel de l'essai 3) : 1 vérification de la connexion de l'org, puis 1 déploiement par phase du BUILD (6), chacun dépendant des tâches de sa phase. Il est plafonné par script à 1 + nombre de phases + 1 = 8 ; les lots ne créent plus de tâches Jordan (§ 8).
-3. **Répartition sur 196, avant (G2) → après** : Elena 17 → **91** (`test_unit` 5 → **31**, chaque classe/trigger Apex couvert) · Lucas 4 → **15** · Aisha 2 → 10 · Marcus 1 → 5 · Jordan 5 → **7** · Raj 143 → 154 · Diego 20 → 23 · Zara 3 → 3. Total : environ 310 tâches (essai 3 recalculé avec le nouveau Jordan, sans les 8 tâches Jordan des lots).
-4. **Durée du WBS sur Bolt : 4 148 s (69 min)** à l'essai 3, contre 1 818 s pour G2. La nouvelle passe Jordan prend 67 s au lieu d'environ 155 s. Contrôles : les 5 catégories et le contrôle transverse sont complets.
-5. **À faire avant de lancer** : pour avoir de la marge, poser `DH_JOB_TIMEOUT_ARCHITECTURE_SECONDS=10800` dans `anthropic.env`. Je ne l'ai pas modifié. Ce réglage relève aussi l'enveloppe du WBS, qui suit le délai du job.
+1. **WBS prêt pour Vauclerc : oui.** Un appel coupé (sortie emballée de Bolt) est maintenant **rejoué une fois** avec la même entrée. Une seconde coupure arrête le WBS en nommant l'appel, et une sortie coupée n'est jamais acceptée. Plafond par appel, réglable dans `llm_routing.yaml` : **passe 40 000 jetons** (environ 2 × la plus grosse passe mesurée, 19 902), **lot 64 000** (inchangé ; § 9). Coupure vérifiée sur Bolt réel (`stop_reason=length`), reprise vérifiée par les tests.
+2. **Jordan : 43 → 7 tâches** (rejoué sur Bolt avec le contexte réel de l'essai 3) : 1 vérification de la connexion de l'org, puis 1 déploiement par phase du BUILD (6). Plafond par script : 1 + nombre de phases + 1 = 8. Les lots ne créent plus de tâches Jordan ; vérifié sur les lots 4 et 9, rejoués (§ 8).
+3. **Répartition sur 196, avant (G2) → après** : Elena 17 → **91** (`test_unit` 5 → **31**) · Lucas 4 → **15** · Aisha 2 → 10 · Marcus 1 → 5 · Jordan 5 → **7** · Raj 143 → 154 · Diego 20 → 23 · Zara 3 → 3. Total : environ 310 tâches.
+4. **Durée du WBS sur Bolt : 4 148 s (69 min)** à l'essai 3 (G2 : 1 818 s). Une reprise coûte en plus le temps de l'appel coupé. Selon le débit mesuré à l'essai 2, c'est **environ 25 min au pire pour une passe et 40 min pour un lot** : estimation, non mesurée (§ 9).
+5. **Délai du job d'architecture : 10 800 s**, selon ta décision ; je le pose à la bascule (profil de test du studio, pas modifié ici). Avec ce délai, l'essai 3 plus une reprise de lot au pire tient (environ 6 550 s pour le WBS). Pas de rejeu complet du code final (règle de proportion).
 
 ---
 
@@ -99,8 +99,8 @@ Trois anciens tests ont été adaptés, sans baisser aucun seuil :
   - la passe Aisha de l'essai 2 (cause inconnue) ;
   - le lot 3 de l'essai 3, à 59 395 jetons, alors que son code n'a pas changé (29 618 jetons en G2), avant d'être redemandé parce que son JSON était illisible.
 
-  Une troncature arrête proprement l'exécution en nommant la cause, mais il faut alors relancer. Sur 3 essais, 1 s'est arrêté pour cette raison, un autre sur un défaut de prompt corrigé depuis.
-- **Durée dans le job de reprise d'architecture** (gap + WBS + phases 4 à 6, délai 7 200 s en cloud). Le WBS seul prend 4 148 s sur cet essai, ce qui laisse environ 3 050 s pour le gap, les experts et le SDS sur Anthropic. Ce n'est pas mesuré de bout en bout (parcours complet interdit). Recommandation : `DH_JOB_TIMEOUT_ARCHITECTURE_SECONDS=10800` dans `anthropic.env`. L'enveloppe du WBS suit ce réglage.
+  *Traité par le complément reprise (§ 9)* : un appel coupé est rejoué une fois, et le WBS ne s'arrête qu'à la seconde coupure du même appel. Avant ce complément, une troncature arrêtait proprement l'exécution en nommant la cause, mais il fallait relancer. Sur 3 essais, 1 s'est arrêté pour cette raison, un autre sur un défaut de prompt corrigé depuis.
+- **Durée dans le job de reprise d'architecture** (gap + WBS + phases 4 à 6, délai 7 200 s en cloud). Le WBS seul prend 4 148 s sur cet essai, ce qui laisse environ 3 050 s pour le gap, les experts et le SDS sur Anthropic. Ce n'est pas mesuré de bout en bout (parcours complet interdit). *Décision de Sam du 07/12* : 10 800 s dans le profil de test du studio, posé par Claude à la bascule. L'enveloppe du WBS suit ce réglage.
 - Les sous-passes « tests unitaires » d'Elena produisent aussi des `test_integration` (59 tâches pour 31 `test_unit`). Ce n'est pas faux, mais c'est hors consigne.
 - Lu, non exécuté : le disjoncteur (`MAX_TOTAL_LLM_CALLS = 80`) compte les `llm_calls` de `agent_execution_status`, c'est-à-dire par agent. Les 19 appels internes du WBS ne devraient donc pas le déclencher.
 - `force_tier` reste un paramètre de `_call_llm` de Marcus sans appelant depuis la suppression de `wbs_lot`. Il est inoffensif et je l'ai laissé.
@@ -151,3 +151,49 @@ Trois anciens tests ont été adaptés, sans baisser aucun seuil :
 - les lots 1-3 et 5-8 n'ont pas été rejoués avec la nouvelle consigne ; si l'un d'eux rendait encore une tâche Jordan, il serait redemandé une fois (environ 2 à 5 min) ;
 - les passes postérieures à Jordan (p3 à p7) de l'essai 3 citaient des ids globaux calculés avec les 35 anciennes tâches Jordan. Dans le réassemblage, une référence vers une tâche décalée peut pointer à côté ou finir dans `prerequisites` ; ce n'est pas le cas dans un vrai passage, où ces ids sont calculés sur la nouvelle passe ;
 - suite complète non relancée : je n'ai touché qu'au WBS (consigne de la fiche, § 4). La dernière suite complète (`29eea0f`) donnait 1 931 passés et 2 échecs d'environnement.
+
+
+## 9. Complément reprise (décision de Sam du 07/12, fiche `MISSION_WBS_COMPLEMENT_REPRISE.md`)
+
+**Constat** : à l'essai 2, la passe Aisha a été coupée à 64 000 jetons au bout d'une quarantaine de minutes. Rejouée seule, elle se termine en 50 à 75 s. Avec l'ancienne règle, une seule sortie emballée faisait échouer tout le WBS.
+
+**Plafonds** (`ba08d46`, `llm_routing.yaml`, `routage_par_tache.marcus/wbs.plafond_sortie`) :
+
+| Genre | Appels concernés | Plafond | Motif (mesures, `complement_reprise/mesure_sorties.txt`) |
+|---|---|---|---|
+| `passe` | passes par destinataire, sous-passes, complément transverse | **40 000** | Plus grosse passe lisible : 19 902 (p5_r, essai 3) ; environ 2 ×. Plus grosse passe journalisée : 30 454 (p5, essai 3, JSON illisible, sous le plafond). |
+| `lot` | lots de conception et leur complément | **64 000** (inchangé) | Plus gros lot lisible : 49 711 (lot 3, essai 1). 2 × dépasserait l'ancien plafond ; le baisser couperait des lots légitimes. Plus gros lot journalisé : 59 395 (lot 3, essai 3, illisible, sous le plafond). |
+
+- **Aucun appel journalisé des essais 1 à 3 ne dépasse son plafond** : 38 appels, script `mesure_sorties.py` qui relit la config.
+- Limite : les passes de l'essai 2, dont la passe Aisha coupée, n'ont pas été journalisées (défaut des modes de plus de 20 caractères, corrigé en `29eea0f`), elles ne figurent donc pas dans cette mesure.
+- **Décision prise seul** : le lot garde 64 000. Le plafond « environ 2 × le plus gros appel » ne baisse donc rien pour les lots. Une boucle de lot reste coupée à 64 000, comme avant, mais elle est désormais rejouée au lieu d'arrêter le WBS.
+- **Lecture du plafond** : il est lu par `routeur.plafond_sortie("marcus/wbs", genre)` avant le premier appel. Il est validé au démarrage du routeur : un dict `{lot, passe}` exactement, des entiers > 0, pas de booléen. Si la valeur est illisible, le démarrage s'arrête ; si l'entrée est absente, le WBS refuse de partir. Il n'y a **aucune valeur de repli dans le code**.
+
+**Reprise** (`_lot_wbs_lisible`, `_tentative_wbs`) :
+- **Une reprise par appel, quelle que soit la cause** : coupure, JSON illisible, mauvais destinataire, plafond Jordan. Un appel ne peut donc pas consommer deux reprises de causes différentes.
+- Si la première tentative a été coupée, la reprise rejoue **la même entrée**. Pour les autres causes, la cause est ajoutée au prompt, comme avant.
+- La reprise est journalisée sous le mode `<appel>_r` (`wbs_lot_3_r`, `wbs_lot_p5_r`, `wbs_lot_ct_r`, 12 caractères au plus) et comptée dans `metadata["reprises"]` (numéro de l'appel et cause).
+- **Si la seconde tentative échoue** : `WbsIncompletError("lot p4 inutilisable deux fois (sortie coupée à la limite de 40000 jetons (stop_reason=length) ; puis …)")`. Les coupures sont alors remontées au registre de troncatures de l'orchestrateur, ce qui conserve l'arrêt F1.1 et l'alerte admin.
+- **Chaque tentative a son propre registre de troncatures.** Sans cela, une coupure rattrapée par la reprise aurait quand même déclenché l'arrêt F1.1 de `_run_agent`. Une mutation le vérifie.
+- Une sortie coupée n'est jamais analysée ni assemblée.
+
+**Preuves** :
+- **Tests rouges d'abord** : 14 échecs sur la base `679c3f6` (`complement_reprise_tests_rouges.txt`).
+  - Coupure puis succès : le WBS est produit et 1 reprise est comptée, pour un lot comme pour une passe.
+  - Double coupure : erreur qui nomme l'appel.
+  - Une seule reprise, toutes causes confondues.
+  - Plafond lu dans la config (`max_tokens` effectivement passé à 40 000 / 64 000), avec contrôle négatif paramétré sur 6 valeurs illisibles, plus un contrôle positif.
+- **Règle 2, un test vert pour une mauvaise raison** : `test_plafond_illisible_refuse_au_demarrage` passait **avant** le correctif. Le message « option inconnue » contenait lui aussi le mot `plafond_sortie`. J'ai resserré l'assertion (`\.plafond_sortie : `, le préfixe propre à la validation) et ajouté un contrôle positif ; le test est maintenant rouge sans le correctif.
+- **Mutations : 7/7 détectées** (`complement_reprise/mutations.txt`) : pas de reprise sur coupure, coupure acceptée, registre partagé, coupures non remontées, plafond en dur, validation absente, plafond absent deviné.
+- **Suites WBS + F1 + G2 + fusion : 128 passés** (`complement_reprise/suites_wbs_fusion.txt`). Suite complète : voir ci-dessous.
+- **Appel réel à Bolt** (`complement_reprise/sonde_coupure.py`, `sonde_coupure_bolt.txt`), routé `marcus/wbs` → `gpu_nemotron/nemotron`, Anthropic non enregistré.
+  - Demande de 300 jetons : le routeur applique son plancher GPU de 2 000.
+  - Résultat : **2 000 jetons de sortie, `stop_reason=length`, une entrée dans le registre de troncatures**, en 29 à 31 s.
+  - La coupure est donc bien détectée sur Bolt par le chemin même qu'emprunte le WBS.
+
+**Ce qui n'est pas vérifié** :
+- **Pas de rejeu complet** : la reprise n'a pas été observée sur une vraie boucle de Bolt, seulement dans les tests, avec un faux LLM qui coupe.
+- **Le temps perdu par une coupure est estimé, pas mesuré.** Au débit de la passe Aisha de l'essai 2 (64 000 jetons en environ 40 min), une passe coupée à 40 000 coûte environ 25 min. Le débit de la sonde, 2 000 jetons en 30 s sur un contexte court, donnerait environ 10 min. Les deux chiffres sont des estimations.
+  - « Quelques minutes » n'est pas atteignable avec un plafond égal à 2 × le plus gros appel légitime, puisque celui-ci prend déjà environ 20 000 jetons.
+  - Baisser davantage le plafond des passes est un réglage de config : à décider sur pièces.
+- La sonde passe par `rt.generate`, que le WBS emploie. En revanche, `_tentative_wbs` lui-même n'a été exercé sur Bolt que pendant les rejeux antérieurs au complément.

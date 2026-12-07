@@ -18,6 +18,10 @@ Branche `wbs/passes-par-destinataire` (partie de `f160f72`), non poussée, non d
 - **Prompt de passe et garde-fou** (`15a2ed3`) : la passe ne réécrit plus le WBS ; tâche d'un autre destinataire →
   redemandée une fois, puis arrêt nommé.
 - **Journalisation** (`29eea0f`) : modes des passes ≤ 20 caractères (`llm_interactions.agent_mode`).
+- **Reprise d'un appel coupé** (`ba08d46`) : chaque appel du WBS (lot, passe, complément) coupé à son plafond est
+  rejoué une fois avec la même entrée (mode `_r`, compté dans `metadata["reprises"]`), puis `WbsIncompletError` nommant
+  l'appel ; plafond de sortie par appel dans `llm_routing.yaml` (`plafond_sortie` : lot 64 000, passe 40 000), validé
+  au démarrage, sans repli dans le code.
 - **Rejeu 196 sur Bolt** : 345 tâches (G2 : 195), Elena 91 (31 test_unit), Jordan 43, Lucas 15 ; 4 148 s ; 0 troncature ;
   contrôles 5 catégories et transverse complets. 2 essais précédents arrêtés proprement (troncatures).
 - **Tests** : 1 931 passés, 2 échecs d'environnement identiques à la référence (OpenUI sans `node_modules`).
