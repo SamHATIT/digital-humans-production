@@ -42,11 +42,21 @@ Suite complète finale (`f20ab38`) : **2 038 passés, 2 échecs** (les deux `tes
    test Vauclerc, sans secret (recherche de clés, mots de passe, e-mails : vide), comme la fixture
    196 déjà versée. À retirer si tu préfères que ces données restent hors du dépôt.
 
+**Réponses de Sam (08/12, 11 h 18)** : décisions 2 (marge de job), 3 (`complete_sync`) et 4 (Lucas en
+résumé structurel) validées ; correctif de `test_f42` demandé (fait, voir ci-dessous) ; la carte en
+pause sera regardée au prochain test. Décision 5 (fixture 198 dans le dépôt) : non tranchée.
+`dh-ui-worker` (arrêté depuis 7 h 30 par le redémarrage de Redis, sans lien avec la mission) relancé
+par Claude à la demande de Sam à 11 h 18.
+
 **Ce qui reste ouvert** :
 
-- `test_f4_2_savoir_faire::test_f42_orchestrateur_injecte_et_trace_les_lecons` échoue dans un
+- ~~`test_f4_2_savoir_faire::test_f42_orchestrateur_injecte_et_trace_les_lecons` échoue dans un
   sous-ensemble de fichiers (clé étrangère `agents`), aussi sans le lot E. Il dépend de l'ordre ;
-  cause non cherchée.
+  cause non cherchée.~~ **Corrigé par Claude le 08/12 (`45c45b7`)** : cache nom → `agents.id`
+  d'`agent_pk_resolver` qui survivait à la base de test, désormais vidé par `db_session`. Défaut
+  antérieur à la branche (même échec sur `f711501`). Preuves : `f42_paire_avant.txt` (1 échec),
+  `f42_paire_apres.txt` (17 passés), `f42_sous_ensemble.txt`, `suite_finale_f42.txt` (2 038 passés,
+  2 échecs de référence).
 - Rien n'a été vu dans le studio ni dans un vrai worker (aucune exécution lancée, aucun appel
   Anthropic) : la carte en pause n'a pas été vue à l'écran.
 
