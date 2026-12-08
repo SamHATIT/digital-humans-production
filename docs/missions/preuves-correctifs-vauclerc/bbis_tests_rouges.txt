@@ -1,0 +1,22 @@
+E       AssertionError: data (198) : {'regles_validation': ['Block_Non_Compliant_Finalization', 'Billing_Schedule_Required', 'Term_Multiple_Of_12'], 'formules_validation': ["ISPICKVAL(Status,'Presented') && NOT(Compatibilite_Validee__c)", "ISPICKVAL(Status,'Activated') && NOT(ISPICKVAL(Billing_Sched
+E       assert not {'formules_validation': ["ISPICKVAL(Status,'Presented') && NOT(Compatibilite_Validee__c)", "ISPICKVAL(Status,'Activate... <> 0'], 'regles_validation': ['Block_Non_Compliant_Finalization', 'Billing_Schedule_Required', 'Term_Multiple_Of_12']}
+E       AssertionError: trainer (198) : {'criteres_acceptation': ['GIVEN un partenaire connecté WHEN il ouvre la page Catalogue THEN seuls les produits actifs et visibles sur le portail sont affichés, paginés, parmi environ 3 500 références.', "GIVEN un partenaire sur le catalogue WHEN il filtr
+E       assert not {'criteres_acceptation': ['GIVEN un partenaire connecté WHEN il ouvre la page Catalogue THEN seuls les produits actifs...ne référence exacte (ProductCode) THEN le produit correspondant apparaît en premier résultat en moins de 3 secondes.']}
+E               AssertionError: ('Block_Non_Compliant_Finalization', 'rule_name')
+E               assert False
+E                +  where False = <function present at 0x78c0d0402480>('# DATA MIGRATION & INTEGRATION SPECIFICATIONS\n\nYou are **Aisha**, a Data Migration Specialist creating the **Data M...ing.\n\n---\n\n**Parse the input. Create data migration specs using the ACTUAL data model. Output ONLY valid
+E                +    where <function present at 0x78c0d0402480> = <module 'b_mesure_entrees' from '/root/workspace/wt-correctifs-vauclerc/docs/missions/preuves-correctifs-vauclerc/b_mesure_entrees.py'>.present
+E               AssertionError: ('UC-001-01', 'GIVEN un partenaire connecté WHEN il ouvre la page Catalogue')
+E               assert False
+E                +  where False = <function present at 0x78c0d0402480>('{"_input_notes":["[INPUT REDUCED — architecture: every section as a structural summary (element names only) to fit th...propriétaire d\'appareil, soit 200K-800K","Knowledge__kav":"Estimation : quelques milliers d\'articles mu
+E                +    where <function present at 0x78c0d0402480> = <module 'b_mesure_entrees' from '/root/workspace/wt-correctifs-vauclerc/docs/missions/preuves-correctifs-vauclerc/b_mesure_entrees.py'>.present
+E               AssertionError: ('UC-001-01', "GIVEN Email-to-Case est activé et l'adresse support@digital-")
+E               assert False
+E                +  where False = <function present at 0x78c0d0402480>('{"_input_notes":["[INPUT REDUCED — architecture: every section as a structural summary (element names only) to fit th...; 10-15 jours fériés/an","Lead":"Volume existant non spécifié (BR-028 : aucune nouvelle donnée créé
+E                +    where <function present at 0x78c0d0402480> = <module 'b_mesure_entrees' from '/root/workspace/wt-correctifs-vauclerc/docs/missions/preuves-correctifs-vauclerc/b_mesure_entrees.py'>.present
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_rien_ne_manque[data]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_rien_ne_manque[trainer]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_aisha_recoit_les_regles_de_automation_design_en_detail
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_lucas_les_criteres_survivent_au_resume_le_plus_fort[ctx198]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_lucas_les_criteres_survivent_au_resume_le_plus_fort[ctx95]
+5 failed, 5 passed, 22 deselected, 24 warnings in 1.07s

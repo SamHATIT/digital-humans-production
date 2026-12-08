@@ -24,6 +24,9 @@ Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
   ignorés, conception/couverture/WBS par `version_en_vigueur` seule.
 - **Lot E** : non codé ; analyse et plan dans le rapport (pause du consentement Opus, quatre délais imbriqués,
   paramètres à fixer par Sam).
+- **Suite du 08/12, B bis** : mesuré sur l'exécution 198 réelle (fixture `vauclerc_ctx198.json.gz`). Aisha reçoit
+  en détail les règles, champs et types d'enregistrement rangés hors des objets (`automation_design`) ; réduction
+  graduée des extraits (conception résumée d'abord), et les critères d'acceptation de Lucas ne sont jamais résumés.
 
 ---
 

@@ -14,9 +14,23 @@ MUTATIONS = [
     ("volumes non transmis", "app/services/extraits_experts.py",
      '"data_volume_estimates": digest.get("data_volume_estimates") or {},', '"data_volume_estimates": {},'),
     ("coupe en fin de liste au lieu du résumé", "app/services/extraits_experts.py",
-     "    return resume\n", "    return texte[:limite]\n"),
+     "    return texte\n", "    return texte[:limite]\n"),
     ("Lucas : écarts non rendus", "agents/roles/salesforce_trainer.py",
      '"gaps": j(parties.get("gaps") or []),', '"gaps": "",'),
+    # Suite du 08/12 (B bis, exécution 198)
+    ("Aisha : règles hors objets non transmises", "app/services/extraits_experts.py",
+     'extrait["model_elements_outside_objects"] = hors', 'pass'),
+    ("Aisha : seules les règles hors objets cherchées, pas les champs", "app/services/extraits_experts.py",
+     'CLES_HORS_OBJETS = ("validation_rules", "custom_fields", "record_types")',
+     'CLES_HORS_OBJETS = ("validation_rules",)'),
+    ("Aisha : noms seuls au lieu du détail", "app/services/extraits_experts.py",
+     'r[f"{section}.{cle}"] = contenu[cle]', 'r[f"{section}.{cle}"] = [_nom(x) for x in contenu[cle]]'),
+    ("Lucas : critères résumés au niveau le plus fort", "app/services/extraits_experts.py",
+     '"champs_uc_resume": ("id", "title", "actor", "acceptance_criteria"),', ''),
+    ("pas de niveau intermédiaire", "app/services/extraits_experts.py",
+     "NIVEAUX = (0, 1, 2)", "NIVEAUX = (0, 2)"),
+    ("niveau intermédiaire qui ne résume pas la conception", "app/services/extraits_experts.py",
+     'entieres = () if niveau >= 1 else sujet["archi_entieres"]', 'entieres = () if niveau >= 2 else sujet["archi_entieres"]'),
 ]
 for nom, f, avant, apres in MUTATIONS:
     p = Path(f); src = p.read_text()

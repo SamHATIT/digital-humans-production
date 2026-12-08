@@ -40,5 +40,10 @@ def agrandir(ctx, n_uc):
         ctx["use_cases"].append(u); i += 1
     return ctx
 
+def contexte_198():
+    """Exécution 198 réelle (Vauclerc, 95 UC, 86 écarts, 356 tâches) : contexte commun extrait en
+    lecture seule de dh_ui_db par Claude le 08/12 (sans secret), même forme que `contexte_196()`."""
+    return json.load(gzip.open(RACINE / "backend/tests/fixtures/vauclerc_ctx198.json.gz"))
+
 FOCUS = {"data": "data_migration", "trainer": "training_adoption",
          "qa": "quality_assurance", "devops": "deployment_cicd"}

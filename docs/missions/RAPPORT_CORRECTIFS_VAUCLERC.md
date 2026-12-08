@@ -6,6 +6,24 @@ Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh
 
 ## Synthèse (à lire en premier)
 
+### Suite du 08/12 (mission `MISSION_CORRECTIFS_VAUCLERC_SUITE.md`, session autonome du matin)
+
+Décisions de Sam du 08/12 (7 h 47) appliquées : lot E à 15 + 15 min, relance par le fil seul ;
+WBS sur Sonnet durable ; lots d'Elena 3 par 3 inchangés ; pas de marqueur d'invalidation manuelle.
+Les mesures sont faites sur **l'exécution 198 réelle** (contexte extrait par Claude, versé au dépôt
+en fixture `backend/tests/fixtures/vauclerc_ctx198.json.gz`, sans secret : recherche de clés,
+mots de passe et adresses e-mail vide).
+
+| Lot | Commit | Preuve en une ligne |
+|---|---|---|
+| B bis — Aisha et Lucas sur 198 | (voir section B bis) | tests rouges 7 puis 33 verts ; sur 198 plus aucun manque pour les trois experts ; Lucas 85 730 jetons (≤ 116 603 avant), 362/362 critères ; Aisha 18/18 règles avec formule ; mutations 12/12 ; Elena identique à l'octet |
+
+Le détail est dans la section « Suite du 08/12 — B bis » plus bas. Ce qui suit (« Fait », « Pas fait »,
+« Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
+sont tranchées depuis (voir la mission de suite).
+
+### Rapport de la nuit
+
 ### Fait
 
 | Lot | Commit | Preuve en une ligne |
@@ -521,6 +539,99 @@ le dit lui-même : « la mise en pause … préparée et décrite, non branchée
   statut toucherait la machine à états (24 états).
 
 ---
+
+## Suite du 08/12 — B bis : Aisha et Lucas sur l'exécution 198
+
+### Constat remesuré (règle 4)
+
+`b_mesure_entrees.py 198` sur HEAD `a25dcd0`, avant correctif (`bbis_mesure_198_avant.txt`) :
+mêmes chiffres que la mesure de Claude (`/root/workspace/dh-ui-env/mesure_b_198.txt`).
+
+- **Aisha** : 16 règles de validation absentes sur 18 (2 noms figurent ailleurs dans le texte),
+  17 formules sur 18 absentes. Cause (lue puis vérifiée) : sur 198, Marcus range ses
+  `validation_rules` (18), mais aussi 9 `custom_fields` et 1 `record_types`, dans
+  `architecture.automation_design`, aucune sur les objets ; l'extrait d'Aisha reçoit `data_model`
+  en entier et `automation_design` en résumé structurel, qui réduit une liste de dictionnaires à
+  `<18 items>` (les règles n'ont pas de clé `name`).
+- **Lucas** : 362 critères d'acceptation sur 362 absents. Cause (mesurée,
+  `bbis_niveaux_lucas_198.txt`) : l'extrait détaillé fait 282 487 car. (≈ 122 800 jetons), à peine
+  au-dessus de sa limite (270 000) ; le seul repli était le résumé complet, qui ramène chaque UC à
+  « N acceptance criteria ». Répartition de l'extrait détaillé : conception 112 504 car. (dont
+  `security_model` 48 085, `ui_components` 29 214), UC 74 941 (dont critères 55 554), tâches de
+  Lucas 30 576, écarts 24 784, WBS résumé 22 018.
+- `volumes_utilisateurs` (« 2 agents + 1 responsable ») : propre à 196, le contrôle n'est plus fait
+  que si le contexte contient la ligne (oracle modifié et dit ici).
+
+### Choix pour Lucas (motivé, mesuré sur 198)
+
+Trois pistes de la mission évaluées :
+
+| Piste | Entrée de Lucas sur 198 | Retenue ? |
+|---|---|---|
+| Conception résumée d'abord, critères entiers (niveau intermédiaire) | 197 179 car. ≈ **85 730 jetons** | **oui**, c'est ce qui part sur 198 |
+| Forme compacte : en plus, UC réduits à id, titre, acteur, critères ; écarts et tâches en une ligne | 147 282 car. ≈ 64 036 jetons | oui, en dernier recours seulement |
+| Lucas découpé en lots d'UC avec assemblage | non mesuré | non : plus d'appels, un assemblage à écrire et à prouver, alors que les deux niveaux ci-dessus tiennent largement sous 117 k |
+
+- La réduction devient **graduée** (`extraits_experts.NIVEAUX`, commun aux trois experts) : 0 tout
+  en détail ; 1 la conception entière en résumé structurel, le reste en détail ; 2 en plus, UC,
+  écarts et tâches de l'expert en une ligne. Le premier niveau qui tient part ; chaque réduction est
+  déclarée dans les notes d'entrée (`[INPUT REDUCED — …]`) et au journal.
+- Pour Lucas, le niveau 2 garde quand même `id, title, actor, acceptance_criteria` de chaque UC
+  (`champs_uc_resume`) : **aucun niveau ne supprime plus un critère**.
+- Ce que Lucas perd sur 198 par rapport au niveau 0 : le détail de `security_model`,
+  `ui_components`, `reporting`, `queues` (il en garde les noms d'éléments). Je l'ai jugé moins
+  important que les critères, qu'il réclamait. À surveiller au prochain SDS.
+- Pourquoi pas « tâches des autres agents en simple décompte par phase » (piste de la mission) :
+  les identifiants de toutes les tâches ne coûtent que ≈ 13 000 car. et Lucas déclarait le WBS
+  coupé comme manque sur 198 ; je les ai gardés.
+
+### Correctif Aisha
+
+`extraits_experts.elements_hors_objets(archi)` : règles de validation, champs et types
+d'enregistrement rangés **hors de `data_model`**, dans toute section de la conception, transmis en
+détail (formule, message, type, description) sous `model_elements_outside_objects`, avec une note
+d'entrée qui les compte. Jordan les avait déjà par nom et objet dans son inventaire (inchangé).
+
+### Preuves exécutées
+
+- **Oracle étendu avant le correctif** (`b_mesure_entrees.py`) : champs de `automation_design`,
+  formules des règles pour Aisha, jeu 198 (`python b_mesure_entrees.py 198`).
+- **Tests rouges** (`tests/test_vauclerc_b_extraits_experts.py`, 6 tests ajoutés) : sur l'ancien
+  `extraits_experts.py`, **7 échecs** (`bbis_tests_rouges_v2.txt`) : 198 Aisha et Lucas, règles en
+  détail, critères au niveau le plus fort (198 et 196 agrandi), et Aisha sur 196 à 57 et 95 UC (la
+  règle de `automation_design` de 196 n'avait jamais été contrôlée : l'oracle de la nuit ne
+  regardait pas les formules).
+  - Un de mes tests était faux au premier passage (`bbis_tests_rouges.txt`) : le contrôle de
+    rattachement « critère après son UC » cherchait l'identifiant d'UC dans tout le texte, où il
+    figure d'abord dans la conception. Recherche bornée à la liste des UC, rejoué sur l'ancien code :
+    toujours rouge.
+- **Après** : **33 passés**. Sur 198 (`bbis_mesure_198_apres.txt`) :
+  - Jordan 181 810 car. ≈ 79 048 jetons (inchangé), aucun manque ;
+  - Aisha 267 777 car. ≈ **116 425 jetons** (+3 630 pour les règles), aucun manque ; avant tout
+    correctif : 148 357 ;
+  - Lucas 197 179 car. ≈ **85 730 jetons**, aucun manque ; avant tout correctif : 116 603 ; après le
+    lot B de la nuit : 38 433 (mais sans critères) ;
+  - Elena : empreinte `beb8a4095705614f`, identique.
+  - `mesure_b_198.py` de Claude, rejoué : plus aucune ligne `MANQUE`.
+- **Contrôles négatifs** conservés et étendus à 198 : l'entrée coupée en son milieu fait apparaître
+  des manques (3 experts) ; sur 198 Lucas n'est réduit qu'au niveau 1 (écarts détaillés présents).
+- **Mutations 12/12 détectées** (`bbis_mutations.txt`, les 6 de la nuit plus 6) : règles hors objets
+  non transmises, champs non cherchés, noms seuls au lieu du détail, critères résumés au niveau 2,
+  pas de niveau intermédiaire, niveau intermédiaire qui ne résume pas la conception. La mutation
+  « champs non cherchés » n'était pas détectée au premier passage (leurs noms figurent dans les
+  `sf_fields` des UC) : le test vérifie maintenant leur description.
+- **Suites voisines** (18 fichiers qui touchent extraits, agents experts, entrée bornée) :
+  **271 passés, 3 échecs**, tous dans la référence : 2 `test_f1_5` (environnement), 1
+  `test_fusion_atelier_studio` (§ 0.2, traité au lot suivant) (`bbis_suites_voisines.txt`).
+
+### Effet attendu
+
+- **Qualité** : Lucas reçoit les 362 critères d'acceptation et Aisha les 18 règles avec leur
+  formule. Non vérifié sur un vrai appel (aucun appel Anthropic).
+- **Coût** : par rapport à la nuit, +47 300 jetons d'entrée pour Lucas et +3 600 pour Aisha par
+  passage, soit ≈ 51 000 jetons Sonnet ≈ **0,15 $ par SDS** (3 $/M, estimation à 2,3 car./jeton).
+  Par rapport à avant tout correctif, les deux restent plus petits (Lucas −31 000, Aisha −32 000
+  jetons).
 
 ## Suite complète finale (exécutée)
 

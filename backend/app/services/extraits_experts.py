@@ -14,9 +14,18 @@ Règle écrite ici (la qualité d'abord, la taille ensuite) :
 1. chaque expert reçoit les parties de son sujet (:data:`SUJETS`) ;
 2. le WBS est transmis EN ENTIER sous forme de résumé par phase (identifiants de toutes les
    tâches, effort, agents), avec jalons et effectifs ; les tâches de l'expert sont en détail ;
-3. une liste n'est jamais coupée : si l'entrée dépasse la limite, les parties détaillées passent
-   en résumé (une ligne, ou les noms, par élément) et la réduction est DÉCLARÉE ; si elle dépasse
-   encore, elle part entière avec un avertissement (jamais de coupe muette).
+3. une liste n'est jamais coupée : si l'entrée dépasse la limite, elle est réduite par niveaux
+   DÉCLARÉS (:func:`texte_expert`) — d'abord la conception en résumé structurel, puis les listes
+   en une ligne par élément, sauf les champs que le sujet garde toujours (`champs_uc_resume`) ; si
+   elle dépasse encore, elle part entière avec un avertissement (jamais de coupe muette).
+
+Suite du 08/12 (B bis, mesuré sur l'exécution 198 réelle) :
+- Marcus range aussi des règles de validation, des champs et des types d'enregistrement dans
+  `automation_design` (198 : 18 règles, 0 sur les objets) : Aisha les reçoit en détail
+  (:func:`elements_hors_objets`), Jordan les avait déjà par nom dans son inventaire ;
+- à 95 UC, l'extrait détaillé de Lucas dépassait de peu sa limite et passait d'un coup au résumé
+  qui supprimait les 362 critères d'acceptation : le niveau intermédiaire (conception résumée,
+  critères entiers) suffit sur 198, et même au niveau le plus fort les critères restent.
 
 Elena (`quality_assurance`) n'est pas concernée : son socle et ses lots (`elena_decoupe`) restent
 inchangés à l'octet près (test `test_entrees_d_elena_inchangees`).
@@ -66,8 +75,14 @@ SUJETS: Dict[str, Dict[str, Any]] = {
         "archi_entieres": ("security_model", "ui_components", "reporting", "queues"),
         "champs_uc": ("id", "title", "actor", "parent_br", "acceptance_criteria"),
         "champs_ecart": ("id", "category", "uc_refs", "gap_description"),
+        # Ce que Lucas réclamait (198) : les critères d'acceptation ne sont jamais résumés.
+        "champs_uc_resume": ("id", "title", "actor", "acceptance_criteria"),
     },
 }
+
+#: Éléments du modèle de données que la conception peut ranger hors des objets (198 : dans
+#: `automation_design`). Clés cherchées dans chaque section de la conception sauf `data_model`.
+CLES_HORS_OBJETS = ("validation_rules", "custom_fields", "record_types")
 
 CHAMPS_TACHE_DETAIL = ("id", "name", "task_type", "assigned_agent", "effort_days", "dependencies",
                        "uc_refs", "gap_refs", "deliverables", "validation_criteria")
@@ -198,6 +213,21 @@ def inventaire_metadonnees(archi: Dict[str, Any]) -> Dict[str, Any]:
     return r
 
 
+# ── Règles et champs rangés hors des objets (Aisha) ────────────────────────────
+
+def elements_hors_objets(archi: Dict[str, Any]) -> Dict[str, List[Any]]:
+    """Règles de validation, champs et types d'enregistrement rangés hors de `data_model`, en
+    détail (formule, message, type…), par emplacement (`automation_design.validation_rules`)."""
+    r: Dict[str, List[Any]] = {}
+    for section, contenu in archi.items():
+        if section == "data_model" or not isinstance(contenu, dict):
+            continue
+        for cle in CLES_HORS_OBJETS:
+            if isinstance(contenu.get(cle), list) and contenu[cle]:
+                r[f"{section}.{cle}"] = contenu[cle]
+    return r
+
+
 # ── Assemblage ─────────────────────────────────────────────────────────────────
 
 def _garder(d: Any, champs: Sequence[str]) -> Any:
@@ -216,17 +246,31 @@ def _ligne_ecart(g: Dict[str, Any]) -> str:
     return " | ".join(str(g.get(k)) for k in ("id", "category") if g.get(k))
 
 
-def parties(contexte: Dict[str, Any], focus: str, resume: bool = False) -> Tuple[Dict[str, Any], List[str]]:
-    """Extrait de l'expert `focus`, et ses notes (ce qui est donné, sous quelle forme)."""
+#: Niveaux de réduction, du plus détaillé au plus résumé (voir :func:`texte_expert`).
+NIVEAUX = (0, 1, 2)
+
+
+def parties(contexte: Dict[str, Any], focus: str, resume: bool = False,
+            niveau: Optional[int] = None) -> Tuple[Dict[str, Any], List[str]]:
+    """Extrait de l'expert `focus`, et ses notes (ce qui est donné, sous quelle forme).
+
+    `niveau` : 0 tout en détail ; 1 conception entière en résumé structurel, le reste en détail ;
+    2 en plus, UC, écarts et tâches de l'expert en une ligne (sauf `champs_uc_resume` du sujet).
+    `resume=True` équivaut au niveau 2 (compatibilité)."""
     if focus not in SUJETS:
         raise ValueError(f"Sujet d'expert inconnu : {focus!r} (attendus : {sorted(SUJETS)})")
     sujet = SUJETS[focus]
+    if niveau is None:
+        niveau = 2 if resume else 0
+    if niveau not in NIVEAUX:
+        raise ValueError(f"Niveau de réduction inconnu : {niveau!r} (attendus : {NIVEAUX})")
+    resume = niveau >= 2
     archi = contexte.get("architecture") or {}
     if not isinstance(archi, dict):
         archi = {"raw": archi}
     notes: List[str] = []
 
-    entieres = () if resume else sujet["archi_entieres"]
+    entieres = () if niveau >= 1 else sujet["archi_entieres"]
     architecture = {k: (v if k in entieres or k in ("artifact_id", "title") else eb.resume_structurel(v))
                     for k, v in archi.items()}
     notes.append(
@@ -241,10 +285,22 @@ def parties(contexte: Dict[str, Any], focus: str, resume: bool = False) -> Tuple
         notes.append("metadata_inventory: every object with ALL its fields (api_name:type), record "
                      "types and validation rules; every flow, trigger, class, validation rule, "
                      "component and security element by name.")
+    if focus == "data_migration":
+        hors = elements_hors_objets(archi)
+        if hors:
+            extrait["model_elements_outside_objects"] = hors
+            notes.append("model_elements_outside_objects: validation rules, fields and record types that "
+                         "the design places outside data_model objects (" + ", ".join(
+                             f"{k}: {len(v)}" for k, v in hors.items()) + "), in full.")
     extrait["architecture"] = architecture
 
     ucs = contexte.get("use_cases") or []
-    if resume:
+    if resume and sujet.get("champs_uc_resume"):
+        champs = sujet["champs_uc_resume"]
+        extrait["use_cases"] = [_garder(u, champs) for u in ucs]
+        notes.append(f"[INPUT REDUCED — use_cases: all {len(ucs)} use cases, fields {', '.join(champs)} "
+                     f"only (every acceptance criterion kept).]")
+    elif resume:
         extrait["use_cases"] = [_ligne_uc(u) for u in ucs if isinstance(u, dict)]
         notes.append(f"[INPUT REDUCED — use_cases: all {len(ucs)} use cases, one summary line each.]")
     else:
@@ -286,16 +342,20 @@ def parties(contexte: Dict[str, Any], focus: str, resume: bool = False) -> Tuple
 
 def texte_expert(contexte: Dict[str, Any], focus: str, limite: int = eb.LIMITE_EXPERT,
                  rendu: Optional[Callable[[Dict[str, Any], List[str]], str]] = None) -> str:
-    """Texte d'entrée de l'expert : extrait détaillé ; au-delà de `limite`, extrait résumé
-    (déclaré) ; au-delà encore, entier avec avertissement. Jamais de coupe."""
+    """Texte d'entrée de l'expert : le premier niveau de :data:`NIVEAUX` qui tient dans `limite`
+    (chaque réduction est déclarée dans les notes) ; si aucun ne tient, le plus résumé, entier,
+    avec avertissement. Jamais de coupe."""
     rendu = rendu or (lambda p, n: _json({"_input_notes": n, **p}))
-    texte = rendu(*parties(contexte, focus))
-    if len(texte) <= limite:
-        return texte
-    resume = rendu(*parties(contexte, focus, resume=True))
-    logger.warning("[Vauclerc B] Entrée de %s résumée : %d → %d caractères (limite %d)",
-                   focus, len(texte), len(resume), limite)
-    if len(resume) > limite:
+    tailles = []
+    for niveau in NIVEAUX:
+        texte = rendu(*parties(contexte, focus, niveau=niveau))
+        tailles.append(len(texte))
+        if len(texte) <= limite:
+            break
+    if niveau:
+        logger.warning("[Vauclerc B] Entrée de %s réduite au niveau %d : %s caractères (limite %d)",
+                       focus, niveau, " → ".join(map(str, tailles)), limite)
+    if len(texte) > limite:
         logger.warning("[Vauclerc B] Entrée résumée de %s au-dessus de la limite (%d > %d) : transmise "
-                       "entière, aucune liste coupée", focus, len(resume), limite)
-    return resume
+                       "entière, aucune liste coupée", focus, len(texte), limite)
+    return texte

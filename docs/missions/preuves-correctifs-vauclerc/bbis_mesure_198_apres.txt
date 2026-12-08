@@ -1,0 +1,38 @@
+Jeu : 198 réel — 95 UC, 356 tâches, 86 écarts
+
+## devops : 181,810 car. ≈ 79,048 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  flows                      OK
+  classes_apex               OK
+  triggers                   OK
+  phases_wbs                 OK
+  taches_jordan              OK
+
+## data : 267,777 car. ≈ 116,425 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  objets                     OK
+  champs                     OK
+  regles_validation          OK
+  formules_validation        OK
+  volumes                    OK
+  migration_considerations   OK
+  integrations               OK
+  taches_aisha               OK
+
+## trainer : 197,179 car. ≈ 85,730 jetons
+  uc                         OK
+  taches_wbs                 OK
+  ecarts                     OK
+  criteres_acceptation       OK
+  acteurs                    OK
+  effectifs_wbs              OK
+  taches_lucas               OK
+
+## qa (Elena) : socle 424,095 car. ≈ 184,389 jetons ; 10 lots, le plus gros 82,359 car. ; empreinte beb8a4095705614f

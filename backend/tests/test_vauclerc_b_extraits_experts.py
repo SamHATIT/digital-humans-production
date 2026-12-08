@@ -127,3 +127,84 @@ def test_l_orchestrateur_ajoute_les_complements_au_contexte_commun():
     src = (RACINE / "backend/app/services/pm_orchestrator_service_v2.py").read_text()
     debut = src.index("common_context = {")
     assert "complements_contexte(" in src[debut:debut + 2500]
+
+
+# ── Suite du 08/12 (B bis) : exécution 198 réelle ──────────────────────────────
+# Constat de Claude (mesure_b_198.txt, sur le contexte extrait de dh_ui_db) : après le lot B,
+# Aisha ne reçoit pas les 18 règles de validation rangées par Marcus dans
+# `automation_design.validation_rules` (0 sur les objets), et Lucas, dont l'extrait détaillé
+# dépasse sa limite à 95 UC, passe en résumé déclaré qui supprime les 362 critères d'acceptation.
+
+#: Taille du prompt de Lucas AVANT tout correctif sur 198 (mesure_b_198.txt, f711501), en caractères
+#: (≈ 116 600 jetons) : la mission fixe ce plafond (≤ 117 k jetons).
+AVANT_LUCAS_198 = 268_186
+
+
+@pytest.fixture(scope="module")
+def ctx198():
+    return _module("donnees_196").contexte_198()
+
+
+@pytest.mark.parametrize("nom", ["devops", "data", "trainer"])
+def test_198_rien_ne_manque(nom, mesure, ctx198):
+    texte = _prompt(mesure, nom, ctx198)
+    manques = {k: v[:3] for k, v in mesure.controles(nom, ctx198, texte).items() if v}
+    assert not manques, f"{nom} (198) : {manques}"
+
+
+@pytest.mark.parametrize("nom", ["devops", "data", "trainer"])
+def test_198_controle_negatif_une_entree_coupee_echoue(nom, mesure, ctx198):
+    texte = _prompt(mesure, nom, ctx198)
+    assert any(mesure.controles(nom, ctx198, texte[: len(texte) // 2]).values())
+
+
+def test_198_aisha_recoit_les_regles_de_automation_design_en_detail(mesure, ctx198):
+    """Nom, objet, formule et message : une règle de validation bloque un chargement."""
+    texte = _prompt(mesure, "data", ctx198)
+    regles = ctx198["architecture"]["automation_design"]["validation_rules"]
+    assert len(regles) == 18
+    for r in regles:
+        for cle in ("rule_name", "object", "formula", "error_message"):
+            assert mesure.present(texte, r[cle]), (r["rule_name"], cle)
+    # Champs et types d'enregistrement rangés au même endroit : leur description (le nom seul
+    # figure déjà dans les sf_fields des UC, il ne prouverait rien).
+    ad = ctx198["architecture"]["automation_design"]
+    for e in ad["custom_fields"] + ad["record_types"]:
+        assert mesure.present(texte, e["description"]), mesure._nom(e)
+
+
+def test_198_lucas_sous_sa_taille_d_avant(mesure, ctx198):
+    assert len(_prompt(mesure, "trainer", ctx198)) <= AVANT_LUCAS_198
+
+
+@pytest.mark.parametrize("ctx_nom", ["ctx198", "ctx95"])
+def test_lucas_les_criteres_survivent_au_resume_le_plus_fort(ctx_nom, mesure, request):
+    """Limite artificiellement basse (le résumé le plus fort) : aucun critère d'acceptation n'est
+    supprimé, chacun reste rattaché à son UC ; la réduction des autres parties est déclarée."""
+    from app.services import extraits_experts as ee
+    ctx = request.getfixturevalue(ctx_nom)
+    contexte = dict(mesure.entree_orchestrateur(ctx), focus="training_adoption")
+    texte = ee.texte_expert(contexte, "training_adoption", limite=50_000)
+    assert "INPUT REDUCED" in texte
+    for u in ctx["use_cases"]:
+        for ac in u.get("acceptance_criteria") or []:
+            assert mesure.present(texte, ac), (u["id"], ac[:60])
+    # Rattachement : chaque UC est suivi de son premier critère avant l'UC suivant.
+    # (Recherche bornée à la liste des UC : leurs identifiants figurent aussi dans la conception.)
+    debut = texte.index('"use_cases":[')
+    ucs = [u for u in ctx["use_cases"] if u.get("acceptance_criteria")]
+    for u, suivant in zip(ucs, ucs[1:]):
+        i = texte.index(f'"id":"{u["id"]}"', debut)
+        j = texte.index(f'"id":"{suivant["id"]}"', debut)
+        premier = json.dumps(u["acceptance_criteria"][0], ensure_ascii=False)[1:-1]
+        assert i < texte.index(premier, i) < j, u["id"]
+
+
+def test_198_lucas_reduit_au_minimum(mesure, ctx198):
+    """Sur 198, seule la conception passe en résumé : écarts et tâches de Lucas restent détaillés
+    (le résumé le plus fort n'est pris que si l'intermédiaire ne tient pas)."""
+    texte = _prompt(mesure, "trainer", ctx198)
+    assert "INPUT REDUCED — architecture" in texte
+    assert "INPUT REDUCED — gaps" not in texte and "INPUT REDUCED — use_cases" not in texte
+    g = next(g for g in ctx198["gaps"] if g.get("gap_description"))
+    assert mesure.present(texte, g["gap_description"])

@@ -5,12 +5,13 @@ prompt ; Elena est mesurée par ses fonctions d'entrée (socle + lots), dont on 
 l'empreinte (aucune régression attendue). Jetons ESTIMÉS : caractères / 2,3 (ratio mesuré sur
 les journaux de 196, preuves-f1/f12_tailles_entrees_196.md : 33 463 car. → 14 795 jetons).
 
-usage (depuis backend/) : python ../docs/missions/preuves-correctifs-vauclerc/b_mesure_entrees.py [n_uc]
+usage (depuis backend/) : python ../docs/missions/preuves-correctifs-vauclerc/b_mesure_entrees.py [n_uc | 198]
+(198 = exécution 198 réelle, fixture vauclerc_ctx198.json.gz ; un autre nombre agrandit 196)
 """
 import hashlib, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(0, ".")
-from donnees_196 import contexte_196, agrandir, FOCUS
+from donnees_196 import contexte_196, contexte_198, agrandir, FOCUS
 
 RATIO = 2.3
 CLES_AVANT = ("project", "architecture", "use_cases", "gaps", "wbs")
@@ -38,8 +39,13 @@ def inventaire(ctx):
                 if _nom(r):
                     regles.append(_nom(r))
     regles += [_nom(r) for r in ad.get("validation_rules") or [] if _nom(r)]
+    # Suite du 08/12 : chez Vauclerc (198), Marcus range aussi des champs dans automation_design.
+    champs += [(c.get("object"), _nom(c)) for c in ad.get("custom_fields") or [] if _nom(c)]
+    formules = [r["formula"] for o in [x for l in ("standard_objects", "custom_objects") for x in dm.get(l) or []]
+                for r in o.get("validation_rules") or [] if isinstance(r, dict) and r.get("formula")]
+    formules += [r["formula"] for r in ad.get("validation_rules") or [] if isinstance(r, dict) and r.get("formula")]
     noms = lambda xs: [_nom(x) for x in xs or [] if _nom(x)]
-    return {"objets": objets, "champs": champs, "regles_validation": regles,
+    return {"objets": objets, "champs": champs, "regles_validation": regles, "formules_validation": formules,
             "flows": noms(ad.get("flows")), "classes_apex": noms(ad.get("apex_classes")),
             "triggers": noms(ad.get("apex_triggers"))}
 
@@ -69,7 +75,9 @@ def controles(nom, ctx, texte):
         c["acteurs"] = manquants(texte, sorted({u.get("actor") for u in ucs if u.get("actor")}))
         c["effectifs_wbs"] = manquants(texte, list(ctx["wbs"].get("resource_allocation") or {}))
         c["taches_lucas"] = manquants(texte, taches(ctx, "Lucas"))
-        c["volumes_utilisateurs"] = manquants(texte, ["2 agents + 1 responsable"])
+        # Ligne propre à 196 (sans objet sur 198) : contrôlée seulement si le contexte la contient.
+        if "2 agents + 1 responsable" in json.dumps(ctx, ensure_ascii=False):
+            c["volumes_utilisateurs"] = manquants(texte, ["2 agents + 1 responsable"])
     if nom == "devops":
         for k in ("objets", "champs", "regles_validation", "flows", "classes_apex", "triggers"):
             c[k] = manquants(texte, inv[k])
@@ -78,6 +86,8 @@ def controles(nom, ctx, texte):
     if nom == "data":
         for k in ("objets", "champs", "regles_validation"):
             c[k] = manquants(texte, inv[k])
+        # Suite du 08/12 : Aisha a besoin de la formule (une règle bloque un chargement), pas du seul nom.
+        c["formules_validation"] = manquants(texte, inv["formules_validation"])
         c["volumes"] = manquants(texte, list((ctx["uc_digest"].get("data_volume_estimates") or {})))
         c["migration_considerations"] = manquants(texte, ctx["gap_analysis"].get("migration_considerations") or [])
         c["integrations"] = manquants(texte, [_nom(i) for i in ctx["architecture"].get("integration_points") or [] if _nom(i)])
@@ -114,10 +124,10 @@ def entree_orchestrateur(ctx):
 
 
 def main(n_uc=None):
-    ctx = contexte_196()
-    if n_uc:
+    ctx = contexte_198() if n_uc == 198 else contexte_196()
+    if n_uc and n_uc != 198:
         ctx = agrandir(ctx, n_uc)
-    print(f"Jeu : 196 réel{f' agrandi à {n_uc} UC' if n_uc else ''} — {len(ctx['use_cases'])} UC, "
+    print(f"Jeu : {'198' if n_uc == 198 else '196'} réel{f' agrandi à {n_uc} UC' if n_uc and n_uc != 198 else ''} — {len(ctx['use_cases'])} UC, "
           f"{len(taches(ctx))} tâches, {len(ctx['gaps'])} écarts\n")
     entree = entree_orchestrateur(ctx)
     for nom in ("devops", "data", "trainer"):
