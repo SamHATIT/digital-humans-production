@@ -21,8 +21,15 @@ Etats rendus a `/health`, sans jamais inventer un succes :
     et compte au moins un chunk ;
   - echec       : erreur Chroma, collection vide ou absente, enfant sorti sans
     resultat, ou delai depasse (l'enfant est tue) ;
-  - ``stale``   : le dernier succes date de plus de `vetuste_max_s` (un
-    rafraichissement bloque ne sert plus le dernier vert indefiniment).
+  - ``stale``   : le dernier succes date de plus de `vetuste_max_s` ET le
+    recomptage est en vol depuis plus de `blocage_s` (un rafraichissement
+    bloque ne sert plus le dernier vert indefiniment).
+
+Le recomptage n'est lance que par `/health` (pas de minuterie). Apres une longue
+inactivite, le premier appel sert donc le dernier vert, en disant son age, et
+lance le recomptage ; un echec de celui-ci rend la dependance `down` aussitot
+(08/12/2026, decision de Sam : avant, ce premier appel rendait « stale » et 503
+alors que Chroma etait sain).
 
 Un seul calcul en vol ; rafraichissement toutes les `intervalle_s` (D8 :
 30 min), relance plus rapide apres un echec pour constater le retour.
@@ -112,6 +119,7 @@ class SondeRAG:
         intervalle_s: Optional[float] = None,
         intervalle_echec_s: Optional[float] = None,
         vetuste_max_s: Optional[float] = None,
+        blocage_s: Optional[float] = None,
         horloge: Callable[[], float] = time.monotonic,
     ):
         self.commande = commande or commande_par_defaut()
@@ -124,6 +132,12 @@ class SondeRAG:
             else _float_env("DH_RAG_SONDE_INTERVALLE_ECHEC_S", 120.0)
         )
         self.vetuste_max_s = vetuste_max_s if vetuste_max_s is not None else 2 * self.intervalle_s
+        # L'enfant est tue a `delai_s` : un recomptage encore en vol au-dela de
+        # `blocage_s` est bloque (fil ou tube), pas seulement lent.
+        self.blocage_s = (
+            blocage_s if blocage_s is not None
+            else _float_env("DH_RAG_SONDE_BLOCAGE_S", self.delai_s + 60.0)
+        )
         self._horloge = horloge
         self._verrou = threading.Lock()
         self._termine = threading.Event()
@@ -261,7 +275,8 @@ class SondeRAG:
         age = maintenant - mesure_a
         relance = (self.intervalle_s if ok else self.intervalle_echec_s)
         if age >= relance and not en_cours:
-            self.lancer()
+            if self.lancer():
+                lance_a = maintenant
             en_cours = True
         suffixe = ", rafraichissement en cours" if en_cours else ""
 
@@ -269,9 +284,18 @@ class SondeRAG:
             return False, f"{detail} (sonde il y a {age:.0f} s{suffixe})"
         age_succes = maintenant - (succes_a or mesure_a)
         if age_succes > self.vetuste_max_s:
-            return False, (
-                f"stale: dernier comptage reussi il y a {age_succes:.0f} s "
-                f"(> {self.vetuste_max_s:.0f} s){suffixe} — {succes_detail}"
+            en_vol = maintenant - (lance_a if lance_a is not None else maintenant)
+            if not en_cours or en_vol > self.blocage_s:
+                return False, (
+                    f"stale: recomptage bloque depuis {en_vol:.0f} s (> {self.blocage_s:.0f} s), "
+                    f"dernier comptage reussi il y a {age_succes:.0f} s — {succes_detail}"
+                    if en_cours else
+                    f"stale: dernier comptage reussi il y a {age_succes:.0f} s "
+                    f"(> {self.vetuste_max_s:.0f} s), recomptage non lance — {succes_detail}"
+                )
+            return True, (
+                f"{succes_detail} (dernier comptage reussi il y a {age_succes:.0f} s, "
+                f"recomptage en cours depuis {en_vol:.0f} s)"
             )
         return True, f"{detail} (age {age:.0f} s{suffixe})"
 

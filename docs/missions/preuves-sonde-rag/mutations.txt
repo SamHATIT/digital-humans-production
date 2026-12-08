@@ -1,0 +1,3 @@
+DÉTECTÉE — toujours stale apres vetuste (ancien comportement) : 1 failed, 3 passed, 11 deselected in 2.22s
+DÉTECTÉE — jamais stale (vert servi indefiniment) : 1 failed, 3 passed, 11 deselected in 3.36s
+DÉTECTÉE — heure de lancement non mise a jour : 1 failed, 3 passed, 11 deselected in 2.53s

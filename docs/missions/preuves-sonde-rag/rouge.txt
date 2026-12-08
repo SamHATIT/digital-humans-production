@@ -1,0 +1,7 @@
+# AVANT correctif (4f8f544 + tests) : tests ciblés de la sonde
+E           AttributeError: 'SondeRAG' object has no attribute 'blocage_s'
+E       AssertionError: stale: dernier comptage reussi il y a 18000 s (> 3600 s), rafraichissement en cours — 500 chunks, 5 collections
+E       assert False
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_rafraichissement_bloque_ne_sert_pas_le_vert_indefiniment
+FAILED tests/test_vague2_b_ops01_sonde_rag.py::test_apres_une_longue_inactivite_le_premier_health_sert_le_dernier_vert
+2 failed, 2 passed, 11 deselected in 2.32s

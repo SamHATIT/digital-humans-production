@@ -260,10 +260,51 @@ def test_rafraichissement_bloque_ne_sert_pas_le_vert_indefiniment(monkeypatch):
         assert s.etat_pour_health()[0]
         s.commande = _enfant(RESULTAT_OK, duree=30)  # le rafraichissement va bloquer
         horloge.t += 3 * 3600
+        main._check_chroma()                       # lance le recomptage
+        assert s.instantane()["en_cours"]
+        # Sonde du 08/12 (decision de Sam) : seul un recomptage reellement bloque
+        # (en vol au-dela de `blocage_s`) retire le vert ; voir le test suivant
+        # pour le premier appel apres une longue inactivite.
+        horloge.t += s.blocage_s + 1
         ok, detail = main._check_chroma()
         s.arreter()
     assert not ok, detail
     assert detail.startswith("stale"), detail
+    if sonde_rag is not None:
+        assert "bloqu" in detail, detail
+
+
+def test_apres_une_longue_inactivite_le_premier_health_sert_le_dernier_vert(monkeypatch):
+    """08/12 : sans appel a /health pendant 5 h, le premier appel rendait
+    « stale » (503) alors que Chroma etait sain (meme comptage avant et apres).
+    Il doit servir le dernier vert, dire son age, et lancer le recomptage."""
+    horloge = _Horloge()
+    s = _installer_sonde(monkeypatch, commande=_enfant(RESULTAT_OK), horloge=horloge)
+    s.lancer()
+    assert s.attendre(30)
+    s.commande = _enfant(RESULTAT_OK, duree=30)  # recomptage lent : reste en vol
+    horloge.t += 5 * 3600
+    ok, detail = main._check_chroma()
+    en_cours = s.instantane()["en_cours"]
+    s.arreter()
+    assert ok, detail
+    assert en_cours, "le premier appel doit lancer le recomptage"
+    assert "18000 s" in detail and "recomptage en cours" in detail, detail
+
+
+def test_recomptage_en_echec_apres_inactivite_rend_down(monkeypatch):
+    """Controle negatif : le dernier vert ne masque pas un recomptage en echec."""
+    horloge = _Horloge()
+    s = _installer_sonde(monkeypatch, commande=_enfant(RESULTAT_OK), horloge=horloge)
+    s.lancer()
+    assert s.attendre(30)
+    s.commande = _enfant(None, code=2)
+    horloge.t += 5 * 3600
+    main._check_chroma()                           # lance le recomptage, qui echoue
+    assert s.attendre(30)
+    ok, detail = main._check_chroma()
+    assert not ok, detail
+    assert "code 2" in detail, detail
 
 
 def test_sonde_hors_delai_est_tuee_et_rend_down(monkeypatch):
