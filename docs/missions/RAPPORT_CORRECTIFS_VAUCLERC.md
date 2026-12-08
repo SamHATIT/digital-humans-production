@@ -3,6 +3,8 @@
 Nuit du 07 au 08/12/2026, session autonome, branche `correctifs/vauclerc-20261207` (rien de poussé).
 Mission : `docs/missions/MISSION_CORRECTIFS_VAUCLERC.md`. Skill appliquée : `dh-discipline-de-preuve`.
 **Rapport final** (lots A à D faits et prouvés, E analysé et planifié sans code).
+**Complété le 08/12 au matin** (suite : B bis, alignement des 20 tests, E codé et prouvé), section
+« Suite du 08/12 » ci-dessous ; l'historique de la nuit n'est pas réécrit.
 
 ## Synthèse (à lire en premier)
 
@@ -17,14 +19,48 @@ mots de passe et adresses e-mail vide).
 | Lot | Commit | Preuve en une ligne |
 |---|---|---|
 | B bis — Aisha et Lucas sur 198 | `8d1f711` | tests rouges 7 puis 33 verts ; sur 198 plus aucun manque pour les trois experts ; Lucas 85 730 jetons (≤ 116 603 avant), 362/362 critères ; Aisha 18/18 règles avec formule ; mutations 12/12 ; Elena identique à l'octet |
-
 | Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | `94b56d0` | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
-
 | E — pause du consentement Opus | `081119c` | 15 tests rouges puis 18 verts (supplément → Opus, bascule → Sonnet, silence → relance dans le fil puis Sonnet « sans réponse du client », annulation → sortie immédiate, hors agent inchangé) ; mutations 15/15 ; l'appel est en pause, pas l'exécution |
 
-Le détail est dans les sections « Suite du 08/12 » plus bas. Ce qui suit (« Fait », « Pas fait »,
-« Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
-sont tranchées depuis (voir la mission de suite).
+Suite complète finale (`f20ab38`) : **2 038 passés, 2 échecs** (les deux `test_f1_5` de la référence, environnement), aucun nouvel échec, les 20 tests du § 0.2 verts. Voir « Suite complète finale de la suite du 08/12 » plus bas.
+
+**Décisions prises seul ce matin (à relire)** :
+
+1. **Lot E, l'appel en pause et non l'exécution** (option non tranchée par Sam) : carte et relance
+   dans le fil, marque `pause_consentement_opus` dans `executions.degraded`, champ `pause` de
+   `consommation-opus`. Pas de nouvel état dans la machine à états. Motif dans la section E.
+2. **Lot E, marge de job** : une pause n'est commencée que si elle tient avant l'échéance du job ARQ
+   moins 15 min (`DH_OPUS_PAUSE_MARGE_JOB_S`, défaut 900 s, choisi seul). Sinon, repli immédiat et
+   dit. Conséquence : en fin de job SDS, le client n'est pas consulté.
+3. **Lot E, `complete_sync`** : le contexte de l'agent est désormais copié dans le thread du pool
+   (défaut trouvé en passant ; le jeton du lot C et le propriétaire des crédits n'y étaient pas
+   visibles). C'est un changement de comportement de ce chemin.
+4. **Lucas sur 198** : la conception lui arrive en résumé structurel (noms des éléments) pour que
+   les 362 critères tiennent. Il perd le détail de `security_model`, `ui_components`, `reporting`,
+   `queues`. À regarder au prochain SDS.
+5. **Fixture 198 versée au dépôt** (`vauclerc_ctx198.json.gz`, 375 ko) : contexte de l'exécution de
+   test Vauclerc, sans secret (recherche de clés, mots de passe, e-mails : vide), comme la fixture
+   196 déjà versée. À retirer si tu préfères que ces données restent hors du dépôt.
+
+**Ce qui reste ouvert** :
+
+- `test_f4_2_savoir_faire::test_f42_orchestrateur_injecte_et_trace_les_lecons` échoue dans un
+  sous-ensemble de fichiers (clé étrangère `agents`), aussi sans le lot E. Il dépend de l'ordre ;
+  cause non cherchée.
+- Rien n'a été vu dans le studio ni dans un vrai worker (aucune exécution lancée, aucun appel
+  Anthropic) : la carte en pause n'a pas été vue à l'écran.
+
+**Effet attendu (suite)** :
+
+- **Qualité** : Lucas reçoit ses 362 critères et Aisha ses 18 règles avec leur formule ; au plafond
+  Opus, le client décide avant que l'appel ne parte, au lieu de découvrir un repli déjà fait.
+- **Coût** : B bis ajoute ≈ 51 000 jetons d'entrée Sonnet par SDS (≈ 0,15 $) par rapport à la nuit.
+  Les deux experts restent plus petits qu'avant tout correctif. Le lot E ne fait aucun appel de plus ;
+  une pause occupe une place ARQ (`max_jobs = 10`) jusqu'à 30 min.
+
+Ce qui suit (« Fait », « Pas fait », « Ce que Sam doit décider ») est le rapport de la nuit,
+conservé tel quel. Les décisions 1, 4, 5 et 6 sont tranchées depuis (mission de suite) ; la 6 ne
+demande rien : **pas de marqueur d'invalidation**, on passe par l'agent correspondant.
 
 ### Rapport de la nuit
 
@@ -66,8 +102,8 @@ sont tranchées depuis (voir la mission de suite).
    qu'est une relance (fil seul, ou aussi un e-mail), et si l'exécution doit afficher un statut
    « en attente du client » (machine à états) ou seulement l'appel en pause.
 6. **Lot D, invalidation explicite** : le schéma `agent_deliverables` n'a aucun marqueur « invalidé ».
-   La règle `version_en_vigueur` fait foi. Si tu veux pouvoir invalider une conception à la main, il
-   faut une colonne ou un type dédié.
+   La règle `version_en_vigueur` fait foi. *(Tranché le 08/12 par Sam : pas de marqueur ; une
+   conception se corrige en passant par l'agent correspondant. Plus rien à faire.)*
 
 ### Effet attendu
 
@@ -394,7 +430,8 @@ périmé. Une lecture de colonnes coûte une requête par appel d'agent, néglig
   d'invalidation** (colonnes lues dans `app/models/agent_deliverable.py`). La conception en vigueur
   est donc décidée par la règle unique `version_en_vigueur`, que la boucle ne court-circuite plus. Si
   une invalidation explicite est voulue, il faut une colonne ou un type dédié : c'est une décision de
-  schéma, non prise cette nuit.
+  schéma, non prise cette nuit. *(08/12, Sam : pas de marqueur, on passe par l'agent
+  correspondant ; cette piste est close.)*
 
 ### Preuves exécutées
 
@@ -811,6 +848,28 @@ base de test et même commande que la référence :
 - +58 passés : les 56 tests des quatre fichiers `test_vauclerc_*` (13 + 22 + 13 + 8), le test
   parallèle ajouté à `test_g3_elena_decoupe` (lot C), et `bill01`.
 
+## Suite complète finale de la suite du 08/12 (exécutée)
+
+`docs/missions/preuves-correctifs-vauclerc/suite_finale_suite_0812.txt`, sur HEAD `f20ab38`, même
+base de test et même commande que la référence et que la finale de la nuit :
+
+| | Référence `f711501` | Finale de la nuit `41ef808` | **Finale du 08/12 `f20ab38`** |
+|---|---|---|---|
+| Passés | 1 928 | 1 986 | **2 038** |
+| Échecs | 23 | 22 | **2** |
+| Ignorés / xfail | 57 / 7 | 57 / 7 | 57 / 7 |
+
+- **Aucun nouvel échec** : `comm -23` des listes d'échecs (finale contre référence) est vide. Les
+  2 restants sont `test_f1_5_chat_ancre::test_interrupteur_active_meme_ancrage[sophie|marcus]`,
+  connus (environnement), non traités par cette mission.
+- **Les 20 tests du § 0.2 sont verts.**
+- +52 passés depuis la nuit : 20 tests alignés, 32 tests ajoutés (B bis 11, alignement 3, E 18).
+  2 038 + 2 = 2 040 = 1 986 + 22 + 32 : le compte tombe juste.
+- `test_f4_2_savoir_faire::test_f42_orchestrateur_injecte_et_trace_les_lecons` **passe** dans la
+  suite complète. Son échec n'apparaît que dans le sous-ensemble des suites voisines du lot E, avec ou
+  sans le lot E : l'hypothèse d'une dépendance à l'ordre des fichiers tient, sans être démontrée.
+- `bill01` (concurrence) passe aussi, comme à la finale de la nuit ; non rejoué en boucle.
+
 ## Ce qui n'a pas été fait, et pourquoi
 
 - **Lot E (code)** : voir la section E. Il faut d'abord tes décisions (point 5).
@@ -819,3 +878,12 @@ base de test et même commande que la référence :
 - **Aucun rejeu Bolt** : aucun lot ne l'a rendu indispensable.
 - **Rien n'est poussé ni déployé.** Aucune unité, base ou autre worktree n'a été touché. Aucun appel
   Anthropic.
+
+### Suite du 08/12 — non fait
+
+- **Lucas découpé en lots d'UC** : évalué, non retenu (voir B bis) ; non mesuré.
+- **Statut d'exécution « en attente du client »** : non fait, par choix (section E).
+- **Aucun rejeu sur une vraie exécution**, aucun appel Anthropic, aucune écriture Salesforce,
+  aucun SDS ni BUILD lancé. Rien n'est poussé. Aucune unité, aucune base hors base de test, aucun
+  autre worktree touché ; seul un worktree jetable `/tmp/ref-e` (sur `22b620a`), retiré ensuite,
+  et un lien `node_modules` temporaire vers le front de prod, en lecture, retiré aussitôt.
