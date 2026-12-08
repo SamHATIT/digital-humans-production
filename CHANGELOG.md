@@ -5,6 +5,19 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-08 — Intégration dans le studio et première publication de `ui/interface-adaptative`
+
+- **Intégration** : `correctifs/vauclerc-20261207` puis `fix/sonde-rag-vetuste` fusionnées dans
+  `ui/interface-adaptative` ; suite complète : 2 040 passés, 2 échecs (les deux `test_f1_5_chat_ancre`, déjà
+  connus).
+- **Mot de passe retiré de l'historique** (dépôt public) : `backend/scripts/atelier/parcours_sds.py` lit le mot de
+  passe des comptes de test dans `DH_PARCOURS_MOT_DE_PASSE` (environnement ou fichier d'environnement de
+  l'instance), arrêt dit s'il manque. Les commits postérieurs au 06/12 ont été réécrits avant publication ; les
+  identifiants cités plus bas et dans les rapports sont les anciens : table de correspondance dans
+  `docs/missions/REECRITURE_HISTORIQUE_20261208.md`.
+
+---
+
 ## 2026-12-08 — Sonde RAG : plus de 503 « stale » au premier /health après une inactivité
 
 Branche `fix/sonde-rag-vetuste` (partie de `4f8f544`), non poussée, non déployée. Preuves :
