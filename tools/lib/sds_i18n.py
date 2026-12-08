@@ -258,6 +258,17 @@ CATALOGUE_FR: Dict[str, str] = {
     "5.1 Organization": "5.1 Organisation",
     "5.2 Standard Objects in Org": "5.2 Objets standard de l'org",
     "Custom fields": "Champs personnalisés",
+    # Correctifs Vauclerc, lot D — greenfield
+    "No existing Salesforce org: this is a greenfield project.":
+        "Pas d'org Salesforce existante : il s'agit d'un projet greenfield.",
+    "The objects listed below are the standard baseline of the new org, not an inventory of a client org.":
+        "Les objets ci-dessous sont la base standard de la nouvelle org, pas l'inventaire d'une org du client.",
+    "5.1 Target org": "5.1 Org cible",
+    "Target edition": "Édition cible",
+    "Salesforce product": "Produit Salesforce",
+    "not stated in the brief": "non précisée dans le brief",
+    "not stated on the project sheet": "non précisé sur la fiche projet",
+    "5.2 Standard baseline objects": "5.2 Objets standard de base",
 
     # ── 6. Conception de la solution ───────────────────────────────────────
     "Solution Design": "Conception de la solution",
@@ -474,6 +485,11 @@ CATALOGUE_FR: Dict[str, str] = {
         "Lucas a conçu le plan d'accompagnement des utilisateurs : parcours par profil, indicateurs d'adoption et déploiement en plusieurs phases aligné sur le WBS du projet.",
     "10.1 User Personas": "10.1 Profils utilisateurs",
     "Total users estimated:": "Nombre d'utilisateurs estimé :",
+    # Correctifs Vauclerc, lot C : sections d'experts vides ou en échec.
+    "Section not produced:": "Section non produite :",
+    "no deliverable was recorded for this execution.": "aucun livrable n'a été enregistré pour cette exécution.",
+    "Warning: the last run of this specialist failed; the content below comes from an earlier run. Cause:":
+        "Attention : le dernier passage de ce spécialiste a échoué ; le contenu ci-dessous vient d'un passage précédent. Cause :",
     "role": "rôle",
     "training priority": "priorité de formation",
     "10.2 Curriculum": "10.2 Parcours de formation",

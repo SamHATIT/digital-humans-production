@@ -9,6 +9,7 @@ Can be used via direct import (DataMigrationAgent.run()) or CLI (python salesfor
 
 from app.services.llm_router_service import get_llm_router
 import json
+from app.services.sortie_json import lire_sortie_json  # Correctifs Vauclerc — lot A
 import re
 import time
 import logging
@@ -367,6 +368,12 @@ class DataMigrationAgent(BaseAgent):
             rag_context=rag_context,
         )
 
+        # Correctifs Vauclerc — lot A : la réponse est analysée (fonction commune avec Lucas).
+        # Avant : rangée telle quelle en {"raw_markdown": "```json …```"} (exécution 198,
+        # livrable 1253). Un JSON illisible lève SortieIllisibleError : run() rend
+        # success False avec la cause, jamais un livrable brut rangé en silence.
+        livrable = lire_sortie_json(content, "aisha")
+
         return {
             "success": True,
             "agent_id": "aisha",
@@ -374,7 +381,7 @@ class DataMigrationAgent(BaseAgent):
             "mode": "spec",
             "execution_id": str(execution_id),
             "deliverable_type": "migration_specification",
-            "content": {"raw_markdown": content},
+            "content": livrable,
             "metadata": {
                 "tokens_used": tokens_used,
                 "cost_usd": getattr(self, '_total_cost', 0.0),

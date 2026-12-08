@@ -5,8 +5,9 @@
  * décision est tracée par `/consentement-complementaire`.
  *
  * Mission G (G0) : le routeur lit désormais le supplément accepté et la bascule
- * (`consentement_opus_service.verifier_pour_appel`). Ce que la carte ne fait pas
- * encore : mettre l'exécution en pause en attendant la réponse ; le texte le dit.
+ * (`consentement_opus_service.verifier_pour_appel`). Correctifs Vauclerc, lot E :
+ * au plafond, l'appel d'un agent attend la réponse (relance dans le fil, puis
+ * Sonnet sans réponse) ; la carte dit alors l'appel en attente et son échéance.
  */
 import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
@@ -58,9 +59,12 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
             <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('Proposed extra', 'Supplément proposé')}</p><p className="m-0 mt-1 font-mono text-[16px] text-brass">+ {nb(c.supplement)}</p></div>
           </div>
           <p className="m-0 text-[12px] text-bone-3 leading-normal">
-            {t(
-              'The run keeps going meanwhile: without an answer, the call that would exceed the amount goes to Sonnet, and it is announced.',
-              'L’exécution continue en attendant : sans réponse, l’appel qui dépasserait le montant passe sur Sonnet, et c’est annoncé.',
+            {c.enPause ? t(
+              `The call is waiting for your answer${c.echeance ? ` until ${new Date(c.echeance).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` : ''}. ${c.relancee ? 'Without an answer by then, it goes to Sonnet, and it is announced.' : 'Without an answer, I will remind you here, then it goes to Sonnet.'}`,
+              `L’appel attend votre réponse${c.echeance ? ` jusqu’à ${new Date(c.echeance).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}. ${c.relancee ? 'Sans réponse d’ici là, il passe sur Sonnet, et c’est annoncé.' : 'Sans réponse, je vous relance ici, puis il passe sur Sonnet.'}`,
+            ) : t(
+              'When the amount is reached, the next call will wait for your answer: without one, a reminder here, then Sonnet, announced.',
+              'Quand le montant sera atteint, l’appel suivant attendra votre réponse : sans réponse, une relance ici, puis Sonnet, et c’est annoncé.',
             )}
           </p>
           {c.indisponible && (

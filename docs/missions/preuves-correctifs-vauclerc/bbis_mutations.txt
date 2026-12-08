@@ -1,0 +1,12 @@
+DÉTECTÉE — résumé du WBS sans la dernière tâche de chaque phase : 1 failed in 0.44s
+DÉTECTÉE — critères d'acceptation retirés des UC de Lucas : 1 failed, 4 passed in 0.68s
+DÉTECTÉE — champs retirés de l'inventaire de Jordan : 1 failed in 0.43s
+DÉTECTÉE — volumes non transmis : 1 failed, 2 passed in 0.56s
+DÉTECTÉE — coupe en fin de liste au lieu du résumé : 1 failed, 17 passed in 1.19s
+DÉTECTÉE — Lucas : écarts non rendus : 1 failed, 4 passed in 0.70s
+DÉTECTÉE — Aisha : règles hors objets non transmises : 1 failed, 2 passed in 0.53s
+DÉTECTÉE — Aisha : seules les règles hors objets cherchées, pas les champs : 1 failed, 28 passed in 2.45s
+DÉTECTÉE — Aisha : noms seuls au lieu du détail : 1 failed, 2 passed in 0.62s
+DÉTECTÉE — Lucas : critères résumés au niveau le plus fort : 1 failed, 30 passed in 1.89s
+DÉTECTÉE — pas de niveau intermédiaire : 1 failed, 32 passed in 2.08s
+DÉTECTÉE — niveau intermédiaire qui ne résume pas la conception : 1 failed, 32 passed in 2.04s

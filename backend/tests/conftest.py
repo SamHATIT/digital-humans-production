@@ -101,9 +101,17 @@ def _aucun_appel_reseau_sortant(request):
 def db_session():
     """
     Create a fresh database session for each test.
+
+    Le cache nom → agents.id d'`agent_pk_resolver` vit autant que le processus ;
+    la base, elle, est recréée à chaque test. On le vide à la création et à la
+    destruction de la base, sinon un test hérite d'un agents.id d'une base
+    précédente (clé étrangère agent_deliverables_agent_id_fkey, test_f42).
     """
+    from app.services.agent_pk_resolver import reset_cache
+
     # Create tables
     Base.metadata.create_all(bind=engine)
+    reset_cache()
 
     # Create session
     db = TestingSessionLocal()
@@ -114,6 +122,7 @@ def db_session():
         db.close()
         # Drop tables after test
         Base.metadata.drop_all(bind=engine)
+        reset_cache()
 
 
 @pytest.fixture(scope="function")

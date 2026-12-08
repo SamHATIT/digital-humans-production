@@ -1,0 +1,8 @@
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_rien_de_ce_que_l_expert_declarait_manquant_ne_manque[data-57]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_rien_de_ce_que_l_expert_declarait_manquant_ne_manque[data-95]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_rien_ne_manque[data]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_rien_ne_manque[trainer]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_198_aisha_recoit_les_regles_de_automation_design_en_detail
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_lucas_les_criteres_survivent_au_resume_le_plus_fort[ctx198]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_lucas_les_criteres_survivent_au_resume_le_plus_fort[ctx95]
+7 failed, 25 passed, 24 warnings in 1.87s

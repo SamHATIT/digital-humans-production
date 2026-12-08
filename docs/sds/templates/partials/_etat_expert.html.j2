@@ -1,0 +1,5 @@
+{# Correctifs Vauclerc, lot C : une section d'expert vide ou issue d'un passage en échec le dit.
+   Variable attendue : etat = {"vide": bool, "echec": cause | None}. #}
+{% if etat and etat.vide %}<p class='note'><strong>{{ _("Section not produced:") }}</strong> {% if etat.echec %}{{ etat.echec | etext }}{% else %}{{ _("no deliverable was recorded for this execution.") }}{% endif %}</p>
+{% elif etat and etat.echec %}<p class='note'><strong>{{ _("Warning: the last run of this specialist failed; the content below comes from an earlier run. Cause:") }}</strong> {{ etat.echec | etext }}</p>
+{% endif %}

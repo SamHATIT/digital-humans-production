@@ -1,0 +1,10 @@
+# test_f42 — paire minimale AVANT correctif (9f10052) : tests/test_vague3_reprise_phases.py + test_f42
+E       assert ([])
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+FAILED tests/test_f4_2_savoir_faire.py::test_f42_orchestrateur_injecte_et_trace_les_lecons
+1 failed, 16 passed in 31.19s

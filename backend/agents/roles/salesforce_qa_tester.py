@@ -11,6 +11,7 @@ are preserved for direct import by phased_build_executor.py.
 """
 
 import json
+import threading
 import time
 import logging
 import xml.etree.ElementTree as ET
@@ -589,6 +590,10 @@ def _parse_review_json(review_text: str) -> dict:
 # ============================================================================
 # QA TESTER AGENT CLASS -- Importable + CLI compatible
 # ============================================================================
+class _LotNonLance(RuntimeError):
+    """Lot d'Elena non démarré parce qu'un autre a échoué (correctifs Vauclerc, lot C)."""
+
+
 class QATesterAgent(BaseAgent):
     """
     Elena (QA Tester) Agent - Spec + Test modes.
@@ -618,6 +623,9 @@ class QATesterAgent(BaseAgent):
 
     VALID_MODES = ("spec", "test")
 
+
+    #: Correctifs Vauclerc, lot C : les lots tournent en parallèle ; cumuls protégés.
+    _verrou_cumul = threading.Lock()
 
     def run(self, task_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -762,8 +770,9 @@ class QATesterAgent(BaseAgent):
                 execution_id=execution_id, input_tokens=input_tokens, tokens_used=tokens_used,
                 model_used=model_used, provider_used=provider_used, execution_time=time.time() - debut,
                 rag_context=rag_context)
-            cumul["tokens_used"] += tokens_used or 0
-            cumul["model"], cumul["provider"] = model_used, provider_used
+            with self._verrou_cumul:   # lots en parallèle (lot C)
+                cumul["tokens_used"] += tokens_used or 0
+                cumul["model"], cumul["provider"] = model_used, provider_used
             if troncature.nombre_signalees() > avant:
                 raise troncature.SortieTronqueeError(
                     f"Elena : la partie {nom} a atteint la limite de sortie ; les suivantes ne sont pas appelées")
@@ -799,11 +808,42 @@ class QATesterAgent(BaseAgent):
         logger.info(f"[G3] Elena spec en 1 socle + {len(lots)} lots de {ed.UCS_PAR_LOT} UC au plus ({len(ucs)} UC)")
         socle = self._appel_partie("socle", prompt_de(ed.entree_socle(contexte), ed.bloc_socle()),
                                    execution_id, ed.SECTIONS_SOCLE, cumul, reprises, rag_context)
-        parties = []
-        for i, lot in enumerate(lots, 1):
-            parties.append(self._appel_partie(
-                f"lot_{i}", prompt_de(ed.entree_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
-                execution_id, ed.SECTIONS_LOT, cumul, reprises))
+        # Correctifs Vauclerc, lot C : lots en parallèle sous un plafond (ed.concurrence_lots),
+        # ordre conservé. Chaque lot tourne dans le contexte de l'appel (copie) : propriétaire
+        # des crédits, registre des troncatures et jeton d'annulation le suivent. Au premier
+        # échec (troncature, lot illisible deux fois, annulation), aucun lot en attente ne
+        # démarre : son travail serait payé puis jeté (même règle que la phase 4, F1.1).
+        import contextvars
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        arret = threading.Event()
+
+        def lancer_lot(i: int, lot: list) -> dict:
+            if arret.is_set():
+                raise _LotNonLance(f"lot_{i}")
+            try:
+                return self._appel_partie(
+                    f"lot_{i}", prompt_de(ed.entree_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
+                    execution_id, ed.SECTIONS_LOT, cumul, reprises)
+            except BaseException:
+                arret.set()
+                raise
+
+        with ThreadPoolExecutor(max_workers=ed.concurrence_lots(), thread_name_prefix="elena-lot") as pool:
+            futurs = [pool.submit(contextvars.copy_context().run, lancer_lot, i, lot)
+                      for i, lot in enumerate(lots, 1)]
+            erreur = None
+            for f in as_completed(futurs):
+                if f.cancelled():
+                    continue
+                exc = f.exception()
+                if exc is not None and not isinstance(exc, _LotNonLance) and erreur is None:
+                    erreur = exc
+                    arret.set()
+                    for g in futurs:
+                        g.cancel()
+            if erreur is not None:
+                raise erreur
+            parties = [f.result() for f in futurs]
         doc, renommes = ed.assembler(socle, parties)
         manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
         complement = False
@@ -907,7 +947,8 @@ class QATesterAgent(BaseAgent):
             tokens_used = response.get("tokens_used", 0)
             model_used = response.get("model", "unknown")
             input_tokens = response.get("input_tokens", 0)
-            self._total_cost += response.get("cost_usd", 0.0)
+            with self._verrou_cumul:
+                self._total_cost += response.get("cost_usd", 0.0)
             return content, tokens_used, input_tokens, model_used, response.get("provider", "")  # G7 : le vrai fournisseur
 
         # G7 (06/12) : plus de repli muet vers OpenAI ou Anthropic en direct (hors routeur,

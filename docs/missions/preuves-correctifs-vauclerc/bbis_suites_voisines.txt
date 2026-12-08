@@ -1,0 +1,4 @@
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_fusion_atelier_studio.py::test_delai_de_transport_suit_le_routage_par_tache
+3 failed, 271 passed, 1 skipped in 151.44s (0:02:31)

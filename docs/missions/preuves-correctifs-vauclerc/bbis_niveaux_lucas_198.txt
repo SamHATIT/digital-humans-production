@@ -1,0 +1,4 @@
+limite de Lucas : 270,000 car. ; avant tout correctif (f711501) : 268,186 car. ≈ 116,603 jetons
+niveau 0 :  282,487 car. ≈ 122,820 jetons ; critères manquants : 0 ; au-dessus de la limite (le premier qui tient est envoyé)
+niveau 1 :  197,179 car. ≈  85,730 jetons ; critères manquants : 0 ; tient dans la limite (le premier qui tient est envoyé)
+niveau 2 :  147,282 car. ≈  64,036 jetons ; critères manquants : 0 ; tient dans la limite (le premier qui tient est envoyé)

@@ -10,6 +10,7 @@ Can be used via direct import (DevOpsAgent.run()) or CLI (python salesforce_devo
 import re
 import time
 import json
+from app.services.sortie_json import lire_sortie_json  # Correctifs Vauclerc — lot A
 import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
@@ -273,6 +274,12 @@ class DevOpsAgent(BaseAgent):
             rag_context=rag_context,
         )
 
+        # Correctifs Vauclerc — lot A : la réponse est analysée (fonction commune avec Lucas).
+        # Avant : rangée telle quelle en {"raw_markdown": "```json …```"} (exécution 198,
+        # livrable 1255). Un JSON illisible lève SortieIllisibleError : run() rend
+        # success False avec la cause, jamais un livrable brut rangé en silence.
+        livrable = lire_sortie_json(content, "jordan")
+
         # Build output
         output_data = {
             "success": True,
@@ -282,7 +289,7 @@ class DevOpsAgent(BaseAgent):
             "execution_id": execution_id,
             "project_id": project_id,
             "deliverable_type": "devops_specification",
-            "content": {"raw_markdown": content},
+            "content": livrable,
             "metadata": {
                 "tokens_used": tokens_used,
                 "cost_usd": getattr(self, '_total_cost', 0.0),

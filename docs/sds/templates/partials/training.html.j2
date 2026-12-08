@@ -2,6 +2,7 @@
    Structure JSON propre (pas de corruption comme Aisha). #}
 <section id='sec-10' class='block'>
 <div class='act'><span class='act-num'>{{ _("— Scene X") }}</span><span class='act-sep'></span><span class='act-tag'>{{ _("Artifact 10") }}</span></div><h1 class='sec-h1'><span>{{ _("Training &amp; Change Management") }}</span> <em class='brass'>{{ _("(Lucas — Trainer)") }}</em></h1>
+{% with etat = etat_experts.trainer %}{% include 'partials/_etat_expert.html.j2' %}{% endwith %}
 <p>{{ _("Lucas designed the user enablement plan: persona-based curriculum, adoption KPIs, and a multi-phase rollout aligned with the project WBS.") }}</p>
 <h2 id='sub-10-1' class='sec-h2'><span>{{ _("10.1 User Personas") }}</span> <em class='brass'>({{ training.audience_analysis.user_personas | length }})</em></h2>
 {% if training.audience_analysis.total_users_estimate %}<p class='note'>{{ _("Total users estimated:") }} {{ training.audience_analysis.total_users_estimate }}</p>

@@ -129,6 +129,9 @@ def test_encore_incomplet_apres_complement_arret_nomme(elena, contexte, monkeypa
 
 
 def test_lot_illisible_redemande_une_fois_puis_arret(elena, contexte, monkeypatch):
+    # Correctifs Vauclerc, lot C : les lots sont en parallèle ; ce test compte les appels dans
+    # l'ordre (appel 2 = lot 1, appel 3 = sa reprise) : il s'exécute en série.
+    monkeypatch.setenv("DH_ELENA_LOTS_CONCURRENCE", "1")
     faux = FauxLLM(illisibles={2})
     res = _lancer(elena, contexte, faux, monkeypatch)
     assert res["success"], res.get("error")
@@ -139,6 +142,7 @@ def test_lot_illisible_redemande_une_fois_puis_arret(elena, contexte, monkeypatc
 
 
 def test_troncature_arrete_les_lots_suivants(elena, contexte, monkeypatch):
+    monkeypatch.setenv("DH_ELENA_LOTS_CONCURRENCE", "1")   # lot C : ordre des appels compté
     faux = FauxLLM(tronquer_au=2)
     with troncature.registre() as reg:
         res = _lancer(elena, contexte, faux, monkeypatch)

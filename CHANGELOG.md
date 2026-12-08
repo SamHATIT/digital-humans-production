@@ -5,6 +5,41 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-08 — Correctifs issus du test Vauclerc (exécution 198), session autonome
+
+Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
+`docs/missions/RAPPORT_CORRECTIFS_VAUCLERC.md`. Preuves : `docs/missions/preuves-correctifs-vauclerc/`.
+
+- **Lot A** (`3c7357f`) : JSON des livrables de Jordan, Aisha et Lucas analysé par une fonction commune
+  (`sortie_json.lire_sortie_json`), réparations sans perte seulement, sinon `SortieIllisibleError` nommée ; le
+  SDS lit les deux formes ; prompt de Jordan : `testing_strategy` et `release_schedule` obligatoires (12.7 / 12.8
+  étaient vides parce que jamais demandées).
+- **Lot B** (`5e8fb66`) : un extrait par expert (`extraits_experts`) ; au-delà de la limite, un résumé déclaré
+  remplace l'entrée, jamais une coupe ; volumes, reprise et risques ajoutés au contexte commun.
+- **Lot C** (`8ac5c86`) : jeton d'annulation vérifié par la barrière du routeur (aucun appel après délai ou
+  annulation) ; lots d'Elena en parallèle (3, `DH_ELENA_LOTS_CONCURRENCE`) et enveloppe proportionnelle ; expert
+  en échec dit dans le fil, la couverture et la section du SDS.
+- **Lot D** (`41ef808`) : fiche projet relue en base à chaque appel d'agent (`fiche_projet`) ; SDS : produit de
+  la fiche, section 5 « pas d'org existante » en greenfield ; `_load_existing_artifacts` trié par id, patchs
+  ignorés, conception/couverture/WBS par `version_en_vigueur` seule.
+- **Lot E** : non codé ; analyse et plan dans le rapport (pause du consentement Opus, quatre délais imbriqués,
+  paramètres à fixer par Sam).
+- **Suite du 08/12, B bis** : mesuré sur l'exécution 198 réelle (fixture `vauclerc_ctx198.json.gz`). Aisha reçoit
+  en détail les règles, champs et types d'enregistrement rangés hors des objets (`automation_design`) ; réduction
+  graduée des extraits (conception résumée d'abord), et les critères d'acceptation de Lucas ne sont jamais résumés.
+- **Suite du 08/12, alignement** : les 20 tests qui attendaient le WBS sur Bolt et un lot à 64 000 vérifient le
+  fournisseur déclaré dans la config (Sonnet, décision durable de Sam) avec contrôles négatifs ; lot à 128 000.
+- **Suite du 08/12, lot E** : au plafond Opus, l'appel d'un agent attend la réponse du client (15 min, relance dans le
+  fil, 15 min, puis Sonnet « sans réponse du client ») au lieu de basculer aussitôt (`pause_opus`) ; carte dans le
+  fil et marque `pause_consentement_opus` lue par `consommation-opus` ; supplément proposé ≥ appel en attente ;
+  enveloppe d'agent, `complete_sync` et échéance du job ARQ tiennent compte de la pause ; annulation pendant la
+  pause : sortie immédiate ; hors agent : inchangé, journalisé.
+- **Suite du 08/12, isolation des tests** : `db_session` (conftest) vide le cache nom → `agents.id`
+  d'`agent_pk_resolver` à la création et à la destruction de la base ; `test_f42_orchestrateur_injecte_et_trace_les_lecons`
+  n'échoue plus selon l'ordre des fichiers (défaut antérieur à la branche).
+
+---
+
 ## 2026-12-07 — Mission WBS : passes par destinataire dans le WBS par lots (session autonome)
 
 Branche `wbs/passes-par-destinataire` (partie de `f160f72`), non poussée, non déployée. Rapport :

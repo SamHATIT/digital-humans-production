@@ -16,8 +16,11 @@ deux appels (``APPELS_SUPPLEMENT``) — une révision d'architecture en patch en
 fait souvent plus d'un (exécution 196 : quatre patchs). Décision prise seule,
 notée au rapport.
 
-La mise en pause de l'exécution en attendant la réponse touche le routeur
-(zone F1) : préparée et décrite, non branchée.
+Correctifs Vauclerc, lot E (08/12) : la pause est branchée (`pause_opus`) — c'est l'appel
+qui attend la réponse, pas l'exécution. Pendant la pause, ``pause`` décrit la demande en
+cours (marque ``pause_consentement_opus`` de l'exécution) et le supplément proposé couvre au
+moins l'appel en attente : ``max(2 × crédits par appel, consommés + estimation − plafond)``.
+Avant, il valait toujours 2 × crédits par appel, sans lien avec l'appel suivant réel.
 """
 from __future__ import annotations
 
@@ -90,13 +93,25 @@ def _consommes(db: Session, execution_id: int, modele: str) -> int:
                 .scalar()) or 0)
 
 
+def _pause_en_cours(db: Session, execution_id: int) -> Optional[dict]:
+    """Lot E : la pause du consentement Opus en cours (marque de l'exécution), ou None."""
+    from app.models.execution import Execution
+    from app.services.pause_opus import derniere_pause
+    e = db.get(Execution, execution_id)
+    m = derniere_pause(e) if e is not None else None
+    if not m or m.get("etat") not in ("en_attente", "relance"):
+        return None
+    return {k: m.get(k) for k in ("etat", "depuis", "echeance", "relance_le", "agent",
+                                  "estimation_appel", "plafond", "consommes", "manque")}
+
+
 def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     c = _consentement(db, execution_id)
     if c is None:
         return {"execution_id": execution_id, "consentement": None, "complements": [],
                 "plafond": 0, "consommes": 0, "reste": 0, "credits_par_appel": 0,
                 "ratio": None, "alerte": False, "bascule_sonnet": False,
-                "supplement_propose": 0, "seuil": SEUIL_ALERTE,
+                "supplement_propose": 0, "seuil": SEUIL_ALERTE, "pause": None,
                 "texte_version": TEXTE_VERSION_CARTE}
     disponibles = table_complements_presente(db.get_bind())
     complements = (db.query(ConsentementOpusComplement)
@@ -111,6 +126,11 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     ratio = (consommes / plafond) if plafond else None
     alerte = bool(accepte and not bascule and plafond and (
         consommes + par_appel > plafond or (ratio is not None and ratio >= SEUIL_ALERTE)))
+    pause = _pause_en_cours(db, execution_id)
+    supplement = par_appel * APPELS_SUPPLEMENT
+    if pause is not None:
+        alerte = True
+        supplement = max(supplement, consommes + int(pause.get("estimation_appel") or 0) - plafond)
     return {
         "execution_id": execution_id,
         "consentement": {"decision": c.decision, "modele": c.model_name,
@@ -133,7 +153,8 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
         "ratio": round(ratio, 4) if ratio is not None else None,
         "alerte": alerte,
         "bascule_sonnet": bascule,
-        "supplement_propose": par_appel * APPELS_SUPPLEMENT,
+        "supplement_propose": supplement,
+        "pause": pause,
         "seuil": SEUIL_ALERTE,
         "texte_version": TEXTE_VERSION_CARTE,
     }

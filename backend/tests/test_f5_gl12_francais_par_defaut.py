@@ -33,7 +33,9 @@ def test_la_collecte_rend_fr_pour_un_projet_sans_langue(monkeypatch):
 
     ligne = {"exec_id": 1, "status": "COMPLETED", "started_at": None, "completed_at": None,
              "cost_usd": 0, "project_id": 2, "name": "P", "description": "",
-             "business_requirements": "", "language": None}
+             "business_requirements": "", "language": None,
+             # Correctifs Vauclerc, lot D : colonnes de la fiche ajoutées au SELECT.
+             "salesforce_product": None, "project_type": None}
 
     class _Curseur:
         def __enter__(self):

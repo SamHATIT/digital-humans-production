@@ -1,0 +1,6 @@
+DÉTECTÉE — résumé du WBS sans la dernière tâche de chaque phase : 1 failed in 0.45s
+DÉTECTÉE — critères d'acceptation retirés des UC de Lucas : 1 failed, 4 passed in 0.70s
+DÉTECTÉE — champs retirés de l'inventaire de Jordan : 1 failed in 0.43s
+DÉTECTÉE — volumes non transmis : 1 failed, 2 passed in 0.58s
+DÉTECTÉE — coupe en fin de liste au lieu du résumé : 1 failed, 17 passed in 1.16s
+DÉTECTÉE — Lucas : écarts non rendus : 1 failed, 4 passed in 0.70s

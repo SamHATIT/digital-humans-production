@@ -1,0 +1,3 @@
+ERROR    app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:3066 ❌ Failed to save deliverable architect_solution_design_patch_validation_rules: (psycopg2.errors.ForeignKeyViolation) insert or update on table "agent_deliverables" violates foreign key constraint "agent_deliverables_agent_id_fkey"
+FAILED tests/test_f4_2_savoir_faire.py::test_f42_orchestrateur_injecte_et_trace_les_lecons
+1 failed, 765 passed, 14 skipped in 574.13s (0:09:34)

@@ -185,9 +185,9 @@ routage_par_tache:
   marcus/wbs:
     fournisseur: "anthropic/claude-sonnet"   # Sonnet : décision de Sam du 07/12 (test Vauclerc : WBS sur Bolt en échec au lot 1 ; Sonnet prévu en production)
     motif: >-
-      Décision de Sam du 06/12 : WBS en local, découpé par lots, « je préfère lent
-      et bien ». Aucun repli : un WBS sur Sonnet coûterait 4 à 13 $ (F3 §3), ce
-      n'est pas un choix à faire en silence.
+      Décision de Sam du 07/12, confirmée durable le 08/12 (« sur Bolt c'est beaucoup
+      trop lent ») : WBS sur Sonnet. Avant : Bolt en local (décision du 06/12). Aucun
+      repli : un échec du WBS remonte tel quel.
     # Mission WBS, complément reprise (décision de Sam du 07/12) : plafond de jetons de sortie
     # PAR APPEL. Un appel coupé est rejoué une fois, puis le WBS s'arrête. Mesures (sorties
     # lisibles des rejeux de 196 sur Bolt, 06-07/12) : lot le plus gros 49 711 (lot 3, essai 1),

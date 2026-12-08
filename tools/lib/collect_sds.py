@@ -152,7 +152,8 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
         cur.execute("""
             SELECT e.id AS exec_id, e.status::text, e.started_at, e.completed_at,
                    e.total_cost AS cost_usd,
-                   p.id AS project_id, p.name, p.description, p.business_requirements, p.language
+                   p.id AS project_id, p.name, p.description, p.business_requirements, p.language,
+                   p.salesforce_product, p.project_type
             FROM executions e
             JOIN projects p ON p.id = e.project_id
             WHERE e.id = %s
@@ -176,6 +177,9 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
             "business_requirements": row["business_requirements"] or "",
             # Mission F5 — GL-12 : français par défaut, comme `projects.language`.
             "language": (row["language"] or "fr").lower(),
+            # Correctifs Vauclerc, lot D : la fiche en vigueur (colonnes), pas le brief figé.
+            "salesforce_product": row["salesforce_product"] or "",
+            "project_type": (row["project_type"] or "").strip().lower(),
         },
     }
 
@@ -378,6 +382,33 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
         elif line.startswith("-"):
             needs.append(line[1:].strip())
     return needs
+
+
+_PREFIXE_PRODUIT = "produit salesforce :"
+_PREFIXE_EDITION = "édition salesforce :"
+
+
+def besoins_selon_fiche(needs: list[str], produit: str) -> list[str]:
+    """Correctifs Vauclerc, lot D — la ligne « Produit Salesforce : … » du brief est écrite À LA
+    CRÉATION (assistant) et n'est jamais remise à jour ; une demande de changement modifie la
+    colonne `projects.salesforce_product`. La colonne fait foi : la ligne du brief est remplacée
+    par sa valeur (ou retirée si la colonne est vide — rien n'est deviné)."""
+    sortie = []
+    for n in needs:
+        if n.strip().lower().startswith(_PREFIXE_PRODUIT):
+            if produit:
+                sortie.append(f"Produit Salesforce : {produit}")
+            continue
+        sortie.append(n)
+    return sortie
+
+
+def edition_cible(needs: list[str]) -> str:
+    """Édition déclarée dans le brief (« Édition Salesforce : X »), ou chaîne vide."""
+    for n in needs:
+        if n.strip().lower().startswith(_PREFIXE_EDITION):
+            return n.split(":", 1)[1].strip()
+    return ""
 
 
 # ─── 2. Business Requirements (sec-2) ──────────────────────────────────────
@@ -715,6 +746,60 @@ def _parse_raw_markdown_json(md: str) -> tuple[dict, str | None]:
     return {}, "unrecoverable"
 
 
+def _contenu_expert(payload: Any) -> tuple[dict, str | None]:
+    """Contenu d'un livrable d'expert, sous ses deux formes (correctifs Vauclerc, lot A).
+
+    - forme analysée (Aisha, Jordan et Lucas depuis le lot A) : l'objet JSON lui-même ;
+    - forme ancienne (livrables déjà en base, Elena) : `{"raw_markdown": "```json …```"}`,
+      relue par le parser tolérant.
+    """
+    if not isinstance(payload, dict) or not payload:
+        return {}, "empty"
+    md = payload.get("raw_markdown")
+    if isinstance(md, str):
+        return _parse_raw_markdown_json(md)
+    return payload, None
+
+
+# ─── Correctifs Vauclerc, lot C : état des sections d'experts ─────────────────
+def collect_echecs_experts(execution_id: int) -> dict[str, str]:
+    """{agent_id: cause} des experts en échec, lus dans `executions.degraded` (motif
+    `expert_failed`, détail « qa (Elena (QA)) : cause »). Le dernier échec d'un agent l'emporte."""
+    with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
+        cur.execute("SELECT degraded FROM executions WHERE id = %s", (execution_id,))
+        row = cur.fetchone()
+    brut = row["degraded"] if row else None
+    liste = json.loads(brut) if isinstance(brut, str) else (brut or [])
+    echecs: dict[str, str] = {}
+    for d in liste if isinstance(liste, list) else []:
+        if isinstance(d, dict) and d.get("motif") == "expert_failed" and d.get("detail"):
+            detail = str(d["detail"])
+            agent = detail.split(" ", 1)[0]
+            echecs[agent] = detail.split(" : ", 1)[1] if " : " in detail else detail
+    return echecs
+
+
+def _a_du_contenu(v: Any) -> bool:
+    """Vrai si `v` contient au moins une valeur non vide (structures vides imbriquées = vide :
+    `normalize_monitoring(None)` rend un dict de listes vides)."""
+    if isinstance(v, dict):
+        return any(_a_du_contenu(x) for x in v.values())
+    if isinstance(v, (list, tuple)):
+        return any(_a_du_contenu(x) for x in v)
+    return v not in (None, "", False)
+
+
+def _section_vide(donnees: dict) -> bool:
+    return not any(_a_du_contenu(v) for k, v in (donnees or {}).items() if not k.startswith("_"))
+
+
+def etat_sections_experts(execution_id: int, sections: dict[str, dict]) -> dict[str, dict]:
+    """Par agent : `vide` (rien à rendre) et `echec` (cause, ou None). Une section d'expert vide
+    n'est jamais muette (règle 6) ; un contenu d'un passage précédent est signalé comme tel."""
+    echecs = collect_echecs_experts(execution_id)
+    return {agent: {"vide": _section_vide(d), "echec": echecs.get(agent)} for agent, d in sections.items()}
+
+
 # ─── 9. Data Migration (sec-9) ─────────────────────────────────────────────
 def collect_data_migration(execution_id: int) -> dict[str, Any]:
     """Recupere data_data_specifications (Aisha).
@@ -736,8 +821,7 @@ def collect_data_migration(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "data_data_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "data_assessment": data.get("data_assessment", {}) or {},
         "migration_strategy": data.get("migration_strategy", {}) or {},
@@ -801,8 +885,7 @@ def collect_test_strategy(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "qa_qa_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "test_strategy": data.get("test_strategy", {}) or {},
         "traceability_matrix": data.get("traceability_matrix", []) or [],
@@ -835,8 +918,7 @@ def collect_devops(execution_id: int) -> dict[str, Any]:
         }
     """
     payload = _load_deliverable(execution_id, "devops_devops_specifications")
-    md = payload.get("raw_markdown", "") if isinstance(payload, dict) else ""
-    data, err = _parse_raw_markdown_json(md)
+    data, err = _contenu_expert(payload)
     return {
         "environment_strategy": data.get("environment_strategy", {}) or {},
         "metadata_inventory": data.get("metadata_inventory", []) or [],
@@ -878,10 +960,16 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     brs = collect_business_requirements(execution_id)
     ucs = collect_use_cases(execution_id)
     digest = collect_uc_digest(execution_id)
-    initial_needs = _parse_initial_needs(meta["project"]["business_requirements"])
+    besoins_bruts = _parse_initial_needs(meta["project"]["business_requirements"])
+    initial_needs = besoins_selon_fiche(besoins_bruts, meta["project"]["salesforce_product"])
     
     # Lot B — sections 5, 7, 8
     as_is = collect_as_is(execution_id)
+    # Correctifs Vauclerc, lot D : en greenfield il n'y a PAS d'org existante ; la référence
+    # standard décrite par Marcus n'est pas l'org du client (constat 198 : « Developer Edition »).
+    as_is["greenfield"] = meta["project"]["project_type"] == "greenfield"
+    as_is["cible"] = {"edition": edition_cible(besoins_bruts),
+                      "produit": meta["project"]["salesforce_product"]}
     gap = collect_gap_analysis(execution_id)
     # sec-8 utilise 'coverage' deja collecte ci-dessus
     
@@ -893,6 +981,8 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     qa = collect_test_strategy(execution_id)
     devops = collect_devops(execution_id)
     wbs = collect_wbs(execution_id)  # F1.3 : section 13
+    etat_experts = etat_sections_experts(
+        execution_id, {"data": data_mig, "trainer": training, "qa": qa, "devops": devops})
     
     # Status mapping → label + CSS class. La couleur indique le degré de finition
     # (brass = approved/complete, sage = build done, ochre = in progress, terra = failed).
@@ -966,6 +1056,7 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
         "qa": qa,                 # sec-11 : test_strategy, traceability_matrix, test_cases,
                                    #          test_data_strategy, automation_plan, risk_assessment
         "wbs": wbs,               # sec-13 : phases[].tasks[] (F1.3)
+        "etat_experts": etat_experts,  # Vauclerc C : sections 9-12 vides ou en échec, dites
         "devops": devops,         # sec-12 : environment_strategy, metadata_inventory,
                                    #          deployment_sequence, ci_cd_pipeline, rollback_plan,
                                    #          monitoring, testing_strategy, release_schedule

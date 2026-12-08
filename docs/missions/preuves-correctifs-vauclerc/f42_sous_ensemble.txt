@@ -1,0 +1,12 @@
+# test_f42 — sous-ensemble de 61 fichiers (suites voisines du lot E), vérification de Claude
+## 9f10052 tel quel
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+## 9f10052 + reset_cache avant chaque test (greffon hors dépôt)
+784 passed, 14 skipped in 582.97s (0:09:42)
+## f711501 (avant la branche, 57 fichiers)
+tests/test_f4_2_savoir_faire.py:311: in test_f42_orchestrateur_injecte_et_trace_les_lecons
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".
+DETAIL:  Key (agent_id)=(4) is not present in table "agents".

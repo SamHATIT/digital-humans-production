@@ -1,0 +1,13 @@
+# Suite complète après correctif test_f42 (9f10052 + conftest)
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+ERROR    app.api.routes.hitl_routes:hitl_routes.py:188 [OpenUI] validateur OpenUI en échec (code 1) : node:internal/modules/package_json_reader:314
+ERROR    app.services.sonde_rag:sonde_rag.py:234 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.2 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:423 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:423 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:423 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:423 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+2 failed, 2038 passed, 57 skipped, 7 xfailed in 1428.12s (0:23:48)
+FINI
