@@ -20,7 +20,7 @@ mots de passe et adresses e-mail vide).
 
 | Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | `94b56d0` | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
 
-| E — pause du consentement Opus | (voir section E) | 15 tests rouges puis 18 verts (supplément → Opus, bascule → Sonnet, silence → relance dans le fil puis Sonnet « sans réponse du client », annulation → sortie immédiate, hors agent inchangé) ; mutations 15/15 ; l'appel est en pause, pas l'exécution |
+| E — pause du consentement Opus | `081119c` | 15 tests rouges puis 18 verts (supplément → Opus, bascule → Sonnet, silence → relance dans le fil puis Sonnet « sans réponse du client », annulation → sortie immédiate, hors agent inchangé) ; mutations 15/15 ; l'appel est en pause, pas l'exécution |
 
 Le détail est dans les sections « Suite du 08/12 » plus bas. Ce qui suit (« Fait », « Pas fait »,
 « Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
