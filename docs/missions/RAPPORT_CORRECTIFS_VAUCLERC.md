@@ -44,7 +44,8 @@ Suite complète finale (`f20ab38`) : **2 038 passés, 2 échecs** (les deux `tes
 
 **Réponses de Sam (08/12, 11 h 18)** : décisions 2 (marge de job), 3 (`complete_sync`) et 4 (Lucas en
 résumé structurel) validées ; correctif de `test_f42` demandé (fait, voir ci-dessous) ; la carte en
-pause sera regardée au prochain test. Décision 5 (fixture 198 dans le dépôt) : non tranchée.
+pause sera regardée au prochain test. Décision 5 (fixture 198 dans le dépôt) : **gardée** (Sam, 12 h 41 :
+les tests ne lisent pas `dh_ui_db` et l'exécution 198 peut changer ; seul cas qui reproduit les défauts).
 `dh-ui-worker` (arrêté depuis 7 h 30 par le redémarrage de Redis, sans lien avec la mission) relancé
 par Claude à la demande de Sam à 11 h 18.
 
