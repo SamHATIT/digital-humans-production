@@ -1,0 +1,15 @@
+DÉTECTÉE — routeur : pas de pause au plafond : 1 failed in 6.15s
+DÉTECTÉE — pause permise hors agent : 1 failed, 6 passed in 20.41s
+DÉTECTÉE — pas de relance : 1 failed, 2 passed in 6.22s
+DÉTECTÉE — annulation non vérifiée pendant la pause : 1 failed, 4 passed in 10.82s
+DÉTECTÉE — demande d'annulation de l'exécution ignorée : 1 failed, 5 passed in 17.34s
+DÉTECTÉE — pause sans réponse oubliée : nouvelle pause : 1 failed, 3 passed in 11.28s
+DÉTECTÉE — échéance du job ignorée : 1 failed, 10 passed in 19.81s
+DÉTECTÉE — pas d'attente de la pause en cours : 1 failed, 17 passed in 33.85s
+DÉTECTÉE — motif « sans réponse » perdu : 1 failed, 2 passed in 5.42s
+DÉTECTÉE — supplément proposé sans l'appel en attente : 1 failed, 7 passed in 12.75s
+DÉTECTÉE — pause non exposée à l'interface : 1 failed, 7 passed in 19.94s
+DÉTECTÉE — enveloppe sans la durée de pause : 1 failed, 8 passed in 13.41s
+DÉTECTÉE — complete_sync : attente sans la pause : 1 failed, 9 passed in 21.32s
+DÉTECTÉE — complete_sync : contexte de l'agent non transmis : 1 failed, 9 passed in 17.20s
+DÉTECTÉE — tâche ARQ : échéance non posée : 1 failed, 15 passed in 32.99s

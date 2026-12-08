@@ -29,6 +29,11 @@ Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
   graduée des extraits (conception résumée d'abord), et les critères d'acceptation de Lucas ne sont jamais résumés.
 - **Suite du 08/12, alignement** : les 20 tests qui attendaient le WBS sur Bolt et un lot à 64 000 vérifient le
   fournisseur déclaré dans la config (Sonnet, décision durable de Sam) avec contrôles négatifs ; lot à 128 000.
+- **Suite du 08/12, lot E** : au plafond Opus, l'appel d'un agent attend la réponse du client (15 min, relance dans le
+  fil, 15 min, puis Sonnet « sans réponse du client ») au lieu de basculer aussitôt (`pause_opus`) ; carte dans le
+  fil et marque `pause_consentement_opus` lue par `consommation-opus` ; supplément proposé ≥ appel en attente ;
+  enveloppe d'agent, `complete_sync` et échéance du job ARQ tiennent compte de la pause ; annulation pendant la
+  pause : sortie immédiate ; hors agent : inchangé, journalisé.
 
 ---
 

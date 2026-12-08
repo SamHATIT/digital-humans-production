@@ -20,6 +20,8 @@ mots de passe et adresses e-mail vide).
 
 | Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | `94b56d0` | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
 
+| E — pause du consentement Opus | (voir section E) | 15 tests rouges puis 18 verts (supplément → Opus, bascule → Sonnet, silence → relance dans le fil puis Sonnet « sans réponse du client », annulation → sortie immédiate, hors agent inchangé) ; mutations 15/15 ; l'appel est en pause, pas l'exécution |
+
 Le détail est dans les sections « Suite du 08/12 » plus bas. Ce qui suit (« Fait », « Pas fait »,
 « Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
 sont tranchées depuis (voir la mission de suite).
@@ -664,6 +666,128 @@ Commit à part, sans code de production : tests et texte `motif` de la config.
   délai de transport calculé sans la tâche.
 - Le texte `motif` de `marcus/wbs` disait encore « WBS en local … un WBS sur Sonnet coûterait 4 à
   13 $ » : réécrit pour dire la décision du 08/12 (aucun code ne lit ce texte, `grep`).
+
+## Suite du 08/12 — lot E : pause réelle sur le consentement Opus
+
+### Choix (décision de Sam § 0.1, option non tranchée prise ici)
+
+**L'appel est mis en pause, pas l'exécution.** Motif : c'est l'option la plus légère qui reste
+visible. Un statut « en attente du client » dans la machine à états (24 états) demanderait une
+migration de l'enum, des transitions depuis chaque phase où un agent peut appeler Opus et leur
+retour, et toucherait la reprise ; pour une attente de 30 min au plus, bornée par le job, c'est
+hors de proportion. La visibilité est assurée par deux canaux existants :
+
+- **carte dans le fil** de Sophie (rôle `alerte_execution`, déjà rendu par le studio ;
+  `context_summary.type = pause_consentement_opus`, étapes `demande`, `relance`, `sans_reponse`).
+  La relance passe **par le fil seul**, comme décidé ;
+- **marque sur l'exécution** : `executions.degraded`, motif `pause_consentement_opus`, avec
+  `etat` (`en_attente`, `relance`, `levee`), échéance, agent, estimation de l'appel, manque, puis
+  `issue`. Elle est rendue par la progression (`degraded` y est déjà exposé) et par
+  `GET /api/studio/executions/{id}/consommation-opus`, qui gagne un champ `pause` et force
+  l'alerte pendant la pause. La carte du studio dit alors « l'appel attend votre réponse jusqu'à
+  HH:MM » et affiche l'estimation de l'appel réellement en attente.
+  - Réserve : `degraded` sert aussi aux dégradations ; une pause levée par un supplément y reste
+    tracée (`issue: supplement`), sans être une dégradation. Aucun code ne traite une marque
+    inconnue comme bloquante (`DEGRADATIONS_BLOQUANTES` = persistance seule) ; le front ne filtre
+    que `opus_repli_sonnet` (lu).
+
+### Correctif
+
+- `app/services/pause_opus.py` :
+  - réglages `DH_OPUS_PAUSE_ATTENTE_S` (900), `DH_OPUS_PAUSE_RELANCE_S` (900),
+    `DH_OPUS_PAUSE_SONDAGE_S` (5), `DH_OPUS_PAUSE_MARGE_JOB_S` (900) ; une valeur illisible est
+    refusée ;
+  - `attendre_decision` : écrit la marque et la carte, sonde `opus_consent_complements` (décision
+    postérieure à la demande), relance dans le fil à 15 min, rend `supplement`, `bascule`,
+    `sans_reponse` ou `impossible` (avec le motif) ;
+  - sort aussitôt si le jeton d'agent est annulé (délai, job annulé) ou si l'exécution a une
+    demande d'annulation (`cancel_requested_at`) : `AppelAnnuleError`, marque `issue: annulee` ;
+  - **une pause à la fois par exécution** (verrou par exécution, dans le processus du worker) :
+    un autre appel Opus de la même exécution attend la fin de la pause, puis revérifie. Le client
+    n'est sollicité qu'une fois, et aucun lot ne part sur Opus pendant qu'un autre attend (point 6
+    du plan de la nuit) ;
+  - après une pause **sans réponse**, l'appel suivant ne repause pas (repli immédiat, même motif)
+    tant que le client n'a rien répondu depuis.
+- **Routeur** (`_appliquer_consentement_opus`) : au code `plafond`, dans un agent (jeton posé, hors
+  thread principal), la pause avant le repli. Supplément → revérification, Opus servi ; bascule →
+  repli `bascule_client` ; sans réponse → repli avec le code `sans_reponse_client` et le motif sur
+  la marque `opus_repli_sonnet` et dans `avis_repli`. Hors agent : repli immédiat comme avant,
+  journalisé (« plafond hors agent … repli immédiat »).
+- **Supplément proposé ≥ appel suivant** : `lire_consommation` propose
+  `max(2 × crédits par appel, consommés + estimation de l'appel en attente − plafond)`.
+- **Les quatre délais** (tableau de la nuit) :
+  - enveloppe d'agent : `annulation.attendre_agent` remplace `asyncio.wait_for` dans
+    `_run_agent_interne` ; l'échéance recule du temps de pause compté par le jeton (sans pause,
+    même comportement : délai → tâche annulée, `TimeoutError`) ;
+  - `complete_sync` depuis une boucle active : l'attente ajoute la durée maximale de pause, et le
+    contexte de l'agent est copié dans le thread du pool. **Défaut trouvé en passant** : ce
+    chemin ne copiait pas le contexte (`ThreadPoolExecutor` ne le fait pas) ; le jeton du lot C,
+    le propriétaire des crédits et l'exécution courante n'y étaient donc pas visibles. Je l'ai
+    corrigé ici parce que la pause en dépend ; c'est un changement de comportement de ce chemin
+    (les contrôles du lot C et de B1 s'y appliquent désormais) ;
+  - job ARQ : les trois tâches posent leur échéance (`annulation.poser_echeance_job`, valeur de
+    `delai_tache`) ; une pause qui ne tient pas avant `échéance − marge` n'est pas commencée, le
+    repli est immédiat et le motif le dit. Hors ARQ, l'échéance est inconnue : la pause n'est
+    bornée que par ses deux attentes, et le journal le dit ;
+  - lots d'Elena en parallèle : couverts par le verrou par exécution ci-dessus.
+- **Studio** : `logique/consentement.ts` lit `pause` (en pause, relancée, échéance, estimation de
+  l'appel en attente) ; le texte de la carte ne dit plus « l'exécution continue en attendant ».
+
+### Preuves exécutées
+
+- **Tests rouges** (`tests/test_vauclerc_e_pause_opus.py`) : **15 échecs sur 15** sur le code
+  d'avant (`e_tests_rouges.txt`), puis les 2 tests d'échéance du job, rouges avant leur code
+  (« assert None is not None »). Le test « hors agent » était rouge par sa seule assertion de
+  journal : le comportement (repli immédiat) est celui d'avant, c'est le contrôle négatif.
+- **Après** : **18 passés** (`e_tests_verts.txt`), avec des délais réduits (0,8 s + 0,8 s) :
+  - supplément écrit par une autre session pendant la pause → transport `[Opus]`, aucun repli ;
+  - bascule → `[Sonnet]`, marque `bascule_client` ;
+  - silence → durée ≥ attente + relance, fil `demande`, `relance`, `sans_reponse`, `[Sonnet]`,
+    motif « sans réponse du client » sur la marque et dans `avis_repli` ;
+  - appel suivant après un silence : pas de nouvelle pause ;
+  - jeton annulé pendant la pause → sortie en moins de 0,5 s, aucun appel ; demande d'annulation
+    de l'exécution par une autre session → sortie, aucun appel, marque `annulee` ;
+  - hors agent → repli immédiat, ni carte ni marque, journalisé (contrôle négatif) ;
+  - `consommation-opus` pendant la pause : `pause` renseignée, alerte, supplément qui couvre un
+    appel de 2 300 crédits alors que l'ancien en proposait 2 000 (contrôle dans le test) ;
+  - enveloppe : un agent en pause 0,6 s avec une enveloppe de 0,3 s n'est pas coupé ; contrôle :
+    la même durée sans pause est coupée ;
+  - `complete_sync` avec une attente réduite à 0,3 s ne coupe pas une pause de 1,6 s ;
+  - job qui s'arrête dans 0,5 s → repli immédiat, motif « job » ;
+  - deux appels simultanés au plafond → une seule demande dans le fil, les deux sur Sonnet après
+    la bascule ;
+  - réglages par défaut 900 / 900 ; valeurs illisibles refusées ;
+  - les tâches ARQ SDS et reprise d'architecture posent l'échéance d'ARQ, sans fuite hors du job.
+- **Mutations 15/15 détectées** (`e_mutations.txt`) : pas de pause au plafond ; pause permise hors
+  agent ; pas de relance ; annulation du jeton non vérifiée ; demande d'annulation de l'exécution
+  ignorée ; pause sans réponse oubliée ; échéance du job ignorée ; pas d'attente de la pause en
+  cours ; motif « sans réponse » perdu ; supplément proposé sans l'appel en attente ; pause non
+  exposée ; enveloppe sans la durée de pause ; `complete_sync` sans la pause, puis sans le contexte ;
+  tâche ARQ sans échéance.
+  - Premier passage interrompu (dit ici) : un test en échec laissait son thread en pause, qui
+    gardait sa session ; la suppression des tables de la fixture l'attendait, et le passage restait
+    bloqué jusqu'au `timeout` de 300 s. Arrêté par SIGINT (le `finally` a restauré la source,
+    vérifié par `grep`), puis les tests ont reçu un ménage : jetons annulés et threads attendus
+    avant la suppression des tables. Second passage complet : 15/15, sans blocage.
+- **Studio** : `node --test tests/studioChat.test.ts` : le nouveau test rouge d'abord (1 échec),
+  puis 27 passés ; `familleModeleG6` 5 passés. `tsc -p tsconfig.app.json` (avec le
+  `node_modules` de prod en lien temporaire, retiré ensuite) : 8 erreurs, toutes dans
+  `src/openui` (module `@openuidev/react-lang` absent), aucune dans les fichiers touchés.
+
+- **Suites voisines** (61 fichiers : routeur, consentement, annulation, workers, orchestrateur,
+  Elena) : **783 passés, 1 échec** (`e_suites_voisines.txt`) :
+  `test_f4_2_savoir_faire::test_f42_orchestrateur_injecte_et_trace_les_lecons` (clé étrangère
+  `agent_deliverables_agent_id_fkey`). Il passe seul et dans son fichier ; le **même sous-ensemble
+  sans le lot E** (worktree jetable sur `22b620a`) donne le même échec, 765 passés
+  (`e_suites_voisines_sans_lot_e.txt`) : il dépend de l'ordre des fichiers et préexiste au lot E.
+  Cause non cherchée.
+
+### Non vérifié
+
+- Le comportement réel dans le worker ARQ et dans le studio (aucune exécution lancée) ; l'affichage
+  de la carte en pause n'a pas été vu à l'écran.
+- La pause est **par processus** : si deux workers traitaient la même exécution (ce que la
+  réconciliation empêche), le verrou ne les coordonnerait pas.
 
 ## Suite complète finale (exécutée)
 

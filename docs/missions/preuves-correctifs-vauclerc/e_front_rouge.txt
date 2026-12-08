@@ -1,0 +1,193 @@
+TAP version 13
+# Subtest: acteDeEtat : sds_phase2_5 est l’analyse d’Emma, pas les cas d’usage
+ok 1 - acteDeEtat : sds_phase2_5 est l’analyse d’Emma, pas les cas d’usage
+  ---
+  duration_ms: 1.689645
+  type: 'test'
+  ...
+# Subtest: construireActes : exécution terminée, six actes faits avec leurs heures réelles
+ok 2 - construireActes : exécution terminée, six actes faits avec leurs heures réelles
+  ---
+  duration_ms: 1.680326
+  type: 'test'
+  ...
+# Subtest: construireActes : en cours sur l’architecture, la suite est à venir
+ok 3 - construireActes : en cours sur l’architecture, la suite est à venir
+  ---
+  duration_ms: 0.269024
+  type: 'test'
+  ...
+# Subtest: construireActes : porte d’architecture et échec
+ok 4 - construireActes : porte d’architecture et échec
+  ---
+  duration_ms: 0.170072
+  type: 'test'
+  ...
+# Subtest: choisirMode : la salle aux deux portes, l’atelier à la demande, le fil par défaut
+ok 5 - choisirMode : la salle aux deux portes, l’atelier à la demande, le fil par défaut
+  ---
+  duration_ms: 0.387766
+  type: 'test'
+  ...
+# Subtest: lignesParActe : appels et livrables rangés dans l’acte de leur heure ; les tours de chat ne sont pas de l’activité
+ok 6 - lignesParActe : appels et livrables rangés dans l’acte de leur heure ; les tours de chat ne sont pas de l’activité
+  ---
+  duration_ms: 14.415997
+  type: 'test'
+  ...
+# Subtest: lignesParActe : la progression en cours devient la dernière ligne, en cours
+ok 7 - lignesParActe : la progression en cours devient la dernière ligne, en cours
+  ---
+  duration_ms: 0.393906
+  type: 'test'
+  ...
+# Subtest: libelleMode : modes connus traduits, inconnu rendu tel quel
+ok 8 - libelleMode : modes connus traduits, inconnu rendu tel quel
+  ---
+  duration_ms: 0.172503
+  type: 'test'
+  ...
+# Subtest: analyserMention : @prénom n’importe où, insensible à la casse et aux accents
+ok 9 - analyserMention : @prénom n’importe où, insensible à la casse et aux accents
+  ---
+  duration_ms: 1.33633
+  type: 'test'
+  ...
+# Subtest: suggestionsMention et destinataire
+ok 10 - suggestionsMention et destinataire
+  ---
+  duration_ms: 0.571908
+  type: 'test'
+  ...
+# Subtest: carteConsentement : seulement sur alerte, avec les chiffres servis
+ok 11 - carteConsentement : seulement sur alerte, avec les chiffres servis
+  ---
+  duration_ms: 0.64215
+  type: 'test'
+  ...
+# Subtest: carteConsentement : pendant la pause (lot E), l'appel en attente et son estimation
+not ok 12 - carteConsentement : pendant la pause (lot E), l'appel en attente et son estimation
+  ---
+  duration_ms: 1.261679
+  type: 'test'
+  location: '/root/workspace/wt-correctifs-vauclerc/frontend/tests/studioChat.test.ts:182:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-correctifs-vauclerc/frontend/tests/studioChat.test.ts:190:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preremplirCadrage : chaque valeur pré-remplie cite son extrait ; l’inconnu reste vide
+ok 13 - preremplirCadrage : chaque valeur pré-remplie cite son extrait ; l’inconnu reste vide
+  ---
+  duration_ms: 1.730876
+  type: 'test'
+  ...
+# Subtest: contradictionsCadrage : cas du 05/12, brief « org existante » saisi en greenfield
+ok 14 - contradictionsCadrage : cas du 05/12, brief « org existante » saisi en greenfield
+  ---
+  duration_ms: 1.683746
+  type: 'test'
+  ...
+# Subtest: ecranExigences : comptes par catégorie depuis le livrable de Sophie
+ok 15 - ecranExigences : comptes par catégorie depuis le livrable de Sophie
+  ---
+  duration_ms: 0.518737
+  type: 'test'
+  ...
+# Subtest: ecranCouverture : les exigences sans cas sont les trous, rien n’est déduit du nom
+ok 16 - ecranCouverture : les exigences sans cas sont les trous, rien n’est déduit du nom
+  ---
+  duration_ms: 0.315305
+  type: 'test'
+  ...
+# Subtest: ecranDecisions : décisions d’architecture de Marcus, telles qu’écrites
+ok 17 - ecranDecisions : décisions d’architecture de Marcus, telles qu’écrites
+  ---
+  duration_ms: 0.245864
+  type: 'test'
+  ...
+# Subtest: ecranEcartsEmma : score, verdict et écarts triés par sévérité
+ok 18 - ecranEcartsEmma : score, verdict et écarts triés par sévérité
+  ---
+  duration_ms: 0.272235
+  type: 'test'
+  ...
+# Subtest: construireFil : séparateur par acte commencé, livrables et messages à leur heure
+ok 19 - construireFil : séparateur par acte commencé, livrables et messages à leur heure
+  ---
+  duration_ms: 0.66623
+  type: 'test'
+  ...
+# Subtest: les heures sans fuseau (state_history) sont lues en UTC, comme celles de llm_interactions
+ok 20 - les heures sans fuseau (state_history) sont lues en UTC, comme celles de llm_interactions
+  ---
+  duration_ms: 0.701711
+  type: 'test'
+  ...
+# Subtest: etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne
+ok 21 - etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne
+  ---
+  duration_ms: 3.001895
+  type: 'test'
+  ...
+# Subtest: en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat
+ok 22 - en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat
+  ---
+  duration_ms: 0.325736
+  type: 'test'
+  ...
+# Subtest: livrables des experts : un libellé lisible, jamais le type brut ; inconnu dit comme tel
+ok 23 - livrables des experts : un libellé lisible, jamais le type brut ; inconnu dit comme tel
+  ---
+  duration_ms: 0.115392
+  type: 'test'
+  ...
+# Subtest: lignes d’activité : un agent en cours sans message affiché reste visible (« Travaille »)
+ok 24 - lignes d’activité : un agent en cours sans message affiché reste visible (« Travaille »)
+  ---
+  duration_ms: 0.325315
+  type: 'test'
+  ...
+# Subtest: cadrage : l’extrait cité est la phrase qui fonde la proposition, pas tout le paragraphe
+ok 25 - cadrage : l’extrait cité est la phrase qui fonde la proposition, pas tout le paragraphe
+  ---
+  duration_ms: 1.217419
+  type: 'test'
+  ...
+# Subtest: cadrage : plusieurs produits cités en clair, rien n’est choisi à la place du client
+ok 26 - cadrage : plusieurs produits cités en clair, rien n’est choisi à la place du client
+  ---
+  duration_ms: 0.172262
+  type: 'test'
+  ...
+# Subtest: actes : numéros romains uniques, dans l’ordre de la colonne (I à VI)
+ok 27 - actes : numéros romains uniques, dans l’ordre de la colonne (I à VI)
+  ---
+  duration_ms: 0.137293
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 26
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 237.363498

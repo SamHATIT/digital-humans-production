@@ -179,6 +179,25 @@ test('carteConsentement : seulement sur alerte, avec les chiffres servis', () =>
   assert.equal(carteConsentement(null), null);
 });
 
+test('carteConsentement : pendant la pause (lot E), l\'appel en attente et son estimation', () => {
+  const conso = { consentement: { decision: 'accepte', modele: 'claude-opus-5-5' }, plafond: 7000, consommes: 6900,
+    reste: 100, credits_par_appel: 1000, alerte: true, bascule_sonnet: false, supplement_propose: 2200,
+    texte_version: 'uis-s7-v1-20261205',
+    pause: { etat: 'relance', depuis: '2026-12-08T09:00:00+00:00', echeance: '2026-12-08T09:30:00+00:00',
+      relance_le: '2026-12-08T09:15:00+00:00', agent: 'architect', estimation_appel: 2300, plafond: 7000,
+      consommes: 6900, manque: 2200 } };
+  const c = carteConsentement(conso)!;
+  assert.equal(c.enPause, true);
+  assert.equal(c.relancee, true);
+  assert.equal(c.parAppel, 2300);          // l'appel réellement en attente, pas la moyenne
+  assert.equal(c.supplement, 2200);
+  assert.equal(c.echeance, '2026-12-08T09:30:00+00:00');
+  // Contrôle : sans pause, la carte d'approche reste celle d'avant.
+  const sans = carteConsentement({ ...conso, pause: null })!;
+  assert.equal(sans.enPause, false);
+  assert.equal(sans.parAppel, 1000);
+});
+
 // ------------------------------------------------------------------ cadrage
 
 const BRIEF_135 = `Digital·Humans vend une plateforme SaaS.

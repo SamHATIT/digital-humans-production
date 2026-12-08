@@ -31,6 +31,7 @@ import yaml
 import httpx
 from app.config import settings
 from app.services import annulation  # Correctifs Vauclerc — lot C
+from app.services import pause_opus  # Correctifs Vauclerc — lot E
 
 try:
     from anthropic import Anthropic, AsyncAnthropic
@@ -1630,8 +1631,34 @@ class LLMRouterService:
                 tarif, request.max_tokens,
                 len(request.prompt or "") + len(request.system_prompt or "")
                 + len(request.system_prompt_variable or ""))
+            # Correctifs Vauclerc, lot E : une pause ouverte pour cette exécution (autre agent,
+            # autre lot) se termine avant que cet appel ne se décide.
+            pause_opus.attendre_pause_en_cours(request.execution_id)
             autorise, code, motif = consentement.verifier_pour_appel(
                 db, request.user_id, request.execution_id, tarif.model_name, estimation)
+            if not autorise and code == "plafond":
+                # Correctifs Vauclerc, lot E : au plafond, l'appel attend la réponse du client
+                # (carte et relance dans le fil) au lieu de partir aussitôt sur Sonnet. Dans un
+                # agent de l'orchestrateur seulement ; ailleurs, repli immédiat comme avant.
+                if pause_opus.pause_possible():
+                    issue, detail = pause_opus.attendre_decision(
+                        request.execution_id, request.user_id, request.agent_type, estimation,
+                        tarif.model_name)
+                    db.expire_all()
+                    if issue in (pause_opus.ISSUE_SUPPLEMENT, pause_opus.ISSUE_BASCULE):
+                        autorise, code, motif = consentement.verifier_pour_appel(
+                            db, request.user_id, request.execution_id, tarif.model_name, estimation)
+                        if not autorise and code == "plafond":
+                            motif = f"supplément insuffisant pour l'appel en attente — {motif}"
+                    elif issue == pause_opus.ISSUE_SANS_REPONSE:
+                        code, motif = "sans_reponse_client", detail
+                    else:   # ISSUE_IMPOSSIBLE : le détail dit pourquoi
+                        motif = f"{motif} ; {detail}"
+                else:
+                    logger.info(
+                        "[CONSENTEMENT-OPUS] plafond hors agent (execution=%s, agent=%s) : pas de "
+                        "pause possible (route HTTP ou script, aucun jeton d'agent), repli immédiat",
+                        request.execution_id, request.agent_type)
             if autorise:
                 logger.info(
                     "[CONSENTEMENT-OPUS] %s servi pour execution=%s (estimation %s credits)",
@@ -1660,7 +1687,9 @@ class LLMRouterService:
             if request.execution_id:
                 consentement.annoncer_repli(db, request.execution_id, (
                     f"{tarif.model_name} non servi ({code}) : Marcus et les agents "
-                    f"concernes sont servis par {modele_repli}."))
+                    f"concernes sont servis par {modele_repli}."
+                    # Lot E : le motif du client (sans réponse) est dit sur la marque.
+                    + (f" Motif : {motif}." if code == "sans_reponse_client" else "")))
                 db.commit()
             return repli, False, avis
         finally:
@@ -1881,9 +1910,16 @@ class LLMRouterService:
 
         if loop is not None and loop.is_running():
             import concurrent.futures
+            import contextvars
+            # Correctifs Vauclerc, lot E : l'attente couvre aussi une pause du consentement Opus
+            # (sinon elle coupait un appel en pause) ; le contexte de l'agent (jeton, crédits,
+            # échéance du job) suit l'appel dans le thread.
+            attente = self.attente_synchrone_s()
+            if pause_opus.pause_possible():
+                attente += pause_opus.reglages().duree_max_s
             with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                future = pool.submit(asyncio.run, self.complete(request))
-                return future.result(timeout=self.attente_synchrone_s())
+                future = pool.submit(contextvars.copy_context().run, asyncio.run, self.complete(request))
+                return future.result(timeout=attente)
         return asyncio.run(self.complete(request))
 
     def generate(

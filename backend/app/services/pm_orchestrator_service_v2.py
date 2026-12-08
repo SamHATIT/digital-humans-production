@@ -2615,10 +2615,11 @@ class PMOrchestratorServiceV2:
             jeton = annulation.Jeton()
             marque = annulation.poser(jeton)
             try:
-                output_data = await asyncio.wait_for(
-                    asyncio.to_thread(agent_instance.run, task_data),
-                    timeout=timeout_seconds
-                )
+                # Correctifs Vauclerc, lot E : l'enveloppe recule du temps passé en pause par
+                # l'agent (consentement Opus, `pause_opus`) ; sans pause, identique à wait_for.
+                output_data = await annulation.attendre_agent(
+                    asyncio.ensure_future(asyncio.to_thread(agent_instance.run, task_data)),
+                    timeout_seconds, jeton)
             except asyncio.TimeoutError:
                 jeton.annuler(f"délai de {timeout_seconds} s dépassé pour {agent_id}")
                 raise

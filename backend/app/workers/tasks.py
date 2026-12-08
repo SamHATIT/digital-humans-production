@@ -151,6 +151,15 @@ def _est_un_fantome(execution, resume_from) -> bool:
     return True
 
 
+def _poser_echeance_job(tache: str, debut: float) -> None:
+    """Correctifs Vauclerc, lot E : l'échéance qu'ARQ applique à ce job (`delai_tache`), posée
+    dans le contexte de la tâche ; les agents la voient (contexte copié dans leur thread) et une
+    pause du consentement Opus qui ne tiendrait pas avant elle n'est pas commencée."""
+    from app.services import annulation
+    from app.workers.job_timeout import delai_tache
+    annulation.poser_echeance_job(debut + delai_tache(tache))
+
+
 async def execute_sds_task(ctx, execution_id: int, project_id: int,
                            selected_agents: list = None,
                            include_as_is: bool = False,
@@ -158,6 +167,7 @@ async def execute_sds_task(ctx, execution_id: int, project_id: int,
                            resume_from: str = None):
     """ARQ task: Execute SDS workflow in isolated worker process."""
     debut = time.monotonic()
+    _poser_echeance_job("sds", debut)
     db = SessionLocal()
     # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
     bat = Battement(ctx.get("job_id")).demarrer()
@@ -208,6 +218,7 @@ async def execute_sds_task(ctx, execution_id: int, project_id: int,
 async def resume_architecture_task(ctx, execution_id: int, project_id: int, action: str):
     """ARQ task: Resume from architecture validation pause."""
     debut = time.monotonic()
+    _poser_echeance_job("architecture", debut)
     db = SessionLocal()
     # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
     bat = Battement(ctx.get("job_id")).demarrer()
@@ -248,6 +259,7 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
     from app.utils.build_guard import ensure_build_write_allowed_for_execution
 
     debut = time.monotonic()
+    _poser_echeance_job("build", debut)
     db = SessionLocal()
     # Mission F5 — CAL-11 : battement du job, lu par la reconciliation des workers.
     bat = Battement(ctx.get("job_id")).demarrer()
