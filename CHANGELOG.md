@@ -34,6 +34,9 @@ Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
   fil et marque `pause_consentement_opus` lue par `consommation-opus` ; supplément proposé ≥ appel en attente ;
   enveloppe d'agent, `complete_sync` et échéance du job ARQ tiennent compte de la pause ; annulation pendant la
   pause : sortie immédiate ; hors agent : inchangé, journalisé.
+- **Suite du 08/12, isolation des tests** : `db_session` (conftest) vide le cache nom → `agents.id`
+  d'`agent_pk_resolver` à la création et à la destruction de la base ; `test_f42_orchestrateur_injecte_et_trace_les_lecons`
+  n'échoue plus selon l'ordre des fichiers (défaut antérieur à la branche).
 
 ---
 

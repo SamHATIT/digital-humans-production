@@ -1,0 +1,2 @@
+# test_f42 — même paire APRÈS correctif (conftest.db_session vide le cache)
+17 passed in 24.22s
