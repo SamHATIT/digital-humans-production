@@ -1,0 +1,18 @@
+# APRÈS
+ok 1 - palier payant : consommé sur le quota mensuel, barre au consommé
+ok 2 - contrôle négatif : ce n'est plus le restant qui est affiché
+ok 3 - dépassement accordé : il agrandit le quota, consommé + restant = quota
+ok 4 - palier Free : le plafond du jour est le quota, le consommé est celui du jour
+ok 5 - consommé au-delà du quota : barre bornée à 100 %
+ok 6 - quota nul : pas de barre (ratio 0), le consommé reste affiché
+# pass 6
+# fail 0
+
+# Tous les tests du frontend
+# tests 143
+# pass 143
+# fail 0
+
+# tsc -p tsconfig.app.json --noEmit
+rc=0
+erreurs : 0

@@ -5,6 +5,17 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-08 — Compteur de crédits : le consommé, plus le restant
+
+Branche `ui/compteur-credits-consommes`. Preuves : `docs/missions/preuves-compteur-credits/`.
+
+- **En-tête** (`CreditCounter`) : affiche « Crédits consommés 5 412 / 100 000 » et une barre au consommé, au lieu
+  du restant (« 94 711 / 100 000 », lu comme une consommation proche du plafond). Le restant est donné au survol.
+  Palier Free : consommé du jour sur le plafond du jour. Un dépassement accordé agrandit le quota. Calcul isolé et
+  testé dans `compteurCredits.ts`.
+
+---
+
 ## 2026-12-08 — Intégration dans le studio et première publication de `ui/interface-adaptative`
 
 - **Intégration** : `correctifs/vauclerc-20261207` puis `fix/sonde-rag-vetuste` fusionnées dans

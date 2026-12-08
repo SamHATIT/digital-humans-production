@@ -1,0 +1,9 @@
+# AVANT : logique actuelle du composant (restant affiché, barre au restant), reproduite dans compteurCredits.ts
+not ok 1 - palier payant : consommé sur le quota mensuel, barre au consommé
+not ok 2 - contrôle négatif : ce n'est plus le restant qui est affiché
+not ok 3 - dépassement accordé : il agrandit le quota, consommé + restant = quota
+not ok 4 - palier Free : le plafond du jour est le quota, le consommé est celui du jour
+not ok 5 - consommé au-delà du quota : barre bornée à 100 %
+not ok 6 - quota nul : pas de barre (ratio 0), le consommé reste affiché
+# pass 0
+# fail 6
