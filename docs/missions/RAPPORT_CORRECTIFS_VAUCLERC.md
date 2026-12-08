@@ -18,7 +18,7 @@ mots de passe et adresses e-mail vide).
 |---|---|---|
 | B bis — Aisha et Lucas sur 198 | `8d1f711` | tests rouges 7 puis 33 verts ; sur 198 plus aucun manque pour les trois experts ; Lucas 85 730 jetons (≤ 116 603 avant), 362/362 critères ; Aisha 18/18 règles avec formule ; mutations 12/12 ; Elena identique à l'octet |
 
-| Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | (voir section) | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
+| Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | `94b56d0` | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
 
 Le détail est dans les sections « Suite du 08/12 » plus bas. Ce qui suit (« Fait », « Pas fait »,
 « Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
