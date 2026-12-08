@@ -5,6 +5,18 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-08 — Sonde RAG : plus de 503 « stale » au premier /health après une inactivité
+
+Branche `fix/sonde-rag-vetuste` (partie de `4f8f544`), non poussée, non déployée. Preuves :
+`docs/missions/preuves-sonde-rag/`.
+
+- **Sonde RAG** : le recomptage n'est lancé que par `/health`. Après plus d'une heure sans appel, le premier
+  appel rendait « stale » (503) alors que Chroma était sain. Désormais il sert le dernier comptage réussi en
+  disant son âge et lance le recomptage ; « stale » seulement si ce recomptage est en vol depuis plus de
+  `blocage_s` (`delai_s` + 60 s, `DH_RAG_SONDE_BLOCAGE_S`) ; un recomptage en échec rend `down` aussitôt.
+
+---
+
 ## 2026-12-08 — Correctifs issus du test Vauclerc (exécution 198), session autonome
 
 Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
