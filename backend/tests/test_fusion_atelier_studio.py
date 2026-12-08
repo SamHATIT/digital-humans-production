@@ -395,10 +395,20 @@ async def test_porte_qualite_coupee_n_appelle_pas_le_juge(db_session, contexte, 
 # 7. Enveloppe de délai d'un agent (atelier) et routage par tâche (studio, G2)
 # --------------------------------------------------------------------------
 
-def test_delai_de_transport_suit_le_routage_par_tache():
+def test_delai_de_transport_suit_le_routage_par_tache(monkeypatch):
+    """Le délai de transport du WBS est celui du fournisseur DÉCLARÉ pour la tâche (Sonnet depuis la
+    décision de Sam du 08/12 : Anthropic n'expose pas de délai, 0 = « inconnu »)."""
     r = LLMRouterService(profile="cloud")
+    regle = r.config["routage_par_tache"]["marcus/wbs"]
+    declare = regle["fournisseur"]
+    assert declare == "anthropic/claude-sonnet"
+    attendu = int(r.providers.get(declare.split("/", 1)[0], {}).get("timeout", 0) or 0)
+    assert r.get_transport_timeout_for_agent("architect", tache="wbs") == attendu
+    # Contrôle négatif : la même règle pointée sur Bolt donne le délai propre de Bolt, qui diffère
+    # de celui du profil — le délai suit donc bien la règle de tâche.
     bolt = r.providers["gpu_nemotron"]["timeout"]
-    assert bolt == 2400                                    # G3 : délai propre de Bolt
+    assert bolt == 2400 != r.get_transport_timeout_for_agent("architect")   # G3 : délai propre de Bolt
+    monkeypatch.setitem(regle, "fournisseur", "gpu_nemotron/nemotron")
     assert r.get_transport_timeout_for_agent("architect", tache="wbs") == bolt
 
 

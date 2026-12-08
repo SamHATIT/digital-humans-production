@@ -27,6 +27,8 @@ Branche `correctifs/vauclerc-20261207`, non poussée, non déployée. Rapport :
 - **Suite du 08/12, B bis** : mesuré sur l'exécution 198 réelle (fixture `vauclerc_ctx198.json.gz`). Aisha reçoit
   en détail les règles, champs et types d'enregistrement rangés hors des objets (`automation_design`) ; réduction
   graduée des extraits (conception résumée d'abord), et les critères d'acceptation de Lucas ne sont jamais résumés.
+- **Suite du 08/12, alignement** : les 20 tests qui attendaient le WBS sur Bolt et un lot à 64 000 vérifient le
+  fournisseur déclaré dans la config (Sonnet, décision durable de Sam) avec contrôles négatifs ; lot à 128 000.
 
 ---
 

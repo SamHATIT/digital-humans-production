@@ -571,12 +571,13 @@ def test_une_seule_reprise_par_appel_toutes_causes(architecte, donnees, monkeypa
 def test_plafond_de_sortie_lu_dans_la_config(architecte, donnees, monkeypatch):
     from app.services.llm_router_service import get_llm_router
     plafonds = get_llm_router().config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"]
-    assert plafonds == {"lot": 64000, "passe": 40000}
+    # Décision de Sam (07/12, durable le 08/12) : WBS sur Sonnet 5.5, lot à 128 000 (accepté par l'API).
+    assert plafonds == {"lot": 128000, "passe": 40000}
     n_lots, n_passes = _passes_attendues(donnees)
     faux = FauxLLMPasses()
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert res["success"], res.get("error")
-    assert faux.max_tokens[:n_lots] == [64000] * n_lots
+    assert faux.max_tokens[:n_lots] == [128000] * n_lots
     assert faux.max_tokens[n_lots:] == [40000] * n_passes
     # la valeur suit la config, sans toucher au code
     monkeypatch.setitem(get_llm_router().config["routage_par_tache"]["marcus/wbs"]["plafond_sortie"], "passe", 12345)

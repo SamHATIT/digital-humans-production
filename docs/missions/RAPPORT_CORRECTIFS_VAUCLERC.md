@@ -18,7 +18,9 @@ mots de passe et adresses e-mail vide).
 |---|---|---|
 | B bis — Aisha et Lucas sur 198 | `8d1f711` | tests rouges 7 puis 33 verts ; sur 198 plus aucun manque pour les trois experts ; Lucas 85 730 jetons (≤ 116 603 avant), 362/362 critères ; Aisha 18/18 règles avec formule ; mutations 12/12 ; Elena identique à l'octet |
 
-Le détail est dans la section « Suite du 08/12 — B bis » plus bas. Ce qui suit (« Fait », « Pas fait »,
+| Alignement des 20 tests sur WBS-Sonnet (§ 0.2) | (voir section) | avant : 20 échecs, 116 passés ; après : 139 passés (3 tests ajoutés) ; chaque test lit le fournisseur déclaré, un test fixe la décision, contrôles négatifs ; mutations 5/5 |
+
+Le détail est dans les sections « Suite du 08/12 » plus bas. Ce qui suit (« Fait », « Pas fait »,
 « Ce que Sam doit décider ») est le rapport de la nuit, conservé tel quel ; les décisions 1, 4, 5 et 6
 sont tranchées depuis (voir la mission de suite).
 
@@ -632,6 +634,36 @@ d'entrée qui les compte. Jordan les avait déjà par nom et objet dans son inve
   passage, soit ≈ 51 000 jetons Sonnet ≈ **0,15 $ par SDS** (3 $/M, estimation à 2,3 car./jeton).
   Par rapport à avant tout correctif, les deux restent plus petits (Lucas −31 000, Aisha −32 000
   jetons).
+
+## Suite du 08/12 — alignement des 20 tests sur la décision WBS-Sonnet (§ 0.2)
+
+Commit à part, sans code de production : tests et texte `motif` de la config.
+
+- **Avant** (fichiers de HEAD `b5e4f5d`, rejoués, `alignement_avant.txt`) : **20 échecs**, 116 passés,
+  sur `test_g2_routage_par_tache` (18), `test_wbs_passes::test_plafond_de_sortie_lu_dans_la_config`,
+  `test_fusion_atelier_studio::test_delai_de_transport_suit_le_routage_par_tache`.
+- **Ce qui a changé dans les assertions** (règle 2 : chaque assertion prouve encore quelque chose) :
+  - les 16 cas profil × palier vérifient « routé sur le fournisseur **déclaré** dans la config »
+    (lu dans `llm_routing.yaml`), et, dans le même cas, **contrôle négatif** : la règle pointée sur
+    Bolt dans une config temporaire donne Bolt. Sans ce contrôle, le test passerait aussi si le
+    profil servait Sonnet par hasard ;
+  - `test_la_decision_durable_est_dans_la_config` : le fournisseur déclaré est Sonnet. C'est le
+    seul endroit où la décision est écrite en dur ;
+  - `test_sans_la_regle_le_profil_reprend_le_wbs` : règle retirée, cloud/team → Opus ;
+  - débit : appel réel du routeur en cloud palier **team** (où le profil donnerait Opus) →
+    transport `[Sonnet]`, pas de repli Opus ; la variante « routé ailleurs par la config → Bolt »
+    est gardée en test séparé ;
+  - échec sans repli : passé en profil **freemium**, dont la chaîne rejoue Sonnet sur Sonnet (le
+    test le vérifie d'abord). En cloud, la chaîne est vide : le test n'aurait rien discriminé ;
+  - plafond du lot : 128 000 (config) au lieu de 64 000, passes 40 000 inchangées ;
+  - délai de transport du WBS : celui du fournisseur déclaré (0 pour Anthropic, « inconnu ») ;
+    contrôle : règle pointée sur Bolt → 2 400 s, différent du délai du profil.
+- **Après** : **139 passés** (`alignement_apres.txt`).
+- **Mutations 5/5 détectées** (`alignement_mutations.txt`) : règle de tâche ignorée (20 échecs),
+  tâche en échec qui suit la chaîne du profil, config remise sur Bolt, plafond remis à 64 000,
+  délai de transport calculé sans la tâche.
+- Le texte `motif` de `marcus/wbs` disait encore « WBS en local … un WBS sur Sonnet coûterait 4 à
+  13 $ » : réécrit pour dire la décision du 08/12 (aucun code ne lit ce texte, `grep`).
 
 ## Suite complète finale (exécutée)
 

@@ -1,0 +1,5 @@
+DÉTECTÉE — la règle de tâche ignorée au choix du fournisseur : 20 failed, 68 passed in 27.59s
+DÉTECTÉE — une tâche routée en échec suit la chaîne du profil : 1 failed, 87 passed in 14.63s
+DÉTECTÉE — config : WBS remis sur Bolt : 4 failed, 84 passed in 22.19s
+DÉTECTÉE — config : plafond du lot remis à 64 000 : 1 failed, 87 passed in 18.26s
+DÉTECTÉE — délai de transport sans la tâche : 1 failed, 87 passed in 17.30s
