@@ -393,3 +393,211 @@ appliquée telle quelle) : réserver l'amorce aux boucles dont les appels partag
 - **Migration de la phase 4 et d'Elena** sur le mécanisme commun : non faite (§3).
 - **Politique de cache** : inchangée (§2), comme demandé.
 - **Fusion, publication** : rien poussé, rien fusionné (`ui/interface-adaptative` intacte).
+
+---
+
+# Suite du 09/12 au soir — lots du WBS avec partie commune en cache
+
+Fiche : `docs/missions/MISSION_PARALLELE_SDS_SUITE_CACHE.md` (décisions de Sam du 09/12, 18 h 17 → 18 h 20).
+Même branche, commits `ecae56d` → (voir §S9). Rien n'est poussé ni fusionné. Même convention : **exécuté** =
+commande lancée et sortie constatée ; **lu** = lecture, non exécutée.
+
+État : **terminé** (détail ci-dessous ; suite complète en §S6).
+
+### Résumé (suite)
+- **Lots du WBS** : la partie commune (entête, contraintes, format et règles, consigne finale, index des
+  composants) passe en tête, puis `MARQUEUR_CACHE`, puis la partie du lot. Même contenu à l'octet, ordre changé
+  (prouvé par test). Mesuré sur 198 : partie commune de **5 577 jetons**, écrite une fois par le lot 1, lue par
+  les 9 autres.
+- **Amorce** : désormais facultative (`amorce="debut"`) et **jusqu'au début de la réponse** (premier bloc de
+  contenu du flux Anthropic), signalé par le routeur. **WBS seul** ; Olivia et la section 3 partent sans amorce.
+- **Mesure Anthropic (un rejeu, Sonnet, plafond 10)** : WBS complet **1 052 s** contre 1 435 s (plafond 4) et
+  2 888 s (série) ; lots **431 s** contre 848 s et 2 226 s ; amorce libérée en **1,1 s** ; coût **5,36 $** ;
+  qualité équivalente (contrôles vides, 0 complément).
+- **Ce qui borne maintenant** : le lot 1 (80 000 jetons de sortie, 431 s, chemin critique des lots) et les
+  **passes en série (619 s, 59 % du total)**, que Sam a décidé de ne pas toucher.
+- **Cache** : gain réel mais petit (~0,08 $ par WBS) : l'essentiel du gain est la durée, pas le coût.
+
+## S1. Mesure d'abord : tailles de la partie commune (règle 4)
+
+**Exécuté** : `docs/missions/preuves-parallele-sds/mesure_partie_commune.py` (lecture seule de `dh_ui_parallele`,
+10 prompts `wbs_lot_<n>` du rejeu Anthropic du 09/12 15 h 14). Sortie (`mesure_partie_commune.txt`) :
+```
+blocs identiques à l'octet entre les 10 lots : ['entete', 'contraintes', 'format_regles', 'generer', 'index']
+préfixe commun ACTUEL (ordre d'avant) : 364 caractères
+partie commune après réordonnancement : 12322 caractères {'entete': 324, 'contraintes': 68, 'format_regles': 8062, 'generer': 72, 'index': 3796}
+lot | caractères totaux | propre (car.) | jetons d'entrée facturés | car./jeton | commun en jetons (estimé) | propre en jetons (estimé)
+wbs_lot_1 | 119700 | 107378 | 53934 | 2.22 | 5552 | 48382
+wbs_lot_7 | 27916 | 15594 | 12575 | 2.22 | 5551 | 7024
+(… 10 lots : partie propre 15 594 à 107 378 caractères)
+```
+Estimation avant modification : ~5 400-5 700 jetons. **Mesuré après** (rejeu, `credit_transactions`) : **5 577
+jetons** écrits/lus. Minimum de mise en cache de Sonnet 5.5 : **512 jetons** (doc Anthropic « prompt caching »,
+lue le 09/12 via la page en ligne : « 512 tokens for … Claude Sonnet 5.5 … ») : la partie commune le dépasse
+largement ; la mission continue donc au-delà de la suppression de l'amorce.
+
+À noter : la partie commune ne pèse que **2 % à 44 %** de l'entrée d'un lot (5 577 sur 12 575 à 53 934 jetons) ;
+l'essentiel d'un lot est son contexte d'architecture et ses écarts, propres au lot.
+
+## S2. Ce qui a changé
+
+### S2.1 Prompt des lots (`agents/roles/salesforce_solution_architect.py`)
+- `blocs_gabarit_wbs(...)` découpe le prompt `wbs` en blocs nommés aux titres du gabarit (`## GAP ANALYSIS`,
+  `## ARCHITECTURE REFERENCE`, `## PROJECT CONSTRAINTS`, `## OUTPUT FORMAT`, `**Generate the WBS now`). Le
+  découpage se fait **sur le gabarit** (variables remplacées par des sentinelles), jamais sur le prompt rendu :
+  un titre cité dans un écart ou dans l'architecture ne peut pas le fausser. À chaque appel, les blocs remis bout
+  à bout doivent redonner `get_wbs_prompt` **à l'octet**, sinon `ValueError` (aucun prompt approximatif envoyé).
+- `_prompt_lot_wbs` : `entête + contraintes + format et règles + consigne finale + index` · `MARQUEUR_CACHE` ·
+  `écarts + contexte d'architecture + consigne du lot`. Chaque partie garde l'ordre relatif d'avant. Le
+  **complément** de lots passe par la même fonction : il relit la même partie commune.
+- **Non modifiés** : `prompts/agents/marcus_architect.yaml` (le gabarit sert aussi aux passes et au WBS d'un
+  seul tenant ; le dupliquer en un gabarit « lot » aurait créé deux sources à tenir alignées) ;
+  `wbs_decoupe.bloc_lot` (ses consignes renvoient à « ARCHITECTURE REFERENCE above » : les déplacer avant le
+  contexte aurait obligé à changer leur texte, ce que la fiche interdit ; elles font ~1 200 caractères) ; les
+  passes par destinataire et les compléments (décision de Sam).
+- Conséquence assumée : la consigne « **Generate the WBS now. Output ONLY valid JSON** » précède désormais les
+  écarts et le contexte du lot (elle précédait déjà l'index et la consigne du lot). Effet sur la qualité : voir S5.
+
+### S2.2 Amorce jusqu'au début de la réponse (`app/services/parallele.py`)
+- `amorce=None` (défaut : aucune amorce) ou `"debut"`. Toute autre valeur (`True`, `False`, `"fin"`, …) :
+  `ValueError` (règle 6).
+- Avec `"debut"`, la première tâche part seule, avec un rappel posé dans **son seul contexte**
+  (`_LIBERER_AMORCE`) ; les autres partent dès que `signaler_debut_reponse()` est appelé depuis cette tâche, ou
+  **à sa fin à défaut** (filet : un fournisseur qui ne signale rien ne bloque pas la phase). La tâche d'amorce
+  occupe une place du plafond jusqu'à sa fin. Les deux exécuteurs (`executer`, `executer_fils`) ont le même
+  comportement ; le temps de libération est journalisé (`amorce libérée après x s (début de réponse | fin de la tâche)`).
+- Branchement : **WBS** `amorce="debut"` ; **Olivia** et **section 3** : aucune (pas de partie commune marquée ;
+  le défaut du §8.1 n'est pas corrigé, comme demandé).
+
+### S2.3 Signal du routeur (`app/services/llm_router_service.py`)
+Voie choisie : **le premier événement de contenu du flux de l'appel réel**, et non un appel de préchauffage.
+- Anthropic, prompt avec `MARQUEUR_CACHE` : le flux est désormais lu **par événements** (et non plus par
+  `text_stream`, qui n'en est qu'un filtre : le texte est filtré de la même façon, `content_block_delta` /
+  `text_delta`) ; au premier `content_block_start` ou `content_block_delta` (premier bloc produit, texte ou
+  réflexion), le routeur signale le début. Ce bloc n'existe qu'une fois le prompt entièrement lu, donc après
+  l'écriture du cache (doc : « caches the prefix once the response starts » ; « a cache entry only becomes
+  available after the first response starts »). `message_start` n'a pas été retenu : rien dans la doc ne dit
+  qu'il suit le pré-remplissage.
+- Aucune partie marquée n'atteint le fournisseur (marqueur absent, ou ôté hors Anthropic — le Spark est appelé
+  **sans flux**, `_call_gpu_local`, donc sans début observable) : signal **avant l'appel**, il n'y a rien à
+  attendre. Sur le Spark, l'amorce du WBS se réduit donc à rien (équivalent « sans amorce » du §5.4).
+- Pourquoi pas le préchauffage `max_tokens: 0` (que la doc décrit) : il faudrait un second type d'appel dans le
+  routeur (non flux, réponse vide, comptabilité de crédits et journal à part, `max_tokens: 0` incompatible avec
+  `stream: true` que le routeur utilise toujours) et il paierait une écriture de cache que le lot 1 fait de toute
+  façon. Le signal au premier bloc ne coûte aucun appel ni aucun jeton, et écrit le cache **avec la requête
+  exacte** que les autres relisent (même système, même modèle). Le prix : la libération attend le
+  pré-remplissage du lot 1 entier (54 000 jetons) — mesuré : **1,1 s**.
+
+## S3. Preuves (tests rouges d'abord, environnement étanche)
+
+**Référence capturée avant toute modification** (`01dcb87`, `git diff app/ agents/ prompts/` vide au moment de
+l'écriture) : `tests/fixtures/wbs_lots_reference_prompts.json` (empreintes des 9 prompts de lots, du complément et
+des 7 passes de la fixture 196, au plafond 1 ; empreinte de chaque bloc de lot).
+
+**Rouges sur le code d'avant** (`suite_cache_tests_rouges.txt`, **exécuté**) : `28 failed, 77 passed`. Parmi les
+rouges décisifs : `test_amorce_debut_libere_les_autres_au_signal_avant_la_fin_de_la_premiere[async|fils]`,
+`test_routeur_*` (×3), `test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup`,
+`test_partie_avant_le_marqueur_identique_a_l_octet_pour_tous_les_lots`, `test_marqueur_present_*`,
+`test_olivia_plafond_4_concurrence_sans_amorce`, `test_section3_plafond_4_concurrence_sans_amorce_ordre`.
+Honnêteté sur les verts d'avant : `test_amorce_debut_attend_le_signal` et le contrôle négatif « sans signal »
+passaient déjà, parce que l'ancien code traitait `"debut"` comme l'amorce complète (les autres partaient après la
+fin, donc après le signal) ; c'est le test « libérés **avant la fin** » qui discrimine.
+
+**Après** (`b437b74`, **exécuté**) : les 28 sont verts ; fichiers concernés (parallèle, WBS, passes, référence) :
+`176 passed`. Ce que vérifient les assertions (règle 2) :
+- `test_wbs_lots_partie_commune.py` : marqueur présent **une fois** dans chaque lot et le complément ; partie
+  avant le marqueur **identique à l'octet** pour les 9 lots et le complément, contenant contraintes, format, consigne
+  finale et index, et **aucun** titre propre au lot ; partie après le marqueur commençant par `## GAP ANALYSIS` et
+  portant `LOT i/` ; chaque prompt **remis dans l'ordre d'avant** a l'empreinte SHA-256 de la référence, et le
+  multiensemble des blocs est identique ; passes identiques à l'octet ; **contrôle négatif** : une consigne
+  retouchée d'un mot (« Max 10 » → « Max 12 tasks per phase ») change l'empreinte.
+- `test_parallele_amorce_debut.py` : faux qui signale le début puis tarde 0,4 s : les 5 autres partent **entre le
+  signal et la fin** de la première, concurrence 6 ; **contrôle négatif** : sans signal, ils attendent la fin ;
+  aucune amorce par défaut ; valeurs inconnues refusées ; signal sans effet hors de la tâche d'amorce ; troncature
+  de l'amorce : aucune autre ne part ; plafond respecté. Routeur : faux flux Anthropic
+  (`message_start` → premier bloc → attente → fin) : signal **une fois**, après le premier bloc, **avant la fin du
+  flux** ; sans marqueur : signal avant `message_start` ; hors Anthropic : signal avant l'appel, marqueur ôté.
+- `test_parallele_sds_boucles.py` : WBS au plafond 9 = nombre de lots : tous les lots 2-9 partent entre le
+  signal du lot 1 et sa fin, concurrence 9, passes en série ; contrôle négatif sans signal ; Olivia et section 3 :
+  les premiers lots partent ensemble (pas d'amorce).
+
+**Tests existants modifiés, et pourquoi** :
+- `test_parallele_sds_requetes_reference.py` : la référence à l'octet du 09/12 après-midi échouait sur les
+  requêtes du WBS (sorties identiques) — attendu, l'ordre des lots a changé. Chaque prompt de **lot** est désormais
+  remis dans l'ordre d'avant (`ordre_avant`) avant empreinte ; prompt, système, plafond, température, tâche et
+  passes restent comparés à l'octet à l'**ancienne** fixture (non réécrite). L'échec constaté avant l'adaptation
+  sert de contrôle négatif.
+- `test_parallele_mecanisme.py` : l'amorce est explicite (`amorce="debut"`) là où elle était le défaut ;
+  `amorce=False` → défaut.
+- `test_parallele_sds_boucles.py` : Olivia et section 3 « avec amorce » → « sans amorce » (la règle a changé,
+  décision de Sam).
+- Deux faux flux Anthropic (`test_ui_lot_b2_requetes_pipeline_reference.py`, `test_fusion_atelier_studio.py`)
+  gagnent `__aiter__` (le routeur lit les événements) ; leurs assertions sont inchangées.
+
+## S4. Mesure réelle : WBS complet de 198, Anthropic, nouveau schéma (un seul rejeu)
+
+**Exécuté** le 09/12, 20 h 22 → 20 h 40 UTC : `python rejeu_198.py wbs 10 anthropic` (copie `dh_ui_parallele`,
+Sonnet 5.5, plafond 10 = nombre de lots, aucun livrable ni checkpoint enregistré), garde-fou de dépense actif
+(arrêt au-delà de 9 $ estimés ; dernière estimation 5,20 $). Sorties : `mesure_wbs_anthropic_p10.json.gz`,
+`sortie_wbs_anthropic_p10.txt`, `garde_depense_wbs_anthropic_p10.log`, `comparaison_wbs_anthropic_p10.txt`.
+
+Chronologie par appel (secondes depuis le départ, `llm_interactions`) :
+```
+mode        début  fin  durée  entrée(non cachée)  sortie   cache lu / écrit
+wbs_lot_1       1  432    431       48357           80321     0 / 5577
+wbs_lot_2       3  351    349       31269           63653  5577 / 0
+wbs_lot_3..10   3  123-178  120-176  6998-23609   20959-31441  5577 / 0 (chacun)
+wbs_lot_p1    433  478     45        1783            8081     0 / 37960
+wbs_lot_p2-p6 478 1051   69-166   841-6469        11846-28488  37960 / 0 (chacun)
+[Parallèle:wbs_lots] 10 tâches, plafond 10, amorce libérée après 1.1 s (début de réponse), concurrence max 10, 430.9 s
+terminé en 1052 s ; succès=True ; 16 appels ; entrée 237871 ; sortie 466143
+```
+
+| | série (réf. 07/12, livrable 1252) | plafond 4, amorce complète (09/12 après-midi) | **plafond 10, partie commune en cache, amorce au début** |
+|---|---|---|---|
+| WBS complet | 2 888 s | 1 435 s | **1 052 s** |
+| lots de conception | 2 226 s (1 reprise) | 848 s (dont amorce seule 348 s) | **431 s** (amorce 1,1 s) |
+| passes (série, inchangées) | 661 s | 585 s | 619 s |
+| coût (routeur) | 5,98 $ | 5,58 $ | **5,36 $** |
+| jetons sortie | 514 686 | 479 549 | 466 143 |
+| cache des lots lu / écrit | 0 / 0 | 0 / 0 | **50 193 / 5 577** |
+| tâches / phases | 356 / 59 | 350 / 58 | 337 / 55 |
+| reprises / compléments / manquants | 1 / 0 / vides | 0 / 0 / vides | 0 / 0 / vides |
+
+Lecture :
+- **Durée** : les lots passent de 848 s à 431 s (×2,0 par rapport au plafond 4, ×5,2 par rapport à la série) ;
+  le WBS complet de 1 435 s à 1 052 s (−27 %). Le gain vient d'abord du **plafond égal au nombre de lots** (le
+  lot 1, le plus long, part au même moment que les autres) et de l'amorce réduite à 1,1 s ; le cache n'y est
+  presque pour rien en durée.
+- **Chemin critique** : les lots durent ce que dure le **lot 1** (80 321 jetons de sortie, 431 s ; seul, au
+  plafond 4, il avait pris 348 s : le débit par flux baisse sous charge). Ensuite viennent les **passes en série :
+  619 s, 59 % du total**. Aucun 429, aucune erreur.
+- **Cache** : 9 lectures de 5 577 jetons (lecture à 0,05 × le prix d'entrée pour Sonnet 5.5 selon la doc,
+  0,10 $ / M) contre une écriture 1 h (2 ×) : économie nette ≈ 9 × 5 577 × 0,95 × 2 $/M − 5 577 × 1 × 2 $/M
+  ≈ **0,08 $** par WBS. L'écart de coût total (5,36 $ contre 5,58 $) tient surtout à la variabilité des sorties
+  (466 k contre 480 k jetons).
+- **Qualité** (mêmes contrôles que `comparaison_wbs_anthropic.txt`, `comparer_wbs.py`) : 10 lots, contrôle de
+  complétude et contrôle transverse vides, 0 reprise, 0 complément ; 337 tâches contre 350 et 356, 55 phases
+  contre 58 et 59 ; même répartition par destinataire (Raj 117 / Elena 87 / Aisha 33 / Lucas 31 / Zara 26 /
+  Diego 20 / Marcus 17 / Jordan 6). Tâches issues des **lots** seuls : 211 (réf.), 222 (plafond 4), **207**
+  (nouveau schéma) : dans l'écart observé entre les deux rejeux précédents. Un seul rejeu : je ne peux pas
+  exclure un effet faible de l'ordre des consignes ; rien ne le montre.
+
+## S5. Recommandation
+
+- **Studio (Anthropic)** : `DH_CONCURRENCE_WBS=12` (≥ nombre de lots : 9 lots sur 196, 10 sur 198 ; au-delà
+  du nombre de lots, la valeur ne change rien). Mesuré à 10 sans 429. `DH_CONCURRENCE_UC` et
+  `DH_CONCURRENCE_SECTIONS` : 4, inchangés (non mesurés sur Anthropic dans cette suite).
+- **Spark (Inkling 2 Mini)** : `DH_CONCURRENCE_WBS=4` au plus, comme la mission précédente (concurrence KV ≈ 3
+  au contexte plein ; plafond 8 : +10 % seulement sur Olivia). Sur le Spark, l'amorce du WBS est libérée tout de
+  suite (pas de flux, marqueur ôté) : on retrouve le cas « sans amorce » mesuré à 1 543 s contre 1 736 s.
+  Le cache de préfixe vLLM profitera peut-être des ~5 500 jetons communs désormais en tête : **non mesuré**
+  (aucun rejeu Spark demandé).
+- **Plafond par fournisseur** : **non créé**. Le plafond reste par phase ; les valeurs différentes du studio et
+  du Spark se posent dans l'environnement de chaque instance (`DH_CONCURRENCE_WBS`). Le défaut du code reste 4
+  (sûr pour le Spark) : sur le studio, il faut donc **poser** `DH_CONCURRENCE_WBS` pour obtenir la mesure
+  ci-dessus. Si Sam veut un défaut qui dépende du fournisseur, c'est un changement à décider (le routeur connaît
+  la route de `marcus/wbs`, le mécanisme non).
+- **Pour aller plus loin** (propositions, rien de fait) : le lot 1 (80 k jetons de sortie) borne les lots — le
+  scinder ramènerait les lots vers ~180 s ; les passes (619 s) bornent ensuite le WBS, mais leur dépendance est
+  réelle et Sam a décidé de ne pas y toucher.
