@@ -1,0 +1,3 @@
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_vauclerc_e_pause_opus.py::test_complete_sync_ne_coupe_pas_un_appel_en_pause

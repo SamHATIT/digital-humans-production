@@ -196,6 +196,23 @@ d'un lot, arrêt au second échec) n'a pas changé ; l'arrêt en parallèle est 
 `test_wbs_lot_tronque_deux_fois_arrete_les_lots_en_attente`. Les autres tests du WBS (lots complets, oubli
 complété, passes, `MARQUEUR_CACHE`) tournent au plafond 4 par défaut et passent.
 
+### 4.5 Suite complète avant / après (exécutée, une session pytest à la fois)
+Référence mesurée sur un worktree détaché propre de `27cdc78` (`/tmp/psds/ref`) — une première tentative dans le
+worktree de travail a été arrêtée : elle aurait lu mes fichiers en cours de modification, et une seconde session
+pytest concurrente provoquait des erreurs de création de base.
+```
+avant (27cdc78)  : 3 failed, 2039 passed, 57 skipped, 7 xfailed in 2292.48s
+après (e59a8af+) : 3 failed, 2109 passed, 57 skipped, 7 xfailed in 2332.18s   (+70 = 57 + 11 + 2 nouveaux tests)
+échecs communs   : test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus|sophie] (déjà connus)
+avant seulement  : test_vague2_b_ops01_sonde_rag.py::test_controle_un_appel_qui_tient_le_gil_bloque_la_boucle_meme_en_to_thread
+après seulement  : test_vauclerc_e_pause_opus.py::test_complete_sync_ne_coupe_pas_un_appel_en_pause
+                   (AssertionError: TimeoutError() — attente de 0,3 s)
+```
+Ces deux derniers dépendent de délais de quelques dixièmes de seconde ; la suite « après » tournait pendant les
+rejeux Spark. Relancés seuls, trois fois, sur chaque version : `18 passed` ×3 (fichier pause Opus) et `1 passed` ×3
+(sonde RAG), avant comme après. Aucun ne passe par le code modifié (`complete_sync` du routeur, sonde RAG).
+**Aucun échec nouveau attribuable au changement.**
+
 ## 5. Mesures réelles (étape 5)
 
 Toutes sur la copie `dh_ui_parallele` (vérifié par le script : arrêt si la base n'est pas celle-là), exécution 198,
