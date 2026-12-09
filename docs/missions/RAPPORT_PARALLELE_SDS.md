@@ -399,10 +399,10 @@ appliquée telle quelle) : réserver l'amorce aux boucles dont les appels partag
 # Suite du 09/12 au soir — lots du WBS avec partie commune en cache
 
 Fiche : `docs/missions/MISSION_PARALLELE_SDS_SUITE_CACHE.md` (décisions de Sam du 09/12, 18 h 17 → 18 h 20).
-Même branche, commits `ecae56d` → (voir §S9). Rien n'est poussé ni fusionné. Même convention : **exécuté** =
+Même branche, commits `ecae56d` → `fb23d93` et le commit de ce rapport (liste en §S9). Rien n'est poussé ni fusionné. Même convention : **exécuté** =
 commande lancée et sortie constatée ; **lu** = lecture, non exécutée.
 
-État : **terminé** (détail ci-dessous ; suite complète en §S6).
+État : **terminé** le 09/12/2026 vers 22 h 05 UTC (suite complète en §S6).
 
 ### Résumé (suite)
 - **Lots du WBS** : la partie commune (entête, contraintes, format et règles, consigne finale, index des
@@ -417,6 +417,9 @@ commande lancée et sortie constatée ; **lu** = lecture, non exécutée.
 - **Ce qui borne maintenant** : le lot 1 (80 000 jetons de sortie, 431 s, chemin critique des lots) et les
   **passes en série (619 s, 59 % du total)**, que Sam a décidé de ne pas toucher.
 - **Cache** : gain réel mais petit (~0,08 $ par WBS) : l'essentiel du gain est la durée, pas le coût.
+- **Suite complète** : avant 2 échecs (`test_f1_5_chat_ancre` ×2, connus), après les mêmes plus un test
+  **intermittent déjà sur le code d'avant** (faux « par rang d'arrivée » laissé par la mission de l'après-midi) :
+  corrigé (`fb23d93`).
 
 ## S1. Mesure d'abord : tailles de la partie commune (règle 4)
 
@@ -572,8 +575,8 @@ Lecture :
 - **Chemin critique** : les lots durent ce que dure le **lot 1** (80 321 jetons de sortie, 431 s ; seul, au
   plafond 4, il avait pris 348 s : le débit par flux baisse sous charge). Ensuite viennent les **passes en série :
   619 s, 59 % du total**. Aucun 429, aucune erreur.
-- **Cache** : 9 lectures de 5 577 jetons (lecture à 0,05 × le prix d'entrée pour Sonnet 5.5 selon la doc,
-  0,10 $ / M) contre une écriture 1 h (2 ×) : économie nette ≈ 9 × 5 577 × 0,95 × 2 $/M − 5 577 × 1 × 2 $/M
+- **Cache** : 9 lectures de 5 577 jetons (lecture à 0,05 × le prix d'entrée pour Sonnet 5.5 selon la grille
+  de la skill `claude-api`, 0,10 $ / M, voir S7.3) contre une écriture 1 h (2 ×) : économie nette ≈ 9 × 5 577 × 0,95 × 2 $/M − 5 577 × 1 × 2 $/M
   ≈ **0,08 $** par WBS. L'écart de coût total (5,36 $ contre 5,58 $) tient surtout à la variabilité des sorties
   (466 k contre 480 k jetons).
 - **Qualité** (mêmes contrôles que `comparaison_wbs_anthropic.txt`, `comparer_wbs.py`) : 10 lots, contrôle de
@@ -601,3 +604,72 @@ Lecture :
 - **Pour aller plus loin** (propositions, rien de fait) : le lot 1 (80 k jetons de sortie) borne les lots — le
   scinder ramènerait les lots vers ~180 s ; les passes (619 s) bornent ensuite le WBS, mais leur dépendance est
   réelle et Sam a décidé de ne pas y toucher.
+
+## S6. Suite complète avant / après (exécutée, une session pytest à la fois)
+
+Avant : worktree détaché propre de `c615c38` (`/tmp/psds2/ref`) ; après : worktree de travail (`69cfd4a`, code de
+`b437b74`). Sortie : `preuves-parallele-sds/suite_cache_avant_apres.txt`.
+```
+avant (c615c38) : 2 failed, 2110 passed, 57 skipped, 7 xfailed in 2223.97s
+après (b437b74) : 3 failed, 2146 passed, 57 skipped, 7 xfailed in 1778.25s   (+37 tests nouveaux, dont 1 en échec)
+échecs communs  : test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie|marcus] (connus)
+après seulement : test_wbs_passes.py::test_lot_coupe_puis_reussi_une_reprise_comptee
+```
+Les deux tests sensibles aux délais notés en §4.5 (sonde RAG, pause Opus) ont passé cette fois, avant comme après.
+
+Le troisième échec, relancé **seul, 10 fois** sur chaque version : `c615c38` 9 passés / 1 échec ; `b437b74`
+8 / 2. Il est donc **intermittent depuis la mission de l'après-midi** (défaut 4 depuis `e59a8af`) et non causé
+par cette suite : son faux coupe « le 2ᵉ appel », rang qui n'existe qu'en série ; au plafond 4, la reprise du lot
+peut arriver après l'appel d'un autre lot (`prompts[2] != prompts[1]`). C'est la même classe de défaut que les
+trois tests fixés au plafond 1 en §4.4, et je ne l'avais pas vu alors : il passait le plus souvent. Correctif
+(`fb23d93`) : ce test et `test_une_seule_reprise_par_appel_toutes_causes` (même rang 2) sont fixés au plafond 1,
+commentaire à l'appui ; les tests du même fichier qui coupent au rang `n_lots + k` visent des passes, qui
+arrivent toujours après tous les lots : déterministes, inchangés. Après correctif : **10 / 10** (2 tests) et
+`tests/test_wbs_passes.py` : `52 passed`. La suite complète n'a pas été relancée après ce correctif, qui ne
+touche qu'un fichier de tests.
+
+**Aucun échec nouveau attribuable au changement.**
+
+## S7. Ce qui reste ouvert
+
+1. **Les passes bornent le WBS** (619 s sur 1 052 s). Leur dépendance est réelle ; Sam a décidé de ne pas y
+   toucher. Le lot 1 (80 k jetons de sortie, 431 s) borne les lots : le scinder est la prochaine marge (à décider).
+2. **Plafond du studio** : le défaut du code reste 4 ; le gain mesuré suppose `DH_CONCURRENCE_WBS` ≥ nombre de
+   lots dans l'environnement du studio (S5). Pas de plafond par fournisseur.
+3. **Coût du cache lu dans le routeur** : `CACHE_LECTURE_X = 0.10` (`llm_router_service.py`) alors que la doc
+   de la skill `claude-api` (grille mise en cache le 03/11/2026, page de tarifs **non relue** en ligne) donne une
+   lecture à 0,10 $ / M pour Sonnet 5.5, soit **0,05 ×** son prix d'entrée (2 $ / M).
+   Le routeur **surestime** donc les lectures de cache de Sonnet 5.5 (et d'Opus 5.5, 0,20 $ sur 4 $). Écart ici :
+   ~0,02 $ sur le WBS. Lu, non corrigé (tarification hors périmètre ; à confirmer sur la grille avant d'y toucher).
+4. **Qualité** : un seul rejeu ; 337 tâches contre 350 / 356 (tâches de lots 207 contre 222 / 211). Rien ne montre
+   un effet de l'ordre des consignes, rien ne l'exclut non plus.
+5. **Spark** : comportement du nouveau prompt et du cache de préfixe vLLM non mesurés (aucun rejeu demandé ;
+   Sam doit y appliquer des mises à jour).
+6. **Section 3** : le défaut du §8.1 (contexte projet jamais injecté, donc ni contexte ni marqueur) reste ouvert ;
+   la section 3 part désormais sans amorce.
+7. **Base `dh_ui_parallele`** : le rejeu y a ajouté **16** `llm_interactions` et **16** `credit_transactions` sur
+   l'exécution 198 (après 20 h 22 UTC), **0** `agent_deliverables`, **0** `deliverable_items` (requête exécutée,
+   lecture seule).
+
+## S8. Ce qui n'a pas été fait, et pourquoi
+
+- **Aucun rejeu Spark** : non demandé (fiche §1.6).
+- **Aucun autre appel Anthropic** que le rejeu du WBS (ni préchauffage, ni comptage de jetons) : la taille de la
+  partie commune a été estimée depuis les jetons facturés, puis mesurée exactement par le rejeu (5 577).
+- **Gabarit YAML et `bloc_lot`** non modifiés (S2.1) ; **passes et compléments** non touchés (décision de Sam).
+- **Préchauffage `max_tokens: 0`** : écarté au profit du signal de flux (S2.3).
+- **Plafond par fournisseur** : non créé (fiche §1.4).
+- **Rapport Telegram** de `CLAUDE.md` : non envoyé (aucune publication vers l'extérieur pendant une mission
+  autonome sans accord ; rien ne le demandait dans la fiche).
+- **Fusion, publication** : rien poussé, rien fusionné.
+
+## S9. Commits de la suite
+
+```
+ecae56d  étape 1 : mesure de la partie commune des lots du WBS de 198
+01dcb87  étape 2 : référence des prompts des lots (avant modification) et tests (rouges)
+b437b74  lots du WBS avec partie commune en cache, amorce jusqu'au début de la réponse
+69cfd4a  mesure Anthropic : WBS de 198, plafond 10, 1 052 s, 5,36 $
+ca460b1  rapport (partiel)
+fb23d93  tests WBS : deux faux « par rang d'arrivée » fixés au plafond 1
+```
