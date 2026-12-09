@@ -54,10 +54,10 @@ class _FluxAnthropic:
     async def __aexit__(self, *a):
         return False
 
-    @property
-    def text_stream(self):
+    def __aiter__(self):
+        # 09/12 (suite parallélisme SDS) : le routeur lit les événements du flux, plus `text_stream`.
         async def _gen():
-            yield "ok"
+            yield SimpleNamespace(type="content_block_delta", delta=SimpleNamespace(type="text_delta", text="ok"))
         return _gen()
 
     async def get_final_message(self):

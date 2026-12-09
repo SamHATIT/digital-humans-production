@@ -1326,7 +1326,21 @@ class LLMRouterService:
             async with async_client.messages.stream(**_build_kwargs(messages)) as stream:
                 _hb_last = time.time()
                 _hb_chars = 0
-                async for _text in stream.text_stream:
+                _debut_signale = False
+                # Suite parallélisme SDS (09/12, soir) : on lit les événements du flux (et non plus
+                # `text_stream`, qui n'en est que le filtre ci-dessous) pour signaler le DÉBUT de la
+                # réponse au premier jeton produit (premier bloc de contenu, texte ou réflexion) :
+                # la partie commune marquée est alors en cache et lisible par les appels parallèles
+                # (doc Anthropic : « a cache entry only becomes available after the first response
+                # begins »). Une amorce en cours (parallele, amorce="debut") libère les autres tâches.
+                async for _evt in stream:
+                    if not _debut_signale and _evt.type in ("content_block_start", "content_block_delta"):
+                        _debut_signale = True
+                        from app.services import parallele
+                        parallele.signaler_debut_reponse()
+                    if _evt.type != "content_block_delta" or _evt.delta.type != "text_delta":
+                        continue
+                    _text = _evt.delta.text
                     _hb_chars += len(_text)
                     _hb_now = time.time()
                     if _hb_now - _hb_last >= 30:
@@ -1827,6 +1841,12 @@ class LLMRouterService:
         model_id = self._get_model_id(provider_str)
         if provider_name != "anthropic" and MARQUEUR_CACHE in (request.prompt or ""):
             request = dataclasses.replace(request, prompt=request.prompt.replace(MARQUEUR_CACHE, "\n"))
+        if provider_name != "anthropic" or MARQUEUR_CACHE not in (request.prompt or ""):
+            # Suite parallélisme SDS (09/12, soir) : aucune partie commune marquée n'atteint le
+            # fournisseur, il n'y a pas de cache à attendre : une amorce en cours libère les autres
+            # tâches tout de suite. Sinon (Anthropic avec marqueur), au premier jeton du flux.
+            from app.services import parallele
+            parallele.signaler_debut_reponse()
 
         if provider_name == "local":
             return await self._call_ollama(request, model_name)

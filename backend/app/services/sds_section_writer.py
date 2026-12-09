@@ -116,8 +116,9 @@ async def generate_uc_section_batched(
     section_system_prompt = get_section_system_prompt("Use Case Specifications")
 
     # Mission parallélisme SDS (09/12/2026) : les lots ne lisent rien les uns des autres (prompt
-    # = lot de UC + numéro) ; ils partent en parallèle sous DH_CONCURRENCE_SECTIONS, première
-    # requête seule (amorce), concaténation et progression dans l'ordre d'entrée. Tout échec
+    # = lot de UC + numéro) ; ils partent en parallèle sous DH_CONCURRENCE_SECTIONS, sans amorce
+    # (aucune partie commune marquée : rapport §8.1 ; décision de Sam, 09/12 au soir),
+    # concaténation et progression dans l'ordre d'entrée. Tout échec
     # était fatal (SDS non finalisé) : il arrête aussi les lots en attente. Plafond 1 = série.
     from app.services import parallele
 

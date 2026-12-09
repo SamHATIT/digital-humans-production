@@ -8,7 +8,7 @@ begins »). Sans partie commune marquée, pas d'amorce.
 - mécanisme (`parallele`) : `amorce="debut"` libère les autres tâches au signal de début
   (`signaler_debut_reponse`, émis par le routeur), ou à la fin de la première tâche si aucun signal
   n'arrive ; défaut : aucune amorce ; valeur inconnue refusée ;
-- routeur : signal au premier jeton produit du flux Anthropic quand une partie commune marquée part
+- routeur : signal au premier bloc de contenu produit du flux Anthropic quand une partie commune marquée part
   en cache ; signal AVANT l'appel quand aucune partie marquée n'atteint le fournisseur (marqueur
   absent, ou ôté hors Anthropic) : il n'y a alors rien à attendre ;
 - boucles : WBS avec amorce au début ; Olivia et section 3 sans amorce.
@@ -167,9 +167,9 @@ class _Flux:
         async def gen():
             self.journal.append("message_start")
             yield SimpleNamespace(type="message_start")
+            self.journal.append("premier_bloc")  # premier contenu produit : pré-remplissage fini
             yield SimpleNamespace(type="content_block_start", index=0,
                                   content_block=SimpleNamespace(type="text", text=""))
-            self.journal.append("premier_jeton")
             yield SimpleNamespace(type="content_block_delta", index=0,
                                   delta=SimpleNamespace(type="text_delta", text="{"))
             await asyncio.sleep(self.attente)
@@ -210,14 +210,15 @@ def _appeler(r, prompt, fournisseur, journal):
     return asyncio.run(corps())
 
 
-def test_routeur_anthropic_signale_au_premier_jeton_avant_la_fin_du_flux(monkeypatch):
+def test_routeur_anthropic_signale_au_premier_bloc_produit_avant_la_fin_du_flux(monkeypatch):
     from app.services.llm_router_service import MARQUEUR_CACHE
     journal = []
     r = _routeur(monkeypatch, journal)
     rep = _appeler(r, "commun" + MARQUEUR_CACHE + "lot", "anthropic/claude-opus", journal)
     assert rep.success, rep.error
     assert journal.count("SIGNAL") == 1
-    assert journal.index("premier_jeton") < journal.index("SIGNAL") < journal.index("fin_du_flux"), journal
+    assert journal.index("message_start") < journal.index("premier_bloc") < journal.index("SIGNAL") \
+        < journal.index("fin_du_flux"), journal
 
 
 def test_routeur_anthropic_sans_marqueur_libere_avant_l_appel(monkeypatch):

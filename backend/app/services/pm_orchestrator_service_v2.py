@@ -1048,7 +1048,8 @@ class PMOrchestratorServiceV2:
             
                 # Mission parallélisme SDS (09/12/2026) : un lot ne lit rien des autres (UC
                 # numérotés d'après l'id du BR) ; les lots partent en parallèle sous
-                # DH_CONCURRENCE_UC, le premier seul (amorce). La sauvegarde reste immédiate
+                # DH_CONCURRENCE_UC, sans amorce (aucune partie commune marquée pour le cache :
+                # décision de Sam, 09/12 au soir). La sauvegarde reste immédiate
                 # (database-first) et dans l'ordre des BR : chaque lot est enregistré dès que lui
                 # et les précédents sont revenus. Une exception (troncature, F1.1) était fatale :
                 # elle arrête les lots en attente, et rien n'est enregistré après elle. 1 = série.

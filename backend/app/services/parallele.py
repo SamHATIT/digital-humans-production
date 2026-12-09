@@ -8,9 +8,12 @@ Même règles que la phase 4 (F5 / CAL-10, F1.1) :
   `DH_CONCURRENCE_SECTIONS`, défaut 4). **1 redonne exactement la série** : les tâches sont
   appelées l'une après l'autre, dans le fil et le contexte de l'appelant, sans tâche asyncio ni
   fil supplémentaire. Valeur invalide : `ValueError`, jamais de repli (règle 6) ;
-- **amorce** : la première tâche tourne seule jusqu'au bout, puis les autres partent. Lancer N
-  appels d'un coup avec le même préfixe fait écrire (et payer) le cache N fois avant toute
-  lecture ; l'amorce l'écrit une fois (Anthropic comme vLLM) ;
+- **amorce** (facultative, `amorce="debut"`) : la première tâche part seule ; les autres partent
+  dès que sa réponse a **commencé** (`signaler_debut_reponse`, émis par le routeur), ou à sa fin
+  si aucun signal n'arrive. Lancer N appels d'un coup avec la même partie commune marquée pour le
+  cache la fait écrire N fois ; l'entrée de cache n'est lisible qu'une fois la première réponse
+  commencée (doc Anthropic, prompt caching). Décision de Sam (09/12, 18 h 20) : **sans partie
+  commune marquée, pas d'amorce** (défaut) ; avec, l'amorce n'attend que le début de la réponse ;
 - **ordre** : les résultats sont rendus dans l'ordre d'entrée, quel que soit l'ordre d'achèvement ;
 - **échec isolé et tracé** : l'exception d'une tâche est capturée, journalisée avec le nom de la
   tâche, et rendue dans son `Issue` ; les autres continuent ;
@@ -77,6 +80,30 @@ def verifier_plafonds() -> dict:
     return {phase: plafond(phase) for phase in VARIABLES_PLAFOND}
 
 
+#: Valeurs admises pour `amorce` (None : aucune amorce). Toute autre valeur est refusée (règle 6).
+AMORCES = (None, "debut")
+
+#: Suite du 09/12 au soir : rappel posé dans le contexte de la SEULE tâche d'amorce ; le routeur
+#: l'appelle (par `signaler_debut_reponse`) quand la réponse a commencé, ou quand aucune partie
+#: commune marquée n'atteint le fournisseur (rien à attendre). Appelable depuis n'importe quel fil.
+_LIBERER_AMORCE: contextvars.ContextVar[Optional[Callable[[], None]]] = contextvars.ContextVar(
+    "parallele_liberer_amorce", default=None)
+
+
+def signaler_debut_reponse() -> None:
+    """Appelé par le routeur : la réponse de l'appel en cours a commencé (premier jeton du flux),
+    ou l'appel ne porte aucune partie commune marquée pour le cache. Hors d'une tâche d'amorce :
+    sans effet. Idempotent."""
+    liberer = _LIBERER_AMORCE.get()
+    if liberer is not None:
+        liberer()
+
+
+def _verifier_amorce(amorce) -> None:
+    if amorce is not None and not (isinstance(amorce, str) and amorce in AMORCES):
+        raise ValueError(f"amorce={amorce!r} : valeurs admises {AMORCES} (None : aucune amorce)")
+
+
 class TacheNonLancee(RuntimeError):
     """Tâche en attente qui n'a pas démarré parce qu'une autre a arrêté la phase."""
 
@@ -121,6 +148,8 @@ class _Etat:
         self.arret: Optional[str] = None
         self.en_cours = 0
         self.concurrence_max = 0
+        self.amorce_s = 0.0
+        self.amorce_par = ""
         self.verrou = threading.Lock()
 
     def entrer(self) -> None:
@@ -155,9 +184,10 @@ class _Etat:
         return Issue(indice, nom, erreur=TacheNonLancee(f"{nom} non lancée : phase arrêtée par {self.arret}"),
                      lancee=False)
 
-    def bilan(self, n: int, plafond_: int, amorce: bool, debut: float) -> None:
+    def bilan(self, n: int, plafond_: int, amorce: Optional[str], debut: float) -> None:
         logger.info(f"[Parallèle:{self.nom}] {n} tâches, plafond {plafond_}"
-                    f"{', amorce' if amorce else ''}, concurrence max {self.concurrence_max}, "
+                    f"{f', amorce libérée après {self.amorce_s:.1f} s ({self.amorce_par})' if amorce else ''}"
+                    f", concurrence max {self.concurrence_max}, "
                     f"{time.monotonic() - debut:.1f} s{' — ARRÊTÉE' if self.arret else ''}")
 
 
@@ -178,7 +208,7 @@ async def executer(
     *,
     nom: str,
     noms: Optional[Sequence[str]] = None,
-    amorce: bool = True,
+    amorce: Optional[str] = None,
     arreter_sur: Optional[Tuple[Type[BaseException], ...]] = None,
     en_ordre: Optional[Callable[[Issue], None]] = None,
 ) -> List[Issue]:
@@ -186,6 +216,7 @@ async def executer(
     l'ordre d'entrée. L'annulation de l'appelant (`CancelledError`) n'est pas un échec de
     tâche : elle annule les tâches en cours et remonte."""
     _verifier_plafond(plafond_)
+    _verifier_amorce(amorce)
     etat = _Etat(nom, arreter_sur if arreter_sur is not None else _arret_par_defaut(), en_ordre)
     libelles = _noms(len(taches), noms)
     debut = time.monotonic()
@@ -213,28 +244,44 @@ async def executer(
     if plafond_ == 1:
         # Série stricte : rien n'est créé, l'appel est le même qu'une boucle `for`.
         issues = [await une(i) for i in range(len(taches))]
-        etat.bilan(len(taches), plafond_, False, debut)
+        etat.bilan(len(taches), plafond_, None, debut)
         return issues
 
-    issues: List[Issue] = []
-    depart = 0
-    if amorce and len(taches) > 1:
-        issues.append(await une(0))
-        depart = 1
+    amorcer = amorce is not None and len(taches) > 1
     semaphore = asyncio.Semaphore(plafond_)
 
     async def bornee(i: int) -> Issue:
         async with semaphore:
             return await une(i)
 
-    futurs = [asyncio.ensure_future(bornee(i)) for i in range(depart, len(taches))]
+    futurs: List[asyncio.Future] = []
+    attente: Optional[asyncio.Future] = None
     try:
-        issues.extend(await asyncio.gather(*futurs))
+        if amorcer:
+            boucle = asyncio.get_running_loop()
+            libere = asyncio.Event()
+
+            def liberer() -> None:  # appelable depuis un autre fil (complete_sync)
+                boucle.call_soon_threadsafe(libere.set)
+
+            async def premiere() -> Issue:
+                _LIBERER_AMORCE.set(liberer)  # contexte propre à cette tâche asyncio
+                return await bornee(0)
+
+            futurs.append(asyncio.ensure_future(premiere()))
+            attente = asyncio.ensure_future(libere.wait())
+            await asyncio.wait({futurs[0], attente}, return_when=asyncio.FIRST_COMPLETED)
+            attente.cancel()
+            etat.amorce_s = time.monotonic() - debut
+            etat.amorce_par = "début de réponse" if libere.is_set() else "fin de la tâche"
+            logger.info(f"[Parallèle:{nom}] amorce libérée après {etat.amorce_s:.1f} s ({etat.amorce_par})")
+        futurs += [asyncio.ensure_future(bornee(i)) for i in range(1 if amorcer else 0, len(taches))]
+        issues = list(await asyncio.gather(*futurs))
     except BaseException:
-        for f in futurs:
+        for f in futurs + ([attente] if attente is not None else []):
             f.cancel()
         raise
-    etat.bilan(len(taches), plafond_, amorce and depart == 1, debut)
+    etat.bilan(len(taches), plafond_, amorce if amorcer else None, debut)
     return issues
 
 
@@ -244,14 +291,16 @@ def executer_fils(
     *,
     nom: str,
     noms: Optional[Sequence[str]] = None,
-    amorce: bool = True,
+    amorce: Optional[str] = None,
     arreter_sur: Optional[Tuple[Type[BaseException], ...]] = None,
     en_ordre: Optional[Callable[[Issue], None]] = None,
 ) -> List[Issue]:
     """Même contrat que `executer`, pour des fonctions bloquantes : au plafond 1, appelées dans le
-    fil de l'appelant ; au-delà, l'amorce dans le fil de l'appelant puis un `ThreadPoolExecutor`
-    de `plafond_` fils, chaque tâche dans une copie du contexte de l'appelant."""
+    fil de l'appelant ; au-delà, un `ThreadPoolExecutor` de `plafond_` fils, chaque tâche dans une
+    copie du contexte de l'appelant (avec amorce : la première d'abord, les autres à son début de
+    réponse ou à sa fin)."""
     _verifier_plafond(plafond_)
+    _verifier_amorce(amorce)
     etat = _Etat(nom, arreter_sur if arreter_sur is not None else _arret_par_defaut(), en_ordre)
     libelles = _noms(len(taches), noms)
     debut = time.monotonic()
@@ -275,18 +324,32 @@ def executer_fils(
         for i in range(len(taches)):
             issues.append(une(i))
             etat.livrer(issues[-1])
-        etat.bilan(len(taches), plafond_, False, debut)
+        etat.bilan(len(taches), plafond_, None, debut)
         return issues
 
-    issues = []
-    depart = 0
-    if amorce and len(taches) > 1:
-        issues.append(une(0))
-        etat.livrer(issues[0])
-        depart = 1
+    amorcer = amorce is not None and len(taches) > 1
     with ThreadPoolExecutor(max_workers=plafond_, thread_name_prefix=f"parallele-{nom}") as pool:
-        futurs = [pool.submit(contextvars.copy_context().run, une, i) for i in range(depart, len(taches))]
+        futurs = []
         try:
+            if amorcer:
+                libere = threading.Event()
+                fini = threading.Event()
+
+                def premiere() -> Issue:
+                    _LIBERER_AMORCE.set(libere.set)  # dans la copie de contexte de cette tâche
+                    try:
+                        return une(0)
+                    finally:
+                        fini.set()
+
+                futurs.append(pool.submit(contextvars.copy_context().run, premiere))
+                while not (libere.wait(0.05) or fini.is_set()):
+                    pass
+                etat.amorce_s = time.monotonic() - debut
+                etat.amorce_par = "début de réponse" if libere.is_set() else "fin de la tâche"
+                logger.info(f"[Parallèle:{nom}] amorce libérée après {etat.amorce_s:.1f} s ({etat.amorce_par})")
+            futurs += [pool.submit(contextvars.copy_context().run, une, i)
+                       for i in range(1 if amorcer else 0, len(taches))]
             for f in as_completed(futurs):
                 etat.livrer(f.result())
         except BaseException:
@@ -294,6 +357,6 @@ def executer_fils(
             for f in futurs:
                 f.cancel()
             raise
-        issues.extend(f.result() for f in futurs)
-    etat.bilan(len(taches), plafond_, amorce and depart == 1, debut)
+        issues = [f.result() for f in futurs]
+    etat.bilan(len(taches), plafond_, amorce if amorcer else None, debut)
     return issues

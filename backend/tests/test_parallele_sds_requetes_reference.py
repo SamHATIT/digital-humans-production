@@ -141,9 +141,17 @@ def _wbs(monkeypatch):
     n_lots = sum(1 for l in wd.decouper(contenu(1222), contenu(1224)["gaps"]) if l["groupe"] != "transverse")
 
     def faux(prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
-        appels.append({"prompt": prompt, "system_prompt": system_prompt, "max_tokens": max_tokens,
-                       "temperature": temperature, "execution_id": execution_id, "tache": tache})
-        if wp.MARQUEUR_PASSE in prompt or wp.MARQUEUR_COMPLEMENT_TRANSVERSE in prompt:
+        passe = wp.MARQUEUR_PASSE in prompt or wp.MARQUEUR_COMPLEMENT_TRANSVERSE in prompt
+        # Suite du 09/12 au soir (décision de Sam) : le prompt d'un LOT a changé d'ordre (partie
+        # commune en tête, MARQUEUR_CACHE, partie du lot). Il est remis dans l'ordre d'avant avant
+        # empreinte : la référence reste comparée à l'octet (même contenu, aucune consigne
+        # ajoutée ni retirée ; détail et contrôle négatif : test_wbs_lots_partie_commune.py).
+        # Les passes, inchangées, sont comparées telles quelles.
+        from tests.test_wbs_lots_partie_commune import ordre_avant
+        appels.append({"prompt": prompt if passe else ordre_avant(prompt), "system_prompt": system_prompt,
+                       "max_tokens": max_tokens, "temperature": temperature, "execution_id": execution_id,
+                       "tache": tache})
+        if passe:
             from tests.test_wbs_passes import FauxLLMPasses
             return FauxLLMPasses()(prompt)
         # Numéro du lot lu dans la requête (jamais l'ordre d'arrivée) ; achèvement inversé.

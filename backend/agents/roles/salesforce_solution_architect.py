@@ -424,12 +424,67 @@ def _cumuler(cumul: dict, tokens_used, input_tokens, cost_usd, model_used, provi
     cumul["model"], cumul["provider"] = model_used, provider_used
 
 
-def get_wbs_prompt(gap_analysis: str, project_constraints: str = "", architecture_context: str = "") -> str:
-    return PROMPT_SERVICE.render("marcus_architect", "wbs", {
+def _variables_wbs(gap_analysis: str, project_constraints: str = "", architecture_context: str = "") -> dict:
+    return {
         "gap_analysis": gap_analysis,
         "project_constraints": project_constraints if project_constraints else "Standard Salesforce implementation timeline",
         "architecture_context": architecture_context if architecture_context else "No architecture provided — use gap descriptions for implementation details.",
-    })
+    }
+
+
+def get_wbs_prompt(gap_analysis: str, project_constraints: str = "", architecture_context: str = "") -> str:
+    return PROMPT_SERVICE.render("marcus_architect", "wbs",
+                                 _variables_wbs(gap_analysis, project_constraints, architecture_context))
+
+
+# Suite parallélisme SDS (09/12/2026, soir — décision de Sam) : blocs du gabarit `wbs`, pour mettre
+# en tête des prompts de LOT ce qui ne dépend pas du lot (partie commune mise en cache). Chaque bloc
+# s'ouvre sur un titre du gabarit ; mis bout à bout dans cet ordre, ils redonnent get_wbs_prompt à
+# l'octet (vérifié à chaque appel). Les passes et le WBS d'un seul tenant gardent get_wbs_prompt.
+_BLOCS_GABARIT_WBS = (
+    ("entete", None),
+    ("gaps", "## GAP ANALYSIS"),
+    ("architecture", "## ARCHITECTURE REFERENCE"),
+    ("contraintes", "## PROJECT CONSTRAINTS"),
+    ("format_regles", "## OUTPUT FORMAT"),
+    ("generer", "**Generate the WBS now"),
+)
+_SENTINELLES_WBS = {"gap_analysis": "\x00DH_GAPS\x00", "architecture_context": "\x00DH_ARCH\x00",
+                    "project_constraints": "\x00DH_CONTRAINTES\x00"}
+
+
+def blocs_gabarit_wbs(gap_analysis: str, project_constraints: str = "",
+                      architecture_context: str = "") -> Dict[str, str]:
+    """Le prompt `wbs` découpé en blocs nommés (voir _BLOCS_GABARIT_WBS), même contenu.
+
+    Le découpage se fait sur le GABARIT (variables remplacées par des sentinelles), jamais sur le
+    prompt rendu : un titre cité dans un écart ou dans l'architecture ne peut pas le fausser.
+    Gabarit dont un titre manque ou se répète, ou blocs qui ne redonnent pas get_wbs_prompt à
+    l'octet : ValueError (aucun prompt réordonné approximatif n'est envoyé, règle 6)."""
+    gabarit = PROMPT_SERVICE.render("marcus_architect", "wbs", _SENTINELLES_WBS)
+    bornes = []
+    for nom, titre in _BLOCS_GABARIT_WBS:
+        if titre is None:
+            bornes.append(0)
+            continue
+        if gabarit.count(titre) != 1:
+            raise ValueError(f"gabarit marcus_architect/wbs : titre {titre!r} absent ou répété")
+        bornes.append(gabarit.index(titre))
+    if bornes != sorted(bornes):
+        raise ValueError("gabarit marcus_architect/wbs : titres dans un ordre inattendu")
+    bornes.append(len(gabarit))
+    valeurs = _variables_wbs(gap_analysis, project_constraints, architecture_context)
+    blocs = {}
+    for (nom, _), a, b in zip(_BLOCS_GABARIT_WBS, bornes, bornes[1:]):
+        morceau = gabarit[a:b]
+        for var, sentinelle in _SENTINELLES_WBS.items():
+            if morceau.count(sentinelle) > 1:
+                raise ValueError(f"gabarit marcus_architect/wbs : ${var} répétée")
+            morceau = morceau.replace(sentinelle, valeurs[var])
+        blocs[nom] = morceau
+    if "".join(blocs.values()) != get_wbs_prompt(gap_analysis, project_constraints, architecture_context):
+        raise ValueError("gabarit marcus_architect/wbs : les blocs ne redonnent pas le prompt à l'octet")
+    return blocs
 
 
 # WBS en passes par destinataire (decision de Sam du 28/11/2026).
@@ -834,13 +889,21 @@ class SolutionArchitectAgent(BaseAgent):
         return content
 
     def _prompt_lot_wbs(self, lot: dict, constraints: str, conception: dict, bloc: str) -> str:
+        """Prompt d'un lot de conception (ou du complément). Suite parallélisme SDS (09/12, soir —
+        décision de Sam) : ce qui ne dépend pas du lot (entête, contraintes, format et règles,
+        consigne finale, index des composants) passe en tête, puis MARQUEUR_CACHE, puis ce qui est
+        propre au lot (écarts, contexte d'architecture, consigne du lot). Même contenu qu'avant,
+        ordre changé ; chaque partie garde l'ordre relatif d'avant. La partie commune est identique
+        à l'octet d'un lot à l'autre : écrite en cache par le premier lot, lue par les suivants."""
         compact = {"ensure_ascii": False, "separators": (",", ":")}
-        base = get_wbs_prompt(
+        b = blocs_gabarit_wbs(
             json.dumps({"gaps": lot["gaps"]}, **compact),
             constraints,
             architecture_context=json.dumps(lot["contexte"], **compact),
         )
-        return f"{base}\n\n{wbs_decoupe.bloc_index(conception)}\n\n{bloc}"
+        commun = (f"{b['entete']}{b['contraintes']}{b['format_regles']}{b['generer']}\n\n"
+                  f"{wbs_decoupe.bloc_index(conception)}\n\n")
+        return f"{commun}{MARQUEUR_CACHE}{b['gaps']}{b['architecture']}{bloc}"
 
     def _prompt_passe_wbs(self, transverse: Optional[dict], constraints: str, conception: dict,
                           commun: str, bloc: str) -> str:
@@ -880,7 +943,9 @@ class SolutionArchitectAgent(BaseAgent):
         # 1. Lots de conception, contrôle des 5 catégories.
         #    Mission parallélisme SDS (09/12/2026) : un lot ne lit rien des autres (ids locaux
         #    L<n>-xxx, renumérotés après coup par `assembler`) ; les lots partent en parallèle sous
-        #    DH_CONCURRENCE_WBS, le premier seul (amorce). Chaque lot a son cumul et ses reprises,
+        #    DH_CONCURRENCE_WBS. Suite du 09/12 au soir : leur partie commune est marquée pour le
+        #    cache (_prompt_lot_wbs) ; le premier part seul jusqu'au DÉBUT de sa réponse (amorce
+        #    « debut », signalée par le routeur), puis les autres. Chaque lot a son cumul et ses reprises,
         #    rejoués ensuite dans l'ordre des lots : métadonnées identiques à la série. Tout échec
         #    était fatal (WbsIncompletError) : il arrête aussi les lots en attente. 1 = série.
         parties, bilan_lots, reprises = [], [], []
@@ -898,7 +963,7 @@ class SolutionArchitectAgent(BaseAgent):
         issues = parallele.executer_fils(
             [_tache_lot(i, lot) for i, lot in enumerate(lots, 1)], parallele.plafond("wbs"),
             nom="wbs_lots", noms=[f"lot {i}/{len(lots)}" for i in range(1, len(lots) + 1)],
-            arreter_sur=(Exception,))
+            amorce="debut", arreter_sur=(Exception,))
         erreur = parallele.premiere_erreur(issues)
         if erreur is not None:
             raise erreur
