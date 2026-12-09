@@ -1,0 +1,12 @@
+# Suite du 09/12 au soir — suite complète avant / après (exécutée, une session pytest à la fois)
+## avant : worktree détaché propre de c615c38 (/tmp/psds2/ref)
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+2 failed, 2110 passed, 57 skipped, 7 xfailed in 2223.97s (0:37:03)
+## après : worktree de travail, 69cfd4a (code b437b74)
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_wbs_passes.py::test_lot_coupe_puis_reussi_une_reprise_comptee
+3 failed, 2146 passed, 57 skipped, 7 xfailed in 1778.25s (0:29:38)
+## test_wbs_passes.py::test_lot_coupe_puis_reussi_une_reprise_comptee relancé seul, 10 fois
+c615c38 : 9 passed, 1 failed ; après (b437b74) : 8 passed, 2 failed ; après correctif (plafond 1 dans le test) : 10/10 (2 tests)

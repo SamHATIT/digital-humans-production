@@ -532,6 +532,12 @@ def test_marcus_plafond_depasse_en_fin_arret_sans_complement(architecte, donnees
 # ── Complément reprise (décision de Sam, 07/12) : une reprise unique d'un appel coupé ──
 
 def test_lot_coupe_puis_reussi_une_reprise_comptee(architecte, donnees, monkeypatch):
+    # Le faux coupe l'appel selon son RANG d'arrivée (« le 2ᵉ appel ») : rang défini seulement en
+    # série. Au plafond > 1, le 2ᵉ appel est n'importe quel lot et la reprise peut arriver après un
+    # autre lot : test intermittent (mesuré le 09/12 : 1 échec sur 10 sur c615c38, 2 sur 10 après).
+    # La logique vérifiée (reprise d'un lot) ne dépend pas du parallélisme ; l'arrêt en parallèle est
+    # couvert par test_parallele_sds_boucles.py::test_wbs_lot_tronque_deux_fois_arrete_les_lots_en_attente.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     n_lots, n_passes = _passes_attendues(donnees)
     faux = FauxLLMPasses(tronquer_au={2})
     with troncature.registre() as reg:
@@ -556,6 +562,12 @@ def test_passe_coupee_puis_reussie(architecte, donnees, monkeypatch):
 
 def test_une_seule_reprise_par_appel_toutes_causes(architecte, donnees, monkeypatch):
     """Coupé puis illisible : la reprise unique est consommée, arrêt nommé."""
+    # Le faux coupe l'appel selon son RANG d'arrivée (« le 2ᵉ appel ») : rang défini seulement en
+    # série. Au plafond > 1, le 2ᵉ appel est n'importe quel lot et la reprise peut arriver après un
+    # autre lot : test intermittent (mesuré le 09/12 : 1 échec sur 10 sur c615c38, 2 sur 10 après).
+    # La logique vérifiée (reprise d'un lot) ne dépend pas du parallélisme ; l'arrêt en parallèle est
+    # couvert par test_parallele_sds_boucles.py::test_wbs_lot_tronque_deux_fois_arrete_les_lots_en_attente.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     n_lots, _ = _passes_attendues(donnees)
     faux = FauxLLMPasses(tronquer_au={2})
     orig = faux.__call__
