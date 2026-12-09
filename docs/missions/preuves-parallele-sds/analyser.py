@@ -62,5 +62,6 @@ for p in sys.argv[1:]:
         if v:
             cache = (f"préfixe vLLM : {int(v['vllm:prefix_cache_hits_total'])} jetons trouvés sur "
                      f"{int(v['vllm:prefix_cache_queries_total'])} demandés")
-    print(f"| {d['phase']} | {d['fournisseur']} | {d['plafond']} | {d['duree_murale_s']} | {len(li)} | {tin} | {tout} "
+    plafond = f"{d['plafond']}{' sans amorce' if d.get('sans_amorce') else ''}"
+    print(f"| {d['phase']} | {d['fournisseur']} | {plafond} | {d['duree_murale_s']} | {len(li)} | {tin} | {tout} "
           f"| {tout / d['duree_murale_s']:.1f} | {cout} | {cache} | {qualite(d)} |")

@@ -69,6 +69,15 @@ assert all(r.startswith(_attendu) for r in ROUTES.values()), f"route inattendue 
 if FOURNISSEUR == "anthropic":
     assert PHASE == "wbs", "Anthropic : seul le rejeu WBS est autorisé par la fiche"
 
+# REJEU_SANS_AMORCE=1 : variante de MESURE seulement (le code livré garde l'amorce, décision de Sam) —
+# quantifie ce que l'amorce coûte en durée quand aucun préfixe commun n'est mis en cache.
+SANS_AMORCE = os.environ.get("REJEU_SANS_AMORCE") == "1"
+if SANS_AMORCE:
+    import functools
+    from app.services import parallele as _p
+    _p.executer = functools.partial(_p.executer, amorce=False)
+    _p.executer_fils = functools.partial(_p.executer_fils, amorce=False)
+
 from sqlalchemy import text  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
 from app.models.project import Project  # noqa: E402
@@ -155,10 +164,10 @@ async def main():
     duree = time.time() - t0
     m1 = metriques_vllm()
     li, ct = lignes_depuis(db, debut_utc)
-    res = {"phase": PHASE, "plafond": PLAFOND, "fournisseur": FOURNISSEUR, "debut_utc": str(debut_utc),
+    res = {"phase": PHASE, "plafond": PLAFOND, "sans_amorce": SANS_AMORCE, "fournisseur": FOURNISSEUR, "debut_utc": str(debut_utc),
            "duree_murale_s": round(duree, 1), "vllm_delta": {k: m1[k] - m0[k] for k in m0},
            "llm_interactions": li, "credit_transactions": ct, "sortie": sortie}
-    chemin = os.path.join(ICI, f"mesure_{PHASE}_{FOURNISSEUR}_p{PLAFOND}.json")
+    chemin = os.path.join(ICI, f"mesure_{PHASE}_{FOURNISSEUR}_p{PLAFOND}{'_sans_amorce' if SANS_AMORCE else ''}.json")
     json.dump(res, open(chemin, "w"), ensure_ascii=False, indent=1, default=str)
     tin = sum(x["tokens_input"] or 0 for x in li)
     tout = sum(x["tokens_output"] or 0 for x in li)
