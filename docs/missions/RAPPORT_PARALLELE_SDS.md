@@ -230,3 +230,118 @@ contexte plein de 131 072). Requêtes courtes (400 jetons de sortie, réflexion 
 ```
 Les chiffres de la fiche (6,9 jetons/s sur un flux, 154 à 20 flux, août) ne s'appliquent pas au modèle servi
 aujourd'hui (mesure de référence refaite, règle 4).
+
+### 5.2 Tableau des mesures (exécutées, 09/12/2026, 15 h 07 → 19 h 30 UTC)
+
+Durée murale de la boucle mesurée (WBS Anthropic : WBS complet, lots **et** passes ; WBS Spark : lots de
+conception seuls, passes neutralisées en mémoire — voir §6). Coût Spark : nul (forfait). Débit agrégé = jetons de
+sortie / durée murale. Sortie brute de `python analyser.py mesure_*` :
+
+TABLEAU_MESURES
+
+Références séquentielles Anthropic de 198 (lecture seule de `dh_ui_db`, `PGOPTIONS=-c default_transaction_read_only=on`) :
+
+| boucle (198) | date | modèle | durée murale | appels | jetons entrée / sortie | coût |
+|---|---|---|---|---|---|---|
+| WBS complet (livrable 1252) | 07/12 15:59 → 16:47 | Sonnet 5.5 | **2 888 s** (lots 2 226 s, passes 661 s) | 17 (dont 1 reprise, lot 4) | lots 300 904 / 401 566 ; passes 22 881 / 113 120 | 5,98 $ (métadonnées) |
+| UC d'Olivia | 07/12 13:56 → 14:25 | Opus 5.5 | **1 750 s** (15 appels en série, 1 749 s cumulés) | 15 | 31 250 / 119 704 | — (non recalculé) |
+| Section 3 d'Emma | 07/12 17:28 → 17:45 | Opus 5.5 et Sonnet 5.5 | **1 031 s** (5 lots en série, 1 031 s cumulés) | 5 | 126 391 / 151 769 | — (non recalculé) |
+
+### 5.3 Lecture
+
+**Anthropic, WBS de 198 (Sonnet, plafond 4)** : WBS complet **1 435 s contre 2 888 s** (×2,0) ; lots de conception
+**848 s contre 2 226 s** (×2,6 ; la référence comptait une reprise de 104 s, le rejeu aucune) ; passes inchangées
+(585 s contre 661 s, en série dans les deux cas). Coût **5,58 $** contre 5,98 $ (écart dû à la reprise et à la
+variabilité des sorties : 479 549 jetons de sortie contre 514 686). Cache : identique à la série —
+0 lu / 0 écrit sur les 10 lots, 39 143 écrits une fois puis lus 5 fois sur les passes ; **l'amorce n'a rien
+apporté au cache des lots** (aucune partie commune marquée, §2), elle a coûté la durée du lot 1 seul : **348 s
+sur 848**. Qualité : mêmes 10 lots, contrôle de complétude et contrôle transverse vides, 0 complément,
+350 tâches contre 356, 58 phases contre 59, même répartition par destinataire à quelques tâches près
+(`comparaison_wbs_anthropic.txt`).
+
+**Spark (Inkling 2 Mini)** :
+- WBS, lots : 2 869 s → 1 736 s (×1,65) ; 125 / 120 tâches, 10 lots complets, 0 reprise. Amorce : 446 s.
+- Section 3 : 1 741 s → 899 s (×1,94) ; 95 UC sur 95 cités aux deux plafonds. Amorce : 323 s.
+- UC d'Olivia : 2 738 s → 1 350 s (×2,03) → 1 209 s au plafond 8 ; 79 / 78 / 81 UC, 15 lots sur 15. Amorce : 247 s.
+- Débit agrégé mesuré : 36-71 jetons/s en série, 76-114 au plafond 4, 84 au plafond 8 (Olivia). Le Spark sature
+  vite : du plafond 4 au plafond 8, Olivia ne gagne que 10 %.
+
+**Biais et limites des mesures Spark (à lire avec le tableau)** :
+- *Cache de préfixe vLLM chaud* : le second rejeu des mêmes prompts retrouve leurs préfixes en cache (section 3 au
+  plafond 4 après le plafond 1 : 99 328 jetons sur 99 550 ; WBS au plafond 1 après le plafond 4 : 219 648 sur
+  220 195 ; Olivia au plafond 8 après le plafond 1 : 28 928 sur 30 014). Le biais joue dans les deux sens (le
+  WBS favorise le plafond 1, la section 3 le plafond 4) et ne porte que sur le remplissage (les durées sont
+  dominées par la génération). Section 3 rejouée à froid au plafond 8, équivalent au plafond 4 avec 5 lots :
+  1 025 s contre 899 s — ordre de grandeur de ce biais et de la variabilité d'un rejeu.
+- *Un seul rejeu par point* (sauf la section 3 : deux points équivalents). Pas d'intervalle de confiance.
+- *Sorties non identiques* d'un rejeu à l'autre (température 0,3-0,4) : 70-81 k jetons de sortie pour la même
+  section 3. Les rapports de durée mélangent l'effet du parallélisme et cette variabilité.
+
+### 5.4 L'amorce, chiffrée
+
+AMORCE_MESURES
+
+## 6. Ce qui est parallélisé, ce qui ne l'est pas
+
+| Boucle | Statut | Pourquoi |
+|---|---|---|
+| Olivia, lots de BR (phase 2) | **parallèle** (`DH_CONCURRENCE_UC`) | aucune dépendance (§1.1) |
+| Marcus, lots de conception du WBS (3.5) | **parallèle** (`DH_CONCURRENCE_WBS`) | ids locaux renumérotés après coup (§1.2) |
+| Emma, sous-lots de la section 3 (5) | **parallèle** (`DH_CONCURRENCE_SECTIONS`) | aucune dépendance (§1.4) |
+| Marcus, passes par destinataire (3.5) | série | dépendance réelle : chaque passe reçoit les tâches des précédentes |
+| Marcus, compléments (lots et transverse) | série | lisent le WBS assemblé |
+| Phase 4 (experts) et lots d'Elena | déjà parallèles, mécanismes propres, **non migrés** | gain nul, risque non nul (§3) |
+| Ordre entre les phases, portes | inchangé | décision de Sam (§0 de la fiche) |
+
+Changement de comportement au plafond > 1, à connaître : quand une tâche échoue de façon fatale (troncature,
+lot illisible deux fois, lot de section en échec), les tâches **déjà parties** finissent et sont payées, puis
+leur résultat est jeté (au plus « plafond − 1 » appels) ; en série, elles n'auraient pas été appelées. Les
+tâches en attente, elles, ne partent pas (même règle que F1.1).
+
+## 7. Recommandation de plafonds par défaut
+
+**Anthropic : 4** pour les trois boucles. Mesuré sur le WBS (×2,6 sur les lots, coût inchangé, aucun 429, qualité
+équivalente). Non mesuré sur Olivia et la section 3 (la fiche n'autorise qu'un rejeu Anthropic) : la même valeur,
+par prudence ; Olivia (15 petits lots) pourrait monter plus haut, à mesurer avant.
+
+**Spark (Inkling 2 Mini) : 4.** Gains mesurés ×1,65 (WBS) à ×2,0 (Olivia). Au plafond 8, Olivia ne gagne plus que
+10 % (1 350 → 1 209 s) ; la section 3 n'a que 5 lots. Les prompts du WBS et de la section 3 font 15-45 k jetons, et
+vLLM annonce une concurrence KV d'environ 3 requêtes au contexte plein : au-delà de 4, peu à gagner et le Spark est
+partagé (atelier, palier Free). Un plafond par fournisseur n'existe pas aujourd'hui (le plafond est par phase) :
+s'il faut des valeurs différentes, c'est l'environnement de l'instance qui les porte.
+
+**L'amorce** : voir §5.4. Sur ces trois boucles, aucun préfixe commun n'est mis en cache (§2) ; l'amorce y coûte
+la durée d'un appel complet sans rien économiser. Proposition à Sam (décision non prise ici, la règle du 09/12 est
+appliquée telle quelle) : réserver l'amorce aux boucles dont les appels partagent une partie commune marquée
+(`MARQUEUR_CACHE`, système long mis en cache). La section 3 en deviendrait une si le défaut du §8.1 était corrigé.
+
+## 8. Ce qui reste ouvert
+
+1. **Section 3 : le contexte projet n'atteint jamais le prompt** (défaut préexistant). Constaté (requête exécutée,
+   lecture seule de `dh_ui_db`) : les 5 prompts `sds_uc_batch_*` de 198 commencent par « Generate Use Case
+   Specifications for batch k/5 », sans `PROJECT CONTEXT` ni `<<<DH_CACHE_BREAK>>>`. Cause (lue) : l'orchestrateur passe
+   `project_context={"name", "description", …}`, la fonction lit `project_context["project"]` et
+   `["business_requirements"]` : `context_block` est vide, donc ni contexte ni `MARQUEUR_CACHE`. Le corriger change
+   les requêtes et la politique de cache : non fait, décision de Sam.
+2. **Trois mécanismes de parallélisme coexistent** (phase 4, Elena, `parallele.py`). Converger plus tard, si utile.
+3. **Effet sur l'instance du studio après fusion** : le défaut 4 s'applique tout de suite, au Spark comme à l'API.
+   `DH_CONCURRENCE_UC=1`, `DH_CONCURRENCE_WBS=1`, `DH_CONCURRENCE_SECTIONS=1` rendent la série à l'identique.
+4. **Progression affichée d'Olivia** : au plafond > 1, plusieurs « Processing BR-… (batch k/n) » se succèdent au
+   départ des lots, et le pourcentage suit les départs, pas les fins. Cosmétique, non traité.
+5. **Mesures** : un rejeu par point, sorties non déterministes, cache vLLM chaud entre rejeux (§5.3).
+6. **Base `dh_ui_parallele`** laissée en place (fiche §3). Les rejeux y ont ajouté des lignes `llm_interactions` et
+   `credit_transactions` sur l'exécution 198 (horodatées du 09/12 après 15 h 00 UTC), aucun livrable, aucun
+   checkpoint.
+
+## 9. Ce qui n'a pas été fait, et pourquoi
+
+- **Rejeux Anthropic d'Olivia et de la section 3** : la fiche n'autorise qu'un rejeu Anthropic (le WBS).
+- **WBS complet sur le Spark** : passes neutralisées en mémoire. Elles sont inchangées et en série aux deux
+  plafonds ; les faire tourner aurait ajouté la même durée aux deux mesures, et leur plafond de sortie (40 000)
+  comme celui des lots (128 000 en configuration, 64 000 forcé en mémoire) dépendent d'un routage par tâche
+  écrit pour Sonnet (contexte d'Inkling : 131 072).
+- **Plafond 8 sur le WBS et la section 3 au Spark** : 5 lots pour la section 3 (8 ≡ 4) ; WBS non fait par
+  manque d'intérêt attendu (concurrence KV ~3 au contexte plein) et de temps.
+- **Migration de la phase 4 et d'Elena** sur le mécanisme commun : non faite (§3).
+- **Politique de cache** : inchangée (§2), comme demandé.
+- **Fusion, publication** : rien poussé, rien fusionné (`ui/interface-adaptative` intacte).
