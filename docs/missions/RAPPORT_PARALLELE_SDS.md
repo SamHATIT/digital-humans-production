@@ -94,3 +94,104 @@ puis relu par les 5 passes suivantes ; idem 31 894 sur Haiku). Aucun cache sur l
 La politique de cache **n'est pas modifiée**. L'amorce (décision de Sam) est néanmoins implémentée dans le
 mécanisme commun : sur Anthropic elle ne change rien au cache de ces trois boucles aujourd'hui (elle coûte
 un appel de latence) ; sur vLLM, le cache de préfixe automatique peut en profiter (mesuré en §5).
+
+## 3. Mécanisme commun (étape 2) — `backend/app/services/parallele.py`
+
+Deux exécuteurs au même contrat : `executer` (coroutines, boucle de l'orchestrateur : Olivia, section 3)
+et `executer_fils` (fonctions bloquantes : le WBS tourne déjà dans un fil, `asyncio.to_thread`).
+- **Plafond par phase** : `plafond("uc"|"wbs"|"sections")` lit `DH_CONCURRENCE_UC`, `DH_CONCURRENCE_WBS`,
+  `DH_CONCURRENCE_SECTIONS`, défaut 4. Valeur non entière ou < 1 : `ValueError` nommant la variable.
+  `verifier_plafonds()` est appelée **au démarrage du worker** (`app/workers/worker.py`, `startup`) et **en tête
+  de `execute_workflow`** (avant tout agent ; l'exécution passe en échec avec le message).
+- **Plafond 1 = la série d'avant** : tâches appelées l'une après l'autre dans le fil et le contexte de
+  l'appelant, sans tâche asyncio ni fil créés.
+- **Amorce** : au-delà de 1, la tâche 1 tourne seule jusqu'au bout, puis les autres partent sous le plafond.
+- **Ordre** : une `Issue` par tâche, dans l'ordre d'entrée. Un consommateur facultatif `en_ordre` reçoit chaque
+  issue dans l'ordre d'entrée dès qu'elle et ses précédentes sont connues, toujours dans le fil de l'appelant :
+  Olivia y garde sa **sauvegarde immédiate en base** (database-first) dans l'ordre des BR.
+- **Échec isolé et tracé** : exception capturée, journalisée (`[Parallèle:<phase>] tâche k (nom) en échec après
+  x s : …`), rendue dans l'issue ; les autres continuent.
+- **Arrêt** : une exception de `arreter_sur` (défaut : `SortieTronqueeError`, F1.1) empêche toute tâche en
+  attente de démarrer (`TacheNonLancee`) ; les tâches déjà parties finissent. Les trois boucles passent
+  `arreter_sur=(Exception,)` : dans le code d'avant, toute exception y était fatale (WBS : `WbsIncompletError` ;
+  section 3 : « SDS non finalisé » ; Olivia : seule la troncature remontait en exception — un lot en échec
+  ordinaire rend `success: False` et reste, comme avant, un avertissement sans arrêt).
+- Contexte : `executer_fils` exécute chaque tâche dans une copie du contexte de l'appelant (propriétaire des
+  crédits, registre de troncatures F1.1, jeton d'annulation Vauclerc C) ; test : une coupure signalée dans un
+  fil remonte au registre de l'appelant.
+
+**Branchement** (commit `e59a8af`) :
+- Olivia : `pm_orchestrator_service_v2.py`, phase 2 ; progression posée au départ de chaque lot (comme avant),
+  sauvegarde par `en_ordre`, rien n'est enregistré après la première exception (comme en série).
+- WBS : `salesforce_solution_architect.py`, lots de conception ; chaque lot a son cumul (`{"appels": []}`) et ses
+  reprises, rejoués ensuite dans l'ordre des lots (`_cumuler`) : jetons, coût (somme flottante dans le même
+  ordre), modèle et `reprises` identiques à la série. Passes par destinataire et compléments : inchangés.
+- Section 3 : `sds_section_writer.py` ; le prompt est construit à l'identique (le corps de boucle est devenu une
+  coroutine) ; concaténation et progression dans l'ordre ; rien n'est livré après le premier lot en échec.
+
+**Phase 4 (experts) et lots d'Elena : non migrés.** Ils sont déjà parallèles, chacun avec son mécanisme testé
+(`concurrence_experts`, `elena_decoupe.concurrence_lots`), et leurs règles diffèrent (les experts : échec non
+fatal ; Elena : socle puis lots, premier échec fatal). Les migrer n'apporterait aucun gain mesurable et
+changerait du code testé en production de studio : écarté (« si c'est sans risque ; sinon laisse-la »).
+
+## 4. Tests (étape 4)
+
+### 4.1 Référence à l'octet, capturée avant toute modification
+`backend/tests/test_parallele_sds_requetes_reference.py`, référence `tests/fixtures/parallele_sds_reference_requetes.json`,
+commit `65adaf6` (code applicatif identique à `27cdc78`). Exécute la **phase 2 réelle** (`execute_workflow`, reprise
+`phase2`, 7 BR → 4 lots dont un d'un seul BR), le **WBS réel** de Marcus sur la fixture 196 (16 appels : 9 lots +
+7 passes) et la **section 3 réelle** (45 UC → 3 lots, avec le contexte que passe l'orchestrateur et avec un
+contexte `project`, qui active `MARQUEUR_CACHE`). Les faux répondent selon la requête seule et inversent l'ordre
+d'achèvement. Empreinte SHA-256 de chaque requête (`_run_agent` d'Olivia ; `_call_llm` de Marcus : prompt,
+système, plafond, température, tâche ; kwargs de `generate_llm_response_async`) et de la sortie (UC en base dans
+l'ordre des id ; WBS assemblé et métadonnées ; section et progression).
+```
+# sur 6b098e7, git diff app/ agents/ vide
+PARALLELE_ECRIRE_REFERENCE=1 pytest tests/test_parallele_sds_requetes_reference.py -> 2 skipped (référence écrite)
+pytest tests/test_parallele_sds_requetes_reference.py -> 2 passed      (relancé : stable)
+# après branchement (e59a8af)
+pytest tests/test_parallele_sds_requetes_reference.py -> 2 passed
+  [1] plafond 1 : listes de requêtes identiques, dans l'ordre ; sorties identiques
+  [4] plafond 4 : mêmes multiensembles de requêtes ; sorties identiques
+```
+
+### 4.2 Mécanisme — `tests/test_parallele_mecanisme.py` (57 tests, 2 exécuteurs)
+Plafond respecté **et atteint** (concurrence mesurée = 4), amorce terminée avant tout autre départ, ordre des
+résultats = ordre d'entrée alors que les tâches finissent dans l'ordre inverse (vérifié dans le test), échec
+isolé et journalisé, troncature qui empêche les tâches en attente de partir (y compris sur l'amorce),
+`arreter_sur`, plafond 1 dans le fil de l'appelant, contexte copié, troncature remontée au registre de
+l'appelant, plafonds invalides (`0`, `-1`, `deux`, `1.5`, ` 4x`) refusés pour chaque variable, consommateur
+`en_ordre` (ordre, au fil de l'eau, fil de l'appelant), annulation de l'appelant.
+Écrits **après** le module (pas de rouge propre à ce fichier) ; le **contrôle négatif** a été exécuté :
+exécuteurs forcés au plafond 1 (modification locale, annulée) →
+```
+FAILED test_plafond_respecte_et_atteint[async|fils]
+FAILED test_sans_amorce_les_premieres_partent_ensemble[async|fils]
+FAILED test_ordre_des_resultats_egal_ordre_d_entree[async|fils]
+14 failed, 35 passed   (les 8 autres échecs : test du refus du plafond invalide, neutralisé par la modification)
+```
+
+### 4.3 Boucles branchées — `tests/test_parallele_sds_boucles.py` (rouge d'abord)
+Concurrence maximale mesurée dans les faux, amorce, ordre en base, troncature, plafond invalide refusé par
+`execute_workflow` (aucun agent lancé) et par le démarrage du worker ; passes du WBS restées en série (mesuré).
+```
+# appelants non modifiés (10c9fe4)
+FAILED test_olivia_plafond_4_concurrence_et_amorce          (concurrence maximale mesurée 1)
+FAILED test_plafond_invalide_arrete_l_execution_avant_tout_agent
+FAILED test_plafond_invalide_arrete_le_worker_au_demarrage
+FAILED test_wbs_plafond_4_lots_paralleles_passes_en_serie
+FAILED test_section3_plafond_4_concurrence_amorce_ordre
+5 failed, 6 passed     (les 6 verts : séries et troncatures, déjà vraies en série)
+# après branchement (e59a8af)
+11 passed
+```
+
+### 4.4 Tests existants modifiés
+`test_f1_1a_wbs_decoupe.py::test_wbs_s_arrete_au_premier_lot_tronque_deux_fois` et
+`test_g2_wbs_lot_illisible.py::{test_lot_illisible_redemande_une_fois_avec_la_cause, test_second_echec_arret_nomme_sans_appeler_la_suite}`
+échouaient au plafond 4 par défaut : leur faux décide de la réponse selon le **rang d'arrivée** de l'appel
+(« le 2ᵉ appel est illisible »), rang qui n'est défini qu'en série. Ils sont fixés au plafond 1
+(`monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")`, commentaire à l'appui) : la logique qu'ils vérifient (reprise
+d'un lot, arrêt au second échec) n'a pas changé ; l'arrêt en parallèle est couvert par
+`test_wbs_lot_tronque_deux_fois_arrete_les_lots_en_attente`. Les autres tests du WBS (lots complets, oubli
+complété, passes, `MARQUEUR_CACHE`) tournent au plafond 4 par défaut et passent.
