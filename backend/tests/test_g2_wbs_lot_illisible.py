@@ -46,6 +46,9 @@ def _lancer(architecte, donnees, faux, monkeypatch):
 
 
 def test_lot_illisible_redemande_une_fois_avec_la_cause(architecte, donnees, monkeypatch):
+    # Mission parallélisme SDS (09/12) : ce faux numérote les appels par ordre d'arrivée, défini
+    # en série seulement ; l'arrêt en parallèle est porté par tests/test_parallele_sds_boucles.py.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     faux = FauxLLMIllisible(illisibles={2})
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert res["success"], res.get("error")
@@ -60,6 +63,9 @@ def test_lot_illisible_redemande_une_fois_avec_la_cause(architecte, donnees, mon
 
 
 def test_second_echec_arret_nomme_sans_appeler_la_suite(architecte, donnees, monkeypatch):
+    # Mission parallélisme SDS (09/12) : ce faux numérote les appels par ordre d'arrivée, défini
+    # en série seulement ; l'arrêt en parallèle est porté par tests/test_parallele_sds_boucles.py.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     faux = FauxLLMIllisible(illisibles={2, 3})
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert not res["success"]

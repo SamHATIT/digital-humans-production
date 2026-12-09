@@ -253,6 +253,10 @@ async def startup(ctx: dict):
     2. **Le nettoyage global des RUNNING.** Voir
        `_reconcilier_executions_actives`.
     """
+    # Mission parallelisme SDS (09/12/2026) : un plafond de concurrence invalide
+    # (DH_CONCURRENCE_UC / _WBS / _SECTIONS) arrete le worker au demarrage (regle 6).
+    from app.services import parallele
+    logger.info(f"[Startup] Plafonds de concurrence du SDS : {parallele.verifier_plafonds()}")
     # Mission coffre (04/12/2026) : meme verification que le backend ; une
     # valeur refusee arrete le worker. Index construit hors de la boucle.
     from app.services import coffre_service

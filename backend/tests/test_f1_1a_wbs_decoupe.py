@@ -224,6 +224,9 @@ def test_wbs_encore_incomplet_apres_complement_echoue(architecte, donnees, monke
 def test_wbs_s_arrete_au_premier_lot_tronque_deux_fois(architecte, donnees, monkeypatch):
     """Décision de Sam du 07/12 (complément reprise) : un lot coupé est rejoué UNE fois ; coupé
     deux fois, le WBS s'arrête sans appeler la suite. Avant : arrêt dès la première coupure."""
+    # Mission parallélisme SDS (09/12) : ce faux numérote les appels par ordre d'arrivée, défini
+    # en série seulement ; l'arrêt en parallèle est porté par tests/test_parallele_sds_boucles.py.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     faux = FauxLLM(tronquer_au={2, 3})
     monkeypatch.setattr(architecte, "_call_llm", faux)
     with troncature.registre() as reg:

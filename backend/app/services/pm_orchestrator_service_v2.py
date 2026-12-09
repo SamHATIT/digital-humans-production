@@ -64,6 +64,7 @@ from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
 from app.services import troncature
 from app.services import annulation  # Correctifs Vauclerc — lot C
+from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
@@ -774,6 +775,10 @@ class PMOrchestratorServiceV2:
             # que le job attendait en file ne doit pas se payer une phase 1.
             self._point_d_arret(execution, "le demarrage du workflow")
 
+            # Mission parallélisme SDS (09/12/2026) : un plafond de concurrence invalide arrête
+            # l'exécution ici, avant tout appel d'agent (règle 6), et non au milieu d'une phase.
+            parallele.verifier_plafonds()
+
             # B1 : tous les appels LLM de ce run sont factures au proprietaire
             # de l'execution. Couvre aussi les appels qui ne portent pas
             # d'execution_id (sds_section_writer en phase 4).
@@ -1041,43 +1046,59 @@ class PMOrchestratorServiceV2:
                 total_batches = (len(business_requirements) + BATCH_SIZE - 1) // BATCH_SIZE
                 logger.info(f"[Phase 2] Processing {len(business_requirements)} BRs in {total_batches} batches of {BATCH_SIZE}")
             
-                batch_idx = 0
-                for i in range(0, len(business_requirements), BATCH_SIZE):
-                    batch_brs = business_requirements[i:i + BATCH_SIZE]
-                    br_ids = [br.get("id", f"BR-{i+j+1:03d}") for j, br in enumerate(batch_brs)]
-                    progress = 18 + ((batch_idx + 1) / total_batches) * 27  # 18-45%
-                
-                    self._update_progress(execution, "ba", "running", int(progress), 
-                                          f"Processing {', '.join(br_ids)} (batch {batch_idx+1}/{total_batches})...")
-                
-                    # Send batch or single BR based on count
-                    if len(batch_brs) > 1:
-                        input_data = {"business_requirements": batch_brs}
-                    else:
-                        input_data = {"business_requirement": batch_brs[0]}
-                
-                    uc_result = await self._run_agent(
-                        agent_id="ba",
-                        input_data=input_data,
-                        execution_id=execution_id,
-                        project_id=project_id
-                    )
-                
+                # Mission parallélisme SDS (09/12/2026) : un lot ne lit rien des autres (UC
+                # numérotés d'après l'id du BR) ; les lots partent en parallèle sous
+                # DH_CONCURRENCE_UC, le premier seul (amorce). La sauvegarde reste immédiate
+                # (database-first) et dans l'ordre des BR : chaque lot est enregistré dès que lui
+                # et les précédents sont revenus. Une exception (troncature, F1.1) était fatale :
+                # elle arrête les lots en attente, et rien n'est enregistré après elle. 1 = série.
+                lots_br = [(k, i, business_requirements[i:i + BATCH_SIZE])
+                           for k, i in enumerate(range(0, len(business_requirements), BATCH_SIZE))]
+
+                def _ids_lot(i: int, batch_brs: list) -> list:
+                    return [br.get("id", f"BR-{i+j+1:03d}") for j, br in enumerate(batch_brs)]
+
+                def _tache_uc(batch_idx: int, i: int, batch_brs: list):
+                    async def tache():
+                        br_ids = _ids_lot(i, batch_brs)
+                        progress = 18 + ((batch_idx + 1) / total_batches) * 27  # 18-45%
+
+                        self._update_progress(execution, "ba", "running", int(progress),
+                                              f"Processing {', '.join(br_ids)} (batch {batch_idx+1}/{total_batches})...")
+
+                        # Send batch or single BR based on count
+                        if len(batch_brs) > 1:
+                            input_data = {"business_requirements": batch_brs}
+                        else:
+                            input_data = {"business_requirement": batch_brs[0]}
+
+                        return await self._run_agent(
+                            agent_id="ba",
+                            input_data=input_data,
+                            execution_id=execution_id,
+                            project_id=project_id
+                        )
+                    return tache
+
+                uc_rompu = False
+
+                def _sauver_uc(issue) -> None:
+                    nonlocal ba_ucs_saved, ba_tokens_total, uc_rompu
+                    uc_rompu = uc_rompu or not issue.ok
+                    if uc_rompu:
+                        return
+                    _, i, batch_brs = lots_br[issue.indice]
+                    uc_result = issue.valeur
                     # For compatibility with existing code, use first BR's id
-                    batch_brs[0]
-                    br_id = br_ids[0]
-                    batch_idx += 1
-                
+                    br_id = _ids_lot(i, batch_brs)[0]
+
                     if uc_result.get("success"):
                         # Extract metadata
                         metadata = uc_result["output"].get("metadata", {})
                         tokens_used = metadata.get("tokens_used", 0)
                         model_used = metadata.get("model", "unknown")
                         exec_time = metadata.get("execution_time_seconds", 0)
-                    
-                        # F-081: Handle batch results - tokens are for the whole batch
-                        tokens_used // len(batch_brs) if len(batch_brs) > 1 else tokens_used
-                    
+
                         # SAVE IMMEDIATELY TO DATABASE (database-first)
                         saved = self._save_use_cases_from_result(
                             execution_id=execution_id,
@@ -1087,13 +1108,21 @@ class PMOrchestratorServiceV2:
                             model_used=model_used,
                             execution_time=exec_time
                         )
-                    
+
                         ba_ucs_saved += saved
                         ba_tokens_total += tokens_used
                         logger.info(f"[Phase 2] {br_id}: {saved} UCs saved to DB")
                     else:
                         logger.warning(f"[Phase 2] {br_id}: Failed - {uc_result.get('error')}")
-            
+
+                issues_uc = await parallele.executer(
+                    [_tache_uc(k, i, b) for k, i, b in lots_br], parallele.plafond("uc"), nom="uc",
+                    noms=[f"lot {k + 1}/{total_batches} ({', '.join(_ids_lot(i, b))})" for k, i, b in lots_br],
+                    arreter_sur=(Exception,), en_ordre=_sauver_uc)
+                erreur_uc = parallele.premiere_erreur(issues_uc)
+                if erreur_uc is not None:
+                    raise erreur_uc
+
                 # Get final stats from database
                 uc_stats = self._get_use_case_count(execution_id)
             

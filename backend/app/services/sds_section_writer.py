@@ -115,26 +115,51 @@ async def generate_uc_section_batched(
 
     section_system_prompt = get_section_system_prompt("Use Case Specifications")
 
-    for batch_idx in range(0, total_ucs, UC_BATCH_SIZE):
-        batch = all_ucs[batch_idx:batch_idx + UC_BATCH_SIZE]
-        batch_num = batch_idx // UC_BATCH_SIZE + 1
+    # Mission parallélisme SDS (09/12/2026) : les lots ne lisent rien les uns des autres (prompt
+    # = lot de UC + numéro) ; ils partent en parallèle sous DH_CONCURRENCE_SECTIONS, première
+    # requête seule (amorce), concaténation et progression dans l'ordre d'entrée. Tout échec
+    # était fatal (SDS non finalisé) : il arrête aussi les lots en attente. Plafond 1 = série.
+    from app.services import parallele
 
-        logger.info(
-            f"[P9] Section 3 batch {batch_num}/{total_batches}: "
-            f"UCs {batch_idx + 1}-{batch_idx + len(batch)}"
-        )
+    rompu = False  # après le premier lot en échec (dans l'ordre), plus rien n'est livré : en
+    #                série, les lots suivants n'auraient pas été appelés
 
-        if batch_num == 1:
-            header_instruction = "Include section header and introduction only in batch 1."
-        else:
-            header_instruction = (
-                "Continue directly with use case specifications, no section header. "
-                "Maintain consistent formatting and numbering with previous batches."
+    def _livrer(issue) -> None:
+        nonlocal total_tokens, rompu
+        rompu = rompu or not issue.ok
+        if rompu:
+            return
+        content, batch_tokens = issue.valeur
+        section_parts.append(content)
+        total_tokens += batch_tokens
+        # BUG-014: Report progress per batch
+        if progress_callback:
+            try:
+                progress_callback(len(section_parts), total_batches)
+            except Exception:
+                pass
+
+    def _lot(batch_idx: int):
+        async def lot():
+            batch = all_ucs[batch_idx:batch_idx + UC_BATCH_SIZE]
+            batch_num = batch_idx // UC_BATCH_SIZE + 1
+
+            logger.info(
+                f"[P9] Section 3 batch {batch_num}/{total_batches}: "
+                f"UCs {batch_idx + 1}-{batch_idx + len(batch)}"
             )
 
-        # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
-        prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
-        batch_prompt = f"""{context_block}{prefixe_cache}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
+            if batch_num == 1:
+                header_instruction = "Include section header and introduction only in batch 1."
+            else:
+                header_instruction = (
+                    "Continue directly with use case specifications, no section header. "
+                    "Maintain consistent formatting and numbering with previous batches."
+                )
+
+            # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
+            prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
+            batch_prompt = f"""{context_block}{prefixe_cache}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
 {f"Project: {project_name}" if project_name else ""}
 
 This batch covers Use Cases {batch_idx + 1} to {batch_idx + len(batch)} out of {total_ucs} total.
@@ -154,75 +179,78 @@ For each Use Case, provide:
 Use Cases for this batch:
 {json.dumps(batch, indent=2, ensure_ascii=False)}
 """
-        try:
-            debut = time.time()
-            # F1.6 (05/12/2026) : execution_id transmis — l'appel de 17:47 (exécution 196)
-            # partait sans, absent du journal de l'exécution et privé de son palier.
-            response = await generate_llm_response_async(
-                prompt=batch_prompt,
-                agent_type="research",
-                system_prompt=section_system_prompt,
-                # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 32 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
-                max_tokens=MAX_TOKENS_LOT_UC,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
-                execution_id=execution_id,
-            )
-            if log_llm_interaction is not None:
-                log_llm_interaction(
-                    agent_id="emma",
+            try:
+                debut = time.time()
+                # F1.6 (05/12/2026) : execution_id transmis — l'appel de 17:47 (exécution 196)
+                # partait sans, absent du journal de l'exécution et privé de son palier.
+                response = await generate_llm_response_async(
                     prompt=batch_prompt,
-                    response=str(response.get("content") or ""),
+                    agent_type="research",
+                    system_prompt=section_system_prompt,
+                    # Atelier 28/11 (exec. 22-24, Sonnet 5.5) : reponses coupees a 32 000 (STREAM-001) ; Sonnet 5.5 accepte 128 000.
+                    max_tokens=MAX_TOKENS_LOT_UC,  # STREAM-001 : un seul appel streaming, plus de troncature/raccords
                     execution_id=execution_id,
-                    agent_mode=f"sds_uc_batch_{batch_num}",
-                    tokens_input=response.get("input_tokens"),
-                    tokens_output=response.get("output_tokens"),
-                    model=response.get("model"),
-                    provider=response.get("provider"),
-                    execution_time_seconds=round(time.time() - debut, 2),
-                    success=response.get("success") is not False,
-                    error_message=response.get("error"),
                 )
+                if log_llm_interaction is not None:
+                    log_llm_interaction(
+                        agent_id="emma",
+                        prompt=batch_prompt,
+                        response=str(response.get("content") or ""),
+                        execution_id=execution_id,
+                        agent_mode=f"sds_uc_batch_{batch_num}",
+                        tokens_input=response.get("input_tokens"),
+                        tokens_output=response.get("output_tokens"),
+                        model=response.get("model"),
+                        provider=response.get("provider"),
+                        execution_time_seconds=round(time.time() - debut, 2),
+                        success=response.get("success") is not False,
+                        error_message=response.get("error"),
+                    )
 
-            from app.services import troncature
-            if troncature.est_tronquee(response.get("stop_reason")):
-                info = {"agent_type": "research", "execution_id": execution_id,
-                        "model": response.get("model"), "max_tokens": MAX_TOKENS_LOT_UC,
-                        "tokens_out": response.get("output_tokens"),
-                        "stop_reason": response.get("stop_reason"),
-                        "lot": f"{batch_num}/{total_batches}"}
-                raise troncature.SortieTronqueeError(
-                    troncature.message_client("research_analyst", f"sds_uc_batch {batch_num}/{total_batches}", [info]),
-                    [info])
+                from app.services import troncature
+                if troncature.est_tronquee(response.get("stop_reason")):
+                    info = {"agent_type": "research", "execution_id": execution_id,
+                            "model": response.get("model"), "max_tokens": MAX_TOKENS_LOT_UC,
+                            "tokens_out": response.get("output_tokens"),
+                            "stop_reason": response.get("stop_reason"),
+                            "lot": f"{batch_num}/{total_batches}"}
+                    raise troncature.SortieTronqueeError(
+                        troncature.message_client("research_analyst", f"sds_uc_batch {batch_num}/{total_batches}", [info]),
+                        [info])
 
-            if response.get("success") is not False and response.get("content"):
-                content = response.get("content", "")
-                if isinstance(content, dict):
-                    content = content.get("text", content.get("document", str(content)))
-                section_parts.append(str(content))
-                batch_tokens = response.get("tokens_used", 0)
-                total_tokens += batch_tokens
-                logger.info(
-                    f"[P9] Section 3 batch {batch_num}/{total_batches}: "
-                    f"OK ({batch_tokens} tokens)"
+                if response.get("success") is not False and response.get("content"):
+                    content = response.get("content", "")
+                    if isinstance(content, dict):
+                        content = content.get("text", content.get("document", str(content)))
+                    batch_tokens = response.get("tokens_used", 0)
+                    logger.info(
+                        f"[P9] Section 3 batch {batch_num}/{total_batches}: "
+                        f"OK ({batch_tokens} tokens)"
+                    )
+                    return str(content), batch_tokens
+                else:
+                    # F1.1 / règle 6 : un lot perdu retirait ses UC de l'annexe A en silence
+                    # (« skipping batch »). C'est désormais une erreur qui nomme les UC perdues.
+                    error_msg = response.get("error", "Unknown error")
+                    raise RuntimeError(
+                        f"[P9] Section 3 lot {batch_num}/{total_batches} en échec ({error_msg}) : "
+                        f"UC {batch_idx + 1}-{batch_idx + len(batch)} non rédigées — SDS non finalisé"
+                    )
+            except Exception as e:
+                logger.error(
+                    f"[P9] Section 3 batch {batch_num}/{total_batches}: EXCEPTION — {e}"
                 )
-                # BUG-014: Report progress per batch
-                if progress_callback:
-                    try:
-                        progress_callback(batch_num, total_batches)
-                    except Exception:
-                        pass
-            else:
-                # F1.1 / règle 6 : un lot perdu retirait ses UC de l'annexe A en silence
-                # (« skipping batch »). C'est désormais une erreur qui nomme les UC perdues.
-                error_msg = response.get("error", "Unknown error")
-                raise RuntimeError(
-                    f"[P9] Section 3 lot {batch_num}/{total_batches} en échec ({error_msg}) : "
-                    f"UC {batch_idx + 1}-{batch_idx + len(batch)} non rédigées — SDS non finalisé"
-                )
-        except Exception as e:
-            logger.error(
-                f"[P9] Section 3 batch {batch_num}/{total_batches}: EXCEPTION — {e}"
-            )
-            raise
+                raise
+        return lot
+
+    departs = list(range(0, total_ucs, UC_BATCH_SIZE))
+    issues = await parallele.executer(
+        [_lot(b) for b in departs], parallele.plafond("sections"), nom="section3",
+        noms=[f"lot {b // UC_BATCH_SIZE + 1}/{total_batches}" for b in departs],
+        arreter_sur=(Exception,), en_ordre=_livrer)
+    erreur = parallele.premiere_erreur(issues)
+    if erreur is not None:
+        raise erreur
 
     section_content = "\n\n".join(section_parts)
 

@@ -5,6 +5,22 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-09 — Parallélisme à l'intérieur des phases du SDS
+
+Branche `perf/parallele-sds-20261209` (non fusionnée ; décision de Sam après vérification). Rapport :
+`docs/missions/RAPPORT_PARALLELE_SDS.md`.
+
+- **Mécanisme commun** `backend/app/services/parallele.py` : plafond par phase (`DH_CONCURRENCE_UC`,
+  `DH_CONCURRENCE_WBS`, `DH_CONCURRENCE_SECTIONS`, défaut 4 ; 1 = série à l'identique ; valeur invalide refusée au
+  démarrage du worker et en tête de `execute_workflow`), amorce (premier appel seul), résultats et sauvegardes dans
+  l'ordre d'entrée, échec tracé par tâche, arrêt des tâches en attente sur troncature ou échec fatal.
+- **Parallélisé** : lots de BR d'Olivia (phase 2), lots de conception du WBS (3.5), sous-lots de la section 3
+  d'Emma (5). **Restent en série** : passes par destinataire du WBS et compléments (dépendance réelle).
+- Preuve : requêtes identiques à l'octet au plafond 1, même ensemble au plafond 4, sortie identique
+  (`tests/test_parallele_sds_requetes_reference.py`, référence capturée avant modification).
+
+---
+
 ## 2026-12-08 — Compteur de crédits : le consommé, plus le restant
 
 Branche `ui/compteur-credits-consommes`. Preuves : `docs/missions/preuves-compteur-credits/`.

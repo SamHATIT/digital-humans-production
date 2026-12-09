@@ -30,6 +30,7 @@ from typing import Dict, Any, Optional
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
 from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
+from app.services import parallele  # Mission parallélisme SDS (09/12) — lots de conception en parallèle
 from app.services import entree_bornee  # Mission F1 — F1.2
 logger = logging.getLogger(__name__)
 
@@ -411,6 +412,18 @@ Use the EXACT object and component names from this design.
 # ============================================================================
 # PROMPT 4: WBS (GAP -> Tasks + Planning)
 # ============================================================================
+def _cumuler(cumul: dict, tokens_used, input_tokens, cost_usd, model_used, provider_used) -> None:
+    """Ajoute un appel du WBS au cumul. Un cumul de lot (`{"appels": []}`, mission parallélisme
+    SDS du 09/12) note l'appel pour qu'il soit rejoué dans l'ordre des lots sur le cumul global."""
+    if "appels" in cumul:
+        cumul["appels"].append((tokens_used, input_tokens, cost_usd, model_used, provider_used))
+        return
+    cumul["tokens_used"] += tokens_used or 0
+    cumul["input_tokens"] += input_tokens or 0
+    cumul["cost_usd"] += cost_usd or 0.0
+    cumul["model"], cumul["provider"] = model_used, provider_used
+
+
 def get_wbs_prompt(gap_analysis: str, project_constraints: str = "", architecture_context: str = "") -> str:
     return PROMPT_SERVICE.render("marcus_architect", "wbs", {
         "gap_analysis": gap_analysis,
@@ -817,10 +830,7 @@ class SolutionArchitectAgent(BaseAgent):
             input_tokens=input_tokens, tokens_used=tokens_used, model_used=model_used,
             provider_used=provider_used, execution_time=time.time() - debut,
         )
-        cumul["tokens_used"] += tokens_used or 0
-        cumul["input_tokens"] += input_tokens or 0
-        cumul["cost_usd"] += cost_usd or 0.0
-        cumul["model"], cumul["provider"] = model_used, provider_used
+        _cumuler(cumul, tokens_used, input_tokens, cost_usd, model_used, provider_used)
         return content
 
     def _prompt_lot_wbs(self, lot: dict, constraints: str, conception: dict, bloc: str) -> str:
@@ -867,12 +877,36 @@ class SolutionArchitectAgent(BaseAgent):
         logger.info(f"[F1.1a] WBS en {len(lots)} lots de conception + passes par destinataire ; "
                     f"éléments à couvrir : { {c: len(v) for c, v in inv.items()} }")
 
-        # 1. Lots de conception (inchangés), contrôle des 5 catégories.
+        # 1. Lots de conception, contrôle des 5 catégories.
+        #    Mission parallélisme SDS (09/12/2026) : un lot ne lit rien des autres (ids locaux
+        #    L<n>-xxx, renumérotés après coup par `assembler`) ; les lots partent en parallèle sous
+        #    DH_CONCURRENCE_WBS, le premier seul (amorce). Chaque lot a son cumul et ses reprises,
+        #    rejoués ensuite dans l'ordre des lots : métadonnées identiques à la série. Tout échec
+        #    était fatal (WbsIncompletError) : il arrête aussi les lots en attente. 1 = série.
         parties, bilan_lots, reprises = [], [], []
-        for i, lot in enumerate(lots, 1):
-            bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
-            partie = self._lot_wbs_lisible(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
-                                           execution_id, cumul, reprises, lot=True)
+
+        def _tache_lot(i: int, lot: dict):
+            def tache():
+                cumul_lot = {"appels": []}
+                reprises_lot: list = []
+                bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
+                partie = self._lot_wbs_lisible(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
+                                               execution_id, cumul_lot, reprises_lot, lot=True)
+                return partie, cumul_lot["appels"], reprises_lot
+            return tache
+
+        issues = parallele.executer_fils(
+            [_tache_lot(i, lot) for i, lot in enumerate(lots, 1)], parallele.plafond("wbs"),
+            nom="wbs_lots", noms=[f"lot {i}/{len(lots)}" for i in range(1, len(lots) + 1)],
+            arreter_sur=(Exception,))
+        erreur = parallele.premiere_erreur(issues)
+        if erreur is not None:
+            raise erreur
+        for (i, lot), issue in zip(enumerate(lots, 1), issues):
+            partie, appels, reprises_lot = issue.valeur
+            for appel in appels:
+                _cumuler(cumul, *appel)
+            reprises.extend(reprises_lot)
             parties.append(partie)
             bilan_lots.append({"lot": i, "titre": lot["titre"], "elements": len(lot["elements"]),
                                "gaps": len(lot["gaps"])})
