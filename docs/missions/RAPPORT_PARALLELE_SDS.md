@@ -4,7 +4,22 @@ Session Claude Code autonome, worktree `/root/workspace/wt-parallele-sds`, branc
 `perf/parallele-sds-20261209` (partie de `27cdc78`, fiche de mission). Rien n'est poussé ni fusionné.
 Convention : **exécuté** = commande lancée et sortie constatée ; **lu** = lecture de code, non exécutée.
 
-État : *en cours — mis à jour à chaque étape.*
+État : **terminé** le 09/12/2026 à ~19 h 40 UTC (résumé ci-dessous ; détail dans les sections).
+
+### Résumé
+- **Parallélisé** (mécanisme commun `backend/app/services/parallele.py`, plafond par phase, défaut 4, 1 = série
+  à l'identique, amorce, ordre conservé, arrêt sur troncature) : UC d'Olivia (phase 2), lots de conception du WBS
+  (3.5), sous-lots de la section 3 d'Emma (5). **Restent en série** : passes par destinataire et compléments du WBS
+  (dépendance réelle). Phase 4 et Elena : déjà parallèles, non migrées.
+- **Preuves** : requêtes identiques à l'octet au plafond 1 et même ensemble au plafond 4, sorties identiques
+  (référence capturée avant modification) ; tests de concurrence rouges avant, verts après, avec contrôle négatif ;
+  suite complète : 3 échecs avant comme après (2 039 → 2 109 passés, +70 nouveaux tests), aucun nouveau attribuable.
+- **Mesures** (198) : WBS Anthropic (Sonnet) **1 435 s contre 2 888 s**, 5,58 $ contre 5,98 $, qualité équivalente.
+  Spark : WBS lots ×1,65, section 3 ×1,94, UC d'Olivia ×2,03 au plafond 4 ; plafond 8 : +10 % seulement.
+- **Cache** : aucune des trois boucles ne porte de partie commune mise en cache (mesuré) ; politique inchangée.
+  L'amorce n'y rapporte rien et coûte jusqu'à ~11 % (WBS Spark) : proposition à Sam en §7.
+- **Recommandation** : 4 sur Anthropic et sur le Spark. **Ouvert** : contexte projet jamais injecté dans la section 3
+  (défaut préexistant, §8.1).
 
 ## 1. Dépendances réelles entre tours de boucle (étape 1, règle 5)
 
@@ -231,13 +246,25 @@ contexte plein de 131 072). Requêtes courtes (400 jetons de sortie, réflexion 
 Les chiffres de la fiche (6,9 jetons/s sur un flux, 154 à 20 flux, août) ne s'appliquent pas au modèle servi
 aujourd'hui (mesure de référence refaite, règle 4).
 
-### 5.2 Tableau des mesures (exécutées, 09/12/2026, 15 h 07 → 19 h 30 UTC)
+### 5.2 Tableau des mesures (exécutées, 09/12/2026, 15 h 07 → 19 h 35 UTC)
 
 Durée murale de la boucle mesurée (WBS Anthropic : WBS complet, lots **et** passes ; WBS Spark : lots de
 conception seuls, passes neutralisées en mémoire — voir §6). Coût Spark : nul (forfait). Débit agrégé = jetons de
 sortie / durée murale. Sortie brute de `python analyser.py mesure_*` :
 
-TABLEAU_MESURES
+| phase | fournisseur | plafond | durée murale (s) | appels | jetons entrée | jetons sortie | débit agrégé (j/s) | coût ($) | cache lu / écrit | qualité |
+|---|---|---|---|---|---|---|---|---|---|---|
+| wbs | anthropic | 4 | 1435.7 | 16 | 292554 | 479549 | 334.0 | 5.58 (contrôle 5.52) | 195715 / 39143 | 10 lots, 350 tâches, reprises 0, compléments 0, manquants {} |
+| wbs | spark | 1 | 2869.2 | 10 | 220195 | 204829 | 71.4 | 0 (local) | préfixe vLLM : 219648 jetons trouvés sur 220195 demandés | 10 lots, 125 tâches, reprises 0, compléments 0, manquants {} |
+| wbs | spark | 4 | 1735.7 | 10 | 220195 | 196951 | 113.5 | 0 (local) | préfixe vLLM : 1024 jetons trouvés sur 220195 demandés | 10 lots, 120 tâches, reprises 0, compléments 0, manquants {} |
+| wbs | spark | 4 sans amorce | 1543.1 | 10 | 220195 | 193903 | 125.7 | 0 (local) | préfixe vLLM : 1152 jetons trouvés sur 220195 demandés | 10 lots, 121 tâches, reprises 0, compléments 0, manquants {} |
+| sections | spark | 1 | 1740.7 | 5 | 99550 | 80727 | 46.4 | 0 (local) | préfixe vLLM : 768 jetons trouvés sur 99550 demandés | 5 lots, 264047 caractères, 95 UC distincts cités sur 95 |
+| sections | spark | 4 | 898.5 | 5 | 99550 | 70356 | 78.3 | 0 (local) | préfixe vLLM : 99328 jetons trouvés sur 99550 demandés | 5 lots, 226285 caractères, 95 UC distincts cités sur 95 |
+| sections | spark | 8 | 1024.6 | 5 | 99550 | 71779 | 70.1 | 0 (local) | préfixe vLLM : 768 jetons trouvés sur 99550 demandés | 5 lots, 235456 caractères, 95 UC distincts cités sur 95 |
+| sections | spark | 4 sans amorce | 920.4 | 5 | 99550 | 74929 | 81.4 | 0 (local) | préfixe vLLM : 99328 jetons trouvés sur 99550 demandés | 5 lots, 237351 caractères, 95 UC distincts cités sur 95 |
+| uc | spark | 1 | 2737.9 | 15 | 30014 | 99515 | 36.3 | 0 (local) | préfixe vLLM : 28928 jetons trouvés sur 30014 demandés | 15 lots, 79 UC, lots sans UC : aucun |
+| uc | spark | 4 | 1349.9 | 15 | 30014 | 102144 | 75.7 | 0 (local) | préfixe vLLM : 1664 jetons trouvés sur 30014 demandés | 15 lots, 78 UC, lots sans UC : aucun |
+| uc | spark | 8 | 1209.4 | 15 | 30014 | 101395 | 83.8 | 0 (local) | préfixe vLLM : 28928 jetons trouvés sur 30014 demandés | 15 lots, 81 UC, lots sans UC : aucun |
 
 Références séquentielles Anthropic de 198 (lecture seule de `dh_ui_db`, `PGOPTIONS=-c default_transaction_read_only=on`) :
 
@@ -279,7 +306,24 @@ sur 848**. Qualité : mêmes 10 lots, contrôle de complétude et contrôle tran
 
 ### 5.4 L'amorce, chiffrée
 
-AMORCE_MESURES
+Exécuté sur le Spark avec la variante de mesure `REJEU_SANS_AMORCE=1` (le code livré garde l'amorce) :
+
+| boucle (Spark, plafond 4) | avec amorce | sans amorce | durée de l'appel d'amorce seul | préfixe vLLM retrouvé |
+|---|---|---|---|---|
+| WBS, 10 lots | 1 736 s | **1 543 s** (−11 %) | 446 s (lot 1) | ~1 000 jetons sur 220 195 dans les deux cas |
+| Section 3, 5 lots | 899 s (cache chaud) ; 1 025 s (plafond 8 ≡ 4, froid) | 920 s | 323 s (lot 1) | sans objet : 768 jetons à froid |
+| UC d'Olivia, 15 lots | 1 350 s | non mesuré | 247 s | 1 664 sur 30 014 |
+
+Anthropic (WBS, plafond 4) : l'amorce a duré 348 s sur 848 s de lots ; la variante sans amorce n'a pas été rejouée
+(un seul rejeu Anthropic autorisé). Sur Anthropic, aucun des lots n'a lu ni écrit de cache (`credit_transactions`).
+
+Lecture : l'amorce ne rapporte rien sur ces trois boucles (pas de préfixe commun : quelques centaines de jetons de
+système et de gabarit, 768 à 1 664 jetons retrouvés par vLLM). Ce qu'elle coûte dépend du nombre de lots rapporté au
+plafond : avec 5 lots sous 4, un appel tourne seul de toute façon (en tête ou en queue) et l'écart est nul ; avec
+10 lots, elle ajoute à peu près une vague (−11 % sans elle). Sous charge, le lot 1 prend 865 s au lieu de 446 s :
+l'amorce coûte moins que sa propre durée. Elle deviendrait utile dès qu'une partie commune longue est marquée
+(`MARQUEUR_CACHE`) — c'est le cas des passes du WBS (séquentielles) et ce serait celui de la section 3 si le
+§8.1 était corrigé.
 
 ## 6. Ce qui est parallélisé, ce qui ne l'est pas
 
@@ -310,8 +354,8 @@ vLLM annonce une concurrence KV d'environ 3 requêtes au contexte plein : au-del
 partagé (atelier, palier Free). Un plafond par fournisseur n'existe pas aujourd'hui (le plafond est par phase) :
 s'il faut des valeurs différentes, c'est l'environnement de l'instance qui les porte.
 
-**L'amorce** : voir §5.4. Sur ces trois boucles, aucun préfixe commun n'est mis en cache (§2) ; l'amorce y coûte
-la durée d'un appel complet sans rien économiser. Proposition à Sam (décision non prise ici, la règle du 09/12 est
+**L'amorce** : voir §5.4. Sur ces trois boucles, aucun préfixe commun n'est mis en cache (§2) ; l'amorce n'y
+économise rien et coûte de 0 (5 lots sous 4) à ~11 % (WBS, 10 lots) de la durée de la boucle. Proposition à Sam (décision non prise ici, la règle du 09/12 est
 appliquée telle quelle) : réserver l'amorce aux boucles dont les appels partagent une partie commune marquée
 (`MARQUEUR_CACHE`, système long mis en cache). La section 3 en deviendrait une si le défaut du §8.1 était corrigé.
 
@@ -329,9 +373,13 @@ appliquée telle quelle) : réserver l'amorce aux boucles dont les appels partag
 4. **Progression affichée d'Olivia** : au plafond > 1, plusieurs « Processing BR-… (batch k/n) » se succèdent au
    départ des lots, et le pourcentage suit les départs, pas les fins. Cosmétique, non traité.
 5. **Mesures** : un rejeu par point, sorties non déterministes, cache vLLM chaud entre rejeux (§5.3).
-6. **Base `dh_ui_parallele`** laissée en place (fiche §3). Les rejeux y ont ajouté des lignes `llm_interactions` et
-   `credit_transactions` sur l'exécution 198 (horodatées du 09/12 après 15 h 00 UTC), aucun livrable, aucun
-   checkpoint.
+6. **Base `dh_ui_parallele`** laissée en place (fiche §3). Les rejeux y ont ajouté **111** lignes `llm_interactions`
+   et **111** `credit_transactions` sur l'exécution 198 (après le 09/12 15 h 00 UTC), **0** `agent_deliverables`,
+   **0** `deliverable_items` (requête exécutée). La ligne `executions` 198 de la copie est identique à celle de
+   `dh_ui_db` (statut, état, dernier checkpoint, empreintes de `degraded`, `logs`, `agent_execution_status`).
+   `dh_ui_db` n'a été lue qu'en lecture seule (`default_transaction_read_only=on`).
+7. **Fichiers locaux** : `config/llm_routing.yaml` n'a pas été modifié, même localement (la route du WBS vers le
+   Spark a été remplacée en mémoire dans le script de rejeu). `backend/.env` inchangé.
 
 ## 9. Ce qui n'a pas été fait, et pourquoi
 
