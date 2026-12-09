@@ -1,0 +1,15 @@
+10 lots ; ids 2504..2514 ; 2026-12-09T15:14:23.265869+00:00 ; claude-sonnet-5-5
+blocs identiques à l'octet entre les 10 lots : ['entete', 'contraintes', 'format_regles', 'generer', 'index']
+préfixe commun ACTUEL (ordre d'avant) : 364 caractères
+partie commune après réordonnancement : 12322 caractères {'entete': 324, 'contraintes': 68, 'format_regles': 8062, 'generer': 72, 'index': 3796}
+lot | caractères totaux | propre (car.) | jetons d'entrée facturés | car./jeton | commun en jetons (estimé) | propre en jetons (estimé)
+wbs_lot_1 | 119700 | 107378 | 53934 | 2.22 | 5552 | 48382
+wbs_lot_3 | 63447 | 51125 | 29186 | 2.17 | 5668 | 23518
+wbs_lot_4 | 59691 | 47369 | 27319 | 2.18 | 5639 | 21680
+wbs_lot_5 | 58555 | 46233 | 26568 | 2.20 | 5591 | 20977
+wbs_lot_6 | 57409 | 45087 | 26356 | 2.18 | 5657 | 20699
+wbs_lot_2 | 84513 | 72191 | 36846 | 2.29 | 5372 | 31474
+wbs_lot_8 | 47393 | 35071 | 21636 | 2.19 | 5625 | 16011
+wbs_lot_7 | 27916 | 15594 | 12575 | 2.22 | 5551 | 7024
+wbs_lot_9 | 43543 | 31221 | 19945 | 2.18 | 5644 | 14301
+wbs_lot_10 | 41779 | 29457 | 19093 | 2.19 | 5631 | 13462
