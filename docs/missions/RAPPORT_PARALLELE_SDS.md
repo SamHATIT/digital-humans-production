@@ -195,3 +195,21 @@ FAILED test_section3_plafond_4_concurrence_amorce_ordre
 d'un lot, arrêt au second échec) n'a pas changé ; l'arrêt en parallèle est couvert par
 `test_wbs_lot_tronque_deux_fois_arrete_les_lots_en_attente`. Les autres tests du WBS (lots complets, oubli
 complété, passes, `MARQUEUR_CACHE`) tournent au plafond 4 par défaut et passent.
+
+## 5. Mesures réelles (étape 5)
+
+Toutes sur la copie `dh_ui_parallele` (vérifié par le script : arrêt si la base n'est pas celle-là), exécution 198,
+sans enregistrement de livrable ni de checkpoint. Script : `docs/missions/preuves-parallele-sds/rejeu_198.py` ;
+tableau : `analyser.py` (filtre les appels par agent, car deux rejeux ont pu se chevaucher sur 198). Sorties
+brutes : `mesure_<phase>_<fournisseur>_p<plafond>.json[.gz]`.
+
+### 5.1 Débit du Spark (sonde, exécutée 09/12 ~15 h 00 UTC, Spark inoccupé)
+Inkling 2 Mini, `http://127.0.0.1:18085` (vLLM, `enable_prefix_caching=True`, `kv_cache_max_concurrency` ≈ 3,03 au
+contexte plein de 131 072). Requêtes courtes (400 jetons de sortie, réflexion coupée) :
+```
+1 flux : 9.9 s mur, 400 jetons, 40.6 jetons/s agrégés
+4 flux : 17.0 s mur, 1600 jetons, 94.3 jetons/s agrégés, par flux [25.1, 23.6, 34.7, 25.4]
+8 flux : 19.0 s mur, 3200 jetons, 168.4 jetons/s agrégés, par flux [24.6, 24.1, 22.8, 22.5, 23.7, 22.2, 25.7, 21.1]
+```
+Les chiffres de la fiche (6,9 jetons/s sur un flux, 154 à 20 flux, août) ne s'appliquent pas au modèle servi
+aujourd'hui (mesure de référence refaite, règle 4).
