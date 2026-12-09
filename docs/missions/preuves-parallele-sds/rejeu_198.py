@@ -49,6 +49,13 @@ if FOURNISSEUR == "spark" and PHASE == "wbs":
     routeur.config["routage_par_tache"]["marcus/wbs"] = {
         "fournisseur": "gpu_inkling/inkling", "motif": "mesure parallélisme 09/12 (en mémoire)",
         "plafond_sortie": {"lot": 64000, "passe": 40000}}
+    # Lots de conception seuls (la partie parallélisée) : les passes par destinataire, inchangées et
+    # en série aux deux plafonds, sont neutralisées EN MÉMOIRE (aucun plan de passe, contrôle
+    # transverse vide). Le WBS rendu n'est donc pas complet : il ne sert qu'à la mesure.
+    from app.services import wbs_par_destinataire as _wp
+    _wp.plan_passes = lambda *a, **k: []
+    _wp.controle_transverse = lambda *a, **k: {}
+    _wp.attendus_transverse = lambda *a, **k: {}
 
 # Sonde de route AVANT tout appel : une mesure Spark qui partirait sur l'API coûterait de l'argent.
 from app.services.llm_router_service import LLMRequest  # noqa: E402

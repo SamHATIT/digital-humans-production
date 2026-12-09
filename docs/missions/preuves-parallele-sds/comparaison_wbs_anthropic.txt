@@ -1,0 +1,6 @@
+wbs_1252.json | phases 59 | tâches 356 | appels 17 | reprises 1 | compléments 0 | manquants {} {} | coût 5.98 | durée 2888.48
+   agents {'Raj': 112, 'Elena': 94, 'Aisha': 38, 'Lucas': 35, 'Zara': 26, 'Diego': 24, 'Marcus': 21, 'Jordan': 6}
+   lots [(1, 0), (2, 0), (3, 12), (4, 12), (5, 12), (6, 12), (7, 12), (8, 9), (9, 9), (10, 8)] passes [('Jordan', 6), ('Aisha', 38), ('Elena', 12), ('Elena', 43), ('Lucas', 30), ('Marcus', 16)]
+mesure_wbs_anthropic_p4.json | phases 58 | tâches 350 | appels 16 | reprises 0 | compléments 0 | manquants {} {} | coût 5.58 | durée 1434.51
+   agents {'Raj': 124, 'Elena': 90, 'Lucas': 29, 'Aisha': 28, 'Zara': 26, 'Diego': 24, 'Marcus': 23, 'Jordan': 6}
+   lots [(1, 0), (2, 0), (3, 12), (4, 12), (5, 12), (6, 12), (7, 12), (8, 9), (9, 9), (10, 8)] passes [('Jordan', 6), ('Aisha', 28), ('Elena', 12), ('Elena', 39), ('Lucas', 25), ('Marcus', 18)]

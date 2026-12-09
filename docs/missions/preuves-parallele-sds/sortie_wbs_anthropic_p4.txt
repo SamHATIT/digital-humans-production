@@ -1,0 +1,2 @@
+15:08:33 phase=wbs plafond=4 fournisseur=anthropic profil=cloud routes={'None': 'anthropic/claude-sonnet', 'free': 'anthropic/claude-sonnet', 'pro': 'anthropic/claude-sonnet', 'team': 'anthropic/claude-sonnet', 'enterprise': 'anthropic/claude-sonnet'}
+15:32:29 terminé en 1436 s ; succès=True ; 20 appels ; entrée 374392 ; sortie 545759 ; 380.1 jetons/s agrégés ; vllm {} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-parallele-sds/mesure_wbs_anthropic_p4.json
