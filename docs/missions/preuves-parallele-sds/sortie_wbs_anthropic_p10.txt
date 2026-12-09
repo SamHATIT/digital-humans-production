@@ -1,0 +1,20 @@
+20:22:45 phase=wbs plafond=10 fournisseur=anthropic profil=cloud routes={'None': 'anthropic/claude-sonnet', 'free': 'anthropic/claude-sonnet', 'pro': 'anthropic/claude-sonnet', 'team': 'anthropic/claude-sonnet', 'enterprise': 'anthropic/claude-sonnet'}
+20:22:47 app.services.parallele [Parallèle:wbs_lots] amorce libérée après 1.1 s (début de réponse)
+20:24:48 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:04 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:07 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:11 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:21 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:22 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:29 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:25:43 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:28:36 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 5577, ecrit 0 (dont 1 h : 0) — architect
+20:29:57 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 0, ecrit 5577 (dont 1 h : 5577) — architect
+20:29:57 app.services.parallele [Parallèle:wbs_lots] 10 tâches, plafond 10, amorce libérée après 1.1 s (début de réponse), concurrence max 10, 430.9 s
+20:30:43 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 0, ecrit 37960 (dont 1 h : 37960) — architect
+20:32:45 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 37960, ecrit 0 (dont 1 h : 0) — architect
+20:34:10 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 37960, ecrit 0 (dont 1 h : 0) — architect
+20:36:56 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 37960, ecrit 0 (dont 1 h : 0) — architect
+20:39:04 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 37960, ecrit 0 (dont 1 h : 0) — architect
+20:40:16 app.services.llm_router_service [LLMRouter] cache Anthropic : lu 37960, ecrit 0 (dont 1 h : 0) — architect
+20:40:17 terminé en 1052 s ; succès=True ; 16 appels ; entrée 237871 ; sortie 466143 ; 443.1 jetons/s agrégés ; vllm {} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-parallele-sds/mesure_wbs_anthropic_p10.json

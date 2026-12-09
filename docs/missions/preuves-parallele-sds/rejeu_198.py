@@ -69,14 +69,20 @@ assert all(r.startswith(_attendu) for r in ROUTES.values()), f"route inattendue 
 if FOURNISSEUR == "anthropic":
     assert PHASE == "wbs", "Anthropic : seul le rejeu WBS est autorisé par la fiche"
 
-# REJEU_SANS_AMORCE=1 : variante de MESURE seulement (le code livré garde l'amorce, décision de Sam) —
-# quantifie ce que l'amorce coûte en durée quand aucun préfixe commun n'est mis en cache.
+# REJEU_SANS_AMORCE=1 : variante de MESURE seulement — quantifie ce que l'amorce coûte en durée.
+# (Suite du 09/12 au soir : seules les boucles à partie commune marquée ont une amorce, le WBS.)
 SANS_AMORCE = os.environ.get("REJEU_SANS_AMORCE") == "1"
 if SANS_AMORCE:
     import functools
     from app.services import parallele as _p
-    _p.executer = functools.partial(_p.executer, amorce=False)
-    _p.executer_fils = functools.partial(_p.executer_fils, amorce=False)
+    _p.executer = functools.partial(_p.executer, amorce=None)
+    _p.executer_fils = functools.partial(_p.executer_fils, amorce=None)
+
+# Suite du 09/12 au soir : traces de l'amorce (libération) et du cache Anthropic par appel.
+import logging  # noqa: E402
+logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
+for _nom in ("app.services.parallele", "app.services.llm_router_service"):
+    logging.getLogger(_nom).setLevel(logging.INFO)
 
 from sqlalchemy import text  # noqa: E402
 from app.database import SessionLocal  # noqa: E402
