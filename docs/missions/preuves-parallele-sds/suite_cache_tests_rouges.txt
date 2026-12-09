@@ -1,0 +1,32 @@
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 1: failed → queued
+ERROR    app.services.pm_orchestrator_service_v2:pm_orchestrator_service_v2.py:1981 Execution 1 failed: arrêt contrôlé : research_analyst
+INFO     app.services.execution_state:execution_state.py:243 [StateMachine] Execution 1: sds_phase2_5_running → failed
+FAILED tests/test_parallele_amorce_debut.py::test_amorce_debut_libere_les_autres_au_signal_avant_la_fin_de_la_premiere[async]
+FAILED tests/test_parallele_amorce_debut.py::test_amorce_debut_libere_les_autres_au_signal_avant_la_fin_de_la_premiere[fils]
+FAILED tests/test_parallele_amorce_debut.py::test_sans_amorce_par_defaut_tous_partent_ensemble[async]
+FAILED tests/test_parallele_amorce_debut.py::test_sans_amorce_par_defaut_tous_partent_ensemble[fils]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[True-async]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[True-fils]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[False-async]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[False-fils]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[fin-async]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[fin-fils]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[-async]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[-fils]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[DEBUT-async]
+FAILED tests/test_parallele_amorce_debut.py::test_valeur_d_amorce_inconnue_refusee[DEBUT-fils]
+FAILED tests/test_parallele_amorce_debut.py::test_signal_hors_amorce_sans_effet
+FAILED tests/test_parallele_amorce_debut.py::test_signal_seulement_dans_la_tache_d_amorce[async]
+FAILED tests/test_parallele_amorce_debut.py::test_signal_seulement_dans_la_tache_d_amorce[fils]
+FAILED tests/test_parallele_amorce_debut.py::test_routeur_anthropic_signale_au_premier_jeton_avant_la_fin_du_flux
+FAILED tests/test_parallele_amorce_debut.py::test_routeur_anthropic_sans_marqueur_libere_avant_l_appel
+FAILED tests/test_parallele_amorce_debut.py::test_routeur_hors_anthropic_marqueur_ote_libere_avant_l_appel
+FAILED tests/test_parallele_mecanisme.py::test_sans_amorce_les_premieres_partent_ensemble[async]
+FAILED tests/test_parallele_mecanisme.py::test_sans_amorce_les_premieres_partent_ensemble[fils]
+FAILED tests/test_parallele_sds_boucles.py::test_olivia_plafond_4_concurrence_sans_amorce
+FAILED tests/test_parallele_sds_boucles.py::test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup
+FAILED tests/test_parallele_sds_boucles.py::test_section3_plafond_4_concurrence_sans_amorce_ordre
+FAILED tests/test_wbs_lots_partie_commune.py::test_marqueur_present_une_fois_dans_chaque_lot_et_le_complement
+FAILED tests/test_wbs_lots_partie_commune.py::test_partie_avant_le_marqueur_identique_a_l_octet_pour_tous_les_lots
+FAILED tests/test_wbs_lots_partie_commune.py::test_partie_apres_le_marqueur_ne_porte_que_le_lot
+28 failed, 77 passed in 35.75s

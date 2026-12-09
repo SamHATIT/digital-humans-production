@@ -115,8 +115,10 @@ def test_controle_negatif_en_serie_la_concurrence_vaut_un(mode):
 
 @pytest.mark.parametrize("mode", MODES)
 def test_amorce_terminee_avant_le_depart_des_autres(mode):
+    # Suite du 09/12 au soir : l'amorce est explicite (« debut ») ; sans signal de début, elle dure
+    # jusqu'à la fin de la première tâche (tests/test_parallele_amorce_debut.py porte le signal).
     sonde = Sonde()
-    _executer(mode, _taches(mode, sonde, 6), 4)
+    _executer(mode, _taches(mode, sonde, 6), 4, amorce="debut")
     fin_amorce = sonde.instant("fin", 0)
     for i in range(1, 6):
         assert sonde.instant("debut", i) >= fin_amorce, f"tâche {i} partie avant la fin de l'amorce"
@@ -126,7 +128,7 @@ def test_amorce_terminee_avant_le_depart_des_autres(mode):
 def test_sans_amorce_les_premieres_partent_ensemble(mode):
     """Contrôle négatif de l'amorce : sans elle, la tâche 2 part avant la fin de la tâche 1."""
     sonde = Sonde()
-    _executer(mode, _taches(mode, sonde, 6), 4, amorce=False)
+    _executer(mode, _taches(mode, sonde, 6), 4)  # défaut : aucune amorce
     assert sonde.instant("debut", 1) < sonde.instant("fin", 0)
 
 
@@ -169,7 +171,7 @@ def test_troncature_arrete_les_taches_en_attente(mode):
 @pytest.mark.parametrize("mode", MODES)
 def test_troncature_de_l_amorce_n_en_lance_aucune_autre(mode):
     sonde = Sonde()
-    issues = _executer(mode, _taches(mode, sonde, 5, tronquer=0), 4)
+    issues = _executer(mode, _taches(mode, sonde, 5, tronquer=0), 4, amorce="debut")
     assert [i.lancee for i in issues] == [True, False, False, False, False]
 
 
@@ -177,7 +179,7 @@ def test_troncature_de_l_amorce_n_en_lance_aucune_autre(mode):
 def test_arreter_sur_toute_exception(mode):
     """Les boucles où tout échec était fatal (WBS, section 3) passent `arreter_sur=(Exception,)`."""
     sonde = Sonde()
-    issues = _executer(mode, _taches(mode, sonde, 6, echouer=0), 4, arreter_sur=(Exception,))
+    issues = _executer(mode, _taches(mode, sonde, 6, echouer=0), 4, arreter_sur=(Exception,), amorce="debut")
     assert [i.lancee for i in issues] == [True] + [False] * 5
 
 
@@ -252,7 +254,7 @@ def test_annulation_de_l_appelant_annule_les_taches_en_cours():
 
     async def principal():
         t = asyncio.ensure_future(parallele.executer(
-            [lambda i=i: longue(i) for i in range(4)], 4, nom="t", amorce=False))
+            [lambda i=i: longue(i) for i in range(4)], 4, nom="t"))
         await asyncio.sleep(0.05)
         t.cancel()
         with pytest.raises(asyncio.CancelledError):

@@ -3,10 +3,14 @@
 section 3 d'Emma (5).
 
 Pour chacune, au plafond 4 : concurrence maximale **mesurée** = 4 (le test échoue en série :
-c'est le contrôle négatif exigé, règle 2), amorce terminée avant le départ des autres ; une
+c'est le contrôle négatif exigé, règle 2) ; une
 troncature arrête les lots en attente ; au plafond 1, la série. Les passes par destinataire du WBS
 (dépendance réelle) restent en série. Une valeur de plafond invalide arrête l'exécution avant tout
 appel d'agent, et le worker au démarrage.
+
+Suite du 09/12 au soir (décision de Sam) : amorce jusqu'au début de la réponse, et seulement là où
+une partie commune est marquée pour le cache — les lots du WBS ; Olivia et la section 3 partent
+sans amorce.
 
 La sortie (ordre, contenu) est couverte, à l'octet, par `test_parallele_sds_requetes_reference.py`.
 """
@@ -24,7 +28,7 @@ from tests.test_parallele_mecanisme import Sonde
 
 # ── Olivia ──────────────────────────────────────────────────────────────────
 
-N_BR_OLIVIA = 11  # 6 lots : amorce + 5 → 4 à la fois au plafond 4
+N_BR_OLIVIA = 11  # 6 lots → 4 à la fois au plafond 4
 
 
 @pytest.fixture
@@ -96,12 +100,13 @@ def _olivia(db_session, projet, monkeypatch, tronquer_lot=None):
     return sonde, appels, items, res, logs
 
 
-def test_olivia_plafond_4_concurrence_et_amorce(db_session, projet, monkeypatch):
+def test_olivia_plafond_4_concurrence_sans_amorce(db_session, projet, monkeypatch):
     monkeypatch.setenv("DH_CONCURRENCE_UC", "4")
     sonde, appels, items, _, _ = _olivia(db_session, projet, monkeypatch)
     assert sorted(appels) == list(range(6))
     assert sonde.max == 4, f"concurrence maximale mesurée {sonde.max}"
-    assert all(sonde.instant("debut", i) >= sonde.instant("fin", 0) for i in range(1, 6)), "amorce"
+    # pas de partie commune marquée : pas d'amorce, les 4 premiers lots partent ensemble
+    assert all(sonde.instant("debut", i) < sonde.instant("fin", 0) for i in range(1, 4)), "amorce présente"
     assert items == [f"UC-{i:03d}-01" for i in range(1, N_BR_OLIVIA + 1)], "UC en base dans l'ordre des BR"
 
 
@@ -139,7 +144,7 @@ def test_plafond_invalide_arrete_le_worker_au_demarrage(monkeypatch):
 
 # ── Marcus, WBS ─────────────────────────────────────────────────────────────
 
-def _wbs(monkeypatch, tronquer_lot=None):
+def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False):
     from tests.test_f1_1a_wbs_decoupe import FIXTURE, _noms_demandes
     from app.services import wbs_par_destinataire as wp
     from agents.roles.salesforce_solution_architect import SolutionArchitectAgent
@@ -170,6 +175,11 @@ def _wbs(monkeypatch, tronquer_lot=None):
         lances.append(numero)
         sonde_lots.debut(numero)
         try:
+            if signaler_debut:  # comme le routeur au premier jeton du flux Anthropic
+                time.sleep(0.01)
+                sonde_lots.evenements.append((time.monotonic(), "signal", numero))
+                from app.services import parallele
+                parallele.signaler_debut_reponse()
             time.sleep(0.05)
             if numero == tronquer_lot:
                 troncature.signaler({"agent_type": "architect", "stop_reason": "max_tokens", "max_tokens": 1})
@@ -197,6 +207,27 @@ def test_wbs_plafond_4_lots_paralleles_passes_en_serie(monkeypatch):
     assert lots.max == 4, f"concurrence maximale mesurée des lots : {lots.max}"
     assert all(lots.instant("debut", n) >= lots.instant("fin", 1) for n in set(lances) - {1}), "amorce"
     assert passes.max == 1, "les passes par destinataire (dépendance réelle) restent en série"
+
+
+def test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup(monkeypatch):
+    """Plafond = nombre de lots : le lot 1 part seul, son début de réponse libère tous les autres,
+    qui partent avant sa fin."""
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "9")
+    lots, passes, lances, res, _ = _wbs(monkeypatch, signaler_debut=True)
+    assert res["success"], res.get("error")
+    assert res["_n_lots"] == 9 and sorted(lances) == list(range(1, 10))
+    signal, fin1 = lots.instant("signal", 1), lots.instant("fin", 1)
+    for n in range(2, 10):
+        assert signal <= lots.instant("debut", n) < fin1, f"lot {n} : pas parti entre le début et la fin du lot 1"
+    assert lots.max == 9, f"concurrence maximale mesurée des lots : {lots.max}"
+    assert passes.max == 1
+
+
+def test_wbs_controle_negatif_sans_signal_de_debut_les_lots_attendent_la_fin_du_premier(monkeypatch):
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "9")
+    lots, _, lances, res, _ = _wbs(monkeypatch, signaler_debut=False)
+    assert res["success"], res.get("error")
+    assert all(lots.instant("debut", n) >= lots.instant("fin", 1) for n in range(2, 10))
 
 
 def test_wbs_plafond_1_en_serie(monkeypatch):
@@ -242,12 +273,13 @@ def _section3(monkeypatch, n_uc=101, tronquer_lot=None):
     return sonde, progression, coro
 
 
-def test_section3_plafond_4_concurrence_amorce_ordre(monkeypatch):
+def test_section3_plafond_4_concurrence_sans_amorce_ordre(monkeypatch):
     monkeypatch.setenv("DH_CONCURRENCE_SECTIONS", "4")
     sonde, progression, coro = _section3(monkeypatch)
     res = asyncio.run(coro)
     assert sonde.max == 4, f"concurrence maximale mesurée {sonde.max}"
-    assert all(sonde.instant("debut", n) >= sonde.instant("fin", 1) for n in range(2, 7)), "amorce"
+    # pas de partie commune marquée (§8.1 du rapport) : pas d'amorce
+    assert all(sonde.instant("debut", n) < sonde.instant("fin", 1) for n in range(2, 5)), "amorce présente"
     assert res["content"] == "\n\n".join(f"lot {n}" for n in range(1, 7)) and res["batch_count"] == 6
     assert progression == [(n, 6) for n in range(1, 7)]
 
