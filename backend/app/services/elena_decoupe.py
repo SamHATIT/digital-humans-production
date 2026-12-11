@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from app.services import entree_bornee as eb
 
-UCS_PAR_LOT = 10
+UCS_PAR_LOT = 6
 FOCUS = "quality_assurance"
 MARQUEUR_UCS = "### USE CASES OF THIS CALL"
 MARQUEUR_FIN = "### END OF USE CASES"

@@ -233,7 +233,9 @@ def test_l_annulation_atteint_les_lots(monkeypatch):
                    "project_id": 1})
     finally:
         annulation.retirer(marque)
-    assert len(vus) == 4 and all(v is jeton for v in vus)
+    from app.services import elena_decoupe as ed
+    attendus = 1 + -(-30 // ed.UCS_PAR_LOT)  # socle + lots (11/12 : 6 UC par lot)
+    assert len(vus) == attendus and all(v is jeton for v in vus)
 
 
 # ── C3 : un expert en échec est visible ───────────────────────────────────────
