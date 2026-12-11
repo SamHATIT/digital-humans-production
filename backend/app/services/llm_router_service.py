@@ -234,6 +234,20 @@ DUREES_DE_VIE_CACHE = ("5m", "1h")
 #: Multiplicateur du prix d'entree pour une ecriture en cache, par duree de vie.
 ECRITURE_CACHE_X = {"5m": 1.25, "1h": 2.0}
 
+#: Correctifs du 11/12/2026 (B) : multiplicateur du prix d'entree pour une LECTURE en cache, par
+#: model_id Anthropic. Grille « prompt caching » (verifiee par Claude le 11/12) : 0,1 x en general,
+#: mais 0,05 x pour Opus 5.5 (4 $ -> 0,20 $ / M) et Sonnet 5.5 (2 $ -> 0,10 $ / M). Avant : 0,10
+#: pour tous (`CACHE_LECTURE_X`), lectures d'Opus et Sonnet 5.5 comptees au double.
+#: Cle = model_id (et non l'alias du YAML) : un changement de model_id derriere un alias tombe sur
+#: le defaut DIT dans le journal, au lieu d'heriter en silence du multiplicateur d'un autre modele.
+LECTURE_CACHE_X_PAR_MODELE = {
+    "claude-opus-5-5": 0.05,
+    "claude-sonnet-5-5": 0.05,
+    "claude-haiku-4-5-20251001": 0.10,
+}
+#: Modele absent de la table : cas general de la grille, annonce dans le journal (regle 6).
+LECTURE_CACHE_X_DEFAUT = 0.10
+
 
 def duree_de_vie_cache(config: Optional[Dict[str, Any]], cle: str = "ttl") -> str:
     """Duree de vie du cache, lue dans la section `prompt_caching` de llm_routing.yaml.
@@ -990,10 +1004,32 @@ class LLMRouterService:
             cache[boucle] = client
         return client
 
-    #: Multiplicateurs Anthropic du prix d'entree : ecriture cache 5 min, lecture.
+    #: Multiplicateurs Anthropic du prix d'entree : ecriture cache 5 min et 1 h. La lecture depend du
+    #: modele (`LECTURE_CACHE_X_PAR_MODELE`, `_lecture_cache_x`).
     CACHE_ECRITURE_X = 1.25
     CACHE_ECRITURE_1H_X = 2.0   # 29/11/2026 : ecriture cache 1 h (bloc commun marque par MARQUEUR_CACHE)
-    CACHE_LECTURE_X = 0.10
+
+    def _lecture_cache_x(self, provider_str: str) -> float:
+        """Multiplicateur du prix d'entree pour une lecture en cache (correctifs du 11/12, B).
+
+        Lu dans `LECTURE_CACHE_X_PAR_MODELE` par model_id (alias du YAML resolu, ou forme
+        versionnee telle quelle). Modele absent : `LECTURE_CACHE_X_DEFAUT` (0,1 x, cas general de
+        la grille), et le journal le dit en nommant le modele — pas de repli silencieux.
+        """
+        try:
+            model_id = self._get_model_id(provider_str)
+        except Exception:  # routeur partiel (tests) : on garde le nom tel quel
+            model_id = provider_str.partition("/")[2] or provider_str
+        x = LECTURE_CACHE_X_PAR_MODELE.get(model_id)
+        if x is None:
+            logger.warning(
+                "[LLM] Lecture de cache : modele %s (%s) absent de LECTURE_CACHE_X_PAR_MODELE ; "
+                "multiplicateur par defaut %s x le prix d'entree. Ajoutez-le a la table "
+                "(llm_router_service.py) d'apres la grille Anthropic.",
+                model_id, provider_str, LECTURE_CACHE_X_DEFAUT,
+            )
+            x = LECTURE_CACHE_X_DEFAUT
+        return x
 
     def _calculate_cost(self, provider_str: str, tokens_in: int, tokens_out: int,
                         cache_read: int = 0, cache_create: int = 0,
@@ -1001,11 +1037,15 @@ class LLMRouterService:
                         cache_create_1h: Optional[int] = None) -> float:
         """Cout en USD d'un appel. Leve si le tarif est inconnu (BILL-09).
 
-        15/11/2026 : les jetons ecrits (x1,25) et lus (x0,10) dans le cache sont
+        15/11/2026 : les jetons ecrits (x1,25) et lus dans le cache sont
         comptes ; ils sont hors de `tokens_in` et etaient donc ignores.
+        11/12/2026 (B) : la lecture prend le multiplicateur du modele (`_lecture_cache_x`) :
+        0,05 x pour Opus 5.5 et Sonnet 5.5, 0,1 x sinon (0,10 x pour tous avant).
         """
         pricing = self._resoudre_tarif(provider_str)
         prix_in = pricing.get("input", 0)
+        # Un modele gratuit (local, GPU) n'a pas de multiplicateur a chercher : 0 x n = 0.
+        lecture_x = self._lecture_cache_x(provider_str) if (cache_read and prix_in) else 0.0
         # Lot B2 : l'ecriture coute x1,25 a 5 min (CACHE_ECRITURE_X, inchange) et x2 a 1 h.
         # 04/12 : `ttl` est celui de l'appel (1 h pour le chat) ; absent, celui du pipeline.
         ttl = ttl or duree_de_vie_cache(getattr(self, "config", None))
@@ -1019,7 +1059,7 @@ class LLMRouterService:
             cache_5m = max(0, cache_create - cache_create_1h)
             cout_ecriture = cache_5m * self.CACHE_ECRITURE_X + cache_create_1h * self.CACHE_ECRITURE_1H_X
         cost_in = ((tokens_in + cout_ecriture
-                    + cache_read * self.CACHE_LECTURE_X) / 1_000_000) * prix_in
+                    + cache_read * lecture_x) / 1_000_000) * prix_in
         cost_out = (tokens_out / 1_000_000) * pricing.get("output", 0)
         return round(cost_in + cost_out, 6)
 
