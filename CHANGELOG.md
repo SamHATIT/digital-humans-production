@@ -5,6 +5,27 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-11 — Deux correctifs avant le test de bout en bout (section 3 d'Emma, prix des lectures de cache)
+
+Branche `perf/parallele-sds-20261209` (non fusionnée). Fiche : `docs/missions/MISSION_CORRECTIFS_AVANT_TEST_1112.md` ;
+rapport : `docs/missions/RAPPORT_PARALLELE_SDS.md`, partie « Correctifs du 11/12 ».
+
+- **A — contexte du projet de la section 3** : l'orchestrateur passait `project_context` à plat (`name`,
+  `description`…) alors que `generate_uc_section_batched` lit `project` et `business_requirements` : le bloc
+  `PROJECT CONTEXT` était toujours vide (198 : 25 prompts sur 25 sans contexte ni `MARQUEUR_CACHE`). L'appelant passe
+  désormais la structure attendue (`_contexte_projet_section3` : mêmes champs projet, BR de l'exécution en base).
+  Chaque lot porte le contexte puis le marqueur (partie commune mise en cache 1 h) ; la section 3 part avec
+  l'amorce « début » quand cette partie existe (décision de Sam du 09/12). Reste du prompt inchangé à l'octet.
+- **B — prix des lectures de cache** : `CACHE_LECTURE_X = 0.10` pour tous → table par model_id
+  (`LECTURE_CACHE_X_PAR_MODELE`) : 0,05 × pour Opus 5.5 et Sonnet 5.5, 0,1 × pour Haiku 4.5 ; modèle absent :
+  0,1 × annoncé dans le journal. Écritures inchangées. Crédits (`credit_service`, `model_pricing`) **non modifiés**
+  (décision de Sam à venir).
+- Preuve : 11 tests rouges sur le code d'avant (contrôles négatifs verts), 17 verts après ; suite complète
+  `2 failed, 2147 passed` → `2 failed, 2164 passed` (mêmes échecs connus `test_f1_5_chat_ancre` ×2). Aucune
+  référence à l'octet modifiée. Aucun appel Anthropic, aucun rejeu Spark.
+
+---
+
 ## 2026-12-09 — Parallélisme à l'intérieur des phases du SDS
 
 Branche `perf/parallele-sds-20261209` (non fusionnée ; décision de Sam après vérification). Rapport :

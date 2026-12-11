@@ -6,6 +6,9 @@ Convention : **exécuté** = commande lancée et sortie constatée ; **lu** = le
 
 État : **terminé** le 09/12/2026 à ~19 h 40 UTC (résumé ci-dessous ; détail dans les sections).
 
+**Suite** : lots du WBS avec partie commune en cache (09/12 au soir, en fin de document) ; **correctifs du 11/12**
+(section 3 d'Emma : contexte du projet et cache ; prix des lectures de cache) : dernière partie.
+
 ### Résumé
 - **Parallélisé** (mécanisme commun `backend/app/services/parallele.py`, plafond par phase, défaut 4, 1 = série
   à l'identique, amorce, ordre conservé, arrêt sur troncature) : UC d'Olivia (phase 2), lots de conception du WBS
@@ -672,4 +675,210 @@ b437b74  lots du WBS avec partie commune en cache, amorce jusqu'au début de la 
 69cfd4a  mesure Anthropic : WBS de 198, plafond 10, 1 052 s, 5,36 $
 ca460b1  rapport (partiel)
 fb23d93  tests WBS : deux faux « par rang d'arrivée » fixés au plafond 1
+```
+
+---
+
+# Correctifs du 11/12 — avant le test de bout en bout du soir
+
+Fiche : `docs/missions/MISSION_CORRECTIFS_AVANT_TEST_1112.md` (décisions de Sam du 11/12, 12 h 44). Même branche,
+partie de `c35b5f3` ; commits en §C7. Rien n'est poussé ni fusionné ; l'environnement du studio n'est pas touché.
+Même convention : **exécuté** = commande lancée et sortie constatée ; **lu** = lecture, non exécutée.
+
+État : **terminé** le 11/12/2026 vers 12 h 58 UTC (avant le délai de 15 h 30 UTC).
+
+### Résumé (correctifs)
+- **A — section 3 d'Emma** : chaque lot reçoit désormais le contexte du projet (nom, description, produit,
+  type, résumé des BR de l'exécution), puis `MARQUEUR_CACHE` ; la partie commune (système + contexte) est écrite
+  en cache 1 h par le lot 1 et relue par les autres ; amorce « début » branchée. Sur 198 : ~1 200 à ~2 100 jetons
+  communs (estimés), au-dessus du minimum de 512.
+- **B — prix des lectures de cache** : 0,05 × l'entrée pour Opus 5.5 et Sonnet 5.5 (table par model_id), 0,1 ×
+  pour Haiku 4.5 ; modèle absent : 0,1 × annoncé au journal. Crédits non modifiés.
+- **Preuves** : 11 tests rouges sur le code d'avant (les 6 verts sont les contrôles négatifs), 17 verts après ;
+  suite complète avant / après en §C5. Aucune référence à l'octet n'a eu à changer (§C2.4).
+
+## C1. Mesure d'abord (règles 4 et 5)
+
+**Appelants** (`grep`, exécuté) : `generate_uc_section_batched` n'a qu'un appelant applicatif,
+`pm_orchestrator_service_v2.py` (phase 5) ; les autres sont des tests (`test_f1_1_troncature`,
+`test_f1_6_comptage_jetons`, `test_parallele_sds_boucles`, `test_parallele_sds_requetes_reference`), qui
+n'utilisent pas de contexte ou passent un contexte fixe. La fonction attend (docstring et code, lu)
+`{"project": {name, description, salesforce_product, organization_type}, "business_requirements": [...]}` et
+résume chaque BR par `category`, à défaut `requirement[:40]`. La structure a été introduite par `a09147f`
+(09/02/2026, « H13.1 ») sans que l'appelant soit aligné.
+
+**Trace réelle** (requête exécutée, `dh_ui_parallele`, `default_transaction_read_only=on`) :
+```
+SELECT count(*) FILTER (WHERE prompt LIKE '%PROJECT CONTEXT%') ctx,
+       count(*) FILTER (WHERE prompt LIKE '%<<<DH_CACHE_BREAK>>>%') marq, count(*)
+FROM llm_interactions WHERE execution_id=198 AND agent_mode LIKE 'sds_uc_batch%';
+ ctx | marq | count
+   0 |    0 |    25
+```
+Les 25 prompts (exécution du 07/12 et rejeux du 09/12) commencent par « Generate Use Case Specifications for batch
+k/5 ». Projet 138 : description de 3 357 caractères, `Manufacturing Cloud`, `greenfield` ; 30 BR, tous avec une
+catégorie.
+
+## C2. Correctif A — contexte du projet de la section 3
+
+### C2.1 Ce qui a changé
+- `pm_orchestrator_service_v2.py` : `_contexte_projet_section3(project, execution_id)` rend la structure attendue.
+  Champs projet : **les mêmes qu'avant** (nom, description, `salesforce_product`, `project_type`). BR : ceux de
+  **cette exécution** (`business_requirements.execution_id`), dans l'ordre des id, avec `category` et
+  `requirement`. Une catégorie vide n'est pas transmise (sinon la fonction joindrait un `None` et lèverait) : la
+  fonction prend alors le début de l'exigence. Aucun BR en base : avertissement au journal, contexte sans résumé
+  des BR. **Pas de repli** sur `agent_deliverables` (celui de `_get_business_requirements_for_sds`) : ce chemin
+  rend `title`/`description`, pas `category`, et n'a pas servi sur 198.
+- `sds_section_writer.py` : `prefixe_cache` est calculé une fois (il ne dépend pas du lot) et sert à l'amorce :
+  `amorce="debut"` s'il existe une partie commune marquée (contexte non vide et plus d'un lot), sinon aucune
+  amorce, comme avant. **Le texte du prompt n'est pas modifié.**
+
+### C2.2 Ce qui change dans les requêtes
+- Chaque lot de la section 3 (au-delà de 20 UC) commence par `PROJECT CONTEXT:` (≈ 3 700 caractères sur 198),
+  puis le marqueur, puis le prompt d'avant **à l'octet** (prouvé par test). Le routeur (Anthropic, inchangé)
+  envoie deux blocs de contenu, le premier avec `cache_control` 1 h. Hors Anthropic (Spark), le marqueur est
+  remplacé par un saut de ligne et le contexte part en clair.
+- Le résumé des BR est celui qu'écrit la fonction : les catégories des 15 premiers BR (« UI_UX, DATA_MODEL,
+  INTEGRATION, … ») ; la fonction n'a pas été modifiée (fiche : « sans changer le reste du prompt »). Il est peu
+  informatif ; le rendre plus riche est une décision à part.
+- **Amorce** : les lots 2 à n attendent le premier bloc de la réponse du lot 1 (pré-remplissage de ~25 000 jetons
+  sur 198). Non mesuré ici ; sur le WBS (54 000 jetons), 1,1 s.
+- **Coût** (estimé, Opus 5.5 à 4 $ / M) : le contexte ajoute ~930 à 1 640 jetons par lot ; avec le cache, le
+  lot 1 écrit système + contexte à 2 ×, les 4 autres les relisent à 0,05 × (avant : système seul, ~280-490 jetons,
+  à 1 × dans chaque lot). Écart : 2,2 × (S + C) − 5 × S = **+0,005 à +0,009 $ par section 3** sur 198. Le but est la qualité (contexte), pas l'économie.
+- Remarque (constat, requête exécutée) : le 07/12, les lots de la section 3 de 198 ont alterné Opus 5.5 (1, 2, 5)
+  et Sonnet 5.5 (3, 4) : repli tracé `opus_repli_sonnet` (« claude-opus-5-5 non servi (plafond) »). Le cache est
+  propre à chaque modèle : en cas de repli, un lot servi par un autre modèle que le lot 1 paie le contexte au
+  plein tarif (≈ 0,002-0,003 $ par lot). Sans effet sur la justesse.
+
+### C2.3 Partie commune et minimum de mise en cache (fiche §1.4)
+**Exécuté** : `docs/missions/preuves-parallele-sds/mesure_partie_commune_section3.py` (code réel de l'orchestrateur
+et de la fonction, données de 198 en lecture seule, faux LLM). Sortie (`mesure_partie_commune_section3.txt`) :
+```
+projet : Vauclerc Thermique — Réseau installateurs ; description 3357 car. ; 30 BR ; 95 UC en base ; 5 lots rendus
+marqueur dans chaque lot : True
+système : 1120 car. ; avant le marqueur : 3724 car. ; total en cache : 4844 car.
+  à 2.27 car./jeton : ~2134 jetons (minimum de mise en cache : 512)
+  à 4.0 car./jeton : ~1211 jetons (minimum de mise en cache : 512)
+```
+Jetons **estimés** (aucun appel de comptage : la fiche interdit tout appel Anthropic). 2,27-2,36 car./jeton est
+le ratio mesuré sur les lots de 198 (JSON des UC) ; 4,0 est une borne prudente pour de la prose. Dans les deux
+cas, la partie commune dépasse **512 jetons** (minimum d'Opus 5.5 et de Sonnet 5.5, fiche §1.4) : amorce
+branchée. Pour un projet à description courte (système + contexte sous ~1 200 à 2 000 caractères, soit un contexte de
+moins de ~100 à 900 caractères), la partie commune peut passer sous 512 : Anthropic ne met alors rien en cache (sans erreur, d'après la doc ; non vérifié ici) et l'amorce ne coûte que le pré-remplissage du lot 1.
+Je n'ai pas ajouté d'estimation de taille au moment de l'appel (ce serait une devinette ; décision à prendre si
+Sam le souhaite).
+
+### C2.4 Références à l'octet
+Aucune ne change, et aucune n'a été modifiée : `test_parallele_sds_requetes_reference.py` appelle la fonction
+**directement** avec deux contextes fixes (`CONTEXTE_ORCHESTRATEUR`, l'ancienne structure à plat, et
+`CONTEXTE_AVEC_PROJET`) ; la fonction ne change pas le texte du prompt et l'amorce ne change pas les requêtes
+(comparées en multiensemble au plafond 4). Le cas `section3_contexte_orchestrateur` décrit désormais l'**ancien**
+appel de l'orchestrateur : il reste comme non-régression de la fonction sur une structure qu'elle ne reconnaît
+pas. Exécuté : `test_parallele_sds_requetes_reference.py`, `test_ui_lot_b2_requetes_pipeline_reference.py`,
+`test_wbs_lots_partie_commune.py` verts (dans les 219 du §C4).
+
+## C3. Correctif B — prix des lectures de cache
+
+### C3.1 Où le coût du cache est calculé (grep exécuté, lecture)
+| Endroit | Cache compté | Concerné | Fait |
+|---|---|---|---|
+| `llm_router_service._calculate_cost` (coût USD de chaque appel) | lecture 0,10 × pour tous ; écriture 1,25 × / 2 × | **oui** | corrigé |
+| `executions.total_cost` (`BudgetService.record_cost`, seul écrivain, reçoit `cost_usd` du routeur via `llm_service`) | via le routeur | oui, par conséquence | corrigé par le routeur |
+| budget du concierge (`sophie_concierge_service`, `response.cost_usd`), statistiques de session du routeur, `savoir_faire` | via le routeur | oui, par conséquence | corrigé par le routeur |
+| `credit_service._credits_for_tokens` (débit des crédits) | `CREDITS_CACHE_LECTURE_X = 0,10`, `CREDITS_CACHE_ECRITURE_X = 1,25` | oui (même ratio que le coût fournisseur, décision de Sam du 15/11) | **non modifié** (§C3.3) |
+| `BudgetService.estimate_cost` (sans mesure) | pas de cache | non | — |
+| juge de qualité (`porte_qualite_sds`, `quality_gate_service`) | aucun coût | non | — |
+
+### C3.2 Ce qui a changé
+`LECTURE_CACHE_X_PAR_MODELE` (`llm_router_service.py`), table explicite par **model_id** :
+`claude-opus-5-5` 0,05 ; `claude-sonnet-5-5` 0,05 ; `claude-haiku-4-5-20251001` 0,10 (le Haiku de la configuration
+est Haiku 4.5, 1 $ / M : cas général de la grille). `_lecture_cache_x` résout l'alias du YAML en model_id (une forme
+versionnée est prise telle quelle). Modèle absent : `LECTURE_CACHE_X_DEFAUT = 0,1` et **avertissement** qui nomme le
+modèle. Clé = model_id plutôt qu'alias : si le model_id derrière `claude-sonnet` change, le nouveau modèle tombe
+sur le défaut annoncé au lieu d'hériter en silence du multiplicateur de l'ancien. Écritures inchangées. Modèle
+gratuit (local, GPU) : pas de recherche (aucun avertissement).
+
+Effet (calculé) : sur le WBS de 198 (S4), 50 193 jetons lus sur Sonnet comptaient 0,0100 $ ; ils comptent 0,0050 $.
+Sur un appel de chat ou de passe qui relit 37 960 jetons sur Sonnet : 0,0076 $ → 0,0038 $.
+
+### C3.3 Non fait : crédits
+`CREDITS_CACHE_LECTURE_X = 0,10` (et l'écriture à 1,25 × même pour un cache 1 h) dans `credit_service` : le client
+continue de payer les lectures à 0,10 × le tarif crédits du modèle. La décision de Sam du 15/11 voulait « le même
+ratio que le coût fournisseur » ; la fiche (§2.4) réserve le barème des crédits à une décision à venir (protocole du
+08/12). Je n'y ai pas touché : l'écart coût / crédits sur les lectures d'Opus et Sonnet 5.5 est désormais visible
+et documenté ici.
+
+## C4. Preuves (tests rouges d'abord)
+
+Tests écrits avant le correctif, exécutés sur le code d'avant dans un worktree détaché propre de `c35b5f3`
+(`/tmp/psds3/ref`), puis sur le code corrigé. Sortie : `preuves-parallele-sds/correctifs_1112_rouges_verts.txt`.
+```
+avant (c35b5f3) : 11 failed, 6 passed
+après           : 17 passed
+fichiers voisins (parallèle, section 3, références à l'octet, routeur/cache, troncature, bill09) :
+                  219 passed, 14 skipped (validateur OpenUI absent, sans rapport)
+```
+Ce que vérifient les assertions (règle 2) :
+- `test_section3_contexte_projet.py` — exécute la **phase 5 réelle** (`_execute_from_phase4`, base de test, projet
+  et BR en base, 45 UC → 3 lots), faux `generate_llm_response_async`, arrêt à l'appel `write_sds` qui suit :
+  - aux plafonds 1 et 4 : chaque lot porte le marqueur **une fois**, la partie avant commence par
+    `PROJECT CONTEXT:` et contient nom, description, produit, type et le résumé exact des 4 BR **dans l'ordre**
+    (dont celui sans catégorie, résumé par le début de son exigence) ; partie commune identique pour les 3 lots ;
+  - **contrôle négatif** : un BR d'une autre exécution du même projet n'apparaît pas ;
+  - **contrôle négatif** : après le marqueur, le prompt est **à l'octet** celui que construisait le gabarit
+    d'avant ; système, plafond (64 000) et agent inchangés ;
+  - amorce : `parallele.executer` reçoit `amorce="debut"` ; comportement : lot 1 qui signale le début à 0,15 s
+    puis finit à 0,40 s → les lots 2 et 3 partent **après le signal et avant la fin** du lot 1 (sur le code
+    d'avant, ils partaient avec le lot 1, avant le signal : rouge constaté) ;
+  - **contrôle négatif** : sans contexte, pas de marqueur et pas d'amorce (vert avant comme après).
+- `test_cout_lecture_cache_par_modele.py` — routeur sur la **vraie** configuration :
+  1 M de jetons lus = 0,10 $ (Sonnet 5.5, alias et forme versionnée), 0,20 $ (Opus 5.5) ; un appel complet
+  du WBS de 198 au prix de la grille ; **contrôles négatifs** : Haiku 4.5 reste à 0,1 × (0,10 $), écritures
+  1 h / 5 min / détaillées inchangées, modèle absent → 0,1 × **et** avertissement nommant le modèle, aucun
+  avertissement sans lecture de cache ni pour un modèle local.
+- Tests existants : **aucun modifié**. `test_cache_tokens_persistes::test_le_cout_compte_lecture_et_ecriture_du_cache`
+  utilise un routeur sans configuration (`__new__`) et attend 0,10 × : il passe par le défaut annoncé (alias non
+  résolu), ce qui est le comportement voulu pour un modèle inconnu.
+
+## C5. Suite complète avant / après (exécutée, une session pytest à la fois)
+
+Avant : worktree détaché propre de `c35b5f3` (`/tmp/psds3/ref`) ; après : worktree de travail (`fd15fcc`).
+Lancées l'une après l'autre, sans `-x`. Sortie : `preuves-parallele-sds/correctifs_1112_suite_avant_apres.txt`.
+```
+avant (c35b5f3) : 2 failed, 2147 passed, 57 skipped, 7 xfailed in 2259.11s
+après (fd15fcc) : 2 failed, 2164 passed, 57 skipped, 7 xfailed in 1633.62s   (+17 = les deux nouveaux fichiers)
+échecs communs  : test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie|marcus] (connus)
+```
+Les tests sensibles aux délais (sonde RAG, pause Opus, faux « par rang d'arrivée ») ont passé avant comme après.
+**Aucun échec nouveau.** Le commit du rapport et du CHANGELOG ne touche pas au code.
+
+## C6. Ce qui reste ouvert / ce qui n'a pas été fait
+
+Ouvert :
+1. **Crédits** : lectures de cache facturées à 0,10 × (et écritures 1 h à 1,25 ×) dans `credit_service`, alors que
+   le coût fournisseur est désormais à 0,05 × pour Opus et Sonnet 5.5 (et 2 × pour l'écriture 1 h). Décision de Sam.
+2. **Taille de la partie commune** : estimée (1 200-2 100 jetons sur 198), non mesurée ; le test de ce soir le
+   dira (`cache_creation_tokens` du lot 1, `cache_read_tokens` des autres dans `credit_transactions`). Un projet
+   à description courte peut passer sous 512 jetons (pas de cache, sans erreur).
+3. **Résumé des BR** du contexte : catégories seules (« AUTOMATION, AUTOMATION, … »), inchangé par décision de
+   périmètre.
+4. **Repli Opus → Sonnet** en cours de section 3 : les lots servis par l'autre modèle ne relisent pas le cache.
+
+Non fait, et pourquoi :
+- **Aucun appel Anthropic, aucun rejeu Spark** (fiche §3) : la taille de la partie commune est estimée, la
+  libération de l'amorce sur la section 3 non mesurée.
+- **Barème des crédits et `CREDITS_CACHE_LECTURE_X`** : non modifiés (fiche §2.4).
+- **Repli sur `agent_deliverables`** pour les BR du contexte : non ajouté (§C2.1).
+- **Fusion, publication, environnement du studio** : rien poussé, rien fusionné, `DH_CONCURRENCE_WBS` non posé.
+- **Rapport Telegram** de `CLAUDE.md` : non envoyé (publication extérieure non demandée par la fiche).
+
+## C7. Commits des correctifs
+
+```
+bd59310  étape 1 : tests rouges (section 3 d'Emma, prix des lectures de cache)
+cb7cf6d  correctif A : contexte du projet de la section 3, marqueur, amorce « début » ; mesure de la partie commune
+fd15fcc  correctif B : lectures de cache au prix de la grille, par modèle (message amendé avant tout envoi :
+         « 9 passed » corrigé en « 10 passed »)
+(ce commit) rapport « Correctifs du 11/12 », CHANGELOG, suite complète avant / après
 ```

@@ -1,0 +1,9 @@
+# Correctifs du 11/12 — suite complète avant / après (exécutée, une session pytest à la fois)
+## avant : worktree détaché propre de c35b5f3 (/tmp/psds3/ref), 11:48 → 12:25 UTC
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+2 failed, 2147 passed, 57 skipped, 7 xfailed in 2259.11s (0:37:39)
+## après : worktree de travail, fd15fcc, 12:28 → 12:55 UTC
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+2 failed, 2164 passed, 57 skipped, 7 xfailed in 1633.62s (0:27:13)
