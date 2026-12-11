@@ -1,0 +1,38 @@
+# Correctifs du 11/12 — tests rouges sur le code d'avant (worktree détaché propre de c35b5f3, /tmp/psds3/ref)
+# ./pyt_ref.sh tests/test_section3_contexte_projet.py tests/test_cout_lecture_cache_par_modele.py -q
+E           AssertionError: marqueur absent ou en double
+tests/test_section3_contexte_projet.py:120: AssertionError
+E           AssertionError: marqueur absent ou en double
+tests/test_section3_contexte_projet.py:120: AssertionError
+tests/test_section3_contexte_projet.py:174: AssertionError
+E       AssertionError: assert None == 'debut'
+tests/test_section3_contexte_projet.py:184: AssertionError
+E           AssertionError: (2, {'debut1': 411843.132684535, 'debut2': 411843.132881588, 'debut3': 411843.133106101, 'fin1': 411843.533991854, ...})
+tests/test_section3_contexte_projet.py:237: AssertionError
+E         comparison failed
+tests/test_cout_lecture_cache_par_modele.py:32: AssertionError
+E         comparison failed
+tests/test_cout_lecture_cache_par_modele.py:32: AssertionError
+E         comparison failed
+tests/test_cout_lecture_cache_par_modele.py:32: AssertionError
+E         comparison failed
+tests/test_cout_lecture_cache_par_modele.py:32: AssertionError
+E         comparison failed
+tests/test_cout_lecture_cache_par_modele.py:39: AssertionError
+E       AssertionError: []
+tests/test_cout_lecture_cache_par_modele.py:68: AssertionError
+FAILED tests/test_section3_contexte_projet.py::test_chaque_lot_porte_le_contexte_du_projet_et_le_marqueur[1]
+FAILED tests/test_section3_contexte_projet.py::test_chaque_lot_porte_le_contexte_du_projet_et_le_marqueur[4]
+FAILED tests/test_section3_contexte_projet.py::test_le_reste_du_prompt_est_inchange
+FAILED tests/test_section3_contexte_projet.py::test_amorce_debut_quand_la_partie_commune_est_marquee
+FAILED tests/test_section3_contexte_projet.py::test_avec_partie_commune_les_lots_partent_au_debut_de_la_reponse_du_lot_1
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_lecture_de_cache_au_prix_de_la_grille_opus_sonnet_5_5[anthropic/claude-sonnet-0.1]
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_lecture_de_cache_au_prix_de_la_grille_opus_sonnet_5_5[anthropic/claude-opus-0.2]
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_lecture_de_cache_au_prix_de_la_grille_opus_sonnet_5_5[anthropic/claude-sonnet-5-5-0.1]
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_lecture_de_cache_au_prix_de_la_grille_opus_sonnet_5_5[anthropic/claude-opus-5-5-0.2]
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_appel_complet_sonnet_5_5
+FAILED tests/test_cout_lecture_cache_par_modele.py::test_modele_absent_de_la_table_defaut_dit_dans_le_journal
+11 failed, 6 passed in 7.70s
+
+# après correctifs (worktree de travail) : mêmes fichiers
+17 passed in 5.41s
