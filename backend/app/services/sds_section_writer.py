@@ -116,11 +116,17 @@ async def generate_uc_section_batched(
     section_system_prompt = get_section_system_prompt("Use Case Specifications")
 
     # Mission parallélisme SDS (09/12/2026) : les lots ne lisent rien les uns des autres (prompt
-    # = lot de UC + numéro) ; ils partent en parallèle sous DH_CONCURRENCE_SECTIONS, sans amorce
-    # (aucune partie commune marquée : rapport §8.1 ; décision de Sam, 09/12 au soir),
+    # = lot de UC + numéro) ; ils partent en parallèle sous DH_CONCURRENCE_SECTIONS,
     # concaténation et progression dans l'ordre d'entrée. Tout échec
     # était fatal (SDS non finalisé) : il arrête aussi les lots en attente. Plafond 1 = série.
     from app.services import parallele
+
+    # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
+    prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
+    # Correctifs du 11/12/2026 (A) : décision de Sam du 09/12, amorce « début » seulement s'il
+    # existe une partie commune marquée (comme le WBS) : le lot 1 écrit le cache, les autres
+    # partent dès le début de sa réponse. Sans partie marquée : aucune amorce, comme avant.
+    amorce = "debut" if prefixe_cache else None
 
     rompu = False  # après le premier lot en échec (dans l'ordre), plus rien n'est livré : en
     #                série, les lots suivants n'auraient pas été appelés
@@ -158,8 +164,6 @@ async def generate_uc_section_batched(
                     "Maintain consistent formatting and numbering with previous batches."
                 )
 
-            # 29/11/2026 : contexte projet commun a tous les lots mis en cache 1 h (seulement s'il y a plusieurs lots).
-            prefixe_cache = MARQUEUR_CACHE if (context_block and total_batches > 1) else ""
             batch_prompt = f"""{context_block}{prefixe_cache}Generate Use Case Specifications for batch {batch_num}/{total_batches}.
 {f"Project: {project_name}" if project_name else ""}
 
@@ -248,7 +252,7 @@ Use Cases for this batch:
     issues = await parallele.executer(
         [_lot(b) for b in departs], parallele.plafond("sections"), nom="section3",
         noms=[f"lot {b // UC_BATCH_SIZE + 1}/{total_batches}" for b in departs],
-        arreter_sur=(Exception,), en_ordre=_livrer)
+        arreter_sur=(Exception,), en_ordre=_livrer, amorce=amorce)
     erreur = parallele.premiere_erreur(issues)
     if erreur is not None:
         raise erreur

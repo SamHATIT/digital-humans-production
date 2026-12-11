@@ -3284,6 +3284,45 @@ class PMOrchestratorServiceV2:
         objets = ((contenu or {}).get("full_metadata") or {}).get("objects") or []
         return [o for o in objets if isinstance(o, str)]
 
+    def _contexte_projet_section3(self, project, execution_id: int) -> Dict[str, Any]:
+        """Contexte du projet pour la section 3 d'Emma, dans la structure qu'attend
+        `generate_uc_section_batched` : `{"project": {...}, "business_requirements": [...]}`.
+
+        Correctifs du 11/12/2026 (A, rapport §8.1) : l'appel passait `{"name", "description", ...}`
+        a plat ; la fonction lit `project_context["project"]` et `["business_requirements"]`, donc
+        son bloc `PROJECT CONTEXT` etait toujours vide (198 : 25 prompts sur 25 sans contexte ni
+        `MARQUEUR_CACHE`). Memes champs projet qu'avant. BR : ceux de CETTE execution, dans l'ordre
+        des id, avec `category` et `requirement` (les colonnes que la fonction resume) ; une
+        categorie vide n'est pas transmise (la fonction se rabat alors sur le debut de l'exigence,
+        au lieu de joindre un `None`).
+        """
+        brs = (
+            self.db.query(BusinessRequirement)
+            .filter(BusinessRequirement.execution_id == execution_id)
+            .order_by(BusinessRequirement.id)
+            .all()
+        )
+        resume_brs = []
+        for br in brs:
+            entree = {"requirement": br.requirement or ""}
+            if br.category:
+                entree["category"] = br.category
+            resume_brs.append(entree)
+        if not resume_brs:
+            logger.warning(
+                f"[Phase 5] Section 3 : aucun BR en base pour l'execution {execution_id} ; "
+                f"le contexte du projet part sans resume des BR"
+            )
+        return {
+            "project": {
+                "name": project.name,
+                "description": project.description or "",
+                "salesforce_product": getattr(project, 'salesforce_product', '') or "",
+                "organization_type": getattr(project, 'project_type', 'existing') or "existing",
+            },
+            "business_requirements": resume_brs,
+        }
+
     def _get_business_requirements_for_sds(self, execution_id: int) -> List[Dict]:
         """
         Get Business Requirements for SDS generation.
@@ -4553,12 +4592,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                         section_3_result = await generate_uc_section_batched(
                             all_ucs=all_use_cases_for_sds,
                             project_name=project.name,
-                            project_context={
-                                "name": project.name,
-                                "description": project.description or "",
-                                "salesforce_product": getattr(project, 'salesforce_product', '') or "",
-                                "organization_type": getattr(project, 'project_type', 'existing') or "existing",
-                            },
+                            project_context=self._contexte_projet_section3(project, execution_id),
                             progress_callback=_batch_progress,
                             execution_id=execution_id,  # F1.6
                         )

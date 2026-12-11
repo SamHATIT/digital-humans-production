@@ -1,0 +1,32 @@
+projet : Vauclerc Thermique — Réseau installateurs ; description 3357 car. ; 30 BR ; 95 UC en base ; 5 lots rendus
+marqueur dans chaque lot : True
+système : 1120 car. ; avant le marqueur : 3724 car. ; total en cache : 4844 car.
+  à 2.27 car./jeton : ~2134 jetons (minimum de mise en cache : 512)
+  à 2.36 car./jeton : ~2053 jetons (minimum de mise en cache : 512)
+  à 3.0 car./jeton : ~1615 jetons (minimum de mise en cache : 512)
+  à 4.0 car./jeton : ~1211 jetons (minimum de mise en cache : 512)
+--- partie avant le marqueur ---
+PROJECT CONTEXT:
+- Project: Vauclerc Thermique — Réseau installateurs
+- Description: Brief client — Vauclerc Thermique (fabricant industriel, vente B2B et service)
+
+Contexte : Vauclerc Thermique conçoit et fabrique des pompes à chaleur et des chaudières hybrides pour le résidentiel et le petit tertiaire (2 usines, 640 salariés, 210 M€ de chiffre d'affaires, 38 % hors de France). L'entreprise vend exclusivement par un réseau de 4 200 installateurs indépendants et de 35 distributeurs en France, en Espagne et au Royaume-Uni. Aujourd'hui : les commandes des installateurs arrivent par téléphone, e-mail et un vieux portail ; les devis des grands chantiers (logements collectifs, bailleurs sociaux) se font sur tableur avec des remises négociées au cas par cas ; les accords annuels avec les distributeurs (volumes, remises arrière, objectifs) sont suivis hors système ; le parc installé (180 000 appareils, dont 60 000 connectés) n'est rattaché ni à son propriétaire ni à son installateur ; les demandes de garantie sont traitées sur papier en 23 jours en moyenne. La hotline technique sature à chaque vague de froid.
+
+Périmètre fonctionnel attendu :
+- Boutique en ligne B2B pour les installateurs et distributeurs : catalogue de 3 500 références (machines, pièces détachées, accessoires), prix et remises propres à chaque compte, disponibilité par entrepôt, commande rapide par référence, commandes récurrentes, suivi de livraison.
+- Devis complexes pour les grands chantiers : configuration multi-équipements avec règles de compatibilité, circuit d'approbation des remises selon le niveau, génération du devis, transformation en commande et facturation échelonnée.
+- Contrats de maintenance par abonnement (annuel, multi-annuel), renouvellements, facturation récurrente et révision annuelle des prix.
+- Accords commerciaux avec les distributeurs : volumes engagés par trimestre, suivi du réalisé, programmes de remises arrière et de primes, prévisions de ventes par compte.
+- Parc installé : chaque appareil rattaché à son site, son propriétaire et son installateur ; garanties (2 ans standard, 5 ans si installateur certifié) ; historique des interventions.
+- Portail partenaires : enregistrement des mises en service, demandes de garantie avec photos et numéro de série, accès à la documentation technique, formation et certification des installateurs, suivi de leurs avantages.
+- Service et interventions : maintenance préventive et dépannage par 85 techniciens propres et les installateurs agréés, planification, pièces embarquées, compte rendu mobile.
+- Appareils connectés : remontée des codes défaut et des alertes de performance, ouverture automatique d'un cas ou d'une intervention, priorisation pendant les vagues de froid.
+- Assistance aux installateurs 24 h/24 pendant la saison de chauffe : diagnostic guidé à partir du code défaut, commande de la pièce, déclaration de garantie, sans attendre la hotline.
+- Tableaux de bord : ventes par canal et par réseau, atteinte des accords distributeurs, délai de traitement des garanties, taux de résolution à distance, revenus récurrents des contrats.
+
+Indicateurs cibles : 70 % des commandes installateurs passées en ligne sous 18 mois ; délai de traitement d'une garantie de 23 à 5 jours ; 40 % des demandes techniques résolues sans hotline ; devis grands chantiers produits en 48 h au lieu de 8 jours ; 100 % des appareils connectés rattachés à un propriétaire et un installateur.
+- Salesforce Product: Manufacturing Cloud
+- Organization Type: greenfield
+- Business Requirements (30 total): UI_UX, DATA_MODEL, INTEGRATION, UI_UX, INTEGRATION, AUTOMATION, AUTOMATION, AUTOMATION, AUTOMATION, DATA_MODEL, AUTOMATION, AUTOMATION, DATA_MODEL, AUTOMATION, REPORTING
+
+
