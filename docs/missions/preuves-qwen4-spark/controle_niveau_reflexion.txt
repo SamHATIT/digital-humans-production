@@ -1,0 +1,20 @@
+# Exécuté le 12/12/2026 ~17:25 UTC depuis le VPS, Qwen4 servi avec --default-chat-template-kwargs '{"reasoning_effort": "low"}'.
+# 1) Rendu du gabarit (POST /tokenize puis /detokenize, messages [user "Bonjour"], add_generation_prompt) :
+aucun réglage                         -> '<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>user\nBonjour<|im_end|>\n<|im_start|>assistant\n<think>'
+chat_template_kwargs effort=low       -> idem (low)
+chat_template_kwargs effort=high      -> '... Reasoning effort is set to high. ...<think>'
+chat_template_kwargs effort=off       -> '... Reasoning effort is set to off. ...<think></think>'
+avec un message système (« Tu es Emma. ») et aucun réglage :
+  '<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>system\nTu es Emma.<|im_end|>\n<|im_start|>user\nBonjour<|im_end|>\n<|im_start|>assistant\n<think>'
+=> le routeur (reasoning: true, n'envoie aucun chat_template_kwargs) obtient bien le niveau par défaut du serveur.
+
+# 2) Une question courte (controle_niveau_reflexion.py, max_tokens 6000, température 0,4) — un appel par ligne, bruité :
+défaut serveur (aucun réglage)           18.1 s  sortie   669 j  réflexion   1388 car  contenu  1125 car  fin stop  clés msg ['content', 'reasoning', 'role']
+ctk reasoning_effort=off                 11.4 s  sortie   504 j  réflexion      0 car  contenu  1662 car  fin stop  clés msg ['content', 'role']
+ctk reasoning_effort=low                 19.4 s  sortie   760 j  réflexion   1286 car  contenu  1405 car  fin stop  clés msg ['content', 'reasoning', 'role']
+ctk reasoning_effort=high                22.9 s  sortie   910 j  réflexion   1928 car  contenu  1468 car  fin stop  clés msg ['content', 'reasoning', 'role']
+ctk enable_thinking=False                HTTP 400 {"error":{"message":"conflict thinking settings: enable_thinking=False reasoning_effort='low'", ...}}
+haut niveau reasoning_effort=high        24.8 s  sortie  1018 j  réflexion   2399 car  contenu  1294 car  fin stop
+défaut serveur (2e fois)                 22.1 s  sortie   906 j  réflexion   2044 car  contenu  1322 car  fin stop
+Constats : la réflexion arrive dans message.reasoning (pas reasoning_content) ; enable_thinking=False est REFUSÉ
+(400) quand le serveur a un effort par défaut : un profil qui servirait Qwen4 avec reasoning: false échouerait.
