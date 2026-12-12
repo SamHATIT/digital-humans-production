@@ -58,3 +58,43 @@ non exécutée. Preuves brutes : `docs/missions/preuves-qwen4-spark/`.
   **refusé (HTTP 400)** — « conflict thinking settings: enable_thinking=False reasoning_effort='low' » — dès que
   le serveur a un effort par défaut : un profil qui servirait Qwen4 avec `reasoning: false` échouerait sur
   chaque appel (lu dans le routeur : `reasoning: false` envoie exactement ce réglage).
+
+## 2. Sonde de débit (étape 2, exécutée 12/12 17:25-17:27 UTC, Spark sans autre charge)
+
+Même prompt, mêmes 400 jetons de sortie et même température (0,4) que `sonde_debit.py` du 09/12 (Inkling) ;
+script `sonde_debit_qwen4.py`, sortie brute `sonde_debit.txt`. « off » = `chat_template_kwargs
+{"reasoning_effort": "off"}` ; « low » = aucun réglage (défaut du serveur, comme le routeur).
+
+| flux | Qwen4 off : mur / agrégé / par flux | Qwen4 low : mur / agrégé / par flux | Inkling 09/12 (réflexion coupée) |
+|---|---|---|---|
+| 1 | 8,8 s / 45,2 j/s / 45,2 | 9,5 s / 42,0 j/s / 42,0 | 9,9 s / 40,6 j/s |
+| 4 | 16,9 s / 92,7 j/s / 23,7-29,2 | 16,2 s / 98,5 j/s / 24,6-27,4 | 17,0 s / 94,3 j/s / 23,6-34,7 |
+| 8 | 19,6 s / 160,6 j/s / 20,4-23,4 | 20,4 s / 156,6 j/s / 19,6-21,3 | 19,0 s / 168,4 j/s / 21,1-25,7 |
+
+Lecture : **débit de génération équivalent à Inkling** (±10 %, un passage par point). En « low », sur ce prompt
+court, la réflexion prend de 90 à 400 jetons sur 400 : plusieurs réponses n'ont aucun contenu (`fin length`,
+contenu 0 car.) — sans conséquence pour les mesures réelles, où le routeur donne au moins 6 000 jetons de marge.
+Sur les rejeux longs (un flux), le débit mesuré par les compteurs vLLM est de ~55 j/s ; le MTP y fait accepter
+~76 % des jetons proposés (`spec_decode_num_accepted_tokens_total` / `…draft_tokens_total` sur 30 s, exécuté).
+
+## 3. Niveau de réflexion (étape 3)
+
+**Choix : « low » pour toutes les mesures principales**, « high » une fois sur la section 3 (plafond 4).
+Justification au moment du choix : Inkling tournait en « medium » (niveau intermédiaire choisi par Sam, « pas besoin
+de xhigh ») ; Qwen4 n'a pas de « medium » (xhigh, high par défaut, low, off) ; la fiche demande le plus proche en
+coût et `off` changerait la nature de la comparaison (Inkling réfléchit). Vérification après coup (exécutée) :
+
+| section 3, plafond 4 | durée | jetons de sortie | dont réflexion | caractères rendus | UC titrés sous leur id |
+|---|---|---|---|---|---|
+| Qwen4 low | 1 262 s | 117 519 | 11 487 (10 %) | 393 634 | 75 / 95 |
+| Qwen4 high | 1 528 s (+21 %) | 138 594 (+18 %) | 20 779 (15 %) | 439 811 | **95 / 95** |
+| Inkling medium (09/12, sans amorce / avec) | 920 s / 899 s | 74 929 / 70 356 | non mesuré | 237 351 / 226 285 | 95 / 95 |
+
+- La réflexion de Qwen4 reste minoritaire aux deux niveaux (10 % → 15 %) : ce qui coûte, c'est la **longueur du
+  contenu** (≈ 1,7 × les caractères d'Inkling en low, 1,9 × en high), pas la réflexion. « low » est bien le
+  niveau le moins cher ; « high » ajoute ~20 % de durée.
+- Le passage « high » est le seul où Qwen4 garde les 95 identifiants (son lot 3 titre `#### 41. UC-015-01 — …`).
+  **Un seul passage** : je ne peux pas séparer l'effet du niveau de la variabilité d'un tirage (température 0,7).
+- « high » a été obtenu en ajoutant `chat_template_kwargs {"reasoning_effort": "high"}` à chaque requête
+  (variable `QWEN4_EFFORT_INJECTE` du script), sans redémarrer le serveur ; le rendu du gabarit est le même qu'un
+  serveur réglé sur « high » (§1.3). Requêtes capturées : les 5 portent bien ce réglage.
