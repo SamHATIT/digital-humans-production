@@ -1,0 +1,9 @@
+mesure_wbs_spark_p4.json.gz | phases 27 | tâches 120 | appels 10 | reprises 0 | compléments 0 | manquants {} {} | coût 0 | durée 1734.63
+   agents {'Raj': 75, 'Zara': 26, 'Diego': 15, 'Elena': 4}
+   lots [(1, 0), (2, 0), (3, 12), (4, 12), (5, 12), (6, 12), (7, 12), (8, 9), (9, 9), (10, 8)] passes []
+mesure_wbs_spark_p4_sans_amorce.json.gz | phases 24 | tâches 121 | appels 10 | reprises 0 | compléments 0 | manquants {} {} | coût 0 | durée 1541.71
+   agents {'Raj': 76, 'Zara': 26, 'Diego': 11, 'Elena': 8}
+   lots [(1, 0), (2, 0), (3, 12), (4, 12), (5, 12), (6, 12), (7, 12), (8, 9), (9, 9), (10, 8)] passes []
+mesure_wbs_qwen4_low_p4.json | phases 39 | tâches 190 | appels 10 | reprises 0 | compléments 0 | manquants {} {} | coût 0 | durée 2649.55
+   agents {'Raj': 99, 'Elena': 37, 'Zara': 26, 'Diego': 18, 'Lucas': 10}
+   lots [(1, 0), (2, 0), (3, 12), (4, 12), (5, 12), (6, 12), (7, 12), (8, 9), (9, 9), (10, 8)] passes []

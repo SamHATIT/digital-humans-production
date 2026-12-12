@@ -1,0 +1,26 @@
+19:26:31 app.salesforce_config [SalesforceConfig] No default Salesforce org configured (missing: org_alias, username, org_id, instance_url). Operations that need one will fail explicitly rather than fall back to another org. Set SF_ORG_ALIAS / SF_USERNAME / SF_ORG_ID / SF_INSTANCE_URL in backend/.env if a default org is wanted.
+19:26:32 phase=wbs plafond=4 fournisseur=spark profil=atelier_inkling routes={'None': 'gpu_inkling/inkling', 'free': 'gpu_inkling/inkling', 'pro': 'gpu_inkling/inkling', 'team': 'gpu_inkling/inkling', 'enterprise': 'gpu_inkling/inkling'}
+19:26:32 arq.worker [Worker] Profil de routage 'atelier_inkling' inconnu de DELAI_PAR_PROFIL : delai de job fixe a 3600 s (valeur cloud). Ajoutez-le a la table ou posez DH_JOB_TIMEOUT_SECONDS.
+19:26:33 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2656 for marcus
+19:36:38 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:36:38 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:36:38 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:36:39 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2657 for marcus
+19:49:23 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2658 for marcus
+19:53:55 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2659 for marcus
+19:54:09 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2660 for marcus
+19:54:14 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2661 for marcus
+20:03:51 app.services.llm_router_service LLM Request: agent=architect, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2662 for marcus
+20:05:08 app.utils.json_cleaner JSON parsed after merging out-of-string concatenations
+📝 [LLM Logger] Logged interaction #2663 for marcus
+📝 [LLM Logger] Logged interaction #2664 for marcus
+📝 [LLM Logger] Logged interaction #2665 for marcus
+20:10:41 app.services.parallele [Parallèle:wbs_lots] 10 tâches, plafond 4, amorce, concurrence max 4, 2648.3 s
+20:10:43 terminé en 2651 s ; succès=True ; 10 appels ; entrée 161382 ; sortie 257793 ; 97.3 jetons/s agrégés ; vllm {'vllm:prompt_tokens_total': 161382.0, 'vllm:generation_tokens_total': 257793.0, 'vllm:prefix_cache_queries_total': 161382.0, 'vllm:prefix_cache_hits_total': 0.0} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-qwen4-spark/mesure_wbs_qwen4_low_p4.json
