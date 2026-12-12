@@ -4,7 +4,10 @@ réels, mêmes plafonds, servie par Qwen4-35B-A3B au lieu d'Inkling 2 Mini. Diff
      Inkling du 09/12 : `git diff e59a8af ddad62c -- backend/` vide), chemin passé par QWEN4_RACINE ;
   2. model_id du modèle « inkling » du fournisseur gpu_inkling remplacé EN MÉMOIRE par qwen4-35b-a3b (même tunnel
      18085 -> Spark 8003), après vérification que /v1/models ne sert que qwen4-35b-a3b ;
-  3. ANTHROPIC_API_KEY vidée avant tout chargement : le fournisseur anthropic n'est pas enregistré (0 $ garanti) ;
+  3. ANTHROPIC_API_KEY remplacée par une clé INVALIDE avant tout chargement : le routeur exige le fournisseur
+     anthropic (routage_par_tache[marcus/wbs]) mais tout appel serait refusé (401) ; la sonde de route de
+     l'original (assert gpu_inkling sur tous les paliers) reste le garde-fou ; ANTHROPIC_BASE_URL sur un port local
+     fermé et DH_MOD40_CAPABILITY_RESOLVER=off (pas de /v1/models Anthropic au démarrage) ;
   4. chaque réponse brute du serveur est capturée (usage, finish_reason, longueurs, texte de la réflexion) ;
   5. sortie : ../preuves-qwen4-spark/mesure_<phase>_qwen4_<niveau>_p<plafond>.json (QWEN4_NIVEAU = étiquette du
      niveau de réflexion par défaut du serveur, vérifié à part sur la ligne de commande du conteneur) ;
@@ -44,7 +47,9 @@ NIVEAU = os.environ["QWEN4_NIVEAU"]
 RACINE = os.environ.get("QWEN4_RACINE", "/tmp/qwen4/ref/backend")
 ICI = os.path.dirname(os.path.abspath(__file__))
 assert os.getcwd() == RACINE, "lancer depuis backend/ du worktree détaché"
-os.environ["ANTHROPIC_API_KEY"] = ""  # (3) load_dotenv ne remplace pas une variable déjà posée
+os.environ["ANTHROPIC_API_KEY"] = "sk-ant-invalide-mission-qwen4"  # (3) load_dotenv ne remplace pas une variable posée
+os.environ["ANTHROPIC_BASE_URL"] = "http://127.0.0.1:9"  # (3) port fermé : aucune requête ne quitte le VPS
+os.environ["DH_MOD40_CAPABILITY_RESOLVER"] = "off"  # (3) défaut documenté : aucun appel /v1/models au démarrage
 sys.path.insert(0, os.getcwd())
 EXEC, PROJET = 198, 138
 
@@ -63,7 +68,6 @@ import app  # noqa: E402
 assert app.__file__.startswith(RACINE + "/"), app.__file__
 from app.services.llm_router_service import get_llm_router  # noqa: E402
 routeur = get_llm_router()
-assert "anthropic" not in routeur.providers, "fournisseur anthropic enregistré : arrêt (0 $ exigé)"
 # (2) Qwen4 servi sur le même tunnel qu'Inkling : vérifier le serveur, puis changer l'identifiant EN MÉMOIRE.
 _servis = [m["id"] for m in json.load(urllib.request.urlopen("http://127.0.0.1:18085/v1/models", timeout=10))["data"]]
 assert _servis == ["qwen4-35b-a3b"], f"18085 sert {_servis}"
