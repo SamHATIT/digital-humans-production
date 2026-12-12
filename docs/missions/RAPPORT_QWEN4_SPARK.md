@@ -98,3 +98,66 @@ coût et `off` changerait la nature de la comparaison (Inkling réfléchit). Vé
 - « high » a été obtenu en ajoutant `chat_template_kwargs {"reasoning_effort": "high"}` à chaque requête
   (variable `QWEN4_EFFORT_INJECTE` du script), sans redémarrer le serveur ; le rendu du gabarit est le même qu'un
   serveur réglé sur « high » (§1.3). Requêtes capturées : les 5 portent bien ce réglage.
+
+## 4. Rejeux sur 198 (étape 4, exécutés 12/12 17:30 → 20:46 UTC)
+
+### 4.1 Conditions
+- **Même code que les mesures Inkling** : worktree détaché `/tmp/qwen4/ref` au commit `ddad62c`
+  (`git diff e59a8af ddad62c -- backend/` vide, exécuté ; les mesures Inkling du 09/12 ont été prises entre ces
+  deux commits). Le code actuel de la branche (`c1597b9`) a changé depuis le prompt des lots du WBS, l'amorce et
+  la section 3 (`git diff --stat ddad62c HEAD -- backend/app backend/agents`, 5 fichiers) : le rejouer aurait
+  mélangé l'effet du modèle et celui du code.
+- **Même script** : `rejeu_198_qwen4.py` est une copie de `rejeu_198.py` ; ses différences sont listées en tête
+  du fichier (racine du worktree détaché, `model_id` remplacé **en mémoire** par `qwen4-35b-a3b` après contrôle de
+  `/v1/models`, clé Anthropic invalide et adresse Anthropic sur un port fermé, capture des réponses brutes, nom
+  des fichiers de sortie, option d'effort injecté, option de diagnostic du plafond de sortie). Même profil
+  `atelier_inkling`, mêmes plafonds de concurrence, mêmes plafonds de sortie (64 000 pour les lots du WBS, forcés
+  en mémoire comme le 09/12 ; 64 000 pour la section 3 ; 16 000 codés dans l'agent d'Olivia), mêmes températures.
+  **Aucun fichier de configuration modifié**, même localement : la « modification locale de configuration » permise
+  par la fiche a pris la forme d'un remplacement en mémoire.
+- **Base** : `dh_ui_parallele` seule (vérifiée par le script). **Une écriture hors rejeux** : ligne
+  `model_pricing('qwen4-35b-a3b')`, copie de celle d'`inkling2-mini` (sans elle, le service de crédits refuse
+  l'appel : `faux_depart_1_tarif_absent.log`). Elle est laissée en place (§8).
+- **0 appel Anthropic facturable.** Un appel `GET /v1/models` est parti vers Anthropic au deuxième faux départ
+  (MOD40 en mode `warn` dans `.env`), avec une clé invalide : refusé 401, aucun coût. Ensuite : MOD40 `off` et
+  `ANTHROPIC_BASE_URL=http://127.0.0.1:9` avant tout chargement ; la sonde de route du script (tous paliers sur
+  `gpu_inkling/`) est restée vraie à chaque rejeu (`journal_*.txt`, ligne `routes=`).
+- **Ordre** : section 3 p1 → p4 → p4 « high » → UC p4 → WBS p4 → UC p4 variante. Cache de préfixe vLLM : chaud
+  seulement pour la section 3 au plafond 4 (76 160 / 83 376), comme pour Inkling (99 328 / 99 550) ; froid partout
+  ailleurs.
+
+### 4.2 Tableau (sortie brute de `analyser_qwen4.py`, fichier `tableau_mesures_qwen4.md`)
+
+| phase | modèle | réflexion | plafond | durée (s) | appels | entrée | sortie | dont réflexion | j/s agrégés | coupées | JSON strict / clôture / nettoyeur / illisible | préfixe vLLM | qualité |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| sections | inkling2-mini | medium | 1 | 1740.7 | 5 | 99550 | 80727 | non mesuré | 46.4 | non mesuré | — | 768 / 99550 | 264 047 car., 95 cités / **95 titrés** / 0 inventé |
+| sections | qwen4 | low | 1 | 2248.1 | 5 | 83376 | 120222 | 12366 (10 %) | 53.5 | 0 / 5 | — | 0 / 83376 | 404 941 car., 95 cités / **75 titrés** / 20 inventés |
+| sections | inkling2-mini | medium | 4 | 898.5 | 5 | 99550 | 70356 | non mesuré | 78.3 | non mesuré | — | 99328 / 99550 | 226 285 car., 95 / 95 / 0 |
+| sections | inkling2-mini | medium | 4 sans amorce | 920.4 | 5 | 99550 | 74929 | non mesuré | 81.4 | non mesuré | — | 99328 / 99550 | 237 351 car., 95 / 95 / 0 |
+| sections | qwen4 | low | 4 | 1262.0 | 5 | 83376 | 117519 | 11487 (10 %) | 93.1 | 0 / 5 | — | 76160 / 83376 | 393 634 car., **75 cités** / 75 titrés / 20 inventés |
+| sections | qwen4 | high | 4 | 1528.2 | 5 | 83376 | 138594 | 20779 (15 %) | 90.7 | 0 / 5 | — | 0 / 83376 | 439 811 car., 95 / **95** / 0 |
+| uc | inkling2-mini | medium | 4 | 1349.9 | 15 | 30014 | 102144 | non mesuré | 75.7 | non mesuré | 15 / 0 / 0 / 0 | 1664 / 30014 | 15 lots complets, 78 UC |
+| uc | qwen4 | low | 4 | 1849.0 | 11 | 20375 | 140239 | 74611 (53 %) | 75.8 | **3 / 11** | 8 / 0 / 3 / 0 | 0 / 20375 | **ÉCHEC** : 8 lots complets (57 UC), 3 tronqués, 4 non lancés |
+| wbs (lots) | inkling2-mini | medium | 4 | 1735.7 | 10 | 220195 | 196951 | non mesuré | 113.5 | non mesuré | 10 / 0 / 0 / 0 | 1024 / 220195 | 10 lots, 120 tâches, 27 phases, 0 reprise |
+| wbs (lots) | inkling2-mini | medium | 4 sans amorce | 1543.1 | 10 | 220195 | 193903 | non mesuré | 125.7 | non mesuré | 10 / 0 / 0 / 0 | 1152 / 220195 | 10 lots, 121 tâches, 24 phases, 0 reprise |
+| wbs (lots) | qwen4 | low | 4 | 2650.6 | 10 | 161382 | 257793 | 32954 (13 %) | 97.3 | 0 / 10 | 9 / 0 / 1 / 0 | 0 / 161382 | 10 lots, **190 tâches**, 39 phases, 0 reprise |
+
+Notes de lecture :
+- Les jetons d'**entrée** diffèrent pour les mêmes prompts (Qwen4 : −16 % à −32 %) : tokenizers différents. Les
+  jetons de sortie ne se comparent donc qu'en ordre de grandeur ; les caractères rendus sont plus parlants.
+- « coupées » et « dont réflexion » : non mesurés pour Inkling (le script du 09/12 ne gardait pas la réponse
+  brute). Pour les UC, aucun des 45 appels Inkling du 09/12 n'a atteint 16 000 jetons (maximum 10 613, exécuté
+  sur les trois fichiers `mesure_uc_spark_p*`).
+- « nettoyeur » : réponses que `json_cleaner` récupère. Pour les UC, ce sont **les trois réponses tronquées**
+  (le nettoyeur referme un JSON coupé) ; la règle F1.1 les avait bloquées avant (stop_reason `length`). Pour le
+  WBS, le lot 6 contient une concaténation façon code (`"source": "Définition : " + defectCategory`), récupérée.
+- Pas de plafond 1 pour les UC ni pour le WBS : §9.
+
+### 4.3 Référence Anthropic (recalculée, `reference_anthropic.txt`)
+Relue dans `dh_ui_parallele` (copie de `dh_ui_db` ; `dh_ui_db` n'a pas été ouverte), lecture seule :
+
+| boucle de 198 | source | modèle | durée | sortie | qualité |
+|---|---|---|---|---|---|
+| section 3 | exécution du 07/12, 5 lots en série | Opus 5.5 (lots 1, 2, 5) et Sonnet 5.5 (3, 4) | 1 031 s cumulés | 151 769 | 296 543 car., 95 cités / 95 titrés |
+| UC d'Olivia | exécution du 07/12, 15 lots en série | Opus 5.5 | 1 749 s cumulés | 119 704 | 95 UC, JSON strict 15/15, appel le plus long 11 485 jetons |
+| WBS, lots | rejeu du 09/12, plafond 4 (`mesure_wbs_anthropic_p4.json.gz`) | Sonnet 5.5 | 849 s (début → fin du dernier lot) | 381 116 | 10 lots ; 350 tâches au total dont 128 des passes, soit **222 issues des lots** |

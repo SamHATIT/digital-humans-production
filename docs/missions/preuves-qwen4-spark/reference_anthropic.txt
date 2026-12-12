@@ -1,0 +1,9 @@
+# Référence Anthropic de 198 (07/12/2026), relue dans dh_ui_parallele (copie de dh_ui_db), lecture seule, exécuté le 12/12
+section 3 (emma sds_uc_batch_%): 5 appels, modèles ['claude-opus-5-5', 'claude-sonnet-5-5'], entrée 126391, sortie 151769, durée cumulée des appels 1031 s, premier→dernier enregistrement 17:32:21→17:45:40
+   296543 caractères, 95 UC cités, 95 UC titrés sous leur identifiant
+UC d'Olivia (generate_uc): 15 appels, modèles ['claude-opus-5-5'], entrée 31250, sortie 119704, durée cumulée des appels 1749 s, premier→dernier enregistrement 13:57:39→14:25:21
+   UC produits 95, JSON strict 15/15, appel le plus long 11485 jetons
+WBS, lots de conception (marcus wbs_lot_N, Sonnet): 12 appels, modèles ['claude-sonnet-5-5'], entrée 364238, sortie 497636, durée cumulée des appels 2730 s, premier→dernier enregistrement 15:51:48→16:36:29
+   modes : ['wbs_lot_1', 'wbs_lot_2', 'wbs_lot_1', 'wbs_lot_2', 'wbs_lot_3', 'wbs_lot_4', 'wbs_lot_5', 'wbs_lot_6', 'wbs_lot_7', 'wbs_lot_8', 'wbs_lot_9', 'wbs_lot_10']
+WBS Anthropic rejeu 09/12 plafond 4 (mesure_wbs_anthropic_p4.json.gz) : lots de conception 10 appels, sortie 381116, début→fin du dernier lot 849 s ; WBS complet (lots + passes) 1435.7 s, 350 tâches, 58 phases, reprises 0
+   tâches par lot (métadonnées) : [(1, None), (2, None), (3, None), (4, None), (5, None), (6, None), (7, None), (8, None), (9, None), (10, None)] passes : [('Jordan', 6), ('Aisha', 28), ('Elena', 12), ('Elena', 39), ('Lucas', 25), ('Marcus', 18)]
