@@ -1,0 +1,40 @@
+18:55:15 app.salesforce_config [SalesforceConfig] No default Salesforce org configured (missing: org_alias, username, org_id, instance_url). Operations that need one will fail explicitly rather than fall back to another org. Set SF_ORG_ALIAS / SF_USERNAME / SF_ORG_ID / SF_INSTANCE_URL in backend/.env if a default org is wanted.
+18:55:16 phase=uc plafond=4 fournisseur=spark profil=atelier_inkling routes={'None': 'gpu_inkling/inkling', 'free': 'gpu_inkling/inkling', 'pro': 'gpu_inkling/inkling', 'team': 'gpu_inkling/inkling', 'enterprise': 'gpu_inkling/inkling'}
+18:57:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2645 for olivia
+19:03:00 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:03:03 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:03:03 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:03:06 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2646 for olivia
+📝 [LLM Logger] Logged interaction #2647 for olivia
+📝 [LLM Logger] Logged interaction #2648 for olivia
+19:11:23 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:11:48 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2649 for olivia
+19:12:00 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:12:42 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2650 for olivia
+19:18:03 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2651 for olivia
+19:18:51 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+19:21:59 app.services.troncature [F1.1] Réponse tronquée à max_tokens=16000 (agent=ba, modèle=qwen4-35b-a3b, stop_reason=length, execution=198) — transmission bloquée
+📝 [LLM Logger] Logged interaction #2652 for olivia
+19:21:59 app.utils.json_cleaner JSON recovered via LIFO close at 11389/11532 (98.8%)
+19:21:59 app.services.admin_alert_service [ALERTE ADMIN] Réponse tronquée : exécution arrêtée — Exécution 198 : Étape interrompue : la réponse de l'agent ba (mode —) a atteint la limite de sortie du modèle (16000 jetons, modèle qwen4-35b-a3b). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée. Détail : [{'agent_type': 'ba', 'execution_id': 198, 'provider': 'gpu_inkling', 'model': 'qwen4-35b-a3b', 'max_tokens': 16000, 'tokens_out': 16000, 'stop_reason': 'length'}]
+19:21:59 app.services.admin_alert_service [ALERTE ADMIN] Telegram non configuré (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) ou envoi refusé par Telegram : cette alerte n'existe que dans le journal et le tableau de bord.
+19:21:59 app.services.parallele [Parallèle:uc] tâche 7 (tâche 7) en échec après 674.9 s : SortieTronqueeError: Étape interrompue : la réponse de l'agent ba (mode —) a atteint la limite de sortie du modèle (16000 jetons, modèle qwen4-35b-a3b). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée.
+19:21:59 app.services.parallele [Parallèle:uc] arrêt : aucune tâche en attente ne démarre (tâche 7 : SortieTronqueeError)
+19:21:59 app.services.parallele [Parallèle:uc] tâche 12 (tâche 12) non lancée : phase arrêtée (tâche 7 : SortieTronqueeError)
+19:21:59 app.services.parallele [Parallèle:uc] tâche 13 (tâche 13) non lancée : phase arrêtée (tâche 7 : SortieTronqueeError)
+19:21:59 app.services.parallele [Parallèle:uc] tâche 14 (tâche 14) non lancée : phase arrêtée (tâche 7 : SortieTronqueeError)
+19:21:59 app.services.parallele [Parallèle:uc] tâche 15 (tâche 15) non lancée : phase arrêtée (tâche 7 : SortieTronqueeError)
+19:22:06 app.services.troncature [F1.1] Réponse tronquée à max_tokens=16000 (agent=ba, modèle=qwen4-35b-a3b, stop_reason=length, execution=198) — transmission bloquée
+📝 [LLM Logger] Logged interaction #2653 for olivia
+19:22:06 app.services.parallele [Parallèle:uc] tâche 8 (tâche 8) en échec après 666.8 s : SortieTronqueeError: Étape interrompue : la réponse de l'agent ba (mode —) a atteint la limite de sortie du modèle (16000 jetons, modèle qwen4-35b-a3b). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée.
+📝 [LLM Logger] Logged interaction #2654 for olivia
+19:26:05 app.services.troncature [F1.1] Réponse tronquée à max_tokens=16000 (agent=ba, modèle=qwen4-35b-a3b, stop_reason=length, execution=198) — transmission bloquée
+📝 [LLM Logger] Logged interaction #2655 for olivia
+19:26:05 app.services.parallele [Parallèle:uc] tâche 11 (tâche 11) en échec après 475.4 s : SortieTronqueeError: Étape interrompue : la réponse de l'agent ba (mode —) a atteint la limite de sortie du modèle (16000 jetons, modèle qwen4-35b-a3b). Une réponse incomplète n'est jamais utilisée : rien n'a été transmis à l'étape suivante et l'exécution est arrêtée. L'équipe a été alertée ; l'étape pourra être relancée une fois la tâche découpée.
+19:26:05 app.services.parallele [Parallèle:uc] 15 tâches, plafond 4, amorce, concurrence max 4, 1848.8 s — ARRÊTÉE
+19:26:05 terminé en 1849 s ; succès=False ; 11 appels ; entrée 20375 ; sortie 140239 ; 75.8 jetons/s agrégés ; vllm {'vllm:prompt_tokens_total': 20375.0, 'vllm:generation_tokens_total': 140239.0, 'vllm:prefix_cache_queries_total': 20375.0, 'vllm:prefix_cache_hits_total': 0.0} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-qwen4-spark/mesure_uc_qwen4_low_p4.json
