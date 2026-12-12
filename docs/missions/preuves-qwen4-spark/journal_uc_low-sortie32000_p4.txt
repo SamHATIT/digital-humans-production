@@ -1,0 +1,34 @@
+20:10:57 app.salesforce_config [SalesforceConfig] No default Salesforce org configured (missing: org_alias, username, org_id, instance_url). Operations that need one will fail explicitly rather than fall back to another org. Set SF_ORG_ALIAS / SF_USERNAME / SF_ORG_ID / SF_INSTANCE_URL in backend/.env if a default org is wanted.
+20:10:57 phase=uc plafond=4 fournisseur=spark profil=atelier_inkling routes={'None': 'gpu_inkling/inkling', 'free': 'gpu_inkling/inkling', 'pro': 'gpu_inkling/inkling', 'team': 'gpu_inkling/inkling', 'enterprise': 'gpu_inkling/inkling'}
+20:13:25 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2666 for olivia
+20:19:05 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:19:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:19:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:19:10 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2667 for olivia
+20:25:18 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2668 for olivia
+📝 [LLM Logger] Logged interaction #2669 for olivia
+📝 [LLM Logger] Logged interaction #2670 for olivia
+20:27:13 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:28:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:28:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2671 for olivia
+📝 [LLM Logger] Logged interaction #2672 for olivia
+20:33:51 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+20:34:31 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2673 for olivia
+20:36:12 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2674 for olivia
+20:37:27 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2675 for olivia
+20:40:20 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2676 for olivia
+20:43:07 app.services.llm_router_service LLM Request: agent=ba, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2677 for olivia
+📝 [LLM Logger] Logged interaction #2678 for olivia
+📝 [LLM Logger] Logged interaction #2679 for olivia
+📝 [LLM Logger] Logged interaction #2680 for olivia
+20:49:12 app.services.parallele [Parallèle:uc] 15 tâches, plafond 4, amorce, concurrence max 4, 2294.6 s
+20:49:12 terminé en 2295 s ; succès=True ; 15 appels ; entrée 27884 ; sortie 183364 ; 79.9 jetons/s agrégés ; vllm {'vllm:prompt_tokens_total': 27884.0, 'vllm:generation_tokens_total': 183364.0, 'vllm:prefix_cache_queries_total': 27884.0, 'vllm:prefix_cache_hits_total': 0.0} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-qwen4-spark/mesure_uc_qwen4_low-sortie32000_p4.json

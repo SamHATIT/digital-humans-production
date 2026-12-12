@@ -1,0 +1,14 @@
+# Remise en état du Spark (exécuté 12/12/2026, depuis le VPS sauf mention)
+20:49:47 UTC (Spark) : docker logs vllm-qwen4 > ~/mission-qwen4/vllm-qwen4.log ; docker rm -f vllm-qwen4 ; docker start vllm-bolt vllm-inkling
+20:51:54 : premier démarrage d'Inkling en échec — « Available KV cache memory: -5.63 GiB », EngineCore failed to start (Bolt chargeait en même temps) ; relancé par la politique unless-stopped
+20:54:15 : Inkling servi mais KV 136 600 jetons (1,04x) au lieu de 206 600 (1,58x) au démarrage de 15:13 ; Bolt : KV 1 080 182 (15:12 : 1 042 068)
+20:54:57 : docker restart vllm-inkling (Bolt stable depuis 20:53) -> 20:57:05 KV 422 708 jetons (3,23x), restarts=0
+20:57:41 contrôle final :
+18084 /v1/models [('nemotron-bolt', 131072)] ; génération 'OK'
+18085 /v1/models [('inkling2-mini', 131072)] ; génération 'OK'
+vllm-inkling	c2dc759f5984	Up 2 minutes
+vllm-bolt	vllm/vllm-openai:nightly-cf5cea2da37d3dfed27d2e0aa3041c3e553c2d57	Up 7 minutes
+lobe-chat	lobehub/lobe-chat:latest	Up 6 hours
+vox-tts	vox2:srv	Exited (0) 7 weeks ago
+               total        used        free      shared  buff/cache   available
+Mem:             121          91           0           1          32          30

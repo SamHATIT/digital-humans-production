@@ -1,0 +1,5 @@
+# Champs des UC d'Olivia sur 198 (exécuté 12/12) : nombre d'UC, puis moyenne d'éléments par UC (listes) ou % renseigné
+Inkling p4 (09/12): 78 UC ; main_flow 5.0 ; alt_flows 2.1 ; acceptance_criteria 2.9 ; sf_objects 2.3 ; sf_fields 4.4 ; sf_automation 1 ; 1519 car. JSON par UC
+Qwen4 low, variante sortie 32000, p4: 109 UC ; main_flow 6.0 ; alt_flows 3.0 ; acceptance_criteria 4.0 ; sf_objects 4.7 ; sf_fields 11.4 ; sf_automation 1 ; 3082 car. JSON par UC
+Qwen4 low p4, 8 lots complets: 57 UC ; main_flow 5.9 ; alt_flows 2.9 ; acceptance_criteria 4 ; sf_objects 4.2 ; sf_fields 10.8 ; sf_automation 1 ; 3190 car. JSON par UC
+Anthropic Opus (07/12): 95 UC ; main_flow 5.6 ; alt_flows 2.8 ; acceptance_criteria 3.8 ; sf_objects 3.6 ; sf_fields 8.2 ; sf_automation 1 ; 2607 car. JSON par UC

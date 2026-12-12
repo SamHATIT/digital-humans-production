@@ -11,3 +11,4 @@
 | wbs | inkling2-mini | medium | 4 | 1735.7 | 10 | 220195 | 196951 | non mesuré | 113.5 | non mesuré | 10 / 0 / 0 / 0 | 1024 / 220195 | 10 lots, 120 tâches, 27 phases, reprises 0, compléments 0, manquants {} |
 | wbs | inkling2-mini | medium | 4 sans amorce | 1543.1 | 10 | 220195 | 193903 | non mesuré | 125.7 | non mesuré | 10 / 0 / 0 / 0 | 1152 / 220195 | 10 lots, 121 tâches, 24 phases, reprises 0, compléments 0, manquants {} |
 | wbs | qwen4-35b-a3b | low | 4 | 2650.6 | 10 | 161382 | 257793 | 32954 (13 %) | 97.3 | 0 / 10 | 9 / 0 / 1 / 0 | 0 / 161382 | 10 lots, 190 tâches, 39 phases, reprises 0, compléments 0, manquants {} |
+| uc | qwen4-35b-a3b | low-sortie32000 | 4 | 2294.8 | 15 | 27884 | 183364 | 81224 (44 %) | 79.9 | 0 / 15 | 15 / 0 / 0 / 0 | 0 / 27884 | 15 lots, 15 complets, 109 UC, lots en échec : aucun, lots à 0 UC : aucun |
