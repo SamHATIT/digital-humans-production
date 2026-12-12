@@ -1,0 +1,14 @@
+18:08:08 app.salesforce_config [SalesforceConfig] No default Salesforce org configured (missing: org_alias, username, org_id, instance_url). Operations that need one will fail explicitly rather than fall back to another org. Set SF_ORG_ALIAS / SF_USERNAME / SF_ORG_ID / SF_INSTANCE_URL in backend/.env if a default org is wanted.
+18:08:09 phase=sections plafond=4 fournisseur=spark profil=atelier_inkling routes={'None': 'gpu_inkling/inkling', 'free': 'gpu_inkling/inkling', 'pro': 'gpu_inkling/inkling', 'team': 'gpu_inkling/inkling', 'enterprise': 'gpu_inkling/inkling'}
+18:08:09 app.services.llm_router_service LLM Request: agent=research, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2635 for emma
+18:15:56 app.services.llm_router_service LLM Request: agent=research, profile=atelier_inkling, provider=gpu_inkling/inkling
+18:15:56 app.services.llm_router_service LLM Request: agent=research, profile=atelier_inkling, provider=gpu_inkling/inkling
+18:15:57 app.services.llm_router_service LLM Request: agent=research, profile=atelier_inkling, provider=gpu_inkling/inkling
+18:15:57 app.services.llm_router_service LLM Request: agent=research, profile=atelier_inkling, provider=gpu_inkling/inkling
+📝 [LLM Logger] Logged interaction #2636 for emma
+📝 [LLM Logger] Logged interaction #2637 for emma
+📝 [LLM Logger] Logged interaction #2638 for emma
+📝 [LLM Logger] Logged interaction #2639 for emma
+18:29:11 app.services.parallele [Parallèle:section3] 5 tâches, plafond 4, amorce, concurrence max 4, 1262.0 s
+18:29:11 terminé en 1262 s ; succès=True ; 5 appels ; entrée 83376 ; sortie 117519 ; 93.1 jetons/s agrégés ; vllm {'vllm:prompt_tokens_total': 83376.0, 'vllm:generation_tokens_total': 117519.0, 'vllm:prefix_cache_queries_total': 83376.0, 'vllm:prefix_cache_hits_total': 76160.0} -> /root/workspace/wt-parallele-sds/docs/missions/preuves-qwen4-spark/mesure_sections_qwen4_low_p4.json

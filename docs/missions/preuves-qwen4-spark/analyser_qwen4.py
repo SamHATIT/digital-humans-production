@@ -90,16 +90,19 @@ def qualite(d):
     if d["phase"] == "sections":
         txt = s["content"]
         ids = set(re.findall(r"UC-\d{3}-\d{2}", txt))
-        # titre = en début de ligne, préfixe facultatif (« ## », « ### 71. », « **», « 21. ») puis l'identifiant
-        # suivi d'un tiret ou de deux-points ; formes constatées : « ## UC-… — », « **UC-… — » (Inkling),
-        # « ### 71. UC-… — », « 21. UC-… — » (Qwen4). Un renvoi « (UC-008-01) » en cours de phrase ne compte pas.
-        titres = set(re.findall(r"^(?:#{1,4}\s*)?(?:\*\*)?(?:\d+\.\s*)?(?:\*\*)?(UC-\d{3}-\d{2})\**\s*[—–:-]",
-                                txt, re.M))
-        # titres sous un identifiant INVENTÉ (forme « UC-041 », sans le suffixe -yy des UC de l'exécution)
-        inventes = set(re.findall(r"^(?:#{1,4}\s*)?(?:\*\*)?(?:\d+\.\s*)?(?:\*\*)?(UC-\d+)(?!-\d)\**\s*[—–:-]",
-                                  txt, re.M))
-        return (f"{s['batch_count']} lots, {len(txt)} caractères, {len(ids)} UC cités / {len(titres)} UC avec titre "
-                f"sur {s['n_ucs']} / {len(inventes)} titres sous un identifiant inventé")
+        # Ligne de titre = commence par « # », « ** » ou un nombre, et porte « UC-<chiffre> » dans ses 25 premiers
+        # caractères. Formes constatées : « ## UC-001-01 — », « **UC-001-01 — » (Inkling) ; « ### 71. UC-024-02 — »,
+        # « 21. UC-008-01 — », « 81 — UC-027-01 : », « ### UC-041 — », « #### UC-41 — », « ## UC-061 (UC-021-03) — »,
+        # « ## UC-21 · UC-008-01 — » (Qwen4).
+        # UC titré = son identifiant d'origine figure sur une ligne de titre ; titre inventé = ligne de titre dont
+        # le seul identifiant est d'une autre forme (« UC-041 », « UC-41 »). Un renvoi en cours de phrase ne compte pas.
+        lignes_titre = [lg for lg in txt.splitlines()
+                        if re.match(r"(?:#|\*\*|\d)", lg) and re.search(r"UC-\d", lg[:25])]
+        titres = {u for lg in lignes_titre for u in re.findall(r"UC-\d{3}-\d{2}", lg[:60])}
+        inventes = [lg for lg in lignes_titre if not re.search(r"UC-\d{3}-\d{2}", lg[:60])
+                    and re.search(r"UC-\d+(?!-\d)", lg[:25])]
+        return (f"{s['batch_count']} lots, {len(txt)} caractères, {len(ids)} UC cités / {len(titres)} UC titrés sous "
+                f"leur identifiant sur {s['n_ucs']} / {len(inventes)} titres sous un identifiant inventé seul")
     lots = s["lots"]
     n_uc = sum(len(lot["use_cases"] or []) for lot in lots)
     ko = [lot["brs"] for lot in lots if not lot["ok"] or lot["use_cases"] is None]
