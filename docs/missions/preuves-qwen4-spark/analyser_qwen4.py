@@ -10,7 +10,8 @@ et ajoute :
     SEULE), par agent, modèle et fenêtre [début, début + durée + 5 s] du rejeu. « strict » = json.loads de la réponse
     telle quelle ; « clôture » = après retrait d'une clôture ```json ... ``` seule ; « nettoyeur » = accepté par
     app.utils.json_cleaner.clean_llm_json_response (ce qu'utilisent les agents) ; « illisible » = rien de tout ça ;
-  - section 3 : UC ayant leur propre titre (« ## UC-xxx-yy » ou « **UC-xxx-yy ») : spécifiés, en plus des UC cités.
+  - section 3 : UC ayant leur propre titre sous leur identifiant (définition dans qualite()), et titres sous un
+    identifiant inventé (« UC-041 »), en plus des UC cités.
 Usage (depuis backend/ du worktree détaché, pour le nettoyeur et .env) :
   python analyser_qwen4.py mesure_*.json*
 """
@@ -89,10 +90,16 @@ def qualite(d):
     if d["phase"] == "sections":
         txt = s["content"]
         ids = set(re.findall(r"UC-\d{3}-\d{2}", txt))
-        # titre = ligne qui commence par « ## UC-… » ou « **UC-… » (Inkling écrit les deux formes, vérifié)
-        titres = set(re.findall(r"^(?:#{1,4} *|\*\*)(UC-\d{3}-\d{2})", txt, re.M))
+        # titre = en début de ligne, préfixe facultatif (« ## », « ### 71. », « **», « 21. ») puis l'identifiant
+        # suivi d'un tiret ou de deux-points ; formes constatées : « ## UC-… — », « **UC-… — » (Inkling),
+        # « ### 71. UC-… — », « 21. UC-… — » (Qwen4). Un renvoi « (UC-008-01) » en cours de phrase ne compte pas.
+        titres = set(re.findall(r"^(?:#{1,4}\s*)?(?:\*\*)?(?:\d+\.\s*)?(?:\*\*)?(UC-\d{3}-\d{2})\**\s*[—–:-]",
+                                txt, re.M))
+        # titres sous un identifiant INVENTÉ (forme « UC-041 », sans le suffixe -yy des UC de l'exécution)
+        inventes = set(re.findall(r"^(?:#{1,4}\s*)?(?:\*\*)?(?:\d+\.\s*)?(?:\*\*)?(UC-\d+)(?!-\d)\**\s*[—–:-]",
+                                  txt, re.M))
         return (f"{s['batch_count']} lots, {len(txt)} caractères, {len(ids)} UC cités / {len(titres)} UC avec titre "
-                f"sur {s['n_ucs']}")
+                f"sur {s['n_ucs']} / {len(inventes)} titres sous un identifiant inventé")
     lots = s["lots"]
     n_uc = sum(len(lot["use_cases"] or []) for lot in lots)
     ko = [lot["brs"] for lot in lots if not lot["ok"] or lot["use_cases"] is None]

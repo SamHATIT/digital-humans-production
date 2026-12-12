@@ -41,7 +41,8 @@ non exécutée. Preuves brutes : `docs/missions/preuves-qwen4-spark/`.
 - Avertissements notés : tokenizer « lent » (implémentation de référence Qwen4, `tokenizer_mode=qwen4`) ;
   `max_num_scheduled_tokens` ramené à 2 048 à cause du MTP ; les paramètres d'échantillonnage par défaut
   viennent de `generation_config.json` (température 1,0, top_k 20, top_p 0,95). Le routeur envoie sa propre
-  température (0,3-0,4 selon l'agent, comme pour Inkling) : top_k 20 / top_p 0,95 restent ceux du modèle.
+  température, la même que pour Inkling (constatée dans les requêtes capturées : 0,7 pour la section 3 d'Emma ;
+  UC et WBS : §4) : top_k 20 / top_p 0,95 restent ceux du modèle.
   **Je n'ai pas appliqué** la température 1,0 recommandée pour le mode réflexion : les mesures gardent les
   requêtes du routeur à l'identique de celles d'Inkling (comparabilité). Effet sur la qualité : non mesuré.
 
