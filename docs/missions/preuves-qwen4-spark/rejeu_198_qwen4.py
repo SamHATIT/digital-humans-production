@@ -14,6 +14,9 @@ réels, mêmes plafonds, servie par Qwen4-35B-A3B au lieu d'Inkling 2 Mini. Diff
   6. QWEN4_EFFORT_INJECTE=<niveau> (passage « high » seulement) : ajoute chat_template_kwargs {"reasoning_effort":
      <niveau>} à chaque requête ; rendu du gabarit identique à un serveur réglé sur ce niveau
      (controle_niveau_reflexion.txt). Sans cette variable, la requête part telle que le routeur la construit.
+  7. QWEN4_SORTIE_MIN=<n> (VARIANTE DE DIAGNOSTIC, UC d'Olivia seulement) : max_tokens porté à n dans la requête HTTP
+     quand il est plus bas (Olivia a 16 000 codé dans l'agent). La détection de troncature (F1.1) lit le
+     finish_reason de la réponse : elle reste active. Résultat NON comparable à la mesure aux mêmes plafonds.
 
 Original :
 Mission parallélisme SDS (09/12/2026) — rejeu d'UNE boucle de l'exécution 198, hors parcours complet.
@@ -85,7 +88,14 @@ if EFFORT_INJECTE:
     assert EFFORT_INJECTE == NIVEAU, "l'étiquette QWEN4_NIVEAU doit nommer le niveau injecté"
 
 
+SORTIE_MIN = int(os.environ.get("QWEN4_SORTIE_MIN") or 0)
+if SORTIE_MIN:
+    assert PHASE == "uc" and "sortie" in NIVEAU, "variante réservée aux UC, et l'étiquette doit la nommer"
+
+
 async def _post_capture(self, url, *a, **k):
+    if SORTIE_MIN and str(url).endswith("/chat/completions") and k["json"].get("max_tokens", 0) < SORTIE_MIN:
+        k["json"] = {**k["json"], "max_tokens": SORTIE_MIN}
     if EFFORT_INJECTE and str(url).endswith("/chat/completions"):
         assert "chat_template_kwargs" not in k["json"], k["json"].get("chat_template_kwargs")
         k["json"] = {**k["json"], "chat_template_kwargs": {"reasoning_effort": EFFORT_INJECTE}}
@@ -236,7 +246,7 @@ async def main():
     li, ct = lignes_depuis(db, debut_utc)
     res = {"phase": PHASE, "plafond": PLAFOND, "sans_amorce": SANS_AMORCE, "fournisseur": FOURNISSEUR, "debut_utc": str(debut_utc),
            "duree_murale_s": round(duree, 1), "vllm_delta": {k: m1[k] - m0[k] for k in m0},
-           "modele": "qwen4-35b-a3b", "niveau_reflexion": NIVEAU, "effort_injecte": EFFORT_INJECTE, "racine": RACINE,
+           "modele": "qwen4-35b-a3b", "niveau_reflexion": NIVEAU, "effort_injecte": EFFORT_INJECTE, "sortie_min": SORTIE_MIN, "racine": RACINE,
            "llm_interactions": li, "credit_transactions": ct, "appels_bruts": APPELS_BRUTS, "sortie": sortie}
     chemin = os.path.join(ICI, f"mesure_{PHASE}_qwen4_{NIVEAU}_p{PLAFOND}{'_sans_amorce' if SANS_AMORCE else ''}.json")
     assert not os.path.exists(chemin) and not os.path.exists(chemin + ".gz"), f"{chemin} existe déjà : pas d'écrasement"

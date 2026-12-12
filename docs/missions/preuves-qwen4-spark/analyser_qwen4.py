@@ -79,7 +79,7 @@ def lisibilite(rep):
 
 def qualite(d):
     s = d["sortie"]
-    if not s.get("success"):
+    if not s.get("success") and d["phase"] != "uc":
         return f"ÉCHEC : {str(s.get('error'))[:160]}"
     if d["phase"] == "wbs":
         c, m = s["content"], s["metadata"]
@@ -107,7 +107,10 @@ def qualite(d):
     n_uc = sum(len(lot["use_cases"] or []) for lot in lots)
     ko = [lot["brs"] for lot in lots if not lot["ok"] or lot["use_cases"] is None]
     vides = [lot["brs"] for lot in lots if lot["ok"] and lot["use_cases"] == []]
-    return f"{len(lots)} lots, {n_uc} UC, lots en échec : {ko or 'aucun'}, lots à 0 UC : {vides or 'aucun'}"
+    nature = sorted({(lot["erreur"] or "").split("(")[0] for lot in lots if not lot["ok"]})
+    return (f"{'ÉCHEC ' + str(nature) + ' — ' if not s.get('success') else ''}{len(lots)} lots, "
+            f"{sum(1 for lot in lots if lot['ok'])} complets, {n_uc} UC, lots en échec : {ko or 'aucun'}, "
+            f"lots à 0 UC : {vides or 'aucun'}")
 
 
 print("| phase | modèle | réflexion | plafond | durée murale (s) | appels | jetons entrée | jetons sortie | dont réflexion "
