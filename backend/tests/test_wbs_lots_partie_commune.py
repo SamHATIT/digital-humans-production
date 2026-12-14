@@ -9,6 +9,12 @@ Référence capturée **avant toute modification** du code (`ecae56d`) :
 `tests/fixtures/wbs_lots_reference_prompts.json` (empreinte de chaque prompt de lot, de complément et
 de passe, au plafond 1, sur la fixture 196) et saute.
 
+Recapture du 14/12/2026 (correctifs Arvelle, point 5) : l'ordre des lots (Apex avant les flows),
+les titres de deux groupes, la place des événements de plateforme et la règle d'égalité des écarts
+ont changé à dessein. Preuve que l'écart vient du seul `wbs_decoupe.py` (code de HEAD avec
+l'ancien `wbs_decoupe.py` : références d'avant vertes) et blocs communs inchangés : rapport
+`docs/missions/RAPPORT_CORRECTIFS_SDS_ARVELLE.md`.
+
 Blocs d'un prompt de lot (découpés aux titres du gabarit `marcus_architect.yaml/wbs`, de
 `bloc_index` et de `bloc_lot`/`bloc_complement`) :
 - communs à tous les lots : entête, contraintes, format et règles, consigne finale, index ;
@@ -111,10 +117,14 @@ def test_reference_ecrite_ou_relue(captures):
     """Écrit la référence (avant modification) ; sinon vérifie qu'elle couvre la même exécution."""
     if ECRIRE:
         ref = {
-            "capturee_sur": "ecae56d (code applicatif identique à c615c38)",
-            "lots": [{"sha": _sha(p), "longueur": len(p),
+            # Empreinte du prompt remis dans l'ordre d'avant : identique à `_sha(p)` sur le code
+            # d'avant (sans marqueur), et seule valeur que relit le test d'ordre sur le code d'après.
+            "capturee_sur": os.environ.get("WBS_COMMUN_CAPTUREE_SUR",
+                                           "ecae56d (code applicatif identique à c615c38)"),
+            "lots": [{"sha": _sha(ordre_avant(p)), "longueur": len(ordre_avant(p)),
                       "blocs": {n: _sha(t) for n, t in blocs(p).items()}} for p in captures["lots"]],
-            "complement": {"sha": _sha(captures["complement"]), "longueur": len(captures["complement"])},
+            "complement": {"sha": _sha(ordre_avant(captures["complement"])),
+                           "longueur": len(ordre_avant(captures["complement"]))},
             "passes": [_sha(p) for p in captures["passes"]],
         }
         REFERENCE.write_text(json.dumps(ref, indent=1) + "\n", encoding="utf-8")

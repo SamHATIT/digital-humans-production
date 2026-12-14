@@ -4,6 +4,10 @@ Capturée sur le code de `6b098e7` **avant toute modification** (même méthode 
 `7626795`) : `PARALLELE_ECRIRE_REFERENCE=1 pytest tests/test_parallele_sds_requetes_reference.py`
 écrit `tests/fixtures/parallele_sds_reference_requetes.json` et saute.
 
+Recapture du 14/12/2026 (correctifs Arvelle, point 5) : seules les entrées `wbs` changent (ordre
+des lots, titres de groupes, événements de plateforme, règle d'égalité des écarts) ; code de HEAD
+avec l'ancien `wbs_decoupe.py` : référence d'avant verte (rapport RAPPORT_CORRECTIFS_SDS_ARVELLE).
+
 Ce qui est capturé, pour les trois boucles parallélisées :
 - Olivia (phase 2) : chaque appel `_run_agent("ba", input_data)` (l'agent construit son prompt
   depuis `input_data` seul), puis les `deliverable_items` en base, dans l'ordre des id ;
