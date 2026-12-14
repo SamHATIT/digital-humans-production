@@ -1,0 +1,7 @@
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_parallele_sds_boucles.py::test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[57]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[95]
+FAILED tests/test_vauclerc_e_pause_opus.py::test_complete_sync_ne_coupe_pas_un_appel_en_pause
+6 failed, 2214 passed, 57 skipped, 7 xfailed in 3163.33s (0:52:43)

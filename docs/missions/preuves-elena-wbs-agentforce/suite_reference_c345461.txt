@@ -1,0 +1,5 @@
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[57]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[95]
+4 failed, 2199 passed, 57 skipped, 7 xfailed in 2894.48s (0:48:14)
