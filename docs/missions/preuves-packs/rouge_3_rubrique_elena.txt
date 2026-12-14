@@ -1,0 +1,12 @@
+tests/test_packs_3_rubrique_elena.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_packs_3_rubrique_elena.py::test_collecte_rend_la_rubrique
+FAILED tests/test_packs_3_rubrique_elena.py::test_collecte_forme_ancienne_raw_markdown
+FAILED tests/test_packs_3_rubrique_elena.py::test_collecte_liste_vide_distincte_de_absente
+FAILED tests/test_packs_3_rubrique_elena.py::test_collecte_element_chaine_garde_le_texte
+FAILED tests/test_packs_3_rubrique_elena.py::test_rendu_tableau_fr - Assertio...
+FAILED tests/test_packs_3_rubrique_elena.py::test_rendu_echappe_le_html_du_modele
+FAILED tests/test_packs_3_rubrique_elena.py::test_rendu_en - assert (None is ...
+FAILED tests/test_packs_3_rubrique_elena.py::test_liste_vide_phrase_sobre_sans_tableau
+FAILED tests/test_packs_3_rubrique_elena.py::test_sommaire_11_7_conditionnel
+9 failed, 1 passed in 0.56s

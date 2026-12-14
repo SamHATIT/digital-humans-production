@@ -174,4 +174,24 @@
 <td>{{ r.mitigation | etext }}</td>
 </tr>
 {% endfor %}</tbody></table>
-</section>
+{# Mission du 14/12/2026, §3 : rubrique d'Elena « hors conception ». Absente (livrable d'avant la
+   rubrique) → rien ; liste vide → une phrase ; sinon un tableau UC / comportement / critère / raison. #}
+{% set hc = qa.behaviours_not_in_design %}{% if hc is defined and hc is not none %}<h2 id='sub-11-7' class='sec-h2'><span>{{ _("11.7 Behaviours not in the design") }}</span>{% if hc %} <em class='brass'>({{ hc | length }})</em>{% endif %}</h2>
+{% if hc %}<p>{{ _("Behaviours requested by the use cases that the design does not implement. They are not tested: they must be added to the design, or dropped from the use cases.") }}</p>
+<table class='tbl'>
+<thead><tr>
+<th><strong>UC ID</strong></th>
+<th><strong>{{ _("Behaviour") }}</strong></th>
+<th><strong>{{ _("Criterion") }}</strong></th>
+<th><strong>{{ _("Reason") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for b in hc %}<tr>
+<td><strong>{{ b.uc_id | etext }}</strong></td>
+<td>{{ b.behaviour | etext }}</td>
+<td>{{ b.acceptance_criteria_ref | etext }}</td>
+<td>{{ b.reason | etext }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% else %}<p>{{ _("No behaviour requested by the use cases is missing from the design.") }}</p>
+{% endif %}{% endif %}</section>

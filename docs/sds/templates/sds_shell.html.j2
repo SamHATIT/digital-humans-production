@@ -564,7 +564,8 @@
 <li><a href='#sub-11-4'>{{ _("11.4 · Test Data Strategy") }}</a></li>
 <li><a href='#sub-11-5'>{{ _("11.5 · Automation Plan") }}</a></li>
 <li><a href='#sub-11-6'>{{ _("11.6 · Risk Assessment") }}</a></li>
-</ol>
+{% if qa.behaviours_not_in_design is defined and qa.behaviours_not_in_design is not none %}<li><a href='#sub-11-7'>{{ _("11.7 · Behaviours not in the design") }}</a></li>
+{% endif %}</ol>
 </li>
 <li class='toc-side-item' data-sec='sec-12'>
 <a class='toc-side-link' href='#sec-12'>

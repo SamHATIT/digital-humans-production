@@ -899,6 +899,7 @@ def collect_test_strategy(execution_id: int) -> dict[str, Any]:
           "test_data_strategy": {seed_data[], bulk_test_data[], negative_test_data[]},
           "automation_plan": {apex_tests[], flow_tests[]},
           "risk_assessment": [list[12] avec risk, impact, mitigation, test_refs[]],
+          "behaviours_not_in_design": list[{uc_id, behaviour, acceptance_criteria_ref, reason}] | None,
           "_parse_error": str | None,
         }
     """
@@ -911,8 +912,22 @@ def collect_test_strategy(execution_id: int) -> dict[str, Any]:
         "test_data_strategy": data.get("test_data_strategy", {}) or {},
         "automation_plan": data.get("automation_plan", {}) or {},
         "risk_assessment": data.get("risk_assessment", []) or [],
+        "behaviours_not_in_design": _hors_conception(data),
         "_parse_error": err,
     }
+
+
+def _hors_conception(data: dict) -> list[dict] | None:
+    """Rubrique d'Elena `behaviours_not_in_design` (mission du 14/12/2026, §3) : comportements
+    demandés par les UC et absents de la conception, {uc_id, behaviour, acceptance_criteria_ref, reason}.
+
+    ``None`` si le livrable ne la porte pas (Elena d'avant la rubrique) : le gabarit ne rend alors
+    rien, plutôt que d'affirmer « aucun comportement hors conception » (jamais deviné vide). Liste
+    vide = Elena a déclaré qu'il n'y en a pas. Un élément texte devient ``{"behaviour": texte}``."""
+    brut = data.get("behaviours_not_in_design")
+    if not isinstance(brut, list):
+        return None
+    return [e if isinstance(e, dict) else {"behaviour": str(e)} for e in brut if e not in (None, "")]
 
 
 # ─── 12. CI/CD & Deployment (sec-12) ───────────────────────────────────────

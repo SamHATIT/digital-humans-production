@@ -154,6 +154,7 @@ CATALOGUE_FR: Dict[str, str] = {
     "11.4 · Test Data Strategy": "11.4 · Stratégie des données de test",
     "11.5 · Automation Plan": "11.5 · Plan d'automatisation",
     "11.6 · Risk Assessment": "11.6 · Évaluation des risques",
+    "11.7 · Behaviours not in the design": "11.7 · Comportements hors conception",
     "CI/CD &amp; Deployment Strategy (Jordan — DevOps Engineer)": "Stratégie CI/CD et de déploiement (Jordan — DevOps Engineer)",
     "12.1 · Environments": "12.1 · Environnements",
     "12.2 · Metadata Inventory": "12.2 · Inventaire des métadonnées",
@@ -564,6 +565,13 @@ CATALOGUE_FR: Dict[str, str] = {
     "test scenario": "scénario de test",
     "uc ref": "réf. cas d'usage",
     "11.6 Risk Assessment": "11.6 Évaluation des risques",
+    "11.7 Behaviours not in the design": "11.7 Comportements hors conception",
+    "Behaviours requested by the use cases that the design does not implement. They are not tested: they must be added to the design, or dropped from the use cases.":
+        "Comportements demandés par les cas d'usage que la conception ne réalise pas. Ils ne sont pas testés : il faut les ajouter à la conception, ou les retirer des cas d'usage.",
+    "Behaviour": "Comportement",
+    "Reason": "Raison",
+    "No behaviour requested by the use cases is missing from the design.":
+        "Aucun comportement demandé par les cas d'usage n'est absent de la conception.",
 
     # ── 12. CI/CD et déploiement ───────────────────────────────────────────
     "Deployment &amp; CI/CD": "Déploiement et CI/CD",
