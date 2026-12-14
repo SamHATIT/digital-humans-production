@@ -48,8 +48,12 @@ class WbsIncompletError(RuntimeError):
 
 
 # Éléments inventoriés : (catégorie, chemin dans la conception, groupe).
-# Le chemin mène à une liste d'objets ou à un objet unique.
+# Le chemin mène à une liste d'objets ou à un objet unique. Un segment terminé par `[]` parcourt
+# une liste : `a[].b` = le champ `b` de chaque élément de la liste `a`. Un élément peut être une
+# chaîne (action d'un sujet) : son nom est l'identifiant en tête (« Escalation (standard) » →
+# « Escalation », même règle que couverture_typee).
 _AF = "automation_design.agentforce_metadata"
+_AGENTS = "automation_design.agentforce_agents"
 SPECS_ELEMENTS: Tuple[Tuple[str, str, str], ...] = (
     ("flow", "automation_design.flows", "automatisation"),
     ("apex", "automation_design.apex_classes", "apex"),
@@ -61,6 +65,12 @@ SPECS_ELEMENTS: Tuple[Tuple[str, str, str], ...] = (
     ("agentforce", f"{_AF}.gen_ai_planner_bundle", "agentforce"),
     ("agentforce", f"{_AF}.ai_authoring_bundle", "agentforce"),
     ("agentforce", f"{_AF}.ai_evaluation_definition", "agentforce"),
+    # Mission Elena / WBS Agentforce (14/12/2026) : formes rendues par Marcus sur la 199, jamais lues
+    # (0 élément Agentforce, 0 modèle de prompt inventoriés ; aucun lot Agentforce).
+    ("modele_prompt", "automation_design.prompt_templates", "agentforce"),
+    ("agentforce", _AGENTS, "agentforce"),
+    ("agentforce", f"{_AGENTS}[].topics", "agentforce"),
+    ("agentforce", f"{_AGENTS}[].topics[].actions", "agentforce"),
     ("lwc", "ui_components.lwc_components", "interface"),
 )
 
@@ -89,7 +99,8 @@ _SECTIONS_GROUPE = {
 }
 _AD_APEX = {"apex_classes", "apex_triggers"}
 _AD_MODELE = {"platform_events"}   # correctifs Arvelle, point 5 : objets `__e`, avant l'Apex qui s'y abonne
-_AD_AGENTFORCE = {"agentforce_design", "agentforce_metadata"}
+_AD_AGENTFORCE = {"agentforce_design", "agentforce_metadata",
+                  "agentforce_agents", "prompt_templates"}   # mission Elena / WBS Agentforce (14/12)
 _CATEGORIE_ECART = {
     "DATA_MODEL": "modele_donnees", "SECURITY": "securite", "INTEGRATION": "securite",
     "AUTOMATION": "automatisation", "UI": "interface",
@@ -99,7 +110,13 @@ _HORS_SECTIONS = {"artifact_id", "title"}
 
 # ── Lecture de la conception ────────────────────────────────────────────────
 
+_TETE_IDENT = re.compile(r"^([A-Za-z][A-Za-z0-9_.]*)")
+
+
 def _nom(objet: Any) -> Optional[str]:
+    if isinstance(objet, str):
+        tete = _TETE_IDENT.match(objet.strip())
+        return tete.group(1) if tete else None
     if not isinstance(objet, dict):
         return None
     for cle in ("api_name", "developer_name", "name"):
@@ -118,12 +135,42 @@ def _suivre(conception: Dict[str, Any], chemin: str) -> Any:
     return noeud
 
 
+def _items(racine: Any, chemin: str) -> List[Any]:
+    """Éléments au bout de `chemin` (segments `[]` parcourus) ; une liste finale est dépliée."""
+    noeuds = [racine]
+    for morceau in chemin.split("."):
+        parcourir = morceau.endswith("[]")
+        cle = morceau[:-2] if parcourir else morceau
+        suivants: List[Any] = []
+        for n in noeuds:
+            v = n.get(cle) if isinstance(n, dict) else None
+            if parcourir:
+                suivants += v if isinstance(v, list) else []
+            elif v is not None:
+                suivants.append(v)
+        noeuds = suivants
+    return [x for n in noeuds for x in (n if isinstance(n, list) else [n])]
+
+
 def _elements_au_chemin(conception: Dict[str, Any], chemin: str) -> List[str]:
-    noeud = _suivre(conception, chemin)
-    if isinstance(noeud, list):
-        return [n for n in (_nom(x) for x in noeud) if n]
-    n = _nom(noeud)
-    return [n] if n else []
+    return [n for n in (_nom(x) for x in _items(conception, chemin)) if n]
+
+
+def _racine_et_reste(chemin: str) -> Tuple[str, str]:
+    """`a.b[].c[].d` → (`a.b`, `c[].d`) : la liste de premier niveau, et le chemin dans un de ses éléments."""
+    morceaux = chemin.split(".")
+    for i, m in enumerate(morceaux):
+        if m.endswith("[]"):
+            return ".".join(morceaux[:i] + [m[:-2]]), ".".join(morceaux[i + 1:])
+    return chemin, ""
+
+
+def _noms_portes(item: Any, reste: str) -> List[str]:
+    """Noms que porte un élément de la liste de premier niveau : le sien (reste vide) ou ceux du reste."""
+    if not reste:
+        n = _nom(item)
+        return [n] if n else []
+    return [n for n in (_nom(x) for x in _items(item, reste)) if n]
 
 
 def inventaire(conception: Dict[str, Any]) -> Dict[str, List[str]]:
@@ -175,17 +222,24 @@ def _contexte_groupes(conception: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
 
 
 def _filtrer_contexte(contexte: Dict[str, Any], groupe: str, garder: set) -> Dict[str, Any]:
-    """Copie du contexte où les listes d'éléments du groupe ne gardent que `garder`."""
+    """Copie du contexte où les listes d'éléments du groupe ne gardent que `garder`.
+
+    Une liste dont les éléments portent des éléments imbriqués (agent → sujets → actions) garde un
+    élément s'il porte, lui ou un de ses imbriqués, un nom de `garder` ; il est gardé entier."""
     ctx = copy.deepcopy(contexte)
+    restes: Dict[str, List[str]] = {}
     for _, chemin, g in SPECS_ELEMENTS:
-        if g != groupe:
-            continue
-        *parents, feuille = chemin.split(".")
+        if g == groupe:
+            racine, reste = _racine_et_reste(chemin)
+            restes.setdefault(racine, []).append(reste)
+    for racine, liste_restes in restes.items():
+        *parents, feuille = racine.split(".")
         noeud: Any = ctx
         for morceau in parents:
             noeud = noeud.get(morceau) if isinstance(noeud, dict) else None
         if isinstance(noeud, dict) and isinstance(noeud.get(feuille), list):
-            noeud[feuille] = [x for x in noeud[feuille] if _nom(x) in garder]
+            noeud[feuille] = [x for x in noeud[feuille]
+                              if any(n in garder for r in liste_restes for n in _noms_portes(x, r))]
     return ctx
 
 
@@ -292,13 +346,17 @@ def lot_complement(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]],
                    manque: Dict[str, List[str]]) -> Dict[str, Any]:
     """Lot de complément : uniquement les éléments manquants, leurs sections et leurs écarts."""
     noms = {n for v in manque.values() for n in v}
-    contexte: Dict[str, Any] = {}
+    restes: Dict[str, List[str]] = {}
     for _, chemin, _g in SPECS_ELEMENTS:
-        noeud = _suivre(conception, chemin)
-        retenus = ([x for x in noeud if _nom(x) in noms] if isinstance(noeud, list)
-                   else [noeud] if _nom(noeud) in noms else [])
+        racine, reste = _racine_et_reste(chemin)
+        restes.setdefault(racine, []).append(reste)
+    contexte: Dict[str, Any] = {}
+    for racine, liste_restes in restes.items():   # ordre des sections, puis ordre de la conception
+        noeud = _suivre(conception, racine)
+        candidats = noeud if isinstance(noeud, list) else [noeud] if noeud is not None else []
+        retenus = [x for x in candidats if any(n in noms for r in liste_restes for n in _noms_portes(x, r))]
         if retenus:
-            contexte.setdefault(chemin, []).extend(retenus)
+            contexte[racine] = retenus
     return {
         "groupe": "complement",
         "titre": "Complement — elements without a task after assembly",
