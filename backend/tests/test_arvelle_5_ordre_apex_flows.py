@@ -53,3 +53,22 @@ def test_controle_negatif_les_flows_restent_dans_leur_groupe():
     flows = [n for l in lots if l["groupe"] == "automatisation" for c, n in l["elements"] if c == "flow"]
     assert flows == ["SF_Flow_0", "SF_Flow_1", "SF_Flow_2"]
     assert "validation_rules" in next(l for l in lots if l["groupe"] == "automatisation")["contexte"]["automation_design"]
+
+
+def test_a_egalite_un_ecart_va_au_lot_de_sa_categorie_pas_au_premier_dans_l_ordre():
+    """Régression introduite par le premier jet de ce correctif (constatée sur la fixture 196 :
+    GAP-001-42, 46, 51, 55 passés du lot de flows au lot Apex) : à égalité de score, l'écart allait
+    au premier lot dans l'ordre ; avec l'Apex avant les flows, un écart AUTOMATION citant un flow et
+    une classe changeait de lot. À égalité, le groupe désigné par la catégorie l'emporte."""
+    ecart = {"id": "GAP-X", "category": "AUTOMATION",
+             "target_state": "SF_Flow_0 appelle AvailabilityInvocable."}
+    lots = wbs_decoupe.decouper(CONCEPTION, [ecart])
+    porteur = [l["groupe"] for l in lots if ecart in l["gaps"]]
+    assert porteur == ["automatisation"], porteur
+
+
+def test_controle_negatif_le_score_le_plus_haut_gagne_toujours():
+    ecart = {"id": "GAP-Y", "category": "AUTOMATION",
+             "target_state": "AvailabilityInvocable et AvailabilityService ; SF_Flow_0."}
+    lots = wbs_decoupe.decouper(CONCEPTION, [ecart])
+    assert [l["groupe"] for l in lots if ecart in l["gaps"]] == ["apex"]

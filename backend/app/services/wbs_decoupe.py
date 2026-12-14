@@ -230,17 +230,21 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
                 "gaps": [],
             })
 
-    # Chaque écart va au lot dont il cite le plus d'éléments ; sinon au premier
-    # lot du groupe désigné par sa catégorie ; sinon au lot transverse.
+    # Chaque écart va au lot dont il cite le plus d'éléments ; à égalité, au lot du groupe
+    # désigné par sa catégorie s'il en est, sinon au premier ; sans élément cité, au premier
+    # lot du groupe de sa catégorie ; sinon au lot transverse.
+    # Correctifs Arvelle (point 5) : l'égalité ne dépend plus de l'ordre des groupes (avec
+    # l'Apex placé avant les flows, 4 écarts AUTOMATION de la fixture 196 changeaient de lot).
     for gap in gaps:
         texte = json.dumps(gap, ensure_ascii=False)
-        meilleur, score = None, 0
-        for lot in lots:
-            s = sum(1 for _, n in lot["elements"] if _present(n, texte))
-            if s > score:
-                meilleur, score = lot, s
+        groupe = _CATEGORIE_ECART.get(str(gap.get("category", "")).upper(), "transverse")
+        scores = [(sum(1 for _, n in lot["elements"] if _present(n, texte)), lot) for lot in lots]
+        haut = max((s for s, _ in scores), default=0)
+        meilleur = None
+        if haut > 0:
+            ex_aequo = [lot for s, lot in scores if s == haut]
+            meilleur = next((l for l in ex_aequo if l["groupe"] == groupe), ex_aequo[0])
         if meilleur is None:
-            groupe = _CATEGORIE_ECART.get(str(gap.get("category", "")).upper(), "transverse")
             meilleur = next((l for l in lots if l["groupe"] == groupe), lots[-1])
         meilleur["gaps"].append(gap)
     return lots
