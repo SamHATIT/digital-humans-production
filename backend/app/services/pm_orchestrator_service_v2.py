@@ -4561,51 +4561,15 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 logger.warning("[Phase 5] WBS content is EMPTY!")
 
             all_use_cases_for_sds = self._get_use_cases(execution_id, limit=None)
+            # Correctifs Arvelle (14/12/2026), point 3 : plus d'annexe A. Elle était rédigée par le
+            # modèle (`generate_uc_section_batched`, 4 appels sur la 199) à partir des UC d'Olivia,
+            # écrits avant la consolidation de l'architecture, et ajoutée après « Fin de la
+            # spécification » : le SDS portait deux modèles contradictoires (Rental__c, Asset,
+            # WorkOrder, ReservationOverlapService, Bypass_Statut_Loue… contre les noms retenus par
+            # les décisions AD-xx). Un alignement par les tables AD-xx ne couvrait pas les noms
+            # absents de ces tables. Les UC restent indexés en 3.1 et tracés en 6.11 (build_sds).
             uc_section_3_content = ""
             uc_section_3_tokens = 0
-
-            # H13: Sub-batch Section 3 if UCs exceed threshold
-            if len(all_use_cases_for_sds) > UC_BATCH_SIZE:
-                logger.info(
-                    f"[Phase 5] {len(all_use_cases_for_sds)} UCs exceed batch size "
-                    f"({UC_BATCH_SIZE}), generating Section 3 in sub-batches"
-                )
-                self._update_progress(
-                    execution, "research_analyst", "running", 86,
-                    f"Generating UC specs in batches ({len(all_use_cases_for_sds)} UCs)..."
-                )
-
-                # BUG-014: Progress callback for per-batch visibility (86% → 89%)
-                def _batch_progress(batch_num, total_batches):
-                    pct = 86 + int((batch_num / total_batches) * 3)  # 86-89%
-                    self._update_progress(
-                        execution, "research_analyst", "running", pct,
-                        f"UC batch {batch_num}/{total_batches} done"
-                    )
-
-                # B1 : `generate_uc_section_batched` est le seul appel LLM de
-                # l'orchestrateur qui ne passe pas par `_run_agent` et ne porte pas
-                # d'`execution_id`. Le proprietaire des credits lui est donc pose
-                # explicitement ici, autour de l'appel.
-                with credit_owner(self._proprietaire_credits(execution_id)):
-                    try:
-                        section_3_result = await generate_uc_section_batched(
-                            all_ucs=all_use_cases_for_sds,
-                            project_name=project.name,
-                            project_context=self._contexte_projet_section3(project, execution_id),
-                            progress_callback=_batch_progress,
-                            execution_id=execution_id,  # F1.6
-                        )
-                    except troncature.SortieTronqueeError as coupe:
-                        # F1.1 : alerte admin + arrêt, comme pour les agents.
-                        self._arreter_sur_troncature(
-                            execution_id, "research_analyst", "sds_uc_batch", coupe.troncatures)
-                uc_section_3_content = section_3_result["content"]
-                uc_section_3_tokens = section_3_result["tokens_used"]
-                logger.info(
-                    f"[Phase 5] Section 3 pre-generated: {section_3_result['batch_count']} batches, "
-                    f"{len(uc_section_3_content)} chars, {uc_section_3_tokens} tokens"
-                )
 
             emma_write_input = {
                 "agent_list": DIGITAL_HUMANS_AGENTS,
@@ -4627,19 +4591,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 "data_migration_plan": results["agent_outputs"].get("data", {}).get("content", {}) if results["agent_outputs"].get("data") else {}
             }
 
-            if uc_section_3_content:
-                emma_write_input["use_cases"] = []
-                # UCs are too large for inline — move to Annex A.
-                # Emma writes a brief Section 3 referencing the annex.
-                emma_write_input["section_3_instruction"] = (
-                    "For Section 3 (Use Case Specifications), write a brief summary paragraph stating: "
-                    f"'This project includes {len(all_use_cases_for_sds)} use cases organized by business requirement. "
-                    "The complete Use Case Specifications are provided in Annexe A at the end of this document.' "
-                    "Then include a high-level summary table listing the BR names and the count of UCs per BR. "
-                    "Do NOT generate individual use case details. Continue with Section 4."
-                )
-            else:
-                emma_write_input["use_cases"] = all_use_cases_for_sds
+            emma_write_input["use_cases"] = all_use_cases_for_sds
 
             # BUG-014: progress update before the main LLM call
             self._update_progress(execution, "research_analyst", "running", 90, "Emma generating SDS document...")
@@ -4672,15 +4624,6 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 if couverture:
                     sds_markdown += "\n\n---\n\n" + couverture
                     logger.info("[Phase 5] Section de couverture des specialistes ajoutee")
-
-                # H13: Append pre-generated UCs as Annexe A
-                if uc_section_3_content:
-                    annexe_header = "\n\n---\n\n# Annexe A — Use Case Specifications\n\n"
-                    sds_markdown += annexe_header + uc_section_3_content
-                    logger.info(
-                        f"[Phase 5] Annexe A appended: {len(uc_section_3_content)} chars, "
-                        f"{len(all_use_cases_for_sds)} UCs"
-                    )
 
                 emma_write_tokens += uc_section_3_tokens
                 # Document complet tel que presente a la porte `after_sds_generation`
