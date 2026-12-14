@@ -5,6 +5,23 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-14 — Elena teste la conception ; le WBS couvre Agentforce et les modèles de prompt
+
+Branche `correctifs/elena-wbs-agentforce-20261214` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_ELENA_WBS_AGENTFORCE.md` ; rapport : `docs/missions/RAPPORT_ELENA_WBS_AGENTFORCE.md` ;
+preuves hors ligne : `docs/missions/preuves-elena-wbs-agentforce/` ; fixture `tests/fixtures/arvelle_ctx199.json.gz`.
+
+- **Elena (lots et complément)** : tables `remplace` des AD-xx en tête, identiques à l'octet d'un lot à l'autre,
+  suivies de `MARQUEUR_CACHE` (12 368 caractères sur la 199) ; `design_details` : flows, Apex, modèles de prompt et
+  agents cités par la traçabilité des UC du lot ; consigne « tester la conception » et rubrique
+  `behaviours_not_in_design` (assemblée, lots qui l'omettent comptés). Lots de 6, concurrence 3, ordre inchangés.
+  199 : 57 896-66 505 → 88 871-112 098 caractères par lot (sans RAG).
+- **WBS** : `automation_design.agentforce_agents` (agents, sujets, actions) et `prompt_templates` inventoriés, au
+  lot `agentforce` (après Apex et flows, avant l'interface) ; complétude couverte. 1262 : 0 → 24 éléments,
+  2 lots « AI and Agentforce ». Sans ces sections : lots identiques à l'octet à ceux d'avant.
+- Preuve : 11 tests rouges sur `c345461` (6 garde-fous et contrôles négatifs verts), 17 verts après ; références à
+  l'octet du WBS vertes sans recapture. Suite complète : référence `c345461` `4 failed, 2199 passed` → `6 failed, 2214 passed` (4 échecs connus identiques + 2 tests à temporisation, rouges aussi sur la référence sous la même charge). Aucun appel Anthropic ni Spark.
+
 ## 2026-12-14 — Barème des crédits aligné (1 crédit = 0,002 $), remise mensuelle, réserve du juge
 
 Branche `credits/bareme-aligne-20261214` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_BAREME_CREDITS.md` ;

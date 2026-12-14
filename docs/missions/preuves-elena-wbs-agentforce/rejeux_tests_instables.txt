@@ -1,0 +1,13 @@
+# Rejeux alternés référence (c345461) / après (657ce99), même charge (suite « après » de la session barème en cours), 14/12 vers 16 h
+ref 1 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+apres 1 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+ref 2 : verts
+apres 2 : verts
+ref 3 : test_complete_sync_ne_coupe_pas_un_appel_en_pause test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup 
+apres 3 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+ref 4 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+apres 4 : test_complete_sync_ne_coupe_pas_un_appel_en_pause test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup 
+ref 5 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+apres 5 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 
+ref 6 : verts
+apres 6 : test_complete_sync_ne_coupe_pas_un_appel_en_pause 

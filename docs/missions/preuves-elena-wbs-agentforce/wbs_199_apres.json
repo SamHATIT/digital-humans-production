@@ -1,0 +1,560 @@
+{
+ "lots": [
+  {
+   "groupe": "modele_donnees",
+   "titre": "Foundations — data model (objects, fields, metadata types, platform events, relationships)",
+   "elements": [],
+   "contexte": {
+    "data_model": [
+     "architecture_decisions",
+     "custom_objects",
+     "erd_mermaid",
+     "relationships",
+     "standard_objects"
+    ],
+    "automation_design": [
+     "platform_events"
+    ]
+   }
+  },
+  {
+   "groupe": "securite",
+   "titre": "Foundations — security model, queues, integrations",
+   "elements": [],
+   "contexte": {
+    "security_model": [
+     "custom_permissions",
+     "data_protection",
+     "owd",
+     "permission_set_groups",
+     "permission_sets",
+     "principles",
+     "profiles",
+     "public_groups",
+     "role_hierarchy",
+     "sharing_rules"
+    ],
+    "queues": null,
+    "integration_points": null
+   }
+  },
+  {
+   "groupe": "apex",
+   "titre": "Apex — classes and triggers (before the flows that call them) (1/3)",
+   "elements": [
+    "apex:TriggerHandler",
+    "apex:AvailabilityService",
+    "apex:AvailabilityInvocable",
+    "apex:InvoiceService",
+    "apex:InvoiceInvocable",
+    "apex:MonthlyInvoiceBatch",
+    "apex:SageExportService",
+    "apex:SageExportQueueable",
+    "apex:SageExportRetrySchedulable"
+   ],
+   "contexte": {
+    "automation_design": [
+     "apex_classes",
+     "apex_triggers"
+    ]
+   }
+  },
+  {
+   "groupe": "apex",
+   "titre": "Apex — classes and triggers (before the flows that call them) (2/3)",
+   "elements": [
+    "apex:PhotoCounterService",
+    "apex:GdprRetentionBatch",
+    "apex:GdprService",
+    "apex:DailyAgencySummaryBatch",
+    "apex:RecommendedActionService",
+    "apex:PromptTemplateService",
+    "apex:PilotageAgenceActions",
+    "apex:AgentIdentityService",
+    "apex:BusinessHoursInvocable"
+   ],
+   "contexte": {
+    "automation_design": [
+     "apex_classes",
+     "apex_triggers"
+    ]
+   }
+  },
+  {
+   "groupe": "apex",
+   "titre": "Apex — classes and triggers (before the flows that call them) (3/3)",
+   "elements": [
+    "apex:VehiculeOccupationController",
+    "apex:ResumeAgenceController",
+    "apex:ReservationTrigger",
+    "apex:ContratLocationTrigger",
+    "apex:EvtStatutVehiculeTrigger",
+    "apex:ContentDocumentLinkTrigger",
+    "apex:ContentDocumentTrigger",
+    "apex:FactureTrigger",
+    "apex:LigneFactureTrigger"
+   ],
+   "contexte": {
+    "automation_design": [
+     "apex_classes",
+     "apex_triggers"
+    ]
+   }
+  },
+  {
+   "groupe": "automatisation",
+   "titre": "Declarative automation — flows, validation rules, entitlements (1/4)",
+   "elements": [
+    "flow:RTF_Vehicule_Avant_Enregistrement",
+    "flow:RTF_Vehicule_Apres_Enregistrement",
+    "flow:RTF_Contrat_Avant_Enregistrement",
+    "flow:RTF_Contrat_Apres_Enregistrement",
+    "flow:SF_Nouvelle_Reservation",
+    "flow:RTF_Reservation_Avant_Enregistrement",
+    "flow:SF_Prolonger_Contrat",
+    "flow:SF_Restituer_Vehicule",
+    "flow:SF_Declarer_Sinistre",
+    "flow:RTF_Case_Avant_Enregistrement",
+    "flow:RTF_Case_Apres_Enregistrement"
+   ],
+   "contexte": {
+    "automation_design": [
+     "custom_notification_types",
+     "flows",
+     "principes",
+     "scheduled_jobs"
+    ]
+   }
+  },
+  {
+   "groupe": "automatisation",
+   "titre": "Declarative automation — flows, validation rules, entitlements (2/4)",
+   "elements": [
+    "flow:SUB_Recalculer_Statut_Vehicule",
+    "flow:RTF_Immobilisation_Apres_Enregistrement",
+    "flow:RTF_Immobilisation_Avant_Suppression",
+    "flow:SCH_Recalcul_Statuts_Vehicules",
+    "flow:SCH_Alerte_Controle_Technique",
+    "flow:SCH_Entretiens_En_Retard",
+    "flow:RTF_Intervention_Apres_Enregistrement",
+    "flow:SCH_Alerte_Fin_Contrat",
+    "flow:RTF_Restitution_Apres_Enregistrement",
+    "flow:RTF_Option_Reservee_Avant_Enregistrement",
+    "flow:RTF_Option_Reservee_Apres_Enregistrement"
+   ],
+   "contexte": {
+    "automation_design": [
+     "custom_notification_types",
+     "flows",
+     "principes",
+     "scheduled_jobs"
+    ]
+   }
+  },
+  {
+   "groupe": "automatisation",
+   "titre": "Declarative automation — flows, validation rules, entitlements (3/4)",
+   "elements": [
+    "flow:RTF_Account_Avant_Enregistrement",
+    "flow:RTF_Facture_Avant_Enregistrement",
+    "flow:SF_Generer_Facture_Mois",
+    "flow:SF_Relancer_Export_Sage",
+    "flow:SF_Executer_Action_Recommandee",
+    "flow:SCH_Expiration_Reservations",
+    "flow:RTF_ContentVersion_Avant_Enregistrement",
+    "flow:SF_Traiter_Demande_RGPD",
+    "flow:RTF_User_Apres_Enregistrement",
+    "flow:AF_Agent_Envoyer_Code",
+    "flow:AF_Agent_Valider_Code"
+   ],
+   "contexte": {
+    "automation_design": [
+     "custom_notification_types",
+     "flows",
+     "principes",
+     "scheduled_jobs"
+    ]
+   }
+  },
+  {
+   "groupe": "automatisation",
+   "titre": "Declarative automation — flows, validation rules, entitlements (4/4)",
+   "elements": [
+    "flow:AF_Agent_Rechercher_Disponibilite",
+    "flow:AF_Agent_Creer_Reservation",
+    "flow:AF_Agent_Lister_Locations",
+    "flow:AF_Agent_Prolonger_Location",
+    "flow:AF_Agent_Declarer_Incident",
+    "flow:AF_Agent_Prochaine_Maintenance",
+    "flow:AF_Agent_Escalader_Litige",
+    "flow:AF_Agent_Enregistrer_Rappel",
+    "flow:OCF_Messaging_Entrant",
+    "flow:OCF_Routage_Escalade_Agent"
+   ],
+   "contexte": {
+    "automation_design": [
+     "custom_notification_types",
+     "flows",
+     "principes",
+     "scheduled_jobs"
+    ]
+   }
+  },
+  {
+   "groupe": "agentforce",
+   "titre": "AI and Agentforce — prompt templates, agent, actions, topics (1/2)",
+   "elements": [
+    "modele_prompt:Resume_Agence",
+    "modele_prompt:Libelle_Action_Recommandee",
+    "agentforce:Arvelle_Assistant_Client",
+    "agentforce:Arvelle_Pilotage_Agence",
+    "agentforce:Verification_Identite",
+    "agentforce:Reservation_Prolongation",
+    "agentforce:Declaration_Incident",
+    "agentforce:Information_Maintenance",
+    "agentforce:Litiges_Escalade",
+    "agentforce:Pilotage_Agence",
+    "agentforce:AF_Agent_Envoyer_Code",
+    "agentforce:AF_Agent_Valider_Code"
+   ],
+   "contexte": {
+    "automation_design": [
+     "agentforce_agents",
+     "prompt_templates"
+    ]
+   }
+  },
+  {
+   "groupe": "agentforce",
+   "titre": "AI and Agentforce — prompt templates, agent, actions, topics (2/2)",
+   "elements": [
+    "agentforce:AF_Agent_Rechercher_Disponibilite",
+    "agentforce:AF_Agent_Creer_Reservation",
+    "agentforce:AF_Agent_Lister_Locations",
+    "agentforce:AF_Agent_Prolonger_Location",
+    "agentforce:AF_Agent_Declarer_Incident",
+    "agentforce:AF_Agent_Prochaine_Maintenance",
+    "agentforce:AF_Agent_Escalader_Litige",
+    "agentforce:AF_Agent_Enregistrer_Rappel",
+    "agentforce:Escalation",
+    "agentforce:PilotageAgenceActions.getResumeDuJour",
+    "agentforce:PilotageAgenceActions.listerActionsOuvertes",
+    "agentforce:PilotageAgenceActions.detailSituation"
+   ],
+   "contexte": {
+    "automation_design": [
+     "agentforce_agents",
+     "prompt_templates"
+    ]
+   }
+  },
+  {
+   "groupe": "interface",
+   "titre": "User interface and reporting — apps, pages, LWC, reports",
+   "elements": [
+    "lwc:restitutionPhotoUpload",
+    "lwc:vehiculeOccupationTimeline",
+    "lwc:litigeContextePanel",
+    "lwc:resumeAgenceDashboard",
+    "lwc:resumeAgenceActionModal"
+   ],
+   "contexte": {
+    "reporting": [
+     "custom_report_types",
+     "dashboards",
+     "reports"
+    ],
+    "ui_components": [
+     "lightning_apps",
+     "lightning_pages",
+     "lwc_components",
+     "quick_actions"
+    ]
+   }
+  },
+  {
+   "groupe": "transverse",
+   "titre": "Cross-cutting — tests, deployment, data loading, documentation, training",
+   "elements": [],
+   "contexte": {
+    "uc_traceability": [
+     "UC-001-01",
+     "UC-001-02",
+     "UC-002-01",
+     "UC-002-02",
+     "UC-003-01",
+     "UC-003-02",
+     "UC-003-03",
+     "UC-004-01",
+     "UC-004-02",
+     "UC-004-03",
+     "UC-005-01",
+     "UC-005-02",
+     "UC-006-01",
+     "UC-006-02",
+     "UC-007-01",
+     "UC-007-02",
+     "UC-008-01",
+     "UC-008-02",
+     "UC-008-03",
+     "UC-009-01",
+     "UC-009-02",
+     "UC-010-01",
+     "UC-010-02",
+     "UC-011-01",
+     "UC-011-02",
+     "UC-012-01",
+     "UC-012-02",
+     "UC-012-03",
+     "UC-013-01",
+     "UC-013-02",
+     "UC-014-01",
+     "UC-014-02",
+     "UC-015-01",
+     "UC-015-02",
+     "UC-016-01",
+     "UC-016-02",
+     "UC-017-01",
+     "UC-017-02",
+     "UC-017-03",
+     "UC-018-01",
+     "UC-018-02",
+     "UC-019-01",
+     "UC-019-02",
+     "UC-019-03",
+     "UC-020-01",
+     "UC-020-02",
+     "UC-021-01",
+     "UC-021-02",
+     "UC-021-03",
+     "UC-022-01",
+     "UC-022-02",
+     "UC-023-01",
+     "UC-023-02",
+     "UC-023-03",
+     "UC-024-01",
+     "UC-024-02",
+     "UC-025-01",
+     "UC-025-02",
+     "UC-026-01",
+     "UC-027-01",
+     "UC-027-02",
+     "UC-027-03",
+     "UC-028-01",
+     "UC-028-02",
+     "UC-029-01",
+     "UC-029-02",
+     "UC-029-03",
+     "UC-030-01",
+     "UC-030-02",
+     "UC-030-03",
+     "UC-030-04",
+     "UC-031-01",
+     "UC-031-02",
+     "UC-031-03",
+     "UC-031-04",
+     "UC-031-05"
+    ],
+    "technical_considerations": null,
+    "risks": null
+   }
+  }
+ ],
+ "inventaire": {
+  "flow": [
+   "RTF_Vehicule_Avant_Enregistrement",
+   "RTF_Vehicule_Apres_Enregistrement",
+   "RTF_Contrat_Avant_Enregistrement",
+   "RTF_Contrat_Apres_Enregistrement",
+   "SF_Nouvelle_Reservation",
+   "RTF_Reservation_Avant_Enregistrement",
+   "SF_Prolonger_Contrat",
+   "SF_Restituer_Vehicule",
+   "SF_Declarer_Sinistre",
+   "RTF_Case_Avant_Enregistrement",
+   "RTF_Case_Apres_Enregistrement",
+   "SUB_Recalculer_Statut_Vehicule",
+   "RTF_Immobilisation_Apres_Enregistrement",
+   "RTF_Immobilisation_Avant_Suppression",
+   "SCH_Recalcul_Statuts_Vehicules",
+   "SCH_Alerte_Controle_Technique",
+   "SCH_Entretiens_En_Retard",
+   "RTF_Intervention_Apres_Enregistrement",
+   "SCH_Alerte_Fin_Contrat",
+   "RTF_Restitution_Apres_Enregistrement",
+   "RTF_Option_Reservee_Avant_Enregistrement",
+   "RTF_Option_Reservee_Apres_Enregistrement",
+   "RTF_Account_Avant_Enregistrement",
+   "RTF_Facture_Avant_Enregistrement",
+   "SF_Generer_Facture_Mois",
+   "SF_Relancer_Export_Sage",
+   "SF_Executer_Action_Recommandee",
+   "SCH_Expiration_Reservations",
+   "RTF_ContentVersion_Avant_Enregistrement",
+   "SF_Traiter_Demande_RGPD",
+   "RTF_User_Apres_Enregistrement",
+   "AF_Agent_Envoyer_Code",
+   "AF_Agent_Valider_Code",
+   "AF_Agent_Rechercher_Disponibilite",
+   "AF_Agent_Creer_Reservation",
+   "AF_Agent_Lister_Locations",
+   "AF_Agent_Prolonger_Location",
+   "AF_Agent_Declarer_Incident",
+   "AF_Agent_Prochaine_Maintenance",
+   "AF_Agent_Escalader_Litige",
+   "AF_Agent_Enregistrer_Rappel",
+   "OCF_Messaging_Entrant",
+   "OCF_Routage_Escalade_Agent"
+  ],
+  "apex": [
+   "TriggerHandler",
+   "AvailabilityService",
+   "AvailabilityInvocable",
+   "InvoiceService",
+   "InvoiceInvocable",
+   "MonthlyInvoiceBatch",
+   "SageExportService",
+   "SageExportQueueable",
+   "SageExportRetrySchedulable",
+   "PhotoCounterService",
+   "GdprRetentionBatch",
+   "GdprService",
+   "DailyAgencySummaryBatch",
+   "RecommendedActionService",
+   "PromptTemplateService",
+   "PilotageAgenceActions",
+   "AgentIdentityService",
+   "BusinessHoursInvocable",
+   "VehiculeOccupationController",
+   "ResumeAgenceController",
+   "ReservationTrigger",
+   "ContratLocationTrigger",
+   "EvtStatutVehiculeTrigger",
+   "ContentDocumentLinkTrigger",
+   "ContentDocumentTrigger",
+   "FactureTrigger",
+   "LigneFactureTrigger"
+  ],
+  "modele_prompt": [
+   "Resume_Agence",
+   "Libelle_Action_Recommandee"
+  ],
+  "lwc": [
+   "restitutionPhotoUpload",
+   "vehiculeOccupationTimeline",
+   "litigeContextePanel",
+   "resumeAgenceDashboard",
+   "resumeAgenceActionModal"
+  ],
+  "agentforce": [
+   "Arvelle_Assistant_Client",
+   "Arvelle_Pilotage_Agence",
+   "Verification_Identite",
+   "Reservation_Prolongation",
+   "Declaration_Incident",
+   "Information_Maintenance",
+   "Litiges_Escalade",
+   "Pilotage_Agence",
+   "AF_Agent_Envoyer_Code",
+   "AF_Agent_Valider_Code",
+   "AF_Agent_Rechercher_Disponibilite",
+   "AF_Agent_Creer_Reservation",
+   "AF_Agent_Lister_Locations",
+   "AF_Agent_Prolonger_Location",
+   "AF_Agent_Declarer_Incident",
+   "AF_Agent_Prochaine_Maintenance",
+   "AF_Agent_Escalader_Litige",
+   "AF_Agent_Enregistrer_Rappel",
+   "Escalation",
+   "PilotageAgenceActions.getResumeDuJour",
+   "PilotageAgenceActions.listerActionsOuvertes",
+   "PilotageAgenceActions.detailSituation"
+  ]
+ },
+ "empreinte_sans_agentforce": "1af1f5d416b77f40",
+ "inventaire_sans_agentforce": {
+  "flow": [
+   "RTF_Vehicule_Avant_Enregistrement",
+   "RTF_Vehicule_Apres_Enregistrement",
+   "RTF_Contrat_Avant_Enregistrement",
+   "RTF_Contrat_Apres_Enregistrement",
+   "SF_Nouvelle_Reservation",
+   "RTF_Reservation_Avant_Enregistrement",
+   "SF_Prolonger_Contrat",
+   "SF_Restituer_Vehicule",
+   "SF_Declarer_Sinistre",
+   "RTF_Case_Avant_Enregistrement",
+   "RTF_Case_Apres_Enregistrement",
+   "SUB_Recalculer_Statut_Vehicule",
+   "RTF_Immobilisation_Apres_Enregistrement",
+   "RTF_Immobilisation_Avant_Suppression",
+   "SCH_Recalcul_Statuts_Vehicules",
+   "SCH_Alerte_Controle_Technique",
+   "SCH_Entretiens_En_Retard",
+   "RTF_Intervention_Apres_Enregistrement",
+   "SCH_Alerte_Fin_Contrat",
+   "RTF_Restitution_Apres_Enregistrement",
+   "RTF_Option_Reservee_Avant_Enregistrement",
+   "RTF_Option_Reservee_Apres_Enregistrement",
+   "RTF_Account_Avant_Enregistrement",
+   "RTF_Facture_Avant_Enregistrement",
+   "SF_Generer_Facture_Mois",
+   "SF_Relancer_Export_Sage",
+   "SF_Executer_Action_Recommandee",
+   "SCH_Expiration_Reservations",
+   "RTF_ContentVersion_Avant_Enregistrement",
+   "SF_Traiter_Demande_RGPD",
+   "RTF_User_Apres_Enregistrement",
+   "AF_Agent_Envoyer_Code",
+   "AF_Agent_Valider_Code",
+   "AF_Agent_Rechercher_Disponibilite",
+   "AF_Agent_Creer_Reservation",
+   "AF_Agent_Lister_Locations",
+   "AF_Agent_Prolonger_Location",
+   "AF_Agent_Declarer_Incident",
+   "AF_Agent_Prochaine_Maintenance",
+   "AF_Agent_Escalader_Litige",
+   "AF_Agent_Enregistrer_Rappel",
+   "OCF_Messaging_Entrant",
+   "OCF_Routage_Escalade_Agent"
+  ],
+  "apex": [
+   "TriggerHandler",
+   "AvailabilityService",
+   "AvailabilityInvocable",
+   "InvoiceService",
+   "InvoiceInvocable",
+   "MonthlyInvoiceBatch",
+   "SageExportService",
+   "SageExportQueueable",
+   "SageExportRetrySchedulable",
+   "PhotoCounterService",
+   "GdprRetentionBatch",
+   "GdprService",
+   "DailyAgencySummaryBatch",
+   "RecommendedActionService",
+   "PromptTemplateService",
+   "PilotageAgenceActions",
+   "AgentIdentityService",
+   "BusinessHoursInvocable",
+   "VehiculeOccupationController",
+   "ResumeAgenceController",
+   "ReservationTrigger",
+   "ContratLocationTrigger",
+   "EvtStatutVehiculeTrigger",
+   "ContentDocumentLinkTrigger",
+   "ContentDocumentTrigger",
+   "FactureTrigger",
+   "LigneFactureTrigger"
+  ],
+  "modele_prompt": [],
+  "lwc": [
+   "restitutionPhotoUpload",
+   "vehiculeOccupationTimeline",
+   "litigeContextePanel",
+   "resumeAgenceDashboard",
+   "resumeAgenceActionModal"
+  ],
+  "agentforce": []
+ }
+}

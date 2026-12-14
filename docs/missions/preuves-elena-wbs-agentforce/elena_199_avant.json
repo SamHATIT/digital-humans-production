@@ -1,0 +1,198 @@
+{
+ "socle": 182714,
+ "lots": [
+  {
+   "lot": 1,
+   "ucs": [
+    "UC-001-01",
+    "UC-001-02",
+    "UC-002-01",
+    "UC-002-02",
+    "UC-003-01",
+    "UC-003-02"
+   ],
+   "caracteres": 63948,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 2,
+   "ucs": [
+    "UC-003-03",
+    "UC-004-01",
+    "UC-004-02",
+    "UC-004-03",
+    "UC-005-01",
+    "UC-005-02"
+   ],
+   "caracteres": 64297,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 3,
+   "ucs": [
+    "UC-006-01",
+    "UC-006-02",
+    "UC-007-01",
+    "UC-007-02",
+    "UC-008-01",
+    "UC-008-02"
+   ],
+   "caracteres": 63824,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 4,
+   "ucs": [
+    "UC-008-03",
+    "UC-009-01",
+    "UC-009-02",
+    "UC-010-01",
+    "UC-010-02",
+    "UC-011-01"
+   ],
+   "caracteres": 66505,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 5,
+   "ucs": [
+    "UC-011-02",
+    "UC-012-01",
+    "UC-012-02",
+    "UC-012-03",
+    "UC-013-01",
+    "UC-013-02"
+   ],
+   "caracteres": 64243,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 6,
+   "ucs": [
+    "UC-014-01",
+    "UC-014-02",
+    "UC-015-01",
+    "UC-015-02",
+    "UC-016-01",
+    "UC-016-02"
+   ],
+   "caracteres": 62902,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 7,
+   "ucs": [
+    "UC-017-01",
+    "UC-017-02",
+    "UC-017-03",
+    "UC-018-01",
+    "UC-018-02",
+    "UC-019-01"
+   ],
+   "caracteres": 64203,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 8,
+   "ucs": [
+    "UC-019-02",
+    "UC-019-03",
+    "UC-020-01",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-021-02"
+   ],
+   "caracteres": 64912,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 9,
+   "ucs": [
+    "UC-021-03",
+    "UC-022-01",
+    "UC-022-02",
+    "UC-023-01",
+    "UC-023-02",
+    "UC-023-03"
+   ],
+   "caracteres": 64427,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 10,
+   "ucs": [
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01"
+   ],
+   "caracteres": 66007,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 11,
+   "ucs": [
+    "UC-027-02",
+    "UC-027-03",
+    "UC-028-01",
+    "UC-028-02",
+    "UC-029-01",
+    "UC-029-02"
+   ],
+   "caracteres": 65994,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 12,
+   "ucs": [
+    "UC-029-03",
+    "UC-030-01",
+    "UC-030-02",
+    "UC-030-03",
+    "UC-030-04",
+    "UC-031-01"
+   ],
+   "caracteres": 63272,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  },
+  {
+   "lot": 13,
+   "ucs": [
+    "UC-031-02",
+    "UC-031-03",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "caracteres": 57896,
+   "commun": 0,
+   "details": {},
+   "details_caracteres": 0
+  }
+ ]
+}

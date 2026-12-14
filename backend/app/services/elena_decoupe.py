@@ -15,6 +15,7 @@ UC. Le schéma de sortie reste celui du prompt `elena_qa/spec` (même livrable p
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from app.services import entree_bornee as eb
@@ -26,6 +27,13 @@ MARQUEUR_FIN = "### END OF USE CASES"
 MARQUEUR_COMPLEMENT = "### COMPLEMENT CALL"
 SECTIONS_SOCLE = ("test_strategy", "test_data_strategy", "automation_plan", "risk_assessment")
 SECTIONS_LOT = ("traceability_matrix", "test_cases")
+#: Mission Elena / WBS Agentforce (14/12/2026) : rubrique des comportements d'UC absents de la conception.
+#: Demandée à chaque lot, non exigée par `cause_illisible` (un lot qui l'omet n'est pas redemandé : il
+#: est compté dans `lots_sans_rubrique_hors_conception`, voir le rapport de mission).
+SECTION_HORS_CONCEPTION = "behaviours_not_in_design"
+#: Sections d'`automation_design` dont un lot reçoit le DÉTAIL des éléments que la traçabilité de ses UC
+#: cite (mot entier). Le reste de la conception reste un index de noms.
+DETAIL_CITE = ("flows", "apex_classes", "apex_triggers", "prompt_templates", "agentforce_agents")
 #: Sections de l'architecture transmises en entier au socle ; les autres en squelette (noms).
 ARCHI_SOCLE_ENTIERES = ("data_model", "security_model", "integration_points", "technical_considerations",
                         "risks", "queues", "reporting")
@@ -135,6 +143,84 @@ def modele_compact(dm: Any) -> Any:
     return r
 
 
+# ── Mission Elena / WBS Agentforce (14/12/2026) : Elena teste la conception ────────────────
+# Diagnostic sur la 199 : un lot recevait les UC d'Olivia complets, mais de la conception seulement le
+# modèle de données allégé, la traçabilité du lot et un index de noms. Il lui manquait les tables de
+# renommage des décisions AD-xx et le détail des automatisations que ses UC citent : Elena testait ce
+# que disaient les UC (statut « Reportée », Origin « Agentforce »…) au lieu de ce que la conception
+# avait retenu.
+
+def _nom_element(o: Any) -> Optional[str]:
+    if isinstance(o, dict):
+        for cle in ("api_name", "developer_name", "name"):
+            v = o.get(cle)
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+    return None
+
+
+def _cite(nom: str, texte: str) -> bool:
+    return re.search(rf"(?<![A-Za-z0-9_]){re.escape(nom)}(?![A-Za-z0-9_])", texte) is not None
+
+
+_TETE_IDENT = re.compile(r"^([A-Za-z][A-Za-z0-9_.]*)")
+
+
+def _noms_agent(agent: Dict[str, Any]) -> List[str]:
+    """Un agent Agentforce est cité par son nom, celui d'un de ses sujets ou d'une de ses actions."""
+    noms = [n for n in [_nom_element(agent)] if n]
+    for sujet in agent.get("topics") or [] if isinstance(agent.get("topics"), list) else []:
+        n = _nom_element(sujet)
+        if n:
+            noms.append(n)
+        actions = sujet.get("actions") if isinstance(sujet, dict) else None
+        for a in actions if isinstance(actions, list) else []:
+            tete = _TETE_IDENT.match(a.strip()) if isinstance(a, str) else None
+            if tete:
+                noms.append(tete.group(1))
+    return noms
+
+
+def tables_renommage(architecture: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Tables `remplace` des décisions d'architecture (id, sujet, table), dans l'ordre ; [] sans table."""
+    dm = architecture.get("data_model") if isinstance(architecture, dict) else None
+    decisions = dm.get("architecture_decisions") if isinstance(dm, dict) else None
+    if not isinstance(decisions, list):
+        return []
+    return [{"id": d.get("id"), "topic": d.get("topic"), "remplace": d["remplace"]} for d in decisions
+            if isinstance(d, dict) and isinstance(d.get("remplace"), dict) and d["remplace"]]
+
+
+def bloc_commun_lots(contexte: Dict[str, Any]) -> str:
+    """Partie commune à tous les lots (identique à l'octet) : les tables de renommage. '' sans table."""
+    tables = tables_renommage(contexte.get("architecture") or {})
+    if not tables:
+        return ""
+    return ("### DESIGN DECISIONS — RENAMING TABLES (same for every batch)\n"
+            "The architecture consolidated the use cases. In each table `remplace`, a name written in the use "
+            "cases (left) was replaced in the design by the element on the right (object, field, value, flow, "
+            "class...). Test the element on the right, under its design name.\n"
+            + json.dumps(tables, **_COMPACT) + "\n")
+
+
+def details_cites(architecture: Dict[str, Any], texte_trace: str) -> Dict[str, List[Any]]:
+    """Éléments d'`automation_design` (sections :data:`DETAIL_CITE`) que la traçabilité cite, en entier."""
+    ad = architecture.get("automation_design") if isinstance(architecture, dict) else None
+    if not isinstance(ad, dict):
+        return {}
+    r: Dict[str, List[Any]] = {}
+    for section in DETAIL_CITE:
+        elements = ad.get(section)
+        if not isinstance(elements, list):
+            continue
+        retenus = [e for e in elements if isinstance(e, dict) and any(
+            _cite(n, texte_trace) for n in (_noms_agent(e) if section == "agentforce_agents"
+                                            else [_nom_element(e)] if _nom_element(e) else []))]
+        if retenus:
+            r[section] = retenus
+    return r
+
+
 def entree_lot(contexte: Dict[str, Any], lot: Sequence[Dict[str, Any]]) -> str:
     parties, _ = eb.parties_expert(dict(contexte, use_cases=list(lot)), FOCUS)
     archi = contexte.get("architecture") or {}
@@ -145,14 +231,27 @@ def entree_lot(contexte: Dict[str, Any], lot: Sequence[Dict[str, Any]]) -> str:
     elif isinstance(trace, list):
         trace = [t for t in trace if isinstance(t, dict) and str(t.get("uc_id") or t.get("id")) in ids]
     architecture = {"data_model": modele_compact(archi.get("data_model")), "uc_traceability": trace,
+                    "design_details": details_cites(archi, json.dumps(trace, ensure_ascii=False)),
                     "index": {k: eb.resume_structurel(v) for k, v in archi.items()
                               if k not in ("data_model", "uc_traceability", "artifact_id", "title")}}
     notes = [f"use_cases: {len(lot)} use cases of this call, fields {', '.join(eb.CHAMPS_UC[FOCUS])}.",
              "architecture: data_model with every object, field api name, type and picklist values (descriptions "
-             "removed), uc_traceability of these use cases, other sections as "
-             "an index of element names (use these REAL names).", eb.NOTE_DEMANDE]
+             "removed), uc_traceability of these use cases, design_details = the full design of the flows, "
+             "Apex classes and triggers, prompt templates and Agentforce agents that this traceability cites, "
+             "other sections as an index of element names (use these REAL names).", eb.NOTE_DEMANDE]
     return json.dumps({"_input_notes": notes, "project": parties["project"], "architecture": architecture,
                        "use_cases": parties["use_cases"]}, **_COMPACT)
+
+
+def requirements_lot(contexte: Dict[str, Any], lot: Sequence[Dict[str, Any]]) -> str:
+    """Entrée d'un lot (ou du complément) pour le gabarit `elena_qa/spec` : partie commune
+    (:func:`bloc_commun_lots`), `MARQUEUR_CACHE`, puis l'entrée propre au lot. Sans table de
+    renommage, l'entrée seule (pas de marqueur)."""
+    commun = bloc_commun_lots(contexte)
+    if not commun:
+        return entree_lot(contexte, lot)
+    from app.services.llm_router_service import MARQUEUR_CACHE
+    return commun + MARQUEUR_CACHE + entree_lot(contexte, lot)
 
 
 def bloc_socle() -> str:
@@ -167,9 +266,18 @@ def bloc_lot(i: int, n: int, lot: Sequence[Dict[str, Any]], complement: bool = F
               "cases below. Write them now." if complement else
               f"\n\n## THIS CALL — BATCH {i}/{n} OF USE CASES (rule overriding the output format above)")
     lignes = [entete,
-              "Produce ONE JSON object with exactly these keys: `traceability_matrix`, `test_cases`, for "
-              "the use cases listed below ONLY (every acceptance criterion → at least one test case, plus "
-              "at least one negative test case per use case). Every test case has `uc_ref`. No other key.",
+              "Produce ONE JSON object with exactly these keys: `traceability_matrix`, `test_cases`, "
+              f"`{SECTION_HORS_CONCEPTION}`, for the use cases listed below ONLY (every acceptance criterion "
+              "that the design implements → at least one test case, plus at least one negative test case per "
+              "use case). Every test case has `uc_ref`. No other key.",
+              "Test what the DESIGN retained, not the wording of the use case when they differ: the design "
+              "(renaming tables, data_model, design_details) is the reference. A use case name replaced by a "
+              "renaming table is tested under its design name.",
+              f"A behaviour of a use case that the design does not implement (no object, field, value, flow, "
+              f"Apex class, agent or action of the design carries it): do NOT write a test case for it; list it "
+              f"in `{SECTION_HORS_CONCEPTION}` as {{\"uc_id\", \"behaviour\", \"acceptance_criteria_ref\", "
+              "\"reason\"} (empty list if none). Every use case still gets at least one test case and one "
+              "traceability_matrix row for what the design retained of it.",
               MARQUEUR_UCS]
     lignes += [f"- `{_id(u)}` {u.get('title') or ''}" for u in lot]
     lignes.append(MARQUEUR_FIN)
@@ -208,8 +316,11 @@ def assembler(socle: Dict[str, Any], lots: Sequence[Dict[str, Any]]) -> Tuple[Di
     (doublons entre lots, suffixés plutôt que perdus)."""
     matrice: List[Dict[str, Any]] = []
     cas: List[Dict[str, Any]] = []
+    hors_conception: List[Any] = []
     vus, renommes = set(), []
     for partie in lots:
+        if isinstance(partie.get(SECTION_HORS_CONCEPTION), list):
+            hors_conception += partie[SECTION_HORS_CONCEPTION]
         correspondance = {}
         for t in partie.get("test_cases") or []:
             if not isinstance(t, dict):
@@ -232,5 +343,12 @@ def assembler(socle: Dict[str, Any], lots: Sequence[Dict[str, Any]]) -> Tuple[Di
     doc = {"artifact_id": "QA-001", "title": "Quality Assurance Specifications",
            "test_strategy": socle.get("test_strategy"), "traceability_matrix": matrice, "test_cases": cas,
            "test_data_strategy": socle.get("test_data_strategy"),
-           "automation_plan": socle.get("automation_plan"), "risk_assessment": socle.get("risk_assessment")}
+           "automation_plan": socle.get("automation_plan"), "risk_assessment": socle.get("risk_assessment"),
+           SECTION_HORS_CONCEPTION: hors_conception}
     return doc, renommes
+
+
+def lots_sans_rubrique(parties: Sequence[Dict[str, Any]]) -> List[Any]:
+    """Parties (numéro de lot, ou « complement » en dernier) dont la réponse n'a pas la liste
+    :data:`SECTION_HORS_CONCEPTION` : déclaré dans les métadonnées, jamais deviné vide."""
+    return [i for i, p in parties if not isinstance(p.get(SECTION_HORS_CONCEPTION), list)]
