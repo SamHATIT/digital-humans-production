@@ -558,10 +558,15 @@ class CreditService:
             q = q.filter(CreditTransaction.created_at < older_than)
         return q.order_by(CreditTransaction.created_at.asc()).all()
 
-    def reset_monthly(self, user_id: int) -> CreditBalance:
+    def reset_monthly(self, user_id: int,
+                      si_anterieure_a: Optional[datetime] = None) -> Optional[CreditBalance]:
         """
         Reset ``used_credits`` to 0 and refill ``included_credits`` based on
         the user's tier. Logs a reset transaction for traceability.
+
+        ``si_anterieure_a`` (remise planifiée, 14/12/2026) : la remise n'a lieu que si la
+        dernière est antérieure à cette date, vérifié SOUS le verrou du solde — deux passages
+        concurrents ne remettent pas deux fois. Rend None si rien n'a été fait.
         """
         user = self.db.get(User, user_id)
         if user is None:
@@ -572,6 +577,13 @@ class CreditService:
 
         self._ensure_balance(user_id)
         balance = self._lock_balance(user_id)
+        if si_anterieure_a is not None:
+            derniere = balance.last_reset_at
+            if derniere is not None and derniere.tzinfo is None:
+                derniere = derniere.replace(tzinfo=timezone.utc)
+            if derniere is not None and derniere >= si_anterieure_a:
+                self.db.rollback()
+                return None
         previous_used = balance.used_credits or 0
         balance.used_credits = 0
         balance.included_credits = monthly
@@ -591,6 +603,43 @@ class CreditService:
             raise
         self.db.refresh(balance)
         return balance
+
+    def remettre_soldes_echus(self, maintenant: Optional[datetime] = None) -> list:
+        """Remise mensuelle planifiée (mission du 14/12/2026, point 6).
+
+        Défaut corrigé : ``reset_monthly`` n'était appelé que par le webhook Stripe. Un compte
+        sans abonnement Stripe payant (palier posé à la main, Free) n'était jamais remis à zéro
+        — ``admin@samhatit.com`` : dernière remise le 26/04/2026 — alors que ``get_balance`` lui
+        annonçait une remise au premier du mois suivant.
+
+        Remet tout solde dont la dernière remise précède le premier du mois courant (UTC), sauf
+        les comptes dont un abonnement Stripe payant ou impayé (en grâce) porte la recharge : la
+        facture de renouvellement les recharge déjà (sinon : double recharge, ou recharge offerte
+        à un impayé). Rend les ``user_id`` remis.
+        """
+        from app.models.stripe_state import STATUTS_IMPAYES, STATUTS_PAYANTS, StripeSubscription
+
+        maintenant = maintenant or datetime.now(timezone.utc)
+        debut_du_mois = maintenant.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        from sqlalchemy import select
+        geres_par_stripe = (select(StripeSubscription.user_id)
+                            .where(StripeSubscription.status.in_(STATUTS_PAYANTS + STATUTS_IMPAYES)))
+        candidats = [uid for (uid,) in (
+            self.db.query(CreditBalance.user_id)
+            .filter(CreditBalance.last_reset_at < debut_du_mois,
+                    ~CreditBalance.user_id.in_(geres_par_stripe))
+            .order_by(CreditBalance.user_id).all())]
+        remis = []
+        for uid in candidats:
+            try:
+                if self.reset_monthly(uid, si_anterieure_a=debut_du_mois) is not None:
+                    remis.append(uid)
+            except CreditError as exc:
+                # Un compte en défaut n'empêche pas les autres d'être remis ; il est crié.
+                logger.error("[CreditService] remise mensuelle impossible (user=%s) : %s", uid, exc)
+        logger.info("[CreditService] remise mensuelle du %s : %d compte(s) remis sur %d échu(s)",
+                    debut_du_mois.date(), len(remis), len(candidats))
+        return remis
 
     # ------------------------------------------------------------------
     # Pre-flight (used by LLM router)

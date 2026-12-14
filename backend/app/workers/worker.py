@@ -230,6 +230,28 @@ async def reconcilier_battements_task(ctx: dict) -> dict:
     return comptes
 
 
+async def remise_mensuelle_soldes_task(ctx: dict) -> dict:
+    """Remise mensuelle des soldes de crédits (mission barème du 14/12/2026, point 6).
+
+    Avant : seule la facture Stripe de renouvellement remettait un solde ; un compte sans
+    abonnement Stripe payant n'était jamais remis (admin : dernière remise le 26/04/2026).
+    Planifiée chaque jour : un jour manqué (worker arrêté le 1er) est rattrapé le lendemain ;
+    `remettre_soldes_echus` ne remet qu'une fois par mois.
+    """
+    from app.database import SessionLocal
+    from app.services.credit_service import CreditService
+
+    db = SessionLocal()
+    try:
+        remis = CreditService(db).remettre_soldes_echus()
+    except Exception as exc:  # noqa: BLE001 — comme les purges : le worker ne tombe pas, l'échec est crié
+        logger.error("[Remise mensuelle] échec : %s", exc, exc_info=True)
+        return {"remis": [], "erreur": str(exc)}
+    finally:
+        db.close()
+    return {"remis": remis}
+
+
 def prechargement_rag_actif() -> bool:
     """DH_RAG_PRECHARGEMENT : ``on`` (defaut, variable absente) ou ``off``. Autre valeur : refus."""
     valeur = os.environ.get("DH_RAG_PRECHARGEMENT")
@@ -360,5 +382,9 @@ class WorkerSettings:
              timeout=delai_tache("maintenance")),
         # Mission F5 — CAL-11 : executions dont le job a cesse de battre, chaque minute.
         cron(reconcilier_battements_task, second=7, run_at_startup=False,
+             timeout=delai_tache("maintenance")),
+        # Mission barème (14/12/2026), point 6 : remise mensuelle des soldes hors Stripe. Chaque
+        # jour à 00:11 UTC ; ne remet qu'une fois par mois (dernière remise avant le 1er).
+        cron(remise_mensuelle_soldes_task, hour=0, minute=11, run_at_startup=False,
              timeout=delai_tache("maintenance")),
     ]
