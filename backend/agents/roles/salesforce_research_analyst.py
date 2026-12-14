@@ -627,7 +627,9 @@ class ResearchAnalystAgent(BaseAgent):
 
         try:
             from build_sds import build_sds
-            content = build_sds(execution_id)
+            # Correctifs Arvelle (point 9) : le document rendu ici part en validation ; l'exécution
+            # est encore RUNNING et la couverture affichait « EN COURS » (199).
+            content = build_sds(execution_id, statut_document="WAITING_SDS_VALIDATION")
             logger.info(f"WRITE_SDS via build_sds(): {len(content):,} chars rendered")
         except Exception as e:
             logger.error(f"build_sds failed for execution {execution_id}: {e}", exc_info=True)

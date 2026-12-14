@@ -125,8 +125,8 @@
 {% if data_mig.migration_strategy.phases %}<h2 id='sub-9-8' class='sec-h2'><span>{{ _("9.8 Migration Timeline") }}</span></h2>
 <div class='figure-block'><div class='figure-caption'>{{ _("Figure 2 — Migration phases timeline") }}</div>
 <div class='mermaid-wrap'><pre class="mermaid">flowchart LR
-{% for ph in data_mig.migration_strategy.phases %}    P{{ ph.phase }}["{{ _("Phase") }} {{ ph.phase }} — {{ ph.name | replace(' - ', ' / ') }}"]
-{% endfor %}{% for ph in data_mig.migration_strategy.phases %}{% if not loop.last %}    P{{ ph.phase }} --> P{{ data_mig.migration_strategy.phases[loop.index].phase }}
+{% for ph in data_mig.migration_strategy.phases %}    {{ ('P' ~ ph.phase) | mermaid_id }}["{{ (_("Phase") ~ ' ' ~ ph.phase ~ ' — ' ~ (ph.name | replace(' - ', ' / '))) | mermaid_label }}"]
+{% endfor %}{% for ph in data_mig.migration_strategy.phases %}{% if not loop.last %}    {{ ('P' ~ ph.phase) | mermaid_id }} --> {{ ('P' ~ data_mig.migration_strategy.phases[loop.index].phase) | mermaid_id }}
 {% endif %}{% endfor %}</pre></div>
 </div>
 {% endif %}{% if data_mig.migration_timeline.phases %}<table class='tbl'>

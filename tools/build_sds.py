@@ -28,6 +28,7 @@ from jinja2 import Environment, FileSystemLoader, ChainableUndefined  # noqa: E4
 from markupsafe import Markup, escape  # noqa: E402
 from lib.collect_sds import build_render_context  # noqa: E402
 from lib.sds_i18n import installer_i18n, localiser_contexte  # noqa: E402  (GL-12)
+import re  # noqa: E402
 import unicodedata  # noqa: E402
 
 
@@ -39,6 +40,25 @@ def mermaid_safe(src):
         return src
     out = unicodedata.normalize("NFKD", str(src))
     return "".join(c for c in out if not unicodedata.combining(c))
+
+
+def mermaid_id(valeur):
+    """Correctifs Arvelle (14/12/2026), point 9 : identifiant de nœud Mermaid sûr, à la génération.
+
+    199, figure 3 (12.1) : le nom d'environnement servait d'identifiant tel quel
+    (« DEV (DEV_Raj, DEV_Diego, DEV_Zara) ») ; espaces et parenthèses rendent le bloc invalide.
+    Lettres translittérées, tout autre caractère que [A-Za-z0-9_] remplacé par « _ », préfixe
+    « n_ » si l'identifiant ne commence pas par une lettre. Le libellé du nœud reste lisible."""
+    brut = mermaid_safe(str(valeur if valeur is not None else ""))
+    ident = re.sub(r"[^A-Za-z0-9_]", "_", brut).strip("_") or "n"
+    ident = re.sub(r"_+", "_", ident)
+    return ident if ident[0].isalpha() else f"n_{ident}"
+
+
+def mermaid_label(valeur):
+    """Libellé entre guillemets d'un nœud Mermaid : guillemets et retours à la ligne neutralisés."""
+    texte = " ".join(str(valeur if valeur is not None else "").split())
+    return texte.replace('"', "#quot;")
 
 
 TEMPLATES_DIR = REPO_ROOT / "docs" / "sds" / "templates"
@@ -130,8 +150,11 @@ def ftrim(s):
     return s.strip() if isinstance(s, str) else s
 
 
-def build_sds(execution_id: int) -> str:
+def build_sds(execution_id: int, statut_document: str | None = None) -> str:
     """Charge le contexte depuis la DB, rend le shell, retourne le HTML.
+
+    `statut_document` : statut affiché en couverture à la place de celui de l'exécution
+    (voir `build_render_context`). Phase 5 (`write_sds`) : WAITING_SDS_VALIDATION.
     
     Cette fonction est l'API publique du module : utilisable depuis les routes
     FastAPI pour le live preview et le snapshot freeze.
@@ -152,8 +175,10 @@ def build_sds(execution_id: int) -> str:
     env.filters["etext"] = etext
     env.filters["ftrim"] = ftrim
     env.filters["mermaid_safe"] = mermaid_safe
+    env.filters["mermaid_id"] = mermaid_id
+    env.filters["mermaid_label"] = mermaid_label
 
-    context = build_render_context(execution_id)
+    context = build_render_context(execution_id, statut_document=statut_document)
     # GL-12 : textes fixes du gabarit dans la langue du projet (fr / en).
     langue = installer_i18n(env, (context.get("project") or {}).get("language"))
     localiser_contexte(context, langue)

@@ -82,17 +82,22 @@
 <h2 id='sub-7-3' class='sec-h2'><span>{{ _("7.3 Migration Considerations") }}</span></h2>
 {% for mc in gap.migration_considerations %}<p>- {{ mc }}</p>
 {% endfor %}<h2 id='sub-7-4' class='sec-h2'><span>{{ _("7.4 Risk Areas") }}</span></h2>
+{# Correctifs Arvelle (14/12/2026), point 9 : le prompt du gap demande des zones de risque en
+   chaînes ; le tableau affichait deux colonnes vides (« — » en dur). Sévérité et description ne sont
+   affichées que si le livrable les donne (objets {area, severity, description|mitigation}). #}
+{% set ra_detail = gap.risk_areas | select('mapping') | list | length > 0 %}
 <table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Risk area") }}</strong></th>
-<th><strong>{{ _("Severity") }}</strong></th>
+{% if ra_detail %}<th><strong>{{ _("Severity") }}</strong></th>
 <th><strong>{{ _("Description / mitigation") }}</strong></th>
-</tr></thead>
+{% endif %}</tr></thead>
 <tbody>
 {% for ra in gap.risk_areas %}<tr>
-<td><strong>{{ ra }}</strong></td>
-<td><strong>—</strong></td>
-<td></td>
-</tr>
+{% if ra is mapping %}<td><strong>{{ (ra.area or ra.name or ra.risk or '') | etext }}</strong></td>
+<td><strong>{{ (ra.severity or '') | etext }}</strong></td>
+<td>{{ (ra.description or ra.mitigation or '') | etext }}</td>
+{% else %}<td>{{ ra | etext }}</td>{% if ra_detail %}<td></td><td></td>{% endif %}
+{% endif %}</tr>
 {% endfor %}</tbody></table>
 </section>

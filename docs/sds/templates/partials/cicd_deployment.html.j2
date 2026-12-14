@@ -8,8 +8,8 @@
 <h2 id='sub-12-1' class='sec-h2'><span>{{ _("12.1 Environments") }}</span> <em class='brass'>({{ devops.environment_strategy.environments | length }})</em></h2>
 <div class='figure-block'><div class='figure-caption'>{{ _("Figure 3 — Environment promotion path") }}</div>
 <div class='mermaid-wrap'><pre class="mermaid">flowchart LR
-{% for env in devops.environment_strategy.environments %}    {{ env.name }}["{{ env.name }} — {{ env.type }}"]
-{% endfor %}{% set envs_list = devops.environment_strategy.environments %}{% for env in envs_list %}{% if not loop.last %}    {{ env.name }} --> {{ envs_list[loop.index].name }}
+{% for env in devops.environment_strategy.environments %}    {{ env.name | mermaid_id }}["{{ (env.name ~ ' — ' ~ env.type) | mermaid_label }}"]
+{% endfor %}{% set envs_list = devops.environment_strategy.environments %}{% for env in envs_list %}{% if not loop.last %}    {{ env.name | mermaid_id }} --> {{ envs_list[loop.index].name | mermaid_id }}
 {% endif %}{% endfor %}</pre></div>
 </div>
 <table class='tbl'>
@@ -48,8 +48,8 @@
 <h2 id='sub-12-3' class='sec-h2'><span>{{ _("12.3 Deployment Sequence") }}</span> <em class='brass'>({{ devops.deployment_sequence | length }} {{ _("phases)") }}</em></h2>
 <div class='figure-block'><div class='figure-caption'>{{ _("Figure 4 — Phased deployment sequence (top to bottom)") }}</div>
 <div class='mermaid-wrap'><pre class="mermaid">flowchart TB
-{% for ds in devops.deployment_sequence %}    P{{ ds.phase }}["{{ _("Phase") }} {{ ds.phase }} — {{ ds.name }}"]
-{% endfor %}{% for ds in devops.deployment_sequence %}{% if not loop.last %}    P{{ ds.phase }} --> P{{ devops.deployment_sequence[loop.index].phase }}
+{% for ds in devops.deployment_sequence %}    {{ ('P' ~ ds.phase) | mermaid_id }}["{{ (_("Phase") ~ ' ' ~ ds.phase ~ ' — ' ~ ds.name) | mermaid_label }}"]
+{% endfor %}{% for ds in devops.deployment_sequence %}{% if not loop.last %}    {{ ('P' ~ ds.phase) | mermaid_id }} --> {{ ('P' ~ devops.deployment_sequence[loop.index].phase) | mermaid_id }}
 {% endif %}{% endfor %}</pre></div>
 </div>
 <table class='tbl'>

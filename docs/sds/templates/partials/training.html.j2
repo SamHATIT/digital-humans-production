@@ -56,35 +56,45 @@
 {% set ap = training.adoption_plan %}{% if ap.champions_program %}<h3 class='sec-h3'>{{ _("Champions program") }}</h3>
 <p>{% for k, v in ap.champions_program.items() %}<strong>{{ k }}</strong>: {{ v if v is string else v | tojson }}{% if not loop.last %} {% endif %}{% endfor %}</p>
 {% endif %}{% if ap.communication_plan %}<h3 class='sec-h3'>{{ _("Communication plan") }}</h3>
+{# Correctifs Arvelle (14/12/2026), point 9 : le contenu du message n'était jamais affiché et la colonne
+   « Public » était un « — » en dur. Colonnes affichées selon les champs présents dans le livrable. #}
+{% set cp_public = ap.communication_plan | selectattr('audience', 'defined') | list | length > 0 %}
 <table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("When") }}</strong></th>
-<th><strong>{{ _("Audience") }}</strong></th>
-<th><strong>{{ _("Message / channel") }}</strong></th>
+{% if cp_public %}<th><strong>{{ _("Audience") }}</strong></th>
+{% endif %}<th><strong>{{ _("Channel") }}</strong></th>
+<th><strong>{{ _("Content") }}</strong></th>
 </tr></thead>
 <tbody>
-{% for c in ap.communication_plan %}<tr>
-<td>{{ c.timing }}</td>
-<td>—</td>
-<td>{{ c.channel }}</td>
+{% for c in ap.communication_plan %}{% if c is mapping %}<tr>
+<td>{{ c.timing | etext }}</td>
+{% if cp_public %}<td>{{ (c.audience or '') | etext }}</td>
+{% endif %}<td>{{ (c.channel or '') | etext }}</td>
+<td>{{ (c.content or c.message or '') | etext }}</td>
 </tr>
-{% endfor %}</tbody></table>
+{% else %}<tr><td colspan='{{ 4 if cp_public else 3 }}'>{{ c | etext }}</td></tr>
+{% endif %}{% endfor %}</tbody></table>
 {% endif %}{% if ap.kpis %}<h3 class='sec-h3'>KPIs</h3>
+{# Correctifs Arvelle, point 9 : la colonne KPI était vide (`metric` jamais lu), « Fréquence » et
+   « Mesure » des « — » en dur. #}
+{% set kpi_freq = ap.kpis | selectattr('frequency', 'defined') | list | length > 0 %}
 <table class='tbl'>
 <thead><tr>
 <th><strong>KPI</strong></th>
 <th><strong>{{ _("Target") }}</strong></th>
-<th><strong>{{ _("Frequency") }}</strong></th>
-<th><strong>{{ _("Measurement") }}</strong></th>
+{% if kpi_freq %}<th><strong>{{ _("Frequency") }}</strong></th>
+{% endif %}<th><strong>{{ _("Measurement") }}</strong></th>
 </tr></thead>
 <tbody>
-{% for kpi in ap.kpis %}<tr>
-<td></td>
-<td><strong>{{ (kpi.target if kpi is mapping else kpi) | etext }}</strong></td>
-<td>—</td>
-<td>—</td>
+{% for kpi in ap.kpis %}{% if kpi is mapping %}<tr>
+<td>{{ (kpi.metric or kpi.kpi or kpi.name or '') | etext }}</td>
+<td><strong>{{ (kpi.target or '') | etext }}</strong></td>
+{% if kpi_freq %}<td>{{ (kpi.frequency or '') | etext }}</td>
+{% endif %}<td>{{ (kpi.measurement or kpi.method or '') | etext }}</td>
 </tr>
-{% endfor %}</tbody></table>
+{% else %}<tr><td colspan='{{ 4 if kpi_freq else 3 }}'>{{ kpi | etext }}</td></tr>
+{% endif %}{% endfor %}</tbody></table>
 {% endif %}{% if ap.success_criteria %}<h3 class='sec-h3'>{{ _("Success criteria") }}</h3>
 <p>- {{ (ap.success_criteria if ap.success_criteria is string else (ap.success_criteria | join(', '))) | etext }}</p>
 {% endif %}<h2 id='sub-10-5' class='sec-h2'><span>{{ _("10.5 Resource Requirements") }}</span></h2>

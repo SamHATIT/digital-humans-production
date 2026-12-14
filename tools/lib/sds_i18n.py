@@ -506,6 +506,8 @@ CATALOGUE_FR: Dict[str, str] = {
     "Communication plan": "Plan de communication",
     "When": "Quand",
     "Message / channel": "Message / canal",
+    "Channel": "Canal",
+    "Content": "Contenu",
     "Frequency": "Fréquence",
     "Measurement": "Mesure",
     "Success criteria": "Critères de réussite",

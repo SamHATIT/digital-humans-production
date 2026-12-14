@@ -139,7 +139,7 @@ def _rendre(langue, data_model_couverture=None):
     i18n = _i18n()
     env = Environment(loader=FileSystemLoader(str(GABARITS)), undefined=ChainableUndefined,
                       autoescape=False)
-    for filtre in ("etext", "dot_join", "ftrim", "humanize", "mermaid_safe"):
+    for filtre in ("etext", "dot_join", "ftrim", "humanize", "mermaid_safe", "mermaid_id", "mermaid_label"):
         env.filters[filtre] = lambda v, *a, **k: v
     code = i18n.installer_i18n(env, langue)
     contexte = {

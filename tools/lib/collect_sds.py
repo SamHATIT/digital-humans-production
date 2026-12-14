@@ -963,8 +963,41 @@ def collect_wbs(execution_id: int) -> dict[str, Any]:
 
 
 # ─── 5. Build context — assemble tout pour le rendu Jinja2 ─────────────────
-def build_render_context(execution_id: int) -> dict[str, Any]:
-    """Assemble le dict complet à passer à Jinja2."""
+# Status mapping → label + CSS class. La couleur indique le degré de finition
+# (brass = approved/complete, sage = build done, ochre = in progress, terra = failed).
+STATUTS_COUVERTURE = {
+    "DRAFT":                  ("DRAFT",        ""),
+    "PENDING":                ("PENDING",      "ochre"),
+    "RUNNING":                ("RUNNING",      "ochre"),
+    "WAITING_SDS_VALIDATION": ("IN REVIEW",    "ochre"),
+    "SDS_COMPLETE":           ("APPROVED",     "brass"),
+    "COMPLETED":              ("APPROVED",     "brass"),
+    "BUILD_COMPLETE":         ("BUILD DONE",   "sage"),
+    "FAILED":                 ("FAILED",       "terra"),
+}
+
+
+def statut_couverture(statut_execution: str | None, statut_document: str | None = None) -> tuple[str, str]:
+    """Libellé et classe CSS du statut affiché en couverture.
+
+    `statut_document` (correctifs Arvelle, 14/12/2026, point 9) prime sur le statut de l'exécution.
+    199 : le SDS est rendu en phase 5 pendant que l'exécution est RUNNING, puis stocké et exporté
+    tel quel ; la couverture affichait « EN COURS » sur un document soumis à validation. Une valeur
+    de `statut_document` hors de la table est refusée, pas devinée."""
+    if statut_document is not None:
+        if statut_document.upper() not in STATUTS_COUVERTURE:
+            raise ValueError(f"statut_document inconnu : {statut_document!r} "
+                             f"(attendu : {', '.join(STATUTS_COUVERTURE)})")
+        brut = statut_document.upper()
+    else:
+        brut = (statut_execution or "").upper()
+    return STATUTS_COUVERTURE.get(brut, (brut, ""))
+
+
+def build_render_context(execution_id: int, statut_document: str | None = None) -> dict[str, Any]:
+    """Assemble le dict complet à passer à Jinja2.
+
+    `statut_document` : voir `statut_couverture` (correctifs Arvelle, point 9)."""
     meta = collect_execution_metadata(execution_id)
     cov = collect_coverage(execution_id)
     agents = collect_agents_meta(execution_id)
@@ -1002,20 +1035,7 @@ def build_render_context(execution_id: int) -> dict[str, Any]:
     etat_experts = etat_sections_experts(
         execution_id, {"data": data_mig, "trainer": training, "qa": qa, "devops": devops})
     
-    # Status mapping → label + CSS class. La couleur indique le degré de finition
-    # (brass = approved/complete, sage = build done, ochre = in progress, terra = failed).
-    status_raw = (meta["execution"]["status"] or "").upper()
-    status_map = {
-        "DRAFT":                  ("DRAFT",        ""),
-        "PENDING":                ("PENDING",      "ochre"),
-        "RUNNING":                ("RUNNING",      "ochre"),
-        "WAITING_SDS_VALIDATION": ("IN REVIEW",    "ochre"),
-        "SDS_COMPLETE":           ("APPROVED",     "brass"),
-        "COMPLETED":              ("APPROVED",     "brass"),
-        "BUILD_COMPLETE":         ("BUILD DONE",   "sage"),
-        "FAILED":                 ("FAILED",       "terra"),
-    }
-    label, css = status_map.get(status_raw, (status_raw, ""))
+    label, css = statut_couverture(meta["execution"]["status"], statut_document)
     
     # Hero rédactionnel — pour itération 1, valeurs minimales en dur.
     # Plus tard : titre + subtitle générés par Emma ou un YAML par projet.

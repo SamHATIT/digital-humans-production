@@ -1,0 +1,20 @@
+== sds_stocke.html 1149257
+ statut: EN COURS
+ mermaid 1 flowchart LR noeuds_invalides=[] n=0
+ mermaid 2 flowchart LR noeuds_invalides=['DEV (DEV_Raj, DEV_Diego, DEV_Zara)', 'DEV (DEV_Raj, DEV_Diego, DEV_Zara)'] n=2
+ mermaid 3 flowchart TB noeuds_invalides=[] n=0
+ 3.1: UC distincts 71 dernier UC-030-04
+ 1.2: lignes de besoins 3
+ sub-7-4: cellules=21 vides=14
+ sub-10-4: cellules=50 vides=30
+ Annexe A: False
+== sds_apres.html 1157230
+ statut: EN RELECTURE
+ mermaid 1 flowchart LR noeuds_invalides=[] n=0
+ mermaid 2 flowchart LR noeuds_invalides=[] n=0
+ mermaid 3 flowchart TB noeuds_invalides=[] n=0
+ 3.1: UC distincts 76 dernier UC-031-05
+ 1.2: lignes de besoins 11
+ sub-7-4: cellules=7 vides=0
+ sub-10-4: cellules=42 vides=0
+ Annexe A: False
