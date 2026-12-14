@@ -15,13 +15,35 @@ symbolique non suivi (`frontend/node_modules`, ignoré par git), `vite build` é
 Convention : **exécuté** = commande lancée et sortie constatée ; **lu** = lu dans le code ou les données, non exécuté ;
 **calculé** = calcul exécuté hors application.
 
-Commits : `f4979d9` (§3), `e08bb5b` (§2), `bf4e9c5` (§1), puis rapport et CHANGELOG.
+Commits : `f4979d9` (§3), `e08bb5b` (§2), `bf4e9c5` (§1), `db2d850` (rapport et CHANGELOG), puis le correctif de
+la garde B7 et la section 0.
 
 ---
 
 ## 0. Suite complète : référence mesurée et suite après
 
-SUITE_A_COMPLETER
+Commande (exécutée, sans `-x`, dans des copies détachées propres) :
+`TEST_DATABASE_URL=… DH_ENV_FILE=.env.test python -m pytest tests/ -q -p no:cacheprovider`. Sorties résumées :
+`preuves-packs/suite_reference_071ed58.txt`, `suite_apres_db2d850.txt`.
+
+| Mesure | Code | Résultat |
+|---|---|---|
+| Référence (règle 4) | `071ed58`, `/tmp/packs/ref` | **4 failed, 2250 passed**, 57 skipped, 7 xfailed (54 min 50 s) |
+| Après | `db2d850`, `/tmp/packs/apres` | **5 failed, 2296 passed**, 57 skipped, 7 xfailed (46 min 38 s) |
+| Après correction du seul nouvel échec | commit suivant | test concerné vert (7/7 dans son fichier) ; suite complète **non relancée** |
+
+- Référence : les 4 échecs connus (`test_f1_5_chat_ancre::test_interrupteur_active_meme_ancrage[sophie|marcus]`,
+  `test_vauclerc_b_extraits_experts::test_entrees_d_elena_inchangees[57|95]`), identiques aux rapports précédents.
+- Après : les 4 mêmes, et **un échec introduit par ce lot** : `test_vague_b_b7_tiers_source_unique::
+  test_pricing_tsx_pas_de_nombre_nu_non_explique` — mon commentaire « (14/12/2026) » au-dessus du bloc d'achat dans
+  `Pricing.tsx` est un nombre nu que la garde B7 refuse. Je ne l'avais pas lancé avant (je n'avais relancé que les tests
+  du crédit et de Stripe). Commentaire réécrit sans date ; le fichier de test passe (7 verts).
+- Totaux réconciliés : 2 250 + 47 tests ajoutés (10 + 7 + 30 collectés) − 1 = 2 296.
+- Concurrence : pendant la référence, j'ai lancé des tests ciblés (quelques fichiers) dans le worktree de travail ;
+  chaque session pytest a sa propre base (`<base>_<run_id>`). Aucun échec parasite à la référence (les 4 connus).
+  La suite « après » a tourné seule (vérifié : aucun autre `python -m pytest`).
+- Frontend (`node --experimental-strip-types --test`) : 17 fichiers, tous verts (opusConsent 12, packsCredits 5,
+  compteurCredits 8, …) ; `tsc --noEmit -p tsconfig.app.json` propre ; `vite build` réussi.
 
 ---
 

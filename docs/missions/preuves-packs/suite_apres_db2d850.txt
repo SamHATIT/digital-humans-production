@@ -1,0 +1,6 @@
+5 failed, 2296 passed, 57 skipped, 7 xfailed, 1301 warnings in 2798.42s (0:46:38)
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_vague_b_b7_tiers_source_unique.py::test_pricing_tsx_pas_de_nombre_nu_non_explique
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[57]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[95]

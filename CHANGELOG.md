@@ -23,6 +23,8 @@ rapport : `docs/missions/RAPPORT_PACKS_ESTIMATION.md` ; preuves : `docs/missions
   proposition d'un second temps après Olivia, non implémentée.
 - **Section 11 du SDS** : sous-section 11.7 « Comportements hors conception » (rubrique d'Elena), phrase sobre si vide,
   rien si le livrable ne la porte pas.
+- Suite complète : référence `071ed58` `4 failed, 2250 passed` → `5 failed, 2296 passed` (4 échecs connus identiques +
+  la garde B7 sur `Pricing.tsx`, introduite par ce lot et corrigée ensuite). Aucun appel Anthropic, Spark ni Stripe.
 
 ## 2026-12-14 — Elena teste la conception ; le WBS couvre Agentforce et les modèles de prompt
 

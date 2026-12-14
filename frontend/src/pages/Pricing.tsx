@@ -388,7 +388,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* Packs de recharge (14/12/2026) : comptes connectés Pro et Team. */}
+      {/* Packs de recharge : comptes connectés Pro et Team (voir PacksRecharge). */}
       <PacksRecharge />
 
       {/* FAQ */}
