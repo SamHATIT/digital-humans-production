@@ -375,12 +375,24 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     if not business_requirements_text:
         return []
     needs = []
+    # Correctifs Arvelle (14/12/2026), point 6 : l'assistant écrit les besoins SANS puce sous une
+    # ligne « Besoins : » (199 : 8 besoins perdus, 1.2 réduite aux 3 puces de contexte). Toute
+    # ligne non vide sous « Besoins : », jusqu'au titre suivant, est un besoin.
+    sous_besoins = False
     for line in business_requirements_text.splitlines():
         line = line.strip()
+        if line.startswith("#"):
+            sous_besoins = False
+            continue
+        if line.rstrip(" :").lower() in ("besoins", "needs", "besoins métier", "business needs"):
+            sous_besoins = True
+            continue
         if line.startswith(("- ", "* ", "• ")):
             needs.append(line[2:].strip())
         elif line.startswith("-"):
             needs.append(line[1:].strip())
+        elif sous_besoins and line:
+            needs.append(line)
     return needs
 
 

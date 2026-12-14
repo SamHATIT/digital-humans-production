@@ -1,0 +1,26 @@
+Arvelle Utilitaires loue 220 véhicules utilitaires (fourgons, camionnettes, bennes) à des artisans et à des PME du BTP, en Auvergne-Rhône-Alpes, sur des durées de 1 jour à 36 mois.
+
+
+## Contexte
+- Secteur : Logistique
+- Produit Salesforce : Service Cloud
+- Édition Salesforce : Unlimited
+
+
+## Objectifs métier
+Description : Arvelle Utilitaires loue 220 véhicules utilitaires (fourgons, camionnettes, bennes) à des artisans et à des PME du BTP, en Auvergne-Rhône-Alpes, sur des durées de 1 jour à 36 mois.
+Type : nouveau projet (greenfield) · Produit : Service Cloud + Agentforce · Objectif : SDS seul
+Besoins :
+
+Parc de véhicules : catégorie, immatriculation, kilométrage, état, agence de rattachement
+Réservations et contrats : courte durée (jours) et longue durée (mois), tarif, options (attelage, galerie, assurance renforcée)
+Maintenance : entretiens planifiés, contrôles techniques, réparations, immobilisations
+Alertes automatiques : contrôle technique à renouveler, entretien en retard, fin de contrat, véhicule immobilisé plus de 48 h
+Sinistres et franchises, avec photos à la restitution
+Facturation mensuelle des contrats longs, facture à la restitution pour les courtes durées
+Agent Agentforce pour les clients, 24 h/24 sur le site et par SMS : réserver ou prolonger une location, déclarer une panne ou un sinistre, connaître la date de la prochaine maintenance. Il passe la main à un conseiller dès qu'un litige porte sur une facture ou une franchise.
+Agent Agentforce pour les chefs d'agence : résumé chaque matin des véhicules immobilisés, des retards de maintenance et des contrats qui se terminent dans les 30 jours, avec les actions proposées.
+
+
+## Contraintes / hors-périmètre
+Systèmes existants : logiciel de facturation Sage (export des factures) · Conformité : RGPD (données des conducteurs, photos) · Utilisateurs : 40 internes + clients via l'agent · Volume : moyen
