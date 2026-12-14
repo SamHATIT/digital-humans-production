@@ -1,0 +1,5101 @@
+{
+ "overall_score": 86.4,
+ "by_category": {
+  "data_model": {
+   "score": 95.8,
+   "couverts": 46,
+   "total": 48,
+   "sd_objects": [
+    "account",
+    "action_recommandee__c",
+    "agence__c",
+    "bareme_franchise__mdt",
+    "case",
+    "contact",
+    "contentversion",
+    "contrat_location__c",
+    "evt_statut_vehicule__e",
+    "facture__c",
+    "grille_tarifaire__c",
+    "immobilisation__c",
+    "individual",
+    "intervention__c",
+    "journal_rgpd__c",
+    "ligne_facture__c",
+    "messagingenduser",
+    "messagingsession",
+    "option_location__c",
+    "option_reservee__c",
+    "parametre_alerte__mdt",
+    "politique_conservation__mdt",
+    "regle_action_recommandee__mdt",
+    "reservation__c",
+    "restitution__c",
+    "resume_agence__c",
+    "task",
+    "user",
+    "vehicule__c"
+   ],
+   "uc_objects": [
+    "account",
+    "agence__c",
+    "alert_setting__mdt",
+    "asset",
+    "bareme_franchise__mdt",
+    "booked_option__c",
+    "businesshours",
+    "case",
+    "contact",
+    "contentdocument",
+    "contentdocumentlink",
+    "contentversion",
+    "contract",
+    "contrat_location__c",
+    "conversationentry",
+    "daily_summary__c",
+    "entretien_planifie__c",
+    "facture__c",
+    "gdpr_log__c",
+    "groupmember",
+    "immobilisation__c",
+    "individual",
+    "ligne_facture__c",
+    "location__c",
+    "maintenance__c",
+    "messagingenduser",
+    "messagingsession",
+    "option_contrat__c",
+    "parametre_alerte__mdt",
+    "permissionsetassignment",
+    "rate_card__c",
+    "recommended_action__c",
+    "recommended_action_rule__mdt",
+    "rental__c",
+    "rental_agreement__c",
+    "rental_contract__c",
+    "rental_option__c",
+    "reparation__c",
+    "reservation__c",
+    "restitution__c",
+    "resume_agence__c",
+    "retention_policy__mdt",
+    "servicecontract",
+    "task",
+    "user",
+    "vehicle__c",
+    "vehicule__c",
+    "workorder"
+   ],
+   "missing": [
+    "businesshours",
+    "conversationentry"
+   ],
+   "renamed": [],
+   "non_objects": []
+  },
+  "automation": {
+   "score": 31.2,
+   "couverts": 15,
+   "total": 48,
+   "sd_automations": [
+    "account.agence__c",
+    "account.code_agence_partage__c",
+    "account.code_client_sage__c",
+    "account.email_facturation__c",
+    "account.metier_btp__c",
+    "account.siret__c",
+    "account.type_client__c",
+    "action_recommandee__c.cle_situation__c",
+    "action_recommandee__c.compte__c",
+    "action_recommandee__c.contrat_location__c",
+    "action_recommandee__c.date_echeance__c",
+    "action_recommandee__c.date_realisation__c",
+    "action_recommandee__c.id_enregistrement_genere__c",
+    "action_recommandee__c.intervention__c",
+    "action_recommandee__c.libelle_action__c",
+    "action_recommandee__c.motif_rejet__c",
+    "action_recommandee__c.priorite__c",
+    "action_recommandee__c.realisee_par__c",
+    "action_recommandee__c.resume_agence__c",
+    "action_recommandee__c.statut__c",
+    "action_recommandee__c.type_action__c",
+    "action_recommandee__c.type_situation__c",
+    "action_recommandee__c.vehicule__c",
+    "af_agent_creer_reservation",
+    "af_agent_declarer_incident",
+    "af_agent_enregistrer_rappel",
+    "af_agent_envoyer_code",
+    "af_agent_escalader_litige",
+    "af_agent_lister_locations",
+    "af_agent_prochaine_maintenance",
+    "af_agent_prolonger_location",
+    "af_agent_rechercher_disponibilite",
+    "af_agent_valider_code",
+    "agence__c.active__c",
+    "agence__c.adresse__c",
+    "agence__c.chef_agence__c",
+    "agence__c.code_agence__c",
+    "agence__c.code_postal__c",
+    "agence__c.groupe_public__c",
+    "agence__c.responsable_parc__c",
+    "agence__c.telephone__c",
+    "agence__c.ville__c",
+    "agentidentityservice",
+    "ajuster_franchise",
+    "alerte_controle_technique",
+    "alerte_entretien_retard",
+    "alerte_fin_contrat",
+    "alerte_immobilisation_prolongee",
+    "availabilityinvocable",
+    "availabilityservice",
+    "bareme_franchise__mdt.actif__c",
+    "bareme_franchise__mdt.formule_assurance__c",
+    "bareme_franchise__mdt.montant_renforce__c",
+    "bareme_franchise__mdt.montant_standard__c",
+    "bareme_franchise__mdt.type_sinistre__c",
+    "businesshoursinvocable",
+    "case.agence__c",
+    "case.blesses__c",
+    "case.canal_origine_agent__c",
+    "case.client_a_identifier__c",
+    "case.code_agence_partage__c",
+    "case.contrat_location__c",
+    "case.creneau_rappel__c",
+    "case.date_calcul_franchise__c",
+    "case.date_echeance_rgpd__c",
+    "case.date_reception_demande__c",
+    "case.date_sinistre__c",
+    "case.est_urgent__c",
+    "case.facture__c",
+    "case.formule_assurance_appliquee__c",
+    "case.franchise_a_verifier__c",
+    "case.franchise_ajustee__c",
+    "case.lieu_sinistre__c",
+    "case.montant_estime_dommages__c",
+    "case.montant_final_reparation__c",
+    "case.montant_franchise__c",
+    "case.motif_ajustement_franchise__c",
+    "case.motif_cloture__c",
+    "case.motif_litige__c",
+    "case.motif_refus__c",
+    "case.rappel_demande__c",
+    "case.reference_litige__c",
+    "case.restitution__c",
+    "case.resume_conversation__c",
+    "case.tiers_implique__c",
+    "case.type_demande_rgpd__c",
+    "case.type_sinistre__c",
+    "case.vehicule__c",
+    "case.vehicule_immobilise__c",
+    "chef_agence_lyo01",
+    "client_professionnel",
+    "contact.base_legale__c",
+    "contact.categorie_permis__c",
+    "contact.code_verification__c",
+    "contact.conservation_legale__c",
+    "contact.date_expiration_permis__c",
+    "contact.date_fin_conservation__c",
+    "contact.est_anonymise__c",
+    "contact.est_conducteur__c",
+    "contact.expiration_code_verification__c",
+    "contact.finalite_traitement__c",
+    "contact.numero_permis__c",
+    "contact.photo_permis_id__c",
+    "contentdocumentlinktrigger",
+    "contentdocumentlinktriggerhandler",
+    "contentdocumenttrigger",
+    "contentdocumenttriggerhandler",
+    "contentversion.base_legale__c",
+    "contentversion.date_fin_conservation__c",
+    "contentversion.finalite_photo__c",
+    "contournement_validation",
+    "contrat_location__c.agence__c",
+    "contrat_location__c.alerte_fin_envoyee__c",
+    "contrat_location__c.anomalie_facturation__c",
+    "contrat_location__c.anomalie_kilometrage__c",
+    "contrat_location__c.assurance_renforcee__c",
+    "contrat_location__c.canal_creation__c",
+    "contrat_location__c.categorie_vehicule__c",
+    "contrat_location__c.code_agence_partage__c",
+    "contrat_location__c.compte__c",
+    "contrat_location__c.conducteur__c",
+    "contrat_location__c.date_alerte_fin__c",
+    "contrat_location__c.date_debut__c",
+    "contrat_location__c.date_depart_reelle__c",
+    "contrat_location__c.date_derniere_facturation__c",
+    "contrat_location__c.date_fin__c",
+    "contrat_location__c.date_fin_initiale__c",
+    "contrat_location__c.date_restitution_reelle__c",
+    "contrat_location__c.description_dommage__c",
+    "contrat_location__c.distance_parcourue__c",
+    "contrat_location__c.dommage_constate__c",
+    "contrat_location__c.duree_jours__c",
+    "contrat_location__c.duree_mois__c",
+    "contrat_location__c.etat_retour__c",
+    "contrat_location__c.formule_assurance__c",
+    "contrat_location__c.franchise_appliquee__c",
+    "contrat_location__c.franchise_contractuelle__c",
+    "contrat_location__c.grille_tarifaire__c",
+    "contrat_location__c.kilometrage_depart__c",
+    "contrat_location__c.kilometrage_retour__c",
+    "contrat_location__c.montant_total__c",
+    "contrat_location__c.motif_anomalie__c",
+    "contrat_location__c.motif_prolongation__c",
+    "contrat_location__c.niveau_carburant_depart__c",
+    "contrat_location__c.niveau_carburant_retour__c",
+    "contrat_location__c.nombre_jours_factures__c",
+    "contrat_location__c.nombre_prolongations__c",
+    "contrat_location__c.reservation__c",
+    "contrat_location__c.statut__c",
+    "contrat_location__c.tarif_journalier__c",
+    "contrat_location__c.tarif_mensuel__c",
+    "contrat_location__c.type_contrat__c",
+    "contrat_location__c.vehicule__c",
+    "contratlocationtrigger",
+    "contratlocationtriggerhandler",
+    "controle_technique",
+    "crt_contrats_agence",
+    "crt_factures_lignes",
+    "crt_resumes_actions",
+    "crt_sessions_messaging_cases",
+    "crt_vehicules_immobilisations",
+    "crt_vehicules_interventions",
+    "dailyagencysummarybatch",
+    "db_contrats_a_echeance",
+    "db_echeances_entretien",
+    "db_facturation_sage",
+    "db_pilotage_agence",
+    "db_service_client_agentforce",
+    "demande_client",
+    "demande_rgpd",
+    "direction_generale",
+    "dpo",
+    "echec_export_sage",
+    "einstein agent user",
+    "entretien",
+    "equipe_agence_lyo01",
+    "erreur_automatisation",
+    "evt_statut_vehicule__e.enregistrement_source_id__c",
+    "evt_statut_vehicule__e.kilometrage__c",
+    "evt_statut_vehicule__e.motif__c",
+    "evt_statut_vehicule__e.motif_immobilisation__c",
+    "evt_statut_vehicule__e.nouveau_statut__c",
+    "evt_statut_vehicule__e.origine__c",
+    "evt_statut_vehicule__e.vehicule_id__c",
+    "evtstatutvehiculetrigger",
+    "facture__c.agence__c",
+    "facture__c.cle_unicite__c",
+    "facture__c.code_agence_partage__c",
+    "facture__c.compte__c",
+    "facture__c.contrat_location__c",
+    "facture__c.date_emission__c",
+    "facture__c.date_export_sage__c",
+    "facture__c.message_erreur_export__c",
+    "facture__c.montant_ht__c",
+    "facture__c.montant_ttc__c",
+    "facture__c.montant_tva__c",
+    "facture__c.nombre_tentatives_export__c",
+    "facture__c.numero_sage__c",
+    "facture__c.periode_debut__c",
+    "facture__c.periode_fin__c",
+    "facture__c.statut__c",
+    "facture__c.statut_export_sage__c",
+    "facture__c.taux_tva__c",
+    "facture__c.type_facture__c",
+    "facturetrigger",
+    "facturetriggerhandler",
+    "file_conseillers_litiges",
+    "file_conseillers_service_client",
+    "file_gestion_sinistres",
+    "file_rgpd",
+    "file_sinistres_urgents",
+    "gdprretentionbatch",
+    "gdprservice",
+    "gestionnaire_sinistres",
+    "grille_tarifaire__c.active__c",
+    "grille_tarifaire__c.categorie_vehicule__c",
+    "grille_tarifaire__c.date_debut_validite__c",
+    "grille_tarifaire__c.date_fin_validite__c",
+    "grille_tarifaire__c.tarif_journalier__c",
+    "grille_tarifaire__c.tarif_mensuel__c",
+    "grille_tarifaire__c.type_contrat__c",
+    "grp_agence_lyo01",
+    "grp_comptabilite",
+    "grp_conseillers_litiges",
+    "grp_conseillers_service_client",
+    "grp_dpo",
+    "grp_gestion_sinistres",
+    "immobilisation__c.active_aujourdhui__c",
+    "immobilisation__c.commentaire__c",
+    "immobilisation__c.date_debut__c",
+    "immobilisation__c.date_fin__c",
+    "immobilisation__c.duree_heures__c",
+    "immobilisation__c.motif__c",
+    "immobilisation__c.origine__c",
+    "immobilisation__c.sinistre__c",
+    "immobilisation__c.vehicule__c",
+    "intervention__c.alerte_retard_envoyee__c",
+    "intervention__c.commentaire__c",
+    "intervention__c.cout__c",
+    "intervention__c.date_debut__c",
+    "intervention__c.date_echeance__c",
+    "intervention__c.date_planifiee__c",
+    "intervention__c.date_realisation__c",
+    "intervention__c.description__c",
+    "intervention__c.etat_echeance__c",
+    "intervention__c.immobilisation__c",
+    "intervention__c.kilometrage_echeance__c",
+    "intervention__c.kilometrage_realisation__c",
+    "intervention__c.prestataire__c",
+    "intervention__c.resultat_ct__c",
+    "intervention__c.sinistre__c",
+    "intervention__c.statut__c",
+    "intervention__c.type_intervention__c",
+    "intervention__c.vehicule__c",
+    "invoiceinvocable",
+    "invoiceservice",
+    "journal_rgpd__c.date_operation__c",
+    "journal_rgpd__c.demande_rgpd__c",
+    "journal_rgpd__c.detail__c",
+    "journal_rgpd__c.execute_par__c",
+    "journal_rgpd__c.id_enregistrement__c",
+    "journal_rgpd__c.objet_concerne__c",
+    "journal_rgpd__c.resultat__c",
+    "journal_rgpd__c.type_operation__c",
+    "ligne_facture__c.code_article_sage__c",
+    "ligne_facture__c.facture__c",
+    "ligne_facture__c.libelle__c",
+    "ligne_facture__c.montant_ht__c",
+    "ligne_facture__c.option_location__c",
+    "ligne_facture__c.prix_unitaire_ht__c",
+    "ligne_facture__c.quantite__c",
+    "ligne_facture__c.type_ligne__c",
+    "lignefacturetrigger",
+    "lignefacturetriggerhandler",
+    "litige",
+    "messagingsession.contact_verifie__c",
+    "messagingsession.contrat_location__c",
+    "messagingsession.motif_escalade__c",
+    "minimum access - api only integrations",
+    "minimum access - salesforce",
+    "modifier_catalogue_options",
+    "monthlyinvoicebatch",
+    "nouveau_sinistre",
+    "ocf_messaging_entrant",
+    "ocf_routage_escalade_agent",
+    "option_location__c.active__c",
+    "option_location__c.code_article_sage__c",
+    "option_location__c.description__c",
+    "option_location__c.prix_journalier__c",
+    "option_location__c.prix_mensuel__c",
+    "option_location__c.type_option__c",
+    "option_reservee__c.code_agence_partage__c",
+    "option_reservee__c.contrat_location__c",
+    "option_reservee__c.libelle__c",
+    "option_reservee__c.montant__c",
+    "option_reservee__c.option_location__c",
+    "option_reservee__c.prix_unitaire__c",
+    "option_reservee__c.quantite__c",
+    "option_reservee__c.reservation__c",
+    "panne",
+    "parametre_alerte__mdt.delai_alerte_ct_jours__c",
+    "parametre_alerte__mdt.delai_alerte_fin_contrat_jours__c",
+    "parametre_alerte__mdt.delai_immobilisation_heures__c",
+    "parametre_alerte__mdt.horizon_resume_contrats_jours__c",
+    "photocounterservice",
+    "pilotageagenceactions",
+    "politique_conservation__mdt.duree_conservation_mois__c",
+    "politique_conservation__mdt.finalite__c",
+    "politique_conservation__mdt.objet_cible__c",
+    "prestataire",
+    "prompttemplateservice",
+    "ps_agent_pilotage_agence",
+    "ps_agent_service_client",
+    "ps_ajuster_franchise",
+    "ps_automatisation_systeme",
+    "ps_chef_agence",
+    "ps_comptable",
+    "ps_conseiller_agence",
+    "ps_conseiller_litiges",
+    "ps_direction_lecture",
+    "ps_donnees_personnelles_conducteurs",
+    "ps_dpo_rgpd",
+    "ps_gestionnaire_sinistres",
+    "ps_responsable_offre",
+    "ps_service_omnicanal",
+    "ps_technicien_parc",
+    "psg_chef_agence",
+    "psg_comptable",
+    "psg_conseiller_agence",
+    "psg_conseiller_litiges",
+    "psg_direction",
+    "psg_dpo",
+    "psg_gestionnaire_sinistres",
+    "psg_responsable_offre",
+    "psg_technicien_parc",
+    "recommendedactionservice",
+    "regle_action_recommandee__mdt.active__c",
+    "regle_action_recommandee__mdt.delai_cible_jours__c",
+    "regle_action_recommandee__mdt.libelle_defaut__c",
+    "regle_action_recommandee__mdt.ordre_tri__c",
+    "regle_action_recommandee__mdt.priorite_defaut__c",
+    "regle_action_recommandee__mdt.type_action__c",
+    "regle_action_recommandee__mdt.type_situation__c",
+    "reparation",
+    "reservation__c.agence__c",
+    "reservation__c.canal__c",
+    "reservation__c.code_agence_partage__c",
+    "reservation__c.compte__c",
+    "reservation__c.contact__c",
+    "reservation__c.contrat_location__c",
+    "reservation__c.date_debut__c",
+    "reservation__c.date_fin__c",
+    "reservation__c.montant_estime__c",
+    "reservation__c.motif_annulation__c",
+    "reservation__c.statut__c",
+    "reservation__c.type_contrat__c",
+    "reservation__c.vehicule__c",
+    "reservationtrigger",
+    "reservationtriggerhandler",
+    "responsable_comptable",
+    "responsable_service_client",
+    "restitution__c.case__c",
+    "restitution__c.commentaire__c",
+    "restitution__c.contrat_location__c",
+    "restitution__c.date_restitution__c",
+    "restitution__c.etat_general__c",
+    "restitution__c.kilometrage_restitution__c",
+    "restitution__c.niveau_carburant__c",
+    "restitution__c.nombre_photos__c",
+    "restitution__c.sinistre_constate__c",
+    "restitution__c.statut__c",
+    "restitution__c.vehicule__c",
+    "resume_agence__c.agence__c",
+    "resume_agence__c.cle_unicite__c",
+    "resume_agence__c.code_agence_partage__c",
+    "resume_agence__c.contenu__c",
+    "resume_agence__c.date_resume__c",
+    "resume_agence__c.destinataire__c",
+    "resume_agence__c.message_erreur__c",
+    "resume_agence__c.nb_contrats_echeance__c",
+    "resume_agence__c.nb_maintenances_retard__c",
+    "resume_agence__c.nb_vehicules_immobilises__c",
+    "resume_agence__c.statut_generation__c",
+    "resume_agence_disponible",
+    "resumeagencecontroller",
+    "rpt_actions_recommandees",
+    "rpt_anomalies_facturation",
+    "rpt_ca_par_agence",
+    "rpt_contrats_echeance_30j",
+    "rpt_ct_a_renouveler",
+    "rpt_demandes_rgpd",
+    "rpt_entretiens_a_echeance",
+    "rpt_factures_non_exportees_sage",
+    "rpt_franchises_a_verifier",
+    "rpt_immobilisations_duree",
+    "rpt_litiges_ouverts",
+    "rpt_sessions_agent_escalades",
+    "rpt_sinistres_ouverts",
+    "rpt_taux_occupation_parc",
+    "rpt_vehicules_immobilises",
+    "rtf_account_avant_enregistrement",
+    "rtf_case_apres_enregistrement",
+    "rtf_case_avant_enregistrement",
+    "rtf_contentversion_avant_enregistrement",
+    "rtf_contrat_apres_enregistrement",
+    "rtf_contrat_avant_enregistrement",
+    "rtf_facture_avant_enregistrement",
+    "rtf_immobilisation_apres_enregistrement",
+    "rtf_immobilisation_avant_suppression",
+    "rtf_intervention_apres_enregistrement",
+    "rtf_option_reservee_apres_enregistrement",
+    "rtf_option_reservee_avant_enregistrement",
+    "rtf_reservation_avant_enregistrement",
+    "rtf_restitution_apres_enregistrement",
+    "rtf_user_apres_enregistrement",
+    "rtf_vehicule_apres_enregistrement",
+    "rtf_vehicule_avant_enregistrement",
+    "sageexportqueueable",
+    "sageexportretryschedulable",
+    "sageexportservice",
+    "sch_alerte_controle_technique",
+    "sch_alerte_fin_contrat",
+    "sch_entretiens_en_retard",
+    "sch_expiration_reservations",
+    "sch_recalcul_statuts_vehicules",
+    "sf_declarer_sinistre",
+    "sf_executer_action_recommandee",
+    "sf_generer_facture_mois",
+    "sf_nouvelle_reservation",
+    "sf_prolonger_contrat",
+    "sf_relancer_export_sage",
+    "sf_restituer_vehicule",
+    "sf_traiter_demande_rgpd",
+    "sinistre",
+    "sr_account_agence_lyo01",
+    "sr_case_agence_lyo01",
+    "sr_case_litiges_transverse",
+    "sr_case_rgpd_dpo",
+    "sr_case_sinistres_transverse",
+    "sr_contrat_agence_lyo01",
+    "sr_facture_agence_lyo01",
+    "sr_journal_rgpd_dpo",
+    "sr_optionreservee_agence_lyo01",
+    "sr_reservation_agence_lyo01",
+    "sr_resumeagence_lyo01",
+    "sr_vehicule_agence_lyo01",
+    "sub_recalculer_statut_vehicule",
+    "system administrator",
+    "task.type_alerte__c",
+    "triggerhandler",
+    "user.agence__c",
+    "user.fonction__c",
+    "vehicule__c.agence__c",
+    "vehicule__c.alerte_ct_envoyee__c",
+    "vehicule__c.alerte_immobilisation_envoyee__c",
+    "vehicule__c.categorie__c",
+    "vehicule__c.categorie_permis_requise__c",
+    "vehicule__c.code_agence_partage__c",
+    "vehicule__c.date_debut_immobilisation__c",
+    "vehicule__c.date_dernier_ct__c",
+    "vehicule__c.date_echeance_ct__c",
+    "vehicule__c.date_maj_kilometrage__c",
+    "vehicule__c.date_mise_en_circulation__c",
+    "vehicule__c.date_prochaine_maintenance__c",
+    "vehicule__c.immatriculation__c",
+    "vehicule__c.kilometrage__c",
+    "vehicule__c.marque__c",
+    "vehicule__c.modele__c",
+    "vehicule__c.motif_changement_statut__c",
+    "vehicule__c.motif_immobilisation__c",
+    "vehicule__c.nb_interventions_en_retard__c",
+    "vehicule__c.numero_vin__c",
+    "vehicule__c.statut__c",
+    "vehicule__c.type_prochaine_maintenance__c",
+    "vehiculeoccupationcontroller",
+    "vehiculestatuteventhandler"
+   ],
+   "uc_automations": [
+    "ajuster_franchise",
+    "alerte_fin_contrat",
+    "alerte_immobilisation_vehicule",
+    "apexclass",
+    "apextrigger",
+    "conseillers_litiges",
+    "contratlocationdisponibiliteservice",
+    "contratlocationdisponibiliteservicetest",
+    "contratlocationtrigger",
+    "correction_facture",
+    "customnotificationtype",
+    "dashboard",
+    "disponibilitevehiculeservice",
+    "duplicaterule",
+    "echeances_flotte",
+    "embeddedserviceconfig",
+    "entretien_planifie__c.date_planifiee_avant_echeance",
+    "entretien_planifie__c.date_realisation_obligatoire",
+    "entretiens_a_echeance",
+    "externalcredential",
+    "flow",
+    "genaifunction",
+    "genaiplannerbundle",
+    "genaiplugin",
+    "genaiprompttemplate",
+    "gestion_contrats",
+    "gestion_parc",
+    "gestion_sinistres",
+    "group",
+    "immobilisation_maj_statut_vehicule",
+    "immobilisationtrigger",
+    "immobilisationtriggerhandler",
+    "locationtrigger",
+    "matchingrule",
+    "messagingchannel",
+    "motif_immobilisation_obligatoire",
+    "namedcredential",
+    "permissionset",
+    "profile",
+    "prolonger_contrat_location",
+    "queue",
+    "reparation__c.coherence_dates",
+    "reparation__c.cout_positif",
+    "report",
+    "role",
+    "sharingrules",
+    "validationrule",
+    "vehicule_statut_disponibilite_quotidien"
+   ],
+   "missing": [
+    "alerte_immobilisation_vehicule",
+    "conseillers_litiges",
+    "contratlocationdisponibiliteservice",
+    "contratlocationdisponibiliteservicetest",
+    "correction_facture",
+    "disponibilitevehiculeservice",
+    "duplicaterule",
+    "echeances_flotte",
+    "embeddedserviceconfig",
+    "entretien_planifie__c.date_planifiee_avant_echeance",
+    "entretien_planifie__c.date_realisation_obligatoire",
+    "entretiens_a_echeance",
+    "externalcredential",
+    "genaifunction",
+    "genaiplannerbundle",
+    "genaiplugin",
+    "genaiprompttemplate",
+    "gestion_contrats",
+    "gestion_parc",
+    "gestion_sinistres",
+    "immobilisation_maj_statut_vehicule",
+    "immobilisationtrigger",
+    "immobilisationtriggerhandler",
+    "locationtrigger",
+    "matchingrule",
+    "messagingchannel",
+    "motif_immobilisation_obligatoire",
+    "namedcredential",
+    "prolonger_contrat_location",
+    "reparation__c.coherence_dates",
+    "reparation__c.cout_positif",
+    "validationrule",
+    "vehicule_statut_disponibilite_quotidien"
+   ]
+  },
+  "ui_components": {
+   "score": 75.0,
+   "couverts": 3,
+   "total": 4,
+   "sd_ui": [
+    "account.reserver_vehicule",
+    "account_client_record_page",
+    "accueil_chef_agence",
+    "action_recommandee__c.executer_action",
+    "agence_record_page",
+    "arvelle_administration",
+    "arvelle_agence",
+    "arvelle_console_service",
+    "arvelle_finance",
+    "arvelle_parc",
+    "case.traiter_demande_rgpd",
+    "case_litige_record_page",
+    "case_sinistre_record_page",
+    "contact_record_page",
+    "contrat_location__c.ajouter_option",
+    "contrat_location__c.declarer_sinistre",
+    "contrat_location__c.demarrer_location",
+    "contrat_location__c.generer_facture_mois",
+    "contrat_location__c.prolonger_contrat",
+    "contrat_location__c.restituer_vehicule",
+    "contrat_location_record_page",
+    "facture__c.relancer_export_sage",
+    "facture_record_page",
+    "litigecontextepanel",
+    "messagingsession_console_page",
+    "reservation__c.ajouter_option",
+    "reservation__c.convertir_en_contrat",
+    "reservation_record_page",
+    "restitution__c.ajouter_photos",
+    "restitution_record_page",
+    "restitutionphotoupload",
+    "resume_agence_record_page",
+    "resumeagenceactionmodal",
+    "resumeagencedashboard",
+    "vehicule__c.nouvel_entretien",
+    "vehicule__c.nouvelle_immobilisation",
+    "vehicule__c.nouvelle_reparation",
+    "vehicule_record_page",
+    "vehiculeoccupationtimeline"
+   ],
+   "uc_ui": [
+    "contrat_location__c.prolonger_le_contrat",
+    "flexipage",
+    "lightningcomponentbundle",
+    "quickaction"
+   ],
+   "missing": [
+    "contrat_location__c.prolonger_le_contrat"
+   ]
+  },
+  "uc_traceability": {
+   "score": 100.0,
+   "covered": 76,
+   "total": 76,
+   "coverage_pct": 100.0
+  }
+ },
+ "verdict": "NEEDS_MINOR_REVISION",
+ "critical_gaps": [
+  {
+   "id": "E-001",
+   "category": "AUTOMATION",
+   "element_type": "ApexClass",
+   "element_value": "ContratLocationDisponibiliteService",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-009"
+   ],
+   "uc_refs": [
+    "UC-009-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexClass « ContratLocationDisponibiliteService » attendu par UC-009-02 : absent de la conception"
+  },
+  {
+   "id": "E-002",
+   "category": "AUTOMATION",
+   "element_type": "ApexClass",
+   "element_value": "ContratLocationDisponibiliteServiceTest",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-009"
+   ],
+   "uc_refs": [
+    "UC-009-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexClass « ContratLocationDisponibiliteServiceTest » attendu par UC-009-02 : absent de la conception"
+  },
+  {
+   "id": "E-003",
+   "category": "AUTOMATION",
+   "element_type": "ApexClass",
+   "element_value": "DisponibiliteVehiculeService",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexClass « DisponibiliteVehiculeService » attendu par UC-012-02 : absent de la conception"
+  },
+  {
+   "id": "E-004",
+   "category": "AUTOMATION",
+   "element_type": "ApexClass",
+   "element_value": "ImmobilisationTriggerHandler",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexClass « ImmobilisationTriggerHandler » attendu par UC-012-01 : absent de la conception"
+  },
+  {
+   "id": "E-005",
+   "category": "AUTOMATION",
+   "element_type": "ApexTrigger",
+   "element_value": "ImmobilisationTrigger",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexTrigger « ImmobilisationTrigger » attendu par UC-012-01 : absent de la conception"
+  },
+  {
+   "id": "E-006",
+   "category": "AUTOMATION",
+   "element_type": "ApexTrigger",
+   "element_value": "LocationTrigger",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ApexTrigger « LocationTrigger » attendu par UC-012-02 : absent de la conception"
+  },
+  {
+   "id": "E-007",
+   "category": "AUTOMATION",
+   "element_type": "CustomNotificationType",
+   "element_value": "Alerte_Immobilisation_Vehicule",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-016"
+   ],
+   "uc_refs": [
+    "UC-016-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "CustomNotificationType « Alerte_Immobilisation_Vehicule » attendu par UC-016-02 : absent de la conception"
+  },
+  {
+   "id": "E-008",
+   "category": "security",
+   "element_type": "CustomPermission",
+   "element_value": "Correction_Facture",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-021"
+   ],
+   "uc_refs": [
+    "UC-021-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "CustomPermission « Correction_Facture » attendu par UC-021-03 : absent de la conception"
+  },
+  {
+   "id": "E-009",
+   "category": "reporting",
+   "element_type": "Dashboard",
+   "element_value": "Echeances_flotte",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-010"
+   ],
+   "uc_refs": [
+    "UC-010-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Dashboard « Echeances_flotte » attendu par UC-010-02 : absent de la conception"
+  },
+  {
+   "id": "E-010",
+   "category": "AUTOMATION",
+   "element_type": "DuplicateRule",
+   "element_value": "DuplicateRule",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-004"
+   ],
+   "uc_refs": [
+    "UC-004-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "DuplicateRule attendu par UC-004-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-011",
+   "category": "AUTOMATION",
+   "element_type": "EmbeddedServiceConfig",
+   "element_value": "EmbeddedServiceConfig",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-023"
+   ],
+   "uc_refs": [
+    "UC-023-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "EmbeddedServiceConfig attendu par UC-023-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-012",
+   "category": "AUTOMATION",
+   "element_type": "ExternalCredential",
+   "element_value": "ExternalCredential",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-022"
+   ],
+   "uc_refs": [
+    "UC-022-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ExternalCredential attendu par UC-022-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-013",
+   "category": "AUTOMATION",
+   "element_type": "Flow",
+   "element_value": "Immobilisation_MAJ_Statut_Vehicule",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Flow « Immobilisation_MAJ_Statut_Vehicule » attendu par UC-012-03 : absent de la conception"
+  },
+  {
+   "id": "E-014",
+   "category": "AUTOMATION",
+   "element_type": "Flow",
+   "element_value": "Prolonger_Contrat_Location",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-009"
+   ],
+   "uc_refs": [
+    "UC-009-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Flow « Prolonger_Contrat_Location » attendu par UC-009-01 : absent de la conception"
+  },
+  {
+   "id": "E-015",
+   "category": "AUTOMATION",
+   "element_type": "Flow",
+   "element_value": "Vehicule_Statut_Disponibilite_Quotidien",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-012"
+   ],
+   "uc_refs": [
+    "UC-012-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Flow « Vehicule_Statut_Disponibilite_Quotidien » attendu par UC-012-03 : absent de la conception"
+  },
+  {
+   "id": "E-016",
+   "category": "AUTOMATION",
+   "element_type": "GenAiFunction",
+   "element_value": "GenAiFunction",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-028"
+   ],
+   "uc_refs": [
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01",
+    "UC-027-02",
+    "UC-028-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "GenAiFunction attendu par UC-023-03, UC-024-01, UC-024-02, UC-025-01, UC-025-02, UC-026-01, UC-027-01, UC-027-02, UC-028-02 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-017",
+   "category": "AUTOMATION",
+   "element_type": "GenAiPlannerBundle",
+   "element_value": "GenAiPlannerBundle",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-023",
+    "BR-025",
+    "BR-027",
+    "BR-028"
+   ],
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02",
+    "UC-025-01",
+    "UC-027-01",
+    "UC-028-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "GenAiPlannerBundle attendu par UC-023-01, UC-023-02, UC-025-01, UC-027-01, UC-028-02 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-018",
+   "category": "AUTOMATION",
+   "element_type": "GenAiPlugin",
+   "element_value": "GenAiPlugin",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-028"
+   ],
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01",
+    "UC-028-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "GenAiPlugin attendu par UC-023-01, UC-023-03, UC-024-01, UC-024-02, UC-025-01, UC-025-02, UC-026-01, UC-027-01, UC-028-02 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-019",
+   "category": "AUTOMATION",
+   "element_type": "GenAiPromptTemplate",
+   "element_value": "GenAiPromptTemplate",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-028",
+    "BR-029"
+   ],
+   "uc_refs": [
+    "UC-028-01",
+    "UC-029-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "GenAiPromptTemplate attendu par UC-028-01, UC-029-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-020",
+   "category": "AUTOMATION",
+   "element_type": "MatchingRule",
+   "element_value": "MatchingRule",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-004"
+   ],
+   "uc_refs": [
+    "UC-004-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "MatchingRule attendu par UC-004-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-021",
+   "category": "AUTOMATION",
+   "element_type": "MessagingChannel",
+   "element_value": "MessagingChannel",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-023"
+   ],
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "MessagingChannel attendu par UC-023-01, UC-023-02 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-022",
+   "category": "integration",
+   "element_type": "NamedCredential",
+   "element_value": "NamedCredential",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-022"
+   ],
+   "uc_refs": [
+    "UC-022-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "NamedCredential attendu par UC-022-01 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-023",
+   "category": "queues",
+   "element_type": "Queue",
+   "element_value": "Conseillers_Litiges",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-027"
+   ],
+   "uc_refs": [
+    "UC-027-01",
+    "UC-027-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Queue « Conseillers_Litiges » attendu par UC-027-01, UC-027-03 : absent de la conception"
+  },
+  {
+   "id": "E-024",
+   "category": "queues",
+   "element_type": "Queue",
+   "element_value": "Gestion_Contrats",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-015"
+   ],
+   "uc_refs": [
+    "UC-015-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Queue « Gestion_Contrats » attendu par UC-015-01 : absent de la conception"
+  },
+  {
+   "id": "E-025",
+   "category": "queues",
+   "element_type": "Queue",
+   "element_value": "Gestion_Parc",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-016"
+   ],
+   "uc_refs": [
+    "UC-016-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Queue « Gestion_Parc » attendu par UC-016-02 : absent de la conception"
+  },
+  {
+   "id": "E-026",
+   "category": "queues",
+   "element_type": "Queue",
+   "element_value": "Gestion_Sinistres",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-017"
+   ],
+   "uc_refs": [
+    "UC-017-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Queue « Gestion_Sinistres » attendu par UC-017-01 : absent de la conception"
+  },
+  {
+   "id": "E-027",
+   "category": "reporting",
+   "element_type": "Report",
+   "element_value": "Entretiens_a_echeance",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-010"
+   ],
+   "uc_refs": [
+    "UC-010-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "Report « Entretiens_a_echeance » attendu par UC-010-02 : absent de la conception"
+  },
+  {
+   "id": "E-028",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "ValidationRule",
+   "type_seul": true,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-001",
+    "BR-002",
+    "BR-003",
+    "BR-004",
+    "BR-006",
+    "BR-007",
+    "BR-008",
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-021",
+    "BR-030"
+   ],
+   "uc_refs": [
+    "UC-001-01",
+    "UC-001-02",
+    "UC-002-02",
+    "UC-003-03",
+    "UC-004-01",
+    "UC-004-02",
+    "UC-006-01",
+    "UC-007-01",
+    "UC-008-02",
+    "UC-017-02",
+    "UC-018-02",
+    "UC-019-02",
+    "UC-021-03",
+    "UC-030-02",
+    "UC-031-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule attendu par UC-001-01, UC-001-02, UC-002-02, UC-003-03, UC-004-01, UC-004-02, UC-006-01, UC-007-01, UC-008-02, UC-017-02, UC-018-02, UC-019-02, UC-021-03, UC-030-02, UC-031-03 : aucun élément de ce type dans la conception"
+  },
+  {
+   "id": "E-029",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "Entretien_Planifie__c.Date_Planifiee_Avant_Echeance",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-010"
+   ],
+   "uc_refs": [
+    "UC-010-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule « Entretien_Planifie__c.Date_Planifiee_Avant_Echeance » attendu par UC-010-01 : absent de la conception"
+  },
+  {
+   "id": "E-030",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "Entretien_Planifie__c.Date_Realisation_Obligatoire",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-010"
+   ],
+   "uc_refs": [
+    "UC-010-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule « Entretien_Planifie__c.Date_Realisation_Obligatoire » attendu par UC-010-01 : absent de la conception"
+  },
+  {
+   "id": "E-031",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "Motif_Immobilisation_Obligatoire",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-016"
+   ],
+   "uc_refs": [
+    "UC-016-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule « Motif_Immobilisation_Obligatoire » attendu par UC-016-01 : absent de la conception"
+  },
+  {
+   "id": "E-032",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "Reparation__c.Coherence_Dates",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-011"
+   ],
+   "uc_refs": [
+    "UC-011-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule « Reparation__c.Coherence_Dates » attendu par UC-011-02 : absent de la conception"
+  },
+  {
+   "id": "E-033",
+   "category": "AUTOMATION",
+   "element_type": "ValidationRule",
+   "element_value": "Reparation__c.Cout_Positif",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-011"
+   ],
+   "uc_refs": [
+    "UC-011-02"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "ValidationRule « Reparation__c.Cout_Positif » attendu par UC-011-02 : absent de la conception"
+  },
+  {
+   "id": "E-034",
+   "category": "DATA_MODEL",
+   "element_type": "CustomObject",
+   "element_value": "BusinessHours",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-027"
+   ],
+   "uc_refs": [
+    "UC-027-03"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "CustomObject « BusinessHours » attendu par UC-027-03 : absent de la conception"
+  },
+  {
+   "id": "E-035",
+   "category": "DATA_MODEL",
+   "element_type": "CustomObject",
+   "element_value": "ConversationEntry",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-027"
+   ],
+   "uc_refs": [
+    "UC-027-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "CustomObject « ConversationEntry » attendu par UC-027-01 : absent de la conception"
+  },
+  {
+   "id": "E-036",
+   "category": "UI",
+   "element_type": "QuickAction",
+   "element_value": "Contrat_Location__c.Prolonger_le_contrat",
+   "type_seul": false,
+   "severity": "high",
+   "priorite_exigence": "MUST",
+   "exigences": [
+    "BR-009"
+   ],
+   "uc_refs": [
+    "UC-009-01"
+   ],
+   "origine_besoin": "type_olivia",
+   "what_is_missing": "QuickAction « Contrat_Location__c.Prolonger_le_contrat » attendu par UC-009-01 : absent de la conception"
+  }
+ ],
+ "total_gaps": 36,
+ "uc_non_couverts": [],
+ "besoins": [
+  {
+   "type": "ApexClass",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "ReservationTriggerHandler",
+   "uc_refs": [
+    "UC-005-02",
+    "UC-019-01",
+    "UC-020-01",
+    "UC-022-01",
+    "UC-028-02",
+    "UC-030-03"
+   ],
+   "exigences": [
+    "BR-005",
+    "BR-019",
+    "BR-020",
+    "BR-022",
+    "BR-028",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexClass",
+   "nom": "ContratLocationDisponibiliteService",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-009-02"
+   ],
+   "exigences": [
+    "BR-009"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexClass",
+   "nom": "ContratLocationDisponibiliteServiceTest",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-009-02"
+   ],
+   "exigences": [
+    "BR-009"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexClass",
+   "nom": "DisponibiliteVehiculeService",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-02"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexClass",
+   "nom": "ImmobilisationTriggerHandler",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-01"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexTrigger",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "ReservationTrigger",
+   "uc_refs": [
+    "UC-005-02",
+    "UC-019-01",
+    "UC-022-01"
+   ],
+   "exigences": [
+    "BR-005",
+    "BR-019",
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexTrigger",
+   "nom": "ContratLocationTrigger",
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "ContratLocationTrigger",
+   "uc_refs": [
+    "UC-009-02"
+   ],
+   "exigences": [
+    "BR-009"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexTrigger",
+   "nom": "ImmobilisationTrigger",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-01"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ApexTrigger",
+   "nom": "LocationTrigger",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-02"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomNotificationType",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "Alerte_Controle_Technique",
+   "uc_refs": [
+    "UC-008-03",
+    "UC-012-03",
+    "UC-013-01",
+    "UC-014-01",
+    "UC-018-01",
+    "UC-019-03",
+    "UC-021-02",
+    "UC-022-02",
+    "UC-028-01",
+    "UC-030-04"
+   ],
+   "exigences": [
+    "BR-008",
+    "BR-012",
+    "BR-013",
+    "BR-014",
+    "BR-018",
+    "BR-019",
+    "BR-021",
+    "BR-022",
+    "BR-028",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomNotificationType",
+   "nom": "Alerte_Fin_Contrat",
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Alerte_Fin_Contrat",
+   "uc_refs": [
+    "UC-015-01"
+   ],
+   "exigences": [
+    "BR-015"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomNotificationType",
+   "nom": "Alerte_Immobilisation_Vehicule",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-016-02"
+   ],
+   "exigences": [
+    "BR-016"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomPermission",
+   "nom": "Ajuster_Franchise",
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Ajuster_Franchise",
+   "uc_refs": [
+    "UC-018-02"
+   ],
+   "exigences": [
+    "BR-018"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomPermission",
+   "nom": "Correction_Facture",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-021-03"
+   ],
+   "exigences": [
+    "BR-021"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Dashboard",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "DB_Echeances_Entretien",
+   "uc_refs": [
+    "UC-015-02",
+    "UC-022-02"
+   ],
+   "exigences": [
+    "BR-015",
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Dashboard",
+   "nom": "Echeances_flotte",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-010-02"
+   ],
+   "exigences": [
+    "BR-010"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "DuplicateRule",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-004-01"
+   ],
+   "exigences": [
+    "BR-004"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "EmbeddedServiceConfig",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-023-01"
+   ],
+   "exigences": [
+    "BR-023"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ExternalCredential",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-022-01"
+   ],
+   "exigences": [
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Flow",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "RTF_Vehicule_Avant_Enregistrement",
+   "uc_refs": [
+    "UC-003-01",
+    "UC-003-02",
+    "UC-004-03",
+    "UC-005-01",
+    "UC-006-02",
+    "UC-007-02",
+    "UC-008-03",
+    "UC-013-01",
+    "UC-013-02",
+    "UC-014-01",
+    "UC-014-02",
+    "UC-015-01",
+    "UC-016-01",
+    "UC-016-02",
+    "UC-017-01",
+    "UC-017-03",
+    "UC-018-01",
+    "UC-019-03",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-021-02",
+    "UC-022-02",
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01",
+    "UC-027-02",
+    "UC-027-03",
+    "UC-028-01",
+    "UC-029-01",
+    "UC-029-02",
+    "UC-030-04",
+    "UC-031-01",
+    "UC-031-02"
+   ],
+   "exigences": [
+    "BR-003",
+    "BR-004",
+    "BR-005",
+    "BR-006",
+    "BR-007",
+    "BR-008",
+    "BR-013",
+    "BR-014",
+    "BR-015",
+    "BR-016",
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-020",
+    "BR-021",
+    "BR-022",
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-028",
+    "BR-029",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Flow",
+   "nom": "Immobilisation_MAJ_Statut_Vehicule",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-03"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Flow",
+   "nom": "Prolonger_Contrat_Location",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-009-01"
+   ],
+   "exigences": [
+    "BR-009"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Flow",
+   "nom": "Vehicule_Statut_Disponibilite_Quotidien",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-012-03"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "GenAiFunction",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01",
+    "UC-027-02",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "GenAiPlannerBundle",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02",
+    "UC-025-01",
+    "UC-027-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-023",
+    "BR-025",
+    "BR-027",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "GenAiPlugin",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "GenAiPromptTemplate",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-028-01",
+    "UC-029-01"
+   ],
+   "exigences": [
+    "BR-028",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Group",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "GRP_Agence_LYO01",
+   "uc_refs": [
+    "UC-031-01"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "MatchingRule",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-004-01"
+   ],
+   "exigences": [
+    "BR-004"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "MessagingChannel",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02"
+   ],
+   "exigences": [
+    "BR-023"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "NamedCredential",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-022-01"
+   ],
+   "exigences": [
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "PermissionSet",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "PS_Conseiller_Agence",
+   "uc_refs": [
+    "UC-001-01",
+    "UC-002-01",
+    "UC-003-01",
+    "UC-003-03",
+    "UC-005-01",
+    "UC-006-01",
+    "UC-007-02",
+    "UC-008-01",
+    "UC-009-01",
+    "UC-010-01",
+    "UC-011-01",
+    "UC-012-01",
+    "UC-015-01",
+    "UC-016-02",
+    "UC-017-01",
+    "UC-018-02",
+    "UC-019-01",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-021-03",
+    "UC-022-02",
+    "UC-025-01",
+    "UC-027-01",
+    "UC-028-01",
+    "UC-028-02",
+    "UC-029-03",
+    "UC-030-01",
+    "UC-030-04",
+    "UC-031-01",
+    "UC-031-02",
+    "UC-031-03",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-001",
+    "BR-002",
+    "BR-003",
+    "BR-005",
+    "BR-006",
+    "BR-007",
+    "BR-008",
+    "BR-009",
+    "BR-010",
+    "BR-011",
+    "BR-012",
+    "BR-015",
+    "BR-016",
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-020",
+    "BR-021",
+    "BR-022",
+    "BR-025",
+    "BR-027",
+    "BR-028",
+    "BR-029",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Profile",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "Minimum Access - Salesforce",
+   "uc_refs": [
+    "UC-031-01"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Queue",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "File_Gestion_Sinistres",
+   "uc_refs": [
+    "UC-013-01",
+    "UC-014-01",
+    "UC-019-03",
+    "UC-022-02",
+    "UC-023-03",
+    "UC-025-02",
+    "UC-030-04"
+   ],
+   "exigences": [
+    "BR-013",
+    "BR-014",
+    "BR-019",
+    "BR-022",
+    "BR-023",
+    "BR-025",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Queue",
+   "nom": "Conseillers_Litiges",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-027-01",
+    "UC-027-03"
+   ],
+   "exigences": [
+    "BR-027"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Queue",
+   "nom": "Gestion_Contrats",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-015-01"
+   ],
+   "exigences": [
+    "BR-015"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Queue",
+   "nom": "Gestion_Parc",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-016-02"
+   ],
+   "exigences": [
+    "BR-016"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Queue",
+   "nom": "Gestion_Sinistres",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-017-01"
+   ],
+   "exigences": [
+    "BR-017"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Report",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "RPT_Entretiens_A_Echeance",
+   "uc_refs": [
+    "UC-015-02",
+    "UC-017-02",
+    "UC-020-02",
+    "UC-022-02",
+    "UC-031-01",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-015",
+    "BR-017",
+    "BR-020",
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Report",
+   "nom": "Entretiens_a_echeance",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-010-02"
+   ],
+   "exigences": [
+    "BR-010"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "Role",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "Direction_Generale",
+   "uc_refs": [
+    "UC-031-01",
+    "UC-031-03"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "SharingRules",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "couvert",
+   "par": "type",
+   "element": "SR_Account_Agence_LYO01",
+   "uc_refs": [
+    "UC-031-02",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": null,
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-001-01",
+    "UC-001-02",
+    "UC-002-02",
+    "UC-003-03",
+    "UC-004-01",
+    "UC-004-02",
+    "UC-006-01",
+    "UC-007-01",
+    "UC-008-02",
+    "UC-017-02",
+    "UC-018-02",
+    "UC-019-02",
+    "UC-021-03",
+    "UC-030-02",
+    "UC-031-03"
+   ],
+   "exigences": [
+    "BR-001",
+    "BR-002",
+    "BR-003",
+    "BR-004",
+    "BR-006",
+    "BR-007",
+    "BR-008",
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-021",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": "Entretien_Planifie__c.Date_Planifiee_Avant_Echeance",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-010-01"
+   ],
+   "exigences": [
+    "BR-010"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": "Entretien_Planifie__c.Date_Realisation_Obligatoire",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-010-01"
+   ],
+   "exigences": [
+    "BR-010"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": "Motif_Immobilisation_Obligatoire",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-016-01"
+   ],
+   "exigences": [
+    "BR-016"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": "Reparation__c.Coherence_Dates",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-011-02"
+   ],
+   "exigences": [
+    "BR-011"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "ValidationRule",
+   "nom": "Reparation__c.Cout_Positif",
+   "categorie": "automation",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-011-02"
+   ],
+   "exigences": [
+    "BR-011"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Account",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Account",
+   "uc_refs": [
+    "UC-004-01",
+    "UC-004-02",
+    "UC-004-03",
+    "UC-005-01",
+    "UC-006-01",
+    "UC-017-01",
+    "UC-020-01",
+    "UC-021-02",
+    "UC-022-01",
+    "UC-029-01",
+    "UC-029-02",
+    "UC-031-02",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-004",
+    "BR-005",
+    "BR-006",
+    "BR-017",
+    "BR-020",
+    "BR-021",
+    "BR-022",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Agence__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Agence__c",
+   "uc_refs": [
+    "UC-001-01",
+    "UC-002-01",
+    "UC-002-02",
+    "UC-016-02",
+    "UC-028-01",
+    "UC-028-02",
+    "UC-031-01",
+    "UC-031-02"
+   ],
+   "exigences": [
+    "BR-001",
+    "BR-002",
+    "BR-016",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Alert_Setting__mdt",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Parametre_Alerte__mdt",
+   "uc_refs": [
+    "UC-013-01"
+   ],
+   "exigences": [
+    "BR-013"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Asset",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Vehicule__c",
+   "uc_refs": [
+    "UC-025-01",
+    "UC-026-01",
+    "UC-029-01",
+    "UC-029-02",
+    "UC-031-04"
+   ],
+   "exigences": [
+    "BR-025",
+    "BR-026",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Bareme_Franchise__mdt",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Bareme_Franchise__mdt",
+   "uc_refs": [
+    "UC-018-01"
+   ],
+   "exigences": [
+    "BR-018"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Booked_Option__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Option_Reservee__c",
+   "uc_refs": [
+    "UC-008-02",
+    "UC-008-03"
+   ],
+   "exigences": [
+    "BR-008"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "BusinessHours",
+   "categorie": "data_model",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-027-03"
+   ],
+   "exigences": [
+    "BR-027"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Case",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Case",
+   "uc_refs": [
+    "UC-017-01",
+    "UC-017-02",
+    "UC-017-03",
+    "UC-018-01",
+    "UC-018-02",
+    "UC-019-03",
+    "UC-023-03",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-027-02",
+    "UC-027-03",
+    "UC-030-04",
+    "UC-031-02",
+    "UC-031-03",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-023",
+    "BR-025",
+    "BR-027",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Contact",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Contact",
+   "uc_refs": [
+    "UC-004-02",
+    "UC-004-03",
+    "UC-017-01",
+    "UC-023-03",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-026-01",
+    "UC-027-02",
+    "UC-030-01",
+    "UC-030-02",
+    "UC-030-03",
+    "UC-030-04",
+    "UC-031-02"
+   ],
+   "exigences": [
+    "BR-004",
+    "BR-017",
+    "BR-023",
+    "BR-024",
+    "BR-025",
+    "BR-026",
+    "BR-027",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "ContentDocument",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "reference",
+   "element": "ContentDocument",
+   "uc_refs": [
+    "UC-030-03"
+   ],
+   "exigences": [
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "ContentDocumentLink",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "reference",
+   "element": "ContentDocumentLink",
+   "uc_refs": [
+    "UC-019-01",
+    "UC-019-03",
+    "UC-030-01"
+   ],
+   "exigences": [
+    "BR-019",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "ContentVersion",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "ContentVersion",
+   "uc_refs": [
+    "UC-019-01",
+    "UC-030-01",
+    "UC-030-02",
+    "UC-030-03"
+   ],
+   "exigences": [
+    "BR-019",
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Contract",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-028-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Contrat_Location__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-006-01",
+    "UC-006-02",
+    "UC-009-01",
+    "UC-009-02",
+    "UC-015-01",
+    "UC-015-02",
+    "UC-017-01",
+    "UC-018-01",
+    "UC-019-03",
+    "UC-020-01",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-021-02"
+   ],
+   "exigences": [
+    "BR-006",
+    "BR-009",
+    "BR-015",
+    "BR-017",
+    "BR-018",
+    "BR-019",
+    "BR-020",
+    "BR-021"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "ConversationEntry",
+   "categorie": "data_model",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-027-01"
+   ],
+   "exigences": [
+    "BR-027"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Daily_Summary__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Resume_Agence__c",
+   "uc_refs": [
+    "UC-029-01"
+   ],
+   "exigences": [
+    "BR-029"
+   ],
+   "priorite": "SHOULD",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Entretien_Planifie__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Intervention__c",
+   "uc_refs": [
+    "UC-010-01",
+    "UC-010-02"
+   ],
+   "exigences": [
+    "BR-010"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Facture__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Facture__c",
+   "uc_refs": [
+    "UC-020-01",
+    "UC-020-02",
+    "UC-021-02",
+    "UC-021-03",
+    "UC-022-01",
+    "UC-022-02"
+   ],
+   "exigences": [
+    "BR-020",
+    "BR-021",
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "GDPR_Log__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Journal_RGPD__c",
+   "uc_refs": [
+    "UC-030-03",
+    "UC-030-04"
+   ],
+   "exigences": [
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "GroupMember",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "reference",
+   "element": "GroupMember",
+   "uc_refs": [
+    "UC-031-01"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Immobilisation__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Immobilisation__c",
+   "uc_refs": [
+    "UC-012-01",
+    "UC-012-02",
+    "UC-012-03"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Individual",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Individual",
+   "uc_refs": [
+    "UC-030-04"
+   ],
+   "exigences": [
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Ligne_Facture__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Ligne_Facture__c",
+   "uc_refs": [
+    "UC-020-01",
+    "UC-020-02",
+    "UC-021-02",
+    "UC-021-03",
+    "UC-022-01"
+   ],
+   "exigences": [
+    "BR-020",
+    "BR-021",
+    "BR-022"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Location__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-012-02"
+   ],
+   "exigences": [
+    "BR-012"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Maintenance__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Intervention__c",
+   "uc_refs": [
+    "UC-014-01",
+    "UC-014-02",
+    "UC-028-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-014",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "MessagingEndUser",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "MessagingEndUser",
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02",
+    "UC-023-03",
+    "UC-027-02"
+   ],
+   "exigences": [
+    "BR-023",
+    "BR-027"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "MessagingSession",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "MessagingSession",
+   "uc_refs": [
+    "UC-023-01",
+    "UC-023-02",
+    "UC-023-03",
+    "UC-025-02",
+    "UC-027-01",
+    "UC-027-02",
+    "UC-027-03"
+   ],
+   "exigences": [
+    "BR-023",
+    "BR-025",
+    "BR-027"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Option_Contrat__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Option_Reservee__c",
+   "uc_refs": [
+    "UC-020-01",
+    "UC-021-02"
+   ],
+   "exigences": [
+    "BR-020",
+    "BR-021"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Parametre_Alerte__mdt",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Parametre_Alerte__mdt",
+   "uc_refs": [
+    "UC-015-01"
+   ],
+   "exigences": [
+    "BR-015"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "PermissionSetAssignment",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "reference",
+   "element": "PermissionSetAssignment",
+   "uc_refs": [
+    "UC-031-01"
+   ],
+   "exigences": [],
+   "priorite": null,
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Rate_Card__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Grille_Tarifaire__c",
+   "uc_refs": [
+    "UC-007-02"
+   ],
+   "exigences": [
+    "BR-007"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Recommended_Action__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Action_Recommandee__c",
+   "uc_refs": [
+    "UC-029-01",
+    "UC-029-02"
+   ],
+   "exigences": [
+    "BR-029"
+   ],
+   "priorite": "SHOULD",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Recommended_Action_Rule__mdt",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Regle_Action_Recommandee__mdt",
+   "uc_refs": [
+    "UC-029-01",
+    "UC-029-03"
+   ],
+   "exigences": [
+    "BR-029"
+   ],
+   "priorite": "SHOULD",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Rental__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-003-01",
+    "UC-003-02",
+    "UC-004-03"
+   ],
+   "exigences": [
+    "BR-003",
+    "BR-004"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Rental_Agreement__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-025-01",
+    "UC-026-01"
+   ],
+   "exigences": [
+    "BR-025",
+    "BR-026"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Rental_Contract__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-007-01",
+    "UC-007-02",
+    "UC-008-02",
+    "UC-008-03"
+   ],
+   "exigences": [
+    "BR-007",
+    "BR-008"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Rental_Option__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Option_Location__c",
+   "uc_refs": [
+    "UC-008-01",
+    "UC-008-02",
+    "UC-008-03"
+   ],
+   "exigences": [
+    "BR-008"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Reparation__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Intervention__c",
+   "uc_refs": [
+    "UC-011-01",
+    "UC-011-02"
+   ],
+   "exigences": [
+    "BR-011"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Reservation__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Reservation__c",
+   "uc_refs": [
+    "UC-005-01",
+    "UC-005-02",
+    "UC-008-02",
+    "UC-008-03",
+    "UC-024-01",
+    "UC-024-02"
+   ],
+   "exigences": [
+    "BR-005",
+    "BR-008",
+    "BR-024"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Restitution__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Restitution__c",
+   "uc_refs": [
+    "UC-019-01",
+    "UC-019-02",
+    "UC-019-03"
+   ],
+   "exigences": [
+    "BR-019"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Resume_Agence__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Resume_Agence__c",
+   "uc_refs": [
+    "UC-028-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Retention_Policy__mdt",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Politique_Conservation__mdt",
+   "uc_refs": [
+    "UC-030-03"
+   ],
+   "exigences": [
+    "BR-030"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "ServiceContract",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Contrat_Location__c",
+   "uc_refs": [
+    "UC-029-01",
+    "UC-029-02",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-029"
+   ],
+   "priorite": "SHOULD",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Task",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Task",
+   "uc_refs": [
+    "UC-013-01",
+    "UC-013-02",
+    "UC-014-01",
+    "UC-014-02",
+    "UC-015-01",
+    "UC-016-02",
+    "UC-029-02"
+   ],
+   "exigences": [
+    "BR-013",
+    "BR-014",
+    "BR-015",
+    "BR-016",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "User",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "User",
+   "uc_refs": [
+    "UC-002-02",
+    "UC-031-01",
+    "UC-031-03"
+   ],
+   "exigences": [
+    "BR-002"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Vehicle__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Vehicule__c",
+   "uc_refs": [
+    "UC-003-01",
+    "UC-003-02",
+    "UC-003-03",
+    "UC-013-01",
+    "UC-013-02",
+    "UC-014-01"
+   ],
+   "exigences": [
+    "BR-003",
+    "BR-013",
+    "BR-014"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "Vehicule__c",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "identique",
+   "element": "Vehicule__c",
+   "uc_refs": [
+    "UC-001-01",
+    "UC-001-02",
+    "UC-005-01",
+    "UC-005-02",
+    "UC-006-01",
+    "UC-009-01",
+    "UC-009-02",
+    "UC-010-01",
+    "UC-010-02",
+    "UC-011-01",
+    "UC-012-01",
+    "UC-012-02",
+    "UC-012-03",
+    "UC-016-01",
+    "UC-016-02",
+    "UC-017-01",
+    "UC-017-03",
+    "UC-018-01",
+    "UC-024-01",
+    "UC-024-02",
+    "UC-028-01",
+    "UC-028-02"
+   ],
+   "exigences": [
+    "BR-001",
+    "BR-005",
+    "BR-006",
+    "BR-009",
+    "BR-010",
+    "BR-011",
+    "BR-012",
+    "BR-016",
+    "BR-017",
+    "BR-018",
+    "BR-024",
+    "BR-028"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "CustomObject",
+   "nom": "WorkOrder",
+   "categorie": "data_model",
+   "statut": "couvert",
+   "par": "fusion",
+   "element": "Intervention__c",
+   "uc_refs": [
+    "UC-029-02",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "exigences": [
+    "BR-029"
+   ],
+   "priorite": "SHOULD",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "FlexiPage",
+   "nom": null,
+   "categorie": "ui_components",
+   "statut": "couvert",
+   "par": "type",
+   "element": "Vehicule_Record_Page",
+   "uc_refs": [
+    "UC-002-01",
+    "UC-006-01",
+    "UC-007-01",
+    "UC-009-01",
+    "UC-010-01",
+    "UC-011-01",
+    "UC-017-02",
+    "UC-019-01",
+    "UC-027-02",
+    "UC-029-02"
+   ],
+   "exigences": [
+    "BR-002",
+    "BR-006",
+    "BR-007",
+    "BR-009",
+    "BR-010",
+    "BR-011",
+    "BR-017",
+    "BR-019",
+    "BR-027",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "LightningComponentBundle",
+   "nom": null,
+   "categorie": "ui_components",
+   "statut": "couvert",
+   "par": "type",
+   "element": "restitutionPhotoUpload",
+   "uc_refs": [
+    "UC-019-01"
+   ],
+   "exigences": [
+    "BR-019"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "QuickAction",
+   "nom": null,
+   "categorie": "ui_components",
+   "statut": "couvert",
+   "par": "type",
+   "element": "Account.Reserver_Vehicule",
+   "uc_refs": [
+    "UC-005-01",
+    "UC-008-02",
+    "UC-011-01",
+    "UC-012-01",
+    "UC-017-01",
+    "UC-019-01",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-022-02",
+    "UC-029-02"
+   ],
+   "exigences": [
+    "BR-005",
+    "BR-008",
+    "BR-011",
+    "BR-012",
+    "BR-017",
+    "BR-019",
+    "BR-020",
+    "BR-021",
+    "BR-022",
+    "BR-029"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  },
+  {
+   "type": "QuickAction",
+   "nom": "Contrat_Location__c.Prolonger_le_contrat",
+   "categorie": "ui_components",
+   "statut": "manquant",
+   "par": null,
+   "element": null,
+   "uc_refs": [
+    "UC-009-01"
+   ],
+   "exigences": [
+    "BR-009"
+   ],
+   "priorite": "MUST",
+   "origine": "type_olivia",
+   "textes": []
+  }
+ ],
+ "erreurs_referentiel": [],
+ "erreurs_conception": [],
+ "fusions": [
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c",
+    "Asset"
+   ],
+   "cible": "Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Mileage__c"
+   ],
+   "cible": "Vehicule__c.Kilometrage__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Kilometrage__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Status__c",
+    "Vehicule__c.Etat__c",
+    "Vehicule__c.Statut_Disponibilite__c",
+    "Asset.Status"
+   ],
+   "cible": "Vehicule__c.Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Registration_Number__c",
+    "Asset.Registration_Number__c"
+   ],
+   "cible": "Vehicule__c.Immatriculation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Immatriculation__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Last_Mileage_Update__c"
+   ],
+   "cible": "Vehicule__c.Date_Maj_Kilometrage__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Date_Maj_Kilometrage__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Status_Reason__c"
+   ],
+   "cible": "Vehicule__c.Motif_Changement_Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Motif_Changement_Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Technical_Inspection_Due_Date__c"
+   ],
+   "cible": "Vehicule__c.Date_Echeance_CT__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Date_Echeance_CT__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Technical_Inspection_Alert_Sent__c"
+   ],
+   "cible": "Vehicule__c.Alerte_CT_Envoyee__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Alerte_CT_Envoyee__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Last_Technical_Inspection_Date__c"
+   ],
+   "cible": "Vehicule__c.Date_Dernier_CT__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Date_Dernier_CT__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicle__c.Fleet_Manager__c"
+   ],
+   "cible": "Agence__c.Responsable_Parc__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Agence__c.Responsable_Parc__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Vehicule__c.Date_Immobilisation__c"
+   ],
+   "cible": "Vehicule__c.Date_Debut_Immobilisation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Date_Debut_Immobilisation__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Asset.Next_Maintenance_Date__c"
+   ],
+   "cible": "Vehicule__c.Date_Prochaine_Maintenance__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Date_Prochaine_Maintenance__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Asset.Next_Maintenance_Type__c"
+   ],
+   "cible": "Vehicule__c.Type_Prochaine_Maintenance__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Type_Prochaine_Maintenance__c"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Asset.Agence__c"
+   ],
+   "cible": "Vehicule__c.Agence__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Agence__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c",
+    "Rental__c",
+    "Location__c",
+    "Rental_Agreement__c",
+    "Contract",
+    "ServiceContract"
+   ],
+   "cible": "Contrat_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Contrat_Location__c.Client__c",
+    "Rental__c.Account__c"
+   ],
+   "cible": "Contrat_Location__c.Compte__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Compte__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Driver__c",
+    "Rental_Agreement__c.Contact__c"
+   ],
+   "cible": "Contrat_Location__c.Conducteur__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Conducteur__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Vehicle__c",
+    "Rental_Agreement__c.Asset__c",
+    "Location__c.Vehicule__c"
+   ],
+   "cible": "Contrat_Location__c.Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Status__c",
+    "Rental_Agreement__c.Status__c",
+    "Location__c.Statut__c"
+   ],
+   "cible": "Contrat_Location__c.Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Departure_Mileage__c"
+   ],
+   "cible": "Contrat_Location__c.Kilometrage_Depart__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Kilometrage_Depart__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Actual_Departure_Date__c",
+    "Contrat_Location__c.Date_Depart__c"
+   ],
+   "cible": "Contrat_Location__c.Date_Depart_Reelle__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Date_Depart_Reelle__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Return_Mileage__c"
+   ],
+   "cible": "Contrat_Location__c.Kilometrage_Retour__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Kilometrage_Retour__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Actual_Return_Date__c"
+   ],
+   "cible": "Contrat_Location__c.Date_Restitution_Reelle__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Date_Restitution_Reelle__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Return_Condition__c"
+   ],
+   "cible": "Contrat_Location__c.Etat_Retour__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Etat_Retour__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Distance_Travelled__c"
+   ],
+   "cible": "Contrat_Location__c.Distance_Parcourue__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Distance_Parcourue__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Mileage_Anomaly__c"
+   ],
+   "cible": "Contrat_Location__c.Anomalie_Kilometrage__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Anomalie_Kilometrage__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental__c.Planned_Return_Date__c",
+    "Rental_Agreement__c.End_Date__c",
+    "Contract.EndDate",
+    "ServiceContract.EndDate",
+    "Location__c.Date_Fin__c"
+   ],
+   "cible": "Contrat_Location__c.Date_Fin__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Date_Fin__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "ServiceContract.StartDate",
+    "Rental_Contract__c.Start_Date__c",
+    "Location__c.Date_Debut__c"
+   ],
+   "cible": "Contrat_Location__c.Date_Debut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Date_Debut__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "ServiceContract.TotalPrice"
+   ],
+   "cible": "Contrat_Location__c.Montant_Total__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Montant_Total__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Contract.Agence__c",
+    "ServiceContract.Agence__c"
+   ],
+   "cible": "Contrat_Location__c.Agence__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Agence__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Contract_Type__c"
+   ],
+   "cible": "Contrat_Location__c.Type_Contrat__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Type_Contrat__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Vehicle_Category__c"
+   ],
+   "cible": "Contrat_Location__c.Categorie_Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Categorie_Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Daily_Rate__c"
+   ],
+   "cible": "Contrat_Location__c.Tarif_Journalier__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Tarif_Journalier__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Monthly_Rate__c"
+   ],
+   "cible": "Contrat_Location__c.Tarif_Mensuel__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Tarif_Mensuel__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Rate_Card__c"
+   ],
+   "cible": "Contrat_Location__c.Grille_Tarifaire__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Grille_Tarifaire__c"
+   ]
+  },
+  {
+   "ad": "AD-02",
+   "sources": [
+    "Rental_Contract__c.Reservation__c"
+   ],
+   "cible": "Contrat_Location__c.Reservation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Reservation__c"
+   ]
+  },
+  {
+   "ad": "AD-03",
+   "sources": [
+    "Reservation__c.Client__c"
+   ],
+   "cible": "Reservation__c.Compte__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Reservation__c.Compte__c"
+   ]
+  },
+  {
+   "ad": "AD-03",
+   "sources": [
+    "Reservation__c.Nombre_Prolongations__c"
+   ],
+   "cible": "Contrat_Location__c.Nombre_Prolongations__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Nombre_Prolongations__c"
+   ]
+  },
+  {
+   "ad": "AD-03",
+   "sources": [
+    "Reservation__c.Vehicule__c"
+   ],
+   "cible": "Reservation__c.Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Reservation__c.Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Entretien_Planifie__c",
+    "Maintenance__c",
+    "Reparation__c",
+    "WorkOrder"
+   ],
+   "cible": "Intervention__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Vehicle__c",
+    "Maintenance__c.Vehicule__c",
+    "WorkOrder.AssetId"
+   ],
+   "cible": "Intervention__c.Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Maintenance_Type__c"
+   ],
+   "cible": "Intervention__c.Type_Intervention__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Type_Intervention__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Due_Date__c"
+   ],
+   "cible": "Intervention__c.Date_Echeance__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Date_Echeance__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Status__c",
+    "Maintenance__c.Statut__c"
+   ],
+   "cible": "Intervention__c.Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Overdue_Alert_Sent__c"
+   ],
+   "cible": "Intervention__c.Alerte_Retard_Envoyee__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Alerte_Retard_Envoyee__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Completion_Date__c",
+    "Reparation__c.Date_Fin__c"
+   ],
+   "cible": "Intervention__c.Date_Realisation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Date_Realisation__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Maintenance__c.Date_Prevue__c",
+    "WorkOrder.StartDate"
+   ],
+   "cible": "Intervention__c.Date_Planifiee__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Date_Planifiee__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Reparation__c.Description__c"
+   ],
+   "cible": "Intervention__c.Description__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Description__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Reparation__c.Cout__c"
+   ],
+   "cible": "Intervention__c.Cout__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Cout__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "Reparation__c.Date_Debut__c"
+   ],
+   "cible": "Intervention__c.Date_Debut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Intervention__c.Date_Debut__c"
+   ]
+  },
+  {
+   "ad": "AD-04",
+   "sources": [
+    "WorkOrder.Agence__c"
+   ],
+   "cible": "Vehicule__c.Agence__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Agence__c"
+   ]
+  },
+  {
+   "ad": "AD-05",
+   "sources": [
+    "Vehicule__c.Statut_Disponibilite__c"
+   ],
+   "cible": "Vehicule__c.Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Vehicule__c.Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c"
+   ],
+   "cible": "Option_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c",
+    "Option_Contrat__c"
+   ],
+   "cible": "Option_Reservee__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c.Option_Type__c"
+   ],
+   "cible": "Option_Location__c.Type_Option__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c.Type_Option__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c.Daily_Price__c"
+   ],
+   "cible": "Option_Location__c.Prix_Journalier__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c.Prix_Journalier__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c.Monthly_Price__c"
+   ],
+   "cible": "Option_Location__c.Prix_Mensuel__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c.Prix_Mensuel__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c.Is_Active__c"
+   ],
+   "cible": "Option_Location__c.Active__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c.Active__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Rental_Option__c.Description__c"
+   ],
+   "cible": "Option_Location__c.Description__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Location__c.Description__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c.Rental_Option__c"
+   ],
+   "cible": "Option_Reservee__c.Option_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Option_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c.Reservation__c"
+   ],
+   "cible": "Option_Reservee__c.Reservation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Reservation__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c.Rental_Contract__c",
+    "Option_Contrat__c.Contrat_Location__c"
+   ],
+   "cible": "Option_Reservee__c.Contrat_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Contrat_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c.Quantity__c",
+    "Option_Contrat__c.Quantite__c"
+   ],
+   "cible": "Option_Reservee__c.Quantite__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Quantite__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Booked_Option__c.Unit_Price__c",
+    "Option_Contrat__c.Prix_Mensuel__c"
+   ],
+   "cible": "Option_Reservee__c.Prix_Unitaire__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Prix_Unitaire__c"
+   ]
+  },
+  {
+   "ad": "AD-06",
+   "sources": [
+    "Option_Contrat__c.Libelle__c"
+   ],
+   "cible": "Option_Reservee__c.Libelle__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Option_Reservee__c.Libelle__c"
+   ]
+  },
+  {
+   "ad": "AD-07",
+   "sources": [
+    "Rate_Card__c"
+   ],
+   "cible": "Grille_Tarifaire__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Grille_Tarifaire__c"
+   ]
+  },
+  {
+   "ad": "AD-07",
+   "sources": [
+    "Rate_Card__c.Contract_Type__c"
+   ],
+   "cible": "Grille_Tarifaire__c.Type_Contrat__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Grille_Tarifaire__c.Type_Contrat__c"
+   ]
+  },
+  {
+   "ad": "AD-07",
+   "sources": [
+    "Rate_Card__c.Vehicle_Category__c"
+   ],
+   "cible": "Grille_Tarifaire__c.Categorie_Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Grille_Tarifaire__c.Categorie_Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-07",
+   "sources": [
+    "Rate_Card__c.Daily_Rate__c"
+   ],
+   "cible": "Grille_Tarifaire__c.Tarif_Journalier__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Grille_Tarifaire__c.Tarif_Journalier__c"
+   ]
+  },
+  {
+   "ad": "AD-07",
+   "sources": [
+    "Rate_Card__c.Monthly_Rate__c"
+   ],
+   "cible": "Grille_Tarifaire__c.Tarif_Mensuel__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Grille_Tarifaire__c.Tarif_Mensuel__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Incident_Date__c"
+   ],
+   "cible": "Case.Date_Sinistre__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Date_Sinistre__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Incident_Location__c"
+   ],
+   "cible": "Case.Lieu_Sinistre__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Lieu_Sinistre__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Vehicle_Immobilized__c"
+   ],
+   "cible": "Case.Vehicule_Immobilise__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Vehicule_Immobilise__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Rental_Agreement__c"
+   ],
+   "cible": "Case.Contrat_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Contrat_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.AssetId"
+   ],
+   "cible": "Case.Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Is_Urgent__c"
+   ],
+   "cible": "Case.Est_Urgent__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Est_Urgent__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.GDPR_Request_Type__c"
+   ],
+   "cible": "Case.Type_Demande_RGPD__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Type_Demande_RGPD__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Request_Received_Date__c"
+   ],
+   "cible": "Case.Date_Reception_Demande__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Date_Reception_Demande__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Due_Date__c"
+   ],
+   "cible": "Case.Date_Echeance_RGPD__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Date_Echeance_RGPD__c"
+   ]
+  },
+  {
+   "ad": "AD-08",
+   "sources": [
+    "Case.Refusal_Reason__c"
+   ],
+   "cible": "Case.Motif_Refus__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Case.Motif_Refus__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Daily_Summary__c"
+   ],
+   "cible": "Resume_Agence__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Resume_Agence__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c"
+   ],
+   "cible": "Action_Recommandee__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Action_Type__c"
+   ],
+   "cible": "Action_Recommandee__c.Type_Action__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Type_Action__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Situation_Type__c"
+   ],
+   "cible": "Action_Recommandee__c.Type_Situation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Type_Situation__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Action_Label__c"
+   ],
+   "cible": "Action_Recommandee__c.Libelle_Action__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Libelle_Action__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Priority__c"
+   ],
+   "cible": "Action_Recommandee__c.Priorite__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Priorite__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Status__c"
+   ],
+   "cible": "Action_Recommandee__c.Statut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Statut__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Due_Date__c"
+   ],
+   "cible": "Action_Recommandee__c.Date_Echeance__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Date_Echeance__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Daily_Summary__c"
+   ],
+   "cible": "Action_Recommandee__c.Resume_Agence__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Resume_Agence__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Asset__c"
+   ],
+   "cible": "Action_Recommandee__c.Vehicule__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Vehicule__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Service_Contract__c"
+   ],
+   "cible": "Action_Recommandee__c.Contrat_Location__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Contrat_Location__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Account__c"
+   ],
+   "cible": "Action_Recommandee__c.Compte__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Compte__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Completed_By__c"
+   ],
+   "cible": "Action_Recommandee__c.Realisee_Par__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Realisee_Par__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Completed_Date__c"
+   ],
+   "cible": "Action_Recommandee__c.Date_Realisation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Date_Realisation__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action__c.Generated_Record_Id__c"
+   ],
+   "cible": "Action_Recommandee__c.Id_Enregistrement_Genere__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Action_Recommandee__c.Id_Enregistrement_Genere__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Situation_Type__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Type_Situation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Type_Situation__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Action_Type__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Type_Action__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Type_Action__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Default_Priority__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Priorite_Defaut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Priorite_Defaut__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Target_Delay_Days__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Delai_Cible_Jours__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Delai_Cible_Jours__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Default_Label__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Libelle_Defaut__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Libelle_Defaut__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Is_Active__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Active__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Active__c"
+   ]
+  },
+  {
+   "ad": "AD-09",
+   "sources": [
+    "Recommended_Action_Rule__mdt.Sort_Order__c"
+   ],
+   "cible": "Regle_Action_Recommandee__mdt.Ordre_Tri__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Regle_Action_Recommandee__mdt.Ordre_Tri__c"
+   ]
+  },
+  {
+   "ad": "AD-10",
+   "sources": [
+    "Alert_Setting__mdt"
+   ],
+   "cible": "Parametre_Alerte__mdt",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Parametre_Alerte__mdt"
+   ]
+  },
+  {
+   "ad": "AD-10",
+   "sources": [
+    "Alert_Setting__mdt.Days_Before_Due__c"
+   ],
+   "cible": "Parametre_Alerte__mdt.Delai_Alerte_CT_Jours__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Parametre_Alerte__mdt.Delai_Alerte_CT_Jours__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Account.Customer_Type__c"
+   ],
+   "cible": "Account.Type_Client__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Account.Type_Client__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Account.BTP_Trade__c"
+   ],
+   "cible": "Account.Metier_BTP__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Account.Metier_BTP__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Account.Billing_Email__c"
+   ],
+   "cible": "Account.Email_Facturation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Account.Email_Facturation__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Is_Driver__c"
+   ],
+   "cible": "Contact.Est_Conducteur__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Est_Conducteur__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Driving_License_Number__c",
+    "Contact.Driver_License_Number__c"
+   ],
+   "cible": "Contact.Numero_Permis__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Numero_Permis__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Driving_License_Category__c"
+   ],
+   "cible": "Contact.Categorie_Permis__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Categorie_Permis__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Driving_License_Expiry_Date__c"
+   ],
+   "cible": "Contact.Date_Expiration_Permis__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Date_Expiration_Permis__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Driver_Photo_Id__c"
+   ],
+   "cible": "Contact.Photo_Permis_Id__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Photo_Permis_Id__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Processing_Purpose__c"
+   ],
+   "cible": "Contact.Finalite_Traitement__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Finalite_Traitement__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Legal_Basis__c"
+   ],
+   "cible": "Contact.Base_Legale__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Base_Legale__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Retention_End_Date__c"
+   ],
+   "cible": "Contact.Date_Fin_Conservation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Date_Fin_Conservation__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Is_Anonymized__c"
+   ],
+   "cible": "Contact.Est_Anonymise__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Est_Anonymise__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Contact.Legal_Hold__c"
+   ],
+   "cible": "Contact.Conservation_Legale__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contact.Conservation_Legale__c"
+   ]
+  },
+  {
+   "ad": "AD-11",
+   "sources": [
+    "Reservation__c.Contact__c"
+   ],
+   "cible": "Reservation__c.Contact__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Reservation__c.Contact__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "GDPR_Log__c"
+   ],
+   "cible": "Journal_RGPD__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Journal_RGPD__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "GDPR_Log__c.Operation_Type__c"
+   ],
+   "cible": "Journal_RGPD__c.Type_Operation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Journal_RGPD__c.Type_Operation__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "Retention_Policy__mdt"
+   ],
+   "cible": "Politique_Conservation__mdt",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Politique_Conservation__mdt"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "Retention_Policy__mdt.Purpose__c"
+   ],
+   "cible": "Politique_Conservation__mdt.Finalite__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Politique_Conservation__mdt.Finalite__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "Retention_Policy__mdt.Retention_Months__c"
+   ],
+   "cible": "Politique_Conservation__mdt.Duree_Conservation_Mois__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Politique_Conservation__mdt.Duree_Conservation_Mois__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "ContentVersion.Photo_Purpose__c"
+   ],
+   "cible": "ContentVersion.Finalite_Photo__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "ContentVersion.Finalite_Photo__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "ContentVersion.Legal_Basis__c"
+   ],
+   "cible": "ContentVersion.Base_Legale__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "ContentVersion.Base_Legale__c"
+   ]
+  },
+  {
+   "ad": "AD-12",
+   "sources": [
+    "ContentVersion.Retention_End_Date__c"
+   ],
+   "cible": "ContentVersion.Date_Fin_Conservation__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "ContentVersion.Date_Fin_Conservation__c"
+   ]
+  },
+  {
+   "ad": "AD-13",
+   "sources": [
+    "Agence__c.Actif__c"
+   ],
+   "cible": "Agence__c.Active__c",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Agence__c.Active__c"
+   ]
+  },
+  {
+   "ad": "AD-14",
+   "sources": [
+    "Contrat_Location__c.Statut__c=Actif"
+   ],
+   "cible": "Contrat_Location__c.Statut__c=En cours",
+   "origine": "champ_remplace",
+   "cibles": [
+    "Contrat_Location__c.Statut__c=En cours"
+   ]
+  },
+  {
+   "ad": "AD-01",
+   "sources": [
+    "Statut__c",
+    "Etat__c",
+    "Status__c",
+    "Statut_Disponibilite__c",
+    "Fleet_Manager__c",
+    "Responsable_Parc__c"
+   ],
+   "cible": "Vehicule__c",
+   "origine": "texte_decision",
+   "cibles": [
+    "Vehicule__c"
+   ]
+  }
+ ],
+ "standard_cites": [],
+ "inventaire": {
+  "ApexClass": 32,
+  "ApexTrigger": 7,
+  "CustomApplication": 5,
+  "CustomField": 294,
+  "CustomNotificationType": 8,
+  "CustomObject": 29,
+  "CustomPermission": 3,
+  "Dashboard": 5,
+  "FlexiPage": 13,
+  "Flow": 43,
+  "Group": 6,
+  "LightningComponentBundle": 5,
+  "PermissionSet": 15,
+  "PermissionSetGroup": 9,
+  "Profile": 4,
+  "Queue": 5,
+  "QuickAction": 16,
+  "RecordType": 10,
+  "Report": 15,
+  "ReportType": 6,
+  "Role": 7,
+  "SharingRules": 12
+ },
+ "sections_non_inventoriees": [
+  "integration_points",
+  "automation_design.principes",
+  "automation_design.prompt_templates",
+  "automation_design.agentforce_agents",
+  "security_model.principles",
+  "security_model.owd",
+  "security_model.data_protection"
+ ],
+ "referentiel": {
+  "empreinte_sha256": "ced3681fc6dafe2d6a71e233de9de2ba2316aebbcef731f9a632a82d65b2c215",
+  "releases": [
+   "Winter '27"
+  ],
+  "objets_org": 0
+ },
+ "methode": "typee_deterministe_f2"
+}

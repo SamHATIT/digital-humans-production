@@ -832,10 +832,14 @@ modes:
          contient pas le nom, ou qui se réduit au nom seul sera refusée par le script.
       2. `manquant` si ta conception ne le couvre pas, ou si le seul passage utile ne nomme pas l'élément :
          explique en une phrase ce qui manque. Ne prétends jamais couvert ce qui ne l'est pas.
-      3. `ne_sais_pas` si la question sort de ta conception.
-      4. N'ajoute aucun élément qui n'est pas dans la liste.
+      3. `remplace` si ta conception le couvre sous un AUTRE nom (renommé, fusionné dans un autre élément du
+         même type) : `remplace_par` = le nom exact de cet élément dans ta conception, du MÊME type, et
+         `citation` = un passage copié tel quel qui nomme `remplace_par` et dit ce qu'il fait. Le script
+         vérifie que l'élément existe avec ce type et que la citation le nomme.
+      4. `ne_sais_pas` si la question sort de ta conception.
+      5. N'ajoute aucun élément qui n'est pas dans la liste.
 
       ## FORMAT (JSON seul)
       {"reponse": "<une ou deux phrases pour $demandeur>",
-       "ecarts": [{"id": "<id>", "statut": "present|manquant|ne_sais_pas", "citation": "<passage exact ou vide>",
-                   "explication": "<une phrase>"}]}
+       "ecarts": [{"id": "<id>", "statut": "present|remplace|manquant|ne_sais_pas", "citation": "<passage exact ou vide>",
+                   "remplace_par": "<nom exact, statut remplace seulement>", "explication": "<une phrase>"}]}

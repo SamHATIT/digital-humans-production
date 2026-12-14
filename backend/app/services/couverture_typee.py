@@ -63,6 +63,9 @@ SECTIONS: Tuple[Tuple[Tuple[str, ...], Optional[str]], ...] = (
     (("automation_design", "agentforce_metadata", "gen_ai_planner_bundle"), "GenAiPlannerBundle"),
     (("automation_design", "agentforce_metadata", "ai_authoring_bundle"), "AiAuthoringBundle"),
     (("automation_design", "agentforce_metadata", "ai_evaluation_definition"), "AiEvaluationDefinition"),
+    # Correctifs Arvelle (14/12/2026), point 2 : formes rendues par Marcus sur la 199, jamais lues.
+    (("automation_design", "prompt_templates"), "GenAiPromptTemplate"),
+    (("automation_design", "agentforce_agents"), "GenAiPlannerBundle"),
     (("security_model", "profiles"), "Profile"),
     (("security_model", "permission_sets"), "PermissionSet"),
     (("security_model", "permission_set_groups"), "PermissionSetGroup"),
@@ -96,6 +99,37 @@ CLES_OBJET = frozenset({"object", "sobject", "primary_object", "secondary_object
 CLES_NOM = ("api_name", "developer_name", "name", "rule_name", "role")
 #: Sections dont le contenu est textuel : jamais inventoriées (pas d'élément déployable).
 SECTIONS_TEXTE = frozenset({"artifact_id", "title", "technical_considerations", "risks", "uc_traceability"})
+#: Correctifs Arvelle, point 2 : sections dont les éléments ne sont pas des métadonnées, mais qui en
+#: DÉSIGNENT (clés de REFERENCES_TYPEES : `named_credential` d'un point d'intégration).
+SECTIONS_REFERENCES = (("integration_points",),)
+#: Sous-sections textuelles (principes, OWD, protection des données) : lues pour les mentions typées
+#: seulement (ci-dessous), jamais comptées comme sections non inventoriées.
+SOUS_SECTIONS_TEXTE = frozenset({("automation_design", "principes"), ("automation_design", "principles"),
+                                 ("security_model", "principles"), ("security_model", "principes"),
+                                 ("security_model", "owd"), ("security_model", "data_protection")})
+
+#: Correctifs Arvelle, point 2 : un élément DÉCRIT dans le texte de la conception (« Règle de
+#: validation SIRET… », « Matching Rule et Duplicate Rule », « External Credential Sage_OAuth »)
+#: couvre un besoin de TYPE SEUL (« une ValidationRule »), jamais un besoin nommé. Libellés par type,
+#: comparés sans casse, en mot entier. Une mention niée (« pas de », « aucune », « sans », « no »,
+#: « without ») dans les quatre mots qui précèdent ne compte pas.
+LIBELLES_MENTION = {
+    "ValidationRule": ("validation rule", "règle de validation", "règles de validation"),
+    "MatchingRule": ("matching rule",),
+    "DuplicateRule": ("duplicate rule", "règle de doublon", "règles de doublon"),
+    "NamedCredential": ("named credential",),
+    "ExternalCredential": ("external credential",),
+    "EmbeddedServiceConfig": ("embedded service",),
+    "MessagingChannel": ("messaging channel", "messaging sms", "messaging for in-app and web"),
+    "GenAiPromptTemplate": ("prompt template",),
+}
+_NEGATION = re.compile(r"\b(?:pas|aucune?|sans|ni|no|not|without|never|jamais)\b", re.I)
+#: Correctifs Arvelle, point 2 : préfixes de convention de nommage par type (une file
+#: « File_Conseillers_Litiges » est la file « Conseillers_Litiges »). Comparaison sans casse.
+PREFIXES_CONVENTION = {
+    "Queue": ("file_", "queue_", "q_"), "Report": ("rpt_", "rapport_"), "Dashboard": ("db_", "dsh_"),
+    "Group": ("grp_",), "PermissionSet": ("ps_",), "PermissionSetGroup": ("psg_",),
+}
 
 TYPES_INVENTAIRE = frozenset(t for _, t in SECTIONS if t) | frozenset(REFERENCES_TYPEES.values())
 TYPES_UI = frozenset({"LightningComponentBundle", "FlexiPage", "CustomApplication", "QuickAction",
@@ -179,6 +213,7 @@ class Inventaire:
     standard_cites: List[str] = field(default_factory=list)
     references_objets: List[str] = field(default_factory=list)
     fusions: List[Fusion] = field(default_factory=list)
+    mentions: Dict[str, str] = field(default_factory=dict)      # type → premier passage qui le décrit
     objets_partages: List[str] = field(default_factory=list)   # objet d'une règle de partage
     erreurs: List[str] = field(default_factory=list)
     sections_non_inventoriees: List[str] = field(default_factory=list)
@@ -308,6 +343,13 @@ def inventaire(conception: Dict[str, Any], referentiel=None) -> Inventaire:
             vus.add(cle)
             inv.elements.append(Element(type_, nom, section, libelle))
 
+    def _actions(sujet: dict, ou: str):
+        for cle in ("allowed_actions", "actions"):
+            for action in sujet.get(cle) or [] if isinstance(sujet.get(cle), list) else []:
+                tete = _TETE_IDENT.match(action.strip()) if isinstance(action, str) else None
+                if tete:
+                    ajouter("GenAiFunction", tete.group(1), f"{ou}.{cle}")
+
     for chemin, type_section in SECTIONS:
         contenu = _obtenir(conception, chemin)
         if contenu is None:
@@ -335,10 +377,24 @@ def inventaire(conception: Dict[str, Any], referentiel=None) -> Inventaire:
                     if isinstance(v, str) and IDENT.match(v.strip()):
                         ajouter(type_ref, v.strip(), f"{ou}.{cle}")
                 if chemin[-1] == "topics":   # actions d'un sujet de l'agent → GenAiFunction
-                    for action in item.get("allowed_actions") or []:
-                        tete = _TETE_IDENT.match(action.strip()) if isinstance(action, str) else None
-                        if tete:
-                            ajouter("GenAiFunction", tete.group(1), f"{ou}.allowed_actions")
+                    _actions(item, ou)
+                if type_ == "GenAiPlannerBundle" and isinstance(item.get("topics"), list):
+                    # Correctifs Arvelle, point 2 : sujets et actions d'un agent rangé en liste
+                    # (`agentforce_agents`), que le chemin fixe `agent.topics` ne lit pas.
+                    for sujet in item["topics"]:
+                        ajouter("GenAiPlugin", _nom(sujet), f"{ou}.topics")
+                        if isinstance(sujet, dict):
+                            _actions(sujet, f"{ou}.topics")
+
+    for chemin in SECTIONS_REFERENCES:
+        contenu = _obtenir(conception, chemin)
+        ou = ".".join(chemin)
+        for item in contenu if isinstance(contenu, list) else [contenu] if isinstance(contenu, dict) else []:
+            if isinstance(item, dict):
+                for cle, type_ref in REFERENCES_TYPEES.items():
+                    v = item.get(cle)
+                    if isinstance(v, str) and IDENT.match(v.strip()):
+                        ajouter(type_ref, v.strip(), f"{ou}.{cle}")
 
     # Tout élément porteur d'un metadata_type, où qu'il soit (section non prévue ci-dessus).
     def balayer(o: Any, chemin: str):
@@ -367,9 +423,10 @@ def inventaire(conception: Dict[str, Any], referentiel=None) -> Inventaire:
     inv.references_objets = sorted(refs)
     inv.fusions = _fusions(conception, ref, inv.erreurs)
 
-    connues = {c[0] for c, _ in SECTIONS} | SECTIONS_TEXTE
+    inv.mentions = mentions_typees(conception)
+    connues = {c[0] for c, _ in SECTIONS} | SECTIONS_TEXTE | {c[0] for c in SECTIONS_REFERENCES}
     inv.sections_non_inventoriees = sorted(k for k in conception if k not in connues)
-    prevus = {c[:2] for c, _ in SECTIONS if len(c) >= 2}
+    prevus = {c[:2] for c, _ in SECTIONS if len(c) >= 2} | SOUS_SECTIONS_TEXTE
     for haut in ("data_model", "automation_design", "security_model", "reporting", "ui_components"):
         sous = conception.get(haut)
         if isinstance(sous, dict):
@@ -378,6 +435,64 @@ def inventaire(conception: Dict[str, Any], referentiel=None) -> Inventaire:
                         "architecture_decisions", "unmodified_standard_objects_cited", "relationships"):
                     inv.sections_non_inventoriees.append(f"{haut}.{k}")
     return inv
+
+
+def mentions_typees(conception: Dict[str, Any]) -> Dict[str, str]:
+    """Correctifs Arvelle, point 2 : {type: passage} des éléments décrits dans le texte de la
+    conception (voir LIBELLES_MENTION). Sections de risques et considérations exclues."""
+    textes: List[str] = []
+    for k, v in (conception or {}).items():
+        if k not in ("risks", "technical_considerations", "artifact_id", "title"):
+            _chaines(v, textes)
+    sortie: Dict[str, str] = {}
+    for type_, libelles in LIBELLES_MENTION.items():
+        motif = re.compile(r"(?<![\w])(?:" + "|".join(re.escape(l) for l in libelles) + r")(?![\w])", re.I)
+        for t in textes:
+            for m in motif.finditer(t):
+                avant = " ".join(t[:m.start()].split()[-4:])
+                if _NEGATION.search(avant):
+                    continue
+                sortie[type_] = t[max(0, m.start() - 60):m.end() + 80].strip()
+                break
+            if type_ in sortie:
+                break
+    return sortie
+
+
+def _sans_prefixe(type_: str, nom: str) -> str:
+    n = nom.lower()
+    for p in PREFIXES_CONVENTION.get(type_, ()):
+        if n.startswith(p) and len(n) > len(p):
+            return n[len(p):]
+    return n
+
+
+def _successeur_par_fusion(b: "Besoin", inv: "Inventaire") -> Optional[str]:
+    """Correctifs Arvelle, point 2 : nom d'un élément dérivé d'un objet fusionné par une décision
+    déclarée (`Location__c` → `Contrat_Location__c` : « LocationTrigger » → « ContratLocationTrigger »,
+    « Entretien_Planifie__c.Regle » → « Intervention__c.Regle »). Rend le nom trouvé dans
+    l'inventaire, du même type ; rien n'est deviné hors d'une fusion d'objet déclarée."""
+    nom = b.nom or ""
+    for f in inv.fusions:
+        if not f.cibles or "." in f.cible:
+            continue
+        cible = f.cible
+        for source in f.sources:
+            if "." in source:
+                continue
+            if nom.lower().startswith(source.lower() + "."):            # Objet.Element
+                candidat = cible + nom[len(source):]
+            else:                                                        # TigeSuffixe
+                tige = source.removesuffix("__c").replace("_", "")
+                if not (tige and nom.lower().startswith(tige.lower())):
+                    continue
+                reste = nom[len(tige):]
+                if not reste or not (reste[0].isupper() or reste[0] == "_"):
+                    continue
+                candidat = cible.removesuffix("__c").replace("_", "") + reste
+            if inv.a(b.type, candidat):
+                return next(e.nom for e in inv.elements if e.type == b.type and e.nom.lower() == candidat.lower())
+    return None
 
 
 # ── F2.3 Besoins ────────────────────────────────────────────────────────────
@@ -537,6 +652,8 @@ def _comparer(b: Besoin, inv: Inventaire, objets_avec_libelle) -> Tuple[Optional
             return "cite", b.type
         if b.type and b.type.lower() in {r.lower() for r in inv.references_objets}:
             return "reference", b.type
+        if b.type and b.type in inv.mentions:          # Correctifs Arvelle, point 2
+            return "mention", inv.mentions[b.type]
         return None, None
     n = b.nom.lower()
     if b.type is None:                                  # nom sans type (avant F2)
@@ -551,6 +668,14 @@ def _comparer(b: Besoin, inv: Inventaire, objets_avec_libelle) -> Tuple[Optional
     for f in inv.fusions:
         if n in {s.lower() for s in f.sources} and any(c.lower() in noms for c in f.cibles):
             return "fusion", f.cible
+    # Correctifs Arvelle, point 2 : préfixe de convention, puis successeur d'un objet fusionné.
+    if b.type in PREFIXES_CONVENTION:
+        for e in inv.elements:
+            if e.type == b.type and _sans_prefixe(b.type, e.nom) == _sans_prefixe(b.type, b.nom):
+                return "prefixe_convention", e.nom
+    successeur = _successeur_par_fusion(b, inv)
+    if successeur:
+        return "fusion_derivee", successeur
     if b.type == "CustomObject":
         if n in {c.lower() for c in inv.standard_cites}:
             return "cite", b.nom
@@ -762,11 +887,14 @@ def verifier_reponse_modele(ecarts: List[Dict[str, Any]], reponse: Any,
 
     - « present » n'enlève l'écart que si la citation est retrouvée TELLE QUELLE dans la
       conception ET contient le nom de l'élément manquant (ou du type, pour un besoin de type seul) ;
+    - « remplace » (correctifs Arvelle, 14/12) n'enlève l'écart que si `remplace_par` est un élément
+      du même type de l'inventaire et que la citation, retrouvée telle quelle, le nomme avec son contexte ;
     - « manquant » confirme l'écart ; sa `fix_instruction` est rattachée ;
     - un identifiant inconnu (écart inventé) est refusé ; un écart sans réponse reste ;
     - la gravité reste celle de l'exigence d'origine, quoi que dise le modèle.
     """
     par_id = {e["id"]: dict(e) for e in ecarts}
+    inv_local: Optional[Inventaire] = None       # calculé au premier « remplace » seulement
     items = reponse.get("ecarts") if isinstance(reponse, dict) else None
     leves, refuses, vus = [], [], set()
     for it in items if isinstance(items, list) else []:
@@ -796,6 +924,35 @@ def verifier_reponse_modele(ecarts: List[Dict[str, Any]], reponse: Any,
             else:
                 leves.append({"id": ident, "element_type": e.get("element_type"), "element_value": nom,
                               "uc_refs": e.get("uc_refs"), "citation": citation})
+                par_id.pop(ident)
+                continue
+        elif statut in ("remplace", "remplacé", "replaced"):
+            # Correctifs Arvelle (14/12/2026), point 2 : élément renommé ou absorbé par
+            # l'architecture. Levé seulement si le remplaçant est un élément DU MÊME TYPE de
+            # l'inventaire et si la citation, retrouvée telle quelle, le nomme avec son contexte.
+            citation = it.get("citation") or ""
+            par = str(it.get("remplace_par") or "").strip()
+            type_e = str(e.get("element_type") or "")
+            if inv_local is None:
+                inv_local = inventaire(conception)
+            candidats = [x for x in inv_local.elements if x.nom.lower() == par.lower()]
+            if type_e in TYPES_INVENTAIRE or referentiel_sf.charger().officiel(type_e) == type_e:
+                candidats = [x for x in candidats if x.type == type_e]
+            else:   # « automatisation (type non précisé) » : tout élément hors objets et interface
+                candidats = [x for x in candidats if x.type != "CustomObject" and x.type not in TYPES_UI]
+            if not par or not candidats:
+                refuses.append({"id": ident, "motif": f"remplaçant « {par} » absent de l'inventaire pour le type "
+                                                      f"{type_e}", "citation": citation})
+            elif not citation_retrouvee(citation, conception):
+                refuses.append({"id": ident, "motif": "citation introuvable telle quelle dans la conception",
+                                "citation": citation})
+            elif par.lower() not in citation.lower() or _contexte_hors_nom(citation, par) < CONTEXTE_MIN:
+                refuses.append({"id": ident, "motif": f"la citation ne nomme pas le remplaçant « {par} » avec son "
+                                                      "contexte", "citation": citation})
+            else:
+                leves.append({"id": ident, "element_type": e.get("element_type"),
+                              "element_value": e.get("element_value"), "uc_refs": e.get("uc_refs"),
+                              "citation": citation, "remplace_par": candidats[0].nom})
                 par_id.pop(ident)
                 continue
         elif statut in ("manquant", "missing", "absent"):
