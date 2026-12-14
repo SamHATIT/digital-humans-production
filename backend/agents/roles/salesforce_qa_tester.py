@@ -822,7 +822,7 @@ class QATesterAgent(BaseAgent):
                 raise _LotNonLance(f"lot_{i}")
             try:
                 return self._appel_partie(
-                    f"lot_{i}", prompt_de(ed.entree_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
+                    f"lot_{i}", prompt_de(ed.requirements_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
                     execution_id, ed.SECTIONS_LOT, cumul, reprises)
             except BaseException:
                 arret.set()
@@ -851,7 +851,7 @@ class QATesterAgent(BaseAgent):
             logger.warning(f"[G3] Elena : UC sans cas de test après les lots : {manque} — appel de complément")
             lot_c = [u for u in ucs if ed._id(u) in set(manque)]
             parties.append(self._appel_partie(
-                "complement", prompt_de(ed.entree_lot(contexte, lot_c), ed.bloc_lot(0, 0, lot_c, complement=True)),
+                "complement", prompt_de(ed.requirements_lot(contexte, lot_c), ed.bloc_lot(0, 0, lot_c, complement=True)),
                 execution_id, ed.SECTIONS_LOT, cumul, reprises))
             doc, renommes = ed.assembler(socle, parties)
             manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
@@ -859,6 +859,9 @@ class QATesterAgent(BaseAgent):
         if manque:
             raise ed.ElenaIncompleteError(
                 "spécification QA incomplète après un appel de complément ; UC sans cas de test : " + ", ".join(manque))
+        # Mission Elena / WBS Agentforce (14/12) : lots sans la rubrique des comportements hors conception.
+        numerotees = list(enumerate(parties[:len(lots)], 1)) + ([("complement", parties[-1])] if complement else [])
+        sans_rubrique = ed.lots_sans_rubrique(numerotees)
         n_ac = {ed._id(u): len(u.get("acceptance_criteria") or []) for u in ucs}
         n_tc: Dict[str, int] = {}
         for t in doc["test_cases"]:
@@ -890,6 +893,9 @@ class QATesterAgent(BaseAgent):
                     "cas_de_test": len(doc["test_cases"]),
                     # Mesuré, non bloquant : UC dont le nombre de cas est inférieur au nombre de critères.
                     "ucs_moins_de_cas_que_de_criteres": sous_couverts,
+                    # Comportements des UC absents de la conception, déclarés par Elena (non testés).
+                    "comportements_hors_conception": len(doc[ed.SECTION_HORS_CONCEPTION]),
+                    "lots_sans_rubrique_hors_conception": sans_rubrique,
                 },
                 "generated_at": datetime.now().isoformat(),
             },

@@ -1,0 +1,399 @@
+{
+ "socle": 182714,
+ "lots": [
+  {
+   "lot": 1,
+   "ucs": [
+    "UC-001-01",
+    "UC-001-02",
+    "UC-002-01",
+    "UC-002-02",
+    "UC-003-01",
+    "UC-003-02"
+   ],
+   "caracteres": 99202,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Vehicule_Avant_Enregistrement",
+     "RTF_Contrat_Avant_Enregistrement",
+     "RTF_Contrat_Apres_Enregistrement",
+     "SF_Restituer_Vehicule",
+     "RTF_User_Apres_Enregistrement"
+    ],
+    "apex_triggers": [
+     "EvtStatutVehiculeTrigger"
+    ]
+   },
+   "details_caracteres": 22321
+  },
+  {
+   "lot": 2,
+   "ucs": [
+    "UC-003-03",
+    "UC-004-01",
+    "UC-004-02",
+    "UC-004-03",
+    "UC-005-01",
+    "UC-005-02"
+   ],
+   "caracteres": 94630,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Contrat_Avant_Enregistrement",
+     "SF_Nouvelle_Reservation",
+     "RTF_Reservation_Avant_Enregistrement",
+     "RTF_Account_Avant_Enregistrement",
+     "SCH_Expiration_Reservations"
+    ],
+    "apex_classes": [
+     "AvailabilityService",
+     "AvailabilityInvocable"
+    ],
+    "apex_triggers": [
+     "ReservationTrigger",
+     "EvtStatutVehiculeTrigger"
+    ]
+   },
+   "details_caracteres": 17400
+  },
+  {
+   "lot": 3,
+   "ucs": [
+    "UC-006-01",
+    "UC-006-02",
+    "UC-007-01",
+    "UC-007-02",
+    "UC-008-01",
+    "UC-008-02"
+   ],
+   "caracteres": 88871,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Contrat_Avant_Enregistrement",
+     "SF_Nouvelle_Reservation",
+     "RTF_Option_Reservee_Avant_Enregistrement"
+    ]
+   },
+   "details_caracteres": 12114
+  },
+  {
+   "lot": 4,
+   "ucs": [
+    "UC-008-03",
+    "UC-009-01",
+    "UC-009-02",
+    "UC-010-01",
+    "UC-010-02",
+    "UC-011-01"
+   ],
+   "caracteres": 108179,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Contrat_Avant_Enregistrement",
+     "RTF_Contrat_Apres_Enregistrement",
+     "SF_Prolonger_Contrat",
+     "SCH_Entretiens_En_Retard",
+     "RTF_Intervention_Apres_Enregistrement",
+     "RTF_Option_Reservee_Avant_Enregistrement",
+     "RTF_Option_Reservee_Apres_Enregistrement",
+     "AF_Agent_Prolonger_Location"
+    ],
+    "apex_classes": [
+     "AvailabilityService",
+     "AvailabilityInvocable"
+    ],
+    "apex_triggers": [
+     "ContratLocationTrigger"
+    ],
+    "agentforce_agents": [
+     "Arvelle_Assistant_Client"
+    ]
+   },
+   "details_caracteres": 28741
+  },
+  {
+   "lot": 5,
+   "ucs": [
+    "UC-011-02",
+    "UC-012-01",
+    "UC-012-02",
+    "UC-012-03",
+    "UC-013-01",
+    "UC-013-02"
+   ],
+   "caracteres": 94944,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Vehicule_Avant_Enregistrement",
+     "RTF_Vehicule_Apres_Enregistrement",
+     "RTF_Case_Apres_Enregistrement",
+     "SUB_Recalculer_Statut_Vehicule",
+     "RTF_Immobilisation_Apres_Enregistrement",
+     "RTF_Immobilisation_Avant_Suppression",
+     "SCH_Recalcul_Statuts_Vehicules",
+     "SCH_Alerte_Controle_Technique"
+    ],
+    "apex_classes": [
+     "AvailabilityService"
+    ],
+    "apex_triggers": [
+     "ReservationTrigger",
+     "ContratLocationTrigger"
+    ]
+   },
+   "details_caracteres": 17768
+  },
+  {
+   "lot": 6,
+   "ucs": [
+    "UC-014-01",
+    "UC-014-02",
+    "UC-015-01",
+    "UC-015-02",
+    "UC-016-01",
+    "UC-016-02"
+   ],
+   "caracteres": 102059,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Vehicule_Avant_Enregistrement",
+     "RTF_Vehicule_Apres_Enregistrement",
+     "RTF_Contrat_Avant_Enregistrement",
+     "RTF_Contrat_Apres_Enregistrement",
+     "SCH_Entretiens_En_Retard",
+     "RTF_Intervention_Apres_Enregistrement",
+     "SCH_Alerte_Fin_Contrat"
+    ]
+   },
+   "details_caracteres": 26224
+  },
+  {
+   "lot": 7,
+   "ucs": [
+    "UC-017-01",
+    "UC-017-02",
+    "UC-017-03",
+    "UC-018-01",
+    "UC-018-02",
+    "UC-019-01"
+   ],
+   "caracteres": 92235,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "SF_Declarer_Sinistre",
+     "RTF_Case_Avant_Enregistrement",
+     "RTF_Case_Apres_Enregistrement",
+     "SUB_Recalculer_Statut_Vehicule",
+     "RTF_Option_Reservee_Apres_Enregistrement"
+    ],
+    "apex_classes": [
+     "PhotoCounterService"
+    ],
+    "apex_triggers": [
+     "ContentDocumentLinkTrigger",
+     "ContentDocumentTrigger"
+    ]
+   },
+   "details_caracteres": 15099
+  },
+  {
+   "lot": 8,
+   "ucs": [
+    "UC-019-02",
+    "UC-019-03",
+    "UC-020-01",
+    "UC-020-02",
+    "UC-021-01",
+    "UC-021-02"
+   ],
+   "caracteres": 92510,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Contrat_Apres_Enregistrement",
+     "SF_Restituer_Vehicule",
+     "RTF_Restitution_Apres_Enregistrement",
+     "SF_Generer_Facture_Mois"
+    ],
+    "apex_classes": [
+     "InvoiceService",
+     "InvoiceInvocable",
+     "MonthlyInvoiceBatch"
+    ],
+    "apex_triggers": [
+     "ContentDocumentLinkTrigger"
+    ]
+   },
+   "details_caracteres": 14665
+  },
+  {
+   "lot": 9,
+   "ucs": [
+    "UC-021-03",
+    "UC-022-01",
+    "UC-022-02",
+    "UC-023-01",
+    "UC-023-02",
+    "UC-023-03"
+   ],
+   "caracteres": 91874,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Facture_Avant_Enregistrement",
+     "SF_Relancer_Export_Sage",
+     "AF_Agent_Envoyer_Code",
+     "AF_Agent_Valider_Code",
+     "OCF_Messaging_Entrant",
+     "OCF_Routage_Escalade_Agent"
+    ],
+    "apex_classes": [
+     "SageExportService",
+     "SageExportQueueable",
+     "SageExportRetrySchedulable",
+     "AgentIdentityService"
+    ],
+    "apex_triggers": [
+     "FactureTrigger",
+     "LigneFactureTrigger"
+    ],
+    "agentforce_agents": [
+     "Arvelle_Assistant_Client"
+    ]
+   },
+   "details_caracteres": 14514
+  },
+  {
+   "lot": 10,
+   "ucs": [
+    "UC-024-01",
+    "UC-024-02",
+    "UC-025-01",
+    "UC-025-02",
+    "UC-026-01",
+    "UC-027-01"
+   ],
+   "caracteres": 112098,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Case_Avant_Enregistrement",
+     "RTF_Case_Apres_Enregistrement",
+     "RTF_Intervention_Apres_Enregistrement",
+     "AF_Agent_Rechercher_Disponibilite",
+     "AF_Agent_Creer_Reservation",
+     "AF_Agent_Lister_Locations",
+     "AF_Agent_Prolonger_Location",
+     "AF_Agent_Declarer_Incident",
+     "AF_Agent_Prochaine_Maintenance",
+     "AF_Agent_Escalader_Litige",
+     "OCF_Routage_Escalade_Agent"
+    ],
+    "apex_classes": [
+     "AvailabilityService"
+    ],
+    "apex_triggers": [
+     "ReservationTrigger",
+     "ContratLocationTrigger"
+    ],
+    "agentforce_agents": [
+     "Arvelle_Assistant_Client"
+    ]
+   },
+   "details_caracteres": 33158
+  },
+  {
+   "lot": 11,
+   "ucs": [
+    "UC-027-02",
+    "UC-027-03",
+    "UC-028-01",
+    "UC-028-02",
+    "UC-029-01",
+    "UC-029-02"
+   ],
+   "caracteres": 89886,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "AF_Agent_Escalader_Litige",
+     "AF_Agent_Enregistrer_Rappel"
+    ],
+    "apex_classes": [
+     "DailyAgencySummaryBatch",
+     "RecommendedActionService",
+     "PilotageAgenceActions",
+     "BusinessHoursInvocable",
+     "ResumeAgenceController"
+    ],
+    "prompt_templates": [
+     "Resume_Agence",
+     "Libelle_Action_Recommandee"
+    ],
+    "agentforce_agents": [
+     "Arvelle_Assistant_Client",
+     "Arvelle_Pilotage_Agence"
+    ]
+   },
+   "details_caracteres": 10959
+  },
+  {
+   "lot": 12,
+   "ucs": [
+    "UC-029-03",
+    "UC-030-01",
+    "UC-030-02",
+    "UC-030-03",
+    "UC-030-04",
+    "UC-031-01"
+   ],
+   "caracteres": 93463,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Case_Avant_Enregistrement",
+     "SF_Executer_Action_Recommandee",
+     "RTF_ContentVersion_Avant_Enregistrement",
+     "SF_Traiter_Demande_RGPD",
+     "RTF_User_Apres_Enregistrement"
+    ],
+    "apex_classes": [
+     "GdprRetentionBatch",
+     "GdprService"
+    ]
+   },
+   "details_caracteres": 17258
+  },
+  {
+   "lot": 13,
+   "ucs": [
+    "UC-031-02",
+    "UC-031-03",
+    "UC-031-04",
+    "UC-031-05"
+   ],
+   "caracteres": 95183,
+   "commun": 12368,
+   "details": {
+    "flows": [
+     "RTF_Vehicule_Avant_Enregistrement",
+     "RTF_Contrat_Avant_Enregistrement",
+     "RTF_Reservation_Avant_Enregistrement",
+     "RTF_Case_Avant_Enregistrement",
+     "RTF_Option_Reservee_Avant_Enregistrement",
+     "RTF_Account_Avant_Enregistrement",
+     "RTF_Facture_Avant_Enregistrement",
+     "RTF_User_Apres_Enregistrement"
+    ]
+   },
+   "details_caracteres": 24354
+  }
+ ]
+}
