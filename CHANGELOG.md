@@ -5,6 +5,25 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-14 (soir) — Packs de recharge, estimation Opus mesurée, rubrique d'Elena en section 11
+
+Branche `credits/packs-estimation-20261214` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_PACKS_ESTIMATION.md` ;
+rapport : `docs/missions/RAPPORT_PACKS_ESTIMATION.md` ; preuves : `docs/missions/preuves-packs/`.
+
+- **Packs de recharge (migration 035)** : 1 500 / 10 €, 5 000 / 30 €, 20 000 / 110 € HT, Pro et Team avec abonnement
+  actif ; catalogue `config/packs_credits.yaml`, prix Stripe `STRIPE_PRICE_ID_PACK_*` (pack sans prix montré
+  indisponible, achat refusé en 503) ; `GET /api/billing/packs`, `POST /api/billing/packs/{pack}/checkout` (session
+  `payment`) ; webhook `checkout.session.completed` / `async_payment_succeeded` vérifiant prix, montant HT, devise et
+  compte, idempotent (`stripe_events` + session unique) ; inclus du mois d'abord puis packs (premier à expirer
+  d'abord), validité 12 mois, remise mensuelle sans effet ; `charge.refunded` / `charge.dispute.created` retirent le
+  non consommé ; `verify_ledger` vérifie les packs ; solde, compteur et bloc d'achat de la page Tarifs. Aucun appel Stripe.
+- **Estimation Opus mesurée (GL-22)** : parts par agent servi par Opus selon le routage effectif (jetons demandés sur
+  la 199, tarifés par `model_pricing`) + réserve du juge : Team 8 384, Pro 4 843 crédits (avant : 4 010 pour tous).
+  Texte du consentement `gl22-v3-20261214`. Erreur mesurée sur 182-199 au rapport (−31 % sur la 198 à +284 % sur la 182) ;
+  proposition d'un second temps après Olivia, non implémentée.
+- **Section 11 du SDS** : sous-section 11.7 « Comportements hors conception » (rubrique d'Elena), phrase sobre si vide,
+  rien si le livrable ne la porte pas.
+
 ## 2026-12-14 — Elena teste la conception ; le WBS couvre Agentforce et les modèles de prompt
 
 Branche `correctifs/elena-wbs-agentforce-20261214` (non poussée, non fusionnée). Fiche :

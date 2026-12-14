@@ -17,3 +17,10 @@ Proposition « consentement après Olivia » (UC connus) : Emma + Marcus par UC,
 196: UC=57 BR=28 brief=4547 | Emma+Marcus=4336 soit 76.1/UC | Team total=5056 soit 88.7/UC, 181/BR
 198: UC=95 BR=30 brief=4366 | Emma+Marcus=8846 soit 93.1/UC | Team total=10242 soit 107.8/UC, 341/BR
 199: UC=76 BR=31 brief=1888 | Emma+Marcus=5882 soit 77.4/UC | Team total=7074 soit 93.1/UC, 228/BR
+
+Proposition chiffrée (calculé) : consentement après Olivia, Emma + Marcus à 95 crédits par UC (hors juge)
+182: UC=32 formule=3040 demande=1438 écart=+1602 (+111%)
+185: UC=39 formule=3705 demande=2401 écart=+1304 (+54%)
+196: UC=57 formule=5415 demande=4336 écart=+1079 (+25%)
+198: UC=95 formule=9025 demande=8846 écart=+179 (+2%)
+199: UC=76 formule=7220 demande=5882 écart=+1338 (+23%)
