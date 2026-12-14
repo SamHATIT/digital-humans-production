@@ -114,9 +114,6 @@ _TETE_IDENT = re.compile(r"^([A-Za-z][A-Za-z0-9_.]*)")
 
 
 def _nom(objet: Any) -> Optional[str]:
-    if isinstance(objet, str):
-        tete = _TETE_IDENT.match(objet.strip())
-        return tete.group(1) if tete else None
     if not isinstance(objet, dict):
         return None
     for cle in ("api_name", "developer_name", "name"):
@@ -152,8 +149,18 @@ def _items(racine: Any, chemin: str) -> List[Any]:
     return [x for n in noeuds for x in (n if isinstance(n, list) else [n])]
 
 
+def _nom_imbrique(objet: Any) -> Optional[str]:
+    """Nom d'un élément imbriqué (chemin à `[]`) : objet nommé, ou chaîne (son identifiant de tête).
+    Hors des chemins imbriqués, une chaîne reste sans nom, comme avant la mission (contrôle négatif)."""
+    if isinstance(objet, str):
+        tete = _TETE_IDENT.match(objet.strip())
+        return tete.group(1) if tete else None
+    return _nom(objet)
+
+
 def _elements_au_chemin(conception: Dict[str, Any], chemin: str) -> List[str]:
-    return [n for n in (_nom(x) for x in _items(conception, chemin)) if n]
+    nommer = _nom_imbrique if "[]" in chemin else _nom
+    return [n for n in (nommer(x) for x in _items(conception, chemin)) if n]
 
 
 def _racine_et_reste(chemin: str) -> Tuple[str, str]:
@@ -170,7 +177,7 @@ def _noms_portes(item: Any, reste: str) -> List[str]:
     if not reste:
         n = _nom(item)
         return [n] if n else []
-    return [n for n in (_nom(x) for x in _items(item, reste)) if n]
+    return [n for n in (_nom_imbrique(x) for x in _items(item, reste)) if n]
 
 
 def inventaire(conception: Dict[str, Any]) -> Dict[str, List[str]]:

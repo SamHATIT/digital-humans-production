@@ -112,3 +112,12 @@ def test_controle_negatif_une_conception_sans_agentforce_produit_les_memes_lots(
     assert _empreinte(wd.decouper(sans, [])) == EMPREINTE_SANS_AGENTFORCE_AVANT
     inv = wd.inventaire(sans)
     assert inv["agentforce"] == [] and inv["modele_prompt"] == []
+
+
+def test_controle_negatif_une_liste_de_chaines_hors_agentforce_reste_ignoree_comme_avant():
+    """Seules les actions (chemin imbriqué) sont nommées depuis une chaîne ; une section de premier
+    niveau écrite en chaînes reste hors inventaire, comme avec le code d'avant."""
+    conception = {"automation_design": {"apex_classes": ["FooService", {"name": "BarService"}],
+                                        "flows": ["Flow_En_Chaine"]}}
+    assert wd.inventaire(conception)["apex"] == ["BarService"]
+    assert wd.inventaire(conception)["flow"] == []

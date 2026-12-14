@@ -1,0 +1,29 @@
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:118: assert 0 == 1
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:128: assert 13 == 1
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:145: AssertionError: RTF_Vehicule_Avant_Enregistrement
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:168: assert '{"name":"AvailabilityService","type":"Service","sharing":"without sharing (lecture exhaustive des occupations, donnée...ndée, Confirmée), Contrat_Location__c (Confirmé, En cours), Immobilisation__c (toutes ; Date_Fin__c vide = ouverte)."}' in "# QA SPECIFICATIONS — TRACEABLE TEST DESIGN\n\nYou are **Elena**, a Salesforce QA Engineer creating the **Testing & Q...\n- `UC-005-02` Empêcher la double réservation d'un véhicule sur des périodes qui se chevauchent\n### END OF USE CASES"
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:185: IndexError: list index out of range
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:198: KeyError: 'behaviours_not_in_design'
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_1_elena_conception.py:243: assert '# QA SPECIFI... OF USE CASES' == '# QA SPECIFI... OF USE CASES'
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_2_wbs_agentforce.py:53: AssertionError: assert [] == ['Arvelle_Ass...tenance', ...]
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_2_wbs_agentforce.py:60: AssertionError: ['modele_donnees', 'securite', 'apex', 'apex', 'apex', 'automatisation', ...]
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_2_wbs_agentforce.py:85: AssertionError: automatisation
+/tmp/ewa/rouge/backend/tests/test_elena_wbs_2_wbs_agentforce.py:98: AssertionError: assert {} == {'agentforce'...sume_Agence']}
+PASSED tests/test_elena_wbs_1_elena_conception.py::test_controle_negatif_un_flow_non_cite_par_le_lot_n_y_est_pas_en_detail
+PASSED tests/test_elena_wbs_1_elena_conception.py::test_ordre_et_composition_des_lots_inchanges
+PASSED tests/test_elena_wbs_1_elena_conception.py::test_taille_des_lots_raisonnable
+PASSED tests/test_elena_wbs_1_elena_conception.py::test_controle_negatif_sans_table_de_renommage_ni_marqueur_ni_bloc
+PASSED tests/test_elena_wbs_2_wbs_agentforce.py::test_controle_negatif_une_conception_sans_agentforce_produit_les_memes_lots
+PASSED tests/test_elena_wbs_2_wbs_agentforce.py::test_controle_negatif_une_liste_de_chaines_hors_agentforce_reste_ignoree_comme_avant
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_chaque_lot_recoit_toutes_les_tables_de_renommage_en_tete
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_la_partie_commune_est_identique_a_l_octet_d_un_lot_a_l_autre
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_les_flows_cites_par_la_tracabilite_du_lot_sont_en_detail
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_apex_agents_et_modeles_de_prompt_cites_sont_en_detail
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_la_consigne_demande_de_tester_la_conception_et_la_rubrique_dediee
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_la_rubrique_est_assemblee_et_les_lots_qui_l_omettent_sont_comptes
+FAILED tests/test_elena_wbs_1_elena_conception.py::test_le_complement_partage_la_partie_commune
+FAILED tests/test_elena_wbs_2_wbs_agentforce.py::test_inventaire_lit_agents_sujets_actions_et_modeles_de_prompt
+FAILED tests/test_elena_wbs_2_wbs_agentforce.py::test_lots_agentforce_apres_apex_et_flows_avant_interface
+FAILED tests/test_elena_wbs_2_wbs_agentforce.py::test_les_sections_agentforce_suivent_le_lot_agentforce
+FAILED tests/test_elena_wbs_2_wbs_agentforce.py::test_un_element_agentforce_sans_tache_est_un_manque_declare
+11 failed, 6 passed in 2.38s
