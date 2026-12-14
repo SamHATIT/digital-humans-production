@@ -29,6 +29,7 @@ Features:
 
 import os
 import json
+import re
 import asyncio
 import subprocess
 import time
@@ -1107,7 +1108,8 @@ class PMOrchestratorServiceV2:
                             ba_result=uc_result,
                             tokens_used=tokens_used,
                             model_used=model_used,
-                            execution_time=exec_time
+                            execution_time=exec_time,
+                            brs_du_lot=_ids_lot(i, batch_brs),
                         )
 
                         ba_ucs_saved += saved
@@ -3174,6 +3176,33 @@ class PMOrchestratorServiceV2:
             self.db.rollback()
             return False
     
+    @staticmethod
+    def br_du_uc(uc: Dict, brs_du_lot: List[str]) -> Optional[str]:
+        """Correctifs Arvelle (14/12/2026), point 7 : exigence d'un UC dont le modèle n'a pas écrit
+        `parent_br` (199 : le lot de BR-031, seul, part en mode « une exigence » et ses 5 UC n'en
+        portaient pas). L'exigence du lot si elle est seule ; sinon celle que désigne l'identifiant
+        du UC (UC-031-xx → BR-031) si elle est dans le lot ; sinon None (rien n'est deviné)."""
+        if uc.get("parent_br"):
+            return uc["parent_br"]
+        lot = [b for b in brs_du_lot or [] if b]
+        if len(lot) == 1:
+            return lot[0]
+        m = re.match(r"^UC-(\d+)-", str(uc.get("id") or ""))
+        if m:
+            candidat = f"BR-{m.group(1)}"
+            if candidat in lot:
+                return candidat
+        return None
+
+    @staticmethod
+    def br_coherent(item_id: Optional[str], parent_ref: Optional[str]) -> Optional[str]:
+        """Lecture d'un UC déjà en base sans `parent_br` : `parent_ref` s'il est cohérent avec
+        l'identifiant du UC (UC-031-xx et BR-031), sinon None."""
+        m = re.match(r"^UC-(\d+)-", str(item_id or ""))
+        if m and parent_ref == f"BR-{m.group(1)}":
+            return parent_ref
+        return None
+
     def _save_use_cases_from_result(
         self,
         execution_id: int,
@@ -3181,7 +3210,8 @@ class PMOrchestratorServiceV2:
         ba_result: Dict,
         tokens_used: int = 0,
         model_used: str = None,
-        execution_time: float = None
+        execution_time: float = None,
+        brs_du_lot: Optional[List[str]] = None,
     ) -> int:
         """
         Parse BA result and save each UC individually.
@@ -3195,6 +3225,13 @@ class PMOrchestratorServiceV2:
             use_cases = content.get("use_cases", [])
             for uc in use_cases:
                 # F-081: Support batch mode - UC may have its own parent_br
+                # Correctifs Arvelle, point 7 : `parent_br` absent → exigence établie par le lot.
+                etabli = self.br_du_uc(uc, brs_du_lot if brs_du_lot is not None else [br_id])
+                if etabli and not uc.get("parent_br"):
+                    uc = dict(uc, parent_br=etabli)
+                elif not etabli:
+                    logger.error(f"[Phase 2] UC {uc.get('id')!r} sans parent_br, exigence non établie "
+                                 f"(lot {brs_du_lot}) : parent_ref={br_id}, contenu laissé sans parent_br")
                 uc_parent_br = uc.get("parent_br", br_id)
                 uc_id = uc.get("id", f"UC-{uc_parent_br[3:]}-{saved_count+1:02d}")
                 if self._save_deliverable_item(
@@ -3245,7 +3282,16 @@ class PMOrchestratorServiceV2:
                 query = query.limit(limit)
             
             items = query.all()
-            return [item.content_parsed for item in items]
+            ucs = []
+            for item in items:
+                uc = item.content_parsed
+                # Correctifs Arvelle, point 7 : UC déjà en base sans parent_br (199 : UC-031-xx).
+                if isinstance(uc, dict) and not uc.get("parent_br"):
+                    br = self.br_coherent(uc.get("id") or item.item_id, item.parent_ref)
+                    if br:
+                        uc = dict(uc, parent_br=br)
+                ucs.append(uc)
+            return ucs
         except Exception as e:
             logger.error(f"Failed to get use cases: {e}")
             return []

@@ -474,7 +474,7 @@ def collect_use_cases(execution_id: int) -> dict[str, Any]:
     use_cases = []
     with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.DictCursor) as cur:
         cur.execute("""
-            SELECT content_parsed, content_raw, item_id
+            SELECT content_parsed, content_raw, item_id, parent_ref
             FROM deliverable_items
             WHERE execution_id = %s AND agent_id = 'ba' AND item_type = 'use_case'
             ORDER BY id
@@ -492,6 +492,12 @@ def collect_use_cases(execution_id: int) -> dict[str, Any]:
                 if isinstance(uc, dict):
                     # S'assurer que l'item_id de la table est présent comme id
                     uc.setdefault("id", row["item_id"])
+                    # Correctifs Arvelle (14/12/2026), point 7 : sans parent_br (199 : UC-031-xx,
+                    # lot d'une seule exigence), parent_ref s'il est cohérent avec l'identifiant.
+                    if not (uc.get("br_refs") or uc.get("parent_br") or uc.get("br_id")):
+                        m = re.match(r"^UC-(\d+)-", str(uc.get("id") or ""))
+                        if m and row["parent_ref"] == f"BR-{m.group(1)}":
+                            uc["parent_br"] = row["parent_ref"]
                     use_cases.append(uc)
     
     # Index par BR pour le rendu "Use Case Index by Business Requirement".
