@@ -16,7 +16,13 @@ Public API
 - CreditService.get_balance(user_id)
 - CreditService.reset_monthly(user_id)
 - CreditService.preflight(user_id, model, max_tokens) — contrôle sans écriture.
-- CreditService.verify_ledger(user_id) — invariant « solde = journal ».
+- CreditService.verify_ledger(user_id) — invariant « solde = journal », packs compris.
+
+Packs de recharge (14/12/2026, migration 035) : chaque débit (réservation, règlement, débit direct)
+prend d'abord sur les crédits inclus du mois (``used_credits``), puis sur les packs valides du compte,
+du pack qui expire le premier au plus tardif (``imputations_packs``). Un pack expiré ne sert plus.
+La remise mensuelle ne touche pas aux packs. Les paliers à quota journalier (Free) ne consomment
+pas de pack : leurs éventuels packs (ancien abonné) sont gelés.
 
 Concurrence (BILL-01, audit Astra L633) : toute écriture sur ``used_credits``
 se fait dans une transaction qui tient ``SELECT … FOR UPDATE`` sur la ligne
@@ -51,6 +57,7 @@ from app.models.credit import (
     ModelPricing,
     TierConfig,
 )
+from app.models.pack_credits import AchatCredits, ImputationPack
 from app.models.user import User
 
 logger = logging.getLogger(__name__)
@@ -285,13 +292,17 @@ class CreditService:
 
         daily_used = self._daily_used_credits(user_id)
         next_reset = _next_month_start(balance.last_reset_at)
+        inclus_restants = max(0, (balance.included_credits or 0) - (balance.used_credits or 0))
+        packs = self._packs_valides(user_id)
+        packs_credits = sum(a.credits_restants for a in packs)
+        packs_utilisables = not _is_daily_cap_quota_tier(tier)
 
         # For daily-cap quota tiers (Free), the spendable balance is what's
         # left of today's cap, not the (always 0) included balance.
         if _is_daily_cap_quota_tier(tier):
             available = max(0, tier.daily_credits_cap - daily_used)
         else:
-            available = balance.available
+            available = inclus_restants + packs_credits
 
         return {
             "user_id": user_id,
@@ -304,6 +315,13 @@ class CreditService:
             "daily_used": daily_used,
             "last_reset_at": balance.last_reset_at,
             "next_reset_at": next_reset,
+            # Packs (14/12/2026) : inclus du mois et packs affichés séparément.
+            "inclus_restants": inclus_restants,
+            "packs_credits": packs_credits,
+            "packs_expiration_proche": packs[0].expire_le if packs else None,
+            "packs_utilisables": packs_utilisables,
+            "packs": [{"pack": a.pack, "credits_restants": a.credits_restants,
+                       "achete_le": a.achete_le, "expire_le": a.expire_le} for a in packs],
         }
 
     def charge(
@@ -336,7 +354,6 @@ class CreditService:
         try:
             balance = self._lock_balance(user_id)
             self._check_quota(user_id, tier_cfg, balance, credits)
-            balance.used_credits = (balance.used_credits or 0) + credits
             tx = CreditTransaction(
                 user_id=user_id,
                 transaction_type=TRANSACTION_TYPE_CHARGE,
@@ -349,6 +366,7 @@ class CreditService:
                 note=note,
             )
             self.db.add(tx)
+            self._imputer(tx, balance, tier_cfg)
             self.db.commit()
         except InsufficientCreditsError as exc:
             self.db.rollback()
@@ -398,7 +416,6 @@ class CreditService:
         try:
             balance = self._lock_balance(user_id)
             self._check_quota(user_id, tier_cfg, balance, estimate)
-            balance.used_credits = (balance.used_credits or 0) + estimate
             tx = CreditTransaction(
                 user_id=user_id,
                 transaction_type=TRANSACTION_TYPE_RESERVATION,
@@ -412,6 +429,7 @@ class CreditService:
                 note=note or f"réservation : max_tokens={int(max_tokens)}",
             )
             self.db.add(tx)
+            self._imputer(tx, balance, tier_cfg)
             self.db.commit()
         except InsufficientCreditsError as exc:
             self.db.rollback()
@@ -454,10 +472,13 @@ class CreditService:
                                          cache_read=cache_read_tokens, cache_creation=cache_creation_tokens,
                                          cache_creation_1h=cache_creation_1h_tokens)
             balance = self._lock_balance(tx.user_id)
-            delta = actual - (tx.credits_consumed or 0)
-            balance.used_credits = (balance.used_credits or 0) + delta
+            # Packs (14/12/2026) : l'estimation retenue est rendue à ses sources (inclus, packs),
+            # puis le coût mesuré est imputé selon la règle (inclus d'abord). Sans pack, l'effet sur
+            # used_credits est le même qu'avant : + (mesuré − estimé).
+            self._desimputer(tx, balance)
             tx.transaction_type = TRANSACTION_TYPE_CHARGE
             tx.credits_consumed = actual
+            self._imputer(tx, balance, self._tier_cfg_du_compte(tx.user_id))
             tx.tokens_input = tokens_in
             tx.tokens_output = tokens_out
             tx.cache_read_tokens = cache_read_tokens or 0
@@ -492,7 +513,7 @@ class CreditService:
         try:
             tx = self._lock_reservation(reservation_id)
             balance = self._lock_balance(tx.user_id)
-            balance.used_credits = (balance.used_credits or 0) - (tx.credits_consumed or 0)
+            self._desimputer(tx, balance)
             tx.transaction_type = TRANSACTION_TYPE_RELEASE
             tx.credits_consumed = 0
             tx.tokens_input = 0
@@ -518,8 +539,10 @@ class CreditService:
         """
         balance = self._ensure_balance(user_id)
         self.db.refresh(balance)
+        # Packs (14/12/2026) : used_credits ne porte que la part des inclus de chaque débit.
         journal = int(
-            self.db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
+            self.db.query(func.coalesce(func.sum(
+                CreditTransaction.credits_consumed - func.coalesce(CreditTransaction.credits_packs, 0)), 0))
             .filter(
                 CreditTransaction.user_id == user_id,
                 CreditTransaction.transaction_type.in_(LEDGER_DEBIT_TYPES),
@@ -538,14 +561,50 @@ class CreditService:
             or 0
         )
         used = int(balance.used_credits or 0)
+        ecarts_packs = self._ecarts_packs(user_id)
         return {
             "user_id": user_id,
             "used_credits": used,
             "journal": journal,
             "pending_reservations": int(pending),
             "since": balance.last_reset_at,
-            "ok": used == journal,
+            "packs_ok": not ecarts_packs,
+            "packs_ecarts": ecarts_packs,
+            "ok": used == journal and not ecarts_packs,
         }
+
+    def _ecarts_packs(self, user_id: int) -> list:
+        """Invariants des packs : pour chaque achat, ``credits = restants + retirés + Σ imputations``
+        des débits (charges et réservations) ; pour chaque débit, ``credits_packs = Σ imputations``."""
+        ecarts = []
+        imputes = dict(
+            self.db.query(ImputationPack.achat_id, func.sum(ImputationPack.credits))
+            .join(CreditTransaction, CreditTransaction.id == ImputationPack.transaction_id)
+            .join(AchatCredits, AchatCredits.id == ImputationPack.achat_id)
+            .filter(AchatCredits.user_id == user_id,
+                    CreditTransaction.transaction_type.in_(LEDGER_DEBIT_TYPES))
+            .group_by(ImputationPack.achat_id).all())
+        for a in self.db.query(AchatCredits).filter(AchatCredits.user_id == user_id).all():
+            self.db.refresh(a)
+            somme = (a.credits_restants or 0) + (a.credits_retires or 0) + int(imputes.get(a.id) or 0)
+            if somme != a.credits:
+                ecarts.append(f"achat {a.id} : {a.credits} achetés ≠ {a.credits_restants} restants + "
+                              f"{a.credits_retires} retirés + {int(imputes.get(a.id) or 0)} imputés")
+        par_tx = dict(
+            self.db.query(ImputationPack.transaction_id, func.sum(ImputationPack.credits))
+            .join(CreditTransaction, CreditTransaction.id == ImputationPack.transaction_id)
+            .filter(CreditTransaction.user_id == user_id)
+            .group_by(ImputationPack.transaction_id).all())
+        lignes = (self.db.query(CreditTransaction)
+                  .filter(CreditTransaction.user_id == user_id,
+                          (CreditTransaction.credits_packs > 0) | CreditTransaction.id.in_(list(par_tx) or [-1]))
+                  .all())
+        for tx in lignes:
+            attendu = int(tx.credits_packs or 0) if tx.transaction_type in LEDGER_DEBIT_TYPES else 0
+            if int(par_tx.get(tx.id) or 0) != attendu:
+                ecarts.append(f"transaction {tx.id} ({tx.transaction_type}) : credits_packs {tx.credits_packs} "
+                              f"≠ {int(par_tx.get(tx.id) or 0)} imputés")
+        return ecarts
 
     def list_pending_reservations(self, older_than: Optional[datetime] = None) -> list:
         """Réservations jamais réglées ni libérées (règlement échoué après un
@@ -779,10 +838,79 @@ class CreditService:
                 )
         # Disponible mensuel — ignoré pour les paliers à quota journalier
         # (Free) où included=0 et le plafond du jour EST le quota.
-        if not _is_daily_cap_quota_tier(tier_cfg) and credits > balance.available:
-            raise InsufficientCreditsError(
-                user_id=user_id, requested=credits, available=balance.available
-            )
+        # Packs (14/12/2026) : inclus restants + packs valides (non expirés). Sous le verrou du solde
+        # pour charge/reserve : toute écriture des packs prend ce même verrou d'abord.
+        if not _is_daily_cap_quota_tier(tier_cfg):
+            disponible = (max(0, (balance.included_credits or 0) - (balance.used_credits or 0))
+                          + sum(a.credits_restants for a in self._packs_valides(user_id)))
+            if credits > disponible:
+                raise InsufficientCreditsError(
+                    user_id=user_id, requested=credits, available=disponible
+                )
+
+    # ------------------------------------------------------------------
+    # Packs de recharge (14/12/2026)
+    # ------------------------------------------------------------------
+
+    def _packs_valides(self, user_id: int, verrou: bool = False,
+                       maintenant: Optional[datetime] = None) -> list:
+        """Achats non expirés avec des crédits restants, du premier à expirer au dernier (à
+        expiration égale, le plus ancien achat d'abord)."""
+        maintenant = maintenant or datetime.now(timezone.utc)
+        q = (self.db.query(AchatCredits)
+             .filter(AchatCredits.user_id == user_id,
+                     AchatCredits.expire_le > maintenant,
+                     AchatCredits.credits_restants > 0)
+             .order_by(AchatCredits.expire_le.asc(), AchatCredits.id.asc()))
+        if verrou:
+            q = q.populate_existing().with_for_update()
+        return q.all()
+
+    def _tier_cfg_du_compte(self, user_id: int) -> Optional[TierConfig]:
+        user = self.db.get(User, user_id)
+        return self._get_tier_config(resolve_credit_tier(user) if user else "free")
+
+    def _imputer(self, tx: CreditTransaction, balance: CreditBalance,
+                 tier_cfg: Optional[TierConfig]) -> None:
+        """Répartit ``tx.credits_consumed`` : inclus du mois d'abord, puis packs valides (premier
+        à expirer d'abord). Appelé sous le verrou du solde. Ce qui dépasse tout (règlement d'un appel
+        dont la sortie a dépassé l'estimation : le jeton est consommé) reste sur les inclus, comme
+        avant les packs. Paliers à quota journalier (Free) : tout sur les inclus, packs gelés."""
+        montant = int(tx.credits_consumed or 0)
+        part_inclus = min(montant, max(0, (balance.included_credits or 0) - (balance.used_credits or 0)))
+        reste = montant - part_inclus
+        imputations = []
+        if reste > 0 and not _is_daily_cap_quota_tier(tier_cfg):
+            self.db.flush()   # identifiant de la transaction pour les imputations
+            for achat in self._packs_valides(balance.user_id, verrou=True):
+                pris = min(reste, achat.credits_restants)
+                achat.credits_restants -= pris
+                imputations.append(ImputationPack(transaction_id=tx.id, achat_id=achat.id, credits=pris))
+                reste -= pris
+                if reste == 0:
+                    break
+        part_inclus += reste
+        self.db.add_all(imputations)
+        tx.credits_packs = sum(i.credits for i in imputations)
+        balance.used_credits = (balance.used_credits or 0) + part_inclus
+
+    def _desimputer(self, tx: CreditTransaction, balance: CreditBalance) -> None:
+        """Rend un débit à ses sources : la part des inclus à ``used_credits``, chaque part de pack à
+        son achat — sauf un achat remboursé ou en litige, où elle rejoint les crédits retirés (le
+        client a été remboursé de ce qui restait). Sous le verrou du solde."""
+        part_packs = int(tx.credits_packs or 0)
+        balance.used_credits = (balance.used_credits or 0) - (int(tx.credits_consumed or 0) - part_packs)
+        if part_packs:
+            imputations = self.db.query(ImputationPack).filter_by(transaction_id=tx.id).all()
+            for imp in imputations:
+                achat = (self.db.query(AchatCredits).filter_by(id=imp.achat_id)
+                         .populate_existing().with_for_update().one())
+                if achat.retire_le is not None:
+                    achat.credits_retires += imp.credits
+                else:
+                    achat.credits_restants += imp.credits
+                self.db.delete(imp)
+        tx.credits_packs = 0
 
     def _lock_balance(self, user_id: int) -> CreditBalance:
         """``SELECT … FOR UPDATE`` sur la ligne de solde : sérialise toute

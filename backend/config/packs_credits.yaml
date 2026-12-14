@@ -1,0 +1,25 @@
+# Packs de recharge de crédits — décisions de Sam du 14/12/2026, 18 h 19.
+# Prix HORS TAXES, en centimes d'euro. Pro et Team seulement (pas le Free).
+# Les crédits inclus du mois se consomment d'abord, puis ceux des packs (le pack qui expire le premier
+# d'abord). Un pack vaut `validite_mois` mois à compter de l'achat. Règles à reprendre dans les CGV.
+#
+# Chaque pack a son prix Stripe ponctuel, lu dans l'environnement (`env_prix_stripe`) : un pack dont la
+# variable est absente est affiché « indisponible » avec la raison, et son achat est refusé (503) —
+# jamais masqué. Toute clé inconnue arrête le chargement (règle 6).
+packs_credits:
+  devise: eur
+  validite_mois: 12
+  paliers: [pro, team]
+  packs:
+    "1500":
+      credits: 1500
+      prix_ht_centimes: 1000
+      env_prix_stripe: STRIPE_PRICE_ID_PACK_1500
+    "5000":
+      credits: 5000
+      prix_ht_centimes: 3000
+      env_prix_stripe: STRIPE_PRICE_ID_PACK_5000
+    "20000":
+      credits: 20000
+      prix_ht_centimes: 11000
+      env_prix_stripe: STRIPE_PRICE_ID_PACK_20000

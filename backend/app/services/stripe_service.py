@@ -480,6 +480,19 @@ def _dispatcher(event_type: str, objet: Dict[str, Any],
     if event_type == "invoice.payment_failed":
         return _handle_invoice_failed(objet, db)
 
+    # Packs de recharge (14/12/2026) : paiement ponctuel, remboursement, litige.
+    if event_type in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        from app.services.packs_credits_service import crediter_session
+        return crediter_session(objet, event_type, event_created, db)
+
+    if event_type == "charge.refunded":
+        from app.services.packs_credits_service import retirer_sur_remboursement
+        return retirer_sur_remboursement(objet, db)
+
+    if event_type == "charge.dispute.created":
+        from app.services.packs_credits_service import retirer_sur_litige
+        return retirer_sur_litige(objet, db)
+
     logger.debug("Événement Stripe sans gestionnaire : %s", event_type)
     return {"handled": False, "ignored": True, "type": event_type,
             "reason": "type non géré"}

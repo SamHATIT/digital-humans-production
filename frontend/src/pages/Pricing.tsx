@@ -1,3 +1,4 @@
+import PacksRecharge from '../components/PacksRecharge';
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
@@ -386,6 +387,9 @@ export default function Pricing() {
           </table>
         </div>
       </section>
+
+      {/* Packs de recharge (14/12/2026) : comptes connectés Pro et Team. */}
+      <PacksRecharge />
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-bone/10">

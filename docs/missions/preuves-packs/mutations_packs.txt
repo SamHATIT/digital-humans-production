@@ -1,0 +1,6 @@
+Mutations du code des packs (exécutées le 14/12/2026, code restauré ensuite, `diff -q` vide) :
+M1 ordre d'expiration inversé (desc)              -> 2 failed (expire_le_premier, solde_separe)
+M2 pack remboursé recrédité à la libération         -> 1 failed (liberation_apres_remboursement)
+M3 montant HT non vérifié                           -> 1 failed (montant), 2 passed (prix, devise : autres contrôles)
+M4 packs consommés avant les inclus                 -> 2 failed (inclus_d_abord, inclus_seuls), 1 passed
+M5 expiration ignorée                               -> 1 failed (pack_expire_inutilisable)

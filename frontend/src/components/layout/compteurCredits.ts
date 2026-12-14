@@ -32,3 +32,22 @@ export function compteurCredits(b: SoldeCredits): Compteur {
   const ratio = quota > 0 ? Math.min(1, Math.max(0, consomme / quota)) : 0;
   return { consomme, quota, restant, ratio };
 }
+
+/** Packs de recharge (14/12/2026) : champs ajoutés au solde par `/api/billing/balance`. */
+export interface SoldePacks {
+  packs_credits?: number;
+  packs_expiration_proche?: string | null;
+  packs_utilisables?: boolean;
+}
+
+/** Ligne « packs » du compteur, à part des inclus du mois : crédits restants, expiration la plus
+ *  proche (AAAA-MM-JJ), gelé si le palier ne les consomme pas (Free, ancien abonné). Null sans pack. */
+export function lignePacks(b: SoldePacks): { credits: number; expiration: string | null; gele: boolean } | null {
+  const credits = b.packs_credits ?? 0;
+  if (credits <= 0) return null;
+  return {
+    credits,
+    expiration: b.packs_expiration_proche ? b.packs_expiration_proche.slice(0, 10) : null,
+    gele: b.packs_utilisables === false,
+  };
+}

@@ -1,0 +1,40 @@
+
+db_session = <sqlalchemy.orm.session.Session object at 0x7738141dd460>
+u = <User packs-352fe802@exemple.test (pro)>, credits = 1500
+
+    def _achat(db_session, u, credits, *, achete_il_y_a_jours=0, restants=None, expire=None):
+        """Achat posé directement (pour les tests de consommation)."""
+>       from app.models.pack_credits import AchatCredits
+E       ModuleNotFoundError: No module named 'app.models.pack_credits'
+
+tests/test_packs_1_recharge.py:139: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_packs_1_recharge.py::test_catalogue_les_trois_packs_de_sam
+FAILED tests/test_packs_1_recharge.py::test_pack_sans_prix_configure_est_affiche_indisponible_et_refuse
+FAILED tests/test_packs_1_recharge.py::test_checkout_pro_abonne_session_paiement
+FAILED tests/test_packs_1_recharge.py::test_checkout_team_accepte - Assertion...
+FAILED tests/test_packs_1_recharge.py::test_checkout_free_refuse_403 - assert...
+FAILED tests/test_packs_1_recharge.py::test_checkout_sans_abonnement_actif_refuse
+FAILED tests/test_packs_1_recharge.py::test_checkout_abonnement_resilie_refuse
+FAILED tests/test_packs_1_recharge.py::test_paiement_credite_le_pack_une_fois
+FAILED tests/test_packs_1_recharge.py::test_montant_prix_ou_devise_faux_non_credite[montant]
+FAILED tests/test_packs_1_recharge.py::test_montant_prix_ou_devise_faux_non_credite[prix]
+FAILED tests/test_packs_1_recharge.py::test_montant_prix_ou_devise_faux_non_credite[devise]
+FAILED tests/test_packs_1_recharge.py::test_paiement_asynchrone_credite_a_la_confirmation
+FAILED tests/test_packs_1_recharge.py::test_session_d_abonnement_ignoree - Mo...
+FAILED tests/test_packs_1_recharge.py::test_reference_client_incoherente_non_creditee
+FAILED tests/test_packs_1_recharge.py::test_inclus_d_abord_puis_pack - Module...
+FAILED tests/test_packs_1_recharge.py::test_inclus_seuls_tant_qu_il_en_reste
+FAILED tests/test_packs_1_recharge.py::test_le_pack_qui_expire_le_premier_est_consomme_d_abord
+FAILED tests/test_packs_1_recharge.py::test_pack_expire_inutilisable - Module...
+FAILED tests/test_packs_1_recharge.py::test_reservation_reglement_liberation
+FAILED tests/test_packs_1_recharge.py::test_remise_mensuelle_ne_touche_pas_aux_packs
+FAILED tests/test_packs_1_recharge.py::test_free_ne_consomme_pas_ses_packs - ...
+FAILED tests/test_packs_1_recharge.py::test_verify_ledger_detecte_un_pack_incoherent
+FAILED tests/test_packs_1_recharge.py::test_concurrence_sur_un_pack - ModuleN...
+FAILED tests/test_packs_1_recharge.py::test_remboursement_total_retire_le_non_consomme
+FAILED tests/test_packs_1_recharge.py::test_remboursement_partiel_proportionnel
+FAILED tests/test_packs_1_recharge.py::test_litige_retire_tout_le_restant - I...
+FAILED tests/test_packs_1_recharge.py::test_liberation_apres_remboursement_ne_recredite_pas
+FAILED tests/test_packs_1_recharge.py::test_solde_separe_inclus_et_packs - Mo...
+28 failed, 2 passed in 119.05s (0:01:59)

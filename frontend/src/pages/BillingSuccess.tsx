@@ -15,6 +15,8 @@ export default function BillingSuccess() {
   const { t } = useLang();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
+  // Packs de recharge (14/12/2026) : retour d'un achat de pack (`&pack=` posé par le serveur).
+  const pack = searchParams.get('pack');
   const [tier, setTier] = useState<string>('');
 
   useEffect(() => {
@@ -38,13 +40,18 @@ export default function BillingSuccess() {
     <div className="bg-ink text-bone min-h-[70vh] flex items-center">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
         <p className="font-mono text-[11px] tracking-eyebrow uppercase text-bone-4 mb-4">
-          № 09.2 · {t('Subscription confirmed', 'Abonnement confirme')}
+          № 09.2 · {pack ? t('Payment received', 'Paiement reçu') : t('Subscription confirmed', 'Abonnement confirme')}
         </p>
         <h1 className="font-serif italic text-5xl md:text-6xl text-bone mb-6 leading-[1.05]">
           {t('Welcome to the studio.', 'Bienvenue dans le studio.')}
         </h1>
         <p className="max-w-xl mx-auto font-mono text-[13px] leading-relaxed text-bone-3 mb-8">
-          {tier
+          {pack
+            ? t(
+                `Your ${Number(pack).toLocaleString()}-credit pack is being added. It appears in the counter once Stripe confirms the payment.`,
+                `Votre pack de ${Number(pack).toLocaleString('fr-FR')} crédits est en cours d'ajout. Il apparaît dans le compteur dès que Stripe confirme le paiement.`,
+              )
+            : tier
             ? t(
                 `Your ${tier} plan is live. The full cast is at your disposal.`,
                 `Votre plan ${tier} est actif. Toute la distribution est a votre disposition.`,

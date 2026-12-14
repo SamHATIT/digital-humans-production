@@ -213,6 +213,9 @@ from app.models.chat_log import ChatLog  # noqa: F401
 # evenements et abonnement canonique.
 from app.models.stripe_state import StripeEvent, StripeSubscription  # noqa: F401
 
+# Packs de recharge de crédits (14/12/2026, migration 035).
+from app.models.pack_credits import AchatCredits, ImputationPack  # noqa: F401
+
 # BILL-09 (vague 1 / file B) : budget operationnel du concierge public,
 # sans donnee personnelle, hors de portee de l effacement RGPD.
 from app.models.concierge_budget import ConciergeBudgetJour  # noqa: F401

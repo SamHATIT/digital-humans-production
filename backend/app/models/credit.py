@@ -54,6 +54,12 @@ TRANSACTION_TYPE_REFUSED = "refused"
 #: Types qui comptent dans le solde (used_credits).
 LEDGER_DEBIT_TYPES = (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)
 
+# Packs de recharge (migration 035, 14/12/2026) : achat crédité (``credits_credites`` > 0) et retrait
+# après remboursement ou litige (``credits_credites`` < 0). ``credits_consumed`` = 0 sur ces lignes :
+# elles ne touchent pas ``used_credits`` (les inclus), seulement les packs.
+TRANSACTION_TYPE_TOPUP = "topup"
+TRANSACTION_TYPE_TOPUP_RETRAIT = "topup_retrait"
+
 
 class CreditBalance(Base):
     """Current credit balance for a user. Exactly one row per user."""
@@ -117,6 +123,12 @@ class CreditTransaction(Base):
     # qualité dans le montant Opus consenti (le juge consomme sur sa réserve, les autres non).
     agent_type = Column(String(50))
     credits_consumed = Column(Integer, nullable=False)
+    # Migration 035 (packs) : part de ``credits_consumed`` prise sur des packs (charges et
+    # réservations ; le reste vient des inclus du mois). NULL sur les lignes d'avant = 0.
+    credits_packs = Column(Integer)
+    # Migration 035 : crédits ajoutés aux packs (topup > 0, topup_retrait < 0), et l'achat concerné.
+    credits_credites = Column(Integer)
+    achat_id = Column(Integer, ForeignKey("achats_credits.id", ondelete="SET NULL"), nullable=True)
     execution_id = Column(
         Integer,
         ForeignKey("executions.id", ondelete="SET NULL"),

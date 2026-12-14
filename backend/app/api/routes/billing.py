@@ -11,6 +11,10 @@ New (3.3, Stripe — 29 avril 2026):
 - POST /api/billing/cancel   : cancels the active subscription at period end.
 - POST /api/billing/webhook  : Stripe webhook receiver (no auth, signature-verified).
 
+Packs de recharge (14/12/2026) :
+- GET  /api/billing/packs                  : catalogue (prix HT) et droit d'achat du compte.
+- POST /api/billing/packs/{pack}/checkout  : session Stripe en paiement ponctuel (Pro, Team).
+
 The webhook is the only legitimate way to mutate user.subscription_tier for
 paying tiers — Stripe is the source of truth for subscription state.
 """
@@ -180,6 +184,56 @@ async def cancel_subscription(
         ],
         "count": len(annules),
     }
+
+
+# ---------------------------------------------------------------------------
+# Packs de recharge de crédits (décisions de Sam du 14/12/2026)
+# ---------------------------------------------------------------------------
+
+class PackCheckoutRequest(BaseModel):
+    success_url: str | None = None
+    cancel_url:  str | None = None
+
+
+@router.get("/packs")
+async def list_packs(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Catalogue des packs (prix HT), et si ce compte peut en acheter. Un pack sans prix Stripe
+    configuré est rendu avec ``disponible: false`` et la raison — pas masqué."""
+    from app.services import packs_credits_service as packs
+    return packs.lister(db, current_user)
+
+
+@router.post("/packs/{pack}/checkout")
+async def create_pack_checkout(
+    pack: str,
+    payload: PackCheckoutRequest | None = None,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Session Stripe Checkout (paiement ponctuel) pour un pack. 404 pack inconnu, 503 prix non
+    configuré ou facturation non configurée, 403 Free ou sans abonnement actif."""
+    from app.services import packs_credits_service as packs
+    payload = payload or PackCheckoutRequest()
+    base = os.environ.get("FRONTEND_BASE_URL", "https://app.digital-humans.fr")
+    try:
+        return packs.creer_session_achat(
+            db, current_user, pack,
+            success_url=payload.success_url
+            or f"{base}/billing/success?session_id={{CHECKOUT_SESSION_ID}}&pack={pack}",
+            cancel_url=payload.cancel_url or _default_cancel_url(),
+        )
+    except packs.PackInconnu as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
+    except packs.PackIndisponible as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+    except packs.AchatRefuse as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail={"code": exc.code, "message": str(exc)})
+    except stripe_service.StripeNotConfiguredError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
 
 
 # ---------------------------------------------------------------------------

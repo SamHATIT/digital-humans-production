@@ -125,7 +125,10 @@ def seeded_db():
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
     )
-    for cls in (User, TierConfig, ModelPricing, CreditBalance, CreditTransaction):
+    # 14/12/2026 : packs de recharge — le service lit les achats et leurs imputations.
+    from app.models.pack_credits import AchatCredits, ImputationPack
+    for cls in (User, TierConfig, ModelPricing, CreditBalance, AchatCredits, CreditTransaction,
+                ImputationPack):
         cls.__table__.create(bind=engine, checkfirst=True)
 
     Session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
