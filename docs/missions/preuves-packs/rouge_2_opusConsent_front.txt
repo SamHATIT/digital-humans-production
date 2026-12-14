@@ -1,0 +1,180 @@
+TAP version 13
+# Subtest: un 409 consentement_opus_requis rend l’estimation à afficher
+ok 1 - un 409 consentement_opus_requis rend l’estimation à afficher
+  ---
+  duration_ms: 2.405405
+  type: 'test'
+  ...
+# Subtest: un 409 montant périmé rend la nouvelle estimation
+ok 2 - un 409 montant périmé rend la nouvelle estimation
+  ---
+  duration_ms: 0.244043
+  type: 'test'
+  ...
+# Subtest: contrôle négatif : un autre refus n’est pas un consentement à demander
+ok 3 - contrôle négatif : un autre refus n’est pas un consentement à demander
+  ---
+  duration_ms: 0.226324
+  type: 'test'
+  ...
+# Subtest: accepter envoie le montant affiché, refuser n’en envoie aucun ; les deux envoient la version du texte
+ok 4 - accepter envoie le montant affiché, refuser n’en envoie aucun ; les deux envoient la version du texte
+  ---
+  duration_ms: 0.391716
+  type: 'test'
+  ...
+# Subtest: le texte de l’écran dit le coût, le modèle de repli et la portée, en FR et en EN
+not ok 5 - le texte de l’écran dit le coût, le modèle de repli et la portée, en FR et en EN
+  ---
+  duration_ms: 39.357092
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:74:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'toLocaleString')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    credits (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:84:12)
+    opusConsentText (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:97:74)
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:75:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: le repli annoncé sur l’exécution est lu depuis `degraded`, et seulement lui
+ok 6 - le repli annoncé sur l’exécution est lu depuis `degraded`, et seulement lui
+  ---
+  duration_ms: 0.868672
+  type: 'test'
+  ...
+# Subtest: reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la réponse affichée
+ok 7 - reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la réponse affichée
+  ---
+  duration_ms: 0.727711
+  type: 'test'
+  ...
+# Subtest: le texte dit la réserve du juge de qualité comprise dans le montant
+not ok 8 - le texte dit la réserve du juge de qualité comprise dans le montant
+  ---
+  duration_ms: 0.274325
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:115:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'toLocaleString')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    credits (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:84:12)
+    opusConsentText (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:97:74)
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:117:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: contrôle négatif : sans réserve, aucune mention du juge
+not ok 9 - contrôle négatif : sans réserve, aucune mention du juge
+  ---
+  duration_ms: 0.529768
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:123:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'toLocaleString')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    credits (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:84:12)
+    opusConsentText (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:97:74)
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:124:23)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: la version du texte a changé avec lui (v3 du 14/12, soir)
+not ok 10 - la version du texte a changé avec lui (v3 du 14/12, soir)
+  ---
+  duration_ms: 1.731575
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:128:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'gl22-v2-20261214'
+    - 'gl22-v3-20261214'
+             ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'gl22-v3-20261214'
+  actual: 'gl22-v2-20261214'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:129:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Team : les quatre agents servis par Opus sont nommés, avec leur part
+not ok 11 - Team : les quatre agents servis par Opus sont nommés, avec leur part
+  ---
+  duration_ms: 0.353665
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:138:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'toLocaleString')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    credits (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:84:12)
+    opusConsentText (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:97:74)
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:139:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: contrôle négatif : Pro, seul Marcus est nommé ; plus de nombre d’appels
+not ok 12 - contrôle négatif : Pro, seul Marcus est nommé ; plus de nombre d’appels
+  ---
+  duration_ms: 0.163172
+  type: 'test'
+  location: '/root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:151:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'toLocaleString')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    credits (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:84:12)
+    opusConsentText (file:///root/workspace/wt-packs/frontend/src/lib/opusConsent.ts:97:74)
+    TestContext.<anonymous> (file:///root/workspace/wt-packs/frontend/tests/opusConsent.test.ts:152:14)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 6
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280.33693

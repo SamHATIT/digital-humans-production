@@ -4,9 +4,9 @@ Le site promet « Opus on opt-in, cost shown before each call ». Décision Sam
 du 17/09 : « on ajoute le recueil ». Ce module porte les trois opérations du
 dispositif ; le routeur LLM et la route de lancement s'appuient dessus.
 
-1. :func:`estimer` — avant le lancement, le coût en crédits que Marcus
-   coûterait s'il était servi par le modèle à opt-in, et ce qu'il coûterait
-   avec le modèle de repli.
+1. :func:`estimer` — avant le lancement, le coût en crédits des agents du SDS
+   servis par le modèle à opt-in (selon le routage effectif), et ce qu'ils
+   coûteraient avec le modèle de repli.
 2. :func:`enregistrer_decision` — trace : utilisateur, exécution, date,
    décision, montant affiché, version du texte de l'écran.
 3. :func:`verifier_pour_appel` — avant CHAQUE appel routé vers un modèle à
@@ -22,10 +22,12 @@ validité ne sont fixés nulle part — à confirmer par Sam) :
     accepte ; dès que le cumul des crédits Opus de l'exécution plus
     l'estimation de l'appel suivant le dépasserait, l'appel suivant part sur
     le modèle de repli — annoncé, pas silencieux ;
-  - **formule** : ``APPELS_MARCUS_MAX`` appels × l'estimation d'un appel
-    (``max_tokens`` de Marcus en entrée ET en sortie, au tarif
-    ``model_pricing``) — la même estimation que la réservation BILL-01,
-    donc une borne haute, pas une moyenne.
+  - **formule** (mesurée, décision de Sam du 14/12/2026, 18 h 19) : pour chaque agent du SDS
+    servi par le modèle à opt-in selon le routage effectif (profil, palier, routage par tâche),
+    les jetons qu'il a demandés sur la 199 (:data:`JETONS_MESURES`), tarifés par
+    ``model_pricing`` ; plus la réserve du juge. Avant : 7 appels de Marcus × l'estimation d'un
+    appel (``max_tokens`` en entrée et en sortie) — 2 688 crédits au nouveau barème, quand la 199
+    en a consommé 6 479 (Sophie, Olivia, Emma et Marcus sur Opus, palier Team).
 
 Réserve du juge de qualité (décision de Sam du 14/12/2026, 14 h 19) : la part du juge (porte de
 qualité, ``porte_qualite_sds``) est **réservée dans le montant Opus proposé** au client, pour qu'il
@@ -43,9 +45,9 @@ from __future__ import annotations
 
 import logging
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -66,18 +68,42 @@ logger = logging.getLogger(__name__)
 
 #: Version du texte de l'écran de consentement (frontend
 #: ``OpusConsentDialog``). À changer avec le texte : la trace dit ce qui a été lu.
-TEXTE_VERSION = "gl22-v2-20261214"   # v2 : le texte dit la réserve du juge (14/12/2026)
+#: v2 : le texte dit la réserve du juge (14/12/2026) ; v3 : montant mesuré, agents nommés (14/12, soir).
+TEXTE_VERSION = "gl22-v3-20261214"
 
-#: Appels Marcus d'un SDS, au plus : as_is 1 + design 2 (cœur puis
-#: automatisation/UI) + gap 1 + wbs 1 + 2 révisions
-#: (``MAX_ARCHITECTURE_REVISIONS`` de pm_orchestrator_service_v2). Lu dans le
-#: code le 24/10, non mesuré sur une exécution réelle. Une révision « patch »
-#: par section peut faire plus d'appels : ils passent alors sur le repli,
-#: annoncé, plutôt que de dépasser le montant accepté.
-APPELS_MARCUS_MAX = 7
 
-#: Agent dont le routage décide du consentement à l'écran (Marcus).
-AGENT_CONSENTEMENT = "architect"
+@dataclass(frozen=True)
+class Jetons:
+    entree: int
+    sortie: int
+    lus: int = 0
+    ecrits: int = 0
+
+
+#: Agents du SDS susceptibles d'être servis par Opus : identifiant canonique → ``agent_type``
+#: qu'ils passent au routeur (lu dans agents/roles). Ordre = ordre du parcours.
+AGENTS_SDS = {"sophie": "pm", "olivia": "ba", "emma": "research_analyst", "marcus": "architect"}
+
+#: Jetons demandés par agent sur l'exécution 199 (Arvelle, 11/12, palier Team, 76 UC, 31 BR) :
+#: appels servis par Opus ET appels repliés sur Sonnet au plafond (même agent, même tâche), hors
+#: chat et hors WBS (routé sur Sonnet par tâche). Mesure : docs/missions/preuves-packs/
+#: mesure_opus.py sur dh_ui_correctifs, exécutée le 14/12/2026 (rapport packs-estimation §2).
+#: Écritures du cache comptées à 5 min (répartition inconnue avant la migration 033).
+#: Au barème 032 : Sophie 110, Olivia 1 082, Emma 2 359, Marcus 3 523 crédits Opus.
+#: Ce qui varie d'une exécution à l'autre (nombre d'UC, révisions de Marcus) n'est pas connu au
+#: consentement : l'écart sur les exécutions mesurées est au rapport ; au-delà, le supplément
+#: proposé dans le fil reste le filet de sécurité.
+JETONS_MESURES = {
+    "sophie": Jetons(entree=2_134, sortie=10_552),
+    "olivia": Jetons(entree=32_704, sortie=100_988),
+    "emma": Jetons(entree=291_561, sortie=176_542, lus=833, ecrits=2_499),
+    "marcus": Jetons(entree=469_397, sortie=258_129),
+}
+EXECUTION_DE_REFERENCE = 199
+
+#: Tâches exclues des parts mesurées parce qu'un routage par tâche les envoie ailleurs. Si ce
+#: routage les renvoyait sur le modèle à opt-in, les parts les sous-compteraient : refus.
+TACHES_HORS_MESURE = (("architect", "wbs"),)
 
 #: Agent du juge de qualité (``porte_qualite_sds.AGENT_JOURNAL``), tel qu'enregistré dans
 #: ``credit_transactions.agent_type``. Écrit ici pour ne pas importer la porte au chargement.
@@ -105,15 +131,18 @@ class EstimationOpus:
     requis: bool
     modele: Optional[str] = None
     modele_repli: Optional[str] = None
-    credits_par_appel: int = 0
-    credits_repli_par_appel: int = 0
-    appels_max: int = APPELS_MARCUS_MAX
-    credits_estimes: int = 0
-    credits_repli_estimes: int = 0
+    #: Agents du SDS servis par le modèle à opt-in selon le routage effectif, dans l'ordre du parcours.
+    agents_opus: List[str] = field(default_factory=list)
+    #: Part de chacun (crédits), sur ses jetons mesurés.
+    parts_agents: Dict[str, int] = field(default_factory=dict)
+    credits_agents_estimes: int = 0
     #: 14/12/2026 : part réservée au juge de qualité, comprise dans ``credits_estimes``
-    #: (``credits_estimes = credits_marcus_estimes + credits_reserve_juge``).
-    credits_marcus_estimes: int = 0
+    #: (``credits_estimes = credits_agents_estimes + credits_reserve_juge``).
     credits_reserve_juge: int = 0
+    credits_estimes: int = 0
+    #: Les mêmes agents, sur le modèle de repli (même jetons), sans juge.
+    credits_repli_estimes: int = 0
+    execution_de_reference: int = EXECUTION_DE_REFERENCE
     texte_version: str = TEXTE_VERSION
     raison: str = ""
 
@@ -152,52 +181,82 @@ def fournisseur_repli(router, provider_str: str) -> Optional[str]:
     return (profil.get("repli_sans_consentement") or {}).get(provider_str)
 
 
-def estimer(db: Session, subscription_tier: Optional[str], router=None) -> EstimationOpus:
-    """Ce que Marcus coûterait pour une exécution de ce palier.
+def _modele_de(router, agent_type: str, palier: str, tache: Optional[str] = None) -> Tuple[str, str]:
+    from app.services.llm_router_service import LLMRequest
+    fournisseur = router._select_provider(LLMRequest(
+        prompt="", agent_type=agent_type, subscription_tier=palier, tache=tache))
+    return fournisseur, router._get_model_id(fournisseur)
 
-    ``requis`` est faux quand le modèle routé n'exige pas d'opt-in, ou n'a pas
-    de tarif : dans ce dernier cas la réservation BILL-01 refusera l'appel,
-    explicitement — on ne demande pas un consentement sur un prix inconnu.
+
+def _credits_mesures(tarif, jetons: Jetons) -> int:
+    from app.services.credit_service import _credits_for_tokens
+    return _credits_for_tokens(tarif, jetons.entree, jetons.sortie, cache_read=jetons.lus,
+                               cache_creation=jetons.ecrits, cache_creation_1h=0)
+
+
+def estimer(db: Session, subscription_tier: Optional[str], router=None) -> EstimationOpus:
+    """Ce que les agents du SDS servis par le modèle à opt-in coûteraient pour une exécution de
+    ce palier (formule mesurée, voir :data:`JETONS_MESURES`), réserve du juge comprise.
+
+    ``requis`` est faux quand aucun agent n'est routé vers un modèle à opt-in. Un modèle sans
+    tarif est écarté ici : la réservation BILL-01 refusera l'appel, explicitement — on ne demande
+    pas un consentement sur un prix inconnu. Deux modèles à opt-in différents, ou une tâche hors
+    mesure (WBS) routée vers le modèle à opt-in : erreur de configuration, pas de montant deviné.
     """
     from app.services.credit_service import CreditService, UnknownModelError
-    from app.services.llm_router_service import LLMRequest, get_llm_router
+    from app.services.llm_router_service import get_llm_router
 
     router = router or get_llm_router()
-    fournisseur = router._select_provider(LLMRequest(
-        prompt="", agent_type=AGENT_CONSENTEMENT,
-        subscription_tier=(subscription_tier or "free")))
-    modele = router._get_model_id(fournisseur)
+    palier = (subscription_tier or "free")
     credits = CreditService(db)
-    try:
-        tarif = credits._resolve_pricing(modele)
-    except UnknownModelError:
-        return EstimationOpus(requis=False, modele=modele,
-                              raison="modèle sans tarif : l'appel sera refusé à la réservation")
-    if not tarif.requires_opt_in:
-        return EstimationOpus(requis=False, modele=modele, raison="modèle sans opt-in")
+    servis: Dict[str, Tuple[str, object]] = {}
+    for agent, agent_type in AGENTS_SDS.items():
+        fournisseur, modele = _modele_de(router, agent_type, palier)
+        try:
+            tarif = credits._resolve_pricing(modele)
+        except UnknownModelError:
+            continue
+        if tarif.requires_opt_in:
+            servis[agent] = (fournisseur, tarif)
+    if not servis:
+        return EstimationOpus(requis=False, raison="aucun agent du SDS servi par un modèle à opt-in")
+
+    fournisseurs = {f for f, _t in servis.values()}
+    if len(fournisseurs) > 1:
+        raise ConsentementOpusConfigError(
+            f"plusieurs modèles à opt-in routés pour le palier '{palier}' ({sorted(fournisseurs)}) : "
+            "un consentement porte sur un seul modèle")
+    fournisseur = fournisseurs.pop()
+    tarif = next(t for _f, t in servis.values())
+    for agent_type, tache in TACHES_HORS_MESURE:
+        _f, modele_tache = _modele_de(router, agent_type, palier, tache)
+        if modele_tache == tarif.model_name:
+            raise ConsentementOpusConfigError(
+                f"la tâche {agent_type}/{tache} (WBS) est routée vers {modele_tache}, à opt-in : les parts "
+                "mesurées l'excluent (WBS sur Sonnet par routage_par_tache) ; aucune mesure du WBS sur "
+                "ce modèle, montant non estimable")
 
     repli = fournisseur_repli(router, fournisseur)
     if not repli:
         raise ConsentementOpusConfigError(
             f"'{fournisseur}' exige un opt-in mais le profil '{router.profile}' ne "
             f"déclare aucun repli_sans_consentement pour lui (config/llm_routing.yaml)")
-    modele_repli = router._get_model_id(repli)
-    tarif_repli = credits._resolve_pricing(modele_repli)
+    tarif_repli = credits._resolve_pricing(router._get_model_id(repli))
 
-    max_tokens = router.get_max_tokens_for_agent(AGENT_CONSENTEMENT)
-    par_appel = credits_estimes_appel(tarif, max_tokens)
-    par_appel_repli = credits_estimes_appel(tarif_repli, max_tokens)
+    agents = list(servis)
+    parts = {a: _credits_mesures(tarif, JETONS_MESURES[a]) for a in agents}
+    agents_total = sum(parts.values())
     reserve = reserve_juge(router, tarif)
     return EstimationOpus(
         requis=True,
         modele=tarif.model_name,
         modele_repli=tarif_repli.model_name,
-        credits_par_appel=par_appel,
-        credits_repli_par_appel=par_appel_repli,
-        credits_marcus_estimes=par_appel * APPELS_MARCUS_MAX,
+        agents_opus=agents,
+        parts_agents=parts,
+        credits_agents_estimes=agents_total,
         credits_reserve_juge=reserve,
-        credits_estimes=par_appel * APPELS_MARCUS_MAX + reserve,
-        credits_repli_estimes=par_appel_repli * APPELS_MARCUS_MAX,
+        credits_estimes=agents_total + reserve,
+        credits_repli_estimes=sum(_credits_mesures(tarif_repli, JETONS_MESURES[a]) for a in agents),
     )
 
 

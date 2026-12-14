@@ -74,8 +74,8 @@ def test_l_estimation_proposee_inclut_la_reserve_du_juge(db_session, socle, clie
     tarif = db_session.get(ModelPricing, OPUS)
     assert est.requis and est.modele == OPUS
     assert est.credits_reserve_juge == _reserve(tarif) > 0
-    assert est.credits_marcus_estimes == est.credits_par_appel * consentement.APPELS_MARCUS_MAX
-    assert est.credits_estimes == est.credits_marcus_estimes + est.credits_reserve_juge
+    # 14/12/2026 (soir) : la part des agents est mesurée (test_packs_2_estimation_opus.py).
+    assert est.credits_estimes == est.credits_agents_estimes + est.credits_reserve_juge
     # La réserve couvre l'estimation que le routeur fera du juge sur un SDS de la taille de la 199.
     assert est.credits_reserve_juge >= _estimation_juge(db_session)
 
@@ -84,7 +84,7 @@ def test_controle_negatif_porte_coupee_aucune_reserve(db_session, socle, client,
     monkeypatch.setenv("DH_PORTE_QUALITE", "off")
     est = consentement.estimer(db_session, "pro", router=LLMRouterService(profile="cloud"))
     assert est.credits_reserve_juge == 0
-    assert est.credits_estimes == est.credits_par_appel * consentement.APPELS_MARCUS_MAX
+    assert est.credits_estimes == est.credits_agents_estimes > 0
 
 
 def test_controle_negatif_juge_sur_un_modele_sans_opt_in_aucune_reserve(

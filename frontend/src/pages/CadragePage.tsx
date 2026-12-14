@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { executions, projects } from '../services/api';
-import { readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
+import { agentsOpusText, readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 import LangToggle from '../components/layout/LangToggle';
 import { PRODUITS, contradictionsCadrage, preremplirCadrage, type Depart } from '../studio/logique/cadrage';
 import { Avatar, Bouton, NomAgent } from '../studio/ui';
@@ -32,7 +32,7 @@ function Source({ extrait }: { extrait: string | null }) {
 const champ = 'h-10 rounded-[10px] border border-[#2A2A2F] bg-[#0E0E10] text-bone px-3 text-[14px] outline-none focus:border-bone-4';
 
 export default function CadragePage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const navigate = useNavigate();
   const [brief, setBrief] = useState('');
   const [fichier, setFichier] = useState<string | null>(null);
@@ -251,12 +251,12 @@ export default function CadragePage() {
             <Avatar agent="pm" />
             <div className="flex flex-col gap-2.5 flex-1">
               <p className="m-0 leading-relaxed text-bone-2">{estimation?.requis
-                ? t('Last thing: the architecture is served by Opus for your plan. Here is what I expect.', 'Dernière chose : l’architecture est servie par Opus pour votre offre. Voici ce que je prévois.')
+                ? t('Last thing: part of the team is served by Opus for your plan. Here is what I expect.', 'Dernière chose : une partie de l’équipe est servie par Opus pour votre offre. Voici ce que je prévois.')
                 : t('The framing is recorded. I can start the team.', 'Le cadrage est enregistré. Je peux lancer l’équipe.')}</p>
               <div className="border border-[#2A2A2F] rounded-2xl bg-[#121214] p-4 flex flex-col gap-3">
                 {estimation?.requis && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{estimation.modele} · {t('at most', 'au plus')} {estimation.appels_max} {t('calls', 'appels')}</p><p className="m-0 mt-1 font-mono text-[16px] text-brass">≈ {nb(estimation.credits_estimes)}</p></div>
+                    <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{estimation.modele} · {agentsOpusText(estimation, lang)}</p><p className="m-0 mt-1 font-mono text-[16px] text-brass">≈ {nb(estimation.credits_estimes)}</p></div>
                     <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('All on', 'Tout en')} {estimation.modele_repli}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_repli_estimes)}</p></div>
                   </div>
                 )}

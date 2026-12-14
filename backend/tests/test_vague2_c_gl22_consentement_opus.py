@@ -327,9 +327,13 @@ def test_estimation_annonce_le_cout_en_credits(client, db_session, socle, pool):
     corps = r.json()
     assert corps["requis"] is True
     assert corps["modele"] == OPUS and corps["modele_repli"] == SONNET
-    assert corps["credits_par_appel"] == CREDITS_OPUS_PAR_APPEL
-    assert corps["credits_estimes"] == corps["appels_max"] * CREDITS_OPUS_PAR_APPEL
-    assert corps["credits_repli_estimes"] == corps["appels_max"] * CREDITS_SONNET_PAR_APPEL
+    # 14/12/2026 (soir) : estimation mesurée par agent servi par Opus (Pro : Marcus seul), plus la
+    # réserve du juge ; l'ancien « 7 appels × estimation d'un appel » est retiré
+    # (tests/test_packs_2_estimation_opus.py porte la formule).
+    assert corps["agents_opus"] == ["marcus"] and list(corps["parts_agents"]) == ["marcus"]
+    assert corps["credits_agents_estimes"] == corps["parts_agents"]["marcus"] > 0
+    assert corps["credits_estimes"] == corps["credits_agents_estimes"] + corps["credits_reserve_juge"]
+    assert 0 < corps["credits_repli_estimes"] < corps["credits_agents_estimes"]
 
 
 def test_lancement_pro_sans_decision_refuse_avant_creation(client, db_session, socle, pool):

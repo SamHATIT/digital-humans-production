@@ -1,0 +1,19 @@
+parts (crédits Opus, barème 032) : {'sophie': 110, 'olivia': 1076, 'emma': 2355, 'marcus': 3521} total 7062
+| Exé. | UC | Routage | Formule | Opus servi | Demande (servi + replié) | Écart formule − demande |
+| 182 | 32 | Team (4 agents) | 7062 | 1978 | 1837 | +5225 (+284%) |
+| 182 | 32 | Pro (Marcus) | 3521 | 1978 | 1175 | +2346 (+200%) |
+| 185 | 39 | Team (4 agents) | 7062 | 3341 | 2927 | +4135 (+141%) |
+| 185 | 39 | Pro (Marcus) | 3521 | 2225 | 1811 | +1710 (+94%) |
+| 196 | 57 | Team (4 agents) | 7062 | 2357 | 5056 | +2006 (+40%) |
+| 196 | 57 | Pro (Marcus) | 3521 | 1309 | 3675 | -154 (-4%) |
+| 198 | 95 | Team (4 agents) | 7062 | 4618 | 10242 | -3180 (-31%) |
+| 198 | 95 | Pro (Marcus) | 3521 | 640 | 5581 | -2060 (-37%) |
+| 199 | 76 | Team (4 agents) | 7062 | 6479 | 7074 | -12 (-0%) |
+| 199 | 76 | Pro (Marcus) | 3521 | 3523 | 3523 | -2 (-0%) |
+
+Proposition « consentement après Olivia » (UC connus) : Emma + Marcus par UC, demande mesurée
+182: UC=32 BR=20 brief=3659 | Emma+Marcus=1438 soit 44.9/UC | Team total=1837 soit 57.4/UC, 92/BR
+185: UC=39 BR=28 brief=3659 | Emma+Marcus=2401 soit 61.6/UC | Team total=2927 soit 75.1/UC, 105/BR
+196: UC=57 BR=28 brief=4547 | Emma+Marcus=4336 soit 76.1/UC | Team total=5056 soit 88.7/UC, 181/BR
+198: UC=95 BR=30 brief=4366 | Emma+Marcus=8846 soit 93.1/UC | Team total=10242 soit 107.8/UC, 341/BR
+199: UC=76 BR=31 brief=1888 | Emma+Marcus=5882 soit 77.4/UC | Team total=7074 soit 93.1/UC, 228/BR

@@ -18,16 +18,19 @@ import {
   readOpusConsentRequest,
 } from '../src/lib/opusConsent.ts';
 
+// 14/12/2026 (soir) : estimation mesurée par agent servi par Opus (forme v3 du serveur).
 const estimation = {
   requis: true,
-  modele: 'claude-opus-5',
-  modele_repli: 'claude-sonnet-5',
-  credits_par_appel: 960,
-  credits_repli_par_appel: 192,
-  appels_max: 7,
-  credits_estimes: 6720,
-  credits_repli_estimes: 1344,
-  texte_version: 'gl22-v1-20261024',
+  modele: 'claude-opus-5-5',
+  modele_repli: 'claude-sonnet-5-5',
+  agents_opus: ['marcus'],
+  parts_agents: { marcus: 3523 },
+  credits_agents_estimes: 3523,
+  credits_reserve_juge: 0,
+  credits_estimes: 3523,
+  credits_repli_estimes: 1762,
+  execution_de_reference: 199,
+  texte_version: 'gl22-v3-20261214',
   raison: '',
 };
 
@@ -56,7 +59,7 @@ test('accepter envoie le montant affiché, refuser n’en envoie aucun ; les deu
     project_id: 4,
     selected_agents: ['pm', 'architect'],
     consentement_opus: 'accepte',
-    credits_opus_acceptes: 6720,
+    credits_opus_acceptes: 3523,
     texte_version_opus: OPUS_CONSENT_TEXT_VERSION,
   });
   assert.deepEqual(buildStartBody(4, ['pm'], { decision: 'refuse', estimation }), {
@@ -70,12 +73,12 @@ test('accepter envoie le montant affiché, refuser n’en envoie aucun ; les deu
 
 test('le texte de l’écran dit le coût, le modèle de repli et la portée, en FR et en EN', () => {
   const fr = opusConsentText(estimation, 'fr');
-  assert.match(fr.body, /6\s?720 crédits/);
+  assert.match(fr.body, /3\s?523 crédits/);
   assert.match(fr.body, /cette exécution/);
   assert.match(fr.refuse, /Sonnet/);
-  assert.match(fr.refuseNote, /1\s?344 crédits/);
+  assert.match(fr.refuseNote, /1\s?762 crédits/);
   const en = opusConsentText(estimation, 'en');
-  assert.match(en.body, /6,720 credits/);
+  assert.match(en.body, /3,523 credits/);
   assert.match(en.body, /this run/);
   assert.match(en.refuse, /Sonnet/);
   // Reprise R3 : la version envoyée avec la décision (test précédent) est
@@ -110,11 +113,10 @@ test('reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la rép
 // Barème aligné (14/12/2026), décision de Sam : la part du juge de qualité est réservée dans le
 // montant Opus proposé. L'écran le dit ; sans réserve (porte coupée), le texte reste celui d'avant.
 test('le texte dit la réserve du juge de qualité comprise dans le montant', () => {
-  const avecJuge = { ...estimation, credits_estimes: 4008, credits_par_appel: 384,
-    credits_marcus_estimes: 2688, credits_reserve_juge: 1320 };
+  const avecJuge = { ...estimation, credits_estimes: 4843, credits_reserve_juge: 1320 };
   const fr = opusConsentText(avecJuge, 'fr');
   assert.match(fr.body, /dont 1\s320 crédits réservés à la relecture du SDS par le juge de qualité/);
-  assert.match(fr.accept, /4\s008 crédits au plus/);
+  assert.match(fr.accept, /4\s843 crédits au plus/);
   assert.match(opusConsentText(avecJuge, 'en').body, /including 1,320 credits reserved for the quality judge/);
 });
 
@@ -123,6 +125,33 @@ test('contrôle négatif : sans réserve, aucune mention du juge', () => {
   assert.doesNotMatch(opusConsentText(estimation, 'en').body, /judge/);
 });
 
-test('la version du texte a changé avec lui (v2 du 14/12)', () => {
-  assert.equal(OPUS_CONSENT_TEXT_VERSION, 'gl22-v2-20261214');
+test('la version du texte a changé avec lui (v3 du 14/12, soir)', () => {
+  assert.equal(OPUS_CONSENT_TEXT_VERSION, 'gl22-v3-20261214');
+});
+
+// Estimation mesurée (décision de Sam du 14/12, 18 h 19) : l'écran nomme les agents servis par
+// Opus et la part de chacun ; il n'annonce plus « 7 appels de Marcus ».
+const team = { ...estimation, agents_opus: ['sophie', 'olivia', 'emma', 'marcus'],
+  parts_agents: { sophie: 110, olivia: 1082, emma: 2359, marcus: 3523 },
+  credits_agents_estimes: 7074, credits_reserve_juge: 1322, credits_estimes: 8396, credits_repli_estimes: 3539 };
+
+test('Team : les quatre agents servis par Opus sont nommés, avec leur part', () => {
+  const fr = opusConsentText(team, 'fr');
+  assert.match(fr.title, /Opus/);
+  assert.match(fr.body, /Sophie, Olivia, Emma et Marcus/);
+  assert.match(fr.body, /Emma 2\s359/);
+  assert.match(fr.body, /8\s396 crédits au plus/);
+  assert.match(fr.body, /mesur/);
+  assert.match(fr.refuse, /Sonnet/);
+  const en = opusConsentText(team, 'en');
+  assert.match(en.body, /Sophie, Olivia, Emma and Marcus/);
+  assert.match(en.body, /Emma 2,359/);
+});
+
+test('contrôle négatif : Pro, seul Marcus est nommé ; plus de nombre d’appels', () => {
+  const fr = opusConsentText(estimation, 'fr');
+  assert.match(fr.body, /Marcus/);
+  assert.doesNotMatch(fr.body, /Sophie|Olivia|Emma/);
+  assert.doesNotMatch(fr.body, /appels au plus|undefined|NaN/);
+  assert.doesNotMatch(opusConsentText(team, 'en').body, /calls|undefined|NaN/);
 });

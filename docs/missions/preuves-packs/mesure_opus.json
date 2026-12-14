@@ -1,0 +1,543 @@
+{
+ "182": {
+  "contexte": {
+   "palier_compte_aujourdhui": "pro",
+   "caracteres_brief": 3659,
+   "br": 20,
+   "uc": 32,
+   "charges_opus_non_rapprochees": 0
+  },
+  "opus_total": 1978,
+  "par_agent": {
+   "marcus": {
+    "appels": 5,
+    "credits": 1978,
+    "entree": 217260,
+    "sortie": 154117,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "as_is": 1,
+     "design": 2,
+     "gap": 1,
+     "wbs": 1
+    }
+   }
+  },
+  "demande_par_agent": {
+   "emma": {
+    "appels": 2,
+    "credits": 263,
+    "dont_repli": 2,
+    "entree": 19569,
+    "sortie": 22333,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 1
+    }
+   },
+   "marcus": {
+    "appels": 4,
+    "credits": 1175,
+    "dont_repli": 0,
+    "entree": 135906,
+    "sortie": 90117,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "as_is": 1,
+     "design": 2,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 10,
+    "credits": 323,
+    "dont_repli": 10,
+    "entree": 14358,
+    "sortie": 28834,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 10
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 76,
+    "dont_repli": 1,
+    "entree": 2909,
+    "sortie": 7014,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  }
+ },
+ "185": {
+  "contexte": {
+   "palier_compte_aujourdhui": "pro",
+   "caracteres_brief": 3659,
+   "br": 28,
+   "uc": 39,
+   "charges_opus_non_rapprochees": 0
+  },
+  "opus_total": 3341,
+  "par_agent": {
+   "emma": {
+    "appels": 3,
+    "credits": 590,
+    "entree": 26618,
+    "sortie": 53494,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 2
+    }
+   },
+   "marcus": {
+    "appels": 6,
+    "credits": 2225,
+    "entree": 182246,
+    "sortie": 185686,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "as_is": 1,
+     "design": 2,
+     "patch": 1,
+     "gap": 1,
+     "wbs": 1
+    }
+   },
+   "olivia": {
+    "appels": 14,
+    "credits": 414,
+    "entree": 19953,
+    "sortie": 36833,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 14
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 112,
+    "entree": 2909,
+    "sortie": 10524,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  },
+  "demande_par_agent": {
+   "emma": {
+    "appels": 3,
+    "credits": 590,
+    "dont_repli": 0,
+    "entree": 26618,
+    "sortie": 53494,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 2
+    }
+   },
+   "marcus": {
+    "appels": 7,
+    "credits": 1811,
+    "dont_repli": 2,
+    "entree": 153754,
+    "sortie": 149988,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "as_is": 1,
+     "design": 2,
+     "patch": 3,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 14,
+    "credits": 414,
+    "dont_repli": 0,
+    "entree": 19953,
+    "sortie": 36833,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 14
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 112,
+    "dont_repli": 0,
+    "entree": 2909,
+    "sortie": 10524,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  }
+ },
+ "196": {
+  "contexte": {
+   "palier_compte_aujourdhui": "team",
+   "caracteres_brief": 4547,
+   "br": 28,
+   "uc": 57,
+   "charges_opus_non_rapprochees": 0
+  },
+  "opus_total": 2357,
+  "par_agent": {
+   "emma": {
+    "appels": 1,
+    "credits": 328,
+    "entree": 33062,
+    "sortie": 26111,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1
+    }
+   },
+   "marcus": {
+    "appels": 2,
+    "credits": 1309,
+    "entree": 71377,
+    "sortie": 116570,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 2
+    }
+   },
+   "olivia": {
+    "appels": 14,
+    "credits": 598,
+    "entree": 20462,
+    "sortie": 55195,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 14
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 122,
+    "entree": 3146,
+    "sortie": 11479,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  },
+  "demande_par_agent": {
+   "emma": {
+    "appels": 3,
+    "credits": 661,
+    "dont_repli": 2,
+    "entree": 38478,
+    "sortie": 58222,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 2
+    }
+   },
+   "marcus": {
+    "appels": 7,
+    "credits": 3675,
+    "dont_repli": 5,
+    "entree": 336462,
+    "sortie": 299797,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 2,
+     "patch": 4,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 14,
+    "credits": 598,
+    "dont_repli": 0,
+    "entree": 20462,
+    "sortie": 55195,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 14
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 122,
+    "dont_repli": 0,
+    "entree": 3146,
+    "sortie": 11479,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  }
+ },
+ "198": {
+  "contexte": {
+   "palier_compte_aujourdhui": "team",
+   "caracteres_brief": 4366,
+   "br": 30,
+   "uc": 95,
+   "charges_opus_non_rapprochees": 0
+  },
+  "opus_total": 4618,
+  "par_agent": {
+   "emma": {
+    "appels": 6,
+    "credits": 2582,
+    "entree": 405860,
+    "sortie": 176769,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 2,
+     "sds_uc_batch_1": 1,
+     "sds_uc_batch_2": 1,
+     "sds_uc_batch_5": 1
+    }
+   },
+   "marcus": {
+    "appels": 2,
+    "credits": 640,
+    "entree": 137025,
+    "sortie": 36589,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 1,
+     "answer_question": 1
+    }
+   },
+   "olivia": {
+    "appels": 15,
+    "credits": 1269,
+    "entree": 31250,
+    "sortie": 119704,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 15
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 127,
+    "entree": 3019,
+    "sortie": 12053,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  },
+  "demande_par_agent": {
+   "emma": {
+    "appels": 8,
+    "credits": 3265,
+    "dont_repli": 2,
+    "entree": 459384,
+    "sortie": 234282,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 2,
+     "sds_uc_batch_1": 1,
+     "sds_uc_batch_2": 1,
+     "sds_uc_batch_3": 1,
+     "sds_uc_batch_4": 1,
+     "sds_uc_batch_5": 1
+    }
+   },
+   "marcus": {
+    "appels": 11,
+    "credits": 5581,
+    "dont_repli": 9,
+    "entree": 651922,
+    "sortie": 427215,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 3,
+     "answer_question": 1,
+     "patch": 6,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 15,
+    "credits": 1269,
+    "dont_repli": 0,
+    "entree": 31250,
+    "sortie": 119704,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 15
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 127,
+    "dont_repli": 0,
+    "entree": 3019,
+    "sortie": 12053,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  }
+ },
+ "199": {
+  "contexte": {
+   "palier_compte_aujourdhui": "team",
+   "caracteres_brief": 1888,
+   "br": 31,
+   "uc": 76,
+   "charges_opus_non_rapprochees": 0
+  },
+  "opus_total": 6479,
+  "par_agent": {
+   "emma": {
+    "appels": 4,
+    "credits": 1764,
+    "entree": 242550,
+    "sortie": 127399,
+    "lus": 833,
+    "ecrits": 833,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 1,
+     "sds_uc_batch_1": 1,
+     "sds_uc_batch_2": 1
+    }
+   },
+   "marcus": {
+    "appels": 4,
+    "credits": 3523,
+    "entree": 469397,
+    "sortie": 258129,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 2,
+     "answer_question": 1,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 16,
+    "credits": 1082,
+    "entree": 32704,
+    "sortie": 100988,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 16
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 110,
+    "entree": 2134,
+    "sortie": 10552,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  },
+  "demande_par_agent": {
+   "emma": {
+    "appels": 6,
+    "credits": 2359,
+    "dont_repli": 2,
+    "entree": 291561,
+    "sortie": 176542,
+    "lus": 833,
+    "ecrits": 2499,
+    "modes": {
+     "analyze": 1,
+     "fix_instructions": 1,
+     "sds_uc_batch_1": 1,
+     "sds_uc_batch_2": 1,
+     "sds_uc_batch_3": 1,
+     "sds_uc_batch_4": 1
+    }
+   },
+   "marcus": {
+    "appels": 4,
+    "credits": 3523,
+    "dont_repli": 0,
+    "entree": 469397,
+    "sortie": 258129,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "design": 2,
+     "answer_question": 1,
+     "gap": 1
+    }
+   },
+   "olivia": {
+    "appels": 16,
+    "credits": 1082,
+    "dont_repli": 0,
+    "entree": 32704,
+    "sortie": 100988,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "generate_uc": 16
+    }
+   },
+   "sophie": {
+    "appels": 1,
+    "credits": 110,
+    "dont_repli": 0,
+    "entree": 2134,
+    "sortie": 10552,
+    "lus": 0,
+    "ecrits": 0,
+    "modes": {
+     "extract_br": 1
+    }
+   }
+  }
+ }
+}

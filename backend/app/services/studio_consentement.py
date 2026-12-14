@@ -10,8 +10,11 @@ Alerte : vraie quand le prochain appel Opus ne tiendrait plus dans le plafond
 routeur basculerait sur Sonnet — ou dès 80 % du plafond consommé. Fausse après
 une bascule choisie par le client, ou sans consentement accepté.
 
-Crédits d'un appel : ceux que l'écran de lancement a présentés, divisés par le
-nombre d'appels qu'il annonçait (``APPELS_MARCUS_MAX``). Supplément proposé :
+Crédits d'un appel : ceux que l'écran de lancement a présentés (hors réserve du juge), divisés
+par ``PARTS_PAR_APPEL`` (7 : le nombre d'appels de Marcus que l'écran annonçait jusqu'au 14/12).
+Depuis le 14/12 (soir), le montant présenté est mesuré par agent et l'écran n'annonce plus de
+nombre d'appels ; la carte garde cette heuristique (1/7 du montant hors juge) pour ne pas changer
+son comportement hors de la mission — ouvert, rapport packs-estimation §3. Supplément proposé :
 deux appels (``APPELS_SUPPLEMENT``) — une révision d'architecture en patch en
 fait souvent plus d'un (exécution 196 : quatre patchs). Décision prise seule,
 notée au rapport.
@@ -41,10 +44,12 @@ from app.models.credit import (
     TRANSACTION_TYPE_RESERVATION,
     CreditTransaction,
 )
-from app.services.consentement_opus_service import AGENT_JUGE, APPELS_MARCUS_MAX
+from app.services.consentement_opus_service import AGENT_JUGE
 from app.services.llm_router_service import famille_modele
 
 SEUIL_ALERTE = 0.8
+#: Heuristique de la carte (voir l'en-tête) : crédits d'un appel = montant présenté hors juge / 7.
+PARTS_PAR_APPEL = 7
 APPELS_SUPPLEMENT = 2
 TEXTE_VERSION_CARTE = "uis-s7-v1-20261205"
 
@@ -132,7 +137,7 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     retenu_juge = max(reserve, juge)
     plafond_autres = max(0, plafond - retenu_juge)
     consommes_autres = consommes - juge
-    par_appel = ((int(c.credits_presentes) - reserve) // APPELS_MARCUS_MAX) if APPELS_MARCUS_MAX else 0
+    par_appel = (int(c.credits_presentes) - reserve) // PARTS_PAR_APPEL
     ratio = (consommes_autres / plafond_autres) if plafond_autres else None
     alerte = bool(accepte and not bascule and plafond_autres and (
         consommes_autres + par_appel > plafond_autres or (ratio is not None and ratio >= SEUIL_ALERTE)))
