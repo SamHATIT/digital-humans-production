@@ -1,10 +1,15 @@
 """
 Credit ledger models — Phase 3.1 of MASTER_PLAN_V4.
 
-1 credit = 1 000 input tokens of Claude Sonnet equivalent.
-- Haiku   : 0.3x input / 1.5x output
-- Sonnet  : 1.0x input / 5.0x output
-- Opus    : 5.0x input / 25.0x output
+Barème (décision de Sam du 14/12/2026, migration 032) : **1 crédit = 0,002 $ de coût
+Anthropic, quel que soit le modèle** ; cache et réflexion comptés comme Anthropic les facture
+(réflexion = sortie). Pour 1 000 jetons :
+- Sonnet 5.5 : 1 entrée / 5 sortie / 0,05 lecture du cache / 1,25 écriture 5 min / 2 écriture 1 h
+- Opus 5.5   : 2 / 10 / 0,1 / 2,5 / 4
+- Modèles locaux du Spark : 0,2 / 1, sans cache (exception déclarée)
+Haiku et les anciens modèles sont désactivés (``is_active = false``).
+(Avant le 14/12 : 1 crédit = 1 000 jetons d'entrée Sonnet ; Opus à 5 / 25, soit 2,5 fois plus
+cher par dollar que Sonnet.) Garde : ``tests/test_bareme_1_tarifs.py``.
 
 Tables :
     credit_balances     — current balance per user (1 row / user)
@@ -103,6 +108,14 @@ class CreditTransaction(Base):
     # cache n'etait mesurable nulle part.
     cache_read_tokens = Column(Integer)
     cache_creation_tokens = Column(Integer)
+    # Migration 033 (14/12/2026) : l'écriture du cache se paie × 1,25 à 5 min et × 2 à 1 h ;
+    # une seule colonne ne permettait ni de débiter juste ni de recalculer. Somme des deux =
+    # ``cache_creation_tokens``. NULL sur les lignes d'avant (répartition inconnue).
+    cache_creation_5m_tokens = Column(Integer)
+    cache_creation_1h_tokens = Column(Integer)
+    # Migration 033 : agent de l'appel (``LLMRequest.agent_type``). Sert à la réserve du juge de
+    # qualité dans le montant Opus consenti (le juge consomme sur sa réserve, les autres non).
+    agent_type = Column(String(50))
     credits_consumed = Column(Integer, nullable=False)
     execution_id = Column(
         Integer,
@@ -133,6 +146,13 @@ class ModelPricing(Base):
     model_name = Column(String(50), primary_key=True)
     credits_per_1k_input = Column(Numeric(10, 3), nullable=False)
     credits_per_1k_output = Column(Numeric(10, 3), nullable=False)
+    # Migration 032 (14/12/2026) : tarif du cache par modèle. NULL = le modèle n'a pas de cache
+    # (modèles locaux) : des jetons de cache sur ce modèle sont refusés au débit.
+    credits_per_1k_cache_read = Column(Numeric(10, 3), nullable=True)
+    credits_per_1k_cache_write_5m = Column(Numeric(10, 3), nullable=True)
+    credits_per_1k_cache_write_1h = Column(Numeric(10, 3), nullable=True)
+    # Migration 032 : marque des lignes qu'une migration a désactivées (retour arrière ciblé).
+    desactive_par = Column(String(50), nullable=True)
     allowed_tiers = Column(String(255), nullable=False)  # CSV: "free,pro,team"
     requires_opt_in = Column(
         Boolean, nullable=False, default=False, server_default="false"

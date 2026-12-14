@@ -146,43 +146,70 @@ def _normalize_model_name(model: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-#: 15/11/2026 — decision Sam : les jetons du cache sont factures au client
-#: comme le reste, au meme ratio que le cout fournisseur (prix d'entree x1,25
-#: a l'ecriture, x0,10 a la lecture). Ils sont hors de `tokens_in`.
-CREDITS_CACHE_ECRITURE_X = Decimal("1.25")
-CREDITS_CACHE_LECTURE_X = Decimal("0.10")
+class CacheTarifError(CreditError):
+    """Jetons de cache à débiter sans tarif de cache pour ce modèle, ou écriture du cache dont la
+    répartition 5 min / 1 h n'est pas donnée. Refusé plutôt que deviné (règle 6)."""
+
+
+def _tarif(valeur) -> Decimal:
+    # str() garde la précision quand SQLAlchemy rend un NUMERIC en float.
+    return Decimal(str(valeur or 0))
 
 
 def _credits_for_tokens(
     pricing: ModelPricing, tokens_in: int, tokens_out: int,
     cache_read: int = 0, cache_creation: int = 0,
+    cache_creation_1h: Optional[int] = None,
 ) -> int:
     """
-    Crédits entiers consommés pour un couple (entrée, sortie).
+    Crédits entiers consommés pour un appel.
+
+    Barème du 14/12/2026 (migration 032) : chaque sorte de jeton a son tarif dans
+    ``model_pricing`` — entrée, sortie, lecture du cache, écriture du cache 5 min et 1 h. La
+    réflexion est comptée dans la sortie (``usage.output_tokens`` d'Anthropic l'inclut, comme
+    ``completion_tokens`` des serveurs locaux). ``cache_creation`` est le total écrit ;
+    ``cache_creation_1h`` sa part à 1 h (le reste est à 5 min). Avant le 14/12 : multiplicateurs
+    uniques du prix d'entrée (× 1,25 à l'écriture quelle que soit la durée, × 0,10 à la lecture,
+    alors qu'Anthropic facture × 0,05 sur les modèles 5.5).
+
+    Refus explicites (``CacheTarifError``) : jetons de cache sur un modèle sans tarif de cache,
+    écriture du cache sans répartition 5 min / 1 h (``cache_creation_1h`` absent).
 
     Decimal pour éviter la dérive flottante, **arrondi au plafond supérieur
     par appel** (BILL-08), minimum 1 crédit dès que le coût brut est positif.
-
-    L'arrondi était ``ROUND_HALF_UP`` : 1,2 crédit brut devenait 1. L'engagement
-    publié (migration 015, FAQ crédits du site) est l'arrondi supérieur par
-    appel, et le minimum de 1 ne le tenait que sous 0,5. Un compte rond ne
-    monte pas d'un cran (1,0 reste 1) ; le moindre dépassement monte (1,001 → 2).
-
     Unité publiée : 1 crédit, par appel.
     """
-    # Use str() to keep Decimal precision when SQLAlchemy returns NUMERIC as float (SQLite).
-    entree_equivalente = (
-        Decimal(int(tokens_in or 0))
-        + Decimal(int(cache_creation or 0)) * CREDITS_CACHE_ECRITURE_X
-        + Decimal(int(cache_read or 0)) * CREDITS_CACHE_LECTURE_X
-    )
-    in_credits = (entree_equivalente / Decimal(1000)) * Decimal(
-        str(pricing.credits_per_1k_input or 0)
-    )
-    out_credits = (Decimal(int(tokens_out or 0)) / Decimal(1000)) * Decimal(
-        str(pricing.credits_per_1k_output or 0)
-    )
-    raw = in_credits + out_credits
+    lus = int(cache_read or 0)
+    ecrits = int(cache_creation or 0)
+    raw = (Decimal(int(tokens_in or 0)) * _tarif(pricing.credits_per_1k_input)
+           + Decimal(int(tokens_out or 0)) * _tarif(pricing.credits_per_1k_output))
+    if lus or ecrits:
+        nom = getattr(pricing, "model_name", "?")
+        tarif_lu = getattr(pricing, "credits_per_1k_cache_read", None)
+        tarif_5m = getattr(pricing, "credits_per_1k_cache_write_5m", None)
+        tarif_1h = getattr(pricing, "credits_per_1k_cache_write_1h", None)
+        if lus:
+            if tarif_lu is None:
+                raise CacheTarifError(
+                    f"{lus} jetons lus en cache sur '{nom}', qui n'a pas de tarif de lecture du cache "
+                    "dans model_pricing : débit refusé plutôt que deviné")
+            raw += Decimal(lus) * _tarif(tarif_lu)
+        if ecrits:
+            if cache_creation_1h is None:
+                raise CacheTarifError(
+                    f"{ecrits} jetons écrits en cache sur '{nom}' sans répartition 5 min / 1 h : "
+                    "les deux durées n'ont pas le même prix, débit refusé plutôt que deviné")
+            ecrits_1h = int(cache_creation_1h)
+            if not 0 <= ecrits_1h <= ecrits:
+                raise CacheTarifError(
+                    f"répartition du cache incohérente sur '{nom}' : {ecrits_1h} jetons à 1 h "
+                    f"pour {ecrits} écrits")
+            if tarif_5m is None or tarif_1h is None:
+                raise CacheTarifError(
+                    f"{ecrits} jetons écrits en cache sur '{nom}', qui n'a pas de tarif d'écriture du "
+                    "cache dans model_pricing : débit refusé plutôt que deviné")
+            raw += Decimal(ecrits - ecrits_1h) * _tarif(tarif_5m) + Decimal(ecrits_1h) * _tarif(tarif_1h)
+    raw = raw / Decimal(1000)
     if raw <= 0:
         return 0
     rounded = int(raw.to_integral_value(rounding=ROUND_CEILING))
@@ -351,6 +378,7 @@ class CreditService:
         project_id: Optional[int] = None,
         note: Optional[str] = None,
         opt_in: bool = False,
+        agent_type: Optional[str] = None,
     ) -> CreditTransaction:
         """
         Retient, sous verrou, l'estimation d'un appel (``max_tokens`` en
@@ -380,6 +408,7 @@ class CreditService:
                 credits_consumed=estimate,
                 execution_id=execution_id,
                 project_id=project_id,
+                agent_type=(agent_type or None) and str(agent_type)[:50],
                 note=note or f"réservation : max_tokens={int(max_tokens)}",
             )
             self.db.add(tx)
@@ -407,6 +436,7 @@ class CreditService:
         model: Optional[str] = None,
         cache_read_tokens: int = 0,
         cache_creation_tokens: int = 0,
+        cache_creation_1h_tokens: Optional[int] = None,
     ) -> CreditTransaction:
         """
         Règle une réservation au coût mesuré : la ligne devient ``charge``
@@ -421,7 +451,8 @@ class CreditService:
             tx = self._lock_reservation(reservation_id)
             pricing = self._resolve_pricing(model or tx.model_used)
             actual = _credits_for_tokens(pricing, tokens_in, tokens_out,
-                                         cache_read=cache_read_tokens, cache_creation=cache_creation_tokens)
+                                         cache_read=cache_read_tokens, cache_creation=cache_creation_tokens,
+                                         cache_creation_1h=cache_creation_1h_tokens)
             balance = self._lock_balance(tx.user_id)
             delta = actual - (tx.credits_consumed or 0)
             balance.used_credits = (balance.used_credits or 0) + delta
@@ -431,6 +462,11 @@ class CreditService:
             tx.tokens_output = tokens_out
             tx.cache_read_tokens = cache_read_tokens or 0
             tx.cache_creation_tokens = cache_creation_tokens or 0
+            # 14/12/2026 : les deux durées sont enregistrées (prix différents). Sans écriture,
+            # 0 / 0 ; avec écriture, `_credits_for_tokens` a déjà exigé la répartition.
+            ecrit_1h = int(cache_creation_1h_tokens or 0)
+            tx.cache_creation_1h_tokens = ecrit_1h
+            tx.cache_creation_5m_tokens = int(cache_creation_tokens or 0) - ecrit_1h
             tx.model_used = pricing.model_name
             tx.note = f"{tx.note or ''} ; réglée : {actual} crédits mesurés".strip(" ;")
             self.db.commit()

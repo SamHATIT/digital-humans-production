@@ -185,7 +185,11 @@ class LLMResponse:
     stop_reason: Optional[str] = None
     continuations: int = 0
     cache_read_input_tokens: int = 0                # Phase 3.5 : tokens cache HIT (90% off)
-    cache_creation_input_tokens: int = 0           # Phase 3.5 : tokens cache WRITE (+25%, first call)
+    cache_creation_input_tokens: int = 0           # Phase 3.5 : tokens cache WRITE (total 5 min + 1 h)
+    # 14/12/2026 (barème aligné) : part de l'écriture à 1 h (× 2 au lieu de × 1,25). Toujours
+    # renseignée par `_call_anthropic` (détail d'Anthropic, ou durée de vie de l'appel à défaut) ;
+    # None ailleurs, où il n'y a pas de cache. Transmise au débit des crédits.
+    cache_creation_1h_input_tokens: Optional[int] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
     avis_repli: Optional[str] = None                # GL-22 : repli annonce (modele a opt-in non consenti)
 
@@ -1414,8 +1418,11 @@ class LLMRouterService:
             cache_create = getattr(final.usage, "cache_creation_input_tokens", 0) or 0
             _detail = getattr(final.usage, "cache_creation", None)
             _ecrit_1h = getattr(_detail, "ephemeral_1h_input_tokens", None) if _detail is not None else None
-            # Détail absent (ou non entier) : None, le coût suit alors la durée de vie configurée.
-            cache_create_1h = _ecrit_1h if isinstance(_ecrit_1h, int) else None
+            # Détail absent (ou non entier) : toute l'écriture prend la durée de vie de l'appel (`ttl`),
+            # comme le coût le faisait déjà. 14/12/2026 : la part à 1 h est toujours déterminée ici,
+            # pour que le débit des crédits (qui refuse une écriture sans répartition) la reçoive.
+            cache_create_1h = (_ecrit_1h if isinstance(_ecrit_1h, int)
+                               else (cache_create if ttl == "1h" else 0))
             if cache_read or cache_create:
                 logger.info("[LLMRouter] cache Anthropic : lu %d, ecrit %d (dont 1 h : %s) — %s",
                             cache_read, cache_create, cache_create_1h, request.agent_type)
@@ -1443,6 +1450,7 @@ class LLMRouterService:
                 continuations=continuations,
                 cache_read_input_tokens=cache_read,
                 cache_creation_input_tokens=cache_create,
+                cache_creation_1h_input_tokens=cache_create_1h,
                 metadata={"appels_outils": appels_outils} if request.outils else {},
             )
         except Exception as e:
@@ -1830,6 +1838,7 @@ class LLMRouterService:
                 execution_id=request.execution_id,
                 project_id=request.project_id,
                 opt_in=opt_in,
+                agent_type=request.agent_type,
             )
         finally:
             db.close()
@@ -1859,6 +1868,7 @@ class LLMRouterService:
                 model=response.model_id or None,
                 cache_read_tokens=getattr(response, "cache_read_input_tokens", 0) or 0,
                 cache_creation_tokens=getattr(response, "cache_creation_input_tokens", 0) or 0,
+                cache_creation_1h_tokens=getattr(response, "cache_creation_1h_input_tokens", None),
             )
         except Exception as exc:  # noqa: BLE001
             logger.critical(
