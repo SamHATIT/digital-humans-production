@@ -5,6 +5,34 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-14 — Correctifs du SDS après le test Arvelle (exécution 199)
+
+Branche `correctifs/sds-arvelle-20261214` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_CORRECTIFS_SDS_ARVELLE.md` ; rapport : `docs/missions/RAPPORT_CORRECTIFS_SDS_ARVELLE.md` ;
+preuves hors ligne : `docs/missions/preuves-correctifs-arvelle/`.
+
+- **1 — juge par le routeur** : plus d'`httpx.post` direct ; journalisé (`llm_interactions`, `juge_qualite`), débité,
+  coût de la grille (Opus 5.5 à 4 $ / 20 $), compté dans le montant Opus accepté. Sur la 199, il aurait atteint le
+  plafond → repli Sonnet annoncé : **décision de Sam** (rapport, point 1). Le routeur accepte les outils (Anthropic seul).
+- **2 — couverture** : sections intégrations / modèles de prompt / agents lues, mentions typées dans le texte,
+  préfixes de convention, renommage dérivé d'une fusion, statut « remplace » vérifié. 199 hors ligne : 86,4 % → 91,0 %,
+  36 → 21 manques.
+- **3 — annexe A retirée** (noms d'avant l'architecture, hors des tables AD) : 4 appels de moins par exécution.
+- **4 — périmètre du gap** : tous les UC et une ligne « Scope: N use cases, M business requirements » ; chemin de
+  reprise avec digest et exigences. 199 : 76 UC / 31 BR dans le prompt.
+- **5 — WBS** : lots Apex avant les flows ; événements de plateforme avec le modèle de données.
+- **6 — section 1.2** : les besoins en lignes sous « Besoins : » sont restitués (199 : 3 → 11 lignes).
+- **7 — UC du dernier lot de BR** : `parent_br` complété (lot d'une exigence, ou identifiant cohérent) ; 3.1 : 71 → 76 UC.
+- **9 — assemblage** : 7.4 et 10.4 sans colonnes vides, statut « EN RELECTURE » en phase 5, identifiants Mermaid
+  assainis (12.1, 12.3, 9.8).
+- **8 — non implémenté** : diagnostic et proposition pour Sam (Elena ne voit ni les tables AD ni le détail des flows).
+- Preuve : 33 tests rouges sur la base `d6044b5` (7 contrôles négatifs verts), 42 verts après ; suite complète
+  `4 failed, 2162 passed` (référence mesurée) → `5 failed, 2198 passed` (4 échecs connus identiques + 1 test de
+  concurrence instable, 5/5 vert seul). Références à l'octet du WBS recapturées après preuve ; 5 tests de la section 3
+  retirés (chemin supprimé). Aucun appel Anthropic ni Spark, aucune exécution lancée.
+
+---
+
 ## 2026-12-11 — Deux correctifs avant le test de bout en bout (section 3 d'Emma, prix des lectures de cache)
 
 Branche `perf/parallele-sds-20261209` (non fusionnée). Fiche : `docs/missions/MISSION_CORRECTIFS_AVANT_TEST_1112.md` ;
