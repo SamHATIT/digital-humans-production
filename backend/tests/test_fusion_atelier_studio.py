@@ -59,7 +59,11 @@ def test_une_seule_tete_alembic():
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["031_fusion_atelier_studio"]
+    # 14/12/2026 (barème des crédits, migrations 032-034) : la tête n'est plus 031. Ce qui compte
+    # est qu'il n'y en ait qu'une et que la fusion 031 soit dans sa lignée.
+    tetes = script.get_heads()
+    assert len(tetes) == 1, tetes
+    assert "031_fusion_atelier_studio" in {r.revision for r in script.iterate_revisions(tetes[0], "base")}
     fusion = script.get_revision("031_fusion_atelier_studio")
     assert set(fusion.down_revision) == {"030s_studio_complement_opus", "030_executionstatus_portes"}
     assert script.get_revision("030_executionstatus_portes").down_revision == "029_pricing_inkling"
