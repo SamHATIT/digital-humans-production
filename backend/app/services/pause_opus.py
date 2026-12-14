@@ -232,7 +232,10 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
                         f"et la marge ({_minutes(r.marge_job_s)})")
 
             etat = lire_consommation(db, execution_id)
-            manque = max(0, etat["consommes"] + estimation_appel - etat["plafond"])
+            # 14/12/2026 : l'appel en pause n'est pas le juge (hors agent, pas de pause) : il tient
+            # dans la part des autres appels, réserve du juge exclue (verifier_pour_appel).
+            manque = max(0, etat.get("consommes_autres", etat["consommes"]) + estimation_appel
+                         - etat.get("plafond_autres", etat["plafond"]))
             ident = uuid.uuid4().hex[:12]
             debut = _maintenant()
             besoin = {"agent": agent, "modele": modele, "estimation_appel": estimation_appel,

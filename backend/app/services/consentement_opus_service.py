@@ -27,6 +27,13 @@ validité ne sont fixés nulle part — à confirmer par Sam) :
     ``model_pricing``) — la même estimation que la réservation BILL-01,
     donc une borne haute, pas une moyenne.
 
+Réserve du juge de qualité (décision de Sam du 14/12/2026, 14 h 19) : la part du juge (porte de
+qualité, ``porte_qualite_sds``) est **réservée dans le montant Opus proposé** au client, pour qu'il
+juge toujours avec Opus sans faire tomber les autres appels au plafond. :func:`estimer` l'ajoute
+au montant ; :func:`verifier_pour_appel` la retire du plafond des autres appels Opus ; le juge
+consomme sur elle (et sur ce que les autres ont laissé). Si elle ne suffit pas, le repli Sonnet
+reste annoncé, comme pour tout appel.
+
 Un repli est **annoncé** : marque ``degraded`` sur l'exécution (motif
 ``opus_repli_sonnet``, rendue par l'API de progression), avertissement au
 journal, et ``avis_repli`` sur la réponse du routeur pour les appels hors
@@ -59,7 +66,7 @@ logger = logging.getLogger(__name__)
 
 #: Version du texte de l'écran de consentement (frontend
 #: ``OpusConsentDialog``). À changer avec le texte : la trace dit ce qui a été lu.
-TEXTE_VERSION = "gl22-v1-20261024"
+TEXTE_VERSION = "gl22-v2-20261214"   # v2 : le texte dit la réserve du juge (14/12/2026)
 
 #: Appels Marcus d'un SDS, au plus : as_is 1 + design 2 (cœur puis
 #: automatisation/UI) + gap 1 + wbs 1 + 2 révisions
@@ -72,7 +79,19 @@ APPELS_MARCUS_MAX = 7
 #: Agent dont le routage décide du consentement à l'écran (Marcus).
 AGENT_CONSENTEMENT = "architect"
 
+#: Agent du juge de qualité (``porte_qualite_sds.AGENT_JOURNAL``), tel qu'enregistré dans
+#: ``credit_transactions.agent_type``. Écrit ici pour ne pas importer la porte au chargement.
+AGENT_JUGE = "juge_qualite"
+
 MOTIF_REPLI = "opus_repli_sonnet"
+
+#: Taille de SDS couverte par la réserve du juge, en caractères de texte évalué. Mesuré : la 199
+#: (Arvelle, 14/12) a fait évaluer 971 k caractères (rapport des correctifs Arvelle, point 1) ; on
+#: arrondit au million. Le routeur estime l'appel du juge à ``caractères / 2`` jetons d'entrée
+#: (``credits_estimes_appel``) : la réserve est cette même estimation, pour ce nombre de caractères.
+#: Un SDS plus long dépasse la réserve : le juge prend alors aussi ce que les autres appels ont
+#: laissé, et s'il ne tient toujours pas, le repli Sonnet est annoncé.
+CARACTERES_SDS_RESERVE_JUGE = 1_000_000
 
 
 class ConsentementOpusConfigError(RuntimeError):
@@ -91,6 +110,10 @@ class EstimationOpus:
     appels_max: int = APPELS_MARCUS_MAX
     credits_estimes: int = 0
     credits_repli_estimes: int = 0
+    #: 14/12/2026 : part réservée au juge de qualité, comprise dans ``credits_estimes``
+    #: (``credits_estimes = credits_marcus_estimes + credits_reserve_juge``).
+    credits_marcus_estimes: int = 0
+    credits_reserve_juge: int = 0
     texte_version: str = TEXTE_VERSION
     raison: str = ""
 
@@ -164,15 +187,38 @@ def estimer(db: Session, subscription_tier: Optional[str], router=None) -> Estim
     max_tokens = router.get_max_tokens_for_agent(AGENT_CONSENTEMENT)
     par_appel = credits_estimes_appel(tarif, max_tokens)
     par_appel_repli = credits_estimes_appel(tarif_repli, max_tokens)
+    reserve = reserve_juge(router, tarif)
     return EstimationOpus(
         requis=True,
         modele=tarif.model_name,
         modele_repli=tarif_repli.model_name,
         credits_par_appel=par_appel,
         credits_repli_par_appel=par_appel_repli,
-        credits_estimes=par_appel * APPELS_MARCUS_MAX,
+        credits_marcus_estimes=par_appel * APPELS_MARCUS_MAX,
+        credits_reserve_juge=reserve,
+        credits_estimes=par_appel * APPELS_MARCUS_MAX + reserve,
         credits_repli_estimes=par_appel_repli * APPELS_MARCUS_MAX,
     )
+
+
+def reserve_juge(router, tarif) -> int:
+    """Crédits réservés au juge de qualité dans le montant Opus (décision de Sam du 14/12).
+
+    0 si la porte de qualité est coupée (``DH_PORTE_QUALITE=off``) ou si le juge n'est pas servi
+    par le modèle à opt-in (il n'entre alors pas dans le consentement). Sinon : l'estimation que
+    le routeur fera de l'appel du juge (``credits_estimes_appel``, même formule), pour un SDS de
+    ``CARACTERES_SDS_RESERVE_JUGE`` caractères, grille comprise. Un modèle du juge inconnu lève
+    (``porte_qualite_sds.fournisseur_du_juge``) : on ne propose pas un montant sans savoir qui juge.
+    """
+    from app.services import porte_qualite_sds
+    if not porte_qualite_sds.active():
+        return 0
+    modele_juge = router._get_model_id(porte_qualite_sds.fournisseur_du_juge(router))
+    if modele_juge != tarif.model_name:
+        return 0
+    return credits_estimes_appel(
+        tarif, porte_qualite_sds.MAX_TOKENS,
+        len(porte_qualite_sds.GRILLE) + CARACTERES_SDS_RESERVE_JUGE)
 
 
 def annoncer_repli(db: Session, execution_id: int, detail: str) -> None:
@@ -204,6 +250,8 @@ def enregistrer_decision(db: Session, user_id: int, execution_id: int,
         model_name=estimation.modele,
         decision=decision,
         credits_estimes=estimation.credits_estimes if decision == DECISION_ACCEPTE else 0,
+        credits_reserve_juge=(estimation.credits_reserve_juge
+                              if decision == DECISION_ACCEPTE else 0),
         # Reprise R5 : le montant présenté est tracé aussi pour un refus.
         credits_presentes=estimation.credits_estimes,
         texte_version=estimation.texte_version,
@@ -232,11 +280,17 @@ def _complements(db: Session, consentement_id: int) -> Tuple[int, bool]:
 
 
 def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optional[int],
-                        model_name: str, estimation_appel: int) -> Tuple[bool, str, str]:
+                        model_name: str, estimation_appel: int,
+                        agent_type: Optional[str] = None) -> Tuple[bool, str, str]:
     """(autorisé, code, motif). Autorisé seulement sur consentement accepté, de
     ce compte, pour cette exécution, et dans le montant accepté. Le code est
     stable (il sert à n'annoncer un même repli qu'une fois) ; le motif porte
-    les chiffres."""
+    les chiffres.
+
+    Réserve du juge (14/12/2026) : ``R`` = ``credits_reserve_juge`` du consentement, ``J`` = ce
+    que le juge a déjà consommé. Les autres appels Opus tiennent dans ``plafond − max(R, J)`` (ils
+    n'entament jamais la réserve) ; le juge tient dans ``plafond`` moins tout ce qui est consommé.
+    Le total ne dépasse donc jamais le plafond."""
     if not execution_id:
         return False, "sans_execution", "aucune exécution : le consentement Opus se donne par exécution"
     ligne = (db.query(ConsentementOpus)
@@ -254,14 +308,24 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
     if bascule:
         return False, "bascule_client", "le client a choisi Sonnet dans le fil pour la suite"
     plafond = int(ligne.credits_estimes) + supplement
-    cumul = (db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
-             .filter(CreditTransaction.execution_id == execution_id,
-                     CreditTransaction.model_used == model_name,
-                     CreditTransaction.transaction_type.in_(
-                         (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
-             .scalar()) or 0
-    if cumul + estimation_appel > plafond:
-        return False, "plafond", (f"montant accepté atteint ({int(cumul)} crédits consommés + "
-                       f"{estimation_appel} estimés > {plafond} acceptés"
+    reserve = int(getattr(ligne, "credits_reserve_juge", 0) or 0)
+    debits = (db.query(CreditTransaction.agent_type,
+                       func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
+              .filter(CreditTransaction.execution_id == execution_id,
+                      CreditTransaction.model_used == model_name,
+                      CreditTransaction.transaction_type.in_(
+                          (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
+              .group_by(CreditTransaction.agent_type).all())
+    cumul = sum(int(v or 0) for _a, v in debits)
+    juge = sum(int(v or 0) for a, v in debits if a == AGENT_JUGE)
+    if agent_type == AGENT_JUGE:
+        consomme, limite = cumul, plafond
+        detail = f", réserve du juge {reserve} comprise" if reserve else ""
+    else:
+        consomme, limite = cumul - juge, plafond - max(reserve, juge)
+        detail = f", hors {max(reserve, juge)} réservés au juge de qualité" if reserve else ""
+    if consomme + estimation_appel > limite:
+        return False, "plafond", (f"montant accepté atteint ({int(consomme)} crédits consommés + "
+                       f"{estimation_appel} estimés > {limite} acceptés{detail}"
                        + (f", dont {supplement} acceptés dans le fil" if supplement else "") + ")")
     return True, "accepte", "consentement accepté"

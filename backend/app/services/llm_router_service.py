@@ -1710,7 +1710,8 @@ class LLMRouterService:
             # autre lot) se termine avant que cet appel ne se décide.
             pause_opus.attendre_pause_en_cours(request.execution_id)
             autorise, code, motif = consentement.verifier_pour_appel(
-                db, request.user_id, request.execution_id, tarif.model_name, estimation)
+                db, request.user_id, request.execution_id, tarif.model_name, estimation,
+                agent_type=request.agent_type)
             if not autorise and code == "plafond":
                 # Correctifs Vauclerc, lot E : au plafond, l'appel attend la réponse du client
                 # (carte et relance dans le fil) au lieu de partir aussitôt sur Sonnet. Dans un
@@ -1722,7 +1723,8 @@ class LLMRouterService:
                     db.expire_all()
                     if issue in (pause_opus.ISSUE_SUPPLEMENT, pause_opus.ISSUE_BASCULE):
                         autorise, code, motif = consentement.verifier_pour_appel(
-                            db, request.user_id, request.execution_id, tarif.model_name, estimation)
+                            db, request.user_id, request.execution_id, tarif.model_name, estimation,
+                            agent_type=request.agent_type)
                         if not autorise and code == "plafond":
                             motif = f"supplément insuffisant pour l'appel en attente — {motif}"
                     elif issue == pause_opus.ISSUE_SANS_REPONSE:

@@ -16,7 +16,7 @@
 import { ApiError } from './apiContracts.ts';
 
 /** Doit rester égale à `TEXTE_VERSION` de `consentement_opus_service.py`. */
-export const OPUS_CONSENT_TEXT_VERSION = 'gl22-v1-20261024';
+export const OPUS_CONSENT_TEXT_VERSION = 'gl22-v2-20261214';
 
 export interface OpusEstimate {
   requis: boolean;
@@ -27,6 +27,10 @@ export interface OpusEstimate {
   appels_max: number;
   credits_estimes: number;
   credits_repli_estimes: number;
+  /** 14/12/2026 : part de `credits_estimes` réservée au juge de qualité (0 si la porte est coupée). */
+  credits_reserve_juge?: number;
+  /** 14/12/2026 : part de Marcus (`credits_estimes − credits_reserve_juge`). */
+  credits_marcus_estimes?: number;
   texte_version: string;
   raison: string;
 }
@@ -80,8 +84,10 @@ function credits(n: number, lang: 'fr' | 'en'): string {
   return n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US');
 }
 
-/** Texte de l'écran. Toute modification change `OPUS_CONSENT_TEXT_VERSION`. */
+/** Texte de l'écran. Toute modification change `OPUS_CONSENT_TEXT_VERSION`.
+ *  v2 (14/12/2026) : le montant comprend la relecture du SDS par le juge de qualité, réservée. */
 export function opusConsentText(e: OpusEstimate, lang: 'fr' | 'en') {
+  const reserve = e.credits_reserve_juge ?? 0;
   if (lang === 'fr') {
     return {
       title: 'Marcus avec Opus ?',
@@ -89,7 +95,12 @@ export function opusConsentText(e: OpusEstimate, lang: 'fr' | 'en') {
         `Marcus, l'architecte, rédige la conception de la solution. Sur votre abonnement, il peut ` +
         `être servi par Opus, notre modèle le plus avancé, au prix de ${credits(e.credits_estimes, 'fr')} crédits ` +
         `au plus pour cette exécution (${e.appels_max} appels au plus, ${credits(e.credits_par_appel, 'fr')} ` +
-        `crédits chacun au plus). Ce montant est un plafond : s'il est atteint, la suite passe sur ` +
+        `crédits chacun au plus)` +
+        (reserve > 0
+          ? `, dont ${credits(reserve, 'fr')} crédits réservés à la relecture du SDS par le juge de qualité, ` +
+            `qui juge toujours avec Opus`
+          : '') +
+        `. Ce montant est un plafond : s'il est atteint, la suite passe sur ` +
         `Sonnet et l'exécution l'indique. Votre accord ne vaut que pour cette exécution.`,
       accept: `Accepter Opus — ${credits(e.credits_estimes, 'fr')} crédits au plus`,
       refuse: 'Refuser — Marcus utilisera Sonnet',
@@ -103,7 +114,12 @@ export function opusConsentText(e: OpusEstimate, lang: 'fr' | 'en') {
     body:
       `Marcus, the architect, writes the solution design. On your plan he can run on Opus, our most ` +
       `capable model, for at most ${credits(e.credits_estimes, 'en')} credits for this run ` +
-      `(at most ${e.appels_max} calls, at most ${credits(e.credits_par_appel, 'en')} credits each). ` +
+      `(at most ${e.appels_max} calls, at most ${credits(e.credits_par_appel, 'en')} credits each)` +
+      (reserve > 0
+        ? `, including ${credits(reserve, 'en')} credits reserved for the quality judge's review of the SDS, ` +
+          `which always runs on Opus`
+        : '') +
+      `. ` +
       `This amount is a cap: once reached, the rest runs on Sonnet and the run says so. ` +
       `Your consent applies to this run only.`,
     accept: `Accept Opus — up to ${credits(e.credits_estimes, 'en')} credits`,

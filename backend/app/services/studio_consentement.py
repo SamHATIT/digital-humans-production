@@ -41,7 +41,7 @@ from app.models.credit import (
     TRANSACTION_TYPE_RESERVATION,
     CreditTransaction,
 )
-from app.services.consentement_opus_service import APPELS_MARCUS_MAX
+from app.services.consentement_opus_service import AGENT_JUGE, APPELS_MARCUS_MAX
 from app.services.llm_router_service import famille_modele
 
 SEUIL_ALERTE = 0.8
@@ -84,13 +84,15 @@ def _consentement(db: Session, execution_id: int) -> Optional[ConsentementOpus]:
             .order_by(ConsentementOpus.id).first())
 
 
-def _consommes(db: Session, execution_id: int, modele: str) -> int:
-    return int((db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
-                .filter(CreditTransaction.execution_id == execution_id,
-                        CreditTransaction.model_used == modele,
-                        CreditTransaction.transaction_type.in_(
-                            (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
-                .scalar()) or 0)
+def _consommes(db: Session, execution_id: int, modele: str, agent_type: Optional[str] = None) -> int:
+    q = (db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
+         .filter(CreditTransaction.execution_id == execution_id,
+                 CreditTransaction.model_used == modele,
+                 CreditTransaction.transaction_type.in_(
+                     (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION))))
+    if agent_type is not None:
+        q = q.filter(CreditTransaction.agent_type == agent_type)
+    return int(q.scalar() or 0)
 
 
 def _pause_en_cours(db: Session, execution_id: int) -> Optional[dict]:
@@ -122,20 +124,30 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
         x.credits_supplementaires for x in complements if x.decision == DECISION_SUPPLEMENT)
     bascule = bool(complements) and complements[-1].decision == DECISION_BASCULE
     consommes = _consommes(db, execution_id, c.model_name)
-    par_appel = int(c.credits_presentes) // APPELS_MARCUS_MAX if APPELS_MARCUS_MAX else 0
-    ratio = (consommes / plafond) if plafond else None
-    alerte = bool(accepte and not bascule and plafond and (
-        consommes + par_appel > plafond or (ratio is not None and ratio >= SEUIL_ALERTE)))
+    # 14/12/2026 : réserve du juge de qualité comprise dans le montant accepté. Les autres appels
+    # Opus tiennent dans `plafond − max(réserve, consommé par le juge)` (verifier_pour_appel) :
+    # alerte, supplément et pause se calculent sur cette part, pas sur le total.
+    reserve = int(getattr(c, "credits_reserve_juge", 0) or 0) if accepte else 0
+    juge = _consommes(db, execution_id, c.model_name, agent_type=AGENT_JUGE)
+    retenu_juge = max(reserve, juge)
+    plafond_autres = max(0, plafond - retenu_juge)
+    consommes_autres = consommes - juge
+    par_appel = ((int(c.credits_presentes) - reserve) // APPELS_MARCUS_MAX) if APPELS_MARCUS_MAX else 0
+    ratio = (consommes_autres / plafond_autres) if plafond_autres else None
+    alerte = bool(accepte and not bascule and plafond_autres and (
+        consommes_autres + par_appel > plafond_autres or (ratio is not None and ratio >= SEUIL_ALERTE)))
     pause = _pause_en_cours(db, execution_id)
     supplement = par_appel * APPELS_SUPPLEMENT
     if pause is not None:
         alerte = True
-        supplement = max(supplement, consommes + int(pause.get("estimation_appel") or 0) - plafond)
+        supplement = max(supplement, consommes_autres + int(pause.get("estimation_appel") or 0)
+                         - plafond_autres)
     return {
         "execution_id": execution_id,
         "consentement": {"decision": c.decision, "modele": c.model_name,
                          "famille": famille_modele(c.model_name),
                          "credits_acceptes": int(c.credits_estimes),
+                         "credits_reserve_juge": reserve,
                          "credits_presentes": int(c.credits_presentes),
                          "texte_version": c.texte_version,
                          "at": c.created_at.isoformat() if c.created_at else None},
@@ -149,6 +161,11 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
         "plafond": plafond,
         "consommes": consommes,
         "reste": max(plafond - consommes, 0),
+        # 14/12/2026 : part réservée au juge de qualité (max de la réserve et de sa consommation)
+        # et part des autres appels Opus, celle que le routeur leur applique.
+        "reserve_juge": retenu_juge,
+        "plafond_autres": plafond_autres,
+        "consommes_autres": consommes_autres,
         "credits_par_appel": par_appel,
         "ratio": round(ratio, 4) if ratio is not None else None,
         "alerte": alerte,

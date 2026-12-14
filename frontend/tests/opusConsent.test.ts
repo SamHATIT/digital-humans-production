@@ -106,3 +106,23 @@ test('reprise R4 : l’avis de repli renvoyé par un chat est ajouté à la rép
   assert.equal(withFallbackNotice('Bonjour.', { avis_repli: null }), 'Bonjour.');
   assert.equal(withFallbackNotice('Bonjour.', null), 'Bonjour.');
 });
+
+// Barème aligné (14/12/2026), décision de Sam : la part du juge de qualité est réservée dans le
+// montant Opus proposé. L'écran le dit ; sans réserve (porte coupée), le texte reste celui d'avant.
+test('le texte dit la réserve du juge de qualité comprise dans le montant', () => {
+  const avecJuge = { ...estimation, credits_estimes: 4008, credits_par_appel: 384,
+    credits_marcus_estimes: 2688, credits_reserve_juge: 1320 };
+  const fr = opusConsentText(avecJuge, 'fr');
+  assert.match(fr.body, /dont 1\s320 crédits réservés à la relecture du SDS par le juge de qualité/);
+  assert.match(fr.accept, /4\s008 crédits au plus/);
+  assert.match(opusConsentText(avecJuge, 'en').body, /including 1,320 credits reserved for the quality judge/);
+});
+
+test('contrôle négatif : sans réserve, aucune mention du juge', () => {
+  assert.doesNotMatch(opusConsentText(estimation, 'fr').body, /juge/);
+  assert.doesNotMatch(opusConsentText(estimation, 'en').body, /judge/);
+});
+
+test('la version du texte a changé avec lui (v2 du 14/12)', () => {
+  assert.equal(OPUS_CONSENT_TEXT_VERSION, 'gl22-v2-20261214');
+});

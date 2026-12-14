@@ -13,6 +13,8 @@ même exécution est refusée par la contrainte d'unicité.
   - ``credits_estimes`` : le plafond ACCEPTÉ (égal au montant présenté si
     accepté, 0 si refusé). Le routeur ne sert plus Opus pour cette exécution
     dès que le cumul mesuré + l'estimation de l'appel suivant le dépasserait.
+  - ``credits_reserve_juge`` : part de ``credits_estimes`` réservée au juge de qualité
+    (14/12/2026) ; les autres appels Opus ne l'entament pas.
   - ``texte_version`` : version du texte de l'écran présenté, pour pouvoir
     dire plus tard ce que l'utilisateur a lu.
 
@@ -48,6 +50,10 @@ class ConsentementOpus(Base):
     decision = Column(String(16), nullable=False)
     credits_estimes = Column(Integer, nullable=False)
     credits_presentes = Column(Integer, nullable=False)
+    # Migration 034 (14/12/2026, décision de Sam) : part du montant accepté réservée au juge de
+    # qualité (comprise dans ``credits_estimes``). Les autres appels Opus ne l'entament pas.
+    # 0 pour un refus et pour les consentements d'avant.
+    credits_reserve_juge = Column(Integer, nullable=False, default=0, server_default="0")
     texte_version = Column(String(32), nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
@@ -56,4 +62,6 @@ class ConsentementOpus(Base):
         CheckConstraint("decision IN ('accepte', 'refuse')", name="ck_opus_consents_decision"),
         CheckConstraint("credits_estimes >= 0", name="ck_opus_consents_credits"),
         CheckConstraint("credits_presentes >= 0", name="ck_opus_consents_presentes"),
+        CheckConstraint("credits_reserve_juge >= 0 AND credits_reserve_juge <= credits_estimes",
+                        name="ck_opus_consents_reserve_juge"),
     )
