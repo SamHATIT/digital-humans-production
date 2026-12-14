@@ -3939,6 +3939,25 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
 
         return "\n".join(lignes).rstrip() + "\n"
 
+    def _entree_gap(self, execution_id: int, solution_design: Dict, as_is: Dict) -> Dict[str, Any]:
+        """Entrée du gap au chemin de reprise (porte `after_architecture` approuvée).
+
+        Correctifs Arvelle (14/12/2026), point 4 : ce chemin passait `use_cases` limité à 50, ni digest
+        ni exigences ; le prompt n'en montrait que 10 (199 : 10 sur 76) et le gap a écrit « 31 UC »,
+        recopié par le WBS. Désormais : digest d'Emma relu en base (s'il est lisible), exigences et
+        tous les UC, comme le chemin principal."""
+        digest = self._load_uc_digest(execution_id)
+        if not (isinstance(digest, dict) and digest.get("by_requirement")):
+            logger.warning("[Phase 3.4] reprise : digest d'Emma absent ou illisible, le gap reçoit les UC bruts")
+            digest = None
+        return {
+            "requirements": self._get_business_requirements_for_sds(execution_id),
+            "uc_digest": digest,
+            "use_cases": self._get_use_cases(execution_id, limit=None),
+            "as_is": as_is,
+            "solution_design": solution_design,
+        }
+
     def _load_uc_digest(self, execution_id: int) -> Dict[str, Any]:
         """Relit le digest d'Emma depuis `agent_deliverables`.
 
@@ -5076,18 +5095,13 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         self._update_progress(execution, "architect", "running", 70, "Analyzing implementation gaps...")
 
         final_solution_design = results["artifacts"].get("ARCHITECTURE", {}).get("content", {})
-        use_cases_for_gap = self._get_use_cases(execution_id, limit=50)
 
         # Phase 3.4: Gap Analysis
         gap_result = await self._run_agent(
             agent_id="architect",
             mode="gap",
-            input_data={
-                "requirements": [],
-                "use_cases": use_cases_for_gap,
-                "as_is": results["artifacts"].get("AS_IS", {}).get("content", {}),
-                "solution_design": final_solution_design
-            },
+            input_data=self._entree_gap(execution_id, final_solution_design,
+                                        results["artifacts"].get("AS_IS", {}).get("content", {})),
             execution_id=execution_id,
             project_id=project_id
         )

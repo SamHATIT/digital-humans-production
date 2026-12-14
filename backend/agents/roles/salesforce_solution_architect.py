@@ -1157,12 +1157,22 @@ class SolutionArchitectAgent(BaseAgent):
 
         raise ValueError(f"Unknown mode: {mode}")
 
+    @staticmethod
+    def _ligne_perimetre(n_uc: int, n_br: int) -> str:
+        """Correctifs Arvelle (14/12/2026), point 4 : le périmètre exact, dit au modèle. Sans lui, le
+        gap de la 199 a écrit « 31 UC » (identifiants UC-001 à UC-031) pour 76, recopié par le WBS."""
+        return (f"**Scope: {n_uc} use cases, {n_br} business requirements.** Any task or gap that refers "
+                f"to the whole scope (test plan, UAT, acceptance) covers these {n_uc} use cases.")
+
     def _build_uc_context(self, input_data: dict) -> str:
         """Build enriched UC context for gap mode."""
         uc_digest = input_data.get('uc_digest', None)
         if uc_digest and uc_digest.get('by_requirement'):
             logger.info("Using ENRICHED UC Digest for gap context")
-            uc_lines = []
+            par_br = uc_digest.get('by_requirement', {})
+            n_uc = uc_digest.get('total_use_cases_analyzed') or sum(
+                int((b or {}).get('uc_count') or 0) for b in par_br.values())
+            uc_lines = [self._ligne_perimetre(int(n_uc), len(par_br))]
             for br_id, br_data in uc_digest.get('by_requirement', {}).items():
                 title = br_data.get('title', br_id)
                 uc_count = br_data.get('uc_count', 0)
@@ -1195,11 +1205,17 @@ class SolutionArchitectAgent(BaseAgent):
             # Fallback: Use raw UCs
             use_cases = input_data.get('use_cases', [])
             if use_cases:
+                # Correctifs Arvelle, point 4 : TOUS les UC (la 199 n'en recevait que 10 sur 76) et
+                # leur nombre ; objets lus aussi dans `sf_objects` / `sf_needs` (UC d'après F2).
                 logger.info(f"Using raw UCs for gap context ({len(use_cases)} UCs)")
-                uc_lines = []
-                for uc in use_cases[:10]:
-                    sf = uc.get('salesforce_components', {})
-                    objects = sf.get('objects', [])
+                brs = {uc.get('parent_br') for uc in use_cases if isinstance(uc, dict) and uc.get('parent_br')}
+                uc_lines = [self._ligne_perimetre(len(use_cases), len(brs))]
+                for uc in use_cases:
+                    sf = uc.get('salesforce_components') or {}
+                    objects = sf.get('objects') or uc.get('sf_objects') or [
+                        n.get('name') for n in uc.get('sf_needs') or []
+                        if isinstance(n, dict) and n.get('type') == 'CustomObject' and n.get('name')]
+                    objects = [o if isinstance(o, str) else str(o) for o in objects]
                     uc_lines.append(f"- {uc.get('id', 'UC')}: {uc.get('title', '')[:50]} (Objects: {', '.join(objects[:3])})")
                 return "\n".join(uc_lines)
             return ""

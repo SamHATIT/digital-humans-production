@@ -1,0 +1,4 @@
+design keys: ['data_model', 'security_model', 'queues', 'reporting', 'automation_design', 'integration_points', 'ui_components', 'uc_traceability', 'technical_considerations', 'risks', 'artifact_id', 'title']
+entree: digest True ucs 76 brs 31
+prompt chars 490444 | ligne perimetre: **Scope: 76 use cases, 31 business requirements.**
+lots: ['modele_donnees', 'securite', 'apex', 'apex', 'apex', 'automatisation', 'automatisation', 'automatisation', 'automatisation', 'interface', 'transverse']
