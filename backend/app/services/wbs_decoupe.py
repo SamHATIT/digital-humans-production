@@ -67,11 +67,18 @@ SPECS_ELEMENTS: Tuple[Tuple[str, str, str], ...] = (
 # Groupes de sections, dans l'ordre de construction. Une sous-clé d'`automation_design`
 # qui n'est ni Apex ni Agentforce va au groupe `automatisation`. Une section de
 # premier niveau inconnue va au groupe `transverse` : rien n'est perdu.
+# Correctifs Arvelle (14/12/2026), point 5 : l'Apex AVANT l'automatisation déclarative. Sur la 199,
+# les flows (PHASE-12 à 22, dont SF_Prolonger_Contrat et AF_* qui appellent AvailabilityInvocable et
+# InvoiceInvocable) précédaient l'Apex (PHASE-23 à 31), et les releases de Jordan, découpées sur les
+# phases du WBS, déployaient des flows avant les classes qu'ils appellent (12.8, contraire à 12.3). Un
+# flow peut référencer une action Apex invocable (dépendance de déploiement) ; une classe Apex ne
+# dépend d'un flow qu'à l'exécution. Les événements de plateforme (objets `__e`, auxquels un trigger
+# Apex s'abonne) vont avec le modèle de données.
 GROUPES: Tuple[Tuple[str, str], ...] = (
-    ("modele_donnees", "Foundations — data model (objects, fields, metadata types, relationships)"),
+    ("modele_donnees", "Foundations — data model (objects, fields, metadata types, platform events, relationships)"),
     ("securite", "Foundations — security model, queues, integrations"),
-    ("automatisation", "Declarative automation — flows, validation rules, events, entitlements"),
-    ("apex", "Apex — classes and triggers"),
+    ("apex", "Apex — classes and triggers (before the flows that call them)"),
+    ("automatisation", "Declarative automation — flows, validation rules, entitlements"),
     ("agentforce", "AI and Agentforce — prompt templates, agent, actions, topics"),
     ("interface", "User interface and reporting — apps, pages, LWC, reports"),
     ("transverse", "Cross-cutting — tests, deployment, data loading, documentation, training"),
@@ -81,6 +88,7 @@ _SECTIONS_GROUPE = {
     "integration_points": "securite", "ui_components": "interface", "reporting": "interface",
 }
 _AD_APEX = {"apex_classes", "apex_triggers"}
+_AD_MODELE = {"platform_events"}   # correctifs Arvelle, point 5 : objets `__e`, avant l'Apex qui s'y abonne
 _AD_AGENTFORCE = {"agentforce_design", "agentforce_metadata"}
 _CATEGORIE_ECART = {
     "DATA_MODEL": "modele_donnees", "SECURITY": "securite", "INTEGRATION": "securite",
@@ -158,7 +166,7 @@ def _contexte_groupes(conception: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             continue
         if cle == "automation_design" and isinstance(valeur, dict):
             for sous, v in valeur.items():
-                groupe = ("apex" if sous in _AD_APEX
+                groupe = ("apex" if sous in _AD_APEX else "modele_donnees" if sous in _AD_MODELE
                           else "agentforce" if sous in _AD_AGENTFORCE else "automatisation")
                 ctx[groupe].setdefault("automation_design", {})[sous] = v
             continue
