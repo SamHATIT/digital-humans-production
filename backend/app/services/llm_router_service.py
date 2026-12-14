@@ -155,6 +155,12 @@ class LLMRequest:
     # Mission G (06/12/2026) : tâche de l'agent (ex. « wbs », « chat »). Sert au routage par
     # tâche (`routage_par_tache` du YAML) et à tenir le chat hors du consentement Opus.
     tache: Optional[str] = None
+    # Correctifs Arvelle (14/12/2026), point 1 : outils (format Anthropic) et choix d'outil, pour
+    # un appel qui rend un résultat structuré par appel d'outil (le juge de qualité du SDS). Les
+    # appels d'outil rendus sont dans ``LLMResponse.metadata["appels_outils"]``. Seul Anthropic les
+    # porte : un autre fournisseur fait échouer l'appel (jamais ignorés). None : requête inchangée.
+    outils: Optional[List[Dict[str, Any]]] = None
+    choix_outil: Optional[Dict[str, Any]] = None
 
 
 class ExecutionNonRattacheeError(RuntimeError):
@@ -1342,6 +1348,10 @@ class LLMRouterService:
             _mcfg = self.providers.get("anthropic", {}).get("models", {}).get(_mname, {})
             if _mcfg.get("supports_temperature", True) and request.temperature <= 1.0:
                 kw["temperature"] = request.temperature
+            if request.outils:
+                kw["tools"] = request.outils
+                if request.choix_outil:
+                    kw["tool_choice"] = request.choix_outil
             return kw
 
         try:
@@ -1395,6 +1405,8 @@ class LLMRouterService:
             content = "".join(
                 b.text for b in final.content if getattr(b, "type", None) == "text"
             )
+            appels_outils = [{"nom": b.name, "entree": b.input} for b in final.content
+                             if getattr(b, "type", None) == "tool_use"]
             tokens_in = final.usage.input_tokens
             tokens_out = final.usage.output_tokens
             stop_reason = final.stop_reason
@@ -1431,6 +1443,7 @@ class LLMRouterService:
                 continuations=continuations,
                 cache_read_input_tokens=cache_read,
                 cache_creation_input_tokens=cache_create,
+                metadata={"appels_outils": appels_outils} if request.outils else {},
             )
         except Exception as e:
             latency_ms = int((time.time() - start_time) * 1000)
@@ -1878,6 +1891,13 @@ class LLMRouterService:
 
     async def _call_provider(self, request: LLMRequest, provider_str: str) -> LLMResponse:
         provider_name, model_name = provider_str.split("/", 1)
+        if request.outils and provider_name != "anthropic":
+            # Correctifs Arvelle, point 1 : des outils ignorés rendraient une réponse sans le
+            # résultat structuré attendu, sans le dire. Échec franc (règle 6).
+            return LLMResponse(
+                content="", provider=provider_str, model_id=model_name,
+                tokens_in=0, tokens_out=0, cost_usd=0.0, latency_ms=0, success=False,
+                error=f"outils demandés, non pris en charge par le fournisseur {provider_name}")
         model_id = self._get_model_id(provider_str)
         if provider_name != "anthropic" and MARQUEUR_CACHE in (request.prompt or ""):
             request = dataclasses.replace(request, prompt=request.prompt.replace(MARQUEUR_CACHE, "\n"))

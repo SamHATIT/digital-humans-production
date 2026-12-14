@@ -4720,13 +4720,18 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         if porte_qualite_sds.active():
             self._update_progress(execution, "research_analyst", "running", 93, "Revue qualité du SDS...")
             try:
-                revue = await asyncio.to_thread(porte_qualite_sds.evaluer_sds, sds_markdown)
+                # Correctifs Arvelle (14/12), point 1 : par le routeur, rattaché à l'exécution et
+                # débité sur le compte du projet (consentement Opus compris).
+                revue = await asyncio.to_thread(
+                    porte_qualite_sds.evaluer_sds, sds_markdown, execution_id=execution_id,
+                    project_id=project_id, user_id=self._proprietaire_credits(execution_id))
                 self._save_deliverable(execution_id, "research_analyst", "quality_review",
                                        {"success": True, "content": revue})
                 sds_summary["porte_qualite"] = {
                     "verdict": revue["verdict"], "moyenne": revue["moyenne"],
                     "erreurs_bloquantes": revue["erreurs_bloquantes"],
                     "erreurs": len(revue.get("erreurs", [])), "modele": revue["modele"],
+                    "modele_demande": revue.get("modele_demande"), "avis_repli": revue.get("avis_repli"),
                     "cout_usd": revue["cout_usd"],
                 }
                 logger.info(f"[Phase 5] Porte qualite : {revue['verdict']} ({revue['moyenne']}/10, "

@@ -16,24 +16,23 @@ sections vides (troncatures) que la lecture humaine avait manquées. Seuils à r
 La porte informe, elle ne bloque pas : l'approbation reste humaine. Une panne de la porte n'empêche jamais le
 SDS d'être présenté ; elle est journalisée et visible dans le résumé de la porte d'approbation.
 Réglages : DH_PORTE_QUALITE (on/off, on par défaut), DH_PORTE_QUALITE_MODELE (claude-opus-5-5 par défaut).
+Depuis le 14/12 (correctifs Arvelle, décision de Sam) : l'appel passe par le routeur (journal, crédits,
+consentement Opus), voir `evaluer_sds`.
 """
 from __future__ import annotations
 
 import html
+import json
 import logging
 import os
 import re
-import time
 from html.parser import HTMLParser
-from typing import Any, Dict
-
-import httpx
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
 DIMENSIONS = ["exigences_cas_usage", "modele_donnees", "automatisations", "securite_rgpd", "integrations",
               "migration_donnees", "tests_ci_cd", "honnetete_coherence"]
-PRIX = {"claude-opus-5-5": (5, 25), "claude-sonnet-5-5": (3, 15)}
 SEUIL_PUBLIABLE = 7.0
 SEUIL_A_REVISER = 5.0
 
@@ -113,24 +112,58 @@ def active() -> bool:
     return os.environ.get("DH_PORTE_QUALITE", "on").lower() not in ("off", "0", "false", "non")
 
 
-def evaluer_sds(sds: str) -> Dict[str, Any]:
-    """Appelle le juge ; retourne l'évaluation (notes, erreurs, moyenne, verdict, coût). Lève en cas d'échec."""
-    cle = os.environ.get("ANTHROPIC_API_KEY", "")
-    if not cle:
-        raise RuntimeError("porte de qualité : clé Anthropic absente (profil local)")
+#: Correctifs Arvelle (14/12/2026), point 1 : identité du juge dans le journal (`llm_interactions`).
+AGENT_JOURNAL = "juge_qualite"
+MODE_JOURNAL = "revue_qualite"
+MAX_TOKENS = 32000
+
+
+def fournisseur_du_juge(routeur) -> str:
+    """« anthropic/<alias> » du modèle réglé (DH_PORTE_QUALITE_MODELE, un model_id). Inconnu : erreur."""
     modele = os.environ.get("DH_PORTE_QUALITE_MODELE", "claude-opus-5-5")
+    modeles = (((routeur.config.get("providers") or {}).get("anthropic") or {}).get("models") or {})
+    for alias, conf in modeles.items():
+        if (conf or {}).get("model_id") == modele:
+            return f"anthropic/{alias}"
+    raise RuntimeError(f"porte de qualité : modèle {modele!r} (DH_PORTE_QUALITE_MODELE) absent des modèles "
+                       f"Anthropic déclarés dans llm_routing.yaml : appel refusé")
+
+
+def evaluer_sds(sds: str, *, execution_id: int, project_id: Optional[int], user_id: int) -> Dict[str, Any]:
+    """Appelle le juge ; retourne l'évaluation (notes, erreurs, moyenne, verdict, coût). Lève en cas d'échec.
+
+    Correctifs Arvelle (14/12/2026), point 1 : l'appel passe par le routeur, comme tout appel de
+    l'exécution. Il est donc journalisé (`llm_interactions`, rattaché à l'exécution), débité en
+    crédits sur le compte du projet (`credit_transactions`), chiffré au tarif du routeur, et
+    soumis au consentement Opus de l'exécution : son débit compte dans le montant accepté, et au
+    plafond le mécanisme commun s'applique (repli annoncé). La revue dit quel modèle a jugé
+    (`modele`), celui qui était demandé (`modele_demande`) et l'avis de repli s'il y en a un.
+    Avant : `httpx.post` direct, ni journal, ni débit, coût à 5 / 25 $ le million.
+    """
+    from app.services.llm_router_service import LLMRequest, get_llm_router
+    routeur = get_llm_router()
+    fournisseur = fournisseur_du_juge(routeur)
+    modele_demande = routeur._get_model_id(fournisseur)
     texte = sds_en_texte(sds)
-    t0 = time.time()
-    r = httpx.post("https://api.anthropic.com/v1/messages", headers={
-        "x-api-key": cle, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-        json={"model": modele, "max_tokens": 32000, "tools": [OUTIL], "tool_choice": {"type": "auto"},
-              "messages": [{"role": "user", "content": GRILLE + texte}]}, timeout=1200)
-    r.raise_for_status()
-    d = r.json()
-    appel = next((b for b in d.get("content", []) if b.get("type") == "tool_use"), None)
+    prompt = GRILLE + texte
+    rep = routeur.complete_sync(LLMRequest(
+        prompt=prompt, max_tokens=MAX_TOKENS, force_provider=fournisseur, agent_type=AGENT_JOURNAL,
+        execution_id=execution_id, project_id=project_id, user_id=user_id,
+        outils=[OUTIL], choix_outil={"type": "auto"}))
+    from app.services.llm_logger import log_llm_interaction
+    if log_llm_interaction(agent_id=AGENT_JOURNAL, prompt=prompt, response=json.dumps(
+            rep.metadata.get("appels_outils") or rep.content or "", ensure_ascii=False),
+            execution_id=execution_id, agent_mode=MODE_JOURNAL, tokens_input=rep.tokens_in,
+            tokens_output=rep.tokens_out, model=rep.model_id, provider=rep.provider,
+            execution_time_seconds=(rep.latency_ms or 0) / 1000, success=rep.success,
+            error_message=rep.error) is None:
+        logger.error("[porte qualité] journal llm_interactions du juge impossible (exécution %s)", execution_id)
+    if not rep.success:
+        raise RuntimeError(f"porte de qualité : appel du juge en échec ({rep.error})")
+    appel = next((a for a in rep.metadata.get("appels_outils") or [] if a.get("nom") == OUTIL["name"]), None)
     if not appel:
-        raise RuntimeError(f"porte de qualité : pas d'évaluation rendue (stop_reason={d.get('stop_reason')})")
-    res = appel["input"]
+        raise RuntimeError(f"porte de qualité : pas d'évaluation rendue (stop_reason={rep.stop_reason})")
+    res = dict(appel["entree"])
     notes = [float(res["notes"][k]["note"]) for k in DIMENSIONS]
     bloquantes = [e for e in res.get("erreurs", []) if e.get("gravite") == "bloquante"]
     moyenne = round(sum(notes) / len(notes), 2)
@@ -140,13 +173,15 @@ def evaluer_sds(sds: str) -> Dict[str, Any]:
         verdict = "à réviser"
     else:
         verdict = "à refaire"
-    u = d.get("usage", {})
-    pin, pout = PRIX.get(modele, (5, 25))
+    if rep.avis_repli:
+        logger.warning("[porte qualité] juge servi par %s au lieu de %s : %s",
+                       rep.model_id, modele_demande, rep.avis_repli)
     res.update({
-        "moyenne": moyenne, "verdict": verdict, "erreurs_bloquantes": len(bloquantes), "modele": modele,
+        "moyenne": moyenne, "verdict": verdict, "erreurs_bloquantes": len(bloquantes),
+        "modele": rep.model_id, "modele_demande": modele_demande, "avis_repli": rep.avis_repli,
         "seuils": {"publiable": SEUIL_PUBLIABLE, "a_reviser": SEUIL_A_REVISER},
-        "cout_usd": round((u.get("input_tokens", 0) * pin + u.get("output_tokens", 0) * pout) / 1e6, 3),
-        "jetons": {"entree": u.get("input_tokens"), "sortie": u.get("output_tokens")},
-        "duree_s": round(time.time() - t0), "caracteres_evalues": len(texte),
+        "cout_usd": round(rep.cost_usd or 0.0, 3),
+        "jetons": {"entree": rep.tokens_in, "sortie": rep.tokens_out},
+        "duree_s": round((rep.latency_ms or 0) / 1000), "caracteres_evalues": len(texte),
     })
     return res

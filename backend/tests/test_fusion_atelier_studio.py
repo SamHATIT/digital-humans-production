@@ -362,18 +362,25 @@ async def test_porte_qualite_active_accompagne_la_porte_d_approbation(db_session
     from app.services import porte_qualite_sds
     lus = []
     monkeypatch.setenv("DH_PORTE_QUALITE", "on")
-    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds: lus.append(sds) or dict(REVUE))
+    appels = []
+    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds",
+                        lambda sds, **kw: lus.append(sds) or appels.append(kw) or dict(REVUE))
     resume = await _phase5_resume(db_session, contexte, monkeypatch)
     assert lus and lus[0].startswith("# SDS")
+    # Correctifs Arvelle (14/12), point 1 : le juge est rattaché à l'exécution et au compte du projet.
+    execution = contexte["execution"]
+    assert appels == [{"execution_id": execution.id, "project_id": contexte["project"].id,
+                       "user_id": execution.user_id}]
     assert resume["porte_qualite"] == {"verdict": "à réviser", "moyenne": 6.1, "erreurs_bloquantes": 0,
-                                       "erreurs": 1, "modele": "claude-opus-5-5", "cout_usd": 0.42}
+                                       "erreurs": 1, "modele": "claude-opus-5-5", "modele_demande": None,
+                                       "avis_repli": None, "cout_usd": 0.42}
 
 
 @pytest.mark.asyncio
 async def test_porte_qualite_en_panne_est_dite_et_ne_bloque_pas(db_session, contexte, monkeypatch):
     from app.services import porte_qualite_sds
 
-    def _panne(sds):
+    def _panne(sds, **kw):
         raise RuntimeError("juge injoignable")
     monkeypatch.setenv("DH_PORTE_QUALITE", "on")
     monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", _panne)
@@ -386,7 +393,7 @@ async def test_porte_qualite_coupee_n_appelle_pas_le_juge(db_session, contexte, 
     from app.services import porte_qualite_sds
     lus = []
     monkeypatch.setenv("DH_PORTE_QUALITE", "off")
-    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds: lus.append(sds) or dict(REVUE))
+    monkeypatch.setattr(porte_qualite_sds, "evaluer_sds", lambda sds, **kw: lus.append(sds) or dict(REVUE))
     resume = await _phase5_resume(db_session, contexte, monkeypatch)
     assert lus == [] and "porte_qualite" not in resume
 
