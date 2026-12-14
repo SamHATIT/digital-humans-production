@@ -1,0 +1,36 @@
+### 1_tarifs
+PASSED tests/test_bareme_1_tarifs.py::test_garde_le_cout_interne_du_routeur_suit_les_memes_tarifs_publics
+FAILED tests/test_bareme_1_tarifs.py::test_garde_chaque_modele_actif_suit_un_credit_pour_0_002_dollar
+FAILED tests/test_bareme_1_tarifs.py::test_garde_le_debit_du_cache_suit_la_regle
+FAILED tests/test_bareme_1_tarifs.py::test_garde_controle_negatif_un_ecart_est_detecte
+FAILED tests/test_bareme_1_tarifs.py::test_migration_032_part_de_la_tete_031
+FAILED tests/test_bareme_1_tarifs.py::test_migration_032_desactive_haiku_et_les_anciens_modeles
+FAILED tests/test_bareme_1_tarifs.py::test_un_modele_desactive_est_refuse_explicitement
+FAILED tests/test_bareme_1_tarifs.py::test_migration_032_se_defait - Assertio...
+7 failed, 1 passed in 11.04s
+### 2_cache_reflexion
+ERROR tests/test_bareme_2_cache_reflexion.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.35s
+### 3_remise_mensuelle
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_un_solde_echu_depuis_avril_est_remis_a_zero
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_une_seule_remise_par_mois
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_controle_negatif_un_solde_remis_ce_mois_ci_n_est_pas_touche
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_controle_negatif_un_abonne_stripe_est_recharge_par_sa_facture[active]
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_controle_negatif_un_abonne_stripe_est_recharge_par_sa_facture[trialing]
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_controle_negatif_un_abonne_stripe_est_recharge_par_sa_facture[past_due]
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_controle_negatif_un_abonne_stripe_est_recharge_par_sa_facture[unpaid]
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_un_abonnement_stripe_resilie_ne_bloque_pas_la_remise
+FAILED tests/test_bareme_3_remise_mensuelle.py::test_la_tache_est_planifiee_dans_le_worker
+9 failed in 15.82s
+### 4_reserve_juge
+FAILED tests/test_bareme_4_reserve_juge.py::test_l_estimation_proposee_inclut_la_reserve_du_juge
+FAILED tests/test_bareme_4_reserve_juge.py::test_controle_negatif_porte_coupee_aucune_reserve
+FAILED tests/test_bareme_4_reserve_juge.py::test_controle_negatif_juge_sur_un_modele_sans_opt_in_aucune_reserve
+FAILED tests/test_bareme_4_reserve_juge.py::test_la_decision_acceptee_trace_la_reserve
+FAILED tests/test_bareme_4_reserve_juge.py::test_cas_199_avec_la_reserve_le_juge_juge_avec_opus
+FAILED tests/test_bareme_4_reserve_juge.py::test_controle_negatif_les_autres_appels_n_entament_pas_la_reserve
+FAILED tests/test_bareme_4_reserve_juge.py::test_controle_negatif_reserve_insuffisante_le_repli_sonnet_reste_annonce
+FAILED tests/test_bareme_4_reserve_juge.py::test_le_total_ne_depasse_jamais_le_plafond
+FAILED tests/test_bareme_4_reserve_juge.py::test_controle_negatif_consentement_sans_reserve_comportement_inchange
+9 failed in 15.68s

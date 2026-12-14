@@ -1,0 +1,12 @@
+== 182 : appels=22 charges=22 rapprochés=22 {'sortie=total': 22} ; appels sans charge dans l'exécution=0 ; charges orphelines=0
+== 185 : appels=102 charges=102 rapprochés=102 {'sortie=total': 81, 'entrée 0, sortie=total': 21} ; appels sans charge dans l'exécution=0 ; charges orphelines=0
+== 196 : appels=37 charges=30 rapprochés=30 {'sortie=total': 30} ; appels sans charge dans l'exécution=7 ; charges orphelines=0
+   sans charge : 2341 sophie chat_openui claude-sonnet-5-5 54 1201 16:10:47 -> charges hors exécution candidates : [(507, None, 54, 1201, 14)]
+   sans charge : 2343 sophie chat_openui claude-sonnet-5-5 1009 1723 16:12:22 -> charges hors exécution candidates : [(511, None, 1009, 1723, 11)]
+   sans charge : 2348 sophie chat_openui claude-sonnet-5-5 2668 2240 16:16:15 -> charges hors exécution candidates : [(516, None, 2668, 2240, 15)]
+   sans charge : 2350 sophie chat_openui claude-sonnet-5-5 4199 2138 16:18:30 -> charges hors exécution candidates : [(519, None, 4199, 2138, 16)]
+   sans charge : 2353 sophie chat_openui claude-sonnet-5-5 5609 1558 16:20:20 -> charges hors exécution candidates : [(521, None, 5609, 1558, 14)]
+   sans charge : 2354 sophie chat_openui claude-sonnet-5-5 6445 600 16:21:04 -> charges hors exécution candidates : [(522, None, 6445, 600, 14)]
+   sans charge : 2356 sophie chat_openui claude-sonnet-5-5 5795 838 16:22:37 -> charges hors exécution candidates : [(526, None, 5795, 838, 11)]
+== 198 : appels=112 charges=112 rapprochés=112 {'exact': 112} ; appels sans charge dans l'exécution=0 ; charges orphelines=0
+== 199 : appels=91 charges=91 rapprochés=91 {'exact': 91} ; appels sans charge dans l'exécution=0 ; charges orphelines=0

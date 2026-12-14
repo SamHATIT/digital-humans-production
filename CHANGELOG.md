@@ -5,6 +5,30 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-14 — Barème des crédits aligné (1 crédit = 0,002 $), remise mensuelle, réserve du juge
+
+Branche `credits/bareme-aligne-20261214` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_BAREME_CREDITS.md` ;
+rapport : `docs/missions/RAPPORT_BAREME_CREDITS.md` ; preuves hors ligne : `docs/missions/preuves-bareme/`.
+
+- **Barème (migration 032)** : Sonnet 5.5 1 / 5 / 0,05 / 1,25 / 2, Opus 5.5 2 / 10 / 0,1 / 2,5 / 4 crédits pour 1 000
+  jetons (entrée / sortie / lecture du cache / écriture 5 min / 1 h) ; locaux du Spark 0,2 / 1 ; Haiku, anciennes
+  versions, ModelArk et anciens modèles locaux désactivés (pas supprimés). Avant : Opus 5 / 25, 2,5 fois plus cher au
+  dollar que Sonnet.
+- **Cache dans le débit (migration 033)** : tarif du modèle au lieu de × 1,25 / × 0,10 ; écriture 5 min et 1 h
+  distinguées et enregistrées ; agent de l'appel au grand livre ; réflexion débitée en sortie (vérifié).
+- **Test de garde** `test_bareme_1_tarifs.py` : tout modèle actif et le débit suivent « 1 crédit = 0,002 $ ».
+- **Remise mensuelle** : tâche ARQ quotidienne ; elle n'existait que via le webhook Stripe (admin non remis depuis
+  le 26/04).
+- **Réserve du juge (migration 034)** : comprise dans le montant Opus proposé (4 010 = 2 688 + 1 322 au nouveau
+  barème) ; les autres appels Opus ne l'entament pas ; texte du consentement `gl22-v2-20261214`.
+- **Rapprochement** : 182, 185, 196, 198, 199 — chaque appel a une charge, une seule ; l'écart de la 185 venait de
+  `llm_interactions.tokens_output` (total) avant `7949931`.
+- **Recalcul** : 199 de 27 915 à 18 200 crédits pour 36,33 $ (501 crédits par dollar).
+- **Packs de recharge** : aucun mécanisme existant ; spécification dans le rapport, rien construit.
+- `dh_ui_correctifs` migrée (032-034).
+
+---
+
 ## 2026-12-14 — Correctifs du SDS après le test Arvelle (exécution 199)
 
 Branche `correctifs/sds-arvelle-20261214` (non poussée, non fusionnée). Fiche :

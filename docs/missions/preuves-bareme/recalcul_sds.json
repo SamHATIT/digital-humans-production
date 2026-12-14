@@ -1,0 +1,128 @@
+{
+ "182": {
+  "sds": {
+   "stocke": 5797.0,
+   "ancien": 5797.0,
+   "nouveau_5m": 2833.0,
+   "nouveau_1h": 2833.0,
+   "usd_5m": 5.641876,
+   "usd_1h": 5.641876,
+   "ancien:claude-sonnet-5-5": 855.0,
+   "nouveau:claude-sonnet-5-5": 855.0,
+   "stocke:claude-sonnet-5-5": 855.0,
+   "ecart_stocke_ancien": 0.0,
+   "ancien:claude-opus-5-5": 4942.0,
+   "nouveau:claude-opus-5-5": 1978.0,
+   "stocke:claude-opus-5-5": 4942.0
+  }
+ },
+ "185": {
+  "sds": {
+   "stocke": 8974.0,
+   "ancien": 8974.0,
+   "nouveau_5m": 3980.0,
+   "nouveau_1h": 3980.0,
+   "usd_5m": 7.931308,
+   "usd_1h": 7.931308,
+   "ancien:claude-opus-5-5": 8335.0,
+   "nouveau:claude-opus-5-5": 3341.0,
+   "stocke:claude-opus-5-5": 8335.0,
+   "ecart_stocke_ancien": 0.0,
+   "ancien:claude-sonnet-5-5": 639.0,
+   "nouveau:claude-sonnet-5-5": 639.0,
+   "stocke:claude-sonnet-5-5": 639.0
+  },
+  "build": {
+   "stocke": 4574.0,
+   "ancien": 4574.0,
+   "nouveau_5m": 4574.0,
+   "nouveau_1h": 4574.0,
+   "usd_5m": 9.071658,
+   "usd_1h": 9.071658,
+   "ancien:claude-sonnet-5-5": 4574.0,
+   "nouveau:claude-sonnet-5-5": 4574.0,
+   "stocke:claude-sonnet-5-5": 4574.0,
+   "ecart_stocke_ancien": 0.0
+  }
+ },
+ "196": {
+  "sds": {
+   "stocke": 8438.0,
+   "ancien": 8438.0,
+   "nouveau_5m": 4911.0,
+   "nouveau_1h": 4911.0,
+   "usd_5m": 9.792814,
+   "usd_1h": 9.792814,
+   "ancien:claude-opus-5-5": 5884.0,
+   "nouveau:claude-opus-5-5": 2357.0,
+   "stocke:claude-opus-5-5": 5884.0,
+   "ecart_stocke_ancien": 0.0,
+   "ancien:claude-sonnet-5-5": 2554.0,
+   "nouveau:claude-sonnet-5-5": 2554.0,
+   "stocke:claude-sonnet-5-5": 2554.0
+  }
+ },
+ "198": {
+  "sds": {
+   "stocke": 24257.0,
+   "ancien": 24257.0,
+   "nouveau_5m": 17340.0,
+   "nouveau_1h": 17368.0,
+   "usd_5m": 34.406059,
+   "usd_1h": 34.4627065,
+   "ancien:claude-opus-5-5": 11525.0,
+   "nouveau:claude-opus-5-5": 4618.0,
+   "stocke:claude-opus-5-5": 11525.0,
+   "ecart_stocke_ancien": 0.0,
+   "ancien:claude-sonnet-5-5": 12631.0,
+   "nouveau:claude-sonnet-5-5": 12621.0,
+   "stocke:claude-sonnet-5-5": 12631.0,
+   "ancien:nemotron-bolt": 101.0,
+   "nouveau:nemotron-bolt": 101.0,
+   "stocke:nemotron-bolt": 101.0,
+   "stocke_non_recalculable": 736.0,
+   "modele_sans_tarif:claude-haiku-5-5": 736.0
+  },
+  "chat": {
+   "stocke": 204.0,
+   "ancien": 204.0,
+   "nouveau_5m": 204.0,
+   "nouveau_1h": 222.0,
+   "usd_5m": 0.386918,
+   "usd_1h": 0.422504,
+   "ancien:claude-sonnet-5-5": 204.0,
+   "nouveau:claude-sonnet-5-5": 204.0,
+   "stocke:claude-sonnet-5-5": 204.0,
+   "ecart_stocke_ancien": 0.0
+  }
+ },
+ "199": {
+  "sds": {
+   "stocke": 27915.0,
+   "ancien": 27915.0,
+   "nouveau_5m": 18200.0,
+   "nouveau_1h": 18231.0,
+   "usd_5m": 36.3307034,
+   "usd_1h": 36.3935999,
+   "ancien:claude-opus-5-5": 16180.0,
+   "nouveau:claude-opus-5-5": 6479.0,
+   "stocke:claude-opus-5-5": 16180.0,
+   "ecart_stocke_ancien": 0.0,
+   "ancien:claude-sonnet-5-5": 11735.0,
+   "nouveau:claude-sonnet-5-5": 11721.0,
+   "stocke:claude-sonnet-5-5": 11735.0
+  },
+  "chat": {
+   "stocke": 90.0,
+   "ancien": 90.0,
+   "nouveau_5m": 90.0,
+   "nouveau_1h": 96.0,
+   "usd_5m": 0.1649118,
+   "usd_1h": 0.1758843,
+   "ancien:claude-sonnet-5-5": 90.0,
+   "nouveau:claude-sonnet-5-5": 90.0,
+   "stocke:claude-sonnet-5-5": 90.0,
+   "ecart_stocke_ancien": 0.0
+  }
+ }
+}
