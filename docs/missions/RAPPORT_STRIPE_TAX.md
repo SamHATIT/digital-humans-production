@@ -68,6 +68,10 @@ créditée et l'événement part en réconciliation (`montant TTC … ≠ HT …
 (hypothèse ci-dessus) et une remise imprévue (pas de code promo sur les packs). Taxe absente = 0 : les événements
 antérieurs, sans `total_details`, passent comme avant (vérifié par les tests des packs existants, verts).
 
+`total_details` arrive au gestionnaire sous forme de `dict` (exécuté : `stripe.Webhook.construct_event` sur un
+événement signé, puis `to_dict()` → `type(o["total_details"])` = `dict`), donc `.get` y est sûr — la même conversion
+que BILL-04 ; les tests postent de toute façon sur la vraie route signée.
+
 Trace de la taxe : **pas de colonne libre** sur `achats_credits` (lu, `app/models/pack_credits.py`) et pas de
 migration. La taxe et le TTC sont écrits dans la note de la transaction `topup`
 (`pack 1500 : 1500 crédits, 10.00 € HT, TVA 2.00 €, TTC 12.00 €, valable jusqu'au …`) et dans le journal
