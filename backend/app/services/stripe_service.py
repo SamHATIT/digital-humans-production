@@ -141,6 +141,64 @@ def preparer_inscription_free(user: User, db: Session,
             "session_id": session.id, "url": session.url}
 
 
+# --- TVA par Stripe Tax (décision de Sam du 15/12/2026, 8 h 35) ------------
+# Les prix affichés sont HT ; Stripe Tax ajoute la TVA selon le pays du client.
+# Mêmes paramètres pour toute session qui facture (abonnement, pack). La session
+# `setup` du Free ne facture rien : elle n'en porte aucun.
+
+def parametres_tva(customer_id: Optional[str]) -> Dict[str, Any]:
+    """Paramètres de TVA d'une session Checkout payante.
+
+    - ``automatic_tax`` : Stripe calcule la taxe d'après l'adresse du client ;
+    - ``tax_id_collection`` : le client professionnel saisit son numéro de TVA
+      (autoliquidation intra-UE, gérée par Stripe) ;
+    - ``billing_address_collection="required"`` : adresse complète, base du calcul ;
+    - ``customer_update`` (seulement avec un client Stripe existant, seul cas où la
+      bibliothèque l'accepte) : l'adresse et le nom saisis sont reportés sur le client,
+      pour les factures et les renouvellements suivants.
+    """
+    parametres: Dict[str, Any] = {
+        "automatic_tax": {"enabled": True},
+        "tax_id_collection": {"enabled": True},
+        "billing_address_collection": "required",
+    }
+    if customer_id:
+        parametres["customer_update"] = {"address": "auto", "name": "auto"}
+    return parametres
+
+
+#: ``tax_behavior`` lu par prix, le temps du processus : une lecture Stripe par prix.
+_COMPORTEMENT_FISCAL_DES_PRIX: Dict[str, Optional[str]] = {}
+
+
+def controler_prix_pour_tva(price_id: str) -> Optional[str]:
+    """Garde : un prix ``inclusive`` utilisé avec ``automatic_tax`` fait payer le
+    montant affiché TTC (la TVA est prise dedans) au lieu de HT + TVA. On le DIT en
+    erreur à chaque checkout — on ne bloque pas l'achat (décision consignée dans
+    docs/missions/RAPPORT_STRIPE_TAX.md).
+
+    Le prix est lu une fois par processus (``stripe.Price.retrieve``), au premier
+    checkout qui l'utilise. Une lecture en échec est dite en erreur et n'est pas mise
+    en cache : le checkout suivant réessaie. Rend le ``tax_behavior`` lu, ou None.
+    """
+    if price_id not in _COMPORTEMENT_FISCAL_DES_PRIX:
+        try:
+            prix = _en_dict(stripe.Price.retrieve(price_id))
+        except Exception as exc:  # noqa: BLE001 — la garde ne doit pas casser le checkout
+            logger.error("TVA : contrôle du prix %s impossible (%s: %s) — un prix `inclusive` "
+                         "ne serait pas signalé ; nouvel essai au prochain checkout",
+                         price_id, type(exc).__name__, exc)
+            return None
+        _COMPORTEMENT_FISCAL_DES_PRIX[price_id] = prix.get("tax_behavior")
+    comportement = _COMPORTEMENT_FISCAL_DES_PRIX[price_id]
+    if comportement == "inclusive":
+        logger.error("TVA : le prix Stripe %s est `inclusive` alors que Stripe Tax est demandé "
+                     "(automatic_tax) — le client paie le montant affiché TTC, pas HT + TVA. "
+                     "Créer un prix `exclusive` et poser son identifiant dans l'environnement.",
+                     price_id)
+    return comportement
+
+
 def _url_par_defaut(chemin: str) -> str:
     base = os.environ.get("FRONTEND_BASE_URL", "https://app.digital-humans.fr")
     return f"{base}{chemin}"
@@ -224,6 +282,7 @@ def create_checkout_session(
 
     customer_id = get_or_create_customer(user, db)
     price_id = TIER_TO_PRICE_ID[tier]
+    controler_prix_pour_tva(price_id)
 
     session = stripe.checkout.Session.create(
         customer=customer_id,
@@ -248,6 +307,8 @@ def create_checkout_session(
             "user_id": str(user.id),
             "target_tier": tier,
         },
+        # TVA par Stripe Tax (15/12/2026) : prix HT + TVA selon le pays du client.
+        **parametres_tva(customer_id),
     )
     logger.info("Created Checkout Session %s for user %s → tier %s",
                 session.id, user.id, tier)

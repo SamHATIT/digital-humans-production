@@ -1,0 +1,2 @@
+75 passed, 38 warnings in 240.96s (0:04:00)
+commande : pytest tests/test_stripe_tax_1_tva.py tests/test_packs_1_recharge.py tests/test_vague1_b_bill04_stripe_robuste.py tests/test_bareme_3_remise_mensuelle.py -q -p no:cacheprovider

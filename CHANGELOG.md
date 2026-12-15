@@ -5,6 +5,22 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-15 — TVA par Stripe Tax sur les abonnements et les packs
+
+Branche `credits/stripe-tax-20261215` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_STRIPE_TAX.md` ;
+rapport : `docs/missions/RAPPORT_STRIPE_TAX.md` ; preuves : `docs/missions/preuves-stripe-tax/`.
+
+- **Sessions payantes** (abonnement Pro/Team, packs) : `automatic_tax`, `tax_id_collection`,
+  `billing_address_collection="required"`, `customer_update` adresse et nom (`stripe_service.parametres_tva`). Prix
+  affichés HT, TVA calculée par Stripe Tax selon le pays du client. Session `setup` du Free inchangée.
+- **Garde `inclusive`** (`stripe_service.controler_prix_pour_tva`) : prix lu une fois par processus au premier checkout,
+  erreur journalisée à chaque checkout sur un prix `inclusive` ; ne bloque pas l'achat.
+- **Webhook des packs** : HT contrôlé comme avant ; total ≠ HT + `total_details.amount_tax` → réconciliation ; TVA et
+  TTC tracés dans la note de la transaction `topup`. Pas de migration.
+- Tests : `tests/test_stripe_tax_1_tva.py` (12 rouges → verts, 3 contrôles négatifs). Suite complète : référence
+  `70eca33` `4 failed, 2297 passed` → `4 failed, 2312 passed` (mêmes 4 échecs connus, +15 nouveaux). Aucun appel
+  Stripe, Anthropic ni Spark.
+
 ## 2026-12-15 — Consentement Opus en deux temps ; packs perdus à la résiliation
 
 Branche `credits/consentement-deux-temps-20261215` (non poussée, non fusionnée). Fiche :

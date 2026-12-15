@@ -91,6 +91,9 @@ def faux_checkout(monkeypatch):
         return _Session(**kw)
 
     monkeypatch.setattr(stripe.checkout.Session, "create", staticmethod(_creer))
+    # Garde TVA (15/12/2026) : lecture du prix factice, jamais de Stripe réel.
+    monkeypatch.setattr(stripe.Price, "retrieve",
+                        staticmethod(lambda pid, **kw: {"id": pid, "tax_behavior": "exclusive"}))
     monkeypatch.setattr(stripe.Customer, "create",
                         staticmethod(lambda **kw: (_ for _ in ()).throw(AssertionError("client déjà créé"))))
     return appels
