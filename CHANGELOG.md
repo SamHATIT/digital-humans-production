@@ -5,6 +5,24 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-15 — Consentement Opus en deux temps ; packs perdus à la résiliation
+
+Branche `credits/consentement-deux-temps-20261215` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_CONSENTEMENT_2_TEMPS.md` ; rapport : `docs/missions/RAPPORT_CONSENTEMENT_DEUX_TEMPS.md` ;
+preuves : `docs/missions/preuves-consentement/`.
+
+- **Consentement en deux temps (migration 036)** : au lancement, Sophie et Olivia (Team 1 403 crédits au plus ; Pro
+  0, accord de principe) ; après Olivia, au premier appel Opus d'Emma ou de Marcus, proposition dans le fil et sur la
+  carte existante : jetons mesurés par agent × UC (`deliverable_items` `ba`/`use_case`, ≈ 99 crédits / UC en Team,
+  ≈ 65 en Pro) + réserve du juge (1 322). Aucun appel Opus d'Emma, de Marcus ni du juge avant l'accord ; refus ou sans
+  réponse → Sonnet, annoncé. Textes `gl22-v4-20261215` (écran) et `gl22-v4-t2-20261215` (carte). Consentements
+  antérieurs (`deux_temps` faux) inchangés. Jamais sous la demande sur 182-199 (+0 % à +149 %).
+- **Packs perdus à la résiliation** : quand le palier dérivé passe à Free (`customer.subscription.deleted`,
+  `canceled`, grâce échue), les crédits restants des packs valides sont retirés (`motif_retrait = 'resiliation'`,
+  ligne `topup_retrait`), sous le verrou du solde, une fois. Chemin « gelé » retiré. Règle dite sur la page Tarifs.
+- Suite complète : référence `be4f202` `4 failed, 2297 passed` → voir le rapport (§0). Aucun appel Anthropic, Spark ni
+  Stripe. Migration 036 appliquée à `dh_ui_correctifs` seulement, après sauvegarde.
+
 ## 2026-12-14 (soir) — Packs de recharge, estimation Opus mesurée, rubrique d'Elena en section 11
 
 Branche `credits/packs-estimation-20261214` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_PACKS_ESTIMATION.md` ;
