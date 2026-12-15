@@ -384,6 +384,13 @@ def reconcilier_palier(user_id: int, db: Session,
         db.add(user)
         db.commit()
         invalidate_tier_cache()
+    if palier == "free":
+        # Décision de Sam du 15/12/2026 (CGV, article 5) : quand la résiliation prend effet —
+        # plus aucun abonnement ne donne droit à un palier payant —, les crédits des packs non
+        # encore utilisés sont perdus, sans remboursement. Une résiliation programmée
+        # (`cancel_at_period_end`) laisse l'abonnement actif : on n'arrive pas ici. Idempotent.
+        from app.services.packs_credits_service import retirer_sur_resiliation
+        retirer_sur_resiliation(db, user_id, maintenant)
     return palier
 
 
