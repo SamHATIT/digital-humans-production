@@ -313,7 +313,8 @@ def test_aucun_appel_opus_d_emma_ni_de_marcus_avant_le_second_accord(db_session,
     assert montant == SECOND_TEMPS_199_TEAM + pause["proposition"]["credits_reserve_juge"]
     meta, texte = _fil(db_session, e)[0]
     assert meta["etape"] == "demande" and meta["objet"] == "second_temps"
-    assert "Olivia a rédigé 76 cas d'usage" in texte and f"{montant} crédits" in texte
+    assert "Olivia a rédigé 76 cas d’usage" in texte and f"{montant:,} crédits".replace(",", "\u202f") in texte
+    assert "L’appel d’Emma attend votre réponse" in texte and "research_analyst" not in texte
 
     # La carte présente le second temps (montant, texte du second temps).
     conso = _consommation(db_session, e)

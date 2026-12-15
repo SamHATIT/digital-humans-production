@@ -213,33 +213,50 @@ def _noms(agents) -> str:
     return noms[0] if len(noms) == 1 else (", ".join(noms[:-1]) + " et " + noms[-1] if noms else "")
 
 
+#: Prénom de l'agent dont l'appel attend le second temps (``agent_type`` → prénom affiché).
+PRENOMS = {"research_analyst": "Emma", "emma": "Emma", "architect": "Marcus",
+           "solution_architect": "Marcus", "marcus": "Marcus", "pm": "Sophie", "ba": "Olivia"}
+
+
+def _nb(n: int) -> str:
+    """Nombre avec séparateur de milliers (espace fine insécable, comme le frontend fr-FR)."""
+    return f"{int(n):,}".replace(",", "\u202f")
+
+
+def _de(nom: str) -> str:
+    return f"d’{nom}" if nom[:1] in "AEIOUÉaeioué" else f"de {nom}"
+
+
 def _textes_second_temps(p: Dict[str, Any], agent: Optional[str], r: Reglages) -> Dict[str, str]:
     """Textes du fil pour le second temps (``p`` : ``SecondTemps.as_dict()``)."""
-    agents = _noms(p.get("agents"))
-    parts = ", ".join(f"{str(a).capitalize()} {v}" for a, v in (p.get("parts_agents") or {}).items())
-    par_uc = round(p["credits_agents"] / p["uc"]) if p.get("uc") else 0
+    ids = list(p.get("agents") or [])
+    agents = _noms(ids)
     reserve = int(p.get("credits_reserve_juge") or 0)
-    qui = agents or "la suite"
-    corps = (f"{qui} {'sont servis' if len(p.get('agents') or []) > 1 else 'est servi'} par Opus "
-             f"au prix de {p['credits_agents']} crédits au plus ({parts}, environ {par_uc} crédits par cas "
-             f"d'usage)" if agents else "")
-    juge = (f"{' ; ' if corps else ''}{reserve} crédits sont réservés à la relecture du SDS par le juge de "
-            f"qualité, qui juge toujours avec Opus" if reserve else "")
+    qui = PRENOMS.get(str(agent), "l’agent")
+    par_uc = round(p["credits_agents"] / p["uc"]) if p.get("uc") else 0
+    parts = ", ".join(f"{_noms([a])} {_nb(v)}" for a, v in (p.get("parts_agents") or {}).items())
+    detail = (f"{parts}, environ {par_uc} crédits par cas d’usage" if len(ids) > 1
+              else f"environ {par_uc} crédits par cas d’usage")
+    corps = (f"{agents} {'seraient servis' if len(ids) > 1 else 'serait servi'} par Opus pour "
+             f"{_nb(p['credits_agents'])} crédits au plus ({detail})" if ids else "")
+    juge = (f"{' ; ' if corps else ''}{_nb(reserve)} crédits sont réservés à la relecture du SDS par le juge "
+            f"de qualité, qui juge toujours avec Opus" if reserve else "")
+    concernes = [*ids, *(["le juge de qualité"] if reserve else [])]
     return {
         "demande": (
-            f"Olivia a rédigé {p['uc']} cas d'usage. Voici la suite, que vous avez acceptée dans son principe "
-            f"au lancement : {corps}{juge}. Total : {p['credits']} crédits au plus, pour cette exécution. "
-            f"L'appel de {agent or 'l’agent'} attend votre réponse : Opus pour la suite, ou Sonnet "
-            f"({p.get('credits_repli', 0)} crédits au plus pour {qui}). Sans réponse dans "
-            f"{_minutes(r.attente_s)}, je vous relance ici ; puis, {_minutes(r.relance_s)} plus tard, la "
-            f"suite passe sur Sonnet."),
+            f"Olivia a rédigé {p['uc']} cas d’usage. Voici la suite, que vous avez acceptée dans son principe "
+            f"au lancement : {corps}{juge}. Total : {_nb(p['credits'])} crédits au plus, pour cette exécution. "
+            f"L’appel {_de(qui)} attend votre réponse : Opus pour la suite, ou Sonnet"
+            + (f" ({_nb(p.get('credits_repli', 0))} crédits au plus pour {agents})" if ids else "")
+            + f". Sans réponse dans {_minutes(r.attente_s)}, je vous relance ici ; puis, "
+            f"{_minutes(r.relance_s)} plus tard, la suite passe sur Sonnet."),
         "relance": (
-            f"Relance : l'appel de {agent or 'l’agent'} attend toujours votre réponse sur la suite "
-            f"({p['credits']} crédits sur Opus, ou Sonnet). Sans réponse dans {_minutes(r.relance_s)}, la "
-            f"suite passe sur Sonnet."),
+            f"Relance : l’appel {_de(qui)} attend toujours votre réponse sur la suite "
+            f"({_nb(p['credits'])} crédits sur Opus, ou Sonnet). Sans réponse dans {_minutes(r.relance_s)}, "
+            f"la suite passe sur Sonnet."),
         "sans_reponse": (
-            f"Sans réponse de votre part, {_noms([*(p.get('agents') or []), *(['le juge de qualité'] if reserve else [])]) or 'la suite'} "
-            f"{'passent' if len(p.get('agents') or []) + (1 if reserve else 0) > 1 else 'passe'} sur Sonnet. "
+            f"Sans réponse de votre part, {_noms(concernes) or 'la suite'} "
+            f"{'passent' if len(concernes) > 1 else 'passe'} sur Sonnet. "
             f"Vous pouvez encore accepter la suite sur Opus dans le fil pour les appels suivants."),
     }
 

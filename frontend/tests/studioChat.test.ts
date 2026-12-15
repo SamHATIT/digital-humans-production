@@ -231,7 +231,7 @@ test('carte du second temps : le texte nomme les UC, les agents et la réserve d
   assert.match(fr, /Avec Sonnet : 3\s770 crédits au plus/);
   const pro = texteSecondTemps({ ...st, agents: ['marcus'], parts: { marcus: 4905 }, creditsAgents: 4905 }, 'fr');
   assert.match(pro, /Marcus sur Opus : 4\s905/);
-  assert.doesNotMatch(pro, /Emma/);
+  assert.doesNotMatch(pro, /Emma|\(Marcus/);
   assert.match(texteSecondTemps(st, 'en'), /Olivia wrote 76 use cases/);
 });
 

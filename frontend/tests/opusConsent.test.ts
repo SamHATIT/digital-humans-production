@@ -117,7 +117,7 @@ test('Team : premier temps pour Sophie et Olivia, la suite annoncée par cas d�
   assert.match(fr.body, /deux temps/);
   assert.match(fr.body, /Maintenant : Sophie et Olivia, 1\s403 crédits au plus \(Sophie 128, Olivia 1\s275\)/);
   assert.match(fr.body, /quand Olivia aura rédigé les cas d’usage/);
-  assert.match(fr.body, /Emma et Marcus — environ 99 crédits par cas d’usage —/);
+  assert.match(fr.body, /le montant pour Emma et Marcus — environ 99 crédits par cas d’usage —/);
   assert.match(fr.body, /1\s322 crédits réservés à la relecture du SDS par le juge de qualité/);
   assert.match(fr.body, /sans réponse, ils passeront sur Sonnet/);
   assert.match(fr.body, /cette exécution/);

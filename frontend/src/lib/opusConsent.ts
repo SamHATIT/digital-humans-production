@@ -133,7 +133,7 @@ export function opusConsentText(e: OpusEstimate, lang: 'fr' | 'en') {
       ? `Rien n’est consommé sur Opus avant ${nomsSecond || 'la suite'} : vous acceptez maintenant le principe.`
       : `Votre accord se donne en deux temps. Maintenant : ${nomsPremier}, ${credits(e.credits_estimes, 'fr')} crédits au plus (${parts}).`;
     const ensuite = !suite ? '' :
-      ` ${principe ? 'Quand' : 'Ensuite, quand'} Olivia aura rédigé les cas d’usage, je vous proposerai dans le fil le montant de ` +
+      ` ${principe ? 'Quand' : 'Ensuite, quand'} Olivia aura rédigé les cas d’usage, je vous proposerai dans le fil le montant pour ` +
       (second.length ? `${nomsSecond} — environ ${credits(e.credits_par_uc, 'fr')} crédits par cas d’usage —` : 'la suite') +
       (reserve > 0
         ? ` plus ${credits(reserve, 'fr')} crédits réservés à la relecture du SDS par le juge de qualité, qui juge toujours avec Opus`

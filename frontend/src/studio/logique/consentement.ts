@@ -129,13 +129,13 @@ export function texteSecondTemps(st: SecondTempsCarte, lang: 'fr' | 'en'): strin
   const agents = liste(st.agents, fr ? 'et' : 'and');
   if (fr) {
     return `Olivia a rédigé ${st.uc} cas d’usage. Voici la suite, que vous avez acceptée dans son principe au lancement : ` +
-      (st.agents.length ? `${agents} sur Opus : ${nb(st.creditsAgents)} crédits au plus (${parts})` : '') +
+      (st.agents.length ? `${agents} sur Opus : ${nb(st.creditsAgents)} crédits au plus${st.agents.length > 1 ? ` (${parts})` : ''}` : '') +
       (st.reserveJuge > 0 ? `${st.agents.length ? ', et ' : ''}${nb(st.reserveJuge)} crédits réservés à la relecture du SDS par le juge de qualité` : '') +
       `. Total : ${nb(st.credits)} crédits, pour cette exécution.` +
       (st.agents.length ? ` Avec Sonnet : ${nb(st.creditsRepli)} crédits au plus pour ${agents}.` : '');
   }
   return `Olivia wrote ${st.uc} use cases. Here is the next step, which you accepted in principle at launch: ` +
-    (st.agents.length ? `${agents} on Opus: up to ${nb(st.creditsAgents)} credits (${parts})` : '') +
+    (st.agents.length ? `${agents} on Opus: up to ${nb(st.creditsAgents)} credits${st.agents.length > 1 ? ` (${parts})` : ''}` : '') +
     (st.reserveJuge > 0 ? `${st.agents.length ? ', and ' : ''}${nb(st.reserveJuge)} credits reserved for the quality judge's review of the SDS` : '') +
     `. Total: ${nb(st.credits)} credits, for this run.` +
     (st.agents.length ? ` With Sonnet: up to ${nb(st.creditsRepli)} credits for ${agents}.` : '');
