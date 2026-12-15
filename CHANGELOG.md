@@ -20,7 +20,7 @@ preuves : `docs/missions/preuves-consentement/`.
 - **Packs perdus à la résiliation** : quand le palier dérivé passe à Free (`customer.subscription.deleted`,
   `canceled`, grâce échue), les crédits restants des packs valides sont retirés (`motif_retrait = 'resiliation'`,
   ligne `topup_retrait`), sous le verrou du solde, une fois. Chemin « gelé » retiré. Règle dite sur la page Tarifs.
-- Suite complète : référence `be4f202` `4 failed, 2297 passed` → voir le rapport (§0). Aucun appel Anthropic, Spark ni
+- Suite complète : référence `be4f202` `4 failed, 2297 passed` → `73ccde1` `4 failed, 2320 passed` (4 échecs connus identiques). Aucun appel Anthropic, Spark ni
   Stripe. Migration 036 appliquée à `dh_ui_correctifs` seulement, après sauvegarde.
 
 ## 2026-12-14 (soir) — Packs de recharge, estimation Opus mesurée, rubrique d'Elena en section 11

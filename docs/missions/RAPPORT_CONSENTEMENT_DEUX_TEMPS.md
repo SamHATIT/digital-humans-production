@@ -28,7 +28,7 @@ Commande (exécutée, sans `-x`, dans des copies détachées propres, une sessio
 | Mesure | Code | Résultat |
 |---|---|---|
 | Référence (règle 4) | `be4f202`, `/tmp/consent/ref` | **4 failed, 2297 passed**, 57 skipped, 7 xfailed (46 min 30 s) |
-| Après | `73ccde1`, `/tmp/consent/apres` | _(à compléter : voir fin de section)_ |
+| Après | `73ccde1`, `/tmp/consent/apres` | **4 failed, 2320 passed**, 57 skipped, 7 xfailed (38 min 42 s) |
 
 - Référence : les 4 échecs connus (`test_f1_5_chat_ancre::test_interrupteur_active_meme_ancrage[sophie|marcus]`,
   `test_vauclerc_b_extraits_experts::test_entrees_d_elena_inchangees[57|95]`), identiques aux rapports précédents.
@@ -40,8 +40,9 @@ Commande (exécutée, sans `-x`, dans des copies détachées propres, une sessio
   tsconfig.app.json` : sortie vide, code 0 ; contrôle négatif (référence à `estimation.execution_de_reference`) →
   `TS2339` ; `vite build` : code 0.
 
-Suite « après » : **en cours** au moment de ce commit (elle attend la fin de la suite de l'autre session) ; résultat
-au commit suivant.
+Suite « après » (`suite_apres_73ccde1.txt`) : **les 4 mêmes échecs connus**, aucun nouveau. +23 passés = 29 tests
+ajoutés (10 résiliation + 19 deux temps) − 6 retirés (`test_free_ne_consomme_pas_ses_packs`, 5 de
+`test_packs_2_estimation_opus`). Les tests de la pause Opus (délais courts) sont passés sans relance.
 
 ---
 

@@ -1,0 +1,7 @@
+debut 2026-12-15T08:59:39+00:00 (apres fin du pytest 1472296 de /tmp/stax/ref), commit 73ccde1
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie]
+FAILED tests/test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[marcus]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[57]
+FAILED tests/test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[95]
+4 failed, 2320 passed, 57 skipped, 7 xfailed, 1302 warnings in 2322.26s (0:38:42)
+fin 1 2026-12-15T09:38:34+00:00
