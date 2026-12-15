@@ -1,0 +1,79 @@
+E           AssertionError: ('automatic_tax', None)
+E           assert None == {'enabled': True}
+E            +  where None = <built-in method get of dict object at 0x773572e0e540>('automatic_tax')
+E            +    where <built-in method get of dict object at 0x773572e0e540> = {'allow_promotion_codes': True, 'cancel_url': 'https://app.test/ko', 'customer': 'cus_packs_a0ee6d24', 'line_items': [{'price': 'price_factice_pro_tva', 'quantity': 1}], ...}.get
+E           AssertionError: ('automatic_tax', None)
+E           assert None == {'enabled': True}
+E            +  where None = <built-in method get of dict object at 0x773572dcdf00>('automatic_tax')
+E            +    where <built-in method get of dict object at 0x773572dcdf00> = {'allow_promotion_codes': True, 'cancel_url': 'https://app.test/ko', 'customer': 'cus_packs_91608dc3', 'line_items': [{'price': 'price_factice_team_tva', 'quantity': 1}], ...}.get
+E           AssertionError: ('automatic_tax', None)
+E           assert None == {'enabled': True}
+E            +  where None = <built-in method get of dict object at 0x7735715c7e00>('automatic_tax')
+E            +    where <built-in method get of dict object at 0x7735715c7e00> = {'cancel_url': 'https://app.digital-humans.fr/billing/cancel', 'client_reference_id': '1', 'customer': 'cus_packs_f75d7978', 'invoice_creation': {'enabled': True}, ...}.get
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.7 s)
+E           AssertionError: ('automatic_tax', None)
+E           assert None == {'enabled': True}
+E            +  where None = <built-in method get of dict object at 0x77357163bb00>('automatic_tax')
+E            +    where <built-in method get of dict object at 0x77357163bb00> = {'cancel_url': 'https://app.digital-humans.fr/billing/cancel', 'client_reference_id': '1', 'customer': 'cus_packs_d51aa6f5', 'invoice_creation': {'enabled': True}, ...}.get
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.1 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+E           AssertionError: ('automatic_tax', None)
+E           assert None == {'enabled': True}
+E            +  where None = <built-in method get of dict object at 0x7735716df2c0>('automatic_tax')
+E            +    where <built-in method get of dict object at 0x7735716df2c0> = {'cancel_url': 'https://app.digital-humans.fr/billing/cancel', 'client_reference_id': '1', 'customer': 'cus_packs_8889a213', 'invoice_creation': {'enabled': True}, ...}.get
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.3 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+E       ValueError: not enough values to unpack (expected 1, got 0)
+E       AssertionError: assert [] == ['price_facti...ice_team_tva']
+E         Right contains 2 more items, first extra item: 'price_factice_pro_tva'
+E         Use -v to get more diff
+E       AssertionError: assert [] == ['price_factice_team_tva']
+E         Right contains one more item: 'price_factice_team_tva'
+E         Use -v to get more diff
+E       ValueError: not enough values to unpack (expected 1, got 0)
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+E       assert 0 == 2
+E        +  where 0 = len([])
+E       AssertionError: pack 1500 : 1500 crédits, 10.00 € HT, valable jusqu'au 2027-12-28 (session cs_test_41d5a682e5da)
+E       assert ('TVA 2.00 €' in "pack 1500 : 1500 crédits, 10.00 € HT, valable jusqu'au 2027-12-28 (session cs_test_41d5a682e5da)")
+E        +  where "pack 1500 : 1500 crédits, 10.00 € HT, valable jusqu'au 2027-12-28 (session cs_test_41d5a682e5da)" = <app.models.credit.CreditTransaction object at 0x773570466270>.note
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.5 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+E       assert [<app.models....77357049d340>] == []
+E         Left contains one more item: <app.models.pack_credits.AchatCredits object at 0x77357049d340>
+E         Use -v to get more diff
+ERROR    app.services.sonde_rag:sonde_rag.py:248 [RAG HEALTH] FAILED — sonde interrompue par l'arret de l'application (sonde hors processus, 0.4 s)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_muse: model_id 'muse-glimmer' absent de http://127.0.0.1:18084/v1/models — servis : ['nemotron-bolt']
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4pro: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_dsv4flash: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+ERROR    app.services.llm_router_service:llm_router_service.py:447 [LLM] FOURNISSEUR LOCAL INOPERANT — gpu_glm53: http://127.0.0.1:18110/v1 injoignable (ConnectError: [Errno 111] Connection refused)
+FAILED tests/test_stripe_tax_1_tva.py::test_abonnement_session_avec_tva[pro-price_factice_pro_tva]
+FAILED tests/test_stripe_tax_1_tva.py::test_abonnement_session_avec_tva[team-price_factice_team_tva]
+FAILED tests/test_stripe_tax_1_tva.py::test_pack_session_avec_tva[1500] - Ass...
+FAILED tests/test_stripe_tax_1_tva.py::test_pack_session_avec_tva[5000] - Ass...
+FAILED tests/test_stripe_tax_1_tva.py::test_pack_session_avec_tva[20000] - As...
+FAILED tests/test_stripe_tax_1_tva.py::test_prix_inclusive_journalise_en_erreur
+FAILED tests/test_stripe_tax_1_tva.py::test_prix_exclusive_ne_journalise_rien
+FAILED tests/test_stripe_tax_1_tva.py::test_prix_lu_une_fois_puis_cache_mais_l_erreur_se_repete
+FAILED tests/test_stripe_tax_1_tva.py::test_garde_sur_le_pack_inclusive - Val...
+FAILED tests/test_stripe_tax_1_tva.py::test_lecture_du_prix_en_panne_le_dit_et_reessaie
+FAILED tests/test_stripe_tax_1_tva.py::test_pack_ht_plus_tva_credite_et_tva_tracee
+FAILED tests/test_stripe_tax_1_tva.py::test_pack_ttc_incoherent_refuse - asse...
+12 failed, 3 passed, 26 warnings in 53.81s
