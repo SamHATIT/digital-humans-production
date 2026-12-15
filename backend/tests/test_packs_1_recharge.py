@@ -370,15 +370,9 @@ def test_remise_mensuelle_ne_touche_pas_aux_packs(socle, db_session):
     assert CreditService(db_session).verify_ledger(u.id)["ok"] is True
 
 
-def test_free_ne_consomme_pas_ses_packs(socle, db_session):
-    """Un ancien abonné repassé en Free garde ses packs, gelés : le Free vit sur son plafond du jour."""
-    u = _compte(db_session, "free", abonne=False, inclus=0)
-    a = _achat(db_session, u, 1500)
-    _debiter(db_session, u, 50)
-    db_session.refresh(a)
-    assert a.credits_restants == 1500
-    with pytest.raises(InsufficientCreditsError):
-        _debiter(db_session, u, 400)               # au-delà du plafond du jour, malgré le pack
+# 15/12/2026 : `test_free_ne_consomme_pas_ses_packs` (packs « gelés » d'un compte repassé en Free) est
+# retiré. Décision de Sam : les packs sont perdus quand la résiliation prend effet ; un compte Free
+# n'en garde plus. Voir tests/test_deux_temps_2_resiliation_packs.py.
 
 
 def test_verify_ledger_detecte_un_pack_incoherent(socle, db_session):

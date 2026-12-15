@@ -40,7 +40,6 @@ interface BillingBalance {
   // Packs de recharge (14/12/2026), à part des inclus du mois.
   packs_credits: number;
   packs_expiration_proche: string | null;
-  packs_utilisables: boolean;
 }
 
 const REFRESH_MS = 60_000;
@@ -68,7 +67,6 @@ export default function CreditCounter() {
           tier: typeof data?.tier === 'string' ? data.tier : 'free',
           packs_credits: Number(data?.packs_credits ?? 0),
           packs_expiration_proche: typeof data?.packs_expiration_proche === 'string' ? data.packs_expiration_proche : null,
-          packs_utilisables: data?.packs_utilisables !== false,
         });
         setError(false);
       } catch {
@@ -139,7 +137,6 @@ export default function CreditCounter() {
           <span className="mt-1 font-mono text-[10px] text-bone-3 whitespace-nowrap" data-testid="compteur-packs">
             {t('Packs', 'Packs')} {packs.credits.toLocaleString()}
             {packs.expiration ? ` · ${t('exp.', 'exp.')} ${packs.expiration}` : ''}
-            {packs.gele ? ` · ${t('frozen', 'gelés')}` : ''}
           </span>
         )}
       </div>

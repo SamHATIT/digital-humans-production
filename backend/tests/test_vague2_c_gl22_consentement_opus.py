@@ -327,13 +327,13 @@ def test_estimation_annonce_le_cout_en_credits(client, db_session, socle, pool):
     corps = r.json()
     assert corps["requis"] is True
     assert corps["modele"] == OPUS and corps["modele_repli"] == SONNET
-    # 14/12/2026 (soir) : estimation mesurée par agent servi par Opus (Pro : Marcus seul), plus la
-    # réserve du juge ; l'ancien « 7 appels × estimation d'un appel » est retiré
-    # (tests/test_packs_2_estimation_opus.py porte la formule).
-    assert corps["agents_opus"] == ["marcus"] and list(corps["parts_agents"]) == ["marcus"]
-    assert corps["credits_agents_estimes"] == corps["parts_agents"]["marcus"] > 0
-    assert corps["credits_estimes"] == corps["credits_agents_estimes"] + corps["credits_reserve_juge"]
-    assert 0 < corps["credits_repli_estimes"] < corps["credits_agents_estimes"]
+    # 15/12/2026 (consentement en deux temps, décision de Sam ; formule portée par
+    # tests/test_deux_temps_1_consentement.py) : en Pro, Marcus seul est servi par Opus. Le premier
+    # temps (Sophie, Olivia) vaut 0 ; Marcus est annoncé par UC, proposé après Olivia.
+    assert corps["deux_temps"] is True and corps["agents_opus"] == ["marcus"]
+    assert corps["agents_premier_temps"] == [] and corps["credits_estimes"] == 0
+    assert corps["agents_second_temps"] == ["marcus"]
+    assert 0 < corps["credits_repli_par_uc"] < corps["credits_par_uc"]
 
 
 def test_lancement_pro_sans_decision_refuse_avant_creation(client, db_session, socle, pool):
@@ -346,7 +346,8 @@ def test_lancement_pro_sans_decision_refuse_avant_creation(client, db_session, s
     assert r.status_code == 409, r.text
     detail = r.json()["detail"]
     assert detail["code"] == "consentement_opus_requis"
-    assert detail["estimation"]["credits_estimes"] > 0
+    # 15/12/2026 : en Pro, le premier temps vaut 0 et la décision reste exigée (accord de principe).
+    assert detail["estimation"]["requis"] is True and detail["estimation"]["agents_second_temps"] == ["marcus"]
     assert db_session.query(Execution).filter_by(project_id=p.id).count() == 0
     assert pool == [], "l'exécution a été enfilée sans décision"
 
@@ -408,7 +409,7 @@ def test_lancement_refuse_trace_et_annonce_le_repli(client, db_session, socle, p
     # Reprise R5 : le montant présenté et refusé est tracé ; le plafond, lui,
     # est nul (rien n'est accepté).
     estimation = client.get(ESTIMATE_URL).json()["credits_estimes"]
-    assert trace.credits_presentes == estimation > 0
+    assert trace.credits_presentes == estimation      # 15/12/2026 : 0 en Pro (premier temps)
     assert trace.credits_estimes == 0
     e = db_session.get(Execution, eid)
     assert "opus_repli_sonnet" in [d.get("motif") for d in (e.degraded or [])]

@@ -19,6 +19,35 @@ export interface ConsommationOpus {
   complements_indisponibles?: string | null;
   /** Correctifs Vauclerc, lot E : l'appel en pause qui attend la réponse (marque de l'exécution). */
   pause?: PauseOpus | null;
+  /** Consentement en deux temps (15/12/2026) : où en est la suite (null : consentement d'avant). */
+  second_temps?: SecondTempsServi | null;
+}
+
+/** Proposition du second temps telle que le serveur l'a faite dans le fil (`SecondTemps.as_dict()`). */
+export interface PropositionSecondTemps {
+  uc: number;
+  agents: string[];
+  parts_agents: Record<string, number>;
+  credits_agents: number;
+  credits_reserve_juge: number;
+  credits: number;
+  credits_repli: number;
+}
+
+export interface SecondTempsServi {
+  statut: 'attendu' | 'propose' | 'accepte' | 'refuse';
+  proposition: PropositionSecondTemps | null;
+}
+
+/** Ce que la carte montre du second temps. */
+export interface SecondTempsCarte {
+  uc: number;
+  agents: string[];
+  parts: Record<string, number>;
+  creditsAgents: number;
+  reserveJuge: number;
+  credits: number;
+  creditsRepli: number;
 }
 
 export interface PauseOpus {
@@ -31,6 +60,7 @@ export interface PauseOpus {
   plafond: number;
   consommes: number;
   manque: number;
+  objet?: 'plafond' | 'second_temps';
 }
 
 export interface CarteConsentement {
@@ -49,6 +79,8 @@ export interface CarteConsentement {
   relancee: boolean;
   /** Fin de l'attente en cours (ISO), servie par le serveur. */
   echeance: string | null;
+  /** Le second temps proposé (et sans réponse) : la carte le présente au lieu d'un supplément. */
+  secondTemps: SecondTempsCarte | null;
 }
 
 export function carteConsentement(c: ConsommationOpus | null | undefined): CarteConsentement | null {
@@ -68,5 +100,43 @@ export function carteConsentement(c: ConsommationOpus | null | undefined): Carte
     enPause: !!c.pause,
     relancee: c.pause?.etat === 'relance',
     echeance: c.pause?.echeance ?? null,
+    secondTemps: secondTempsCarte(c.second_temps),
   };
+}
+
+function secondTempsCarte(st: SecondTempsServi | null | undefined): SecondTempsCarte | null {
+  const p = st?.statut === 'propose' ? st.proposition : null;
+  if (!p) return null;
+  return { uc: p.uc, agents: p.agents, parts: p.parts_agents, creditsAgents: p.credits_agents,
+    reserveJuge: p.credits_reserve_juge, credits: p.credits, creditsRepli: p.credits_repli };
+}
+
+function nom(id: string): string {
+  return id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+function liste(ids: string[], et: string): string {
+  const n = ids.map(nom);
+  return n.length <= 1 ? n.join('') : `${n.slice(0, -1).join(', ')} ${et} ${n[n.length - 1]}`;
+}
+
+/** Texte de Sophie pour le second temps (chiffres servis, jamais recalculés). Sa version est
+ *  `TEXTE_VERSION_SECOND_TEMPS` du serveur, servie dans `texte_version` et tracée avec la réponse. */
+export function texteSecondTemps(st: SecondTempsCarte, lang: 'fr' | 'en'): string {
+  const fr = lang === 'fr';
+  const nb = (n: number) => n.toLocaleString(fr ? 'fr-FR' : 'en-US');
+  const parts = st.agents.map((a) => `${nom(a)} ${nb(st.parts[a] ?? 0)}`).join(', ');
+  const agents = liste(st.agents, fr ? 'et' : 'and');
+  if (fr) {
+    return `Olivia a rédigé ${st.uc} cas d’usage. Voici la suite, que vous avez acceptée dans son principe au lancement : ` +
+      (st.agents.length ? `${agents} sur Opus : ${nb(st.creditsAgents)} crédits au plus${st.agents.length > 1 ? ` (${parts})` : ''}` : '') +
+      (st.reserveJuge > 0 ? `${st.agents.length ? ', et ' : ''}${nb(st.reserveJuge)} crédits réservés à la relecture du SDS par le juge de qualité` : '') +
+      `. Total : ${nb(st.credits)} crédits, pour cette exécution.` +
+      (st.agents.length ? ` Avec Sonnet : ${nb(st.creditsRepli)} crédits au plus pour ${agents}.` : '');
+  }
+  return `Olivia wrote ${st.uc} use cases. Here is the next step, which you accepted in principle at launch: ` +
+    (st.agents.length ? `${agents} on Opus: up to ${nb(st.creditsAgents)} credits${st.agents.length > 1 ? ` (${parts})` : ''}` : '') +
+    (st.reserveJuge > 0 ? `${st.agents.length ? ', and ' : ''}${nb(st.reserveJuge)} credits reserved for the quality judge's review of the SDS` : '') +
+    `. Total: ${nb(st.credits)} credits, for this run.` +
+    (st.agents.length ? ` With Sonnet: up to ${nb(st.creditsRepli)} credits for ${agents}.` : '');
 }

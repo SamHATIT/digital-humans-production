@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { executions, projects } from '../services/api';
-import { agentsOpusText, readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
+import { agentsOpusText, nommerAgents, opusConsentText, readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 import LangToggle from '../components/layout/LangToggle';
 import { PRODUITS, contradictionsCadrage, preremplirCadrage, type Depart } from '../studio/logique/cadrage';
 import { Avatar, Bouton, NomAgent } from '../studio/ui';
@@ -255,10 +255,16 @@ export default function CadragePage() {
                 : t('The framing is recorded. I can start the team.', 'Le cadrage est enregistré. Je peux lancer l’équipe.')}</p>
               <div className="border border-[#2A2A2F] rounded-2xl bg-[#121214] p-4 flex flex-col gap-3">
                 {estimation?.requis && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{estimation.modele} · {agentsOpusText(estimation, lang)}</p><p className="m-0 mt-1 font-mono text-[16px] text-brass">≈ {nb(estimation.credits_estimes)}</p></div>
-                    <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('All on', 'Tout en')} {estimation.modele_repli}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_repli_estimes)}</p></div>
-                  </div>
+                  <>
+                    {/* 15/12/2026 : consentement en deux temps — maintenant Sophie et Olivia (ou le
+                        principe seul), après les cas d'usage Emma, Marcus et le juge, proposés dans le fil. */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('Now', 'Maintenant')} · {estimation.modele}{estimation.agents_premier_temps.length ? ` · ${nommerAgents(estimation.agents_premier_temps, lang)}` : ''}</p><p className="m-0 mt-1 font-mono text-[16px] text-brass">{estimation.credits_estimes > 0 ? `≤ ${nb(estimation.credits_estimes)}` : t('in principle', 'principe')}</p></div>
+                      <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('After the use cases', 'Après les cas d’usage')}{estimation.agents_second_temps.length ? ` · ${nommerAgents(estimation.agents_second_temps, lang)}` : ''}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_par_uc)} {t('/ use case', '/ cas d’usage')}{estimation.reserve_juge_second_temps > 0 ? ` + ${nb(estimation.reserve_juge_second_temps)}` : ''}</p></div>
+                      <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('All on', 'Tout en')} {estimation.modele_repli} · {agentsOpusText(estimation, lang)}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_repli_estimes)} + {nb(estimation.credits_repli_par_uc)} {t('/ use case', '/ cas d’usage')}</p></div>
+                    </div>
+                    <p className="m-0 text-[12px] text-bone-3 leading-normal" data-testid="texte-consentement-opus">{opusConsentText(estimation, lang === 'fr' ? 'fr' : 'en').body}</p>
+                  </>
                 )}
                 <p className="m-0 text-[12px] text-bone-3">{t('If the estimate is exceeded, I will tell you here before changing anything.', 'Si l’estimation est dépassée, je vous le dirai ici avant de changer quoi que ce soit.')}</p>
                 <div className="flex gap-2 flex-wrap">

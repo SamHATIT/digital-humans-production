@@ -1,0 +1,5 @@
+M1 portail du second temps retiré : 3 failed, 16 deselected, 24 warnings in 16.52s
+M2 tout consentement traité en deux temps : 1 failed, 18 deselected, 24 warnings in 5.19s
+M3 règle sans réponse non séparée par objet : 1 failed, 18 deselected, 24 warnings in 8.42s
+M4 refus du second temps compté comme bascule de la carte : 1 failed, 18 deselected, 24 warnings in 3.48s
+ 7 files changed, 485 insertions(+), 110 deletions(-)

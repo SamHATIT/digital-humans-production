@@ -197,6 +197,44 @@ test('carteConsentement : pendant la pause (lot E), l\'appel en attente et son e
   assert.equal(sans.enPause, false);
   assert.equal(sans.parAppel, 1000);
 });
+// Consentement en deux temps (15/12/2026) : après Olivia, la carte présente le second temps servi
+// par le serveur (UC, parts d'Emma et de Marcus, réserve du juge, montant) ; rien n'est recalculé.
+test('carteConsentement : le second temps proposé dans le fil', () => {
+  const proposition = { modele: 'claude-opus-5-5', modele_repli: 'claude-sonnet-5-5', uc: 76,
+    agents: ['emma', 'marcus'], parts_agents: { emma: 2617, marcus: 4905 }, credits_agents: 7522,
+    credits_reserve_juge: 1322, credits: 8844, credits_repli: 3770, texte_version: 'gl22-v4-t2-20261215' };
+  const conso = { consentement: { decision: 'accepte', modele: 'claude-opus-5-5' }, plafond: 1403, consommes: 1200,
+    reste: 203, credits_par_appel: 200, alerte: true, bascule_sonnet: false, supplement_propose: 8844,
+    texte_version: 'gl22-v4-t2-20261215', second_temps: { statut: 'propose', proposition },
+    pause: { etat: 'en_attente', depuis: 't0', echeance: '2026-12-15T10:15:00Z', relance_le: null, agent: 'research_analyst',
+      estimation_appel: 384, plafond: 1403, consommes: 1200, manque: 8844, objet: 'second_temps' } };
+  const c = carteConsentement(conso)!;
+  assert.deepEqual(c.secondTemps, { uc: 76, agents: ['emma', 'marcus'], parts: { emma: 2617, marcus: 4905 },
+    creditsAgents: 7522, reserveJuge: 1322, credits: 8844, creditsRepli: 3770 });
+  assert.equal(c.supplement, 8844);
+  assert.equal(c.texteVersion, 'gl22-v4-t2-20261215');
+  assert.equal(c.enPause, true);
+  // Contrôle négatif : une carte de plafond ordinaire n'a pas de second temps.
+  assert.equal(carteConsentement({ ...conso, second_temps: { statut: 'accepte', proposition: null } })!.secondTemps, null);
+  assert.equal(carteConsentement({ ...conso, second_temps: null })!.secondTemps, null);
+});
+
+test('carte du second temps : le texte nomme les UC, les agents et la réserve du juge', async () => {
+  const { texteSecondTemps } = await import('../src/studio/logique/consentement.ts');
+  const st = { uc: 76, agents: ['emma', 'marcus'], parts: { emma: 2617, marcus: 4905 }, creditsAgents: 7522,
+    reserveJuge: 1322, credits: 8844, creditsRepli: 3770 };
+  const fr = texteSecondTemps(st, 'fr');
+  assert.match(fr, /Olivia a rédigé 76 cas d’usage/);
+  assert.match(fr, /Emma et Marcus sur Opus : 7\s522 crédits au plus \(Emma 2\s617, Marcus 4\s905\)/);
+  assert.match(fr, /1\s322 crédits réservés à la relecture du SDS par le juge de qualité/);
+  assert.match(fr, /Total : 8\s844 crédits/);
+  assert.match(fr, /Avec Sonnet : 3\s770 crédits au plus/);
+  const pro = texteSecondTemps({ ...st, agents: ['marcus'], parts: { marcus: 4905 }, creditsAgents: 4905 }, 'fr');
+  assert.match(pro, /Marcus sur Opus : 4\s905/);
+  assert.doesNotMatch(pro, /Emma|\(Marcus/);
+  assert.match(texteSecondTemps(st, 'en'), /Olivia wrote 76 use cases/);
+});
+
 
 // ------------------------------------------------------------------ cadrage
 

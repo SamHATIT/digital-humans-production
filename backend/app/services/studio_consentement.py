@@ -24,6 +24,12 @@ qui attend la réponse, pas l'exécution. Pendant la pause, ``pause`` décrit la
 cours (marque ``pause_consentement_opus`` de l'exécution) et le supplément proposé couvre au
 moins l'appel en attente : ``max(2 × crédits par appel, consommés + estimation − plafond)``.
 Avant, il valait toujours 2 × crédits par appel, sans lien avec l'appel suivant réel.
+
+Second temps (décision de Sam du 15/12/2026) : pour un consentement en deux temps, ``second_temps``
+dit où en est la suite — ``attendu`` (Olivia n'a pas fini), ``propose`` (proposée dans le fil par la
+pause du premier appel d'Emma ou de Marcus : montant, UC, parts, réserve du juge), ``accepte`` ou
+``refuse``. Proposée et sans réponse, la carte la présente (``supplement_propose`` = son montant,
+``texte_version`` = celle du second temps) ; la réponse est enregistrée comme ligne ``second_temps``.
 """
 from __future__ import annotations
 
@@ -37,6 +43,8 @@ from app.models.consentement_opus_complement import (
     DECISION_BASCULE,
     DECISION_SUPPLEMENT,
     DECISIONS_COMPLEMENT,
+    OBJET_SECOND_TEMPS,
+    OBJET_SUPPLEMENT,
     ConsentementOpusComplement,
 )
 from app.models.credit import (
@@ -44,7 +52,11 @@ from app.models.credit import (
     TRANSACTION_TYPE_RESERVATION,
     CreditTransaction,
 )
-from app.services.consentement_opus_service import AGENT_JUGE
+from app.services.consentement_opus_service import (
+    AGENT_JUGE,
+    TEXTE_VERSION_SECOND_TEMPS,
+    lire_complements,
+)
 from app.services.llm_router_service import famille_modele
 
 SEUIL_ALERTE = 0.8
@@ -109,7 +121,33 @@ def _pause_en_cours(db: Session, execution_id: int) -> Optional[dict]:
     if not m or m.get("etat") not in ("en_attente", "relance"):
         return None
     return {k: m.get(k) for k in ("etat", "depuis", "echeance", "relance_le", "agent",
-                                  "estimation_appel", "plafond", "consommes", "manque")}
+                                  "estimation_appel", "plafond", "consommes", "manque", "objet")}
+
+
+def etat_second_temps(db: Session, c: ConsentementOpus) -> Optional[dict[str, Any]]:
+    """Où en est le second temps d'un consentement en deux temps accepté (None sinon) :
+    ``attendu``, ``propose`` (avec la proposition faite dans le fil), ``accepte`` ou ``refuse``."""
+    from app.models.execution import Execution
+    from app.services.pause_opus import OBJET_SECOND_TEMPS as PAUSE_SECOND_TEMPS, derniere_pause
+    if not getattr(c, "deux_temps", False) or c.decision != DECISION_ACCEPTE:
+        return None
+    ligne = None
+    if table_complements_presente(db.get_bind()):
+        ligne = (db.query(ConsentementOpusComplement)
+                 .filter(ConsentementOpusComplement.consentement_id == c.id,
+                         ConsentementOpusComplement.objet == OBJET_SECOND_TEMPS).first())
+    if ligne is not None:
+        accepte = ligne.decision == DECISION_SUPPLEMENT
+        return {"statut": "accepte" if accepte else "refuse", "uc": ligne.uc,
+                "credits": ligne.credits_supplementaires, "credits_reserve_juge": ligne.credits_reserve_juge,
+                "proposition": None, "texte_version": ligne.texte_version,
+                "at": ligne.created_at.isoformat() if ligne.created_at else None}
+    e = db.get(Execution, c.execution_id)
+    m = derniere_pause(e, PAUSE_SECOND_TEMPS) if e is not None else None
+    if m is None or not m.get("proposition"):
+        return {"statut": "attendu", "proposition": None}
+    return {"statut": "propose", "proposition": m["proposition"],
+            "texte_version": TEXTE_VERSION_SECOND_TEMPS}
 
 
 def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
@@ -119,7 +157,7 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
                 "plafond": 0, "consommes": 0, "reste": 0, "credits_par_appel": 0,
                 "ratio": None, "alerte": False, "bascule_sonnet": False,
                 "supplement_propose": 0, "seuil": SEUIL_ALERTE, "pause": None,
-                "texte_version": TEXTE_VERSION_CARTE}
+                "second_temps": None, "texte_version": TEXTE_VERSION_CARTE}
     disponibles = table_complements_presente(db.get_bind())
     complements = (db.query(ConsentementOpusComplement)
                    .filter(ConsentementOpusComplement.consentement_id == c.id)
@@ -127,26 +165,39 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     accepte = c.decision == DECISION_ACCEPTE
     plafond = (int(c.credits_estimes) if accepte else 0) + sum(
         x.credits_supplementaires for x in complements if x.decision == DECISION_SUPPLEMENT)
-    bascule = bool(complements) and complements[-1].decision == DECISION_BASCULE
+    # Une ligne du second temps ne vaut pas bascule de la carte (verifier_pour_appel).
+    bascule = lire_complements(db, c.id).bascule
     consommes = _consommes(db, execution_id, c.model_name)
+    second = etat_second_temps(db, c)
+    second_accepte = second is not None and second["statut"] == "accepte"
     # 14/12/2026 : réserve du juge de qualité comprise dans le montant accepté. Les autres appels
     # Opus tiennent dans `plafond − max(réserve, consommé par le juge)` (verifier_pour_appel) :
-    # alerte, supplément et pause se calculent sur cette part, pas sur le total.
-    reserve = int(getattr(c, "credits_reserve_juge", 0) or 0) if accepte else 0
+    # alerte, supplément et pause se calculent sur cette part, pas sur le total. 15/12 : en deux
+    # temps, la réserve vient du second temps.
+    reserve = (int(getattr(c, "credits_reserve_juge", 0) or 0)
+               + (int(second["credits_reserve_juge"]) if second_accepte else 0)) if accepte else 0
     juge = _consommes(db, execution_id, c.model_name, agent_type=AGENT_JUGE)
     retenu_juge = max(reserve, juge)
     plafond_autres = max(0, plafond - retenu_juge)
     consommes_autres = consommes - juge
-    par_appel = (int(c.credits_presentes) - reserve) // PARTS_PAR_APPEL
+    presentes = int(c.credits_presentes) + (int(second["credits"]) if second_accepte else 0)
+    par_appel = (presentes - reserve) // PARTS_PAR_APPEL
     ratio = (consommes_autres / plafond_autres) if plafond_autres else None
     alerte = bool(accepte and not bascule and plafond_autres and (
         consommes_autres + par_appel > plafond_autres or (ratio is not None and ratio >= SEUIL_ALERTE)))
     pause = _pause_en_cours(db, execution_id)
     supplement = par_appel * APPELS_SUPPLEMENT
+    texte_version = TEXTE_VERSION_CARTE
     if pause is not None:
         alerte = True
         supplement = max(supplement, consommes_autres + int(pause.get("estimation_appel") or 0)
                          - plafond_autres)
+    if second is not None and second["statut"] == "propose" and not bascule:
+        # Le second temps, proposé dans le fil et sans réponse : la carte le présente (pendant la
+        # pause, et après : le client peut encore l'accepter pour les appels suivants).
+        alerte = True
+        supplement = int(second["proposition"]["credits"])
+        texte_version = TEXTE_VERSION_SECOND_TEMPS
     return {
         "execution_id": execution_id,
         "consentement": {"decision": c.decision, "modele": c.model_name,
@@ -156,7 +207,7 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
                          "credits_presentes": int(c.credits_presentes),
                          "texte_version": c.texte_version,
                          "at": c.created_at.isoformat() if c.created_at else None},
-        "complements": None if not disponibles else [{"decision": x.decision,
+        "complements": None if not disponibles else [{"decision": x.decision, "objet": x.objet,
                          "credits_supplementaires": x.credits_supplementaires,
                          "consommes_au_moment": x.consommes_au_moment,
                          "plafond_avant": x.plafond_avant,
@@ -177,8 +228,9 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
         "bascule_sonnet": bascule,
         "supplement_propose": supplement,
         "pause": pause,
+        "second_temps": second,
         "seuil": SEUIL_ALERTE,
-        "texte_version": TEXTE_VERSION_CARTE,
+        "texte_version": texte_version,
     }
 
 
@@ -200,11 +252,25 @@ def enregistrer_complement(db: Session, user_id: int, execution_id: int, decisio
     if c.user_id != user_id:
         raise ComplementRefuse("consentement donné par un autre compte")
     etat = lire_consommation(db, execution_id)
+    objet, reserve, uc = OBJET_SUPPLEMENT, 0, None
+    second = etat["second_temps"]
+    if second is not None and second["statut"] == "propose":
+        # 15/12/2026 : la réponse à la carte, quand le second temps est proposé, est la réponse au
+        # second temps. Elle porte sur le montant proposé et le texte lu, rien d'autre.
+        proposition = second["proposition"]
+        if texte_version != TEXTE_VERSION_SECOND_TEMPS:
+            raise ComplementRefuse(f"texte de la carte {texte_version!r} : le second temps se lit dans la "
+                                   f"version {TEXTE_VERSION_SECOND_TEMPS!r}, rechargez la page")
+        if decision == DECISION_SUPPLEMENT and credits_supplementaires != int(proposition["credits"]):
+            raise ComplementRefuse(f"montant {credits_supplementaires} ≠ {proposition['credits']} proposés "
+                                   "pour le second temps")
+        objet, uc = OBJET_SECOND_TEMPS, int(proposition["uc"])
+        reserve = int(proposition["credits_reserve_juge"]) if decision == DECISION_SUPPLEMENT else 0
     ligne = ConsentementOpusComplement(
         consentement_id=c.id, user_id=user_id, execution_id=execution_id,
         decision=decision, credits_supplementaires=credits_supplementaires,
         consommes_au_moment=etat["consommes"], plafond_avant=etat["plafond"],
-        texte_version=texte_version)
+        texte_version=texte_version, objet=objet, credits_reserve_juge=reserve, uc=uc)
     db.add(ligne)
     db.commit()
     db.refresh(ligne)

@@ -21,8 +21,9 @@ Public API
 Packs de recharge (14/12/2026, migration 035) : chaque débit (réservation, règlement, débit direct)
 prend d'abord sur les crédits inclus du mois (``used_credits``), puis sur les packs valides du compte,
 du pack qui expire le premier au plus tardif (``imputations_packs``). Un pack expiré ne sert plus.
-La remise mensuelle ne touche pas aux packs. Les paliers à quota journalier (Free) ne consomment
-pas de pack : leurs éventuels packs (ancien abonné) sont gelés.
+La remise mensuelle ne touche pas aux packs. Un compte Free n'a pas de pack : l'achat est réservé à
+Pro et Team, et les packs restants sont retirés quand la résiliation prend effet (décision de Sam du
+15/12/2026, ``packs_credits_service.retirer_sur_resiliation``) — le « gel » du 14/12 est retiré.
 
 Concurrence (BILL-01, audit Astra L633) : toute écriture sur ``used_credits``
 se fait dans une transaction qui tient ``SELECT … FOR UPDATE`` sur la ligne
@@ -295,7 +296,6 @@ class CreditService:
         inclus_restants = max(0, (balance.included_credits or 0) - (balance.used_credits or 0))
         packs = self._packs_valides(user_id)
         packs_credits = sum(a.credits_restants for a in packs)
-        packs_utilisables = not _is_daily_cap_quota_tier(tier)
 
         # For daily-cap quota tiers (Free), the spendable balance is what's
         # left of today's cap, not the (always 0) included balance.
@@ -319,7 +319,6 @@ class CreditService:
             "inclus_restants": inclus_restants,
             "packs_credits": packs_credits,
             "packs_expiration_proche": packs[0].expire_le if packs else None,
-            "packs_utilisables": packs_utilisables,
             "packs": [{"pack": a.pack, "credits_restants": a.credits_restants,
                        "achete_le": a.achete_le, "expire_le": a.expire_le} for a in packs],
         }
@@ -366,7 +365,7 @@ class CreditService:
                 note=note,
             )
             self.db.add(tx)
-            self._imputer(tx, balance, tier_cfg)
+            self._imputer(tx, balance)
             self.db.commit()
         except InsufficientCreditsError as exc:
             self.db.rollback()
@@ -429,7 +428,7 @@ class CreditService:
                 note=note or f"réservation : max_tokens={int(max_tokens)}",
             )
             self.db.add(tx)
-            self._imputer(tx, balance, tier_cfg)
+            self._imputer(tx, balance)
             self.db.commit()
         except InsufficientCreditsError as exc:
             self.db.rollback()
@@ -478,7 +477,7 @@ class CreditService:
             self._desimputer(tx, balance)
             tx.transaction_type = TRANSACTION_TYPE_CHARGE
             tx.credits_consumed = actual
-            self._imputer(tx, balance, self._tier_cfg_du_compte(tx.user_id))
+            self._imputer(tx, balance)
             tx.tokens_input = tokens_in
             tx.tokens_output = tokens_out
             tx.cache_read_tokens = cache_read_tokens or 0
@@ -866,21 +865,16 @@ class CreditService:
             q = q.populate_existing().with_for_update()
         return q.all()
 
-    def _tier_cfg_du_compte(self, user_id: int) -> Optional[TierConfig]:
-        user = self.db.get(User, user_id)
-        return self._get_tier_config(resolve_credit_tier(user) if user else "free")
-
-    def _imputer(self, tx: CreditTransaction, balance: CreditBalance,
-                 tier_cfg: Optional[TierConfig]) -> None:
+    def _imputer(self, tx: CreditTransaction, balance: CreditBalance) -> None:
         """Répartit ``tx.credits_consumed`` : inclus du mois d'abord, puis packs valides (premier
         à expirer d'abord). Appelé sous le verrou du solde. Ce qui dépasse tout (règlement d'un appel
         dont la sortie a dépassé l'estimation : le jeton est consommé) reste sur les inclus, comme
-        avant les packs. Paliers à quota journalier (Free) : tout sur les inclus, packs gelés."""
+        avant les packs."""
         montant = int(tx.credits_consumed or 0)
         part_inclus = min(montant, max(0, (balance.included_credits or 0) - (balance.used_credits or 0)))
         reste = montant - part_inclus
         imputations = []
-        if reste > 0 and not _is_daily_cap_quota_tier(tier_cfg):
+        if reste > 0:
             self.db.flush()   # identifiant de la transaction pour les imputations
             for achat in self._packs_valides(balance.user_id, verrou=True):
                 pris = min(reste, achat.credits_restants)

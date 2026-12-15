@@ -1712,14 +1712,23 @@ class LLMRouterService:
             autorise, code, motif = consentement.verifier_pour_appel(
                 db, request.user_id, request.execution_id, tarif.model_name, estimation,
                 agent_type=request.agent_type)
-            if not autorise and code == "plafond":
+            proposition = None
+            if not autorise and code in ("plafond", "second_temps"):
                 # Correctifs Vauclerc, lot E : au plafond, l'appel attend la réponse du client
                 # (carte et relance dans le fil) au lieu de partir aussitôt sur Sonnet. Dans un
                 # agent de l'orchestrateur seulement ; ailleurs, repli immédiat comme avant.
+                # 15/12/2026 : même attente pour le second temps du consentement (premier appel
+                # Opus d'Emma ou de Marcus) ; la pause propose alors le second temps.
                 if pause_opus.pause_possible():
+                    if code == "second_temps":
+                        from app.models.consentement_opus import ConsentementOpus
+                        ligne = (db.query(ConsentementOpus)
+                                 .filter_by(execution_id=request.execution_id,
+                                            model_name=tarif.model_name).one())
+                        proposition = consentement.proposer_second_temps(db, ligne, router=self).as_dict()
                     issue, detail = pause_opus.attendre_decision(
                         request.execution_id, request.user_id, request.agent_type, estimation,
-                        tarif.model_name)
+                        tarif.model_name, proposition=proposition)
                     db.expire_all()
                     if issue in (pause_opus.ISSUE_SUPPLEMENT, pause_opus.ISSUE_BASCULE):
                         autorise, code, motif = consentement.verifier_pour_appel(
@@ -1763,10 +1772,15 @@ class LLMRouterService:
                 ", marque degraded posee" if request.execution_id else "")
             if request.execution_id:
                 consentement.annoncer_repli(db, request.execution_id, (
-                    f"{tarif.model_name} non servi ({code}) : Marcus et les agents "
-                    f"concernes sont servis par {modele_repli}."
-                    # Lot E : le motif du client (sans réponse) est dit sur la marque.
-                    + (f" Motif : {motif}." if code == "sans_reponse_client" else "")))
+                    f"{tarif.model_name} non servi ({code}) : "
+                    + ("Emma, Marcus et le juge de qualité sont servis par "
+                       if code in ("second_temps", "second_temps_refuse") or proposition is not None
+                       else "Marcus et les agents concernes sont servis par ")
+                    + f"{modele_repli}."
+                    # Lot E : le motif du client (sans réponse) est dit sur la marque ; 15/12 : et
+                    # celui du second temps.
+                    + (f" Motif : {motif}." if code in ("sans_reponse_client", "second_temps",
+                                                         "second_temps_refuse") else "")))
                 db.commit()
             return repli, False, avis
         finally:

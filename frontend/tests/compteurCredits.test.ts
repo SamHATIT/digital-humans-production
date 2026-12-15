@@ -54,17 +54,21 @@ test('quota nul : pas de barre (ratio 0), le consommé reste affiché', () => {
 // et les packs, avec l'expiration la plus proche. Le compteur du mois ne change pas de sens.
 test('packs : ligne séparée avec crédits et expiration la plus proche', async () => {
   const { lignePacks } = await import('../src/components/layout/compteurCredits.ts');
-  const b = { ...TEAM, packs_credits: 6_500, packs_expiration_proche: '2027-06-02T10:00:00+00:00', packs_utilisables: true };
-  assert.deepEqual(lignePacks(b), { credits: 6_500, expiration: '2027-06-02', gele: false });
+  const b = { ...TEAM, packs_credits: 6_500, packs_expiration_proche: '2027-06-02T10:00:00+00:00' };
+  assert.deepEqual(lignePacks(b), { credits: 6_500, expiration: '2027-06-02' });
   // le compteur du mois reste celui des inclus
   assert.equal(compteurCredits(b).quota, 100_000);
 });
 
-test('contrôle négatif : sans pack, pas de ligne ; Free avec pack d’un ancien abonnement : gelé', async () => {
+// 15/12/2026, décision de Sam : les packs sont perdus quand la résiliation prend effet. Le « gel »
+// (pack d'un ancien abonné repassé en Free) n'existe plus : ni champ `packs_utilisables`, ni mention.
+test('contrôle négatif : sans pack, pas de ligne ; plus de mention « gelés »', async () => {
   const { lignePacks } = await import('../src/components/layout/compteurCredits.ts');
   assert.equal(lignePacks(TEAM), null);
   assert.equal(lignePacks({ ...TEAM, packs_credits: 0, packs_expiration_proche: null }), null);
-  const free = { available: 300, included_credits: 0, used_credits: 0, overage_credits: 0, daily_cap: 300, daily_used: 0,
-    packs_credits: 1_500, packs_expiration_proche: '2027-01-01T00:00:00Z', packs_utilisables: false };
-  assert.deepEqual(lignePacks(free), { credits: 1_500, expiration: '2027-01-01', gele: true });
+  const ligne = lignePacks({ ...TEAM, packs_credits: 1_500, packs_expiration_proche: '2027-01-01T00:00:00Z' });
+  assert.equal(ligne && 'gele' in ligne, false);
+  const { readFileSync } = await import('node:fs');
+  const compteur = readFileSync(new URL('../src/components/layout/CreditCounter.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(compteur, /packs_utilisables|gelés|frozen/);
 });

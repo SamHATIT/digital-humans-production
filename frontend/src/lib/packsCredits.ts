@@ -59,8 +59,8 @@ export function blocPacks(liste: ListePacks, lang: 'fr' | 'en') {
     note: p.disponible ? null : (fr ? `Indisponible : ${p.raison}` : `Unavailable: ${p.raison}`),
   }));
   const regles = fr
-    ? `Valables ${liste.validite_mois} mois à compter de l’achat. Les crédits inclus du mois d’abord, puis ceux des packs, du plus ancien au plus récent. Réservés aux abonnements Pro et Team.`
-    : `Valid for ${liste.validite_mois} months from purchase. Your monthly included credits are used first, then pack credits, oldest first. Pro and Team plans only.`;
+    ? `Valables ${liste.validite_mois} mois à compter de l’achat. Les crédits inclus du mois d’abord, puis ceux des packs, du plus ancien au plus récent. Réservés aux abonnements Pro et Team. Lorsque la résiliation de l’abonnement prend effet, les crédits non utilisés des packs sont perdus, sans remboursement.`
+    : `Valid for ${liste.validite_mois} months from purchase. Your monthly included credits are used first, then pack credits, oldest first. Pro and Team plans only. When your subscription cancellation takes effect, unused pack credits are lost, with no refund.`;
   return { visible, packs, regles, refus: liste.refus ? liste.refus.raison : null };
 }
 

@@ -37,17 +37,16 @@ export function compteurCredits(b: SoldeCredits): Compteur {
 export interface SoldePacks {
   packs_credits?: number;
   packs_expiration_proche?: string | null;
-  packs_utilisables?: boolean;
 }
 
-/** Ligne « packs » du compteur, à part des inclus du mois : crédits restants, expiration la plus
- *  proche (AAAA-MM-JJ), gelé si le palier ne les consomme pas (Free, ancien abonné). Null sans pack. */
-export function lignePacks(b: SoldePacks): { credits: number; expiration: string | null; gele: boolean } | null {
+/** Ligne « packs » du compteur, à part des inclus du mois : crédits restants et expiration la plus
+ *  proche (AAAA-MM-JJ). Null sans pack. Depuis le 15/12/2026 (décision de Sam), les packs sont
+ *  perdus quand la résiliation prend effet : un compte Free n'en a plus, il n'y a plus d'état « gelé ». */
+export function lignePacks(b: SoldePacks): { credits: number; expiration: string | null } | null {
   const credits = b.packs_credits ?? 0;
   if (credits <= 0) return null;
   return {
     credits,
     expiration: b.packs_expiration_proche ? b.packs_expiration_proche.slice(0, 10) : null,
-    gele: b.packs_utilisables === false,
   };
 }

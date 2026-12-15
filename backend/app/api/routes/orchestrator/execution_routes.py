@@ -56,7 +56,8 @@ TYPES_MIME_LIVRABLE = {
 
 
 def _estimer_consentement_opus(db: Session, user: User):
-    """GL-22 — ce que Marcus coûterait sur un modèle à opt-in pour ce compte."""
+    """GL-22 — premier temps du consentement Opus pour ce compte (Sophie et Olivia), et l'annonce
+    du second temps (Emma, Marcus, juge), proposé dans le fil après Olivia (15/12/2026)."""
     from app.services.consentement_opus_service import (
         ConsentementOpusConfigError,
         estimer,
@@ -109,8 +110,8 @@ async def start_execution(
                 detail={
                     "code": "consentement_opus_requis",
                     "message": (
-                        "Marcus serait servi par Opus : acceptez ou refusez le coût "
-                        "estimé avant de lancer l'exécution."
+                        "Des agents seraient servis par Opus : acceptez ou refusez le premier "
+                        "temps (et le principe de la suite) avant de lancer l'exécution."
                     ),
                     "estimation": estimation_opus.as_dict(),
                 },

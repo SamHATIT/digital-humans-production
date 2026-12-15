@@ -8,6 +8,11 @@ inclus du mois se consomment d'abord, puis ceux des packs ; un pack vaut 12 mois
 - :func:`crediter_session` — webhook ``checkout.session.completed`` et ``…async_payment_succeeded``.
 - :func:`retirer_sur_remboursement` / :func:`retirer_sur_litige` — ``charge.refunded``,
   ``charge.dispute.created`` : retrait des crédits non consommés du pack.
+- :func:`retirer_sur_resiliation` — décision de Sam du 15/12/2026 (CGV, article 5) : quand la
+  résiliation de l'abonnement prend effet, les crédits des packs non encore utilisés sont perdus,
+  sans remboursement. Appelée par ``stripe_service.reconcilier_palier`` quand le palier dérivé des
+  abonnements est Free (``customer.subscription.deleted``, abonnement ``canceled``, grâce d'impayé
+  échue). Remplace le « gel » des packs d'un compte repassé en Free (14/12, décision prise seule).
 
 La consommation (inclus d'abord, puis packs) vit dans ``CreditService`` (``_imputer``).
 Aucun appel Stripe ici hors ``stripe.checkout.Session.create`` (et la création du client Stripe si
@@ -332,3 +337,40 @@ def retirer_sur_litige(litige: Dict[str, Any], db: Session) -> Dict[str, Any]:
     """``charge.dispute.created`` : tout le non consommé est retiré dès l'ouverture du litige."""
     return _retirer(db, litige.get("payment_intent"), "charge.dispute.created",
                     f"litige {litige.get('id')} ouvert", lambda achat: achat.credits)
+
+
+MOTIF_RESILIATION = "resiliation"
+
+
+def retirer_sur_resiliation(db: Session, user_id: int,
+                            maintenant: Optional[datetime] = None) -> Dict[str, Any]:
+    """Retire, sous le verrou du solde, les crédits restants de chaque pack valide du compte
+    (``motif_retrait = 'resiliation'``, une ligne ``topup_retrait`` par pack). Sans remboursement.
+
+    Idempotent : un second passage ne trouve plus de crédits restants et n'écrit rien. Un pack
+    expiré (déjà perdu) ou vide n'est pas touché. La part d'une réservation en cours rejoint les
+    retirés à son règlement ou à sa libération (``CreditService._desimputer`` : ``retire_le`` posé).
+    """
+    from app.services.credit_service import CreditService
+
+    maintenant = maintenant or datetime.now(timezone.utc)
+    _verrou_solde(db, user_id)
+    achats = CreditService(db)._packs_valides(user_id, verrou=True, maintenant=maintenant)
+    total = 0
+    for achat in achats:
+        a_retirer = achat.credits_restants
+        achat.retire_le = maintenant
+        achat.motif_retrait = MOTIF_RESILIATION
+        achat.credits_restants = 0
+        achat.credits_retires += a_retirer
+        total += a_retirer
+        db.add(CreditTransaction(
+            user_id=user_id, transaction_type=TRANSACTION_TYPE_TOPUP_RETRAIT, credits_consumed=0,
+            credits_credites=-a_retirer, achat_id=achat.id,
+            note=(f"résiliation de l'abonnement : {a_retirer} crédits non utilisés du pack "
+                  f"{achat.pack} (achat {achat.id}) perdus, sans remboursement")))
+    db.commit()
+    if achats:
+        logger.warning("Compte %s : résiliation effective, %s crédits de %s pack(s) retirés",
+                       user_id, total, len(achats))
+    return {"user_id": user_id, "packs": [a.id for a in achats], "credits_retires": total}

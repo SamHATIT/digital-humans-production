@@ -1,0 +1,16 @@
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_resiliation_effective_retire_les_packs_valides
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_resiliation_rejouee_ou_repetee_ne_retire_pas_deux_fois
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_abonnement_passe_en_canceled_par_mise_a_jour
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_reservation_en_cours_rejoint_les_retires[reglement]
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_reservation_en_cours_rejoint_les_retires[liberation]
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_reabonnement_ne_rend_rien
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_solde_sans_champ_gele
+FAILED tests/test_deux_temps_2_resiliation_packs.py::test_retrait_sous_le_verrou_du_solde
+8 failed, 2 passed, 24 warnings in 21.54s
+not ok 7 - packs : ligne séparée avec crédits et expiration la plus proche
+not ok 8 - contrôle négatif : sans pack, pas de ligne ; plus de mention « gelés »
+# pass 6
+# fail 2
+not ok 3 - règles : les packs sont perdus quand la résiliation prend effet, sans remboursement
+# pass 5
+# fail 1

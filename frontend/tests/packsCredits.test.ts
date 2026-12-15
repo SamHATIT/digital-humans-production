@@ -34,6 +34,12 @@ test('bloc Pro/Team : trois packs, prix au crédit, pack sans prix montré indis
   assert.match(b.regles, /inclus du mois d’abord/);
 });
 
+// 15/12/2026, décision de Sam (CGV, article 5) : la règle de résiliation est dite avant l'achat.
+test('règles : les packs sont perdus quand la résiliation prend effet, sans remboursement', () => {
+  assert.match(blocPacks(LISTE, 'fr').regles, /résiliation de l’abonnement prend effet, les crédits non utilisés des packs sont perdus, sans remboursement/);
+  assert.match(blocPacks(LISTE, 'en').regles, /cancellation takes effect, unused pack credits are lost, with no refund/);
+});
+
 test('contrôle négatif : compte non autorisé — bloc visible, aucun achat possible, raison dite', () => {
   const b = blocPacks({ ...LISTE, achetable: false,
     refus: { code: 'sans_abonnement', raison: 'aucun abonnement actif' } }, 'fr');

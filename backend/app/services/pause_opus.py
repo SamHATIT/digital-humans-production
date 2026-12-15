@@ -20,6 +20,12 @@ Où la pause est permise : seulement dans un agent lancé par l'orchestrateur (j
 d'annulation posé, thread d'agent). Hors agent (route HTTP, script), le comportement d'avant
 reste — repli immédiat — et le journal le dit. Le chat ne passe jamais ici (G1).
 
+Second temps du consentement (décision de Sam du 15/12/2026) : le premier appel Opus d'Emma ou de
+Marcus d'un consentement en deux temps attend ici aussi (code ``second_temps`` de
+``verifier_pour_appel``) ; la marque porte ``objet = 'second_temps'`` et la proposition (UC, parts,
+réserve du juge, montant), le fil dit la proposition. Attente, relance et repli sont les mêmes.
+Une pause sans réponse n'empêche une nouvelle pause que pour le même objet.
+
 Ce qui interrompt la pause : la réponse du client (supplément ou bascule, lue dans
 ``opus_consent_complements``), le jeton annulé (délai, job annulé), une demande d'annulation
 de l'exécution (``cancel_requested_at``), ou la fin des deux attentes. Une pause qui ne tient
@@ -42,6 +48,9 @@ from app.services import annulation
 logger = logging.getLogger(__name__)
 
 MOTIF_PAUSE = "pause_consentement_opus"
+#: Objet de la pause : le plafond accepté atteint (lot E), ou le second temps du consentement.
+OBJET_PLAFOND = "plafond"
+OBJET_SECOND_TEMPS = "second_temps"
 ISSUE_SUPPLEMENT = "supplement"
 ISSUE_BASCULE = "bascule"
 ISSUE_SANS_REPONSE = "sans_reponse"
@@ -130,8 +139,11 @@ def _maintenant() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def derniere_pause(execution: Any) -> Optional[Dict[str, Any]]:
-    marques = [m for m in (execution.degraded or []) if isinstance(m, dict) and m.get("motif") == MOTIF_PAUSE]
+def derniere_pause(execution: Any, objet: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """La dernière pause de l'exécution (de cet objet si donné ; une marque d'avant le 15/12 n'a pas
+    d'objet : c'est une pause au plafond)."""
+    marques = [m for m in (execution.degraded or []) if isinstance(m, dict) and m.get("motif") == MOTIF_PAUSE
+               and (objet is None or m.get("objet", OBJET_PLAFOND) == objet)]
     return marques[-1] if marques else None
 
 
@@ -174,6 +186,15 @@ def _nouvelles_decisions(db, consentement_id: int, apres_id: int):
             .order_by(ConsentementOpusComplement.id).all())
 
 
+def _reponse_second_temps(db, consentement_id: int) -> Optional[str]:
+    from app.models.consentement_opus_complement import OBJET_SECOND_TEMPS as LIGNE_SECOND_TEMPS
+    from app.models.consentement_opus_complement import ConsentementOpusComplement
+    ligne = (db.query(ConsentementOpusComplement)
+             .filter(ConsentementOpusComplement.consentement_id == consentement_id,
+                     ConsentementOpusComplement.objet == LIGNE_SECOND_TEMPS).first())
+    return ligne.decision if ligne is not None else None
+
+
 def _annulee(db, execution_id: int) -> Optional[str]:
     from app.models.execution import Execution
     jeton = annulation.courant()
@@ -186,14 +207,72 @@ def _annulee(db, execution_id: int) -> Optional[str]:
     return None
 
 
+def _noms(agents) -> str:
+    noms = [str(a)[:1].upper() + str(a)[1:] if str(a) in ("emma", "marcus", "sophie", "olivia") else str(a)
+            for a in agents or []]
+    return noms[0] if len(noms) == 1 else (", ".join(noms[:-1]) + " et " + noms[-1] if noms else "")
+
+
+#: Prénom de l'agent dont l'appel attend le second temps (``agent_type`` → prénom affiché).
+PRENOMS = {"research_analyst": "Emma", "emma": "Emma", "architect": "Marcus",
+           "solution_architect": "Marcus", "marcus": "Marcus", "pm": "Sophie", "ba": "Olivia"}
+
+
+def _nb(n: int) -> str:
+    """Nombre avec séparateur de milliers (espace fine insécable, comme le frontend fr-FR)."""
+    return f"{int(n):,}".replace(",", "\u202f")
+
+
+def _de(nom: str) -> str:
+    return f"d’{nom}" if nom[:1] in "AEIOUÉaeioué" else f"de {nom}"
+
+
+def _textes_second_temps(p: Dict[str, Any], agent: Optional[str], r: Reglages) -> Dict[str, str]:
+    """Textes du fil pour le second temps (``p`` : ``SecondTemps.as_dict()``)."""
+    ids = list(p.get("agents") or [])
+    agents = _noms(ids)
+    reserve = int(p.get("credits_reserve_juge") or 0)
+    qui = PRENOMS.get(str(agent), "l’agent")
+    par_uc = round(p["credits_agents"] / p["uc"]) if p.get("uc") else 0
+    parts = ", ".join(f"{_noms([a])} {_nb(v)}" for a, v in (p.get("parts_agents") or {}).items())
+    detail = (f"{parts}, environ {par_uc} crédits par cas d’usage" if len(ids) > 1
+              else f"environ {par_uc} crédits par cas d’usage")
+    corps = (f"{agents} {'seraient servis' if len(ids) > 1 else 'serait servi'} par Opus pour "
+             f"{_nb(p['credits_agents'])} crédits au plus ({detail})" if ids else "")
+    juge = (f"{' ; ' if corps else ''}{_nb(reserve)} crédits sont réservés à la relecture du SDS par le juge "
+            f"de qualité, qui juge toujours avec Opus" if reserve else "")
+    concernes = [*ids, *(["le juge de qualité"] if reserve else [])]
+    return {
+        "demande": (
+            f"Olivia a rédigé {p['uc']} cas d’usage. Voici la suite, que vous avez acceptée dans son principe "
+            f"au lancement : {corps}{juge}. Total : {_nb(p['credits'])} crédits au plus, pour cette exécution. "
+            f"L’appel {_de(qui)} attend votre réponse : Opus pour la suite, ou Sonnet"
+            + (f" ({_nb(p.get('credits_repli', 0))} crédits au plus pour {agents})" if ids else "")
+            + f". Sans réponse dans {_minutes(r.attente_s)}, je vous relance ici ; puis, "
+            f"{_minutes(r.relance_s)} plus tard, la suite passe sur Sonnet."),
+        "relance": (
+            f"Relance : l’appel {_de(qui)} attend toujours votre réponse sur la suite "
+            f"({_nb(p['credits'])} crédits sur Opus, ou Sonnet). Sans réponse dans {_minutes(r.relance_s)}, "
+            f"la suite passe sur Sonnet."),
+        "sans_reponse": (
+            f"Sans réponse de votre part, {_noms(concernes) or 'la suite'} "
+            f"{'passent' if len(concernes) > 1 else 'passe'} sur Sonnet. "
+            f"Vous pouvez encore accepter la suite sur Opus dans le fil pour les appels suivants."),
+    }
+
+
 def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional[str],
-                      estimation_appel: int, modele: str) -> Tuple[str, str]:
+                      estimation_appel: int, modele: str,
+                      proposition: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
     """Met l'appel en pause jusqu'à la réponse du client. Rend ``(issue, détail)`` :
 
     - ``supplement`` / ``bascule`` : le client a répondu dans le fil ;
     - ``sans_reponse`` : rien après l'attente, la relance et la seconde attente ;
     - ``impossible`` : pause non commencée (table des compléments absente, job trop proche de
       sa fin, ou pause précédente restée sans réponse), le détail dit pourquoi.
+
+    ``proposition`` (second temps, ``SecondTemps.as_dict()``) : la pause propose le second temps
+    du consentement au lieu d'un supplément ; sinon, pause au plafond (lot E).
 
     Lève :class:`annulation.AppelAnnuleError` si l'agent ou l'exécution est annulé pendant la
     pause. À n'appeler que si :func:`pause_possible`.
@@ -213,7 +292,15 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
             consentement = _consentement(db, execution_id)
             execution = db.get(Execution, execution_id)
             dernier = max([x.id for x in _nouvelles_decisions(db, consentement.id, 0)] + [0])
-            precedente = derniere_pause(execution)
+            objet = OBJET_SECOND_TEMPS if proposition is not None else OBJET_PLAFOND
+            if proposition is not None:
+                # Deux appels (lots d'Emma en parallèle) peuvent attendre le second temps : celui qui
+                # obtient le verrou après une réponse ne repropose pas, il la reprend.
+                deja = _reponse_second_temps(db, consentement.id)
+                if deja is not None:
+                    return (ISSUE_BASCULE if deja == "bascule_sonnet" else ISSUE_SUPPLEMENT,
+                            f"second temps déjà répondu dans le fil : {deja}")
+            precedente = derniere_pause(execution, objet)
             if precedente and precedente.get("issue") == ISSUE_SANS_REPONSE \
                     and dernier <= int(precedente.get("dernier_complement_id") or 0):
                 return ISSUE_SANS_REPONSE, (
@@ -234,23 +321,42 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
             etat = lire_consommation(db, execution_id)
             # 14/12/2026 : l'appel en pause n'est pas le juge (hors agent, pas de pause) : il tient
             # dans la part des autres appels, réserve du juge exclue (verifier_pour_appel).
-            manque = max(0, etat.get("consommes_autres", etat["consommes"]) + estimation_appel
-                         - etat.get("plafond_autres", etat["plafond"]))
+            if proposition is not None:
+                manque = int(proposition["credits"])
+            else:
+                manque = max(0, etat.get("consommes_autres", etat["consommes"]) + estimation_appel
+                             - etat.get("plafond_autres", etat["plafond"]))
             ident = uuid.uuid4().hex[:12]
             debut = _maintenant()
             besoin = {"agent": agent, "modele": modele, "estimation_appel": estimation_appel,
-                      "plafond": etat["plafond"], "consommes": etat["consommes"], "manque": manque}
+                      "plafond": etat["plafond"], "consommes": etat["consommes"], "manque": manque,
+                      "objet": objet}
+            if proposition is not None:
+                besoin["proposition"] = proposition
+                textes = _textes_second_temps(proposition, agent, r)
+            else:
+                textes = {
+                    "demande": (
+                        f"Le montant Opus accepté est atteint ({etat['consommes']} crédits consommés sur "
+                        f"{etat['plafond']}) ; l'appel suivant de {agent or 'l’agent'} est estimé à "
+                        f"{estimation_appel} crédits. Il attend votre réponse : un supplément d'au moins "
+                        f"{manque} crédits, ou la suite sur Sonnet. Sans réponse dans "
+                        f"{_minutes(r.attente_s)}, je vous relance ici ; puis, {_minutes(r.relance_s)} plus "
+                        f"tard, la suite passe sur Sonnet."),
+                    "relance": (
+                        f"Relance : l'appel de {agent or 'l’agent'} attend toujours votre réponse "
+                        f"(supplément d'au moins {manque} crédits, ou Sonnet). Sans réponse dans "
+                        f"{_minutes(r.relance_s)}, la suite passe sur Sonnet."),
+                    "sans_reponse": (
+                        f"Sans réponse de votre part, l'appel de {agent or 'l’agent'} et la suite passent "
+                        f"sur Sonnet. Vous pouvez encore accepter un supplément dans le fil pour les "
+                        f"appels suivants."),
+                }
             _ecrire_marque(db, execution_id, ident, etat="en_attente", depuis=debut.isoformat(),
                            echeance=(debut + timedelta(seconds=r.attente_s)).isoformat(),
                            relance_prevue=(debut + timedelta(seconds=r.attente_s)).isoformat(),
                            **besoin)
-            _ecrire_fil(db, execution, "demande", (
-                f"Le montant Opus accepté est atteint ({etat['consommes']} crédits consommés sur "
-                f"{etat['plafond']}) ; l'appel suivant de {agent or 'l’agent'} est estimé à "
-                f"{estimation_appel} crédits. Il attend votre réponse : un supplément d'au moins "
-                f"{manque} crédits, ou la suite sur Sonnet. Sans réponse dans "
-                f"{_minutes(r.attente_s)}, je vous relance ici ; puis, {_minutes(r.relance_s)} plus "
-                f"tard, la suite passe sur Sonnet."), {"pause": ident, **besoin})
+            _ecrire_fil(db, execution, "demande", textes["demande"], {"pause": ident, **besoin})
             db.commit()
             logger.warning("[PAUSE-OPUS] execution=%s agent=%s : appel en pause (manque %s crédits)",
                            execution_id, agent, manque)
@@ -264,10 +370,8 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
                         _ecrire_marque(db, execution_id, ident, etat="relance",
                                        relance_le=_maintenant().isoformat(),
                                        echeance=(_maintenant() + timedelta(seconds=r.relance_s)).isoformat())
-                        _ecrire_fil(db, execution, "relance", (
-                            f"Relance : l'appel de {agent or 'l’agent'} attend toujours votre réponse "
-                            f"(supplément d'au moins {manque} crédits, ou Sonnet). Sans réponse dans "
-                            f"{_minutes(r.relance_s)}, la suite passe sur Sonnet."), {"pause": ident})
+                        _ecrire_fil(db, execution, "relance", textes["relance"],
+                                    {"pause": ident, "objet": objet})
                         db.commit()
                         logger.warning("[PAUSE-OPUS] execution=%s : relance dans le fil", execution_id)
                     fin = time.monotonic() + duree
@@ -296,10 +400,8 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
                 issue = ISSUE_SANS_REPONSE
                 detail = (f"sans réponse du client après {_minutes(r.attente_s)} et une relance dans "
                           f"le fil, puis {_minutes(r.relance_s)}")
-                _ecrire_fil(db, execution, "sans_reponse", (
-                    f"Sans réponse de votre part, l'appel de {agent or 'l’agent'} et la suite passent "
-                    f"sur Sonnet. Vous pouvez encore accepter un supplément dans le fil pour les "
-                    f"appels suivants."), {"pause": ident})
+                _ecrire_fil(db, execution, "sans_reponse", textes["sans_reponse"],
+                            {"pause": ident, "objet": objet})
                 db.commit()
                 return issue, detail
             finally:

@@ -1,0 +1,23 @@
+Demande par agent (crédits Opus) et par UC :
+  182 UC= 32 sophie=   76 (2.4/UC)  olivia=  323 (10.1/UC)  emma=  263 (8.2/UC)  marcus= 1175 (36.7/UC)
+  185 UC= 39 sophie=  112 (2.9/UC)  olivia=  414 (10.6/UC)  emma=  590 (15.1/UC)  marcus= 1811 (46.4/UC)
+  196 UC= 57 sophie=  122 (2.1/UC)  olivia=  598 (10.5/UC)  emma=  661 (11.6/UC)  marcus= 3675 (64.5/UC)
+  198 UC= 95 sophie=  127 (1.3/UC)  olivia= 1269 (13.4/UC)  emma= 3265 (34.4/UC)  marcus= 5581 (58.7/UC)
+  199 UC= 76 sophie=  110 (1.4/UC)  olivia= 1082 (14.2/UC)  emma= 2359 (31.0/UC)  marcus= 3523 (46.4/UC)
+
+Premier temps, jetons retenus : {'sophie': ('198', (3019, 12053, 0, 0, 1)), 'olivia': ('198', (31250, 119704, 0, 0, 15))}
+Second temps, jetons de référence (exécution, UC, (entrée, sortie, lus, écrits, appels)) : {'emma': ('198', 95, (459384, 234282, 0, 0, 8)), 'marcus': ('196', 57, (336462, 299797, 0, 0, 7))}
+Parts fixes (crédits) : {'sophie': 128, 'olivia': 1275}
+Crédits par UC (Team, Emma + Marcus) ≈ 98.9 ; Emma ≈ 34.4 ; Marcus ≈ 64.5
+
+| Exé. | UC | Routage | 1er temps | 2nd temps (hors juge) | Total | Demande | Écart | Ancienne formule (v3) | Écart v3 |
+| 182 | 32 | team | 1403 | 3167 | 4570 | 1837 | +2733 (+149%) | 7062 | +5225 (+284%) |  écart par agent {'sophie': 52, 'olivia': 952, 'emma': 839, 'marcus': 890}
+| 182 | 32 | pro | 0 | 2065 | 2065 | 1175 | +890 (+76%) | 3521 | +2346 (+200%) |  écart par agent {'marcus': 890}
+| 185 | 39 | team | 1403 | 3860 | 5263 | 2927 | +2336 (+80%) | 7062 | +4135 (+141%) |  écart par agent {'sophie': 16, 'olivia': 861, 'emma': 753, 'marcus': 706}
+| 185 | 39 | pro | 0 | 2517 | 2517 | 1811 | +706 (+39%) | 3521 | +1710 (+94%) |  écart par agent {'marcus': 706}
+| 196 | 57 | team | 1403 | 5640 | 7043 | 5056 | +1987 (+39%) | 7062 | +2006 (+40%) |  écart par agent {'sophie': 6, 'olivia': 677, 'emma': 1301, 'marcus': 3}
+| 196 | 57 | pro | 0 | 3678 | 3678 | 3675 | +3 (+0%) | 3521 | -154 (-4%) |  écart par agent {'marcus': 3}
+| 198 | 95 | team | 1403 | 9401 | 10804 | 10242 | +562 (+5%) | 7062 | -3180 (-31%) |  écart par agent {'sophie': 1, 'olivia': 6, 'emma': 5, 'marcus': 550}
+| 198 | 95 | pro | 0 | 6131 | 6131 | 5581 | +550 (+10%) | 3521 | -2060 (-37%) |  écart par agent {'marcus': 550}
+| 199 | 76 | team | 1403 | 7522 | 8925 | 7074 | +1851 (+26%) | 7062 | -12 (-0%) |  écart par agent {'sophie': 18, 'olivia': 193, 'emma': 258, 'marcus': 1382}
+| 199 | 76 | pro | 0 | 4905 | 4905 | 3523 | +1382 (+39%) | 3521 | -2 (-0%) |  écart par agent {'marcus': 1382}
