@@ -11,7 +11,8 @@ inclus du mois se consomment d'abord, puis ceux des packs ; un pack vaut 12 mois
 
 La consommation (inclus d'abord, puis packs) vit dans ``CreditService`` (``_imputer``).
 Aucun appel Stripe ici hors ``stripe.checkout.Session.create`` (et la création du client Stripe si
-le compte n'en a pas) : les événements sont lus tels que le webhook les a vérifiés.
+le compte n'en a pas, et la lecture du prix par la garde TVA, une fois par prix et par processus) :
+les événements sont lus tels que le webhook les a vérifiés.
 """
 from __future__ import annotations
 
@@ -180,6 +181,7 @@ def creer_session_achat(db: Session, user: User, identifiant: str,
     stripe_service._ensure_configured()
     client = stripe_service.get_or_create_customer(user, db)
     metadata = {"motif": MOTIF_METADATA, "user_id": str(user.id), "pack": p.pack, "price_id": prix}
+    stripe_service.controler_prix_pour_tva(prix)
     session = stripe.checkout.Session.create(
         customer=client,
         mode="payment",
@@ -192,6 +194,8 @@ def creer_session_achat(db: Session, user: User, identifiant: str,
         invoice_creation={"enabled": True},
         success_url=success_url,
         cancel_url=cancel_url,
+        # TVA par Stripe Tax (15/12/2026) : prix HT du catalogue + TVA selon le pays du client.
+        **stripe_service.parametres_tva(client),
     )
     logger.info("Session d'achat %s : compte %s, pack %s", session.id, user.id, p.pack)
     return {"id": session.id, "url": session.url}
@@ -250,6 +254,16 @@ def crediter_session(session: Dict[str, Any], event_type: str, event_created: Op
     if session.get("amount_subtotal") != p.prix_ht_centimes:
         return _reconcilier(f"montant HT {session.get('amount_subtotal')!r} ≠ {p.prix_ht_centimes} "
                             f"centimes (pack {p.pack})", user_id)
+    # TVA (Stripe Tax, 15/12/2026). Avec un prix `exclusive`, ``amount_subtotal`` est le HT et
+    # ``amount_total`` = HT + ``total_details.amount_tax`` (pas de remise : pas de code promo sur
+    # les packs). Un total différent — prix `inclusive` (taxe prise dans le montant affiché),
+    # remise imprévue — n'est pas crédité en silence.
+    details = session.get("total_details") or {}
+    taxe = int(details.get("amount_tax") or 0)
+    total = session.get("amount_total")
+    if total is not None and total != p.prix_ht_centimes + taxe:
+        return _reconcilier(f"montant TTC {total!r} ≠ HT {p.prix_ht_centimes} + taxe {taxe} "
+                            f"centimes (pack {p.pack}) : prix `inclusive` ou remise ?", user_id)
 
     from app.services.stripe_service import _horodatage
     achete = _horodatage(event_created) or datetime.now(timezone.utc)
@@ -267,6 +281,7 @@ def crediter_session(session: Dict[str, Any], event_type: str, event_created: Op
             user_id=user_id, transaction_type=TRANSACTION_TYPE_TOPUP, credits_consumed=0,
             credits_credites=p.credits, achat_id=achat.id,
             note=f"pack {p.pack} : {p.credits} crédits, {p.prix_ht_centimes / 100:.2f} € HT, "
+                 f"TVA {taxe / 100:.2f} €, TTC {(p.prix_ht_centimes + taxe) / 100:.2f} €, "
                  f"valable jusqu'au {achat.expire_le.date().isoformat()} (session {session['id']})"))
         db.commit()
     except IntegrityError:
@@ -274,8 +289,8 @@ def crediter_session(session: Dict[str, Any], event_type: str, event_created: Op
         logger.info("Session %s déjà créditée (contrainte unique) : rien de plus", session.get("id"))
         return {"handled": True, "type": event_type, "user_id": user_id, "deja_credite": True,
                 "reason": "session déjà créditée"}
-    logger.info("Pack %s crédité au compte %s (achat %s, expire le %s)",
-                p.pack, user_id, achat.id, achat.expire_le)
+    logger.info("Pack %s crédité au compte %s (achat %s, HT %s, TVA %s centimes, expire le %s)",
+                p.pack, user_id, achat.id, p.prix_ht_centimes, taxe, achat.expire_le)
     return {"handled": True, "type": event_type, "user_id": user_id, "achat_id": achat.id,
             "credits": p.credits, "reason": f"pack {p.pack} crédité"}
 
