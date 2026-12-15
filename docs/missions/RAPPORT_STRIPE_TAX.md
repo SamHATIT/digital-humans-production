@@ -14,13 +14,29 @@ Opus, ni `customer.subscription.*` dans le webhook, ni `credit_service`. Un seul
 Convention : **exécuté** = commande lancée et sortie constatée ; **lu** = lu dans le code ou la documentation, non
 exécuté ; **je suppose** = ni l'un ni l'autre.
 
-Commits : `2cd3b82` (tests rouges), `70c65f3` (correctif), puis rapport et CHANGELOG.
+Commits : `2cd3b82` (tests rouges), `70c65f3` (correctif), `0217fff`, `5e93275`, `3ff8277` (rapport, CHANGELOG), puis la section 0.
 
 ---
 
 ## 0. Suite complète : référence mesurée et suite après
 
-SUITE_A_COMPLETER
+Commande (exécutée, sans `-x`, dans deux copies détachées propres, `/tmp/stax/ref` puis `/tmp/stax/apres`) :
+`TEST_DATABASE_URL=$(cat …/test_db_url) DH_ENV_FILE=.env.test python -m pytest tests/ -q -p no:cacheprovider`.
+Sorties résumées : `preuves-stripe-tax/suite_reference_70eca33.txt`, `suite_apres_3ff8277.txt`.
+
+| Mesure | Code | Résultat |
+|---|---|---|
+| Référence (08:18 → 08:59) | `70eca33` (code de `e3b47a8`) | `4 failed, 2297 passed, 57 skipped, 7 xfailed` |
+| Après (09:38 → 10:13) | `3ff8277` (code de `70c65f3`) | `4 failed, 2312 passed, 57 skipped, 7 xfailed` |
+
+- Échecs **identiques** (exécuté : `diff` des lignes `FAILED`, vide) : `test_f1_5_chat_ancre.py::test_interrupteur_active_meme_ancrage[sophie|marcus]`,
+  `test_vauclerc_b_extraits_experts.py::test_entrees_d_elena_inchangees[57|95]` — les quatre échecs connus, sans lien
+  avec Stripe.
+- +15 passés = les 15 cas de `tests/test_stripe_tax_1_tva.py` (2 abonnement, 3 packs, 1 setup, 5 garde, 4 webhook).
+- Sessions parallèles : la suite de référence de l'autre session (`/tmp/consent/ref`) puis sa suite « après »
+  (`/tmp/consent/apres`) tournaient ; chacune des miennes a été lancée **après la fin** de la sienne (attente sur son
+  PID), et a tourné seule parmi les suites complètes. Des passages ciblés de l'autre session ont pu coïncider ; aucun
+  échec parasite constaté (mêmes 4 échecs).
 
 ---
 

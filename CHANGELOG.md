@@ -17,8 +17,9 @@ rapport : `docs/missions/RAPPORT_STRIPE_TAX.md` ; preuves : `docs/missions/preuv
   erreur journalisée à chaque checkout sur un prix `inclusive` ; ne bloque pas l'achat.
 - **Webhook des packs** : HT contrôlé comme avant ; total ≠ HT + `total_details.amount_tax` → réconciliation ; TVA et
   TTC tracés dans la note de la transaction `topup`. Pas de migration.
-- Tests : `tests/test_stripe_tax_1_tva.py` (12 rouges → verts, 3 contrôles négatifs). Aucun appel Stripe, Anthropic
-  ni Spark.
+- Tests : `tests/test_stripe_tax_1_tva.py` (12 rouges → verts, 3 contrôles négatifs). Suite complète : référence
+  `70eca33` `4 failed, 2297 passed` → `4 failed, 2312 passed` (mêmes 4 échecs connus, +15 nouveaux). Aucun appel
+  Stripe, Anthropic ni Spark.
 
 ## 2026-12-14 (soir) — Packs de recharge, estimation Opus mesurée, rubrique d'Elena en section 11
 
