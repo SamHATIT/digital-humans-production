@@ -1,0 +1,9 @@
+not ok 7 - Team : premier temps pour Sophie et Olivia, la suite annoncée par cas d’usage
+not ok 8 - Pro : premier temps à 0, le client accepte le principe ; Marcus seul est nommé
+not ok 10 - la version du texte a changé avec lui (v4 du 15/12, deux temps)
+# pass 7
+# fail 3
+not ok 13 - carteConsentement : le second temps proposé dans le fil
+not ok 14 - carte du second temps : le texte nomme les UC, les agents et la réserve du juge
+# pass 27
+# fail 2

@@ -19,14 +19,9 @@ import pytest
 
 from app.models.credit import ModelPricing, TierConfig
 from app.services import consentement_opus_service as consentement
-from app.services.credit_service import _credits_for_tokens
 from app.services.llm_router_service import LLMRouterService
 from tests.test_arvelle_1_juge_routeur import OPUS, SONNET, client  # noqa: F401 (fixture)
 
-#: Mesuré (mesure_opus.json), nouveau barème : Opus servi sur la 199, et demande (Opus + repliés).
-OPUS_SERVI_199 = 6_479
-DEMANDE_199 = {"sophie": 110, "olivia": 1_082, "emma": 2_359, "marcus": 3_523}
-ANCIEN_MONTANT_HORS_JUGE = 2_688   # 7 × 384
 
 
 @pytest.fixture
@@ -58,51 +53,15 @@ def _estimer(db_session, palier):
     return consentement.estimer(db_session, palier, router=LLMRouterService(profile="cloud"))
 
 
-def _part(db_session, modele, agent):
-    j = consentement.JETONS_MESURES[agent]
-    return _credits_for_tokens(db_session.get(ModelPricing, modele), j.entree, j.sortie,
-                               cache_read=j.lus, cache_creation=j.ecrits, cache_creation_1h=0)
-
-
-def test_team_les_quatre_agents_opus_sont_comptes(db_session, bareme_032, client, porte_active):
-    est = _estimer(db_session, "team")
-    assert est.requis and est.modele == OPUS and est.modele_repli == SONNET
-    assert est.agents_opus == ["sophie", "olivia", "emma", "marcus"]
-    assert est.parts_agents == {a: _part(db_session, OPUS, a) for a in est.agents_opus}
-    assert est.credits_agents_estimes == sum(est.parts_agents.values())
-    assert est.credits_estimes == est.credits_agents_estimes + est.credits_reserve_juge
-    assert est.credits_reserve_juge > 0
-
-
-def test_pro_seul_marcus_est_compte(db_session, bareme_032, client, porte_active):
-    """Contrôle négatif du routage : sur Pro, Sophie, Olivia et Emma sont sur Sonnet (tier_overrides)."""
-    est = _estimer(db_session, "pro")
-    assert est.requis
-    assert est.agents_opus == ["marcus"]
-    assert est.credits_agents_estimes == _part(db_session, OPUS, "marcus")
+# 15/12/2026 (consentement en deux temps, décision de Sam du 15/12, 8 h 19) : la formule forfaitaire
+# du 14/12 (jetons des quatre agents sur la 199, au lancement) est remplacée. Les tests qui la
+# portaient (Team quatre agents, Pro Marcus seul, cas de la 199, repli sur les mêmes jetons, version
+# v3) sont retirés ; leurs équivalents en deux temps sont dans tests/test_deux_temps_1_consentement.py.
 
 
 def test_free_aucun_consentement(db_session, bareme_032, client, porte_active):
     est = _estimer(db_session, "free")
     assert not est.requis and est.credits_estimes == 0
-
-
-def test_cas_199_couvert_sans_gonfler(db_session, bareme_032, client, porte_active):
-    """La 199 (Team) : l'estimation couvre l'Opus servi et la demande mesurée, agent par agent ;
-    l'ancien montant (7 appels de Marcus) ne couvrait même pas Marcus."""
-    est = _estimer(db_session, "team")
-    assert est.credits_agents_estimes >= OPUS_SERVI_199
-    for agent, mesure in DEMANDE_199.items():
-        # arrondi au crédit par appel dans la mesure (16 appels d'Olivia), par agent ici
-        assert mesure - 16 <= est.parts_agents[agent] <= mesure, agent
-    assert est.credits_agents_estimes <= sum(DEMANDE_199.values())   # pas de marge ajoutée
-    assert ANCIEN_MONTANT_HORS_JUGE < DEMANDE_199["marcus"]
-
-
-def test_repli_estime_sur_les_memes_jetons(db_session, bareme_032, client, porte_active):
-    est = _estimer(db_session, "team")
-    assert est.credits_repli_estimes == sum(_part(db_session, SONNET, a) for a in est.agents_opus)
-    assert est.credits_repli_estimes < est.credits_agents_estimes
 
 
 def test_wbs_route_sur_opus_refuse_explicitement(db_session, bareme_032, client, porte_active):
@@ -114,7 +73,3 @@ def test_wbs_route_sur_opus_refuse_explicitement(db_session, bareme_032, client,
     routeur.config["routage_par_tache"]["marcus/wbs"]["fournisseur"] = "anthropic/claude-opus"
     with pytest.raises(consentement.ConsentementOpusConfigError, match="WBS"):
         consentement.estimer(db_session, "team", router=routeur)
-
-
-def test_version_du_texte_v3():
-    assert consentement.TEXTE_VERSION == "gl22-v3-20261214"

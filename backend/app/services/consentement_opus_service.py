@@ -22,12 +22,16 @@ validité ne sont fixés nulle part — à confirmer par Sam) :
     accepte ; dès que le cumul des crédits Opus de l'exécution plus
     l'estimation de l'appel suivant le dépasserait, l'appel suivant part sur
     le modèle de repli — annoncé, pas silencieux ;
-  - **formule** (mesurée, décision de Sam du 14/12/2026, 18 h 19) : pour chaque agent du SDS
-    servi par le modèle à opt-in selon le routage effectif (profil, palier, routage par tâche),
-    les jetons qu'il a demandés sur la 199 (:data:`JETONS_MESURES`), tarifés par
-    ``model_pricing`` ; plus la réserve du juge. Avant : 7 appels de Marcus × l'estimation d'un
-    appel (``max_tokens`` en entrée et en sortie) — 2 688 crédits au nouveau barème, quand la 199
-    en a consommé 6 479 (Sophie, Olivia, Emma et Marcus sur Opus, palier Team).
+  - **deux temps** (décision de Sam du 15/12/2026, 8 h 19) : au lancement, le client consent
+    pour Sophie et Olivia (part fixe mesurée, :data:`JETONS_PREMIER_TEMPS`) et accepte le principe
+    de la suite ; après Olivia, quand le nombre d'UC est connu, le reste lui est proposé dans le
+    fil (:func:`proposer_second_temps`) : crédits par UC × UC pour Emma et Marcus
+    (:data:`JETONS_PAR_UC`), plus la réserve du juge. Aucun appel Opus d'Emma, de Marcus ni du
+    juge ne part avant ce second accord (:func:`verifier_pour_appel`, code ``second_temps``) ;
+    l'appel attend la réponse comme au plafond (``pause_opus``). Un consentement d'avant
+    (``deux_temps`` faux) se poursuit comme avant. Ordre du parcours inchangé.
+    Avant (14/12, soir) : un montant forfaitaire au lancement, les jetons des quatre agents
+    sur la 199 — de −31 % (198) à +284 % (182) de la demande mesurée.
 
 Réserve du juge de qualité (décision de Sam du 14/12/2026, 14 h 19) : la part du juge (porte de
 qualité, ``porte_qualite_sds``) est **réservée dans le montant Opus proposé** au client, pour qu'il
@@ -68,8 +72,12 @@ logger = logging.getLogger(__name__)
 
 #: Version du texte de l'écran de consentement (frontend
 #: ``OpusConsentDialog``). À changer avec le texte : la trace dit ce qui a été lu.
-#: v2 : le texte dit la réserve du juge (14/12/2026) ; v3 : montant mesuré, agents nommés (14/12, soir).
-TEXTE_VERSION = "gl22-v3-20261214"
+#: v2 : le texte dit la réserve du juge (14/12/2026) ; v3 : montant mesuré, agents nommés (14/12, soir) ;
+#: v4 : consentement en deux temps (15/12/2026).
+TEXTE_VERSION = "gl22-v4-20261215"
+#: Version du texte de la carte du second temps (frontend ``CarteConsentement``), tracée avec la
+#: réponse (``opus_consent_complements.texte_version`` de la ligne ``second_temps``).
+TEXTE_VERSION_SECOND_TEMPS = "gl22-v4-t2-20261215"
 
 
 @dataclass(frozen=True)
@@ -78,28 +86,48 @@ class Jetons:
     sortie: int
     lus: int = 0
     ecrits: int = 0
+    #: Appels mesurés : chacun est arrondi au crédit supérieur par le débit
+    #: (``_credits_for_tokens``) ; la part compte un crédit par appel pour ne pas passer sous la
+    #: demande mesurée, qui est la somme de ces arrondis.
+    appels: int = 0
+
+    def a_l_echelle(self, n: int, sur: int) -> "Jetons":
+        """Ces jetons × ``n / sur``, arrondis à l'entier supérieur (``sur`` > 0)."""
+        def f(x: int) -> int:
+            return -(-x * n // sur)
+        return Jetons(f(self.entree), f(self.sortie), f(self.lus), f(self.ecrits), f(self.appels))
 
 
 #: Agents du SDS susceptibles d'être servis par Opus : identifiant canonique → ``agent_type``
 #: qu'ils passent au routeur (lu dans agents/roles). Ordre = ordre du parcours.
 AGENTS_SDS = {"sophie": "pm", "olivia": "ba", "emma": "research_analyst", "marcus": "architect"}
 
-#: Jetons demandés par agent sur l'exécution 199 (Arvelle, 11/12, palier Team, 76 UC, 31 BR) :
-#: appels servis par Opus ET appels repliés sur Sonnet au plafond (même agent, même tâche), hors
-#: chat et hors WBS (routé sur Sonnet par tâche). Mesure : docs/missions/preuves-packs/
-#: mesure_opus.py sur dh_ui_correctifs, exécutée le 14/12/2026 (rapport packs-estimation §2).
-#: Écritures du cache comptées à 5 min (répartition inconnue avant la migration 033).
-#: Au barème 032 : Sophie 110, Olivia 1 082, Emma 2 359, Marcus 3 523 crédits Opus.
-#: Ce qui varie d'une exécution à l'autre (nombre d'UC, révisions de Marcus) n'est pas connu au
-#: consentement : l'écart sur les exécutions mesurées est au rapport ; au-delà, le supplément
-#: proposé dans le fil reste le filet de sécurité.
-JETONS_MESURES = {
-    "sophie": Jetons(entree=2_134, sortie=10_552),
-    "olivia": Jetons(entree=32_704, sortie=100_988),
-    "emma": Jetons(entree=291_561, sortie=176_542, lus=833, ecrits=2_499),
-    "marcus": Jetons(entree=469_397, sortie=258_129),
+#: Mesure : docs/missions/preuves-packs/mesure_opus.py, rejouée le 15/12/2026 sur dh_ui_correctifs
+#: (lecture seule, sortie identique à celle du 14/12 : docs/missions/preuves-consentement/
+#: mesure_opus_20261215.json), exécutions 182, 185, 196, 198, 199. « Demande » : appels servis par
+#: Opus ET repliés sur Sonnet au plafond (même agent, même tâche), hors chat et hors WBS ; écritures
+#: du cache comptées à 5 min. Calcul des constantes : preuves-consentement/constantes_deux_temps.py.
+EXECUTIONS_MESUREES = (182, 185, 196, 198, 199)
+
+#: Premier temps — part fixe de Sophie et d'Olivia : la plus forte demande mesurée de chacun (198
+#: pour les deux : 127 et 1 269 crédits au barème 032), pour ne jamais être sous la demande.
+JETONS_PREMIER_TEMPS = {
+    "sophie": Jetons(entree=3_019, sortie=12_053, appels=1),
+    "olivia": Jetons(entree=31_250, sortie=119_704, appels=15),
 }
-EXECUTION_DE_REFERENCE = 199
+
+#: Second temps — par agent, les jetons de l'exécution au plus fort ratio demande / UC, et son
+#: nombre d'UC : la part pour ``n`` UC est ``jetons × n / UC`` (arrondi supérieur). Emma : 198
+#: (3 265 crédits pour 95 UC, ≈ 34,4 par UC) ; Marcus : 196 (3 675 pour 57 UC, ≈ 64,5 par UC).
+#: Ensemble ≈ 98,9 crédits par UC au barème 032 (« environ 95 » dans la proposition du 14/12).
+#: Par agent (et non sur la somme) : le Pro ne sert que Marcus.
+JETONS_PAR_UC = {
+    "emma": (Jetons(entree=459_384, sortie=234_282, appels=8), 95),
+    "marcus": (Jetons(entree=336_462, sortie=299_797, appels=7), 57),
+}
+
+AGENTS_PREMIER_TEMPS = ("sophie", "olivia")
+AGENTS_SECOND_TEMPS = ("emma", "marcus")
 
 #: Tâches exclues des parts mesurées parce qu'un routage par tâche les envoie ailleurs. Si ce
 #: routage les renvoyait sur le modèle à opt-in, les parts les sous-compteraient : refus.
@@ -108,6 +136,11 @@ TACHES_HORS_MESURE = (("architect", "wbs"),)
 #: Agent du juge de qualité (``porte_qualite_sds.AGENT_JOURNAL``), tel qu'enregistré dans
 #: ``credit_transactions.agent_type``. Écrit ici pour ne pas importer la porte au chargement.
 AGENT_JUGE = "juge_qualite"
+
+#: ``agent_type`` des appels couverts par le second temps : Emma, Marcus (et ses alias de routage),
+#: le juge. Aucun ne part sur le modèle à opt-in avant le second accord.
+TYPES_SECOND_TEMPS = frozenset({"research_analyst", "emma", "architect", "solution_architect",
+                                "marcus", AGENT_JUGE})
 
 MOTIF_REPLI = "opus_repli_sonnet"
 
@@ -128,23 +161,52 @@ class ConsentementOpusConfigError(RuntimeError):
 
 @dataclass
 class EstimationOpus:
+    """Premier temps du consentement (lancement). ``credits_estimes`` = parts de Sophie et
+    d'Olivia servies par le modèle à opt-in (0 si le palier ne les y sert pas : le client accepte
+    alors seulement le principe) ; la suite est annoncée par UC et proposée après Olivia."""
     requis: bool
     modele: Optional[str] = None
     modele_repli: Optional[str] = None
+    deux_temps: bool = True
     #: Agents du SDS servis par le modèle à opt-in selon le routage effectif, dans l'ordre du parcours.
     agents_opus: List[str] = field(default_factory=list)
-    #: Part de chacun (crédits), sur ses jetons mesurés.
+    #: Premier temps : Sophie et Olivia parmi ``agents_opus``, et la part de chacun (crédits).
+    agents_premier_temps: List[str] = field(default_factory=list)
     parts_agents: Dict[str, int] = field(default_factory=dict)
     credits_agents_estimes: int = 0
-    #: 14/12/2026 : part réservée au juge de qualité, comprise dans ``credits_estimes``
-    #: (``credits_estimes = credits_agents_estimes + credits_reserve_juge``).
+    #: Réserve du juge comprise dans ``credits_estimes`` : 0 au premier temps (elle vient au second).
     credits_reserve_juge: int = 0
     credits_estimes: int = 0
-    #: Les mêmes agents, sur le modèle de repli (même jetons), sans juge.
+    #: Le premier temps sur le modèle de repli (mêmes jetons).
     credits_repli_estimes: int = 0
-    execution_de_reference: int = EXECUTION_DE_REFERENCE
+    #: Second temps, annoncé : Emma et Marcus parmi ``agents_opus``, crédits par UC (arrondi, pour
+    #: l'affichage ; le montant proposé est calculé sur le nombre d'UC) et réserve du juge prévue.
+    agents_second_temps: List[str] = field(default_factory=list)
+    credits_par_uc: int = 0
+    credits_repli_par_uc: int = 0
+    reserve_juge_second_temps: int = 0
+    executions_mesurees: List[int] = field(default_factory=lambda: list(EXECUTIONS_MESUREES))
     texte_version: str = TEXTE_VERSION
     raison: str = ""
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class SecondTemps:
+    """Second temps, proposé dans le fil après Olivia : Emma et Marcus (crédits par UC × UC) et la
+    réserve du juge. ``credits`` est le montant présenté ; il comprend ``credits_reserve_juge``."""
+    modele: str
+    modele_repli: str
+    uc: int
+    agents: List[str]
+    parts_agents: Dict[str, int]
+    credits_agents: int
+    credits_reserve_juge: int
+    credits: int
+    credits_repli: int
+    texte_version: str = TEXTE_VERSION_SECOND_TEMPS
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -190,24 +252,38 @@ def _modele_de(router, agent_type: str, palier: str, tache: Optional[str] = None
 
 def _credits_mesures(tarif, jetons: Jetons) -> int:
     from app.services.credit_service import _credits_for_tokens
+    if not (jetons.entree or jetons.sortie or jetons.lus or jetons.ecrits):
+        return 0
     return _credits_for_tokens(tarif, jetons.entree, jetons.sortie, cache_read=jetons.lus,
-                               cache_creation=jetons.ecrits, cache_creation_1h=0)
+                               cache_creation=jetons.ecrits, cache_creation_1h=0) + jetons.appels
 
 
-def estimer(db: Session, subscription_tier: Optional[str], router=None) -> EstimationOpus:
-    """Ce que les agents du SDS servis par le modèle à opt-in coûteraient pour une exécution de
-    ce palier (formule mesurée, voir :data:`JETONS_MESURES`), réserve du juge comprise.
+def part_second_temps(tarif, agent: str, uc: int) -> int:
+    """Part d'Emma ou de Marcus pour ``uc`` cas d'usage (jetons de référence à l'échelle)."""
+    jetons, uc_reference = JETONS_PAR_UC[agent]
+    return _credits_mesures(tarif, jetons.a_l_echelle(max(0, int(uc)), uc_reference))
 
-    ``requis`` est faux quand aucun agent n'est routé vers un modèle à opt-in. Un modèle sans
-    tarif est écarté ici : la réservation BILL-01 refusera l'appel, explicitement — on ne demande
-    pas un consentement sur un prix inconnu. Deux modèles à opt-in différents, ou une tâche hors
-    mesure (WBS) routée vers le modèle à opt-in : erreur de configuration, pas de montant deviné.
-    """
+
+def _par_uc(tarif, agents: List[str]) -> int:
+    """Crédits par UC, pour l'affichage (moyenne sur 1 000 UC, arrondie)."""
+    return round(sum(part_second_temps(tarif, a, 1000) for a in agents) / 1000)
+
+
+@dataclass
+class _Routage:
+    fournisseur: str
+    tarif: object
+    tarif_repli: object
+    agents: List[str]
+
+
+def _routage_opt_in(db: Session, palier: str, router) -> Optional[_Routage]:
+    """Agents du SDS servis par le modèle à opt-in pour ce palier (routage effectif), ce modèle et
+    son repli ; None si aucun. Deux modèles à opt-in différents, une tâche hors mesure (WBS) routée
+    vers le modèle à opt-in, ou un repli non déclaré : erreur de configuration, pas de montant
+    deviné. Un modèle sans tarif est écarté : la réservation BILL-01 refusera l'appel."""
     from app.services.credit_service import CreditService, UnknownModelError
-    from app.services.llm_router_service import get_llm_router
 
-    router = router or get_llm_router()
-    palier = (subscription_tier or "free")
     credits = CreditService(db)
     servis: Dict[str, Tuple[str, object]] = {}
     for agent, agent_type in AGENTS_SDS.items():
@@ -219,7 +295,7 @@ def estimer(db: Session, subscription_tier: Optional[str], router=None) -> Estim
         if tarif.requires_opt_in:
             servis[agent] = (fournisseur, tarif)
     if not servis:
-        return EstimationOpus(requis=False, raison="aucun agent du SDS servi par un modèle à opt-in")
+        return None
 
     fournisseurs = {f for f, _t in servis.values()}
     if len(fournisseurs) > 1:
@@ -242,22 +318,84 @@ def estimer(db: Session, subscription_tier: Optional[str], router=None) -> Estim
             f"'{fournisseur}' exige un opt-in mais le profil '{router.profile}' ne "
             f"déclare aucun repli_sans_consentement pour lui (config/llm_routing.yaml)")
     tarif_repli = credits._resolve_pricing(router._get_model_id(repli))
+    return _Routage(fournisseur, tarif, tarif_repli, list(servis))
 
-    agents = list(servis)
-    parts = {a: _credits_mesures(tarif, JETONS_MESURES[a]) for a in agents}
-    agents_total = sum(parts.values())
-    reserve = reserve_juge(router, tarif)
+
+def estimer(db: Session, subscription_tier: Optional[str], router=None) -> EstimationOpus:
+    """Premier temps : ce que Sophie et Olivia coûteraient sur le modèle à opt-in pour une
+    exécution de ce palier (parts fixes mesurées, :data:`JETONS_PREMIER_TEMPS`), et l'annonce du
+    second temps (crédits par UC d'Emma et de Marcus, réserve du juge prévue).
+
+    ``requis`` est faux quand aucun agent du SDS n'est routé vers un modèle à opt-in. Pro (Marcus
+    seul sur Opus) : premier temps à 0, le client accepte le principe de la suite.
+    """
+    from app.services.llm_router_service import get_llm_router
+
+    router = router or get_llm_router()
+    r = _routage_opt_in(db, subscription_tier or "free", router)
+    if r is None:
+        return EstimationOpus(requis=False, raison="aucun agent du SDS servi par un modèle à opt-in")
+    premier = [a for a in r.agents if a in AGENTS_PREMIER_TEMPS]
+    second = [a for a in r.agents if a in AGENTS_SECOND_TEMPS]
+    parts = {a: _credits_mesures(r.tarif, JETONS_PREMIER_TEMPS[a]) for a in premier}
+    total = sum(parts.values())
     return EstimationOpus(
         requis=True,
-        modele=tarif.model_name,
-        modele_repli=tarif_repli.model_name,
-        agents_opus=agents,
+        modele=r.tarif.model_name,
+        modele_repli=r.tarif_repli.model_name,
+        agents_opus=r.agents,
+        agents_premier_temps=premier,
         parts_agents=parts,
-        credits_agents_estimes=agents_total,
-        credits_reserve_juge=reserve,
-        credits_estimes=agents_total + reserve,
-        credits_repli_estimes=sum(_credits_mesures(tarif_repli, JETONS_MESURES[a]) for a in agents),
+        credits_agents_estimes=total,
+        credits_estimes=total,
+        credits_repli_estimes=sum(_credits_mesures(r.tarif_repli, JETONS_PREMIER_TEMPS[a]) for a in premier),
+        agents_second_temps=second,
+        credits_par_uc=_par_uc(r.tarif, second),
+        credits_repli_par_uc=_par_uc(r.tarif_repli, second),
+        reserve_juge_second_temps=reserve_juge(router, r.tarif),
     )
+
+
+def compter_uc(db: Session, execution_id: int) -> int:
+    """Cas d'usage rédigés par Olivia pour l'exécution (``deliverable_items`` de type
+    ``use_case``, ceux que la mesure compte)."""
+    from app.models.deliverable_item import DeliverableItem
+    return int(db.query(func.count(DeliverableItem.id))
+               .filter(DeliverableItem.execution_id == execution_id,
+                       DeliverableItem.agent_id == "ba",
+                       DeliverableItem.item_type == "use_case").scalar() or 0)
+
+
+def proposer_second_temps(db: Session, consentement: ConsentementOpus, router=None) -> SecondTemps:
+    """Second temps : Emma et Marcus servis par le modèle du consentement (routage du palier du
+    compte, maintenant), crédits par UC × UC rédigés, plus la réserve du juge. Le routage qui
+    servirait Emma ou Marcus par un autre modèle à opt-in que celui du consentement est refusé."""
+    from app.models.user import User
+    from app.services.llm_router_service import get_llm_router
+
+    router = router or get_llm_router()
+    user = db.get(User, consentement.user_id)
+    r = _routage_opt_in(db, (user.subscription_tier if user else None) or "free", router)
+    if r is not None and r.tarif.model_name != consentement.model_name:
+        raise ConsentementOpusConfigError(
+            f"second temps : le palier sert maintenant {r.tarif.model_name}, le consentement porte "
+            f"sur {consentement.model_name}")
+    agents = [a for a in (r.agents if r else []) if a in AGENTS_SECOND_TEMPS]
+    tarif = r.tarif if r else _tarif_de(db, consentement.model_name)
+    tarif_repli = r.tarif_repli if r else tarif
+    uc = compter_uc(db, consentement.execution_id)
+    parts = {a: part_second_temps(tarif, a, uc) for a in agents}
+    reserve = reserve_juge(router, tarif)
+    return SecondTemps(
+        modele=consentement.model_name, modele_repli=tarif_repli.model_name, uc=uc, agents=agents,
+        parts_agents=parts, credits_agents=sum(parts.values()), credits_reserve_juge=reserve,
+        credits=sum(parts.values()) + reserve,
+        credits_repli=sum(part_second_temps(tarif_repli, a, uc) for a in agents))
+
+
+def _tarif_de(db: Session, modele: str):
+    from app.services.credit_service import CreditService
+    return CreditService(db)._resolve_pricing(modele)
 
 
 def reserve_juge(router, tarif) -> int:
@@ -314,28 +452,58 @@ def enregistrer_decision(db: Session, user_id: int, execution_id: int,
         # Reprise R5 : le montant présenté est tracé aussi pour un refus.
         credits_presentes=estimation.credits_estimes,
         texte_version=estimation.texte_version,
+        deux_temps=bool(estimation.deux_temps),
     )
     db.add(ligne)
     if decision == DECISION_REFUSE:
         annoncer_repli(db, execution_id, (
-            f"Opus refusé par l'utilisateur au lancement : Marcus est servi par "
+            f"Opus refusé par l'utilisateur au lancement : {_noms(estimation.agents_opus) or 'les agents'} "
+            f"{'sont servis' if len(estimation.agents_opus) > 1 else 'est servi'} par "
             f"{estimation.modele_repli}."))
     return ligne
 
 
-def _complements(db: Session, consentement_id: int) -> Tuple[int, bool]:
-    """(suppléments acceptés dans le fil, dernière décision = bascule sur Sonnet)."""
+def _noms(agents: List[str]) -> str:
+    noms = [a.capitalize() for a in agents]
+    return noms[0] if len(noms) == 1 else (", ".join(noms[:-1]) + " et " + noms[-1] if noms else "")
+
+
+@dataclass
+class EtatComplements:
+    """Les décisions prises dans le fil pour un consentement."""
+    #: Suppléments acceptés (montant du second temps compris).
+    supplement: int = 0
+    #: Dernière décision de la carte (hors second temps) = passer sur Sonnet.
+    bascule: bool = False
+    #: Réponse au second temps : None (pas encore), ``supplement_accepte`` ou ``bascule_sonnet``.
+    second_temps: Optional[str] = None
+    #: Réserve du juge acceptée au second temps.
+    reserve_second_temps: int = 0
+    #: Montant accepté au second temps (réserve comprise), 0 sinon.
+    credits_second_temps: int = 0
+
+
+def lire_complements(db: Session, consentement_id: int) -> EtatComplements:
     from app.models.consentement_opus_complement import (
-        DECISION_BASCULE, DECISION_SUPPLEMENT, ConsentementOpusComplement)
+        DECISION_BASCULE, DECISION_SUPPLEMENT, OBJET_SECOND_TEMPS, ConsentementOpusComplement)
     from app.services.studio_consentement import table_complements_presente
 
+    etat = EtatComplements()
     if not table_complements_presente(db.get_bind()):
-        return 0, False
+        return etat
     lignes = (db.query(ConsentementOpusComplement)
               .filter(ConsentementOpusComplement.consentement_id == consentement_id)
               .order_by(ConsentementOpusComplement.id).all())
-    supplement = sum(x.credits_supplementaires for x in lignes if x.decision == DECISION_SUPPLEMENT)
-    return supplement, bool(lignes) and lignes[-1].decision == DECISION_BASCULE
+    etat.supplement = sum(x.credits_supplementaires for x in lignes if x.decision == DECISION_SUPPLEMENT)
+    carte = [x for x in lignes if x.objet != OBJET_SECOND_TEMPS]
+    etat.bascule = bool(carte) and carte[-1].decision == DECISION_BASCULE
+    second = next((x for x in lignes if x.objet == OBJET_SECOND_TEMPS), None)
+    if second is not None:
+        etat.second_temps = second.decision
+        if second.decision == DECISION_SUPPLEMENT:
+            etat.reserve_second_temps = int(second.credits_reserve_juge or 0)
+            etat.credits_second_temps = int(second.credits_supplementaires)
+    return etat
 
 
 def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optional[int],
@@ -346,10 +514,14 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
     stable (il sert à n'annoncer un même repli qu'une fois) ; le motif porte
     les chiffres.
 
-    Réserve du juge (14/12/2026) : ``R`` = ``credits_reserve_juge`` du consentement, ``J`` = ce
-    que le juge a déjà consommé. Les autres appels Opus tiennent dans ``plafond − max(R, J)`` (ils
-    n'entament jamais la réserve) ; le juge tient dans ``plafond`` moins tout ce qui est consommé.
-    Le total ne dépasse donc jamais le plafond."""
+    Réserve du juge (14/12/2026) : ``R`` = réserve acceptée (au lancement pour un consentement
+    d'avant, au second temps sinon), ``J`` = ce que le juge a déjà consommé. Les autres appels
+    Opus tiennent dans ``plafond − max(R, J)`` (ils n'entament jamais la réserve) ; le juge tient
+    dans ``plafond`` moins tout ce qui est consommé. Le total ne dépasse donc jamais le plafond.
+
+    Deux temps (15/12/2026) : tant que le second temps n'est pas accepté, Emma, Marcus et le juge
+    (:data:`TYPES_SECOND_TEMPS`) ne sont pas servis — code ``second_temps`` (le routeur met
+    l'appel en pause et propose le second temps dans le fil), ou ``second_temps_refuse``."""
     if not execution_id:
         return False, "sans_execution", "aucune exécution : le consentement Opus se donne par exécution"
     ligne = (db.query(ConsentementOpus)
@@ -363,11 +535,18 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
     # G0 : les décisions prises dans le fil (carte de consentement, UI-S S7) comptent
     # ici, au seul endroit où le routeur décide. Sans la table (migration 030s non
     # appliquée), l'écriture est déjà refusée en 503 : il n'y a aucun complément à lire.
-    supplement, bascule = _complements(db, ligne.id)
-    if bascule:
+    etat = lire_complements(db, ligne.id)
+    if etat.bascule:
         return False, "bascule_client", "le client a choisi Sonnet dans le fil pour la suite"
-    plafond = int(ligne.credits_estimes) + supplement
-    reserve = int(getattr(ligne, "credits_reserve_juge", 0) or 0)
+    if getattr(ligne, "deux_temps", False) and agent_type in TYPES_SECOND_TEMPS:
+        if etat.second_temps is None:
+            return False, "second_temps", ("second temps du consentement non donné : Emma, Marcus et "
+                                           "le juge attendent l'accord du client, proposé après Olivia")
+        if etat.second_temps != DECISION_ACCEPTE_SECOND_TEMPS:
+            return False, "second_temps_refuse", ("second temps refusé par le client : Emma, Marcus et "
+                                                  "le juge passent sur Sonnet")
+    plafond = int(ligne.credits_estimes) + etat.supplement
+    reserve = int(getattr(ligne, "credits_reserve_juge", 0) or 0) + etat.reserve_second_temps
     debits = (db.query(CreditTransaction.agent_type,
                        func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
               .filter(CreditTransaction.execution_id == execution_id,
@@ -386,5 +565,9 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
     if consomme + estimation_appel > limite:
         return False, "plafond", (f"montant accepté atteint ({int(consomme)} crédits consommés + "
                        f"{estimation_appel} estimés > {limite} acceptés{detail}"
-                       + (f", dont {supplement} acceptés dans le fil" if supplement else "") + ")")
+                       + (f", dont {etat.supplement} acceptés dans le fil" if etat.supplement else "") + ")")
     return True, "accepte", "consentement accepté"
+
+
+#: Décision qui accepte le second temps (``opus_consent_complements.decision``).
+DECISION_ACCEPTE_SECOND_TEMPS = "supplement_accepte"

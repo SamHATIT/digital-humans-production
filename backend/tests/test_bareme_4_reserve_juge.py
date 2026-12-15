@@ -73,25 +73,26 @@ def test_l_estimation_proposee_inclut_la_reserve_du_juge(db_session, socle, clie
     est = consentement.estimer(db_session, "pro", router=LLMRouterService(profile="cloud"))
     tarif = db_session.get(ModelPricing, OPUS)
     assert est.requis and est.modele == OPUS
-    assert est.credits_reserve_juge == _reserve(tarif) > 0
-    # 14/12/2026 (soir) : la part des agents est mesurée (test_packs_2_estimation_opus.py).
-    assert est.credits_estimes == est.credits_agents_estimes + est.credits_reserve_juge
+    # 15/12/2026 (consentement en deux temps, décision de Sam) : la réserve du juge est annoncée au
+    # lancement et proposée au second temps, après Olivia (tests/test_deux_temps_1_consentement.py).
+    assert est.reserve_juge_second_temps == _reserve(tarif) > 0
+    assert est.credits_reserve_juge == 0
     # La réserve couvre l'estimation que le routeur fera du juge sur un SDS de la taille de la 199.
-    assert est.credits_reserve_juge >= _estimation_juge(db_session)
+    assert est.reserve_juge_second_temps >= _estimation_juge(db_session)
 
 
 def test_controle_negatif_porte_coupee_aucune_reserve(db_session, socle, client, monkeypatch):
     monkeypatch.setenv("DH_PORTE_QUALITE", "off")
     est = consentement.estimer(db_session, "pro", router=LLMRouterService(profile="cloud"))
-    assert est.credits_reserve_juge == 0
-    assert est.credits_estimes == est.credits_agents_estimes > 0
+    assert est.reserve_juge_second_temps == 0 and est.credits_reserve_juge == 0
+    assert est.requis and est.credits_par_uc > 0
 
 
 def test_controle_negatif_juge_sur_un_modele_sans_opt_in_aucune_reserve(
         db_session, socle, client, porte_active, monkeypatch):
     monkeypatch.setenv("DH_PORTE_QUALITE_MODELE", SONNET)
     est = consentement.estimer(db_session, "pro", router=LLMRouterService(profile="cloud"))
-    assert est.credits_reserve_juge == 0
+    assert est.reserve_juge_second_temps == 0 and est.credits_reserve_juge == 0
 
 
 def test_la_decision_acceptee_trace_la_reserve(db_session, socle, client, porte_active):

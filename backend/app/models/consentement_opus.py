@@ -17,10 +17,15 @@ même exécution est refusée par la contrainte d'unicité.
     (14/12/2026) ; les autres appels Opus ne l'entament pas.
   - ``texte_version`` : version du texte de l'écran présenté, pour pouvoir
     dire plus tard ce que l'utilisateur a lu.
+  - ``deux_temps`` (migration 036, décision de Sam du 15/12/2026) : vrai pour un consentement en
+    deux temps — au lancement, Sophie et Olivia ; après Olivia, Emma, Marcus et le juge, proposés
+    dans le fil (ligne ``second_temps`` de ``opus_consent_complements``). Faux pour les
+    consentements d'avant : ils se poursuivent comme avant.
 
 Migration : ``023c_consentement_opus``.
 """
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Column,
     DateTime,
@@ -29,6 +34,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
 )
+from sqlalchemy.sql import false as sa_false
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -55,6 +61,7 @@ class ConsentementOpus(Base):
     # 0 pour un refus et pour les consentements d'avant.
     credits_reserve_juge = Column(Integer, nullable=False, default=0, server_default="0")
     texte_version = Column(String(32), nullable=False)
+    deux_temps = Column(Boolean, nullable=False, default=False, server_default=sa_false())
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
     __table_args__ = (
