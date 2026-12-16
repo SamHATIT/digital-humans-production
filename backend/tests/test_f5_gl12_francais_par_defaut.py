@@ -35,7 +35,9 @@ def test_la_collecte_rend_fr_pour_un_projet_sans_langue(monkeypatch):
              "cost_usd": 0, "project_id": 2, "name": "P", "description": "",
              "business_requirements": "", "language": None,
              # Correctifs Vauclerc, lot D : colonnes de la fiche ajoutées au SELECT.
-             "salesforce_product": None, "project_type": None}
+             "salesforce_product": None, "project_type": None,
+             # Mission plateforme Fontanel (§2) : requirements_text ajouté au SELECT (source du brief).
+             "requirements_text": None}
 
     class _Curseur:
         def __enter__(self):
