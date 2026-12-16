@@ -164,7 +164,7 @@ max_tokens:
     # G3 (06/12) : un appel de la spec QA découpée d'Elena (socle, ou lot de UC ; 6 UC par lot depuis le 11/12).
     # Sortie mesurée par lot : voir RAPPORT_MISSION_G.md (rejeu Bolt de 196).
     # 07/12 (test Vauclerc) : socle d'Elena coupé à 32 000 sur Sonnet.
-    qa_spec_lot:            64000
+    qa_spec_lot:            128000     # 16/12 (exécution 200) : lot 5 d'Elena coupé à 64 000 ; 128 000 comme marcus/wbs (07/12)
 
 # =============================================================================
 # Routage par TÂCHE — mission G (06/12/2026)
