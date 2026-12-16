@@ -270,9 +270,15 @@ export default function Pricing() {
                         {formatPrice(apiTier, lang)}
                       </span>
                       {apiTier && apiTier.price_eur_monthly !== null && apiTier.price_eur_monthly > 0 && (
-                        <span className="font-mono text-[11px] text-bone-4 ml-1">
-                          {t('/ month', '/ mois')}
-                        </span>
+                        <>
+                          <span className="font-mono text-[11px] text-bone-4 ml-1">
+                            {t('/ month', '/ mois')}
+                          </span>
+                          {/* Prix HT : la TVA est calculée par Stripe Tax au paiement (décision de Sam du 15/12). */}
+                          <p className="font-mono text-[10px] text-bone-4 mt-1">
+                            {t('excl. VAT', 'HT · TVA en sus')}
+                          </p>
+                        </>
                       )}
                     </>
                   )}
