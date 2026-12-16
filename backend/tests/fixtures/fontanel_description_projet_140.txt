@@ -1,0 +1,3 @@
+Cycles Fontanel est un réseau de 14 magasins de vélos (vente et atelier de réparation) dans le Grand Ouest, avec un service B2B qui loue et entretient des flottes de vélos électriques pour les entreprises.
+
+Aujourd'hui tout est dans des fichiers Excel et un vieil outil de caisse. On veut passer sur Salesforce pour :

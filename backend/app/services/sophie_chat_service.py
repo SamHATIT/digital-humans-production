@@ -11,6 +11,8 @@ from app.models.execution import Execution
 from app.models.business_requirement import BusinessRequirement
 from app.models.agent_deliverable import AgentDeliverable
 from app.models.project_conversation import ProjectConversation
+from app.services.brief_projet import bloc_brief
+from app.services.contexte_projet_chat import PLAFOND_BRIEF
 from app.services.llm_service import (
     # PROD-01 : conserve bien qu'inutilise — un test verrouille le fait que ce
     # chemin synchrone n'est plus emprunte depuis cette coroutine, et il ne
@@ -45,7 +47,10 @@ class SophieChatService:
             "description": project.description,
             "salesforce_product": project.salesforce_product,
             "organization_type": project.organization_type,
-            "business_requirements_raw": (project.business_requirements or "")[:2000]  # Limit
+            # Mission plateforme Fontanel (§2) : le brief complet par sa source nommée ; une coupe
+            # au-delà du plafond du chat est annoncée au modèle. L'ancien champ
+            # `business_requirements_raw` (coupé à 2 000) n'était lu par aucun prompt.
+            "brief": bloc_brief(project, plafond=PLAFOND_BRIEF),
         }
         logger.info(f"[Sophie Chat] Project context loaded: {project.name}")
         
@@ -277,7 +282,9 @@ Tu es en charge du projet "{project_info.get('name', 'ce projet')}" qui est une 
 
 **Contexte du projet:**
 - Type d'organisation: {project_info.get('organization_type', 'Non spécifié')}
-- Description: {(project_info.get('description') or 'Non disponible')[:500]}
+- Description: {project_info.get('description') or 'Non disponible'}
+
+{project_info.get('brief') or ''}
 
 **Business Requirements validés ({len(brs)} BRs):**
 """

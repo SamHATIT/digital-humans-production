@@ -631,9 +631,9 @@ def concurrence_experts() -> int:
         raise ValueError(f"DH_EXPERTS_CONCURRENCE={brut!r} : au moins 1")
     return valeur
 
-# BR-FOOTGUN-FIX : le brief DOIT vivre dans `business_requirements`.
-# En-dessous de ce seuil, `description` n'est pas considéré comme un brief.
-BR_BRIEF_MIN_CHARS = 120
+# BR-FOOTGUN-FIX : le brief DOIT vivre dans `business_requirements`. La règle vit désormais dans
+# une seule source nommée, `app.services.brief_projet` (mission plateforme Fontanel, §2).
+from app.services.brief_projet import BR_BRIEF_MIN_CHARS, brief_du_projet, resoudre_brief  # noqa: E402,F401
 
 
 def resolve_brief_text(
@@ -643,39 +643,36 @@ def resolve_brief_text(
     project_id=None,
     execution_id=None,
 ) -> str:
-    """Retourne le texte du brief pour l'extraction des BR (BR-FOOTGUN-FIX).
+    """Texte du brief pour l'extraction des BR : `brief_projet.resoudre_brief` (BR-FOOTGUN-FIX)."""
+    return resoudre_brief(business_requirements, requirements_text, description,
+                          project_id=project_id, execution_id=execution_id).texte
 
-    Footgun fréquent : l'opérateur place le brief dans `description` en laissant
-    `business_requirements` vide → Sophie extrait 0 BR, silencieusement. Garde-fou :
-      1. privilégie `business_requirements`, puis `requirements_text` ;
-      2. si les deux sont vides mais que `description` contient un texte
-         substantiel (>= BR_BRIEF_MIN_CHARS), loggue un WARNING explicite et
-         retombe sur `description` pour éviter l'échec silencieux à 0 BR ;
-      3. sinon retourne "" en signalant l'absence de brief exploitable.
+
+def resume_du_projet_pour_reprise(db, project, execution_id: int) -> str:
+    """Résumé du projet passé à Marcus (`project_summary`) quand la phase 1 est sautée.
+
+    Mission plateforme Fontanel (§2) : la reprise prenait `project.description or project.name`
+    (projet 140 : 317 caractères, coupés à « On veut passer sur Salesforce pour : »). Le chemin
+    normal passe le résumé écrit par Sophie ; la reprise le relit dans son livrable de cette
+    exécution (`pm_br_extraction`). Sans ce livrable : le brief complet (source nommée), dit au journal.
     """
-    br = (business_requirements or "").strip()
-    if br:
-        return br
-    rt = (requirements_text or "").strip()
-    if rt:
-        logger.info("[BR-FOOTGUN] business_requirements vide — repli sur requirements_text")
-        return rt
-    desc = (description or "").strip()
-    if len(desc) >= BR_BRIEF_MIN_CHARS:
-        logger.warning(
-            "[BR-FOOTGUN] brief absent de business_requirements/requirements_text mais "
-            "description contient %d caractères (projet=%s, exec=%s). Repli sur description "
-            "pour éviter 0 BR — PLACER LE BRIEF DANS business_requirements.",
-            len(desc), project_id, execution_id,
-        )
-        return desc
-    logger.warning(
-        "[BR-FOOTGUN] aucun brief exploitable (business_requirements/requirements_text/"
-        "description vides ou trop courts) — l'extraction des BR retournera probablement 0 "
-        "(projet=%s, exec=%s).",
-        project_id, execution_id,
+    livrable = (
+        db.query(AgentDeliverable)
+        .filter(AgentDeliverable.execution_id == execution_id,
+                AgentDeliverable.deliverable_type == "pm_br_extraction")
+        .order_by(AgentDeliverable.id.desc())
+        .first()
     )
-    return ""
+    if livrable is not None:
+        contenu = livrable.content if isinstance(livrable.content, dict) else json.loads(livrable.content or "{}")
+        resume = ((contenu.get("content") or {}).get("project_summary") or "").strip()
+        if resume:
+            return resume
+    brief = brief_du_projet(project, execution_id=execution_id)
+    logger.warning(
+        "[Reprise] execution %s : pas de résumé de Sophie enregistré ; Marcus reçoit le brief "
+        "complet (%s, %d caractères) comme résumé du projet", execution_id, brief.source, len(brief.texte))
+    return brief.texte or project.name or ""
 
 # Note: Resume capability is limited to Phase 1 (BR validation pause/resume)
 # Full phase-by-phase resume was attempted but removed due to complexity
@@ -971,7 +968,8 @@ class PMOrchestratorServiceV2:
                     "output": {
                         "content": {
                             "business_requirements": business_requirements,
-                            "project_summary": project.description or project.name or ""
+                            # Mission plateforme Fontanel (§2) : plus `project.description`.
+                            "project_summary": resume_du_projet_pour_reprise(self.db, project, execution_id)
                         },
                         "metadata": {"tokens_used": 0}
                     }
@@ -4524,7 +4522,8 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             "project": {
                 "name": project.name,
                 "description": project.description or "",
-                "requirements": project.business_requirements or project.requirements_text or "",
+                # Mission plateforme Fontanel (§2) : le brief par sa source nommée.
+                "requirements": brief_du_projet(project, execution_id=execution_id).texte,
                 "product": project.salesforce_product,
                 "compliance": project.compliance_requirements or ""
             },

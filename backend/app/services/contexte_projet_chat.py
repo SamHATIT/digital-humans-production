@@ -73,21 +73,10 @@ def _couper(texte: str, longueur: int) -> str:
 
 
 def _brief(project, troncatures: list[str]) -> str:
-    # Même ordre de priorité que l'extraction des BR (resolve_brief_text) :
-    # business_requirements, puis requirements_text, puis description.
-    for champ in ("business_requirements", "requirements_text", "description"):
-        valeur = (getattr(project, champ, None) or "").strip()
-        if valeur:
-            break
-    else:
-        return "Brief du client : aucun brief enregistré pour ce projet."
-    entete = f"Brief du client ({champ}, {len(valeur)} caractères) :\n"
-    if len(valeur) <= PLAFOND_BRIEF:
-        return entete + valeur
-    reste = len(valeur) - PLAFOND_BRIEF
-    troncatures.append(f"brief : {reste} caractères sur {len(valeur)} non montrés")
-    return (entete + valeur[:PLAFOND_BRIEF]
-            + f"\n[… brief tronqué : {reste} caractères sur {len(valeur)} non montrés]")
+    # Mission plateforme Fontanel (§2) : la source nommée du brief (`brief_projet`), même règle que
+    # l'extraction des BR ; coupe au-delà de PLAFOND_BRIEF annoncée au modèle.
+    from app.services.brief_projet import bloc_brief
+    return bloc_brief(project, plafond=PLAFOND_BRIEF, troncatures=troncatures)
 
 
 def _exigences(db: Session, project_id: int, execution_id: int, troncatures: list[str]) -> str:

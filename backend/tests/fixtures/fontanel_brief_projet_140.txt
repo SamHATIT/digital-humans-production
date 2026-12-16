@@ -1,0 +1,23 @@
+Cycles Fontanel est un réseau de 14 magasins de vélos (vente et atelier de réparation) dans le Grand Ouest, avec un service B2B qui loue et entretient des flottes de vélos électriques pour les entreprises.
+
+Aujourd'hui tout est dans des fichiers Excel et un vieil outil de caisse. On veut passer sur Salesforce pour :
+
+
+## Contexte
+- Secteur : Autre
+- Produit Salesforce : Service Cloud
+- Édition Salesforce : Unlimited
+
+
+## Objectifs métier
+1. Le B2B : suivre les prospects entreprises, les devis de flottes (nombre de vélos, durée, forfait d'entretien), les contrats et leurs renouvellements.
+2. L'atelier : prise de rendez-vous de réparation en ligne ou en magasin, suivi de la réparation jusqu'au retrait, avec SMS ou e-mail au client quand le vélo est prêt.
+3. Un agent Agentforce sur le site, qui répond aux clients sur l'état de leur réparation et peut prendre ou déplacer un rendez-vous.
+4. Les stocks de pièces sont dans notre ERP (API REST) : on veut voir la disponibilité d'une pièce depuis la fiche réparation, mise à jour chaque nuit.
+5. Pour les chefs d'atelier, un écran du planning de la journée par mécanicien, qu'ils peuvent réorganiser.
+6. Reprendre environ 12 000 clients et 3 ans d'historique de réparations depuis nos fichiers.
+7. Des tableaux de bord pour la direction : chiffre B2B, délais de réparation, taux de retour atelier.
+
+
+## Contraintes / hors-périmètre
+Environ 45 utilisateurs (vendeurs, mécaniciens, chefs d'atelier, 3 commerciaux B2B, direction). Les équipes magasin ne sont pas à l'aise avec l'informatique : il faudra les former.

@@ -152,7 +152,8 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
         cur.execute("""
             SELECT e.id AS exec_id, e.status::text, e.started_at, e.completed_at,
                    e.total_cost AS cost_usd,
-                   p.id AS project_id, p.name, p.description, p.business_requirements, p.language,
+                   p.id AS project_id, p.name, p.description, p.business_requirements, p.requirements_text,
+                   p.language,
                    p.salesforce_product, p.project_type
             FROM executions e
             JOIN projects p ON p.id = e.project_id
@@ -175,6 +176,7 @@ def collect_execution_metadata(execution_id: int) -> dict[str, Any]:
             "name": row["name"],
             "description": row["description"] or "",
             "business_requirements": row["business_requirements"] or "",
+            "requirements_text": row["requirements_text"] or "",
             # Mission F5 — GL-12 : français par défaut, comme `projects.language`.
             "language": (row["language"] or "fr").lower(),
             # Correctifs Vauclerc, lot D : la fiche en vigueur (colonnes), pas le brief figé.
@@ -367,6 +369,33 @@ def _load_deliverable(execution_id: int, deliverable_type: str) -> dict[str, Any
 
 
 # ─── 1. Project Overview (sec-1) ───────────────────────────────────────────
+_NUMERO = re.compile(r"^\d{1,2}[.)]\s+")
+
+
+def _charger_brief_projet():
+    """`app/services/brief_projet.py`, chargé par son chemin : la règle du brief a une seule
+    source (mission plateforme Fontanel, §2) sans importer le paquet `app` (lourd) dans l'outil."""
+    import importlib.util
+    import sys
+    nom = "dh_brief_projet"
+    if nom in sys.modules:
+        return sys.modules[nom]
+    chemin = Path(__file__).resolve().parents[2] / "backend" / "app" / "services" / "brief_projet.py"
+    spec = importlib.util.spec_from_file_location(nom, chemin)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[nom] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def brief_de_la_fiche(projet: dict) -> str:
+    """Le brief complet d'un projet de `collect_execution_metadata` (source nommée `brief_projet`)."""
+    return _charger_brief_projet().resoudre_brief(
+        projet.get("business_requirements"), projet.get("requirements_text"), projet.get("description"),
+        project_id=projet.get("id"),
+    ).texte
+
+
 def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     """Parse le brief utilisateur (texte libre avec bullets) en liste de needs.
     
@@ -378,6 +407,12 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     # Correctifs Arvelle (14/12/2026), point 6 : l'assistant écrit les besoins SANS puce sous une
     # ligne « Besoins : » (199 : 8 besoins perdus, 1.2 réduite aux 3 puces de contexte). Toute
     # ligne non vide sous « Besoins : », jusqu'au titre suivant, est un besoin.
+    # Mission plateforme Fontanel (16/12/2026, §2) : l'assistant de création compose le brief avec
+    # « ## Objectifs métier » (liste numérotée « 1. … ») et « ## Contraintes / hors-périmètre »
+    # (`wizardPayload.buildProjectPayload`) ; la 200 n'en montrait rien (1.2 : secteur, produit,
+    # édition). Une ligne numérotée (« 1. », « 2) ») est un besoin. Les contraintes et les lignes
+    # libres sous « ## Objectifs métier » restent hors de la liste (décision Arvelle, point 6 :
+    # tests/test_arvelle_6_brief_section_1_2.py, contrôle négatif).
     sous_besoins = False
     for line in business_requirements_text.splitlines():
         line = line.strip()
@@ -387,12 +422,19 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
         if line.rstrip(" :").lower() in ("besoins", "needs", "besoins métier", "business needs"):
             sous_besoins = True
             continue
+        if not line:
+            continue
         if line.startswith(("- ", "* ", "• ")):
-            needs.append(line[2:].strip())
+            item = line[2:].strip()
         elif line.startswith("-"):
-            needs.append(line[1:].strip())
-        elif sous_besoins and line:
-            needs.append(line)
+            item = line[1:].strip()
+        elif _NUMERO.match(line):
+            item = _NUMERO.sub("", line, count=1).strip()
+        elif sous_besoins:
+            item = line
+        else:
+            continue
+        needs.append(item)
     return needs
 
 
@@ -1026,7 +1068,8 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     brs = collect_business_requirements(execution_id)
     ucs = collect_use_cases(execution_id)
     digest = collect_uc_digest(execution_id)
-    besoins_bruts = _parse_initial_needs(meta["project"]["business_requirements"])
+    # Mission plateforme Fontanel (§2) : le brief par sa source nommée (`brief_projet`).
+    besoins_bruts = _parse_initial_needs(brief_de_la_fiche(meta["project"]))
     initial_needs = besoins_selon_fiche(besoins_bruts, meta["project"]["salesforce_product"])
     
     # Lot B — sections 5, 7, 8
