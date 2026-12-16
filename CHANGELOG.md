@@ -5,6 +5,29 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-16 — Plateforme Fontanel : RAG, brief, chat de Marcus, atelier, version Salesforce, Elena, reprises
+
+Branche `correctifs/plateforme-fontanel-20261216` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_PLATEFORME_FONTANEL.md` ; rapport : `docs/missions/RAPPORT_PLATEFORME_FONTANEL.md`.
+**Migration 037** (`executions.revue_atelier`) : appliquée à `dh_ui_correctifs` seulement ; à appliquer au studio
+AVANT le code.
+
+- **RAG** : `get_client` / `get_collection` / `get_openai_client` sous verrou (concurrence d'ouverture de Chroma :
+  « Could not connect to tenant default_tenant »).
+- **Brief** : une seule source nommée (`brief_projet`) ; la 1.2 du SDS lit la liste numérotée ; chat de Sophie et
+  reprise lisent le brief complet. Le brief n'était pas tronqué : il était lu dans le mauvais champ.
+- **Chat de Marcus** : décisions d'architecture en premier et en entier (AD-07 à AD-10 manquaient) ; plafond 16 000.
+- **Atelier** : les gestes sur les AD deviennent des annotations portées par la porte d'architecture (une seule liste) ;
+  ailleurs, l'atelier dit que le geste est une remarque au chat.
+- **Version Salesforce** : org connectée → sa version ; sinon la dernière release du coffre (Winter '27, API 68.0) ;
+  source illisible → erreur nommée. Le YAML ne porte plus « Summer 26 / 67.0 ».
+- **Elena** : un lot coupé à la limite de sortie est redécoupé récursivement ; un UC seul encore coupé arrête, nommé.
+- **Reprises** : `retry-info` annonce le point de `/retry` ; une conception de Marcus en échec arrête l'exécution
+  (`ConceptionNonProduiteError`) au lieu de continuer jusqu'au SDS.
+- Suite complète : référence `378dda9` `4 failed, 2370 passed` (les 4 connus) → `94e2225` `3 failed, 2463 passed` (les 2 `vauclerc_b` connus + un test de chronologie, vert
+  seul 3 sur 3 ; `f1_5` vert avec les `node_modules` du worktree).
+  Aucun appel Anthropic, Stripe, Salesforce ni Spark.
+
 ## 2026-12-16 — WBS sans trou (classes groupées), reprise « WBS seul », plafond Opus sur le consommé
 
 Branche `correctifs/wbs-reprise-20261216` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_WBS_REPRISE.md` ;
