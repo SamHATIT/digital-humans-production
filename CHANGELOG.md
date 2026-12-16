@@ -5,6 +5,23 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-16 — WBS sans trou (classes groupées), reprise « WBS seul », plafond Opus sur le consommé
+
+Branche `correctifs/wbs-reprise-20261216` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_WBS_REPRISE.md` ;
+rapport : `docs/missions/RAPPORT_WBS_REPRISE.md` ; preuves : `docs/missions/preuves-wbs-reprise/`.
+
+- **WBS** (`wbs_decoupe._scinder`) : une entrée de conception nommée « A / B / C » (noms d'API seulement) donne autant
+  d'éléments à couvrir. Exécution 200 : les quatre classes ERP, nommées par les lots et le complément, étaient
+  cherchées sous leur libellé composé → `WbsIncompletError` certain. Tests sur les sorties réelles de la 200.
+- **Reprise `phase3_5`** (WBS seul) : checkpoint `phase3_4_gap` après les écarts quand la porte d'architecture a
+  laissé passer la conception ; dérivée de l'état réel pour les exécutions d'avant (approbation `after_architecture`
+  + écarts postérieurs). `/retry`, `/resume`, reprise automatique. La 200 reprendra au WBS sans appel Opus de Marcus.
+- **Plafond Opus** : les appels en vol comptent au plus fort coût mesuré de l'agent, plus à leur réservation au
+  max_tokens (200 : 1 234 retenus pour 874 consommés → pause d'Olivia à tort).
+- **Libellés** : la pause dit le prénom (« d’Olivia », plus « de ba ») ; la carte ne dit plus « Marcus » en dur.
+- Suite complète : référence `67b0b6c` `5 failed, 2334 passed` (4 connus + sonde RAG sous charge, verte seule) →
+  `751cf92` `4 failed, 2369 passed` (les 4 connus). Frontend : node 159/159, `tsc` et `vite build` à 0. Aucun appel Anthropic ni Stripe, aucune génération sur le Spark ; aucune migration.
+
 ## 2026-12-15 — TVA par Stripe Tax sur les abonnements et les packs
 
 Branche `credits/stripe-tax-20261215` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_STRIPE_TAX.md` ;
