@@ -154,18 +154,32 @@ _nomic_model = None
 _collections_classees = {}
 _collections_non_classees = {}
 
+#: Mission plateforme Fontanel (16/12/2026, exécution 200) : deux fils ouvraient
+#: ``chromadb.PersistentClient`` en même temps au démarrage d'appels parallèles ; l'un
+#: recevait « ValueError: Could not connect to tenant default_tenant » et l'appel perdait
+#: son contexte RAG (reproduit : tests/test_fontanel_1_rag_client_concurrent.py).
+#: Les singletons paresseux de ce module se construisent sous verrou, double vérification.
+_verrou_singletons = threading.RLock()
+
+
 def get_client():
     global _client
-    if _client is None:
-        _client = chromadb.PersistentClient(path=CHROMA_PATH)
-    return _client
+    if _client is not None:
+        return _client
+    with _verrou_singletons:
+        if _client is None:
+            _client = chromadb.PersistentClient(path=CHROMA_PATH)
+        return _client
 
 def get_collection(name: str):
-    global _collections
-    if name not in _collections:
-        client = get_client()
-        _collections[name] = client.get_collection(COLLECTIONS[name]["name"])
-    return _collections[name]
+    collection = _collections.get(name)
+    if collection is not None:
+        return collection
+    with _verrou_singletons:
+        if name not in _collections:
+            client = get_client()
+            _collections[name] = client.get_collection(COLLECTIONS[name]["name"])
+        return _collections[name]
 
 def get_openai_client():
     """
@@ -183,7 +197,11 @@ def get_openai_client():
     explicit error, never a fallback.
     """
     global _openai_client
-    if _openai_client is None:
+    if _openai_client is not None:
+        return _openai_client
+    with _verrou_singletons:
+        if _openai_client is not None:
+            return _openai_client
         api_key = settings.OPENAI_API_KEY
         if not api_key:
             logger.error(
@@ -198,7 +216,7 @@ def get_openai_client():
             logger.info("✅ Client OpenAI initialisé")
         except Exception as e:
             logger.error(f"Erreur init OpenAI: {e}")
-    return _openai_client
+        return _openai_client
 
 #: Atelier 28/11 (exec. 22-24) : « Cannot copy out of meta tensor » au chargement
 #: de nomic dans le worker, alors que le modele se charge en 25 s dans un processus
