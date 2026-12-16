@@ -366,27 +366,9 @@ test('les heures sans fuseau (state_history) sont lues en UTC, comme celles de l
   } finally { process.env.TZ = tzAvant; }
 });
 
-test('etatsAtelier : l’état d’une ligne vient des messages envoyés à l’agent, le dernier geste gagne', async () => {
-  const { etatsAtelier, phraseGeste } = await import('../src/studio/logique/atelier.ts');
-  const m = (contenu: string, at: string, role: 'user' | 'assistant' = 'user', agent = 'ba') => ({ role, agent, contenu, at });
-  const e = etatsAtelier([
-    m(phraseGeste('valider', 'UC-015-01', 'fr'), '2026-12-05T17:00:00'),
-    m(phraseGeste('annoter', 'UC-016-01', 'fr') + ' trop vague', '2026-12-05T17:01:00'),
-    m(phraseGeste('reprendre', 'UC-018-01', 'fr') + ' fusionner avec 02', '2026-12-05T17:02:00'),
-    m(phraseGeste('annoter', 'UC-015-01', 'fr') + ' finalement', '2026-12-05T17:03:00'),
-    // Contrôles négatifs : réponse d’agent, autre agent, simple citation sans geste.
-    m(phraseGeste('valider', 'UC-019-01', 'fr'), '2026-12-05T17:04:00', 'assistant'),
-    m(phraseGeste('valider', 'UC-019-02', 'fr'), '2026-12-05T17:04:00', 'user', 'architect'),
-    m('UC-019-03 me semble bien', '2026-12-05T17:05:00'),
-  ], 'ba');
-  assert.equal(e.get('UC-015-01'), 'annote');
-  assert.equal(e.get('UC-016-01'), 'annote');
-  assert.equal(e.get('UC-018-01'), 'reprise');
-  assert.equal(e.get('UC-019-01'), undefined);
-  assert.equal(e.get('UC-019-02'), undefined);
-  assert.equal(e.get('UC-019-03'), undefined);
-  assert.equal(phraseGeste('valider', 'UC-1', 'en'), 'I validate UC-1.');
-});
+// Mission plateforme Fontanel (16/12/2026, §4) : l'état d'une ligne de l'atelier n'est plus relu dans
+// les messages du chat (`etatsAtelier`, retiré) : il vient des annotations rangées pour la porte
+// d'architecture. Tests : tests/atelierRevue.test.ts.
 
 test('en-tête : le modèle affiché est celui du dernier appel LLM, pas une étape sans LLM ni un chat', () => {
   const appel = (id: number, modele: string | null, mode: string, fin: string) =>

@@ -33,6 +33,9 @@ interface ArchitectureReviewPanelProps {
   criticalGaps?: Array<{ gap?: string; what_is_missing?: string; id?: string; severity: string; [key: string]: any }>;
   uncoveredUseCases?: Array<string | { id?: string; title?: string; [key: string]: any }>;
   revisionCount?: number;
+  /** Mission plateforme Fontanel (§4) : gestes de l'atelier sur les décisions AD-xx, rangés
+   * côté serveur ; le serveur les ajoute à la décision de cette porte. */
+  gestesAtelier?: { valide: number; annote: number; reprise: number } | null;
 }
 
 // --- JSON types from Marcus ---
@@ -166,6 +169,7 @@ export default function ArchitectureReviewPanel({
   criticalGaps = [],
   uncoveredUseCases = [],
   revisionCount = 0,
+  gestesAtelier = null,
 }: ArchitectureReviewPanelProps) {
   const { t } = useLang();
   const [activeTab, setActiveTab] = useState<TabId>('data_model');
@@ -207,12 +211,19 @@ export default function ArchitectureReviewPanel({
       ));
       return;
     }
+    if (gestesAtelier?.reprise) {
+      setReviewError(t(
+        'Some design decisions are marked "rework asked" in the workshop: request a revision, or withdraw those actions in the workshop to approve.',
+        'Des décisions sont marquées « reprise demandée » dans l’atelier : demandez une révision, ou retirez ces gestes dans l’atelier pour approuver.',
+      ));
+      return;
+    }
     onApprove(a.length ? a : undefined);
   };
   const reviser = () => {
     const a = preparer();
     if (!a) return;
-    if (!a.some((x) => x.statut === 'a_modifier')) {
+    if (!a.some((x) => x.statut === 'a_modifier') && !gestesAtelier?.reprise && !gestesAtelier?.annote) {
       setReviewError(t(
         'Mark at least one item to change (or write a general comment): that is what Marcus will read.',
         "Indiquez au moins un élément à modifier (ou un commentaire général) : c'est ce que Marcus relira.",

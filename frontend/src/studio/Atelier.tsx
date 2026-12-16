@@ -1,19 +1,22 @@
 /**
  * Mission UI-S, S5 — l'atelier (maquette Atelier) : la conversation à gauche,
  * le gros livrable ouvert à droite comme espace de travail — tableau filtrable
- * des cas d'usage, des exigences, des décisions de la conception — avec des
- * gestes (valider, annoter, demander une reprise) qui partent dans le fil comme
- * messages à l'agent. L'état de chaque ligne est relu dans ces messages.
+ * des cas d'usage, des exigences, des décisions de la conception.
+ *
+ * Mission plateforme Fontanel (§4) : sur la conception, porte d'architecture
+ * ouverte, les gestes (valider, annoter, demander une reprise) sont des
+ * annotations rangées côté serveur et portées par la décision de la porte
+ * (`logique/atelier.ts`, mode `decision`). Ailleurs, l'atelier dit que le geste
+ * est une remarque au chat, pas une décision enregistrée (mode `remarque`).
  */
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
 import { getAgentById } from '../lib/agents';
-import { useLivrable } from './donnees';
+import { useLivrable, useRevueAtelier } from './donnees';
 import { ecranDecisions, ecranExigences } from './logique/ecrans';
-import { etatsAtelier, phraseGeste, type EtatLigne, type Geste } from './logique/atelier';
+import { TEXTES_ATELIER, corpsGeste, decisionsSansGeste, etatsRevue, modeAtelier, phraseRemarque, type EtatLigne, type Geste } from './logique/atelier';
 import type { DocumentAtelier } from './logique/mode';
-import type { MessageFil } from './logique/fil';
 import { Bouton } from './ui';
 import { libelleCategorie, useStudioCtx, useUcs } from './commun';
 
@@ -28,10 +31,9 @@ const ETAT_UI: Record<EtatLigne | 'a_revoir', { fr: string; en: string; c: strin
   a_revoir: { fr: 'à revoir', en: 'to review', c: 'text-bone-3' },
 };
 
-export default function Atelier({ document, ids, messages, onDocument, onFermer, conversation }: {
+export default function Atelier({ document, ids, onDocument, onFermer, conversation }: {
   document: DocumentAtelier;
   ids: Record<string, number | null>;
-  messages: MessageFil[];
   onDocument: (d: DocumentAtelier) => void;
   onFermer: () => void;
   conversation: React.ReactNode;
@@ -47,7 +49,12 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
   const exig = useMemo(() => ecranExigences(br.data), [br.data]);
   const decisions = useMemo(() => ecranDecisions(conception.data).decisions, [conception.data]);
   const agent = AGENT_DOC[document];
-  const etats = useMemo(() => etatsAtelier(messages, agent), [messages, agent]);
+  const revue = useRevueAtelier(ctx.executionId, document === 'conception');
+  const mode = modeAtelier(document, !!revue.revue?.porte_ouverte);
+  const etats = useMemo(() => (mode === 'decision' ? etatsRevue(revue.revue?.annotations) : new Map<string, EtatLigne>()),
+    [mode, revue.revue]);
+  const [saisie, setSaisie] = useState<{ geste: Geste; id: string; texte: string } | null>(null);
+  const [erreurGeste, setErreurGeste] = useState<string | null>(null);
 
   const catDeBr = useMemo(() => new Map(exig.exigences.map((e) => [e.id, e.categorie])), [exig]);
   const lignes: Ligne[] = useMemo(() => {
@@ -74,12 +81,25 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
   for (const l of lignes) { const e = etats.get(l.id); if (e) compte[e] += 1; }
   const aRevoir = lignes.length - compte.valide - compte.annote - compte.reprise;
 
-  const geste = (g: Geste, id: string) => {
-    const nom = getAgentById(agent)?.name.fr ?? '';
-    if (g === 'valider') void ctx.envoyer(phraseGeste('valider', id, lang), agent);
-    else ctx.preparer(`@${nom} ${phraseGeste(g, id, lang)} `);
+  const nomAgent = getAgentById(agent)?.name[lang] ?? '';
+  const enregistrer = async (g: Geste, id: string, texte = '') => {
+    const corps = corpsGeste(g, texte);
+    if ('erreur' in corps) { setErreurGeste(corps.erreur[lang]); return; }
+    setErreurGeste(null);
+    if (await revue.poser(id, corps)) setSaisie(null);
   };
-  const tousTitre = { cas: t('Validate the use cases', 'Valider les cas d’usage'), exigences: t('Validate the requirements', 'Valider les exigences'), conception: t('Validate the design', 'Valider la conception') }[document];
+  const geste = (g: Geste, id: string) => {
+    if (g === 'valider') void enregistrer('valider', id);
+    else { setErreurGeste(null); setSaisie({ geste: g, id, texte: '' }); }
+  };
+  const remarque = (id: string) => ctx.preparer(`@${getAgentById(agent)?.name.fr ?? ''} ${phraseRemarque(id, lang)}`);
+  const validerTout = async () => {
+    for (const id of decisionsSansGeste(lignes.map((l) => l.id), revue.revue?.annotations || [])) {
+      if (!(await revue.poser(id, { statut: 'ok', commentaire: null }))) break;
+    }
+  };
+  const bandeau = mode === 'decision' ? TEXTES_ATELIER.bandeauDecision
+    : document === 'conception' ? TEXTES_ATELIER.bandeauConceptionHorsPorte : TEXTES_ATELIER.bandeauRemarque;
   const onglets: [DocumentAtelier, string][] = [
     ['cas', `${t('Use cases', 'Cas d’usage')} · ${ucs?.length ?? '…'}`],
     ['exigences', `${t('Requirements', 'Exigences')} · ${exig.total || '…'}`],
@@ -100,10 +120,14 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
           ))}
           <div className="flex-1" />
           <span className="text-[12px] text-bone-3" data-testid="compte-atelier">
-            {compte.valide} {t('validated', 'validés')} · {compte.annote} {t('annotated', 'annotés')} · {compte.reprise} {t('rework', 'reprises')} · {aRevoir} {t('to review', 'à revoir')}
+            {mode === 'decision'
+              ? <>{compte.valide} {t('validated', 'validés')} · {compte.annote} {t('annotated', 'annotés')} · {compte.reprise} {t('rework', 'reprises')} · {aRevoir} {t('to review', 'à revoir')}</>
+              : <>{lignes.length} {t('rows', 'lignes')}</>}
           </span>
           <button type="button" onClick={onFermer} aria-label={t('Close the workshop', 'Fermer l’atelier')} className="ml-2 text-bone-3 hover:text-bone"><X className="w-4 h-4" /></button>
         </header>
+        <p className="m-0 mx-4 mt-3 text-[13px] text-bone-3" data-testid="bandeau-atelier" data-mode={mode}>{bandeau[lang]}</p>
+        {(erreurGeste || revue.erreur) && <p className="m-0 mx-4 mt-2 text-[13px] text-error" role="alert">{erreurGeste || revue.erreur}</p>}
         <div className="p-4 flex gap-2 flex-wrap items-center">
           <label htmlFor="filtre-atelier" className="text-[12px] text-bone-3">{t('Filter', 'Filtrer')}</label>
           <input id="filtre-atelier" value={filtre} onChange={(e) => setFiltre(e.target.value)}
@@ -124,6 +148,7 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
             </div>
             {visibles.map((l) => {
               const e = etats.get(l.id) ?? 'a_revoir';
+              const enSaisie = saisie?.id === l.id ? saisie : null;
               const ouverte = choisie === l.id;
               return (
                 <div key={l.id} role="row" className={`border-t border-[#1A1A1D] ${ouverte ? 'bg-[#1A1519]' : ''}`}>
@@ -132,17 +157,42 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
                     <span className="font-mono text-[12px] text-brass">{l.id}</span>
                     <span className="leading-snug">{l.titre}</span>
                     <span className="text-[13px] text-bone-3 truncate">{l.colonne}</span>
-                    <span className={`text-[12px] ${ETAT_UI[e].c}`}>{ETAT_UI[e][lang]}</span>
+                    {mode === 'decision'
+                      ? <span className={`text-[12px] ${ETAT_UI[e].c}`}>{ETAT_UI[e][lang]}</span>
+                      : <span className="text-[12px] text-bone-4">—</span>}
                   </button>
                   {ouverte && (
                     <div className="flex gap-2 flex-wrap px-3.5 pb-3">
-                      <Bouton variante="plein" className="h-9" disabled={ctx.envoiEnCours} onClick={() => geste('valider', l.id)}>{t('Validate', 'Valider')}</Bouton>
-                      <Bouton className="h-9" onClick={() => geste('annoter', l.id)}>{t('Annotate', 'Annoter')}</Bouton>
-                      <Bouton className="h-9" onClick={() => geste('reprendre', l.id)}>{t('Ask for a rework', 'Demander une reprise')}</Bouton>
+                      {mode === 'decision' ? (<>
+                        <Bouton variante="plein" className="h-9" disabled={revue.envoi} onClick={() => geste('valider', l.id)}>{t('Validate', 'Valider')}</Bouton>
+                        <Bouton className="h-9" disabled={revue.envoi} onClick={() => geste('annoter', l.id)}>{t('Annotate', 'Annoter')}</Bouton>
+                        <Bouton className="h-9" disabled={revue.envoi} onClick={() => geste('reprendre', l.id)}>{t('Ask for a rework', 'Demander une reprise')}</Bouton>
+                        {etats.has(l.id) && (
+                          <Bouton variante="discret" className="h-9" disabled={revue.envoi} onClick={() => void revue.retirer(l.id)}>{t('Withdraw my action', 'Retirer mon geste')}</Bouton>
+                        )}
+                      </>) : (
+                        <Bouton className="h-9" onClick={() => remarque(l.id)}>{t(`Write to ${nomAgent}`, `Écrire à ${nomAgent}`)}</Bouton>
+                      )}
                       <Bouton variante="discret" className="h-9" onClick={() => ctx.ouvrirDetail(
                         document === 'cas' ? { type: 'uc', id: l.id } : document === 'exigences' ? { type: 'br', id: l.id } : { type: 'decision', id: l.id })}>
                         {t('Detail', 'Détail')}
                       </Bouton>
+                    </div>
+                  )}
+                  {ouverte && enSaisie && (
+                    <div className="px-3.5 pb-3 flex flex-col gap-2">
+                      <label htmlFor={`saisie-${l.id}`} className="text-[12px] text-bone-3">
+                        {enSaisie.geste === 'annoter'
+                          ? t(`Your note on ${l.id} (Marcus reads it at the revision):`, `Votre annotation sur ${l.id} (Marcus la lira à la révision) :`)
+                          : t(`What must be reworked in ${l.id}:`, `Ce qu’il faut reprendre dans ${l.id} :`)}
+                      </label>
+                      <textarea id={`saisie-${l.id}`} value={enSaisie.texte} rows={3}
+                        onChange={(ev) => setSaisie({ ...enSaisie, texte: ev.target.value })}
+                        className="rounded-[10px] border border-[#2A2A2F] bg-[#141416] text-bone px-3 py-2 outline-none focus:border-bone-4" />
+                      <div className="flex gap-2">
+                        <Bouton variante="plein" className="h-9" disabled={revue.envoi} onClick={() => void enregistrer(enSaisie.geste, l.id, enSaisie.texte)}>{t('Save', 'Enregistrer')}</Bouton>
+                        <Bouton variante="discret" className="h-9" onClick={() => { setSaisie(null); setErreurGeste(null); }}>{t('Cancel', 'Annuler')}</Bouton>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -152,11 +202,12 @@ export default function Atelier({ document, ids, messages, onDocument, onFermer,
           </div>
         </div>
         <div className="mt-auto px-4 py-3.5 border-t border-[#1F1F23] flex gap-2.5 items-center flex-wrap">
-          <span className="text-[13px] text-bone-3">{t('When everything suits you:', 'Quand tout vous convient :')}</span>
-          <Bouton variante="plein" disabled={ctx.envoiEnCours}
-            onClick={() => void ctx.envoyer(t(`I validate all ${lignes.length} rows of the workshop (${document}).`, `Je valide l’ensemble : ${lignes.length} lignes (${{ cas: 'cas d’usage', exigences: 'exigences', conception: 'décisions de conception' }[document]}).`), agent)}>
-            {tousTitre}
-          </Bouton>
+          {mode === 'decision' && (<>
+            <span className="text-[13px] text-bone-3">{t('When everything suits you:', 'Quand tout vous convient :')}</span>
+            <Bouton variante="plein" disabled={revue.envoi} onClick={() => void validerTout()}>
+              {t('Validate the remaining decisions', 'Valider les décisions restantes')}
+            </Bouton>
+          </>)}
           <Bouton onClick={onFermer}>{t('Back to the thread', 'Revenir au fil')}</Bouton>
         </div>
       </section>

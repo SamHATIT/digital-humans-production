@@ -68,6 +68,10 @@ class Execution(Base):
     # P2-Full: Configurable validation gates
     pending_validation = Column(JSONB, nullable=True)  # Current gate info when paused
     validation_history = Column(JSONB, default=list)    # List of past validation decisions
+    # Mission plateforme Fontanel (§4) : gestes de l'atelier sur les décisions d'architecture
+    # (AD-xx → AnnotationStructuree), tant que la porte d'architecture est ouverte ; fusionnés dans
+    # la décision de la porte par /resume, puis vidés (app/services/revue_atelier.py).
+    revue_atelier = Column(JSONB, nullable=True)
 
     # VAGUE 3 / §4 — selection des experts SDS, decidee par Marcus en fin de
     # phase 3 et **persistee** (contrainte 2, arbitrage Sam).

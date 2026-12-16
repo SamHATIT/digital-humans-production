@@ -29,6 +29,7 @@ import { construireActes, formatDuree, instant, type Acte, type Transition } fro
 import { familleEnTete, libelleFamille, lignesParActe, modeleEnTete } from '../studio/logique/activite';
 import { construireFil, livrableMontre, type MessageFil } from '../studio/logique/fil';
 import { choisirMode, type DocumentAtelier } from '../studio/logique/mode';
+import { TEXTES_ATELIER, modeAtelier } from '../studio/logique/atelier';
 import ColonneActes from '../studio/ColonneActes';
 import Fil from '../studio/Fil';
 import ZoneSaisie from '../studio/ZoneSaisie';
@@ -263,11 +264,11 @@ export default function StudioExecutionPage() {
                 <p className="m-0 text-[12px] text-bone-3">{t('Discussion with the agents in the room.', 'Discussion avec les agents de la salle.')}</p>,
                 acteCourant?.debut)} />
           ) : choix.mode === 'atelier' ? (
-            <Atelier document={choix.document} ids={ids} messages={messages} onDocument={setAtelier} onFermer={() => setAtelier(null)}
+            <Atelier document={choix.document} ids={ids} onDocument={setAtelier} onFermer={() => setAtelier(null)}
               conversation={conversationCompacte({ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document],
                 <div className="flex gap-3"><Avatar agent={{ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document]} taille={32} />
                   <div><NomAgent agent={{ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document]} />
-                    <p className="m-0 mt-1 text-[13px] text-bone-3">{t('Your actions on the right go to me as messages.', 'Vos gestes à droite me parviennent comme messages.')}</p></div></div>)} />
+                    <p className="m-0 mt-1 text-[13px] text-bone-3">{(modeAtelier(choix.document, status === 'waiting_architecture_validation') === 'decision' ? TEXTES_ATELIER.conversationDecision : TEXTES_ATELIER.conversationRemarque)[lang]}</p></div></div>)} />
           ) : (
             <main className="flex-1 min-w-0 flex flex-col">
               <div className="flex-1 w-full max-w-[820px] mx-auto px-4 lg:px-6 pt-7 pb-3 flex flex-col gap-[22px]">

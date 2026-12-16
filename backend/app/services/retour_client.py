@@ -33,6 +33,7 @@ Ce qui reste hors d'atteinte, et pourquoi :
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, Iterable, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -158,8 +159,14 @@ def _en_dicts(annotations) -> Union[str, List[dict], None]:
     return sortie or None
 
 
+#: Mission plateforme Fontanel (§4) : une décision d'architecture (« AD-06 ») vit dans
+#: `data_model.architecture_decisions` ; c'est le patch de `data_model` qui la révise.
+_DECISION_ARCHITECTURE = re.compile(r"^AD-\d{1,3}$")
+
+
 def _section(element_id: str) -> str:
-    return element_id.split(":", 1)[0].strip()
+    tete = element_id.split(":", 1)[0].strip()
+    return "data_model" if _DECISION_ARCHITECTURE.match(tete) else tete
 
 
 def agent_cible(annotation: dict) -> Optional[str]:
@@ -293,7 +300,8 @@ def retour_client_pour(
                 continue
             (a_modifier if a.get("statut") == "a_modifier" else valides).append(a)
 
-    if not a_modifier and not texte_libre:
+    # Mission plateforme Fontanel (§4) : une remarque sur un element valide suffit a etre relue.
+    if not a_modifier and not texte_libre and not any((a.get("commentaire") or "").strip() for a in valides):
         return None
 
     libelle = decision.get("gate_label") or gate
@@ -318,6 +326,13 @@ def retour_client_pour(
             "### Elements valides tels quels (ne pas les modifier sans necessite) : "
             + ", ".join(a["element_id"] for a in valides)
         )
+        # Mission plateforme Fontanel (§4) : une remarque sur un element valide (geste
+        # « Annoter » de l'atelier) etait perdue ; elle est relue, sans demander de changement.
+        remarques = [a for a in valides if (a.get("commentaire") or "").strip()]
+        if remarques:
+            lignes.append("Remarques du client sur ces elements (a prendre en compte, sans les refaire) :")
+            for a in remarques:
+                lignes.append(f"- [{a['element_id']}] {a['commentaire'].strip()}")
     return "\n".join(lignes)
 
 

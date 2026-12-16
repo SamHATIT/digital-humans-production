@@ -6,6 +6,7 @@ P4: Extracted from pm_orchestrator.py — SDS execution lifecycle.
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
 from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 from typing import List, Optional
 import asyncio
 import json
@@ -235,6 +236,78 @@ def _verifier_annotations_de_reprise(porte: str, approuvee: bool, brutes):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+class GesteAtelier(BaseModel):
+    """Geste de l'atelier sur une décision d'architecture (mission plateforme Fontanel, §4)."""
+    statut: str
+    commentaire: Optional[str] = None
+
+
+def _revue_atelier_corps(db: Session, execution: Execution) -> dict:
+    from app.services import revue_atelier
+    annotations = revue_atelier.lire(execution)
+    return {
+        "execution_id": execution.id,
+        "porte_ouverte": revue_atelier.porte_ouverte(execution),
+        "decisions": revue_atelier.ids_decisions(db, execution.id),
+        "annotations": annotations,
+        "compte": revue_atelier.compter(annotations),
+    }
+
+
+@router.get("/execute/{execution_id}/revue-atelier")
+def get_revue_atelier(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Gestes de l'atelier rangés pour la porte d'architecture (et si la porte est ouverte)."""
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    return _revue_atelier_corps(db, execution)
+
+
+@router.put("/execute/{execution_id}/revue-atelier/{element_id}")
+def put_geste_atelier(
+    execution_id: int,
+    element_id: str,
+    geste: GesteAtelier,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Range (ou remplace) le geste du client sur une décision AD-xx. 409 hors de la porte
+    d'architecture, 404 pour une décision inconnue, 422 pour une reprise sans commentaire."""
+    from pydantic import ValidationError
+
+    from app.services import revue_atelier
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        revue_atelier.poser_geste(db, execution, element_id, geste.statut, geste.commentaire)
+    except revue_atelier.PorteFermee as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    except revue_atelier.DecisionInconnue as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except ValidationError as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail=e.errors(include_url=False, include_context=False))
+    return _revue_atelier_corps(db, execution)
+
+
+@router.delete("/execute/{execution_id}/revue-atelier/{element_id}")
+def delete_geste_atelier(
+    execution_id: int,
+    element_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Retire le geste du client sur une décision (la ligne redevient « à revoir »)."""
+    from app.services import revue_atelier
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        revue_atelier.retirer_geste(db, execution, element_id)
+    except revue_atelier.PorteFermee as e:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    return _revue_atelier_corps(db, execution)
+
+
 @router.post("/execute/{execution_id}/resume", response_model=ExecutionStartResponse, status_code=status.HTTP_202_ACCEPTED)
 @require_feature("sds_document")
 async def resume_execution(
@@ -285,6 +358,14 @@ async def resume_execution(
             porte, approuvee = "after_br_extraction", True
         else:
             porte, approuvee = "after_architecture", action == "approve_architecture"
+            # Mission plateforme Fontanel (§4) : les gestes de l'atelier sur les décisions
+            # d'architecture (executions.revue_atelier) entrent dans la décision de la porte.
+            from app.services import revue_atelier
+            from app.services.retour_client import AnnotationsRefusees
+            try:
+                annotations_brutes = revue_atelier.fusionner(execution, annotations_brutes)
+            except AnnotationsRefusees as e:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
         decision_a_tracer = (
             porte,
             approuvee,
@@ -308,6 +389,11 @@ async def resume_execution(
         ValidationGateService(db).enregistrer_decision(
             execution_id, porte, approuvee, annotations
         )
+        if porte == "after_architecture":
+            # La décision porte désormais les gestes de l'atelier : une seule liste.
+            from app.services import revue_atelier
+            ex = db.query(Execution).get(execution_id)
+            revue_atelier.vider(db, ex)
 
     # ── H12: Architecture validation resume ──
     if execution.status == ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION:

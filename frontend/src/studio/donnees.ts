@@ -18,6 +18,7 @@ import { asText, unwrap, type JsonObject } from '../components/deliverables/json
 import type { Activite } from './logique/activite';
 import type { ConsommationOpus } from './logique/consentement';
 import type { MessageFil, LivrableBref } from './logique/fil';
+import type { RevueAtelier } from './logique/atelier';
 
 export interface Projet { id: number; name: string; description?: string | null; business_requirements?: string | null }
 export interface Apercu { id: number; deliverable_type: string; created_at: string | null; content_size?: number }
@@ -163,4 +164,29 @@ export function useLivrable(id: number | null) {
     return () => { annule = true; };
   }, [id]);
   return etat;
+}
+
+/**
+ * Mission plateforme Fontanel (§4) — revue de l'atelier : gestes rangés côté serveur pour la porte
+ * d'architecture (`/api/pm-orchestrator/execute/{id}/revue-atelier`). Écrit seulement par un geste
+ * explicite du client ; une erreur (porte fermée, décision inconnue) est gardée et montrée.
+ */
+export function useRevueAtelier(executionId: number, actif: boolean) {
+  const [revue, setRevue] = useState<RevueAtelier | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const base = `/api/pm-orchestrator/execute/${executionId}/revue-atelier`;
+  const relire = useCallback(() => {
+    if (!actif) return;
+    api.get(base).then((d: RevueAtelier) => { setRevue(d); setErreur(null); }).catch((e: unknown) => setErreur(msg(e)));
+  }, [base, actif]);
+  useEffect(() => { relire(); }, [relire]);
+  const ecrire = useCallback(async (f: () => Promise<RevueAtelier>) => {
+    setEnvoi(true);
+    try { setRevue(await f()); setErreur(null); return true; } catch (e) { setErreur(msg(e)); relire(); return false; } finally { setEnvoi(false); }
+  }, [relire]);
+  const poser = useCallback((id: string, corps: { statut: 'ok' | 'a_modifier'; commentaire: string | null }) =>
+    ecrire(() => api.put(`${base}/${encodeURIComponent(id)}`, corps)), [base, ecrire]);
+  const retirer = useCallback((id: string) => ecrire(() => api.delete(`${base}/${encodeURIComponent(id)}`)), [base, ecrire]);
+  return { revue, erreur, envoi, poser, retirer, relire };
 }

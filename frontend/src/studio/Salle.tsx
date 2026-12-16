@@ -17,6 +17,8 @@ import { ElementReview, ReviewProvider } from '../components/deliverables/review
 import { annotationsAEnvoyer, compterRevue, restreindre, useReviewState, type Annotation } from '../components/deliverables/reviewState';
 import type { ExecutionProgress } from '../hooks/useExecutionStream';
 import type { DocumentSalle } from './logique/mode';
+import { TEXTES_ATELIER } from './logique/atelier';
+import { useRevueAtelier } from './donnees';
 import { Avatar, Bouton, Pastille } from './ui';
 import { libelleCategorie, teinte, useStudioCtx } from './commun';
 
@@ -111,6 +113,7 @@ export default function Salle({ document, progress, onQuitter, discussion, onPar
   const [invitation, setInvitation] = useState(false);
   const [action, setAction] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const revueAtelier = useRevueAtelier(ctx.executionId, document === 'architecture');
   const presents = [...PRESENTS[document], ...invites.map((a) => ({ agent: a, etat: ['invited', 'invité'] as [string, string] }))];
   const research = progress.agent_progress?.find((a) => a.agent_name?.includes('Emma') || a.agent_name?.includes('Research'));
   const extra = research?.extra_data;
@@ -170,7 +173,13 @@ export default function Salle({ document, progress, onQuitter, discussion, onPar
         <main aria-label={t('Document', 'Document')} className="flex-1 min-w-0 px-5 xl:px-7 py-6 flex flex-col gap-4 bg-[#0D0D0F]">
           {erreur && <p className="m-0 text-error text-[13px]" role="alert">{erreur}</p>}
           {document === 'architecture' ? (
+            <>
+            {revueAtelier.revue && revueAtelier.revue.annotations.length > 0 && (
+              <p className="m-0 text-[13px] text-bone-2" data-testid="resume-atelier">{TEXTES_ATELIER.salleResume[lang](revueAtelier.revue.compte)}</p>
+            )}
+            {revueAtelier.erreur && <p className="m-0 text-[13px] text-warning" role="status">{revueAtelier.erreur}</p>}
             <ArchitectureReviewPanel
+              gestesAtelier={revueAtelier.revue?.compte ?? null}
               executionId={ctx.executionId}
               onApprove={(a) => void architecture('approve_architecture', a)}
               onRevise={(a) => void architecture('revise_architecture', a)}
@@ -180,6 +189,7 @@ export default function Salle({ document, progress, onQuitter, discussion, onPar
               uncoveredUseCases={extra?.uncovered_use_cases || []}
               revisionCount={extra?.revision_count ?? 0}
             />
+            </>
           ) : ctx.projectId ? (
             <SalleExigences projectId={ctx.projectId} onFait={onQuitter} />
           ) : null}
