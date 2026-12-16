@@ -4,6 +4,8 @@
  * (`/api/studio/executions/{id}/consommation-opus`) ; les chiffres sont ceux
  * qu'il sert, jamais recalculés ici.
  */
+import { libelleFamille } from './activite.ts';
+
 export interface ConsommationOpus {
   /** G6 : `famille` servie par le routeur ; c'est elle que la carte affiche. */
   consentement: { decision: string; modele: string; famille?: { fr: string; en: string } | null } | null;
@@ -79,8 +81,31 @@ export interface CarteConsentement {
   relancee: boolean;
   /** Fin de l'attente en cours (ISO), servie par le serveur. */
   echeance: string | null;
+  /** Mission WBS reprise (16/12/2026) : prénom de l'agent dont l'appel attend (pause) ; null hors pause. */
+  agent: string | null;
   /** Le second temps proposé (et sans réponse) : la carte le présente au lieu d'un supplément. */
   secondTemps: SecondTempsCarte | null;
+}
+
+/** `agent_type` → prénom (même table que `pause_opus.PRENOMS` côté serveur). */
+const PRENOMS: Record<string, string> = {
+  pm: 'Sophie', ba: 'Olivia', research_analyst: 'Emma', emma: 'Emma',
+  architect: 'Marcus', solution_architect: 'Marcus', marcus: 'Marcus',
+};
+
+/** Texte de Sophie à l'approche ou au plafond. Mission WBS reprise (16/12/2026) : l'agent nommé est
+ *  celui dont l'appel attend (exécution 200 : Olivia, alors que la carte disait « Marcus » en dur) ;
+ *  hors pause, aucun appel n'attend et aucun agent n'est nommé. */
+export function texteAlertePlafond(c: CarteConsentement, lang: 'fr' | 'en'): string {
+  const nb = (n: number) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US');
+  const fam = libelleFamille(c.famille, lang);
+  if (lang === 'fr') {
+    const qui = c.agent ? (/^[AEIOUÉaeioué]/.test(c.agent) ? `d’${c.agent}` : `de ${c.agent}`) : 'Opus';
+    return `Le montant ${fam} que vous avez accepté est presque atteint : ${nb(c.consommes)} crédits sur ` +
+      `${nb(c.plafond)} (${c.pourcentage} %). Le prochain appel ${qui} est estimé à ${nb(c.parAppel)} crédits.`;
+  }
+  return `The ${fam} amount you accepted is nearly used: ${nb(c.consommes)} of ${nb(c.plafond)} credits ` +
+    `(${c.pourcentage} %). The next ${c.agent ?? 'Opus'} call is estimated at ${nb(c.parAppel)} credits.`;
 }
 
 export function carteConsentement(c: ConsommationOpus | null | undefined): CarteConsentement | null {
@@ -100,6 +125,7 @@ export function carteConsentement(c: ConsommationOpus | null | undefined): Carte
     enPause: !!c.pause,
     relancee: c.pause?.etat === 'relance',
     echeance: c.pause?.echeance ?? null,
+    agent: c.pause?.agent ? (PRENOMS[c.pause.agent] ?? c.pause.agent) : null,
     secondTemps: secondTempsCarte(c.second_temps),
   };
 }

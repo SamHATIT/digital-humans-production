@@ -261,6 +261,31 @@ def _textes_second_temps(p: Dict[str, Any], agent: Optional[str], r: Reglages) -
     }
 
 
+def textes_plafond(etat: Dict[str, Any], agent: Optional[str], estimation_appel: int, manque: int,
+                   r: Reglages) -> Dict[str, str]:
+    """Textes du fil pour une pause au plafond. Mission WBS reprise (16/12/2026) : l'agent est nommé
+    par son prénom (:data:`PRENOMS`) ; sur l'exécution 200, le fil disait « l'appel suivant de ba ».
+    Un ``agent_type`` sans prénom reste tel quel (rien n'est deviné) ; aucun agent : « l’agent »."""
+    qui = PRENOMS.get(str(agent), str(agent)) if agent else "l’agent"
+    return {
+        "demande": (
+            f"Le montant Opus accepté est atteint ({etat['consommes']} crédits consommés sur "
+            f"{etat['plafond']}) ; l'appel suivant {_de(qui)} est estimé à "
+            f"{estimation_appel} crédits. Il attend votre réponse : un supplément d'au moins "
+            f"{manque} crédits, ou la suite sur Sonnet. Sans réponse dans "
+            f"{_minutes(r.attente_s)}, je vous relance ici ; puis, {_minutes(r.relance_s)} plus "
+            f"tard, la suite passe sur Sonnet."),
+        "relance": (
+            f"Relance : l'appel {_de(qui)} attend toujours votre réponse "
+            f"(supplément d'au moins {manque} crédits, ou Sonnet). Sans réponse dans "
+            f"{_minutes(r.relance_s)}, la suite passe sur Sonnet."),
+        "sans_reponse": (
+            f"Sans réponse de votre part, l'appel {_de(qui)} et la suite passent "
+            f"sur Sonnet. Vous pouvez encore accepter un supplément dans le fil pour les "
+            f"appels suivants."),
+    }
+
+
 def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional[str],
                       estimation_appel: int, modele: str,
                       proposition: Optional[Dict[str, Any]] = None) -> Tuple[str, str]:
@@ -335,23 +360,7 @@ def attendre_decision(execution_id: int, user_id: Optional[int], agent: Optional
                 besoin["proposition"] = proposition
                 textes = _textes_second_temps(proposition, agent, r)
             else:
-                textes = {
-                    "demande": (
-                        f"Le montant Opus accepté est atteint ({etat['consommes']} crédits consommés sur "
-                        f"{etat['plafond']}) ; l'appel suivant de {agent or 'l’agent'} est estimé à "
-                        f"{estimation_appel} crédits. Il attend votre réponse : un supplément d'au moins "
-                        f"{manque} crédits, ou la suite sur Sonnet. Sans réponse dans "
-                        f"{_minutes(r.attente_s)}, je vous relance ici ; puis, {_minutes(r.relance_s)} plus "
-                        f"tard, la suite passe sur Sonnet."),
-                    "relance": (
-                        f"Relance : l'appel de {agent or 'l’agent'} attend toujours votre réponse "
-                        f"(supplément d'au moins {manque} crédits, ou Sonnet). Sans réponse dans "
-                        f"{_minutes(r.relance_s)}, la suite passe sur Sonnet."),
-                    "sans_reponse": (
-                        f"Sans réponse de votre part, l'appel de {agent or 'l’agent'} et la suite passent "
-                        f"sur Sonnet. Vous pouvez encore accepter un supplément dans le fil pour les "
-                        f"appels suivants."),
-                }
+                textes = textes_plafond(etat, agent, estimation_appel, manque, r)
             _ecrire_marque(db, execution_id, ident, etat="en_attente", depuis=debut.isoformat(),
                            echeance=(debut + timedelta(seconds=r.attente_s)).isoformat(),
                            relance_prevue=(debut + timedelta(seconds=r.attente_s)).isoformat(),

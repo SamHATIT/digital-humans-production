@@ -16,8 +16,7 @@
 import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
-import { carteConsentement, texteSecondTemps, type ConsommationOpus } from './logique/consentement';
-import { libelleFamille } from './logique/activite';
+import { carteConsentement, texteAlertePlafond, texteSecondTemps, type ConsommationOpus } from './logique/consentement';
 import { Avatar, Bouton, Carte, NomAgent } from './ui';
 
 export default function CarteConsentementOpus({ executionId, conso, onDecision }: {
@@ -51,10 +50,8 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
       <div className="flex flex-col gap-2.5 min-w-0 flex-1">
         <NomAgent agent="pm" />
         <p className="m-0 leading-relaxed text-bone-2" data-testid={c.secondTemps ? 'carte-second-temps' : undefined}>
-          {c.secondTemps ? texteSecondTemps(c.secondTemps, lang === 'fr' ? 'fr' : 'en') : t(
-            `The ${libelleFamille(c.famille, 'en')} amount you accepted is nearly used: ${nb(c.consommes)} of ${nb(c.plafond)} credits (${c.pourcentage} %). The next Marcus call is estimated at ${nb(c.parAppel)} credits.`,
-            `Le montant ${libelleFamille(c.famille, 'fr')} que vous avez accepté est presque atteint : ${nb(c.consommes)} crédits sur ${nb(c.plafond)} (${c.pourcentage} %). Le prochain appel de Marcus est estimé à ${nb(c.parAppel)} crédits.`,
-          )}
+          {c.secondTemps ? texteSecondTemps(c.secondTemps, lang === 'fr' ? 'fr' : 'en')
+            : texteAlertePlafond(c, lang === 'fr' ? 'fr' : 'en')}
         </p>
         <Carte>
           {c.secondTemps ? (
