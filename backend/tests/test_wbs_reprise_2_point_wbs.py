@@ -324,3 +324,53 @@ def test_routes_checkpoint_inconnu_409(etat_200, enfiles, client_de, route):
     r = client_de.post(f"/api/pm-orchestrator/execute/{e.id}/{route}", json={})
     assert r.status_code == 409, r.text
     assert enfiles == []
+
+
+# ── Le checkpoint phase3_4_gap est posé par la reprise après approbation ────
+
+@pytest.fixture
+def gap_puis_wbs_en_echec(monkeypatch, r200):  # noqa: F811
+    """Faux `_run_agent` pour `resume_from_architecture_validation` : le gap réussit (ou échoue si
+    demandé), le WBS échoue comme sur la 200."""
+    etat = {"gap_ok": True, "appels": []}
+
+    async def _faux(self, agent_id, mode=None, input_data=None, execution_id=None, project_id=None, **kw):
+        etat["appels"].append((agent_id, mode))
+        if (agent_id, mode) == ("architect", "gap"):
+            if not etat["gap_ok"]:
+                return {"success": False, "error": "gap en panne (test)"}
+            return {"success": True, "output": {"content": r200["gaps"], "metadata": {"tokens_used": 1}}}
+        if (agent_id, mode) == ("architect", "wbs"):
+            return {"success": False, "error": "WbsIncompletError: test"}
+        raise AssertionError(f"appel inattendu : {agent_id}/{mode}")
+
+    monkeypatch.setattr(PMOrchestratorServiceV2, "_run_agent", _faux)
+    monkeypatch.setattr(PMOrchestratorServiceV2, "_entree_gap", lambda self, e, d, a: {})
+    return etat
+
+
+@pytest.mark.asyncio
+async def test_approbation_puis_ecarts_posent_phase3_4_gap(etat_200, gap_puis_wbs_en_echec):
+    db, e = etat_200["db"], etat_200["execution"]
+    e.status = ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION
+    db.commit()
+    with pytest.raises(orch.WbsNonProduitError):
+        await PMOrchestratorServiceV2(db).resume_from_architecture_validation(
+            e.id, etat_200["project"].id, "approve_architecture")
+    db.refresh(e)
+    assert gap_puis_wbs_en_echec["appels"] == [("architect", "gap"), ("architect", "wbs")]
+    assert e.last_completed_phase == "phase3_4_gap"
+    assert orch.point_de_reprise_execution(db, e) == "phase3_5"
+
+
+@pytest.mark.asyncio
+async def test_controle_negatif_ecarts_en_echec_pas_de_phase3_4_gap(etat_200, gap_puis_wbs_en_echec):
+    db, e = etat_200["db"], etat_200["execution"]
+    e.status = ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION
+    db.commit()
+    gap_puis_wbs_en_echec["gap_ok"] = False
+    with pytest.raises(orch.WbsNonProduitError):
+        await PMOrchestratorServiceV2(db).resume_from_architecture_validation(
+            e.id, etat_200["project"].id, "approve_architecture")
+    db.refresh(e)
+    assert e.last_completed_phase == "phase3_3_coverage_gate"
