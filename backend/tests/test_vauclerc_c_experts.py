@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import threading
 import time
 from unittest.mock import MagicMock
@@ -366,11 +367,15 @@ def test_en_parallele_un_lot_tronque_empeche_les_lots_en_attente(monkeypatch):
     monkeypatch.setenv("DH_ELENA_LOTS_CONCURRENCE", "3")
     agent = QATesterAgent()
     base = _faux_llm_elena({})
-    appels = []
+    appels, apres_arret, coupe_finale = [], [], threading.Event()
 
     def faux(prompt, *a, **k):
         appels.append(prompt)
+        if coupe_finale.is_set():
+            apres_arret.append(prompt)
         if ed.MARQUEUR_UCS in prompt and "`UC-001-01`" in prompt:      # lot 1 : coupé, tout de suite
+            if re.findall(r"`([^`]+)`", prompt.split(ed.MARQUEUR_UCS, 1)[1].split(ed.MARQUEUR_FIN, 1)[0]) == ["UC-001-01"]:
+                coupe_finale.set()   # UC seul encore coupé : la coupure définitive
             troncature.signaler({"agent_type": "qa", "max_tokens": 1000, "stop_reason": "max_tokens"})
             return '{"test_cases": [', 1, 1, "faux", "faux"
         return base(prompt, *a, **k)                                    # autres : 50 ms
@@ -383,4 +388,13 @@ def test_en_parallele_un_lot_tronque_empeche_les_lots_en_attente(monkeypatch):
         sortie = agent.run({"mode": "spec", "input_content": json.dumps(_contexte_qa(95)),
                             "execution_id": 1, "project_id": 1})
     assert sortie["success"] is False and "limite de sortie" in sortie["error"]
-    assert len(appels) <= 1 + 3, f"{len(appels) - 1} lots lancés sur 10 après une troncature au lot 1"
+    # Mission plateforme Fontanel (16/12/2026, §6) : une coupure d'un lot de plusieurs UC n'est plus
+    # un arrêt (redécoupe) ; les autres lots continuent pendant ce temps. L'ancienne borne
+    # « 1 + 3 appels » ne vaut donc plus. La propriété visée reste : après la coupure DÉFINITIVE
+    # (UC-001-01 seul), aucun lot en attente ne démarre — hors la moitié sœur, partie avec elle.
+    assert coupe_finale.is_set() and "UC-001-01" in sortie["error"], sortie["error"]
+    lots = ed.decouper_ucs(_contexte_qa(95)["use_cases"])
+    lot_1 = {ed._id(u) for u in lots[0]}
+    autres = [p for p in apres_arret if ed.MARQUEUR_UCS in p and not lot_1 & set(
+        re.findall(r"`([^`]+)`", p.split(ed.MARQUEUR_UCS, 1)[1].split(ed.MARQUEUR_FIN, 1)[0]))]
+    assert autres == [], f"{len(autres)} lot(s) démarré(s) après la coupure définitive"

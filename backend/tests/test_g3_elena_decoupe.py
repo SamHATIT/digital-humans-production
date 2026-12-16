@@ -141,12 +141,19 @@ def test_lot_illisible_redemande_une_fois_puis_arret(elena, contexte, monkeypatc
     assert not res["success"] and "ElenaIncompleteError" in res["error"] and len(faux.prompts) == 3
 
 
-def test_troncature_arrete_les_lots_suivants(elena, contexte, monkeypatch):
+def test_troncature_d_un_lot_le_redecoupe(elena, contexte, monkeypatch):
+    """Mission plateforme Fontanel (16/12/2026, §6) : ce test vérifiait l'arrêt de l'exécution au
+    premier lot coupé (exécution 200, lot 5). Un lot de plus d'un UC coupé est désormais redécoupé
+    en deux moitiés ; l'arrêt ne vaut plus que pour un UC seul encore coupé
+    (tests/test_fontanel_6_elena_redecoupe.py)."""
     monkeypatch.setenv("DH_ELENA_LOTS_CONCURRENCE", "1")   # lot C : ordre des appels compté
     faux = FauxLLM(tronquer_au=2)
     with troncature.registre() as reg:
         res = _lancer(elena, contexte, faux, monkeypatch)
-    assert not res["success"] and len(faux.prompts) == 2 and len(reg) == 1
+    lots = ed.decouper_ucs(contexte["use_cases"])
+    assert res["success"] and reg == []
+    assert len(faux.prompts) == 1 + len(lots) + 2   # socle, lots, puis les deux moitiés du lot 1
+    assert res["metadata"]["redecoupages"][0]["partie"] == "lot_1"
 
 
 def test_entree_texte_garde_l_appel_unique(elena, monkeypatch):

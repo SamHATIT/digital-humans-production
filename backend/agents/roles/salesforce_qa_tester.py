@@ -594,6 +594,14 @@ class _LotNonLance(RuntimeError):
     """Lot d'Elena non démarré parce qu'un autre a échoué (correctifs Vauclerc, lot C)."""
 
 
+class _LotCoupe(RuntimeError):
+    """Lot d'Elena (plus d'un UC) coupé à la limite de sortie : à redécouper (mission Fontanel §6)."""
+
+    def __init__(self, nom: str, coupures: list):
+        super().__init__(f"lot {nom} coupé à la limite de sortie")
+        self.coupures = list(coupures)
+
+
 class QATesterAgent(BaseAgent):
     """
     Elena (QA Tester) Agent - Spec + Test modes.
@@ -755,27 +763,39 @@ class QATesterAgent(BaseAgent):
     # G3 — SPEC découpée : socle + lots de cas d'usage, complétude par script
     # ------------------------------------------------------------------
     def _appel_partie(self, nom: str, prompt: str, execution_id: int, cles, cumul: dict,
-                      reprises: list, rag_context: str = "") -> dict:
-        """Un appel ; illisible → redemandé UNE fois avec la cause ; tronqué → arrêt."""
+                      reprises: list, rag_context: str = "", redecoupable: bool = False) -> dict:
+        """Un appel ; illisible → redemandé UNE fois avec la cause ; tronqué → arrêt, ou
+        `_LotCoupe` si l'appelant sait redécouper (lot de plus d'un UC, mission Fontanel §6).
+
+        Chaque appel a son registre de troncatures : la coupure est attribuée à CET appel (les
+        lots tournent en parallèle). Une coupure rattrapée (redécoupe) ne remonte pas au registre
+        de l'orchestrateur ; une coupure non rattrapée y est réinscrite (arrêt et alerte F1.1)."""
         from app.services import elena_decoupe, troncature
         from app.services.llm_router_service import get_llm_router
         limite = get_llm_router().get_max_tokens_for_agent("qa_spec_lot")
         for essai in (1, 2):
-            avant = troncature.nombre_signalees()
             debut = time.time()
-            content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-                prompt, max_tokens=limite, temperature=0.3, execution_id=execution_id)
+            with troncature.registre() as coupures:
+                content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
+                    prompt, max_tokens=limite, temperature=0.3, execution_id=execution_id)
+            mode = f"spec_{nom}" + ("_reprise" if essai == 2 else "")
+            if len(mode) > 20:   # llm_interactions.agent_mode : String(20) ; moitiés « lot_5ab… »
+                mode = f"spec_{nom}"[:18] + "_r" if essai == 2 else f"spec_{nom}"[:20]
             self._log_interaction(
-                mode=f"spec_{nom}" + ("_reprise" if essai == 2 else ""), prompt=prompt, content=content,
+                mode=mode, prompt=prompt, content=content,
                 execution_id=execution_id, input_tokens=input_tokens, tokens_used=tokens_used,
                 model_used=model_used, provider_used=provider_used, execution_time=time.time() - debut,
                 rag_context=rag_context)
             with self._verrou_cumul:   # lots en parallèle (lot C)
                 cumul["tokens_used"] += tokens_used or 0
                 cumul["model"], cumul["provider"] = model_used, provider_used
-            if troncature.nombre_signalees() > avant:
+            if coupures:
+                if redecoupable:
+                    raise _LotCoupe(nom, coupures)
+                troncature.reinscrire(coupures)
                 raise troncature.SortieTronqueeError(
-                    f"Elena : la partie {nom} a atteint la limite de sortie ; les suivantes ne sont pas appelées")
+                    f"Elena : la partie {nom} a atteint la limite de sortie ; les suivantes ne sont pas appelées",
+                    coupures)
             partie = elena_decoupe.lire_json(content)
             cause = elena_decoupe.cause_illisible(partie, cles)
             if cause is None:
@@ -788,6 +808,55 @@ class QATesterAgent(BaseAgent):
             prompt = (f"{prompt}\n\n## YOUR PREVIOUS ANSWER WAS ILLISIBLE (unusable)\nCause: {cause}\n"
                       "Answer again with ONE complete and valid JSON object, with the required keys only.")
         raise AssertionError("inatteignable")
+
+    def _appel_lot_redecoupable(self, nom: str, lot: list, bloc_de, contexte: dict, prompt_de,
+                                execution_id: int, cumul: dict, reprises: list, redecoupages: list,
+                                arret: Optional[threading.Event]) -> list:
+        """Parties d'un lot d'UC, dans l'ordre de ses UC.
+
+        Mission plateforme Fontanel (16/12/2026, §6) : exécution 200, lot 5 (6 UC) coupé à
+        64 000 jetons de sortie, exécution arrêtée. Un lot de plus d'un UC coupé à la limite est
+        redécoupé en deux moitiés, rappelées (en parallèle), récursivement ; la réponse coupée
+        n'est jamais utilisée. Un lot d'UN UC encore coupé : `SortieTronqueeError` nommée (UC
+        cité), réinscrite au registre de l'orchestrateur comme avant."""
+        from app.services import elena_decoupe as ed, troncature
+        try:
+            return [self._appel_partie(
+                nom, prompt_de(ed.requirements_lot(contexte, lot), bloc_de(lot)), execution_id,
+                ed.SECTIONS_LOT, cumul, reprises, redecoupable=len(lot) > 1)]
+        except troncature.SortieTronqueeError as e:
+            if arret is not None:
+                arret.set()   # tout de suite : aucun lot en attente ne part pendant la remontée
+            if len(lot) == 1:
+                raise troncature.SortieTronqueeError(
+                    f"Elena : le cas d'usage {ed._id(lot[0])} seul ({nom}) atteint encore la limite de "
+                    f"sortie ; il ne peut plus être redécoupé", e.troncatures) from e
+            raise
+        except _LotCoupe:
+            pass
+        moitie = (len(lot) + 1) // 2
+        a, b = lot[:moitie], lot[moitie:]
+        logger.warning(f"[G3] Elena : {nom} ({len(lot)} UC) coupé à la limite de sortie : redécoupé en "
+                       f"{len(a)} + {len(b)} UC")
+        with self._verrou_cumul:
+            redecoupages.append({"partie": nom, "ucs": [ed._id(u) for u in lot],
+                                 "moities": [[ed._id(u) for u in a], [ed._id(u) for u in b]]})
+        import contextvars
+        from concurrent.futures import ThreadPoolExecutor
+
+        def moitie_de(suffixe: str, sous: list) -> list:
+            if arret is not None and arret.is_set():
+                raise _LotNonLance(nom + suffixe)
+            return self._appel_lot_redecoupable(nom + suffixe, sous, bloc_de, contexte, prompt_de,
+                                                execution_id, cumul, reprises, redecoupages, arret)
+
+        concurrence = min(2, ed.concurrence_lots())
+        if concurrence < 2:
+            return moitie_de("a", a) + moitie_de("b", b)
+        with ThreadPoolExecutor(max_workers=2, thread_name_prefix="elena-moitie") as pool:
+            fa = pool.submit(contextvars.copy_context().run, moitie_de, "a", a)
+            fb = pool.submit(contextvars.copy_context().run, moitie_de, "b", b)
+            return fa.result() + fb.result()
 
     def _executer_spec_par_lots(self, contexte: dict, execution_id: int, project_id: int,
                                 start_time: float) -> Dict[str, Any]:
@@ -817,13 +886,15 @@ class QATesterAgent(BaseAgent):
         from concurrent.futures import ThreadPoolExecutor, as_completed
         arret = threading.Event()
 
-        def lancer_lot(i: int, lot: list) -> dict:
+        redecoupages: list = []
+
+        def lancer_lot(i: int, lot: list) -> list:
             if arret.is_set():
                 raise _LotNonLance(f"lot_{i}")
             try:
-                return self._appel_partie(
-                    f"lot_{i}", prompt_de(ed.requirements_lot(contexte, lot), ed.bloc_lot(i, len(lots), lot)),
-                    execution_id, ed.SECTIONS_LOT, cumul, reprises)
+                return self._appel_lot_redecoupable(
+                    f"lot_{i}", lot, lambda sous: ed.bloc_lot(i, len(lots), sous), contexte, prompt_de,
+                    execution_id, cumul, reprises, redecoupages, arret)
             except BaseException:
                 arret.set()
                 raise
@@ -843,16 +914,19 @@ class QATesterAgent(BaseAgent):
                         g.cancel()
             if erreur is not None:
                 raise erreur
-            parties = [f.result() for f in futurs]
+            # Mission Fontanel (§6) : un lot redécoupé rend plusieurs parties, dans l'ordre de ses UC.
+            parties_par_lot = [f.result() for f in futurs]
+        parties = [p for ps in parties_par_lot for p in ps]
         doc, renommes = ed.assembler(socle, parties)
         manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
         complement = False
         if manque:
             logger.warning(f"[G3] Elena : UC sans cas de test après les lots : {manque} — appel de complément")
             lot_c = [u for u in ucs if ed._id(u) in set(manque)]
-            parties.append(self._appel_partie(
-                "complement", prompt_de(ed.requirements_lot(contexte, lot_c), ed.bloc_lot(0, 0, lot_c, complement=True)),
-                execution_id, ed.SECTIONS_LOT, cumul, reprises))
+            parties_c = self._appel_lot_redecoupable(
+                "complement", lot_c, lambda sous: ed.bloc_lot(0, 0, sous, complement=True), contexte,
+                prompt_de, execution_id, cumul, reprises, redecoupages, None)
+            parties += parties_c
             doc, renommes = ed.assembler(socle, parties)
             manque = ed.ucs_sans_cas(ucs, doc["test_cases"], doc["traceability_matrix"])
             complement = True
@@ -860,7 +934,11 @@ class QATesterAgent(BaseAgent):
             raise ed.ElenaIncompleteError(
                 "spécification QA incomplète après un appel de complément ; UC sans cas de test : " + ", ".join(manque))
         # Mission Elena / WBS Agentforce (14/12) : lots sans la rubrique des comportements hors conception.
-        numerotees = list(enumerate(parties[:len(lots)], 1)) + ([("complement", parties[-1])] if complement else [])
+        numerotees = [(i if len(ps) == 1 else f"{i}.{j}", p)
+                      for i, ps in enumerate(parties_par_lot, 1) for j, p in enumerate(ps, 1)]
+        if complement:
+            numerotees += [("complement" if len(parties_c) == 1 else f"complement.{j}", p)
+                           for j, p in enumerate(parties_c, 1)]
         sans_rubrique = ed.lots_sans_rubrique(numerotees)
         n_ac = {ed._id(u): len(u.get("acceptance_criteria") or []) for u in ucs}
         n_tc: Dict[str, int] = {}
@@ -884,9 +962,11 @@ class QATesterAgent(BaseAgent):
                 "model": cumul["model"],
                 "provider": cumul["provider"],
                 "execution_time_seconds": round(execution_time, 2),
-                "appels": len(parties) + 1 + len(reprises),
+                "appels": len(parties) + 1 + len(reprises) + len(redecoupages),
                 "lots": len(lots),
                 "reprises": reprises,
+                # Mission Fontanel (§6) : lots coupés à la limite de sortie puis redécoupés.
+                "redecoupages": redecoupages,
                 "ids_renommes": renommes,
                 "controle_completude": {
                     "ucs": len(ucs), "ucs_sans_cas": manque, "complement": complement,

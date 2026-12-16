@@ -81,6 +81,17 @@ def signaler(info: Dict[str, Any]) -> bool:
     return True
 
 
+def reinscrire(infos: List[Dict[str, Any]]) -> bool:
+    """Réinscrit dans le registre courant des troncatures déjà journalisées (relevées dans un
+    sous-registre). Mission plateforme Fontanel (§6) : un lot d'Elena coupé est relu dans un
+    registre à lui ; seule une coupure non rattrapée remonte au registre de l'orchestrateur."""
+    liste = _registre.get()
+    if liste is None:
+        return False
+    liste.extend(dict(i) for i in infos)
+    return True
+
+
 def nombre_signalees() -> int:
     """Nombre de troncatures déjà inscrites dans le registre courant (0 hors registre).
 
