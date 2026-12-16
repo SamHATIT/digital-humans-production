@@ -158,9 +158,26 @@ def _nom_imbrique(objet: Any) -> Optional[str]:
     return _nom(objet)
 
 
+#: Mission WBS reprise (16/12/2026) : un nom fait de plusieurs noms d'API séparés par « / », « , »,
+#: « ; », « + » ou « & ». Sur l'exécution 200, la conception 1276 décrivait quatre classes Apex dans
+#: une entrée nommée « ErpStockClient / SyncStockErpQueueable / SyncStockErpService /
+#: JournalSynchroService » ; l'inventaire en faisait UN élément, qu'aucune tâche ne pouvait nommer.
+_SEPARATEURS_NOMS = re.compile(r"\s*[/,;+&]\s*")
+_NOM_API = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+
+
+def _scinder(nom: str) -> List[str]:
+    """Noms d'API d'un nom composé (« A / B » → [A, B]). Le nom reste entier s'il n'a pas exactement
+    cette forme (un morceau qui n'est pas un nom d'API) : rien n'est deviné."""
+    morceaux = _SEPARATEURS_NOMS.split(nom.strip())
+    if len(morceaux) > 1 and all(_NOM_API.match(m) for m in morceaux):
+        return morceaux
+    return [nom]
+
+
 def _elements_au_chemin(conception: Dict[str, Any], chemin: str) -> List[str]:
     nommer = _nom_imbrique if "[]" in chemin else _nom
-    return [n for n in (nommer(x) for x in _items(conception, chemin)) if n]
+    return [m for n in (nommer(x) for x in _items(conception, chemin)) if n for m in _scinder(n)]
 
 
 def _racine_et_reste(chemin: str) -> Tuple[str, str]:
@@ -176,8 +193,8 @@ def _noms_portes(item: Any, reste: str) -> List[str]:
     """Noms que porte un élément de la liste de premier niveau : le sien (reste vide) ou ceux du reste."""
     if not reste:
         n = _nom(item)
-        return [n] if n else []
-    return [n for n in (_nom_imbrique(x) for x in _items(item, reste)) if n]
+        return _scinder(n) if n else []
+    return [m for n in (_nom_imbrique(x) for x in _items(item, reste)) if n for m in _scinder(n)]
 
 
 def inventaire(conception: Dict[str, Any]) -> Dict[str, List[str]]:
