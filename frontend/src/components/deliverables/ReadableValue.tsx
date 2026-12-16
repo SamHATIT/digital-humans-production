@@ -138,11 +138,11 @@ export default function ReadableValue({ value, depth = 0 }: { value: Json; depth
     return (
       <div className="space-y-2">
         {scalars.length > 0 && (
-          <dl className="grid grid-cols-[minmax(120px,max-content)_1fr] gap-x-3 gap-y-1 text-sm">
+          <dl className="grid grid-cols-[minmax(120px,max-content)_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
             {scalars.map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-bone-4">{humanize(k)}</dt>
-                <dd className="text-bone-2 whitespace-pre-wrap">{scalarText(v, t)}</dd>
+                <dt className="text-bone-4 [overflow-wrap:anywhere]">{humanize(k)}</dt>
+                <dd className="min-w-0 text-bone-2 whitespace-pre-wrap [overflow-wrap:anywhere]">{scalarText(v, t)}</dd>
               </div>
             ))}
           </dl>

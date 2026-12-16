@@ -16,6 +16,7 @@ import { LangProvider } from '../../src/contexts/LangContext';
 import ChatSidebarStudio from '../../src/components/studio/ChatSidebarStudio';
 import ChatSidebar from '../../src/components/ChatSidebar';
 import AiDisclosureBanner from '../../src/components/AiDisclosureBanner';
+import ReadableValue from '../../src/components/deliverables/ReadableValue';
 import '../../src/index.css';
 
 // Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
@@ -28,6 +29,22 @@ window.fetch = (async () =>
 
 const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio';
 
+// Vue `detail` (16/12/2026) : une décision d'architecture dans la largeur du panneau Détail
+// (340 px, padding 20 px), avec des identifiants pointés sans espace comme ceux de l'AD-03 du
+// run 200. Contrôle : le contenu ne doit pas déborder du panneau (scrollWidth <= clientWidth).
+const DECISION_LONGUE = {
+  id: 'AD-03',
+  topic: 'Modèle de planification unique (Salesforce Scheduler)',
+  decision: 'Le modèle Salesforce Scheduler est retenu exclusivement : ServiceAppointment, '
+    + 'AssignedResource. Le rendez-vous est relié à la réparation par '
+    + 'ServiceAppointment.ParentRecordId et AssignedResource.ServiceAppointmentId dès le dépôt du vélo.',
+  remplace: {
+    Rendez_vous_Atelier__c: 'ServiceAppointment',
+    Indisponibilite_Mecanicien__c: 'ResourceAbsence',
+    Rendez_vous_Atelier__c_Mecanicien__c: 'AssignedResource.ServiceResourceId',
+  },
+};
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
@@ -36,6 +53,11 @@ createRoot(document.getElementById('root')!).render(
       )}
       {quelle === 'legacy' && <ChatSidebar executionId={1} isOpen onClose={() => {}} />}
       {quelle === 'banner' && <AiDisclosureBanner />}
+      {quelle === 'detail' && (
+        <aside data-testid="panneau-detail" className="w-[340px] p-5 flex flex-col gap-3.5 overflow-y-auto">
+          <div className="text-[13px]"><ReadableValue value={DECISION_LONGUE} /></div>
+        </aside>
+      )}
     </LangProvider>
   </StrictMode>,
 );
