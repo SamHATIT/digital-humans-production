@@ -377,6 +377,11 @@ STATES_CONTENT_READY = frozenset({
 })
 
 
+class ConceptionNonProduiteError(RuntimeError):
+    """Mission plateforme Fontanel (§7) : sans conception de Marcus, l'exécution ne continue pas
+    vers la couverture, les écarts, le WBS, les experts et le SDS."""
+
+
 class WbsNonProduitError(RuntimeError):
     """Mission F1 — F1.1(a) : sans WBS complet, l'exécution ne continue pas vers les experts et le BUILD."""
 
@@ -1548,6 +1553,7 @@ class PMOrchestratorServiceV2:
                 project_id=project_id
             )
             
+            erreur_conception = None
             if not core_result.get("success"):
                 logger.error(f"[Phase 3.2a] ❌ Core design failed: {core_result.get('error')}")
                 # Fallback: try single-shot (old behavior)
@@ -1564,6 +1570,9 @@ class PMOrchestratorServiceV2:
                     architect_tokens += design_result["output"]["metadata"].get("tokens_used", 0)
                     self._save_deliverable(execution_id, "architect", "solution_design", design_result["output"])
                     logger.info("[Phase 3.2] ✅ Solution Design (single-shot fallback)")
+                else:
+                    erreur_conception = (f"conception en deux appels : {core_result.get('error')} ; "
+                                         f"conception en un appel : {design_result.get('error')}")
             else:
                 core_content = core_result["output"].get("content", {})
                 core_tokens = core_result["output"]["metadata"].get("tokens_used", 0)
@@ -2043,8 +2052,14 @@ class PMOrchestratorServiceV2:
 
 
             else:
-                results["artifacts"]["ARCHITECTURE"] = {"artifact_id": "ARCH-001", "content": {}}
-                logger.warning(f"[Phase 3.2] ⚠️ Solution Design failed: {design_result.get('error', 'Unknown error')}")
+                # Mission plateforme Fontanel (16/12/2026, §7) : ici la course continuait avec une
+                # conception vide (« Solution Design failed » en avertissement) jusqu'aux experts et
+                # au SDS — repli silencieux (règle 6). Elle s'arrête en échec nommé ; le checkpoint
+                # reste avant la conception, la reprise repartira en phase 3.
+                raise ConceptionNonProduiteError(
+                    f"Conception de Marcus non produite ({erreur_conception or 'cause inconnue'}). "
+                    "L'exécution s'arrête : couverture, écarts, WBS, experts et SDS ne partent pas "
+                    "sans conception.")
             
             
             results["agent_outputs"]["architect"] = {

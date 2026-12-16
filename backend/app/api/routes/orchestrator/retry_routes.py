@@ -23,42 +23,20 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["PM Orchestrator"])
 
 
-@router.post("/execute/{execution_id}/retry", response_model=ExecutionStartResponse, status_code=status.HTTP_202_ACCEPTED)
-@require_feature("sds_document")
-async def retry_failed_execution(
-    execution_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Retry a failed execution from the last stable point."""
-    from app.models.task_execution import TaskExecution, TaskStatus
+class RepriseRefusee(Exception):
+    """Point de reprise SDS impossible à établir (checkpoint inconnu, point non canonique)."""
 
-    execution = verify_execution_access(execution_id, current_user.id, db)
 
-    if execution.status not in [ExecutionStatus.FAILED, ExecutionStatus.CANCELLED]:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Execution cannot be retried. Current status: {execution.status.value}. Only failed/cancelled executions can be retried.",
-        )
+def _point_de_reprise_sds(db: Session, execution: Execution) -> str:
+    """Point de reprise SDS d'une exécution : celui qu'enfile /retry et qu'annonce /retry-info.
 
-    failed_tasks = db.query(TaskExecution).filter(
-        TaskExecution.execution_id == execution_id,
-        TaskExecution.status == TaskStatus.FAILED,
-    ).all()
+    Mission plateforme Fontanel (16/12/2026, §7) : /retry-info calculait son `resume_point` à
+    part (`phase2` si Sophie avait fini, sinon `phase1`) ; sur l'état de l'exécution 200 il
+    annonçait `phase1` quand /retry enfilait `phase3_5`. Une seule fonction désormais.
 
-    # LOT-A bis : les lignes TaskExecution sont des taches BUILD — elles ne sont
-    # creees que par BuildPhaseService.prepare_build_phase. Le retry les remet a
-    # PENDING et efface leurs erreurs : c'est une mutation d'etat BUILD, donc
-    # reservee aux paliers qui ont le BUILD. Le gate est conditionnel pour ne pas
-    # priver un compte Pro du retry SDS, qui lui est du (cas d'une retrogradation
-    # Team -> Pro laissant des taches BUILD derriere elle).
-    if failed_tasks:
-        # BILL-05 : meme regle, exprimee par la garde commune — une seule
-        # definition du droit d'ecrire en BUILD pour tous les chemins.
-        from app.utils.build_guard import ensure_build_write_allowed
-
-        ensure_build_write_allowed(current_user)
-
+    Raises:
+        RepriseRefusee: checkpoint inconnu, ou point hors des points canoniques (409 pour /retry).
+    """
     agent_status = execution.agent_execution_status or {}
     resume_from = "phase1"
 
@@ -101,18 +79,62 @@ async def retry_failed_execution(
         # porte d'architecture approuvee et les ecarts produits ; sinon la regle du checkpoint.
         depuis_checkpoint = point_de_reprise_execution(db, execution)
     except CheckpointInconnu as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+        raise RepriseRefusee(str(e)) from e
     if depuis_checkpoint:
         logger.info(
-            f"[Retry] Execution {execution_id} : checkpoint "
+            f"[Retry] Execution {execution.id} : checkpoint "
             f"{execution.last_completed_phase!r} -> reprise en {depuis_checkpoint!r} "
             f"(statut par agent ignore : {resume_from!r})"
         )
         resume_from = depuis_checkpoint
 
     try:
-        resume_from = resolve_resume_point(resume_from)
+        return resolve_resume_point(resume_from)
     except ValueError as e:  # F5 — CAL-03 : refus explicite, pas une erreur 500
+        raise RepriseRefusee(str(e)) from e
+
+
+@router.post("/execute/{execution_id}/retry", response_model=ExecutionStartResponse, status_code=status.HTTP_202_ACCEPTED)
+@require_feature("sds_document")
+async def retry_failed_execution(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Retry a failed execution from the last stable point."""
+    from app.models.task_execution import TaskExecution, TaskStatus
+
+    execution = verify_execution_access(execution_id, current_user.id, db)
+
+    if execution.status not in [ExecutionStatus.FAILED, ExecutionStatus.CANCELLED]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Execution cannot be retried. Current status: {execution.status.value}. Only failed/cancelled executions can be retried.",
+        )
+
+    failed_tasks = db.query(TaskExecution).filter(
+        TaskExecution.execution_id == execution_id,
+        TaskExecution.status == TaskStatus.FAILED,
+    ).all()
+
+    # LOT-A bis : les lignes TaskExecution sont des taches BUILD — elles ne sont
+    # creees que par BuildPhaseService.prepare_build_phase. Le retry les remet a
+    # PENDING et efface leurs erreurs : c'est une mutation d'etat BUILD, donc
+    # reservee aux paliers qui ont le BUILD. Le gate est conditionnel pour ne pas
+    # priver un compte Pro du retry SDS, qui lui est du (cas d'une retrogradation
+    # Team -> Pro laissant des taches BUILD derriere elle).
+    if failed_tasks:
+        # BILL-05 : meme regle, exprimee par la garde commune — une seule
+        # definition du droit d'ecrire en BUILD pour tous les chemins.
+        from app.utils.build_guard import ensure_build_write_allowed
+
+        ensure_build_write_allowed(current_user)
+
+    # Mission plateforme Fontanel (§7) : le calcul vit dans `_point_de_reprise_sds`, partagé
+    # avec /retry-info (qui annonçait son propre point).
+    try:
+        resume_from = _point_de_reprise_sds(db, execution)
+    except RepriseRefusee as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
 
     # VAGUE 2 / LOT 1a — `resume_from="build_tasks"` etait une valeur morte.
@@ -230,6 +252,18 @@ def get_retry_info(
     completed_phases = [k for k, v in agent_status.items() if v.get("state") == "completed"]
     can_retry = execution.status in [ExecutionStatus.FAILED, ExecutionStatus.CANCELLED]
 
+    # Mission plateforme Fontanel (§7) : le point annoncé est celui que /retry enfilera.
+    # Avant : calcul à part (`phase2` si Sophie avait fini, sinon `phase1`). Un point
+    # impossible à établir n'est pas deviné : `resume_point` vide, refus dit, pas de retry.
+    refus = None
+    if task_summary["failed"]:
+        resume_point = "build_tasks"   # /retry reprend les tâches BUILD (job execute_build_task)
+    else:
+        try:
+            resume_point = _point_de_reprise_sds(db, execution)
+        except RepriseRefusee as e:
+            resume_point, refus, can_retry = None, str(e), False
+
     return {
         "execution_id": execution_id,
         "current_status": execution.status.value,
@@ -242,11 +276,8 @@ def get_retry_info(
             "blocked": len(task_summary["blocked"]),
         },
         "failed_tasks": task_summary["failed"],
-        "resume_point": (
-            "build_tasks"
-            if task_summary["failed"]
-            else ("phase2" if "pm" in completed_phases else "phase1")
-        ),
+        "resume_point": resume_point,
+        "resume_refusal": refus,
     }
 
 
