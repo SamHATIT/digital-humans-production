@@ -85,7 +85,7 @@ async def retry_failed_execution(
     # s'importe sans eux. Un test verrouille cette propriete.
     from app.services.pm_orchestrator_service_v2 import (
         CheckpointInconnu,
-        point_de_reprise_exige,
+        point_de_reprise_execution,
         resolve_resume_point,
     )
 
@@ -97,7 +97,9 @@ async def retry_failed_execution(
     # Mission F5 — CAL-03 : un checkpoint inconnu est refuse (409). Il etait
     # ignore, et le retry repartait du statut par agent, sinon de `phase1`.
     try:
-        depuis_checkpoint = point_de_reprise_exige(execution.last_completed_phase)
+        # Mission WBS reprise (16/12/2026) : `phase3_5` (WBS seul) quand l'etat reel prouve la
+        # porte d'architecture approuvee et les ecarts produits ; sinon la regle du checkpoint.
+        depuis_checkpoint = point_de_reprise_execution(db, execution)
     except CheckpointInconnu as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
     if depuis_checkpoint:

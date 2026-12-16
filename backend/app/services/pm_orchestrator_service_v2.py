@@ -35,7 +35,7 @@ import subprocess
 import time
 import tempfile
 from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Tuple
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -98,6 +98,9 @@ SDS_RESUME_POINTS = frozenset({
     "phase2",      # depuis Olivia, les BR sont conserves
     "phase2_5",    # UC conserves, digest d'Emma refait
     "phase3",      # UC et digest conserves, Marcus reprend ses 4 appels
+    # Mission WBS reprise (16/12/2026) : conception approuvee, couverture et ecarts conserves ;
+    # seul le WBS de Marcus (Sonnet) part, puis les experts. Voir `reprise_wbs_possible`.
+    "phase3_5",
     "phase4",      # saute 2, 2.5 et 3 — reprend aux experts
     "phase5",      # saute 2 a 4 — reprend a l'ecriture du SDS
 })
@@ -169,6 +172,8 @@ CHECKPOINT_TO_RESUME_POINT = {
     # reprendre ses appels — UC et digest sont conserves.
     "phase3_3_coverage_gate": "phase3",
     "phase3_3_coverage_gate_low": "phase3",
+    # Mission WBS reprise (16/12/2026) : porte franchie et ecarts produits -> le WBS seul.
+    "phase3_4_gap": "phase3_5",
     "phase3_wbs": "phase4",             # Marcus a fini -> les experts
     "phase4_experts": "phase5",         # les experts ont fini -> ecriture du SDS
     "phase5_write_sds": "phase5",       # SDS a reecrire
@@ -191,6 +196,7 @@ ORDRE_CHECKPOINTS = (
     "phase2_5_emma",
     "phase3_3_coverage_gate",
     "phase3_3_coverage_gate_low",
+    "phase3_4_gap",
     "phase3_wbs",
     "phase4_experts",
     "phase5_write_sds",
@@ -250,6 +256,88 @@ def point_de_reprise_exige(last_completed_phase: Optional[str]) -> Optional[str]
             f"(points connus : {sorted(CHECKPOINT_TO_RESUME_POINT)}). L'execution n'est pas "
             f"rejouee depuis le debut ; un administrateur doit corriger le checkpoint."
         )
+    return point
+
+
+#: Mission WBS reprise (16/12/2026) — checkpoints de la porte d'architecture d'avant ce point de
+#: reprise : une execution qui y est restee (studio, execution 200) peut reprendre au WBS si l'etat
+#: reel le prouve (`reprise_wbs_possible`).
+CHECKPOINTS_PORTE_ARCHITECTURE = ("phase3_3_coverage_gate", "phase3_3_coverage_gate_low")
+PORTE_ARCHITECTURE = "after_architecture"
+
+
+def _instant(valeur: Any) -> Optional[datetime]:
+    if isinstance(valeur, datetime):
+        return valeur if valeur.tzinfo else valeur.replace(tzinfo=timezone.utc)
+    try:
+        d = datetime.fromisoformat(str(valeur))
+    except (TypeError, ValueError):
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def approbation_porte_architecture(validation_history: Any) -> Optional[datetime]:
+    """Instant de l'approbation de la porte d'architecture si la DERNIERE decision tracee pour
+    cette porte est une approbation ; None sinon (aucune decision, rejet, date illisible)."""
+    decisions = [h for h in (validation_history or [])
+                 if isinstance(h, dict) and h.get("gate") == PORTE_ARCHITECTURE]
+    if not decisions or decisions[-1].get("approved") is not True:
+        return None
+    return _instant(decisions[-1].get("decided_at"))
+
+
+def reprise_wbs_possible(db, execution) -> Tuple[bool, str]:
+    """Mission WBS reprise (16/12/2026) : l'execution peut-elle reprendre AU WBS (`phase3_5`) ?
+
+    Il faut que la porte d'architecture ait laisse passer la conception en vigueur, et que
+    l'analyse d'ecarts ait ete produite sur elle :
+    - checkpoint `phase3_4_gap` (pose apres les ecarts quand la porte a ete franchie,
+      approbation de Sam ou approbation automatique) ; ou, pour une execution d'avant ce
+      checkpoint (`phase3_3_coverage_gate*`), derniere decision `after_architecture` = approuvee ;
+    - une conception en vigueur, et une analyse d'ecarts enregistree APRES elle (et apres
+      l'approbation, dans le second cas).
+    Rend (possible, raison) ; la raison dit ce qui manque.
+    """
+    from app.services import version_en_vigueur as vev
+
+    checkpoint = execution.last_completed_phase
+    approuvee_le = None
+    if checkpoint != "phase3_4_gap":
+        if checkpoint not in CHECKPOINTS_PORTE_ARCHITECTURE:
+            return False, f"checkpoint {checkpoint!r} : ni la porte d'architecture ni l'analyse d'ecarts"
+        approuvee_le = approbation_porte_architecture(execution.validation_history)
+        if approuvee_le is None:
+            return False, "la porte d'architecture n'a pas ete approuvee (validation_history)"
+    conception = vev.conception_en_vigueur(db, execution.id)
+    if conception is None:
+        return False, "aucune conception en vigueur"
+    gap = (db.query(AgentDeliverable)
+           .filter(AgentDeliverable.execution_id == execution.id,
+                   AgentDeliverable.deliverable_type == "architect_gap_analysis",
+                   AgentDeliverable.id > conception.id)
+           .order_by(AgentDeliverable.id.desc()).first())
+    if gap is None:
+        return False, f"aucune analyse d'ecarts enregistree apres la conception en vigueur ({conception.id})"
+    if approuvee_le is not None and (_instant(gap.created_at) or approuvee_le) < approuvee_le:
+        return False, (f"l'analyse d'ecarts {gap.id} precede l'approbation de la porte "
+                       f"({approuvee_le.isoformat()})")
+    return True, (f"conception {conception.id} et ecarts {gap.id} conserves"
+                  + (f", porte approuvee le {approuvee_le.isoformat()}" if approuvee_le else
+                     ", checkpoint phase3_4_gap"))
+
+
+def point_de_reprise_execution(db, execution) -> Optional[str]:
+    """Point de reprise d'une execution : celui de son checkpoint (`point_de_reprise_exige`,
+    qui refuse un checkpoint inconnu), ou `phase3_5` quand l'etat reel prouve qu'elle peut
+    reprendre au WBS (`reprise_wbs_possible`) alors que son checkpoint est celui de la porte
+    d'architecture. Seule source pour `/retry`, `/resume` et la reprise automatique."""
+    point = point_de_reprise_exige(execution.last_completed_phase)
+    if execution.last_completed_phase in CHECKPOINTS_PORTE_ARCHITECTURE:
+        possible, raison = reprise_wbs_possible(db, execution)
+        logger.info(f"[Reprise] execution {execution.id} : reprise au WBS "
+                    f"{'possible' if possible else 'impossible'} ({raison})")
+        if possible:
+            return "phase3_5"
     return point
 
 
@@ -847,7 +935,9 @@ class PMOrchestratorServiceV2:
                 # ici casserait toute reprise automatique. Un test le verifie.
                 # Mission F5 — CAL-03 : un checkpoint inconnu leve (CheckpointInconnu),
                 # l'execution echoue avec ce motif au lieu de repartir de la phase 1.
-                auto_resume = point_de_reprise_exige(last_phase)
+                # Mission WBS reprise (16/12/2026) : meme derivation que /retry et /resume
+                # (`phase3_5` quand l'etat reel prouve la porte franchie et les ecarts produits).
+                auto_resume = point_de_reprise_execution(self.db, execution)
                 if auto_resume:
                     logger.info(f"[BUG-010] Auto-resuming from checkpoint '{last_phase}' → resume_from='{auto_resume}'")
                     resume_from = auto_resume
@@ -967,6 +1057,27 @@ class PMOrchestratorServiceV2:
                     execution.status = ExecutionStatus.FAILED
                 raise Exception("No Business Requirements available. Please ensure Sophie extracts BRs first.")
             logger.info(f"[GATE] ✅ {len(business_requirements)} BRs available - proceeding to Phase 2")
+
+            # Mission WBS reprise (16/12/2026) : reprise AU WBS. Conception en vigueur, couverture
+            # d'Emma, ecarts et approbation de Sam conserves ; aucun appel d'Olivia, d'Emma ni de
+            # Marcus hors WBS. Refusee si l'etat reel ne la justifie pas (regle 6 : rien n'est
+            # devine, la conception non approuvee ne part pas en WBS).
+            if resume_from == "phase3_5":
+                possible, raison = reprise_wbs_possible(self.db, execution)
+                if not possible:
+                    raise ValueError(f"Reprise au WBS refusée : {raison}.")
+                logger.info(f"[Reprise WBS] Phases 2 à 3.4 sautées — {raison}")
+                self._update_progress(execution, "ba", "completed", 42, "Skipped (resume)")
+                self._update_progress(execution, "research_analyst", "completed", 72,
+                                      "Conservé (reprise au WBS)")
+                results["artifacts"].update(self._load_existing_artifacts(execution_id))
+                try:
+                    sm.transition_to("sds_phase3_running")
+                except Exception as e:
+                    logger.warning(f"[StateMachine] transition failed: {e}")
+                return await self._wbs_puis_experts(
+                    project, execution, execution_id, project_id, results, selected_agents,
+                    sm, architect_tokens=0, libelle="reprise au WBS")
 
             # BUG-010: Skip to later phases when resuming past phase 2/3
             if resume_from in ("phase4", "phase5"):
@@ -1549,6 +1660,9 @@ class PMOrchestratorServiceV2:
                 )
 
                 emma_validate_tokens = 0
+                # Mission WBS reprise (16/12/2026) : vrai quand la porte laisse passer la conception
+                # (approbation automatique) ; seul ce cas pose le checkpoint `phase3_4_gap`.
+                porte_franchie = False
                 if validate_result.get("success"):
                     coverage_report = validate_result["output"].get("content", {})
                     # H12a: Fix field name — Emma returns overall_coverage_score, not coverage_percentage
@@ -1573,6 +1687,7 @@ class PMOrchestratorServiceV2:
                     # ── Zone 1: AUTO-APPROVE (>= 95%) ──
                     if coverage_pct >= COVERAGE_AUTO_APPROVE:
                         logger.info(f"[Phase 3.3] ✅ Architecture APPROVED — coverage {coverage_pct}% >= {COVERAGE_AUTO_APPROVE}%")
+                        porte_franchie = True
                         self._update_progress(execution, "research_analyst", "completed", 72,
                                              f"Coverage {coverage_pct}% — auto-approved")
 
@@ -1791,6 +1906,7 @@ class PMOrchestratorServiceV2:
                         # After revision loop — apply zones again
                         if current_coverage >= COVERAGE_AUTO_APPROVE:
                             logger.info(f"[Phase 3.3] ✅ Architecture APPROVED after {revision_count} revision(s) — {current_coverage}%")
+                            porte_franchie = True
                             self._update_progress(execution, "research_analyst", "completed", 72,
                                                  f"Coverage {current_coverage}% — approved after revision")
                         elif current_coverage >= COVERAGE_MIN_PROCEED:
@@ -1893,6 +2009,8 @@ class PMOrchestratorServiceV2:
                     architect_tokens += gap_result["output"]["metadata"].get("tokens_used", 0)
                     self._save_deliverable(execution_id, "architect", "gap_analysis", gap_result["output"])
                     logger.info("[Phase 3.4] ✅ Gap Analysis (GAP-001)")
+                    if porte_franchie:   # mission WBS reprise : un échec du WBS reprendra au WBS
+                        self._save_checkpoint(execution, "phase3_4_gap")
                 else:
                     results["artifacts"]["GAP"] = {"artifact_id": "GAP-001", "content": {"gaps": []}}
                     logger.warning("[Phase 3.4] ⚠️ Gap Analysis failed")
@@ -4896,6 +5014,10 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
 
         architect_tokens = 0
 
+        # Mission WBS reprise (16/12/2026) : la porte laisse passer la conception si Sam l'approuve,
+        # ou si la couverture revalidée après révision atteint l'approbation automatique.
+        porte_franchie = action == "approve_architecture"
+
         # Get revision count from extra_data
         ra_status = (execution.agent_execution_status or {}).get("research_analyst", {})
         extra_data = ra_status.get("extra_data", {})
@@ -5095,6 +5217,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 # Apply 3-zone gate again
                 if coverage_pct >= COVERAGE_AUTO_APPROVE:
                     logger.info(f"[Architecture Resume] ✅ APPROVED — {coverage_pct}%")
+                    porte_franchie = True
                     self._update_progress(execution, "research_analyst", "completed", 72,
                                          f"Coverage {coverage_pct}% — approved after revision")
                 elif coverage_pct >= COVERAGE_MIN_PROCEED:
@@ -5157,11 +5280,26 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
             architect_tokens += gap_result["output"]["metadata"].get("tokens_used", 0)
             self._save_deliverable(execution_id, "architect", "gap_analysis", gap_result["output"])
             logger.info("[Phase 3.4] ✅ Gap Analysis (resume)")
+            if porte_franchie:   # mission WBS reprise : un échec du WBS reprendra au WBS
+                self._save_checkpoint(execution, "phase3_4_gap")
         else:
             results["artifacts"]["GAP"] = {"artifact_id": "GAP-001", "content": {"gaps": []}}
             logger.warning("[Phase 3.4] ⚠️ Gap Analysis failed (resume)")
 
-        # Phase 3.5: WBS
+        # Continue with Phase 3.5 (WBS), then 4, 5, 6 — même chemin que la reprise au WBS.
+        selected_agents = execution.selected_agents
+        if isinstance(selected_agents, str):
+            selected_agents = json.loads(selected_agents)
+        return await self._wbs_puis_experts(
+            project, execution, execution_id, project_id, results, selected_agents or [],
+            sm, architect_tokens=architect_tokens, libelle="resume")
+
+    async def _wbs_puis_experts(self, project, execution, execution_id: int, project_id: int,
+                                results: Dict[str, Any], selected_agents: List[str], sm,
+                                architect_tokens: int = 0, libelle: str = "resume") -> Dict[str, Any]:
+        """Phase 3.5 (WBS de Marcus) puis phases 4 à 6. Partagé par la reprise après la porte
+        d'architecture et par la reprise au WBS (`phase3_5`, mission WBS reprise du 16/12/2026) :
+        le WBS lit la conception et les écarts de `results["artifacts"]`, rien d'autre ne part."""
         self._update_progress(execution, "architect", "running", 74, "Creating work breakdown...")
         # Fusion atelier/studio (06/12) : WBS du studio (F1.1a/G2), voir la phase 3.5 ci-dessus.
         wbs_result = await self._run_agent(
@@ -5180,13 +5318,13 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         results["artifacts"]["WBS"] = wbs_result["output"]
         architect_tokens += wbs_result["output"]["metadata"].get("tokens_used", 0)
         self._save_deliverable(execution_id, "architect", "wbs", wbs_result["output"])
-        logger.info("[Phase 3.5] ✅ WBS (resume)")
+        logger.info(f"[Phase 3.5] ✅ WBS ({libelle})")
 
         results["metrics"]["tokens_by_agent"]["architect"] = architect_tokens
         results["metrics"]["total_tokens"] += architect_tokens
 
         self._save_checkpoint(execution, "phase3_wbs")
-        self._update_progress(execution, "architect", "completed", 78, "Architecture complete (resume)")
+        self._update_progress(execution, "architect", "completed", 78, f"Architecture complete ({libelle})")
 
         # BUG-011 fix: Transition to phase3_complete before entering phase4
         try:
@@ -5194,10 +5332,6 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         except Exception as e:
             logger.warning(f"[StateMachine] transition to sds_phase3_complete failed: {e}")
 
-        # Continue with Phase 4, 5, 6 via extracted helper
-        selected_agents = execution.selected_agents
-        if isinstance(selected_agents, str):
-            selected_agents = json.loads(selected_agents)
         return await self._execute_from_phase4(
             project, execution, execution_id, project_id, results, selected_agents or []
         )

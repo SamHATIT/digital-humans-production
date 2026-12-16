@@ -358,9 +358,9 @@ async def resume_execution(
             # Mission F5 — CAL-03 : un checkpoint inconnu leve CheckpointInconnu
             # (409 plus bas) ; il etait journalise puis ignore, et la reprise
             # repartait des BR validees (phase 2, tout rejoue).
-            depuis_checkpoint = point_de_reprise_exige(
-                execution.last_completed_phase
-            )
+            # Mission WBS reprise (16/12/2026) : `phase3_5` (WBS seul) quand l'etat reel
+            # prouve la porte d'architecture approuvee et les ecarts produits.
+            depuis_checkpoint = point_de_reprise_execution(db, execution)
             if depuis_checkpoint:
                 logger.info(
                     f"[Resume] Execution {execution.id} : dernier checkpoint "
@@ -376,7 +376,7 @@ async def resume_execution(
     # tire python-docx et chromadb ; un test verrouille cette propriete).
     from app.services.pm_orchestrator_service_v2 import (
         CheckpointInconnu,
-        point_de_reprise_exige,
+        point_de_reprise_execution,
         resolve_resume_point,
     )
 
