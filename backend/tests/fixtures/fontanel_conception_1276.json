@@ -1,0 +1,295 @@
+{
+ "title": "Spécification de conception de la solution – Cycles Fontanel Sales & Services (architecture cœur)",
+ "data_model": {
+  "architecture_decisions": [
+   {
+    "id": "AD-01",
+    "topic": "Objet unique de réparation atelier",
+    "decision": "WorkOrder est l'unique objet de réparation : dépôt, suivi jusqu'au retrait, notification, planning, pièces, retours atelier, consultation par l'agent Agentforce et historique repris. C'est un objet natif Service Cloud, relié à Asset, WorkOrderLineItem, ServiceTerritory et ServiceAppointment. Reparation__c n'est pas créé. Case n'est plus utilisé pour la réparation. Il est réservé aux demandes de service (rappels, escalades). Correspondance des statuts métier vers WorkOrder.Status (StatusCategory) : Déposé (New), Diagnostic (InProgress), En attente de pièces (OnHold), En réparation (InProgress), Prêt à retirer (Completed), Retiré (Closed), Annulé (Canceled). L'ancien statut « Prêt » devient « Prêt à retirer ». L'état « Terminé » cité en BR-016 et BR-026 correspond aux StatusCategory Completed et Closed.",
+    "remplace": {
+     "Reparation__c": "WorkOrder",
+     "Reparation__c.Contact__c": "WorkOrder.ContactId",
+     "Reparation__c.Statut__c": "WorkOrder.Status",
+     "Reparation__c.Date_Depot__c": "WorkOrder.Date_Depot__c",
+     "Reparation__c.Description_Velo__c": "WorkOrder.Description_Velo__c",
+     "Reparation__c.Description_Probleme__c": "WorkOrder.Description",
+     "Reparation__c.Date_Debut_Reparation__c": "WorkOrder.Date_Debut_Reparation__c",
+     "Reparation__c.Date_Pret__c": "WorkOrder.Date_Mise_A_Disposition__c",
+     "Reparation__c.Date_Retrait__c": "WorkOrder.Date_Retrait__c",
+     "Reparation__c.Duree_Immobilisation_Jours__c": "WorkOrder.Duree_Immobilisation_Jours__c",
+     "Reparation__c.Notification_Envoyee__c": "WorkOrder.Notification_Envoyee__c",
+     "Reparation__c.Date_Notification__c": "WorkOrder.Date_Notification__c",
+     "Reparation__c.Notification_Statut__c": "WorkOrder.Notification_Statut__c",
+     "Case.Etape_Reparation__c": "WorkOrder.Status",
+     "Case.Date_Fin_Estimee__c": "WorkOrder.Date_Fin_Estimee__c",
+     "Case.Commentaire_Client__c": "WorkOrder.Commentaire_Client__c",
+     "Case.Velo_Description__c": "WorkOrder.Description_Velo__c"
+    }
+   },
+   {
+    "id": "AD-02",
+    "topic": "Reprise de l'historique des réparations",
+    "decision": "Les 3 ans d'historique sont chargés dans WorkOrder, type d'enregistrement Reparation_Historique, statut Retiré. L'upsert se fait sur l'External ID Legacy_Repair_Id__c, avec rattachement à Account, Contact et Asset si le vélo est identifiable. Les fiches client, les rapports de délais et la détection des retours atelier exploitent ainsi un seul objet. La lecture seule est garantie par une règle de validation contournable via la permission personnalisée Modifier_Reparation_Historique.",
+    "remplace": {
+     "Case.Legacy_Repair_Id__c": "WorkOrder.Legacy_Repair_Id__c",
+     "Case.Is_Legacy_Repair__c": "WorkOrder.Is_Legacy_Repair__c",
+     "Case.Repair_Date__c": "WorkOrder.Date_Depot__c",
+     "Case.Repair_Amount__c": "WorkOrder.Montant_Reparation__c",
+     "Case.Bike_Description__c": "WorkOrder.Description_Velo__c"
+    }
+   },
+   {
+    "id": "AD-03",
+    "topic": "Modèle de planification unique (Salesforce Scheduler)",
+    "decision": "Le modèle Salesforce Scheduler est retenu exclusivement : ServiceAppointment, AssignedResource, ServiceResource, ResourceAbsence, ServiceTerritoryMember et WorkType. Le LWC planningAtelier et PlanningConflitService s'appuient sur ServiceAppointment et AssignedResource. Un rendez-vous « À planifier » est un ServiceAppointment sans AssignedResource. Le ServiceAppointment a pour ParentRecordId l'Account du client, ce qu'exigent les flows Scheduler invité et interne. Il est relié à la réparation par ServiceAppointment.Ordre_De_Travail__c dès le dépôt du vélo.",
+    "remplace": {
+     "Rendez_vous_Atelier__c": "ServiceAppointment",
+     "Mecanicien__c": "ServiceResource",
+     "Indisponibilite__c": "ResourceAbsence",
+     "Rendez_vous_Atelier__c.Mecanicien__c": "AssignedResource.ServiceResourceId",
+     "Rendez_vous_Atelier__c.Date_Heure_Debut__c": "ServiceAppointment.SchedStartTime",
+     "Rendez_vous_Atelier__c.Duree_Minutes__c": "ServiceAppointment.Duration",
+     "Rendez_vous_Atelier__c.Statut__c": "ServiceAppointment.Status",
+     "Rendez_vous_Atelier__c.Compte__c": "ServiceAppointment.ParentRecordId",
+     "Rendez_vous_Atelier__c.Motif__c": "ServiceAppointment.Description",
+     "Rendez_vous_Atelier__c.Velo__c": "ServiceAppointment.Velo__c",
+     "Rendez_vous_Atelier__c.Date_Derniere_Reaffectation__c": "ServiceAppointment.Date_Derniere_Reaffectation__c",
+     "WorkOrder.Mecanicien__c": "AssignedResource.ServiceResourceId",
+     "WorkOrder.Date_Heure_Debut__c": "ServiceAppointment.SchedStartTime",
+     "WorkOrder.Duree_Estimee_Minutes__c": "ServiceAppointment.Duration",
+     "WorkOrder.Date_Derniere_Reaffectation__c": "ServiceAppointment.Date_Derniere_Reaffectation__c",
+     "Mecanicien__c.Utilisateur__c": "ServiceResource.RelatedRecordId",
+     "Indisponibilite__c.Date_Debut__c": "ResourceAbsence.Start",
+     "Indisponibilite__c.Date_Fin__c": "ResourceAbsence.End"
+    }
+   },
+   {
+    "id": "AD-04",
+    "topic": "Référentiel unique des 14 magasins",
+    "decision": "ServiceTerritory est le référentiel unique des magasins. Code_Magasin__c sert de clé externe unique (MAG01 à MAG14). Les horaires d'ouverture sont portés par OperatingHours et TimeSlot. Le magasin d'une réparation est WorkOrder.ServiceTerritoryId (standard). Le magasin d'un utilisateur est le champ texte User.Code_Magasin__c, aligné sur ServiceTerritory.Code_Magasin__c et utilisable dans les filtres de rapports et les audiences de guidage.",
+    "remplace": {
+     "Magasin__c": "ServiceTerritory",
+     "Atelier__c": "ServiceTerritory",
+     "WorkOrder.Magasin__c": "WorkOrder.ServiceTerritoryId",
+     "Atelier__c.Heure_Ouverture__c": "TimeSlot.StartTime",
+     "Atelier__c.Heure_Fermeture__c": "TimeSlot.EndTime",
+     "User.Store__c": "User.Code_Magasin__c"
+    }
+   },
+   {
+    "id": "AD-05",
+    "topic": "Devis de flotte B2B",
+    "decision": "Devis_Flotte__c est l'objet unique de devis B2B. Il peut être rattaché à un Lead avant conversion ou à un Account après. Sa tarification est paramétrée dans Tarif_Flotte__mdt. L'objet Quote standard n'est pas utilisé. Le contrat est créé depuis un Devis_Flotte__c au statut « Accepté » et pointe vers lui via Contract.Devis_Flotte__c. Opportunity est conservé uniquement pour les renouvellements de contrats (Type = Renouvellement) et pour les ventes magasin (action « Nouvelle vente »). Le pipeline B2B est mesuré sur Devis_Flotte__c (devis ouverts) et sur les opportunités de renouvellement. Point de licence à valider avant la souscription : accès Lead, Opportunity et Contract pour les profils concernés dans l'édition Unlimited (Service Cloud seul ou bundle Sales & Service).",
+    "remplace": {
+     "Quote": "Devis_Flotte__c",
+     "Contract.Quote__c": "Contract.Devis_Flotte__c",
+     "Quote.Status": "Devis_Flotte__c.Statut__c",
+     "Quote.GrandTotal": "Devis_Flotte__c.Montant_Total__c",
+     "Quote.ExpirationDate": "Devis_Flotte__c.Date_Validite__c"
+    }
+   },
+   {
+    "id": "AD-06",
+    "topic": "Retours atelier : un seul jeu de champs et un seul paramétrage",
+    "decision": "Les implémentations de BR-019 et BR-024 sont fusionnées sur WorkOrder : Est_Retour_Atelier__c, Reparation_Origine__c (même Asset obligatoire), Motif_Retour_Atelier__c, Retour_Detecte_Auto__c, Categorie_Probleme__c et Magasin_Origine__c. Un seul type de métadonnées, Parametre_Atelier__mdt, porte la fenêtre de garantie Delai_Garantie_Jours__c. Un seul flow gère à la fois la qualification manuelle et la détection automatique.",
+    "remplace": {
+     "Workshop_Settings__mdt": "Parametre_Atelier__mdt",
+     "Workshop_Settings__mdt.Workshop_Return_Window_Days__c": "Parametre_Atelier__mdt.Delai_Garantie_Jours__c",
+     "WorkOrder.Is_Workshop_Return__c": "WorkOrder.Est_Retour_Atelier__c",
+     "WorkOrder.Original_Work_Order__c": "WorkOrder.Reparation_Origine__c",
+     "WorkOrder.Workshop_Return_Reason__c": "WorkOrder.Motif_Retour_Atelier__c",
+     "WorkOrder.Workshop_Return_Auto_Detected__c": "WorkOrder.Retour_Detecte_Auto__c",
+     "WorkOrder.Problem_Category__c": "WorkOrder.Categorie_Probleme__c"
+    }
+   },
+   {
+    "id": "AD-07",
+    "topic": "Modèle client B2C et B2B",
+    "decision": "Les Person Accounts (type d'enregistrement Client_Particulier) servent aux 12 000 clients B2C. Les Business Accounts (type d'enregistrement Entreprise_B2B) et leurs Contacts servent aux entreprises. Account.Type_Client__c est une liste de sélection (B2C/B2B) valorisée par le type d'enregistrement, et sert de critère aux règles de partage. Les champs de préférence créés sur Contact (Canal_Notification_Prefere__c, Consentement_SMS__c) sont exposés sur le Person Account sous le suffixe __pc."
+   },
+   {
+    "id": "AD-08",
+    "topic": "Sécurisation du code de vérification de l'agent",
+    "decision": "Le code à usage unique n'est pas stocké en clair sur Contact. Son empreinte SHA-256, son expiration, le compteur de tentatives et le contact candidat sont portés par MessagingSession, avec une portée limitée à la conversation. Aucun utilisateur humain n'a de droit FLS sur ces champs.",
+    "remplace": {
+     "Contact.Code_Verification__c": "MessagingSession.Code_Verification_Hash__c",
+     "Contact.Code_Verification_Expiration__c": "MessagingSession.Code_Verification_Expiration__c"
+    }
+   },
+   {
+    "id": "AD-09",
+    "topic": "Stock de pièces ERP",
+    "decision": "Le stock est stocké dans l'objet personnalisé Stock_Piece__c, alimenté chaque nuit par upsert sur l'External ID Reference_ERP__c et relié à Product2 par ProductCode. Les objets ProductItem et Location de Field Service ne sont pas retenus : l'ERP reste maître du stock et aucune gestion d'inventaire n'est faite dans Salesforce. Journal_Synchro__c trace chaque exécution."
+   },
+   {
+    "id": "AD-10",
+    "topic": "Paramétrage par métadonnées personnalisées",
+    "decision": "Tarifs (Tarif_Flotte__mdt), délai d'alerte de renouvellement (Renewal_Alert_Setting__mdt) et paramètres atelier (Parametre_Atelier__mdt) sont tous portés par des types de métadonnées personnalisées. Ils sont déployables, lisibles par les flows sans requête SOQL comptabilisée et modifiables sans code."
+   }
+  ],
+  "standard_objects": [
+   {
+    "api_name": "Account",
+    "label": "Compte"
+   },
+   {
+    "api_name": "Contact",
+    "label": "Contact"
+   },
+   {
+    "api_name": "Lead",
+    "label": "Prospect"
+   },
+   {
+    "api_name": "Opportunity",
+    "label": "Opportunité"
+   },
+   {
+    "api_name": "Contract",
+    "label": "Contrat"
+   },
+   {
+    "api_name": "Asset",
+    "label": "Vélo"
+   },
+   {
+    "api_name": "WorkOrder",
+    "label": "Ordre de réparation"
+   },
+   {
+    "api_name": "WorkOrderLineItem",
+    "label": "Ligne de réparation"
+   },
+   {
+    "api_name": "Product2",
+    "label": "Pièce / Produit"
+   },
+   {
+    "api_name": "ServiceAppointment",
+    "label": "Rendez-vous"
+   },
+   {
+    "api_name": "AssignedResource",
+    "label": "Ressource affectée"
+   },
+   {
+    "api_name": "ServiceResource",
+    "label": "Mécanicien"
+   },
+   {
+    "api_name": "ServiceTerritory",
+    "label": "Magasin"
+   },
+   {
+    "api_name": "ServiceTerritoryMember",
+    "label": "Membre du magasin"
+   },
+   {
+    "api_name": "OperatingHours",
+    "label": "Horaires d'ouverture"
+   },
+   {
+    "api_name": "TimeSlot",
+    "label": "Plage horaire"
+   },
+   {
+    "api_name": "ResourceAbsence",
+    "label": "Absence mécanicien"
+   },
+   {
+    "api_name": "WorkType",
+    "label": "Type d'intervention"
+   },
+   {
+    "api_name": "Case",
+    "label": "Demande"
+   },
+   {
+    "api_name": "MessagingSession",
+    "label": "Session de messagerie"
+   },
+   {
+    "api_name": "MessagingEndUser",
+    "label": "Utilisateur final de messagerie"
+   },
+   {
+    "api_name": "Task",
+    "label": "Tâche"
+   },
+   {
+    "api_name": "User",
+    "label": "Utilisateur"
+   }
+  ],
+  "custom_objects": [
+   {
+    "api_name": "Devis_Flotte__c",
+    "label": "Devis de flotte"
+   },
+   {
+    "api_name": "Stock_Piece__c",
+    "label": "Stock pièce"
+   },
+   {
+    "api_name": "Journal_Synchro__c",
+    "label": "Journal de synchronisation"
+   },
+   {
+    "api_name": "Training_Session__c",
+    "label": "Session de formation"
+   },
+   {
+    "api_name": "Training_Attendance__c",
+    "label": "Participation à une formation"
+   },
+   {
+    "api_name": "Tarif_Flotte__mdt",
+    "label": "Tarif flotte (métadonnée)"
+   },
+   {
+    "api_name": "Renewal_Alert_Setting__mdt",
+    "label": "Paramètre d'alerte de renouvellement (métadonnée)"
+   },
+   {
+    "api_name": "Parametre_Atelier__mdt",
+    "label": "Paramètre atelier (métadonnée)"
+   }
+  ]
+ },
+ "automation_design": {
+  "design_principles": []
+ },
+ "risks": [
+  {
+   "risk": "Licences complémentaires non budgétées (Scheduler, Digital Engagement SMS, Agentforce, Experience Cloud, objets Sales Cloud) découvertes tardivement, bloquant BR-001 à BR-006, BR-008 et BR-009 à BR-012."
+  },
+  {
+   "risk": "Faible adoption par les équipes magasin et atelier peu à l'aise avec l'informatique : statuts non mis à jour, ce qui fausse les notifications et les tableaux de bord."
+  },
+  {
+   "risk": "Qualité insuffisante des fichiers Excel et de caisse (doublons, e-mails manquants, vélos non identifiables) : rapprochement inférieur à 98 % et historique incomplet."
+  },
+  {
+   "risk": "Spécification de l'API REST de l'ERP inconnue ou instable (authentification, pagination, disponibilité nocturne) : retard de l'intégration du stock."
+  },
+  {
+   "risk": "Comportement de l'agent Agentforce inapproprié (hallucination de délais, divulgation des données d'un autre client, contournement par injection de prompt)."
+  },
+  {
+   "risk": "Divergence entre le calcul de créneaux de l'agent (CreneauDisponibiliteService avec plafond de postes) et celui des flows Scheduler (sans plafond), entraînant des surréservations ou des créneaux incohérents selon le canal."
+  },
+  {
+   "risk": "Complexité du LWC planningAtelier (glisser-déposer, tactile, temps réel) sous-estimée : dérive du planning de réalisation."
+  },
+  {
+   "risk": "Délivrabilité des e-mails et SMS (spam, numéros mal formatés) : clients non prévenus que leur vélo est prêt."
+  },
+  {
+   "risk": "Exposition de données via le profil invité du site de prise de rendez-vous."
+  },
+  {
+   "risk": "Oubli du retrait de PS_Reprise_Donnees ou de Bypass_Automatisations après la bascule : automatisations et contrôles désactivés en production."
+  }
+ ],
+ "_source": "dh_ui_db, agent_deliverables.id=1276 (exécution 200, projet 140, texte fictif) ; objets réduits à api_name/label, risques à risk"
+}

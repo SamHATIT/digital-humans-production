@@ -32,7 +32,11 @@ logger = logging.getLogger(__name__)
 
 PLAFOND_BRIEF = 4000
 PLAFOND_BR = 4000
-PLAFOND_CONCEPTION = 3000
+#: Mission plateforme Fontanel (§3) : mesuré sur la conception 1276 (exécution 200, 10 AD) :
+#: 12 101 caractères, dont 9 450 pour l'en-tête et les décisions en entier. 16 000 laisse ~30 %
+#: de marge : ≈ 4 000 jetons d'entrée estimés (4 car./jeton), ≈ 0,008 $ par tour de chat Sonnet
+#: hors cache (2 $/MTok, llm_routing.yaml) ; avant : 3 000 caractères (≈ 750 jetons).
+PLAFOND_CONCEPTION = 16000
 PLAFOND_TOTAL = PLAFOND_BRIEF + PLAFOND_BR + PLAFOND_CONCEPTION
 LONGUEUR_TITRE_BR = 110
 LONGUEUR_DECISION = 240
@@ -139,35 +143,68 @@ def _conception(db: Session, execution_id: int, troncatures: list[str]) -> str:
                 "(pas au format JSON attendu) — résumé non disponible.")
 
     modele = contenu.get("data_model") or {}
-    parties = [f"Conception de Marcus (en vigueur : {livrable.deliverable_type}, livrable {livrable.id}) :"]
+    entete = [f"Conception de Marcus (en vigueur : {livrable.deliverable_type}, livrable {livrable.id}) :"]
     if contenu.get("title"):
-        parties.append(f"Titre : {_couper(contenu['title'], 200)}")
-    parties.append(f"Objets standard : {_objets(modele.get('standard_objects'))}")
-    parties.append(f"Objets personnalisés : {_objets(modele.get('custom_objects'))}")
-    # F1.5 : les décisions d'architecture (AD-xx) n'arrivaient jamais au chat, et
-    # `design_principles` était lu à la racine alors qu'il est sous `automation_design`.
+        entete.append(f"Titre : {_couper(contenu['title'], 200)}")
+    # Mission plateforme Fontanel (§3, 16/12/2026) : les décisions d'architecture (AD-xx) passent
+    # EN PREMIER et EN ENTIER (sujet, décision, correspondances « remplace »). Avant : objets
+    # d'abord, décisions coupées à 240 caractères, résumé coupé à 3 000 : sur la 200, Marcus ne
+    # voyait ni AD-06 en entier ni AD-07 à AD-10. Au-delà du plafond, la coupe se fait entre deux
+    # blocs (jamais au milieu d'une décision) et elle est annoncée au modèle.
     ads = [a for a in (modele.get("architecture_decisions") or []) if isinstance(a, dict)]
-    if ads:
-        parties.append("Décisions d'architecture :")
-        parties += [f"- {a.get('id', '?')} {a.get('topic', '')} : "
-                    f"{_couper(str(a.get('decision', '')), LONGUEUR_DECISION)}" for a in ads]
+    blocs_ad = [(str(a.get("id", "?")), _decision_entiere(a)) for a in ads]
+    reste_blocs = [f"Objets standard : {_objets(modele.get('standard_objects'))}",
+                   f"Objets personnalisés : {_objets(modele.get('custom_objects'))}"]
     principes = contenu.get("design_principles") or (contenu.get("automation_design") or {}).get(
         "design_principles") or []
     decisions = [d for d in principes if isinstance(d, str)]
     if decisions:
-        parties.append("Décisions de conception :")
-        parties += [f"- {_couper(d, LONGUEUR_DECISION)}" for d in decisions]
+        reste_blocs.append("Décisions de conception :\n" + "\n".join(f"- {_couper(d, LONGUEUR_DECISION)}" for d in decisions))
     risques = [r.get("risk") for r in (contenu.get("risks") or []) if isinstance(r, dict) and r.get("risk")]
     if risques:
-        parties.append("Risques :")
-        parties += [f"- {_couper(r, LONGUEUR_DECISION)}" for r in risques]
+        reste_blocs.append("Risques :\n" + "\n".join(f"- {_couper(r, LONGUEUR_DECISION)}" for r in risques))
 
-    texte = "\n".join(parties)
-    if len(texte) > PLAFOND_CONCEPTION:
-        reste = len(texte) - PLAFOND_CONCEPTION
-        troncatures.append(f"conception : {reste} caractères sur {len(texte)} non montrés")
-        texte = (texte[:PLAFOND_CONCEPTION]
-                 + f"\n[… résumé de conception tronqué : {reste} caractères sur {len(texte)} non montrés]")
+    lignes = list(entete)
+    taille = len("\n".join(lignes))
+    if blocs_ad:
+        lignes.append(f"Décisions d'architecture ({len(blocs_ad)}, en entier) :")
+        taille += len(lignes[-1]) + 1
+    omises: list[str] = []
+    for ident, bloc in blocs_ad:
+        if omises or taille + len(bloc) + 1 > PLAFOND_CONCEPTION:
+            omises.append(ident)
+            continue
+        lignes.append(bloc)
+        taille += len(bloc) + 1
+    autres_omis = 0
+    for bloc in reste_blocs:
+        if omises or autres_omis or taille + len(bloc) + 1 > PLAFOND_CONCEPTION:
+            autres_omis += 1
+            continue
+        lignes.append(bloc)
+        taille += len(bloc) + 1
+    if omises or autres_omis:
+        annonce = []
+        if omises:
+            annonce.append(f"{len(omises)} décisions d'architecture non montrées sur {len(blocs_ad)} : {', '.join(omises)}")
+        if autres_omis:
+            annonce.append(f"{autres_omis} blocs suivants non montrés (objets, principes, risques)")
+        troncatures.append("conception : " + " ; ".join(annonce))
+        lignes.append("[… résumé de conception tronqué : " + " ; ".join(annonce)
+                      + ". Dis-le si la question porte sur ce qui manque.]")
+    return "\n".join(lignes)
+
+
+def _decision_entiere(a: dict) -> str:
+    """Une décision d'architecture en entier : sujet, décision, correspondances « remplace »."""
+    texte = f"- {a.get('id', '?')} {a.get('topic', '')} : {str(a.get('decision', '')).strip()}"
+    remplace = a.get("remplace")
+    if isinstance(remplace, dict) and remplace:
+        texte += "\n  Remplace : " + " ; ".join(f"{k} → {v}" for k, v in remplace.items())
+    elif isinstance(remplace, list) and remplace:
+        texte += "\n  Remplace : " + " ; ".join(str(x) for x in remplace)
+    elif remplace:
+        texte += f"\n  Remplace : {remplace}"
     return texte
 
 
