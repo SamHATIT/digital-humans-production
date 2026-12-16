@@ -9,6 +9,12 @@ Scopes:
   full   -> code-gen/deploy agents: all directives + naming + retirements
   review -> QA reviewer: directives reformulated as a release-aware checklist
   short  -> architecture/analysis agents: naming + retirements only
+
+Mission plateforme Fontanel (16/12/2026, §5) : le fichier ne porte plus de version figée
+(`Summer 26` / `67.0`, mis à jour le 13/07). La version de référence vient de
+`version_salesforce` : org connectée au projet, sinon dernière release du référentiel du coffre.
+`{api_version}` dans une directive est remplacé par cette version. Référentiel illisible :
+`VersionDeReferenceIntrouvable` est levée (l'appel échoue, rien n'est deviné).
 """
 from __future__ import annotations
 
@@ -47,16 +53,14 @@ def _scope_for(agent_type: str, state: dict) -> Optional[str]:
     return None
 
 
-@lru_cache(maxsize=32)
-def _build_block(scope_name: str) -> str:
+@lru_cache(maxsize=64)
+def _build_block(scope_name: str, release: str, api: str) -> str:
     state = _load_state()
-    release = state.get("reference_release", "?")
-    api = state.get("api_version", "?")
     header = f"PLATFORM STATE (reference: Salesforce {release}, API {api}):"
     lines = []
 
     if scope_name == "full":
-        lines += [f"- {d}" for d in state.get("directives", [])]
+        lines += [f"- {d}".replace("{api_version}", api) for d in state.get("directives", [])]
         lines += [f"- {n}" for n in state.get("naming", [])]
     elif scope_name == "review":
         lines.append("RELEASE-AWARE REVIEW CHECKLIST - flag as an issue any of the following in reviewed code:")
@@ -64,7 +68,7 @@ def _build_block(scope_name: str) -> str:
         lines.append("- Redundant manual FLS/CRUD checks duplicating what user-mode DML already enforces, or unjustified AccessLevel.SYSTEM_MODE.")
         lines.append("- Any integration using SOAP login() or the Username-Password OAuth Flow (both retiring).")
         lines.append("- File downloads generated via data: URIs (blocked by Lightning Web Security).")
-        lines.append("- Metadata/code targeting an API version below 67.0 without a declared project target_api_version.")
+        lines.append(f"- Metadata/code targeting an API version below {api} without a declared project target_api_version.")
     elif scope_name == "design":
         lines += [f"- {d}" for d in state.get("directives_design", [])]
         lines += [f"- {n}" for n in state.get("naming", [])]
@@ -79,17 +83,23 @@ def _build_block(scope_name: str) -> str:
     return header + "\n" + "\n".join(lines) if lines else ""
 
 
-def apply_platform_state(system_prompt: Optional[str], agent_type: Optional[str]) -> Optional[str]:
-    """Append the scoped PLATFORM STATE block to a system prompt. No-op if agent out of scope."""
+def apply_platform_state(system_prompt: Optional[str], agent_type: Optional[str],
+                         execution_id: Optional[int] = None) -> Optional[str]:
+    """Append the scoped PLATFORM STATE block to a system prompt. No-op if agent out of scope.
+
+    La version de référence est celle de l'exécution (org du projet, sinon coffre) ; une source
+    illisible lève `version_salesforce.VersionDeReferenceIntrouvable`."""
     state = _load_state()
     if not state:
         return system_prompt
     scope_name = _scope_for(agent_type or "", state)
     if not scope_name:
         return system_prompt
-    block = _build_block(scope_name)
-    if not block:
-        return system_prompt
     if system_prompt and "PLATFORM STATE (reference:" in system_prompt:
         return system_prompt  # idempotent - never inject twice
+    from app.services.version_salesforce import version_de_l_execution
+    ref = version_de_l_execution(execution_id)
+    block = _build_block(scope_name, ref.release, ref.api_version)
+    if not block:
+        return system_prompt
     return f"{system_prompt}\n\n{block}" if system_prompt else block

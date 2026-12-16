@@ -153,26 +153,16 @@ class SFAdminService:
     """
     
     # ── FIX-APIVERSION-001 (08/08/2026) ────────────────────────────────
-    # Le code deployait en dur en 59.0 alors que platform_state.yaml declare
-    # 67.0 (Summer 26) — huit versions de retard. Et Elena rejetait chaque
-    # plan pour "aucune target_api_version declaree", bloquant la phase 1
-    # apres 3 tentatives. La version est desormais lue dans l'etat de
-    # plateforme, source unique, avec repli sur 67.0.
+    # Le code deployait en dur en 59.0 ; la version devait venir de platform_state.yaml, mais la
+    # lecture cherchait `api_version` a la racine du YAML (sous `platform_state`) : elle rendait
+    # toujours le repli 67.0, sans le dire. Mission plateforme Fontanel (§5) : la version est
+    # celle de reference (`version_salesforce` : org du projet, sinon derniere release du coffre),
+    # sans repli (une source illisible leve VersionDeReferenceIntrouvable).
     @staticmethod
-    def _version_api() -> str:
-        try:
-            import yaml as _y
-            from pathlib import Path as _P
-            f = _P(__file__).parent.parent.parent / "config" / "platform_state.yaml"
-            v = (_y.safe_load(f.read_text(encoding="utf-8")) or {})
-            v = (v.get("salesforce") or v).get("api_version")
-            if v:
-                return f"{float(v):.1f}"
-        except Exception:
-            pass
-        return "67.0"
+    def _version_api(execution_id=None) -> str:
+        from app.services.version_salesforce import version_de_l_execution
+        return version_de_l_execution(execution_id).api_version
 
-    API_VERSION = "67.0"
     
     # Mapping field_type vers Salesforce FieldType
     FIELD_TYPE_MAPPING = {
@@ -598,7 +588,7 @@ class SFAdminService:
         """Crée le fichier sfdx-project.json."""
         project_json = {
             "packageDirectories": [{"path": "force-app", "default": True}],
-            "sourceApiVersion": self.API_VERSION
+            "sourceApiVersion": self._version_api(self.execution_id)
         }
         
         project_file = Path(temp_dir) / "sfdx-project.json"

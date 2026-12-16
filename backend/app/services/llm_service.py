@@ -309,15 +309,15 @@ def _directives_systeme(
         # vise les LIVRABLES (« Write ALL deliverable content in … ») ; le chat a sa propre
         # règle (langue de la question, `langue_reponse`). Elle ne lui est pas ajoutée.
         if clean_kwargs.get("system_prompt_variable") is None:
-            return apply_platform_state(system_prompt, agent_type), clean_kwargs
-        variable = apply_platform_state(clean_kwargs["system_prompt_variable"], agent_type)
+            return apply_platform_state(system_prompt, agent_type, execution_id), clean_kwargs
+        variable = apply_platform_state(clean_kwargs["system_prompt_variable"], agent_type, execution_id)
         return system_prompt, {**clean_kwargs, "system_prompt_variable": variable}
 
     if clean_kwargs.get("system_prompt_variable") is None:
         system_prompt = _apply_language_directive(system_prompt, execution_id)
-        return apply_platform_state(system_prompt, agent_type), clean_kwargs
+        return apply_platform_state(system_prompt, agent_type, execution_id), clean_kwargs
     variable = _apply_language_directive(clean_kwargs["system_prompt_variable"], execution_id)
-    variable = apply_platform_state(variable, agent_type)
+    variable = apply_platform_state(variable, agent_type, execution_id)
     return system_prompt, {**clean_kwargs, "system_prompt_variable": variable}
 
 
