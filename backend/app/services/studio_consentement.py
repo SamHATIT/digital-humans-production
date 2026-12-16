@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from sqlalchemy import func, inspect
+from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
 from app.models.consentement_opus import DECISION_ACCEPTE, ConsentementOpus
@@ -46,11 +46,6 @@ from app.models.consentement_opus_complement import (
     OBJET_SECOND_TEMPS,
     OBJET_SUPPLEMENT,
     ConsentementOpusComplement,
-)
-from app.models.credit import (
-    TRANSACTION_TYPE_CHARGE,
-    TRANSACTION_TYPE_RESERVATION,
-    CreditTransaction,
 )
 from app.services.consentement_opus_service import (
     AGENT_JUGE,
@@ -102,14 +97,14 @@ def _consentement(db: Session, execution_id: int) -> Optional[ConsentementOpus]:
 
 
 def _consommes(db: Session, execution_id: int, modele: str, agent_type: Optional[str] = None) -> int:
-    q = (db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
-         .filter(CreditTransaction.execution_id == execution_id,
-                 CreditTransaction.model_used == modele,
-                 CreditTransaction.transaction_type.in_(
-                     (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION))))
+    """Crédits retenus contre le montant accepté : même compte que le routeur
+    (``consentement_opus_service.debits_retenus`` — appels en vol à leur coût probable, mission
+    WBS reprise du 16/12/2026), pour que carte, pause et décision disent le même chiffre."""
+    from app.services.consentement_opus_service import debits_retenus
+    debits = debits_retenus(db, execution_id, modele)
     if agent_type is not None:
-        q = q.filter(CreditTransaction.agent_type == agent_type)
-    return int(q.scalar() or 0)
+        return int(debits.get(agent_type, 0))
+    return int(sum(debits.values()))
 
 
 def _pause_en_cours(db: Session, execution_id: int) -> Optional[dict]:

@@ -506,6 +506,43 @@ def lire_complements(db: Session, consentement_id: int) -> EtatComplements:
     return etat
 
 
+def debits_retenus(db: Session, execution_id: int, model_name: str) -> Dict[Optional[str], int]:
+    """Crédits retenus contre le montant accepté, par ``agent_type`` (mission WBS reprise, 16/12/2026).
+
+    = consommé RÉGLÉ (lignes ``charge``) + chaque appel EN VOL (ligne ``reservation``) compté au plus
+    fort coût mesuré d'un appel réglé du même agent sur ce modèle dans cette exécution, sans dépasser
+    sa réservation ; à sa réservation tant qu'aucun appel de l'agent n'est réglé (rien pour estimer).
+
+    Avant : les réservations comptaient à ``max_tokens`` en entrée et en sortie. Exécution 200,
+    13:42:36 : 658 crédits réglés + 3 appels d'Olivia en vol à 192 = 1 234 sur 1 403, pause et
+    supplément demandé, alors que ces trois appels ont coûté 88, 58 et 70 (1 044 pour tout le premier
+    temps). Ignorer les appels en vol laisserait le total dépasser le montant accepté d'autant
+    d'appels parallèles : ils restent comptés, à leur coût probable."""
+    lignes = (db.query(CreditTransaction.agent_type, CreditTransaction.transaction_type,
+                       CreditTransaction.credits_consumed)
+              .filter(CreditTransaction.execution_id == execution_id,
+                      CreditTransaction.model_used == model_name,
+                      CreditTransaction.transaction_type.in_(
+                          (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
+              .all())
+    regles: Dict[Optional[str], int] = {}
+    plus_fort: Dict[Optional[str], int] = {}
+    en_vol: Dict[Optional[str], List[int]] = {}
+    for agent, type_, credits in lignes:
+        c = int(credits or 0)
+        if type_ == TRANSACTION_TYPE_CHARGE:
+            regles[agent] = regles.get(agent, 0) + c
+            plus_fort[agent] = max(plus_fort.get(agent, 0), c)
+        else:
+            en_vol.setdefault(agent, []).append(c)
+    retenus = dict(regles)
+    for agent, reservations in en_vol.items():
+        mesure = plus_fort.get(agent)
+        retenus[agent] = retenus.get(agent, 0) + sum(
+            r if mesure is None else min(r, mesure) for r in reservations)
+    return retenus
+
+
 def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optional[int],
                         model_name: str, estimation_appel: int,
                         agent_type: Optional[str] = None) -> Tuple[bool, str, str]:
@@ -547,15 +584,11 @@ def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optio
                                                   "le juge passent sur Sonnet")
     plafond = int(ligne.credits_estimes) + etat.supplement
     reserve = int(getattr(ligne, "credits_reserve_juge", 0) or 0) + etat.reserve_second_temps
-    debits = (db.query(CreditTransaction.agent_type,
-                       func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
-              .filter(CreditTransaction.execution_id == execution_id,
-                      CreditTransaction.model_used == model_name,
-                      CreditTransaction.transaction_type.in_(
-                          (TRANSACTION_TYPE_CHARGE, TRANSACTION_TYPE_RESERVATION)))
-              .group_by(CreditTransaction.agent_type).all())
-    cumul = sum(int(v or 0) for _a, v in debits)
-    juge = sum(int(v or 0) for a, v in debits if a == AGENT_JUGE)
+    # Mission WBS reprise (16/12/2026) : appels en vol comptés à leur coût probable, pas à leur
+    # réservation au max_tokens (debits_retenus).
+    debits = debits_retenus(db, execution_id, model_name)
+    cumul = sum(debits.values())
+    juge = debits.get(AGENT_JUGE, 0)
     if agent_type == AGENT_JUGE:
         consomme, limite = cumul, plafond
         detail = f", réserve du juge {reserve} comprise" if reserve else ""
