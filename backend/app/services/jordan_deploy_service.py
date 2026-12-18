@@ -45,9 +45,13 @@ class JordanDeployService:
     Jordan = Tech Lead qui orchestre merge PR → deploy → validate → tag.
     """
     
-    def __init__(self, project_id: int, db):
+    def __init__(self, project_id: int, db, execution_id: Optional[int] = None):
         self.project_id = project_id
         self.db = db
+        # Mission versions d'API (18/12/2026) : l'execution etait lue par
+        # `getattr(self, "execution_id", None)` sans jamais etre posee — le BUILD d'un projet
+        # connecte deployait donc dans la version du coffre, pas dans celle de son org.
+        self.execution_id = execution_id
         self.git_service = None
         self.sfdx_service = None
         self.sf_admin_service = None
@@ -173,14 +177,15 @@ class JordanDeployService:
         if sf_username:
             self.sfdx_service = SFDXService(
                 target_org=sf_username,
-                project_id=self.project_id
+                project_id=self.project_id,
+                execution_id=self.execution_id,
             )
             logger.info(f"[Jordan] SFDXService initialized for {sf_username}")
         else:
             logger.warning(f"[Jordan] No sf_username for project {self.project_id}")
         
         # Créer SFAdminService
-        self.sf_admin_service = await create_sf_admin_service(self.project_id, self.db, execution_id=getattr(self, "execution_id", None))
+        self.sf_admin_service = await create_sf_admin_service(self.project_id, self.db, execution_id=self.execution_id)
         
         logger.info(f"[Jordan] Services initialized for project {self.project_id}")
     
@@ -643,7 +648,8 @@ class JordanDeployService:
         
         # This would normally query deployed components from DB
         # For now, return a template
-        
+        from app.services.version_salesforce import version_api
+
         package_xml = """<?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
@@ -674,9 +680,9 @@ class JordanDeployService:
         <members>*</members>
         <name>PermissionSet</name>
     </types>
-    <version>59.0</version>
+    <version>{version}</version>
 </Package>
-"""
+""".format(version=version_api(execution_id=self.execution_id, project_id=self.project_id))
         
         # Commit package.xml
         files = {"manifest/package.xml": package_xml}

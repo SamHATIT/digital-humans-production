@@ -37,7 +37,9 @@ router = APIRouter(
 class PackageGenerateRequest(BaseModel):
     files: Dict[str, str]  # file_path -> content
     package_name: str = "digital-humans-package"
-    api_version: str = "59.0"
+    # Mission versions d'API (18/12/2026) : plus de 59.0 par defaut. None : la version de
+    # l'execution (org connectee du projet), sinon la derniere release du coffre.
+    api_version: Optional[str] = None
     execution_id: Optional[int] = None
 
 class SnapshotRequest(BaseModel):
@@ -78,11 +80,13 @@ async def generate_package(
         verify_execution_access(request.execution_id, current_user.id, db)
 
     try:
+        from app.services.version_salesforce import version_api
+
         sfdx = get_sfdx_service()
         result = await sfdx.generate_sfdx_package(
             files=request.files,
             package_name=request.package_name,
-            api_version=request.api_version
+            api_version=request.api_version or version_api(execution_id=request.execution_id),
         )
 
         if not result.get("success"):

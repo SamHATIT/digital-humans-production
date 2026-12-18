@@ -817,7 +817,7 @@ class SFAdminService:
         
         xml_content = f'''<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>59.0</apiVersion>
+    <apiVersion>{self._version_api(self.execution_id)}</apiVersion>
     <description>{_x(description)}</description>
     <interviewLabel>{_x(api_name)}</interviewLabel>
     <label>{_x(op.get("label", api_name))}</label>

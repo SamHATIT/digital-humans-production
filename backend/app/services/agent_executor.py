@@ -876,17 +876,23 @@ class AgentExecutor:
         except Exception as e:
             return {"success": False, "error": str(e)}
     
+    def _version_api(self) -> str:
+        # Mission versions d'API (18/12/2026) : 60.0 en dur. Celle de l'execution en cours (org du
+        # projet, sinon derniere release du coffre).
+        from app.services.version_salesforce import version_de_l_execution
+        return version_de_l_execution(getattr(getattr(self, "execution", None), "id", None)).api_version
+
     def _class_meta(self) -> str:
-        return '''<?xml version="1.0" encoding="UTF-8"?>
+        return f'''<?xml version="1.0" encoding="UTF-8"?>
 <ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>60.0</apiVersion>
+    <apiVersion>{self._version_api()}</apiVersion>
     <status>Active</status>
 </ApexClass>'''
-    
+
     def _trigger_meta(self) -> str:
-        return '''<?xml version="1.0" encoding="UTF-8"?>
+        return f'''<?xml version="1.0" encoding="UTF-8"?>
 <ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>60.0</apiVersion>
+    <apiVersion>{self._version_api()}</apiVersion>
     <status>Active</status>
 </ApexTrigger>'''
 

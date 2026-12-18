@@ -162,7 +162,7 @@ class PhasedBuildExecutor:
     
     async def initialize(self):
         """Initialise les services."""
-        self.jordan_service = JordanDeployService(self.project_id, self.db)
+        self.jordan_service = JordanDeployService(self.project_id, self.db, execution_id=self.execution_id)
         await self.jordan_service.initialize()
         logger.info(f"[PhasedBuild] Initialized for project {self.project_id}, execution {self.execution_id}")
     
