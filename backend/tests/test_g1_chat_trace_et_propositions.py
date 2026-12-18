@@ -106,6 +106,11 @@ from tests.test_vague2_c_gl22_consentement_opus import socle, transport  # noqa:
 def test_la_directive_de_langue_du_projet_ne_s_applique_pas_au_chat(monkeypatch):
     from app.services import llm_service
     monkeypatch.setattr(llm_service, "_resolve_language_for_execution", lambda eid: "fr")
+    # Mission org/version et portées (18/12/2026) : `pm` (Sophie) a désormais une portée PLATFORM
+    # STATE ; sa version vient de l'exécution 42, lue en base. Ce test, sans base, porte sur la
+    # langue : l'exécution est sans projet (version du coffre), rien d'autre ne change.
+    from app.services import version_salesforce
+    monkeypatch.setattr(version_salesforce, "_projet_de_l_execution", lambda eid: None)
     s, _ = llm_service._directives_systeme("SYS", {"tache": "chat"}, "pm", 42)
     assert "LANGUAGE DIRECTIVE" not in s
     s, _ = llm_service._directives_systeme("SYS", {}, "pm", 42)          # contrôle : pipeline

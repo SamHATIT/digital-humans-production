@@ -45,6 +45,10 @@ export const ROLES_AGENTS: Record<string, { en: string; fr: string }> = {
     "en": "Research Analyst · Visionary",
     "fr": "Chargée de recherche · Visionnaire"
   },
+  "research": {
+    "en": "Research Analyst · Visionary",
+    "fr": "Chargée de recherche · Visionnaire"
+  },
   "diego": {
     "en": "Apex Developer · Builder",
     "fr": "Développeur Apex · Bâtisseur"
