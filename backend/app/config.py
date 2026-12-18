@@ -98,7 +98,8 @@ class Settings(BaseSettings):
     SF_USERNAME: Optional[str] = None
     SF_ORG_ID: Optional[str] = None
     SF_INSTANCE_URL: Optional[str] = None
-    SF_API_VERSION: str = "67.0"
+    # Variable de version d'API Salesforce retirée le 18/12/2026 : la version vient de
+    # app.services.version_salesforce (org connectée du projet, sinon dernière release du coffre).
 
     # Credentials encryption (LOT-E / kim:SEC-06).
     # Dedicated Fernet key for `app.utils.encryption`. Required in production

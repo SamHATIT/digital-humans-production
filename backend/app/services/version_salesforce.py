@@ -19,6 +19,13 @@ Règle nom de release → version d'API, sans table à maintenir : trois release
 d'hiver d'une année AA ouvre le cycle (« Winter '27 » sort à l'automne 2026).
 API = 3 × AA + {Winter : −13, Spring : −12, Summer : −11}. Éprouvée sur les 39 paires de la fiche
 du coffre `apex-dev-previous-versions-pdfs` (API 30.0 Spring '14 → 68.0 Winter '27).
+
+Mission versions d'API (18/12/2026, décision de Sam à 10 h 05) : c'est la SEULE source des
+versions de travail (BUILD, déploiement, état des lieux, prompts). Points d'entrée :
+`version_de_l_execution`, `version_du_projet`, `version_api` (exécution, sinon projet, sinon
+coffre) et `version_du_coffre` (appelant sans contexte, explicitement). L'état des lieux (as-is)
+de Marcus, première connexion à l'org, mémorise la version lue (`memoriser_version_org`) ; le
+BUILD et le déploiement s'en servent ensuite (même processus, une heure : `TTL_ORG_S`).
 """
 from __future__ import annotations
 
@@ -38,6 +45,11 @@ MOTIF_RELEASE = re.compile(r"^(Winter|Spring|Summer) '(\d{2})$")
 
 #: Durée de vie de la version lue sur l'org d'un projet (une lecture `sf org display` par heure).
 TTL_ORG_S = 3600
+
+#: Fenêtre de support garanti d'une version d'API : « au moins trois ans à partir de la première
+#: release » (coffre : `api-end-of-life`, `api-metadata--meta-api-eol`), soit 9 releases (3 par an).
+#: Une version plus ancienne que la version de référence moins 9 est signalée comme ancienne.
+RELEASES_SUPPORT_GARANTI = 9
 
 
 class ReleaseInconnue(ValueError):
@@ -111,6 +123,25 @@ def oublier() -> None:
     _cache_org.clear()
 
 
+def memoriser_version_org(projet, api_version) -> VersionReference:
+    """Mémorise la version d'API lue sur l'org d'un projet par un autre lecteur de `sf org display`.
+
+    Mission versions d'API (18/12/2026) : l'état des lieux (as-is) de Marcus lit déjà
+    `sf org display` pour ses métadonnées ; sa version d'org est mémorisée ici, pour que le BUILD
+    et le déploiement de la même exécution s'en servent sans relire l'org (une heure, `TTL_ORG_S`).
+    Version illisible → `VersionDeReferenceIntrouvable` (rien n'est deviné)."""
+    cle = getattr(projet, "id", None)
+    try:
+        api = f"{float(api_version):.1f}"
+        ref = VersionReference(release_de_version_api(api), api, "org")
+    except (TypeError, ValueError) as e:
+        raise VersionDeReferenceIntrouvable(
+            f"projet {cle} : version d'API de l'org illisible ({api_version!r}) — aucune version "
+            f"n'est devinée") from e
+    _cache_org[cle] = (time.monotonic(), ref)
+    return ref
+
+
 def version_de_reference(projet=None, lecteur_org: Optional[Callable] = None) -> VersionReference:
     """La version de référence pour un projet (ou sans projet : celle du coffre)."""
     if projet is not None and getattr(projet, "sf_connected", False):
@@ -129,8 +160,38 @@ def version_de_reference(projet=None, lecteur_org: Optional[Callable] = None) ->
             ) from e
         _cache_org[cle] = (time.monotonic(), ref)
         return ref
+    return version_du_coffre()
+
+
+def version_du_coffre() -> VersionReference:
+    """La dernière release du référentiel du coffre. À appeler explicitement par un appelant qui
+    n'a ni exécution ni projet (mission versions d'API, 18/12/2026 : plus de valeur en dur)."""
     release = derniere_release_du_coffre()
     return VersionReference(release, version_api_de_release(release), "coffre")
+
+
+def _identifiant(valeur) -> Optional[int]:
+    """`200`, `"200"` → 200 ; `None`, `0`, `"0"`, `""` → None (les rôles passent l'id en texte)."""
+    try:
+        n = int(valeur)
+    except (TypeError, ValueError):
+        return None
+    return n or None
+
+
+def _projet_par_id(project_id: Optional[int]):
+    if not project_id:
+        return None
+    from app.database import SessionLocal
+    from app.models.project import Project
+    db = SessionLocal()
+    try:
+        projet = db.query(Project).filter(Project.id == project_id).first()
+        if projet is not None:
+            db.expunge(projet)
+        return projet
+    finally:
+        db.close()
 
 
 def _projet_de_l_execution(execution_id: Optional[int]):
@@ -154,4 +215,20 @@ def _projet_de_l_execution(execution_id: Optional[int]):
 
 def version_de_l_execution(execution_id: Optional[int]) -> VersionReference:
     """Version de référence pour une exécution (son projet), ou celle du coffre sans exécution."""
-    return version_de_reference(_projet_de_l_execution(execution_id))
+    return version_de_reference(_projet_de_l_execution(_identifiant(execution_id)))
+
+
+def version_du_projet(project_id: Optional[int]) -> VersionReference:
+    """Version de référence pour un projet (son org connectée), ou celle du coffre sans projet."""
+    return version_de_reference(_projet_par_id(_identifiant(project_id)))
+
+
+def version_api(execution_id=None, project_id=None) -> str:
+    """La version d'API de travail : celle de l'exécution, sinon du projet, sinon (aucun des deux)
+    la dernière release du coffre."""
+    if _identifiant(execution_id):
+        return version_de_l_execution(execution_id).api_version
+    if _identifiant(project_id):
+        return version_du_projet(project_id).api_version
+    logger.info("[version_salesforce] ni exécution ni projet : dernière release du coffre")
+    return version_du_coffre().api_version

@@ -50,8 +50,8 @@ class SalesforceConfig:
     org_id: Optional[str] = field(default_factory=lambda: settings.SF_ORG_ID or None)
     instance_url: Optional[str] = field(default_factory=lambda: settings.SF_INSTANCE_URL or None)
 
-    # Not an identity: the API version is the same for every org.
-    api_version: str = field(default_factory=lambda: settings.SF_API_VERSION)
+    # Pas de version d'API ici (retirée le 18/12/2026) : elle n'est pas la même pour toutes les
+    # orgs. Elle vient de app.services.version_salesforce (org du projet, sinon coffre).
 
     # Paths (centralized via config.py settings)
     sfdx_project_path: str = field(default_factory=lambda: str(settings.SFDX_PROJECT_PATH))

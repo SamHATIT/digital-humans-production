@@ -717,6 +717,25 @@ def _merge_patched_section(current: dict, patched: dict, section_key: str, logge
     return merged
 
 
+def charger_asis_standard(execution_id) -> Dict[str, Any]:
+    """Etat des lieux d'une org vierge (`data/standard_salesforce_asis.json`), a la version de
+    reference de l'execution.
+
+    Mission versions d'API (18/12/2026) : le fichier portait `Summer '26` / `67.0` en dur (mis a
+    jour en juillet). Il ne porte plus de version ; elle vient de `version_salesforce`.
+    """
+    from app.services.version_salesforce import version_de_l_execution
+    chemin = Path(__file__).parent.parent.parent / "data" / "standard_salesforce_asis.json"
+    with open(chemin, encoding="utf-8") as f:
+        asis = json.load(f)
+    ref = version_de_l_execution(execution_id)
+    asis.setdefault("_metadata", {})["salesforce_release"] = f"{ref.release} (API {ref.api_version})"
+    organisation = asis.setdefault("organization", {})
+    organisation["api_version"] = ref.api_version
+    organisation["release"] = ref.release
+    return asis
+
+
 class PMOrchestratorServiceV2:
     """
     Refactored orchestrator with atomic BR workflow
@@ -1469,9 +1488,7 @@ class PMOrchestratorServiceV2:
             # Check if greenfield — use standard As-Is instead of analyzing org
             if is_greenfield:
                 # Load standard Salesforce As-Is (no org to analyze)
-                standard_asis_path = Path(__file__).parent.parent.parent / "data" / "standard_salesforce_asis.json"
-                with open(standard_asis_path) as f:
-                    standard_asis = json.load(f)
+                standard_asis = charger_asis_standard(execution_id)
 
                 results["artifacts"]["AS_IS"] = {
                     "artifact_id": "ASIS-001",
@@ -2290,11 +2307,22 @@ class PMOrchestratorServiceV2:
                     org_data.get("result", {})
                 )
                 logger.info(f"[Metadata] ✅ Org info retrieved: {metadata['org_info'].get('edition', 'Unknown')} edition")
-            
+                # Mission versions d'API (18/12/2026) : cette lecture est la premiere connexion a
+                # l'org (decision de Sam). Sa version est memorisee par version_salesforce : le
+                # BUILD et le deploiement de l'execution s'en servent sans relire l'org.
+                from app.services import version_salesforce
+                version_salesforce.memoriser_version_org(
+                    project, metadata["org_info"].get("apiVersion"))
+
+            # La version de l'org (memorisee ci-dessus ; sinon lue par version_salesforce, qui
+            # leve une erreur nommee plutot que de deviner). Avant : la variable globale de config.
+            from app.services.version_salesforce import version_de_reference
+            metadata["api_version"] = version_de_reference(project).api_version
+
             # 2. List available metadata types
             types_cmd = [
                 "sf", "org", "list", "metadata-types",
-                "--api-version", str(sf_cfg.api_version),
+                "--api-version", metadata["api_version"],
                 "--target-org", sf_cfg.org_alias, "--json",
             ]
             types_result = await self._run_sfdx_async(types_cmd, timeout=60)
@@ -2406,7 +2434,7 @@ class PMOrchestratorServiceV2:
         summary = {
             "org_edition": org_info.get("edition", "Unknown"),
             "org_type": org_info.get("instanceName", "Unknown"),
-            "api_version": org_info.get("apiVersion", salesforce_config.api_version),
+            "api_version": metadata.get("api_version") or org_info.get("apiVersion"),
             "username": org_info.get("username", ""),
             "instance_url": org_info.get("instanceUrl", ""),
             
