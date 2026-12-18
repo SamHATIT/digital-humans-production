@@ -6,8 +6,10 @@ pas rester sur une ancienne ». Pas d'alerte.
 
 Règle :
 1. le projet a une org connectée (`projects.sf_connected`) → la version d'API la plus récente que
-   l'org accepte : `apiVersion` de `sf org display` sur l'alias du projet
-   (`SalesforceConfig.from_project`, le service de connexion existant) ;
+   l'org accepte, lue par le chemin qui l'a connectée (mission du 18/12/2026, 18 h 21) :
+   `apiVersion` de `sf org display` sur l'utilisateur du projet si l'org est authentifiée dans
+   `sf` ; sinon `GET {instance}/services/data/` avec l'identifiant stocké (jeton d'accès du wizard,
+   ou Connected App → `client_credentials`) ; aucun des deux → erreur nommée ;
 2. sinon → la dernière release du référentiel du coffre (`app/data/referentiel_sf.json`,
    `version_coffre.releases`), convertie par la règle ci-dessous.
 
@@ -100,8 +102,23 @@ def derniere_release_du_coffre() -> str:
         ) from e
 
 
-def lire_version_org(projet) -> str:
-    """Version d'API la plus récente acceptée par l'org du projet (`sf org display`)."""
+#: Libellé des jetons d'accès écrits par le wizard (`PUT /wizard/{id}/step/4`). C'est le seul
+#: discriminant stocké entre un jeton d'accès et une Connected App, dont le libellé est la clé
+#: client (`PUT /projects/{id}/settings`) : même type `SALESFORCE_TOKEN`, même colonne.
+LIBELLE_JETON_D_ACCES = "Salesforce Access Token"
+
+
+def url_d_authentification(instance_url: str) -> str:
+    """Serveur d'authentification d'une instance (sandbox → test, sinon login). Seule règle,
+    partagée avec la connexion OAuth (`POST /projects/{id}/test-salesforce`)."""
+    url = (instance_url or "").strip().rstrip("/")
+    if ".sandbox.my.salesforce.com" in url or "--" in url:
+        return "https://test.salesforce.com"
+    return "https://login.salesforce.com"
+
+
+def _lire_par_cli(projet) -> str:
+    """`apiVersion` de `sf org display` sur l'utilisateur du projet (org authentifiée dans `sf`)."""
     from app.salesforce_config import SalesforceConfig
     cfg = SalesforceConfig.from_project(projet)
     cfg.require("org_alias")
@@ -113,6 +130,99 @@ def lire_version_org(projet) -> str:
     if not version:
         raise RuntimeError("sf org display ne donne pas apiVersion")
     return f"{float(version):.1f}"
+
+
+def _identifiant_stocke(projet) -> Optional[tuple]:
+    """(libellé, valeur déchiffrée) de l'identifiant Salesforce du projet, ou None."""
+    from app.database import SessionLocal
+    from app.models.project_credential import CredentialType, ProjectCredential
+    from app.utils.encryption import decrypt_credential
+    db = SessionLocal()
+    try:
+        cred = db.query(ProjectCredential).filter(
+            ProjectCredential.project_id == getattr(projet, "id", None),
+            ProjectCredential.credential_type == CredentialType.SALESFORCE_TOKEN,
+        ).first()
+        if cred is None:
+            return None
+        return cred.label, decrypt_credential(cred.encrypted_value)
+    finally:
+        db.close()
+
+
+def _client_http():
+    import httpx
+    return httpx.Client(timeout=30.0, follow_redirects=False)
+
+
+def _valider_destination(url: str) -> str:
+    # SEC-09 : l'URL d'instance vient du client et reçoit un bearer ; bornée avant tout envoi.
+    from app.utils.url_guard import valider_url_sortante
+    return valider_url_sortante(url)
+
+
+def _lire_par_rest(projet) -> str:
+    """Version la plus récente servie par l'instance (`GET {instance}/services/data/`), avec
+    l'identifiant stocké : jeton d'accès (wizard) tel quel, ou Connected App → jeton frais par
+    `client_credentials`, comme à la connexion. Les secrets ne figurent dans aucun message."""
+    instance = (getattr(projet, "sf_instance_url", None) or "").strip().rstrip("/")
+    if not instance:
+        raise RuntimeError("le projet n'a pas d'URL d'instance (sf_instance_url)")
+    identifiant = _identifiant_stocke(projet)
+    if identifiant is None:
+        raise RuntimeError("aucun identifiant Salesforce stocké pour le projet (jeton ou Connected App)")
+    libelle, valeur = identifiant
+    if not valeur:
+        raise RuntimeError("identifiant Salesforce stocké vide")
+    _valider_destination(instance)
+    with _client_http() as client:
+        if libelle == LIBELLE_JETON_D_ACCES:
+            jeton = valeur
+        else:
+            if not libelle:
+                raise RuntimeError("Connected App stockée sans clé client (libellé vide)")
+            r = client.post(f"{url_d_authentification(instance)}/services/oauth2/token",
+                            data={"grant_type": "client_credentials", "client_id": libelle,
+                                  "client_secret": valeur},
+                            headers={"Content-Type": "application/x-www-form-urlencoded"})
+            if r.status_code != 200:
+                raise RuntimeError(f"jeton OAuth (client_credentials) refusé : HTTP {r.status_code}")
+            jeton = (r.json() or {}).get("access_token")
+            if not jeton:
+                raise RuntimeError("jeton OAuth (client_credentials) : réponse sans access_token")
+        r = client.get(f"{instance}/services/data/", headers={"Authorization": f"Bearer {jeton}"})
+        if r.status_code != 200:
+            raise RuntimeError(f"GET /services/data/ refusé : HTTP {r.status_code}")
+        try:
+            plus_recente = max(float(v["version"]) for v in r.json())
+        except (ValueError, KeyError, TypeError) as e:
+            raise RuntimeError(f"GET /services/data/ : liste de versions illisible ({type(e).__name__})") from None
+    return f"{plus_recente:.1f}"
+
+
+def lire_version_org(projet) -> str:
+    """Version d'API la plus récente acceptée par l'org connectée du projet, lue par le chemin qui
+    l'a connectée (mission du 18/12/2026, 18 h 21) : CLI `sf` si le projet a un utilisateur
+    authentifié dans `sf` ; sinon REST avec l'identifiant stocké. Aucun des deux → RuntimeError
+    portant les deux motifs (`version_de_reference` la nomme `VersionDeReferenceIntrouvable`) :
+    pas de repli sur le coffre pour une org connectée."""
+    motifs = []
+    if getattr(projet, "sf_username", None) or getattr(projet, "sf_org_id", None):
+        try:
+            return _lire_par_cli(projet)
+        except Exception as e:  # noqa: BLE001 — le motif est rendu, pas avalé
+            motifs.append(f"CLI sf org display : {type(e).__name__}: {e}")
+    else:
+        motifs.append("CLI sf : pas d'utilisateur Salesforce sur le projet")
+    try:
+        version = _lire_par_rest(projet)
+    except Exception as e:  # noqa: BLE001
+        motifs.append(f"REST : {type(e).__name__}: {e}")
+        raise RuntimeError(" ; ".join(motifs)) from e
+    if motifs:
+        logger.info("[version_salesforce] projet %s : version lue par REST (%s)",
+                    getattr(projet, "id", "?"), motifs[0])
+    return version
 
 
 _cache_org: dict = {}

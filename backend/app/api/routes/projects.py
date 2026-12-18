@@ -460,11 +460,9 @@ async def test_salesforce_connection(
             # Clean up instance URL
             api_url = instance_url.strip().rstrip('/')
             
-            # Determine login URL
-            if '.sandbox.my.salesforce.com' in api_url or '--' in api_url:
-                login_url = "https://test.salesforce.com"
-            else:
-                login_url = "https://login.salesforce.com"
+            # Determine login URL (regle partagee avec la lecture de version de l'org).
+            from app.services.version_salesforce import url_d_authentification
+            login_url = url_d_authentification(api_url)
             
             async with httpx.AsyncClient() as client:
                 # OAuth 2.0 Client Credentials Flow

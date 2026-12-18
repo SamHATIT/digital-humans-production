@@ -2293,7 +2293,18 @@ class PMOrchestratorServiceV2:
             # 1. Get org info (edition, version, features)
             org_cmd = ["sf", "org", "display", "--target-org", sf_cfg.org_alias, "--json"]
             org_result = await self._run_sfdx_async(org_cmd, timeout=30)
-            if org_result.returncode == 0:
+            if org_result.returncode != 0:
+                # Mission org/version (18/12/2026) : une org connectée par OAuth ou par jeton
+                # n'est pas authentifiee dans `sf` sur le serveur. Avant, les six commandes
+                # echouaient l'une apres l'autre et l'etat des lieux rendait `success: True`
+                # avec 0 objet et 0 paquet : Marcus concevait sur une org vide. Regle 6 : on le dit.
+                motif = (org_result.stderr or org_result.stdout or "")[:200]
+                logger.error("[Metadata] ❌ org du projet %s non authentifiee dans sf : %s",
+                             getattr(project, "id", "?"), motif)
+                return {"success": False, "summary": {}, "full_metadata": {},
+                        "error": f"org_non_authentifiee_dans_sf: sf org display a echoue "
+                                 f"({org_result.returncode}) : {motif}"}
+            else:
                 org_data = json.loads(org_result.stdout)
                 # SEC-15 (diff de la file A) : liste blanche. `sf org display
                 # --json` rend `accessToken` — et selon les versions

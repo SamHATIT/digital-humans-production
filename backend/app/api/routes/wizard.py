@@ -11,6 +11,7 @@ from datetime import datetime
 from app.database import get_db
 from app.models.project import Project, ProjectStatus, ProjectType, TargetObjective
 from app.models.project_credential import CredentialType
+from app.services.version_salesforce import LIBELLE_JETON_D_ACCES
 from app.models.user import User
 from app.api.routes.auth import get_current_user
 # EnvironmentService handles encryption internally
@@ -227,7 +228,9 @@ def update_step4(
             db, project.id, 
             CredentialType.SALESFORCE_TOKEN, 
             data.sf_access_token,
-            "Salesforce Access Token"
+            # Libellé partagé avec la lecture de version (`version_salesforce`) : c'est lui qui
+            # distingue un jeton d'accès d'une Connected App (même type, même colonne).
+            LIBELLE_JETON_D_ACCES,
         )
         project.sf_connected = True
         project.sf_connection_date = datetime.utcnow()
