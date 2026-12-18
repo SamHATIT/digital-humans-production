@@ -5,6 +5,24 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-18 — Plus aucune version d'API Salesforce en dur
+
+Branche `correctifs/versions-api-20261218` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_VERSIONS_API.md` ;
+rapport : `docs/missions/RAPPORT_VERSIONS_API.md`. Aucune migration.
+
+- **Source unique** `version_salesforce` (org connectée → sa version ; sinon dernière release du coffre, Winter '27 /
+  68.0) pour le BUILD (`sfdx_service`, Flow de Raj, exécuteur d'agents), le déploiement (package.xml de Jordan, route
+  de paquet) et l'état des lieux. `SF_API_VERSION` supprimé.
+- **As-is** : la version lue par son `sf org display` est mémorisée et sert au BUILD (une seule lecture de l'org sur la
+  chaîne, même processus, une heure) ; l'org vierge standard ne porte plus « Summer '26 / 67.0 ».
+- **Jordan** transmet enfin l'exécution à `sf_admin_service` (avant : toujours la version du coffre).
+- **Prompts** (gabarits YAML réellement lus) : Diego, Zara, Raj, Jordan reçoivent `$api_version` ; constantes Python
+  mortes retirées ; Raj, règle 2 sans « API 59.0 », liste inchangée.
+- **Seuils** d'ancienneté sourcés (coffre) : HIGH ≤ 40.0 (fixe), MEDIUM sous courante − 9 (relatif) ; META001 aussi.
+- Garde-fou de test contre tout littéral de version d'API réintroduit.
+- Suite complète : référence `95ce1ae` `3 failed, 2463 passed` (2 `vauclerc_b` connus + `pause_opus`, à délais) →
+  `7ef0f83` `2 failed, 2511 passed` (les 2 `vauclerc_b` connus). Aucun appel Anthropic, Stripe, Salesforce ni Spark.
+
 ## 2026-12-16 — Plateforme Fontanel : RAG, brief, chat de Marcus, atelier, version Salesforce, Elena, reprises
 
 Branche `correctifs/plateforme-fontanel-20261216` (non poussée, non fusionnée). Fiche :
