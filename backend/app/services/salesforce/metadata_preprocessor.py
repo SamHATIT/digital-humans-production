@@ -87,12 +87,21 @@ class MetadataPreprocessor:
     DML_IN_LOOP_PATTERN = re.compile(r'for\s*\([^)]+\)[^}]*(insert|update|delete|upsert)\s+', re.IGNORECASE | re.DOTALL)
     HARDCODED_ID_PATTERN = re.compile(r"['\"]([a-zA-Z0-9]{15}|[a-zA-Z0-9]{18})['\"]")
     
-    # API Version thresholds
-    CURRENT_API_VERSION = 65.0
-    DEPRECATED_API_THRESHOLD = 50.0
-    WARNING_API_THRESHOLD = 58.0
-    
-    def __init__(self, raw_data_path: str):
+    # Seuils d'anciennete des versions d'API (mission versions d'API, 18/12/2026).
+    # Avant : version courante 65.0 figee, seuils 50.0 (HIGH) et 58.0 (MEDIUM) sans source.
+    # - HIGH, fixe : versions annoncees depreciees par Salesforce. Fait historique, pas une
+    #   version de travail : 31.0 a 40.0 depreciees a partir de Summer '27, retirees en Summer '28
+    #   (21.0-30.0 retirees depuis Summer '25). Coffre : api-metadata--meta-api-eol.
+    DERNIERE_VERSION_DEPRECIEE = 40.0
+    # - MEDIUM, relatif a la version courante : hors de la fenetre de support garanti
+    #   (`version_salesforce.RELEASES_SUPPORT_GARANTI`, 9 releases = 3 ans, source dans le coffre).
+
+    def __init__(self, raw_data_path: str, api_version_courante: str):
+        """`api_version_courante` : la version de l'org analysee (ou de reference), sans defaut."""
+        self.CURRENT_API_VERSION = float(api_version_courante)
+        self.DEPRECATED_API_THRESHOLD = self.DERNIERE_VERSION_DEPRECIEE + 1
+        from app.services.version_salesforce import RELEASES_SUPPORT_GARANTI
+        self.WARNING_API_THRESHOLD = self.CURRENT_API_VERSION - RELEASES_SUPPORT_GARANTI
         self.raw_path = Path(raw_data_path)
         self.red_flags: List[RedFlag] = []
         self.raw_data: Dict[str, Any] = {}
@@ -168,7 +177,7 @@ class MetadataPreprocessor:
                     RedFlagType.LOW_API_VERSION, Severity.HIGH,
                     name, "ApexClass",
                     f"Class uses deprecated API version {api_version}",
-                    f"Update to API version {self.CURRENT_API_VERSION}",
+                    f"Update to API version {self.CURRENT_API_VERSION:.1f}",
                     current_version=api_version
                 )
             elif api_version and api_version < self.WARNING_API_THRESHOLD:
@@ -176,7 +185,7 @@ class MetadataPreprocessor:
                     RedFlagType.LOW_API_VERSION, Severity.MEDIUM,
                     name, "ApexClass",
                     f"Class uses old API version {api_version}",
-                    f"Consider updating to API version {self.CURRENT_API_VERSION}",
+                    f"Consider updating to API version {self.CURRENT_API_VERSION:.1f}",
                     current_version=api_version
                 )
             
@@ -720,10 +729,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Preprocess Salesforce metadata")
     parser.add_argument("--input", required=True, help="Path to raw metadata directory")
     parser.add_argument("--output", help="Output file path for summary JSON")
-    
+    parser.add_argument("--api-version", help="Version courante de l'org ; defaut : derniere "
+                        "release du coffre (explicite)")
+
     args = parser.parse_args()
-    
-    preprocessor = MetadataPreprocessor(args.input)
+
+    if args.api_version:
+        courante = args.api_version
+    else:
+        from app.services.version_salesforce import version_du_coffre
+        courante = version_du_coffre().api_version
+    preprocessor = MetadataPreprocessor(args.input, api_version_courante=courante)
     
     output_path = args.output or f"{args.input}/../metadata_summary.json"
     summary = preprocessor.generate_summary(output_path)

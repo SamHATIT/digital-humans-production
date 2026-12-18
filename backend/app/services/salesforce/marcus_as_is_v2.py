@@ -64,7 +64,8 @@ def fetch_and_preprocess_metadata(
         
         # Step 2: Preprocess and analyze
         logger.info("Analyzing metadata...")
-        preprocessor = MetadataPreprocessor(fetch_result["raw_data_path"])
+        preprocessor = MetadataPreprocessor(fetch_result["raw_data_path"],
+                                            api_version_courante=fetch_result["api_version"])
         summary = preprocessor.generate_summary(f"{out_path}/metadata_summary.json")
         
         debt_score = summary.get('technical_debt_score', 0)

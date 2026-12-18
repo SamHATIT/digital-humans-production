@@ -101,6 +101,10 @@ async def _compute_execution_quality(
             AND generated_files IS NOT NULL
         """), {"exec_id": execution_id})
 
+        # Mission versions d'API (18/12/2026) : META001 se mesure a la version de l'execution.
+        from app.services.version_salesforce import version_de_l_execution
+        api_reference = version_de_l_execution(execution_id).api_version
+
         all_files = []
         total_errors = 0
         total_warnings = 0
@@ -110,7 +114,7 @@ async def _compute_execution_quality(
         for row in result:
             if row.generated_files:
                 for file_path, content in row.generated_files.items():
-                    analysis = _analyze_code_quality(file_path, content)
+                    analysis = _analyze_code_quality(file_path, content, api_reference)
                     all_files.append({
                         "task_id": row.task_id,
                         "file_path": file_path,
@@ -163,7 +167,9 @@ async def analyze_file(file_path: str, content: str):
     Analyze quality of a single file.
     """
     try:
-        analysis = _analyze_code_quality(file_path, content)
+        # Sans execution ni projet : la derniere release du coffre, explicitement.
+        from app.services.version_salesforce import version_du_coffre
+        analysis = _analyze_code_quality(file_path, content, version_du_coffre().api_version)
         return {
             "success": True,
             "file_path": file_path,
@@ -255,7 +261,7 @@ async def get_quality_rules():
 
 # ========== Helper Functions ==========
 
-def _analyze_code_quality(file_path: str, content: str) -> Dict[str, Any]:
+def _analyze_code_quality(file_path: str, content: str, api_reference: str) -> Dict[str, Any]:
     """
     Analyze code quality and return metrics.
     """
@@ -272,7 +278,7 @@ def _analyze_code_quality(file_path: str, content: str) -> Dict[str, Any]:
     elif file_type == "lwc":
         issues, score, metrics = _analyze_lwc(content, metrics)
     elif file_type == "metadata":
-        issues, score, metrics = _analyze_metadata(content, metrics)
+        issues, score, metrics = _analyze_metadata(content, metrics, api_reference)
     
     errors = [i for i in issues if i["severity"] == "error"]
     warnings = [i for i in issues if i["severity"] == "warning"]
@@ -370,16 +376,22 @@ def _analyze_lwc(content: str, metrics: Dict) -> tuple:
     return issues, score, metrics
 
 
-def _analyze_metadata(content: str, metrics: Dict) -> tuple:
-    """Analyze metadata XML quality."""
+def _analyze_metadata(content: str, metrics: Dict, api_reference: str) -> tuple:
+    """Analyze metadata XML quality.
+
+    `api_reference` : version de reference (execution, sinon coffre). META001 signalait toute
+    version < 50.0 (seuil fixe sans source) ; il signale desormais une version hors de la fenetre
+    de support garanti (`version_salesforce.RELEASES_SUPPORT_GARANTI` releases sous la reference).
+    """
+    from app.services.version_salesforce import RELEASES_SUPPORT_GARANTI
     issues = []
     score = 100.0
-    
+
     # META001: Invalid API version
     version_match = re.search(r'<apiVersion>(\d+\.\d+)</apiVersion>', content)
     if version_match:
         version = float(version_match.group(1))
-        if version < 50.0:
+        if version < float(api_reference) - RELEASES_SUPPORT_GARANTI:
             issues.append({"rule": "META001", "severity": "warning", "message": f"Old API version {version} - consider upgrading"})
             score -= 5
     

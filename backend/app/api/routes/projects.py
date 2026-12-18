@@ -366,6 +366,25 @@ def update_project_settings(
     return {"success": True, "message": "Settings updated successfully"}
 
 
+async def _sonder_api_salesforce(client, api_url: str, access_token: str):
+    """Sonde le jeton OAuth sur l'API REST de l'org, sans version figee.
+
+    Mission versions d'API (18/12/2026) : la sonde appelait `/services/data/v59.0/`. Elle lit
+    desormais la liste des versions que l'org sert (`/services/data/`) et sonde la plus recente.
+    Rend `(ok, statut_http)`.
+    """
+    entetes = {"Authorization": f"Bearer {access_token}"}
+    versions = await client.get(f"{api_url}/services/data/", headers=entetes, timeout=30.0)
+    if versions.status_code != 200:
+        return False, versions.status_code
+    try:
+        plus_recente = max(versions.json(), key=lambda v: float(v["version"]))["version"]
+    except (ValueError, KeyError, TypeError):
+        return False, versions.status_code
+    sonde = await client.get(f"{api_url}/services/data/v{plus_recente}/", headers=entetes, timeout=30.0)
+    return sonde.status_code == 200, sonde.status_code
+
+
 @router.post("/{project_id}/test-salesforce")
 async def test_salesforce_connection(
     project_id: int,
@@ -465,13 +484,9 @@ async def test_salesforce_connection(
                     access_token = token_data.get("access_token")
                     
                     # Test the token
-                    test_response = await client.get(
-                        f"{api_url}/services/data/v59.0/",
-                        headers={"Authorization": f"Bearer {access_token}"},
-                        timeout=30.0
-                    )
-                    
-                    if test_response.status_code == 200:
+                    test_ok, test_status = await _sonder_api_salesforce(client, api_url, access_token)
+
+                    if test_ok:
                         def _persist_oauth_ok():
                             project.sf_connected = True
                             project.sf_connection_date = datetime.utcnow()
@@ -479,7 +494,7 @@ async def test_salesforce_connection(
                         await asyncio.to_thread(_persist_oauth_ok)
                         return {"success": True, "message": "Connected via OAuth!"}
                     else:
-                        return {"success": False, "message": f"API test failed: {test_response.status_code}"}
+                        return {"success": False, "message": f"API test failed: {test_status}"}
                 else:
                     error_data = token_response.json() if 'json' in token_response.headers.get('content-type', '') else {}
                     error_msg = error_data.get('error_description', token_response.text[:200])

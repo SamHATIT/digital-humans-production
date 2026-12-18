@@ -24,7 +24,9 @@ class SalesforceCredentials:
     access_token: str
     instance_url: str
     org_id: str
-    api_version: str = "65.0"
+    #: Version d'API de l'org (`apiVersion` de `sf org display`). Avant : 65.0 en dur (mission
+    #: versions d'API, 18/12/2026) ; pas de valeur par defaut.
+    api_version: str
 
 @dataclass 
 class FetchResult:
@@ -62,12 +64,18 @@ class MetadataFetcher:
                 
             data = json.loads(result.stdout)
             org_info = data.get("result", {})
-            
+
+            # La version de l'org interrogee, pas une valeur figee ; absente → echec nomme.
+            version_org = org_info.get("apiVersion")
+            if not version_org:
+                logger.error("sf org display ne donne pas apiVersion : aucune version n'est devinee")
+                return False
+
             self.credentials = SalesforceCredentials(
                 access_token=org_info.get("accessToken"),
                 instance_url=org_info.get("instanceUrl"),
                 org_id=org_info.get("id"),
-                api_version="65.0"
+                api_version=f"{float(version_org):.1f}",
             )
             
             self.base_url = f"{self.credentials.instance_url}/services/data/v{self.credentials.api_version}"
@@ -381,6 +389,7 @@ class MetadataFetcher:
         
         summary["success"] = True
         summary["raw_data_path"] = str(raw_path)
+        summary["api_version"] = self.credentials.api_version
         
         return summary
 
