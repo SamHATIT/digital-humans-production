@@ -7,7 +7,9 @@ pas changer d'un octet.
 
 La référence ``fixtures/ui_lot_b2_reference_requetes_pipeline.json`` a été capturée sur le
 code d'AVANT le lot (``LOTB2_ECRIRE_REFERENCE=1``, sur ``6023564``), pas recopiée du code
-modifié. Ce qui est capturé, pour chaque fournisseur, c'est la requête effectivement
+modifié. Seule retouche depuis : l'entrée `generate_llm_response` / `pm` porte le bloc
+PLATFORM STATE `short` (mission org/version et portées, 18/12/2026 : Sophie n'en recevait aucun,
+`pm` n'étant pas dans les portées ; une seule entrée modifiée, vérifiée par diff). Ce qui est capturé, pour chaque fournisseur, c'est la requête effectivement
 construite (kwargs de ``messages.stream`` pour Anthropic, corps JSON pour vLLM/Bolt,
 Ollama et OpenAI), et les kwargs que ``generate_llm_response`` passe au routeur.
 """

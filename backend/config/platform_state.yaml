@@ -21,21 +21,32 @@ platform_state:
     release: Summer 27
   - feature: Username-Password OAuth Flow
     release: Winter 27
+  # Mission org/version et portées (18/12/2026, décision de Sam à 18 h 21) : portées par
+  # identifiant CANONIQUE d'agent (config/agents_registry.yaml). Tout agent_type passé à
+  # generate_llm_response y est ramené par les alias du registre (pm → sophie, ba → olivia,
+  # architect → marcus, research → emma…) : une seule table de correspondance. Avant, les listes
+  # portaient pm_orchestrator / business_analyst / solution_architect, que le pipeline ne passe
+  # pas : Sophie, Olivia, Marcus (et Emma) ne recevaient aucun bloc.
+  # Chaque agent du registre figure dans exactement une liste ; `aucune` = sans bloc, exprès.
+  # Un agent_type inconnu du registre est signalé au journal (et par
+  # tests/test_org_version_portees.py), jamais ignoré en silence.
   scope:
     full:
-    - apex_developer
-    - lwc_developer
-    - admin
-    - devops
-    - qa_engineer
-    - data_migration
+    - diego
+    - zara
+    - raj
+    - jordan
+    - aisha
     review:
-    - qa_tester
+    - elena
     design:
-    - solution_architect
-    - business_analyst
+    - marcus
+    - olivia
+    - emma
     short:
-    - pm_orchestrator
+    - sophie
+    aucune:
+    - lucas
   directives_design:
   - 'Architect security on the user-mode-by-default paradigm (Summer 26): database operations honor FLS and sharing natively. Do not prescribe manual FLS/CRUD check layers in SDS security sections; identify
     and justify any explicit system-mode path instead.'

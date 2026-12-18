@@ -8,7 +8,9 @@ the FEAT-LANG-001 language-directive pattern in llm_service.
 Scopes:
   full   -> code-gen/deploy agents: all directives + naming + retirements
   review -> QA reviewer: directives reformulated as a release-aware checklist
-  short  -> architecture/analysis agents: naming + retirements only
+  design -> conception (Marcus, Olivia, Emma) : directives de conception + naming + retirements
+  short  -> Sophie : naming + retirements only
+Portées par identifiant canonique du registre des agents (mission du 18/12/2026).
 
 Mission plateforme Fontanel (16/12/2026, §5) : le fichier ne porte plus de version figée
 (`Summer 26` / `67.0`, mis à jour le 13/07). La version de référence vient de
@@ -44,12 +46,36 @@ def _load_state() -> dict:
         return {}
 
 
+PORTEES = ("full", "review", "design", "short")
+_signales: set = set()
+
+
+def _signaler(motif: str) -> None:
+    """Un agent_type sans portée est dit au journal (une fois par motif et par processus)."""
+    if motif not in _signales:
+        _signales.add(motif)
+        logger.warning("[platform_state] %s — aucun bloc PLATFORM STATE (voir config/platform_state.yaml)", motif)
+
+
 def _scope_for(agent_type: str, state: dict) -> Optional[str]:
+    """Portée d'un agent_type, par l'identifiant canonique du registre des agents (une seule table
+    de correspondance : les alias de config/agents_registry.yaml ; pm → sophie, architect → marcus).
+
+    Mission du 18/12/2026 (18 h 21) : les listes portaient des alias que le pipeline ne passe pas,
+    et la comparaison se faisait sur le texte brut : Sophie, Olivia, Marcus et Emma restaient sans
+    bloc, sans que rien ne le dise. Un agent_type inconnu du registre, ou un agent hors de toutes
+    les listes (`aucune` comprise), est désormais signalé."""
+    from app.services.agents_registry import try_resolve_agent_id
     scope = state.get("scope", {})
-    at = (agent_type or "").lower()
-    for name in ("full", "review", "design", "short"):
-        if at in [s.lower() for s in scope.get(name, [])]:
+    agent = try_resolve_agent_id(agent_type)
+    if agent is None:
+        _signaler(f"agent_type {agent_type!r} inconnu du registre des agents")
+        return None
+    for name in PORTEES:
+        if agent in scope.get(name, []):
             return name
+    if agent not in scope.get("aucune", []):
+        _signaler(f"agent {agent!r} (agent_type {agent_type!r}) absent des portées")
     return None
 
 

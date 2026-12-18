@@ -130,7 +130,8 @@ agents:
     # tools/exporter_roles_agents.py). Choix FR de la mission G, à valider par Sam.
     libelle_role: {en: "Research Analyst · Visionary", fr: "Chargée de recherche · Visionnaire"}
     agent_type: research_analyst
-    aliases: [research_analyst]
+    # « research » : agent_type des lots du SDS (sds_section_writer), déjà Emma dans llm_routing.yaml.
+    aliases: [research_analyst, research]
     script: salesforce_research_analyst.py
     prompt_file: emma_research
     tier: research
