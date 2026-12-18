@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-18 (soir) — Version d'une org connectée par OAuth/jeton ; PLATFORM STATE pour Sophie, Olivia, Marcus, Emma
+
+Branche `correctifs/org-version-portees-20261218` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_ORG_VERSION_PORTEES.md` ; rapport : `docs/missions/RAPPORT_ORG_VERSION_PORTEES.md`. Aucune migration.
+
+- **Version d'une org connectée** lue par le chemin qui l'a connectée : `sf org display` si l'org est authentifiée
+  dans `sf` ; sinon `GET {instance}/services/data/` avec l'identifiant stocké (jeton d'accès du wizard, ou Connected
+  App → `client_credentials`), URL bornée (`url_guard`) ; aucun des deux → `VersionDeReferenceIntrouvable` avec les
+  deux motifs, jamais le coffre. Avant : tout appel d'expert d'un projet connecté par OAuth ou jeton échouait.
+- **État des lieux** d'une org hors `sf` : échec nommé (`org_non_authentifiee_dans_sf`) au lieu d'un état des lieux
+  « réussi » à 0 objet. Authentification `sf` des orgs OAuth : proposée, non faite.
+- **PLATFORM STATE** : portées par identifiant canonique du registre des agents (alias = table unique ; `research`
+  ajouté à Emma). Sophie `short` ; Olivia, Marcus, Emma `design` (aucun bloc avant) ; inchangés pour les autres ;
+  Lucas `aucune`, déclaré. Agent_type inconnu : signalé au journal et par un test d'énumération. Le chat reçoit la
+  portée de son agent (intention écrite de G1 / lot B2). Effet sur la 200 : +57 102 caractères, ≈ 21 crédits en
+  borne haute.
+- Suite complète : référence `9922752` `2 failed, 2511 passed` (les 2 `vauclerc_b` connus ; `node_modules` installés)
+  → `24189a9` `2 failed, 2542 passed` (les mêmes). Deux régressions introduites puis corrigées en cours de mission
+  (`g6` rôles générés, `g1` test sans base). Aucun appel Anthropic, Stripe, Salesforce ni Spark.
+
 ## 2026-12-18 — Plus aucune version d'API Salesforce en dur
 
 Branche `correctifs/versions-api-20261218` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_VERSIONS_API.md` ;
