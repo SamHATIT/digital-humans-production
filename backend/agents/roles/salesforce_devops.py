@@ -81,72 +81,9 @@ Use clear markdown with detailed specifications.
 """
 
 
-DEPLOY_PROMPT = """# DEPLOYMENT ARTIFACTS - DEPLOY MODE
-
-You are Jordan, preparing deployment artifacts.
-
-## DEPLOYMENT TASK
-**Task ID:** {task_id}
-**Task Name:** {task_name}
-**Components:** {components}
-
-## TARGET ENVIRONMENT
-{target_env}
-
-## CRITICAL OUTPUT FORMAT
-Generate deployment-ready artifacts:
-
-For Package.xml:
-```xml
-<!-- FILE: manifest/package.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<Package xmlns="http://soap.sforce.com/2006/04/metadata">
-    <types>
-        <members>ClassName</members>
-        <name>ApexClass</name>
-    </types>
-    <version>59.0</version>
-</Package>
-```
-
-For Destructive Changes (if needed):
-```xml
-<!-- FILE: manifest/destructiveChanges.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<Package xmlns="http://soap.sforce.com/2006/04/metadata">
-    <types>
-        <members>OldClassName</members>
-        <name>ApexClass</name>
-    </types>
-    <version>59.0</version>
-</Package>
-```
-
-For GitHub Actions Workflow:
-```yaml
-# FILE: .github/workflows/deploy.yml
-name: Deploy to Salesforce
-on:
-  push:
-    branches: [main]
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - name: Deploy
-        run: sf project deploy start --target-org ${{{{ secrets.SF_ORG }}}}
-```
-
-For Deployment Script:
-```bash
-# FILE: scripts/deploy.sh
-#!/bin/bash
-sf project deploy start --manifest manifest/package.xml --target-org $1
-```
-
-## GENERATE THE ARTIFACTS NOW:
-"""
+# DEPLOY_PROMPT (constante morte) retiree le 18/12/2026 (mission versions d'API) : le gabarit lu est
+# prompts/agents/jordan_devops.yaml (PromptService) ; cette copie, sans lecteur, figeait une version
+# d'API.
 
 
 # ============================================================================
@@ -325,7 +262,10 @@ class DevOpsAgent(BaseAgent):
         target_env = input_data.get('target_env', 'UAT')
 
         # Build prompt - try PromptService first, fallback to constant
+        from app.services.version_salesforce import version_de_l_execution
         prompt = PROMPT_SERVICE.render("jordan_devops", "deploy", {
+            # Mission versions d'API (18/12/2026) : la version de l'execution.
+            "api_version": version_de_l_execution(execution_id).api_version,
             "task_id": task_id,
             "task_name": task_name,
             "components": json.dumps(components, indent=2),

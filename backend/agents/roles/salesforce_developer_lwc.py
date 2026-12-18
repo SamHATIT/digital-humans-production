@@ -81,81 +81,9 @@ Use clear markdown. Focus on WHAT will be built, not actual code.
 """
 
 
-# ============================================================================
-# BUILD MODE PROMPT
-# ============================================================================
-BUILD_PROMPT = """# LWC CODE GENERATION - BUILD MODE
-
-You are Zara, generating REAL, DEPLOYABLE Lightning Web Components.
-
-## TASK TO IMPLEMENT
-**Task ID:** {task_id}
-**Task Name:** {task_name}
-**Description:** {task_description}
-
-## ARCHITECTURE CONTEXT
-{architecture_context}
-
-## VALIDATION CRITERIA
-{validation_criteria}
-
-## CRITICAL OUTPUT FORMAT
-Generate a complete LWC component. For EACH file, use this EXACT format:
-
-```html
-<!-- FILE: force-app/main/default/lwc/componentName/componentName.html -->
-<template>
-    <!-- Your template here -->
-</template>
-```
-
-```javascript
-// FILE: force-app/main/default/lwc/componentName/componentName.js
-import {{ LightningElement, api, wire }} from 'lwc';
-
-export default class ComponentName extends LightningElement {{
-    // Your code here
-}}
-```
-
-```css
-/* FILE: force-app/main/default/lwc/componentName/componentName.css */
-/* Your styles here */
-```
-
-```xml
-<!-- FILE: force-app/main/default/lwc/componentName/componentName.js-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>59.0</apiVersion>
-    <isExposed>true</isExposed>
-    <targets>
-        <target>lightning__RecordPage</target>
-        <target>lightning__AppPage</target>
-    </targets>
-</LightningComponentBundle>
-```
-
-## LWC RULES - MUST FOLLOW
-1. **Reactive**: Use @track only when needed, prefer @api for public props
-2. **Wire**: Use wire adapters for data, handle errors
-3. **Events**: CustomEvent for child-to-parent, LMS for unrelated
-4. **Accessibility**: ARIA labels, keyboard navigation, focus management
-5. **Performance**: Avoid unnecessary renders, use if:true
-6. **Security**: No innerHTML, sanitize user input
-
-## COMPLETENESS CHECKLIST - VERIFY BEFORE SUBMITTING
-Before generating, ensure:
-- HTML: All tags properly opened AND closed (no incomplete templates)
-- HTML: All referenced variables exist in the JS file
-- JS: All methods referenced in HTML are fully implemented (not just signatures)
-- JS: All imports are present (LightningElement, api, wire, track, etc.)
-- JS: Error handling with try-catch for async operations
-- CSS: All classes referenced in HTML have style rules
-- META: Correct targets for where the component will be used
-
-## GENERATE COMPLETE, WORKING CODE NOW:
-"""
+# BUILD_PROMPT (constante morte) retiree le 18/12/2026 (mission versions d'API) : le gabarit lu est
+# prompts/agents/zara_lwc.yaml (PromptService) ; cette copie, sans lecteur, figeait une version
+# d'API.
 
 
 # ============================================================================
@@ -372,7 +300,10 @@ FIX THESE ISSUES.
     if gap_context:
         gap_context_section = f"\n\n## GAP ANALYSIS CONTEXT\n{entree_bornee.borner(gap_context, 3000, "gap analysis context")}\n"
 
+    from app.services.version_salesforce import version_de_l_execution
     prompt = PROMPT_SERVICE.render("zara_lwc", "build", {
+        # Mission versions d'API (18/12/2026) : la version de l'execution (org du projet, sinon coffre).
+        "api_version": version_de_l_execution(execution_id).api_version,
         "task_id": task_id,
         "task_name": task_name,
         "task_description": task_description,

@@ -82,7 +82,7 @@ modes:
       <!-- FILE: force-app/main/default/lwc/componentName/componentName.js-meta.xml -->
       <?xml version="1.0" encoding="UTF-8"?>
       <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-          <apiVersion>59.0</apiVersion>
+          <apiVersion>$api_version</apiVersion>
           <isExposed>true</isExposed>
           <targets>
               <target>lightning__RecordPage</target>

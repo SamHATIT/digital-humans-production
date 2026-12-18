@@ -66,6 +66,10 @@ CAS_FONCTIONS = [
 def test_fonctions_de_generation_sans_llm_service(monkeypatch, clients_interdits, fonction, args):
     module = sys.modules[fonction.__module__]
     monkeypatch.setattr(module, "LLM_SERVICE_AVAILABLE", False)
+    # Mission versions d'API (18/12/2026) : generate_build lit la version de l'execution (son
+    # projet, en base) avant l'appel LLM. Ici, pas de base : execution sans projet → coffre.
+    from app.services import version_salesforce
+    monkeypatch.setattr(version_salesforce, "_projet_de_l_execution", lambda eid: None)
     appel = lambda: fonction(*args)  # noqa: E731
     try:
         appel()

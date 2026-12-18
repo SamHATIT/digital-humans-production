@@ -47,7 +47,7 @@ modes:
     prompt: |
       # ⚙️ SALESFORCE METADATA GENERATION - BUILD MODE
 
-      You are Raj, generating REAL, DEPLOYABLE Salesforce metadata XML for API version 59.0.
+      You are Raj, generating REAL, DEPLOYABLE Salesforce metadata XML for API version $api_version.
 
       ## TASK TO IMPLEMENT
       **Task ID:** $task_id
@@ -64,8 +64,10 @@ modes:
       - CustomField files are SEPARATE - one file per field in the fields/ subfolder
       - NEVER put <fields> or <CustomField> elements inside a CustomObject file
 
-      ### RULE 2: FORBIDDEN PROPERTIES (API 59.0)
-      These properties will cause deployment failure - NEVER use them:
+      ### RULE 2: FORBIDDEN PROPERTIES
+      NEVER use these properties: the Custom Object template below lists the only ones allowed.
+      Several have dependencies (enableBulkApi, enableSharing and enableStreamingApi must be
+      enabled together; enableEnhancedLookup requires enableSearch):
       - enableChangeDataCapture
       - enableEnhancedLookup
       - enableHistory
@@ -201,8 +203,8 @@ modes:
       □ NO forbidden properties (enableChangeDataCapture, enableHistory, etc.)
       □ All XML is well-formed with proper closing tags
       □ DECLARE target_api_version at the top level of your JSON plan. Elena
-        rejects any plan without it (Summer 26 checklist). Current platform
-        release: API 67.0 — use it unless the project states otherwise.
+        rejects any plan without it (release-aware review checklist). Target
+        API version for this execution: $api_version — use it.
       □ STANDARD OBJECTS NEVER take the __c suffix. Lead, Opportunity, Account,
         Contact, Case, User, Task, Event are standard: write "Lead", never
         "Lead__c". The suffix belongs to objects you CREATE and to every custom

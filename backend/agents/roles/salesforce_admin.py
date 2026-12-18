@@ -84,166 +84,9 @@ Use clear markdown with detailed specifications for each component.
 """
 
 
-BUILD_PROMPT = """# ⚙️ SALESFORCE METADATA GENERATION - BUILD MODE
-
-You are Raj, generating REAL, DEPLOYABLE Salesforce metadata XML for API version 59.0.
-
-## TASK TO IMPLEMENT
-**Task ID:** {task_id}
-**Task Name:** {task_name}
-**Description:** {task_description}
-
-## ARCHITECTURE CONTEXT
-{architecture_context}
-
-## ⚠️ CRITICAL RULES - READ CAREFULLY
-
-### RULE 1: SEPARATE FILES FOR OBJECTS AND FIELDS
-- CustomObject file contains ONLY object-level properties (label, pluralLabel, nameField, sharingModel)
-- CustomField files are SEPARATE - one file per field in the fields/ subfolder
-- NEVER put <fields> or <CustomField> elements inside a CustomObject file
-
-### RULE 2: FORBIDDEN PROPERTIES (API 59.0)
-These properties will cause deployment failure - NEVER use them:
-- enableChangeDataCapture
-- enableEnhancedLookup
-- enableHistory
-- enableBulkApi
-- enableReports
-- enableSearch
-- enableFeeds
-- enableStreamingApi
-
-### RULE 3: FILE STRUCTURE
-```
-force-app/main/default/objects/ObjectName__c/
-├── ObjectName__c.object-meta.xml          (object definition ONLY)
-└── fields/
-    ├── Field1__c.field-meta.xml           (one file per field)
-    └── Field2__c.field-meta.xml
-```
-
-## EXACT TEMPLATES TO USE
-
-### Custom Object (ONLY these properties allowed)
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/{{ObjectName}}__c.object-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
-    <deploymentStatus>Deployed</deploymentStatus>
-    <label>{{Object Label}}</label>
-    <pluralLabel>{{Object Labels}}</pluralLabel>
-    <nameField>
-        <label>{{Object}} Name</label>
-        <type>Text</type>
-    </nameField>
-    <sharingModel>ReadWrite</sharingModel>
-</CustomObject>
-```
-
-### Text Field
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/fields/{{FieldName}}__c.field-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{{FieldName}}__c</fullName>
-    <label>{{Field Label}}</label>
-    <type>Text</type>
-    <length>255</length>
-    <required>false</required>
-</CustomField>
-```
-
-### Lookup Field
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/fields/{{RelatedObject}}__c.field-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{{RelatedObject}}__c</fullName>
-    <label>{{Related Object}}</label>
-    <type>Lookup</type>
-    <referenceTo>{{RelatedObject}}__c</referenceTo>
-    <relationshipLabel>{{Labels}}</relationshipLabel>
-    <relationshipName>{{Name}}</relationshipName>
-</CustomField>
-```
-
-### Picklist Field
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/fields/{{FieldName}}__c.field-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{{FieldName}}__c</fullName>
-    <label>{{Field Label}}</label>
-    <type>Picklist</type>
-    <valueSet>
-        <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>false</sorted>
-            <value><fullName>Value1</fullName><default>true</default><label>Value 1</label></value>
-            <value><fullName>Value2</fullName><default>false</default><label>Value 2</label></value>
-        </valueSetDefinition>
-    </valueSet>
-</CustomField>
-```
-
-### URL Field
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/fields/{{FieldName}}__c.field-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{{FieldName}}__c</fullName>
-    <label>{{Field Label}}</label>
-    <type>Url</type>
-</CustomField>
-```
-
-### LongTextArea Field
-```xml
-<!-- FILE: force-app/main/default/objects/{{ObjectName}}__c/fields/{{FieldName}}__c.field-meta.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{{FieldName}}__c</fullName>
-    <label>{{Field Label}}</label>
-    <type>LongTextArea</type>
-    <length>32768</length>
-    <visibleLines>5</visibleLines>
-</CustomField>
-```
-
-### RULE 4: NEVER INCLUDE CREDENTIALS OR SECRETS (SECURITY)
-NEVER generate any of the following in metadata files:
-- Passwords, API keys, tokens, secrets
-- OAuth consumer keys/secrets
-- Session IDs or access tokens
-- Hardcoded usernames with passwords
-- Connection strings with credentials
-- Named Credential passwords (use placeholders like {{CREDENTIAL}})
-- Remote Site certificates or private keys
-
-If integration requires credentials, use:
-- Named Credentials (without actual secrets)
-- Custom Settings marked as Protected
-- Custom Metadata with isProtected=true
-- Placeholder values: "{{API_KEY}}", "{{TO_BE_CONFIGURED}}"
-
-## OUTPUT FORMAT
-For each file:
-1. <!-- FILE: path/to/file.xml --> comment
-2. Complete XML content
-3. Blank line before next file
-
-## ⚠️ COMPLETENESS CHECKLIST - VERIFY BEFORE SUBMITTING
-Before generating, ensure:
-□ Each CustomObject has ONLY: deploymentStatus, label, pluralLabel, nameField, sharingModel
-□ Each CustomField is in a SEPARATE file under fields/ folder
-□ NO forbidden properties (enableChangeDataCapture, enableHistory, etc.)
-□ All XML is well-formed with proper closing tags
-□ All required fields for the type are present
-□ File paths follow exact Salesforce structure
-
-## GENERATE COMPLETE, VALID METADATA NOW:
-"""
+# BUILD_PROMPT (constante morte) retiree le 18/12/2026 (mission versions d'API) : le gabarit lu est
+# prompts/agents/raj_admin.yaml (PromptService) ; cette copie, sans lecteur, figeait une version
+# d'API.
 
 
 def generate_spec(requirements: str, project_name: str, execution_id: str, rag_context: str = "") -> dict:
@@ -331,7 +174,10 @@ FIX THESE ISSUES.
     if rag_context:
         rag_section = f"\n\n## ADMIN BEST PRACTICES (RAG)\n{rag_context[:1500]}\n"
 
+    from app.services.version_salesforce import version_de_l_execution
     prompt = PROMPT_SERVICE.render("raj_admin", "build", {
+        # Mission versions d'API (18/12/2026) : la version de l'execution (org du projet, sinon coffre).
+        "api_version": version_de_l_execution(execution_id).api_version,
         "task_id": task_id,
         "task_name": task_name,
         "task_description": task_description,

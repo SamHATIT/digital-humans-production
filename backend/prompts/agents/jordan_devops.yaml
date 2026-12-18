@@ -249,8 +249,8 @@ modes:
 
       ## OUTPUT
       Generate a JSON object with:
-      - "package_xml": Complete package.xml content as string
-      - "destructive_changes_xml": If components need removal, otherwise null
+      - "package_xml": Complete package.xml content as string, with <version>$api_version</version>
+      - "destructive_changes_xml": If components need removal, otherwise null (same <version>)
       - "deploy_command": The exact sf CLI command to run
       - "pre_deploy_checks": Array of validation steps
       - "post_deploy_checks": Array of verification steps

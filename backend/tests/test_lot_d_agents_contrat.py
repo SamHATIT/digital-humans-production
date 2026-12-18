@@ -129,6 +129,10 @@ def test_devops_tous_les_modes_valides_sont_dispatches():
 # cla:CRASH-05 — le cout du mode BUILD est trace
 # ---------------------------------------------------------------------------
 def test_generate_build_trace_le_cout(monkeypatch):
+    # Mission versions d'API (18/12/2026) : generate_build lit la version de l'execution (son
+    # projet, en base) ; ici, pas de base : execution sans projet → coffre.
+    from app.services import version_salesforce
+    monkeypatch.setattr(version_salesforce, "_projet_de_l_execution", lambda eid: None)
     monkeypatch.setattr(admin_mod, "LLM_SERVICE_AVAILABLE", True)
     monkeypatch.setattr(admin_mod, "LLM_LOGGER_AVAILABLE", False)
     monkeypatch.setattr(
