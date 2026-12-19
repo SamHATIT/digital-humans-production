@@ -2188,7 +2188,7 @@ class PMOrchestratorServiceV2:
 
 
     @staticmethod
-    async def _run_sfdx_async(args: List[str], timeout: int = 30) -> subprocess.CompletedProcess:
+    async def _run_sfdx_async(args: List[str], timeout: int = 30, env: Optional[Dict[str, str]] = None) -> subprocess.CompletedProcess:
         """Run a Salesforce CLI command without blocking the asyncio event loop.
 
         P3 (May 2026) — wraps the (sync, blocking) ``subprocess.run`` call in a
@@ -2207,9 +2207,11 @@ class PMOrchestratorServiceV2:
                 "_run_sfdx_async attend une liste d'arguments, pas une ligne de "
                 "commande (LOT-C : plus de shell)."
             )
+        # Mission OAuth My Domain (19/12/2026) : `env` sert à l'état des lieux d'une org B (HOME
+        # temporaire, jeton par SF_ACCESS_TOKEN au seul login) ; None = environnement du processus.
         return await asyncio.to_thread(
             subprocess.run, list(args),
-            shell=False, capture_output=True, text=True, timeout=timeout,
+            shell=False, capture_output=True, text=True, timeout=timeout, env=env,
         )
 
     async def _get_salesforce_metadata(self, execution_id: int, project: "Project" = None) -> Dict[str, Any]:
@@ -2283,47 +2285,29 @@ class PMOrchestratorServiceV2:
             "retrieved_at": datetime.now(timezone.utc).isoformat()
         }
         
-        try:
-            # LOT-E bis : depuis le retrait des identites codees en dur,
-            # `org_alias` peut valoir None. On refuse ici, avec un message
-            # explicite (capte par le `except Exception` en fin de bloc), plutot
-            # que de passer None au CLI `sf`.
-            sf_cfg.require("org_alias")
+        async def _lire(cible: str, org_result, kw: Dict[str, Any]) -> Dict[str, Any]:
+            """Lectures de l'etat des lieux sur `cible` (utilisateur `sf` du projet, ou alias
+            temporaire d'une org OAuth), apres un `sf org display` reussi. `kw` porte l'`env` du
+            CLI pour une org OAuth (vide sinon : appel inchange)."""
+            org_data = json.loads(org_result.stdout)
+            # SEC-15 (diff de la file A) : liste blanche. `sf org display
+            # --json` rend `accessToken` — et selon les versions
+            # `refreshToken`, `clientId`, `sfdxAuthUrl`. Ce dictionnaire
+            # etait copie integralement dans un livrable, donc dans un
+            # prompt, donc dans tout ce qui conserve ce prompt. Aucun de ces
+            # champs n'est utile a une analyse d'architecture.
+            from app.utils.redaction import filtrer_resultat_org_salesforce
 
-            # 1. Get org info (edition, version, features)
-            org_cmd = ["sf", "org", "display", "--target-org", sf_cfg.org_alias, "--json"]
-            org_result = await self._run_sfdx_async(org_cmd, timeout=30)
-            if org_result.returncode != 0:
-                # Mission org/version (18/12/2026) : une org connectée par OAuth ou par jeton
-                # n'est pas authentifiee dans `sf` sur le serveur. Avant, les six commandes
-                # echouaient l'une apres l'autre et l'etat des lieux rendait `success: True`
-                # avec 0 objet et 0 paquet : Marcus concevait sur une org vide. Regle 6 : on le dit.
-                motif = (org_result.stderr or org_result.stdout or "")[:200]
-                logger.error("[Metadata] ❌ org du projet %s non authentifiee dans sf : %s",
-                             getattr(project, "id", "?"), motif)
-                return {"success": False, "summary": {}, "full_metadata": {},
-                        "error": f"org_non_authentifiee_dans_sf: sf org display a echoue "
-                                 f"({org_result.returncode}) : {motif}"}
-            else:
-                org_data = json.loads(org_result.stdout)
-                # SEC-15 (diff de la file A) : liste blanche. `sf org display
-                # --json` rend `accessToken` — et selon les versions
-                # `refreshToken`, `clientId`, `sfdxAuthUrl`. Ce dictionnaire
-                # etait copie integralement dans un livrable, donc dans un
-                # prompt, donc dans tout ce qui conserve ce prompt. Aucun de ces
-                # champs n'est utile a une analyse d'architecture.
-                from app.utils.redaction import filtrer_resultat_org_salesforce
-
-                metadata["org_info"] = filtrer_resultat_org_salesforce(
-                    org_data.get("result", {})
-                )
-                logger.info(f"[Metadata] ✅ Org info retrieved: {metadata['org_info'].get('edition', 'Unknown')} edition")
-                # Mission versions d'API (18/12/2026) : cette lecture est la premiere connexion a
-                # l'org (decision de Sam). Sa version est memorisee par version_salesforce : le
-                # BUILD et le deploiement de l'execution s'en servent sans relire l'org.
-                from app.services import version_salesforce
-                version_salesforce.memoriser_version_org(
-                    project, metadata["org_info"].get("apiVersion"))
+            metadata["org_info"] = filtrer_resultat_org_salesforce(
+                org_data.get("result", {})
+            )
+            logger.info(f"[Metadata] ✅ Org info retrieved: {metadata['org_info'].get('edition', 'Unknown')} edition")
+            # Mission versions d'API (18/12/2026) : cette lecture est la premiere connexion a
+            # l'org (decision de Sam). Sa version est memorisee par version_salesforce : le
+            # BUILD et le deploiement de l'execution s'en servent sans relire l'org.
+            from app.services import version_salesforce
+            version_salesforce.memoriser_version_org(
+                project, metadata["org_info"].get("apiVersion"))
 
             # La version de l'org (memorisee ci-dessus ; sinon lue par version_salesforce, qui
             # leve une erreur nommee plutot que de deviner). Avant : la variable globale de config.
@@ -2334,43 +2318,43 @@ class PMOrchestratorServiceV2:
             types_cmd = [
                 "sf", "org", "list", "metadata-types",
                 "--api-version", metadata["api_version"],
-                "--target-org", sf_cfg.org_alias, "--json",
+                "--target-org", cible, "--json",
             ]
-            types_result = await self._run_sfdx_async(types_cmd, timeout=60)
+            types_result = await self._run_sfdx_async(types_cmd, timeout=60, **kw)
             if types_result.returncode == 0:
                 types_data = json.loads(types_result.stdout)
                 metadata["metadata_types"] = types_data.get("result", {}).get("metadataObjects", [])
                 logger.info(f"[Metadata] ✅ {len(metadata['metadata_types'])} metadata types available")
-            
+
             # 3. List all objects (standard + custom)
             objects_cmd = [
                 "sf", "sobject", "list", "--sobject-type", "all",
-                "--target-org", sf_cfg.org_alias, "--json",
+                "--target-org", cible, "--json",
             ]
-            objects_result = await self._run_sfdx_async(objects_cmd, timeout=60)
+            objects_result = await self._run_sfdx_async(objects_cmd, timeout=60, **kw)
             if objects_result.returncode == 0:
                 objects_data = json.loads(objects_result.stdout)
                 metadata["objects"] = objects_data.get("result", [])
                 custom_count = len([o for o in metadata["objects"] if o.endswith("__c")])
                 logger.info(f"[Metadata] ✅ {len(metadata['objects'])} objects ({custom_count} custom)")
-            
+
             # 4. List installed packages (ISV)
             pkg_cmd = [
                 "sf", "package", "installed", "list",
-                "--target-org", sf_cfg.org_alias, "--json",
+                "--target-org", cible, "--json",
             ]
-            pkg_result = await self._run_sfdx_async(pkg_cmd, timeout=30)
+            pkg_result = await self._run_sfdx_async(pkg_cmd, timeout=30, **kw)
             if pkg_result.returncode == 0:
                 pkg_data = json.loads(pkg_result.stdout)
                 metadata["installed_packages"] = pkg_data.get("result", [])
                 logger.info(f"[Metadata] ✅ {len(metadata['installed_packages'])} installed packages")
-            
+
             # 5. Get org limits
             limits_cmd = [
                 "sf", "limits", "api", "display",
-                "--target-org", sf_cfg.org_alias, "--json",
+                "--target-org", cible, "--json",
             ]
-            limits_result = await self._run_sfdx_async(limits_cmd, timeout=30)
+            limits_result = await self._run_sfdx_async(limits_cmd, timeout=30, **kw)
             if limits_result.returncode == 0:
                 limits_data = json.loads(limits_result.stdout)
                 # Only keep key limits
@@ -2378,7 +2362,7 @@ class PMOrchestratorServiceV2:
                 key_limits = ["DailyApiRequests", "DataStorageMB", "FileStorageMB", "DailyAsyncApexExecutions"]
                 metadata["limits"] = {l["name"]: l for l in all_limits if l.get("name") in key_limits}
                 logger.info("[Metadata] ✅ Org limits retrieved")
-            
+
             # 6. BUG-047: Describe key standard objects (Case, Contact, Account, Lead, Opportunity)
             # This gives Marcus the actual fields available, preventing redundant custom fields
             key_objects = ["Case", "Contact", "Account", "Lead", "Opportunity"]
@@ -2387,9 +2371,9 @@ class PMOrchestratorServiceV2:
                 try:
                     describe_cmd = [
                         "sf", "sobject", "describe", "--sobject", obj_name,
-                        "--target-org", sf_cfg.org_alias, "--json",
+                        "--target-org", cible, "--json",
                     ]
-                    describe_result = await self._run_sfdx_async(describe_cmd, timeout=30)
+                    describe_result = await self._run_sfdx_async(describe_cmd, timeout=30, **kw)
                     if describe_result.returncode == 0:
                         describe_data = json.loads(describe_result.stdout)
                         fields = describe_data.get("result", {}).get("fields", [])
@@ -2409,10 +2393,10 @@ class PMOrchestratorServiceV2:
                         logger.info(f"[Metadata] ✅ {obj_name}: {len(metadata['object_fields'][obj_name])} fields")
                 except Exception as e:
                     logger.warning(f"[Metadata] ⚠️ Could not describe {obj_name}: {e}")
-            
+
             # Create summary for Marcus
             summary = self._create_metadata_summary(metadata)
-            
+
             # Store full metadata in DB as a deliverable
             self._save_deliverable(
                 execution_id=execution_id,
@@ -2424,13 +2408,73 @@ class PMOrchestratorServiceV2:
                 }
             )
             logger.info("[Metadata] ✅ Full metadata stored in DB")
-            
+
             return {
                 "success": True,
                 "summary": summary,
                 "full_metadata": metadata
             }
-            
+
+        try:
+            from app.services import version_salesforce
+
+            # Org A : l'utilisateur du projet est authentifie dans `sf` (inchange).
+            cible = sf_cfg.org_alias
+            org_result = None
+            if cible:
+                org_cmd = ["sf", "org", "display", "--target-org", cible, "--json"]
+                org_result = await self._run_sfdx_async(org_cmd, timeout=30)
+                if org_result.returncode == 0:
+                    return await _lire(cible, org_result, {})
+
+            # Mission OAuth My Domain (19/12/2026, 14 h 01) : une org connectee par OAuth (B)
+            # recoit un acces `sf` temporaire le temps de l'etat des lieux ; une org connectee par
+            # le jeton du wizard (C) est refusee nommement ; sans identifiant, comme avant.
+            nature, identifiant = await asyncio.to_thread(
+                version_salesforce.nature_de_l_identifiant, project)
+            if nature == "connected_app":
+                from app.services.etat_des_lieux_oauth import (
+                    EtatDesLieuxOAuthRefuse, session_sf_oauth,
+                )
+                try:
+                    async with session_sf_oauth(project, execution_id, identifiant,
+                                                self._run_sfdx_async) as (alias, env):
+                        org_cmd = ["sf", "org", "display", "--target-org", alias, "--json"]
+                        org_result = await self._run_sfdx_async(org_cmd, timeout=30, env=env)
+                        if org_result.returncode != 0:
+                            raise EtatDesLieuxOAuthRefuse(
+                                "org_oauth_org_display_refuse",
+                                f"sf org display sur l'alias temporaire a echoue "
+                                f"({org_result.returncode}) : {(org_result.stderr or '')[:200]}")
+                        return await _lire(alias, org_result, {"env": env})
+                except EtatDesLieuxOAuthRefuse as e:
+                    logger.error("[Metadata] ❌ org OAuth du projet %s : %s",
+                                 getattr(project, "id", "?"), e)
+                    return {"success": False, "summary": {}, "full_metadata": {}, "error": str(e)}
+            if nature == "jeton_d_acces":
+                logger.error("[Metadata] ❌ org du projet %s connectee par jeton d'acces (wizard) : "
+                             "pas d'etat des lieux possible", getattr(project, "id", "?"))
+                return {"success": False, "summary": {}, "full_metadata": {},
+                        "error": "org_connectee_par_jeton: l'org a ete connectee par un jeton "
+                                 "d'acces, qui expire sans pouvoir etre renouvele — reconnectez "
+                                 "votre org par OAuth (Parametres du projet → Salesforce → OAuth)"}
+
+            # LOT-E bis : depuis le retrait des identites codees en dur,
+            # `org_alias` peut valoir None. On refuse ici, avec un message
+            # explicite (capte par le `except Exception` en fin de bloc), plutot
+            # que de passer None au CLI `sf`.
+            sf_cfg.require("org_alias")
+            # Mission org/version (18/12/2026) : une org non authentifiee dans `sf` et sans
+            # identifiant OAuth. Avant, les six commandes echouaient l'une apres l'autre et
+            # l'etat des lieux rendait `success: True` avec 0 objet et 0 paquet : Marcus
+            # concevait sur une org vide. Regle 6 : on le dit.
+            motif = (org_result.stderr or org_result.stdout or "")[:200]
+            logger.error("[Metadata] ❌ org du projet %s non authentifiee dans sf : %s",
+                         getattr(project, "id", "?"), motif)
+            return {"success": False, "summary": {}, "full_metadata": {},
+                    "error": f"org_non_authentifiee_dans_sf: sf org display a echoue "
+                             f"({org_result.returncode}) : {motif}"}
+
         except subprocess.TimeoutExpired:
             logger.error("[Metadata] ❌ Timeout retrieving metadata")
             return {"success": False, "summary": {}, "full_metadata": {}, "error": "Timeout"}
