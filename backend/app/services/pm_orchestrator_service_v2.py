@@ -231,6 +231,13 @@ def resume_point_depuis_checkpoint(last_completed_phase: Optional[str]) -> Optio
     return CHECKPOINT_TO_RESUME_POINT.get(last_completed_phase)
 
 
+
+def org_presente(project) -> bool:
+    """Une org est présente pour l'état des lieux : connectée (OAuth ou CLI) ou utilisateur saisi
+    (règle de l'exécution 167). Le type déclaré par l'utilisateur n'entre pas en compte."""
+    return bool(project and (getattr(project, "sf_connected", False) or getattr(project, "sf_username", None)))
+
+
 class CheckpointInconnu(ValueError):
     """Mission F5 — CAL-03 : `last_completed_phase` ne figure pas dans `CHECKPOINT_TO_RESUME_POINT`.
 
@@ -1436,7 +1443,8 @@ class PMOrchestratorServiceV2:
             # Le fait qui compte n'est donc pas la case cochee, mais la
             # PRESENCE D'UNE ORG. Sans org renseignee, il n'y a rien a
             # analyser — c'est la definition meme d'un projet vierge.
-            org_renseignee = bool(project and getattr(project, "sf_username", None))
+            # 19/12/2026 : une org connectée par OAuth peut n'avoir aucun utilisateur saisi.
+            org_renseignee = org_presente(project)
             type_declare = project and project.project_type == "greenfield"
 
             is_greenfield = not org_renseignee
@@ -2230,7 +2238,11 @@ class PMOrchestratorServiceV2:
             if execution:
                 project = self.db.query(Project).filter(Project.id == execution.project_id).first()
         if project:
-            if getattr(project, 'project_type', '') == 'greenfield' or not getattr(project, 'sf_connected', False):
+            # 19/12/2026 (exécution 201) : le type déclaré n'est plus un motif de refus. La phase 3.0
+            # suit l'org quand elle contredit la case cochée (règle posée après l'exécution 167) ;
+            # ce test-ci refusait encore un projet « greenfield » à l'org connectée, et Marcus
+            # faisait l'état des lieux sur un état vide. Seule l'absence de connexion refuse.
+            if not getattr(project, 'sf_connected', False):
                 logger.info(f"[Metadata] Skipping SF metadata: project_type={getattr(project, 'project_type', 'unknown')}, sf_connected={getattr(project, 'sf_connected', False)}")
                 return {"success": False, "error": "greenfield_or_not_connected", "full_metadata": {}, "summary": {}}
 
