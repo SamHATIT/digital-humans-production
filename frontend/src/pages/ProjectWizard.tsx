@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
-import { auth, projects, executions } from '../services/api';
+import api, { auth, projects, executions } from '../services/api';
 import StudioInput from '../components/studio/StudioInput';
 import StudioTextarea from '../components/studio/StudioTextarea';
 import StudioSelect from '../components/studio/StudioSelect';
@@ -23,6 +23,18 @@ import {
   buildProjectPayload,
   type SalesforceEdition,
 } from '../lib/wizardPayload';
+import { CONSIGNE_APPLICATION_OAUTH, LIBELLE_URL_MY_DOMAIN } from '../lib/connexionSalesforce';
+import {
+  SAISIE_ORG_VIDE,
+  TEXTES_ORG,
+  brouillonWizard,
+  erreurSaisieOrg,
+  ligneRecapOrg,
+  preparerProjetEtOrg,
+  type ChoixOrg,
+  type DependancesOrg,
+  type SaisieOrg,
+} from '../lib/orgCreation';
 
 interface WizardData {
   // Act I — The opening
@@ -96,6 +108,18 @@ export default function ProjectWizard() {
   const [opusConsent, setOpusConsent] = useState<
     { projectId: number; estimation: OpusEstimate; stale: boolean } | null
   >(null);
+  // Mission parcours org (19/12/2026), §5 : étape « Org Salesforce (facultatif) ». La clé et le
+  // secret ne vivent qu'ici, dans l'état de la page : jamais dans `data` (donc jamais dans le
+  // brouillon localStorage), jamais dans un journal.
+  const [choixOrg, setChoixOrg] = useState<ChoixOrg>(null);
+  const [saisieOrg, setSaisieOrgBrut] = useState<SaisieOrg>(SAISIE_ORG_VIDE);
+  const [projetCree, setProjetCree] = useState<number | null>(null);
+  const [orgEnregistree, setOrgEnregistree] = useState(false);
+  const [orgTestee, setOrgTestee] = useState(false);
+  const [testOrg, setTestOrg] = useState<{ enCours: boolean; ok?: boolean; message?: string }>({ enCours: false });
+  // Toute modification invalide un test réussi : « Org connectée » ne vaut que pour ce qui a été testé.
+  const setSaisieOrg = (s: SaisieOrg) => { setSaisieOrgBrut(s); setOrgTestee(false); setTestOrg({ enCours: false }); };
+  const choisirOrg = (c: ChoixOrg) => { setChoixOrg(c); setOrgTestee(false); setTestOrg({ enCours: false }); };
 
   // ONBOARDING-003 — industry hint coming from the marketing CTA chain.
   // Whitelisted against INDUSTRY_OPTIONS so a malicious value can't slip
@@ -195,7 +219,8 @@ export default function ProjectWizard() {
   useEffect(() => {
     if (userKey === 'anon') return;
     try {
-      window.localStorage.setItem(DRAFT_KEY(userKey), JSON.stringify(data));
+      // §5 : liste fermée des champs du formulaire — ni clé ni secret de l'org.
+      window.localStorage.setItem(DRAFT_KEY(userKey), brouillonWizard({ ...data }));
     } catch {
       /* quota or disabled storage */
     }
@@ -225,7 +250,8 @@ export default function ProjectWizard() {
           'Décrivez au moins un résultat attendu.',
         );
     }
-    if (index === 4) {
+    if (index === 4) return erreurSaisieOrg(choixOrg, saisieOrg, lang);
+    if (index === 5) {
       if (!data.agreed_terms)
         return t(
           'Agreement to the terms is required to raise the curtain.',
@@ -248,7 +274,7 @@ export default function ProjectWizard() {
       return next;
     });
     setDirection(1);
-    setActIndex((i) => Math.min(4, i + 1));
+    setActIndex((i) => Math.min(5, i + 1));
   };
 
   const goBack = () => {
@@ -266,8 +292,39 @@ export default function ProjectWizard() {
     }
   };
 
+  // §5 : appels réels de l'étape org (routes existantes du projet).
+  const depsOrg: DependancesOrg = {
+    // PROD-11 : le corps est construit par `lib/wizardPayload`, qui ne
+    // deduit plus le produit de l'edition et n'envoie plus de champs que le
+    // schema ignore (`industry`, `selected_agents`) — le secteur et
+    // l'edition sont portes par le texte des exigences, qui est lu.
+    creerProjet: async () => {
+      const result = await projects.create(buildProjectPayload(data));
+      const id: number | undefined = result?.id ?? result?.project_id;
+      if (!id) throw new Error(t('The project was not created. Please try again.', "Le projet n'a pas été créé. Réessayez."));
+      return id;
+    },
+    enregistrer: (pid, corps) => api.put(`/api/projects/${pid}/settings`, corps),
+    tester: (pid) => api.post(`/api/projects/${pid}/test-salesforce`, { auth_method: 'oauth' }),
+    effacer: (pid) => api.put(`/api/projects/${pid}/settings`, { sf_oauth_effacer: true }),
+  };
+
+  const appliquerResultatOrg = (r: { projetId: number | null; orgEnregistree: boolean; testee: boolean }) => {
+    if (r.projetId !== null) setProjetCree(r.projetId);
+    setOrgEnregistree(r.orgEnregistree);
+    setOrgTestee(r.testee);
+  };
+
+  // « Tester la connexion » dans l'étape : crée le projet si besoin, enregistre, teste ; ne lance rien.
+  const testerOrg = async () => {
+    setTestOrg({ enCours: true });
+    const r = await preparerProjetEtOrg(depsOrg, { projetId: projetCree, choix: 'avec', saisie: saisieOrg, orgEnregistree }, lang);
+    appliquerResultatOrg(r);
+    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? TEXTES_ORG.succesTest[lang] : r.message });
+  };
+
   const handleSubmit = async () => {
-    const err = validateAct(4);
+    const err = validateAct(5);
     if (err) {
       setError(err);
       return;
@@ -275,26 +332,29 @@ export default function ProjectWizard() {
     setSubmitting(true);
     setError(null);
     try {
-      // PROD-11 : le corps est construit par `lib/wizardPayload`, qui ne
-      // deduit plus le produit de l'edition et n'envoie plus de champs que le
-      // schema ignore (`industry`, `selected_agents`) — le secteur et
-      // l'edition sont portes par le texte des exigences, qui est lu.
-      const result = await projects.create(buildProjectPayload(data));
+      // Projet déjà créé par un test de connexion ou un lancement refusé : il est mis à jour
+      // avec le formulaire courant, jamais recréé.
+      if (projetCree !== null) await projects.update(projetCree, buildProjectPayload(data));
+      // §5 : projet créé, org enregistrée et testée AVANT tout lancement. Échec → pas de SDS.
+      const org = await preparerProjetEtOrg(depsOrg, { projetId: projetCree, choix: choixOrg, saisie: saisieOrg, orgEnregistree }, lang);
+      appliquerResultatOrg(org);
+      if (!org.ok || org.projetId === null) {
+        if (org.projetId !== null) {
+          // Retour à l'étape de l'org pour corriger, ou choisir « Continuer sans org » ; le
+          // message s'affiche sous le bouton de test (une seule fois).
+          setTestOrg({ enCours: false, ok: false, message: org.message });
+          setDirection(-1);
+          setActIndex(4);
+        } else {
+          setError(org.message ?? t('The project was not created. Please try again.', "Le projet n'a pas été créé. Réessayez."));
+        }
+        return;
+      }
+      const newId = org.projetId;
       try {
         window.localStorage.removeItem(DRAFT_KEY(userKey));
       } catch {
         /* ignore */
-      }
-
-      const newId: number | undefined = result?.id ?? result?.project_id;
-      if (!newId) {
-        setError(
-          t(
-            'The project was not created. Please try again.',
-            "Le projet n'a pas été créé. Réessayez.",
-          ),
-        );
-        return;
       }
 
       // PROD-11 : un echec de demarrage etait absorbe par une navigation vers
@@ -371,7 +431,8 @@ export default function ProjectWizard() {
       { id: 'act-2', label: 'Act II', subtitle: t('The brief', 'Le brief') },
       { id: 'act-3', label: 'Act III', subtitle: t('The ensemble', "L'ensemble") },
       { id: 'act-4', label: 'Act IV', subtitle: t('The schedule', 'Le calendrier') },
-      { id: 'act-5', label: 'Act V', subtitle: t('Curtain up', 'Lever de rideau') },
+      { id: 'act-5', label: 'Act V', subtitle: t('Salesforce org', 'Org Salesforce') },
+      { id: 'act-6', label: 'Act VI', subtitle: t('Curtain up', 'Lever de rideau') },
     ],
     [t],
   );
@@ -399,8 +460,8 @@ export default function ProjectWizard() {
             </p>
             <p className="mt-2 font-mono text-[12px] leading-relaxed text-bone-3 max-w-2xl">
               {t(
-                `We've pre-filled the industry — adjust anything you need below, then walk through the five acts at your pace.`,
-                `Le secteur est pré-sélectionné — ajustez ce que vous voulez ci-dessous, puis avancez à votre rythme dans les cinq actes.`,
+                `We've pre-filled the industry — adjust anything you need below, then walk through the six acts at your pace.`,
+                `Le secteur est pré-sélectionné — ajustez ce que vous voulez ci-dessous, puis avancez à votre rythme dans les six actes.`,
               )}
             </p>
           </div>
@@ -452,7 +513,14 @@ export default function ProjectWizard() {
               {actIndex === 1 && <ActTwo data={data} update={update} />}
               {actIndex === 2 && <ActThree />}
               {actIndex === 3 && <ActFour tier={tier} />}
-              {actIndex === 4 && <ActFive data={data} update={update} acts={acts} />}
+              {actIndex === 4 && (
+                <ActOrg lang={lang} choix={choixOrg} onChoix={choisirOrg} saisie={saisieOrg}
+                  onSaisie={setSaisieOrg} test={testOrg} onTester={() => void testerOrg()} />
+              )}
+              {actIndex === 5 && (
+                <ActFive data={data} update={update} acts={acts}
+                  ligneOrg={ligneRecapOrg(choixOrg, saisieOrg, orgTestee, lang)} />
+              )}
             </motion.div>
           </AnimatePresence>
 
@@ -474,7 +542,7 @@ export default function ProjectWizard() {
               </p>
             )}
 
-            {actIndex < 4 ? (
+            {actIndex < 5 ? (
               <button
                 type="button"
                 onClick={goNext}
@@ -763,7 +831,8 @@ function ActFive({
   data,
   update,
   acts,
-}: ActProps & { acts: { id: string; label: string; subtitle: string }[] }) {
+  ligneOrg,
+}: ActProps & { acts: { id: string; label: string; subtitle: string }[]; ligneOrg: string }) {
   const { t } = useLang();
 
   const summary: { label: string; value: string }[] = [
@@ -777,6 +846,7 @@ function ActFive({
       label: t('Salesforce product', 'Produit Salesforce'),
       value: PRODUITS[data.salesforce_product] ?? '—',
     },
+    { label: t('Salesforce org', 'Org Salesforce'), value: ligneOrg },
     {
       label: t('Brief excerpt', 'Extrait du brief'),
       value:
@@ -789,7 +859,7 @@ function ActFive({
   return (
     <>
       <WizardActHeader
-        eyebrow={t('Act V · Curtain up', 'Acte V · Lever de rideau')}
+        eyebrow={t('Act VI · Curtain up', 'Acte VI · Lever de rideau')}
         title={t(
           'One last look before the lights go up.',
           "Un dernier regard avant l'éclairage.",
@@ -839,6 +909,91 @@ function ActFive({
             )}
           </span>
         </label>
+      </div>
+    </>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────
+// Act V — Org Salesforce (facultatif) — mission du 19/12/2026, §5
+// ─────────────────────────────────────────────────────────────────────
+function ActOrg({
+  lang,
+  choix,
+  onChoix,
+  saisie,
+  onSaisie,
+  test,
+  onTester,
+}: {
+  lang: 'en' | 'fr';
+  choix: ChoixOrg;
+  onChoix: (c: ChoixOrg) => void;
+  saisie: SaisieOrg;
+  onSaisie: (s: SaisieOrg) => void;
+  test: { enCours: boolean; ok?: boolean; message?: string };
+  onTester: () => void;
+}) {
+  const { t } = useLang();
+  const champ = 'w-full bg-ink-3 border border-bone/10 px-4 py-3 font-sans text-[14px] text-bone placeholder:text-bone-4 focus:border-brass focus:outline-none';
+  const bouton = (actif: boolean) => `flex-1 px-4 py-3 border font-mono text-[11px] tracking-cta uppercase transition-colors ${
+    actif ? 'border-brass bg-brass/15 text-brass' : 'border-bone/15 text-bone-3 hover:text-bone'}`;
+  const incomplet = erreurSaisieOrg('avec', saisie, lang) !== null;
+  return (
+    <>
+      <WizardActHeader
+        eyebrow={t('Act V · Salesforce org', 'Acte V · Org Salesforce')}
+        title={TEXTES_ORG.titre[lang]}
+        lede={TEXTES_ORG.lede[lang]}
+      />
+      <div className="space-y-6 max-w-2xl" data-testid="etape-org">
+        <div className="flex gap-3" role="radiogroup" aria-label={TEXTES_ORG.titre[lang]}>
+          <button type="button" role="radio" aria-checked={choix === 'avec'} className={bouton(choix === 'avec')}
+            onClick={() => onChoix('avec')}>{TEXTES_ORG.avec[lang]}</button>
+          <button type="button" role="radio" aria-checked={choix === 'sans'} className={bouton(choix === 'sans')}
+            onClick={() => onChoix('sans')} data-testid="sans-org">{TEXTES_ORG.sans[lang]}</button>
+        </div>
+
+        {choix === 'avec' && (
+          <div className="space-y-4">
+            <div className="border border-warning/40 bg-warning/10 px-4 py-3">
+              <p className="font-mono text-[10px] tracking-eyebrow uppercase text-warning mb-1.5">
+                {t('OAuth application required', 'Application OAuth requise')}
+              </p>
+              <p className="font-mono text-[11px] leading-relaxed text-bone-3">{CONSIGNE_APPLICATION_OAUTH}</p>
+            </div>
+            <label className="block">
+              <span className="block font-mono text-[11px] text-bone-3 mb-1.5">{LIBELLE_URL_MY_DOMAIN} *</span>
+              <input type="url" data-testid="org-url" value={saisie.url} autoComplete="off"
+                onChange={(e) => onSaisie({ ...saisie, url: e.target.value })}
+                placeholder="https://votre-domaine.my.salesforce.com" className={champ} />
+            </label>
+            <label className="block">
+              <span className="block font-mono text-[11px] text-bone-3 mb-1.5">Consumer Key (Client ID) *</span>
+              <input type="text" data-testid="org-cle" value={saisie.cle} autoComplete="off" spellCheck={false}
+                onChange={(e) => onSaisie({ ...saisie, cle: e.target.value })} placeholder="3MVG9d8..." className={champ} />
+            </label>
+            <label className="block">
+              <span className="block font-mono text-[11px] text-bone-3 mb-1.5">Consumer Secret (Client Secret) *</span>
+              <input type="password" data-testid="org-secret" value={saisie.secret} autoComplete="new-password"
+                onChange={(e) => onSaisie({ ...saisie, secret: e.target.value })} className={champ} />
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="button" data-testid="tester-org" onClick={onTester} disabled={test.enCours || incomplet}
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-brass text-brass font-mono text-[11px] tracking-cta uppercase hover:bg-brass/10 disabled:opacity-40 disabled:cursor-not-allowed">
+                {test.enCours && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {TEXTES_ORG.tester[lang]}
+              </button>
+              <p className="font-mono text-[10px] text-bone-4 flex-1 min-w-[220px]">{TEXTES_ORG.noteTest[lang]}</p>
+            </div>
+            {test.message && (
+              <p data-testid="resultat-test-org" role={test.ok ? 'status' : 'alert'}
+                className={`font-mono text-[11px] leading-relaxed ${test.ok ? 'text-sage' : 'text-error'}`}>
+                {test.message}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </>
   );

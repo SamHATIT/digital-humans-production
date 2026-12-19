@@ -18,18 +18,23 @@ import ChatSidebar from '../../src/components/ChatSidebar';
 import AiDisclosureBanner from '../../src/components/AiDisclosureBanner';
 import ReadableValue from '../../src/components/deliverables/ReadableValue';
 import ZoneSaisie from '../../src/studio/ZoneSaisie';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import ProjectWizard from '../../src/pages/ProjectWizard';
 import { StudioContext, type ContexteStudio } from '../../src/studio/commun';
 import '../../src/index.css';
 
-// Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
-// ouverte sur une execution qui n'a encore rien produit.
-window.fetch = (async () =>
-  new Response(JSON.stringify({ agents: [], messages: [] }), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  })) as typeof fetch;
-
 const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio';
+
+// Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
+// ouverte sur une execution qui n'a encore rien produit. Vue `wizard` exceptée :
+// ses requêtes sont interceptées par Playwright (`page.route`), qui les compte.
+if (quelle !== 'wizard') {
+  window.fetch = (async () =>
+    new Response(JSON.stringify({ agents: [], messages: [] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })) as typeof fetch;
+}
 
 // Vue `detail` (16/12/2026) : une décision d'architecture dans la largeur du panneau Détail
 // (340 px, padding 20 px), avec des identifiants pointés sans espace comme ceux de l'AD-03 du
@@ -67,6 +72,11 @@ function Saisie({ compacte }: { compacte: boolean }) {
   );
 }
 
+// Vue `wizard` (19/12/2026, §5) : le vrai ProjectWizard ; une navigation sortante affiche sa cible.
+function Arrivee() {
+  return <p data-testid="arrivee">{useLocation().pathname}</p>;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
@@ -77,6 +87,14 @@ createRoot(document.getElementById('root')!).render(
       {quelle === 'banner' && <AiDisclosureBanner />}
       {quelle === 'saisie' && <Saisie compacte={false} />}
       {quelle === 'atelier' && <Saisie compacte />}
+      {quelle === 'wizard' && (
+        <MemoryRouter initialEntries={['/wizard']}>
+          <Routes>
+            <Route path="/wizard" element={<ProjectWizard />} />
+            <Route path="*" element={<Arrivee />} />
+          </Routes>
+        </MemoryRouter>
+      )}
       {quelle === 'detail' && (
         <aside data-testid="panneau-detail" className="w-[340px] p-5 flex flex-col gap-3.5 overflow-y-auto">
           <div className="text-[13px]"><ReadableValue value={DECISION_LONGUE} /></div>

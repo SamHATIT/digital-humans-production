@@ -132,3 +132,31 @@ def test_test_connection_avec_champ_secret_vide_utilise_le_secret_enregistre(
     assert appels[0] == ("POST", f"{DEVELOP}/services/oauth2/token",
                          {"grant_type": "client_credentials", "client_id": CLE, "client_secret": SECRET})
     assert SECRET not in t.text
+
+
+# ── §5. « Continuer sans org » après un test échoué : les identifiants enregistrés s'effacent ──
+
+def test_effacer_l_org_oauth_retire_identifiants_et_url(client, db_session, projet):
+    """Sans cela, un projet « sans org » garderait la clé et le secret d'un essai raté, et
+    l'état des lieux tenterait l'org B avec eux (rapport OAuth My Domain, §2)."""
+    from app.models.project_credential import ProjectCredential
+    client.put(URL.format(pid=projet.id), json={
+        "sf_instance_url": DEVELOP, "sf_consumer_key": CLE, "sf_consumer_secret": SECRET})
+    r = client.put(URL.format(pid=projet.id), json={"sf_oauth_effacer": True})
+    assert r.status_code == 200, r.text
+    db_session.expire_all()
+    restants = db_session.query(ProjectCredential).filter(
+        ProjectCredential.project_id == projet.id,
+        ProjectCredential.credential_type == CredentialType.SALESFORCE_TOKEN).count()
+    assert restants == 0
+    corps = client.get(URL.format(pid=projet.id)).json()
+    assert corps["sf_instance_url"] == "" and corps["sf_auth_method"] is None
+    assert corps["sf_connected"] is False
+
+
+def test_controle_sans_le_drapeau_rien_n_est_efface(client, db_session, projet):
+    client.put(URL.format(pid=projet.id), json={
+        "sf_instance_url": DEVELOP, "sf_consumer_key": CLE, "sf_consumer_secret": SECRET})
+    client.put(URL.format(pid=projet.id), json={"sf_consumer_key": CLE, "sf_consumer_secret": ""})
+    corps = client.get(URL.format(pid=projet.id)).json()
+    assert corps["sf_consumer_secret_saved"] is True and corps["sf_instance_url"] == DEVELOP

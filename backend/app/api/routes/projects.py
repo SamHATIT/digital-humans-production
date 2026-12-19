@@ -326,6 +326,21 @@ def update_project_settings(
     if project.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
     
+    # Mission parcours org (19/12/2026), §5 : « Continuer sans org » après un test échoué à la
+    # création du projet. Sans effacement, le projet « sans org » garderait la clé et le secret
+    # de l'essai raté, et l'état des lieux tenterait l'org avec eux. Rien d'autre n'est lu.
+    if settings.get("sf_oauth_effacer") is True:
+        db.query(ProjectCredential).filter(
+            ProjectCredential.project_id == project_id,
+            ProjectCredential.credential_type == CredentialType.SALESFORCE_TOKEN,
+        ).delete(synchronize_session=False)
+        project.sf_instance_url = None
+        project.sf_connected = False
+        project.sf_connection_date = None
+        db.commit()
+        db.refresh(project)
+        return {"success": True, "message": "Salesforce OAuth credentials removed"}
+
     # Update basic Salesforce settings
     if "sf_instance_url" in settings:
         project.sf_instance_url = settings["sf_instance_url"]
