@@ -7,6 +7,7 @@ import { useLang } from '../contexts/LangContext';
 import WizardActHeader from '../components/studio/WizardActHeader';
 import { ACCENT_BORDER, ACCENT_TEXT, type AccentToken } from '../lib/agents';
 import OpusConsentDialog from '../components/OpusConsentDialog';
+import { TEXTES_LANCEMENT } from '../lib/textesLancement';
 import {
   readOpusConsentRequest,
   type OpusDecision,
@@ -76,8 +77,8 @@ function PhaseCard({
         {t(lede.en, lede.fr)}
       </p>
 
-      <div className="mt-6 flex items-center justify-between border-t border-bone/10 pt-4">
-        <span className="font-mono text-[10px] tracking-eyebrow uppercase text-bone-4">
+      <div className="mt-6 flex items-start justify-between gap-4 border-t border-bone/10 pt-4">
+        <span className="font-mono text-[11px] leading-relaxed text-bone-3">
           {t(estimate.en, estimate.fr)}
         </span>
         <span
@@ -261,10 +262,7 @@ export default function ExecutionPage() {
               en: 'Sophie, Olivia, Emma and Marcus rehearse the brief, draw the architecture and write the SDS document.',
               fr: 'Sophie, Olivia, Emma et Marcus relisent le brief, dessinent l’architecture et rédigent le SDS.',
             }}
-            estimate={{
-              en: '≈ $0.11 · 3 to 5 minutes',
-              fr: '≈ 0,11 $ · 3 à 5 minutes',
-            }}
+            estimate={TEXTES_LANCEMENT.sds}
             ctaLabel={{ en: 'Begin SDS', fr: 'Lancer le SDS' }}
             onCta={handleBegin}
             loading={isStarting}
@@ -282,10 +280,7 @@ export default function ExecutionPage() {
               en: 'Diego, Zara and Raj turn the SDS into Apex, LWC and admin configuration ready for deployment.',
               fr: 'Diego, Zara et Raj transforment le SDS en Apex, LWC et configuration prêts au déploiement.',
             }}
-            estimate={{
-              en: '≈ $0.40 · 6 to 12 minutes',
-              fr: '≈ 0,40 $ · 6 à 12 minutes',
-            }}
+            estimate={TEXTES_LANCEMENT.build}
             hint={{
               en: 'BUILD opens after the SDS has been approved.',
               fr: 'Le BUILD s’ouvre après validation du SDS.',
