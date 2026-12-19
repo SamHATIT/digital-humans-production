@@ -5,6 +5,27 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-19 — Connexion OAuth sur My Domain ; état des lieux d'une org connectée par OAuth
+
+Branche `correctifs/oauth-mydomain-asis-20261219` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_OAUTH_MYDOMAIN_ASIS.md` ; rapport : `docs/missions/RAPPORT_OAUTH_MYDOMAIN_ASIS.md`. Aucune migration.
+
+- **Jeton OAuth au My Domain** : le Client Credentials Flow demande son jeton à `https://<My Domain>/services/oauth2/token`
+  (connexion de la modale, lecture de version, état des lieux), plus à login/test.salesforce.com. URL Lightning ou
+  ancienne instance → erreur nommée (`UrlMyDomainRequise`, avec l'URL probable pour Lightning) ; hors Salesforce →
+  refusée par `url_guard.valider_url_salesforce` (SEC-09, désormais aussi sur la route OAuth). Refus du jeton expliqué
+  en français (Client Credentials Flow / Run As, domaine, clé ou secret), sans secret. `3fe25dd`
+- **État des lieux d'une org OAuth** : jeton frais, `sf org login access-token` (jeton par `SF_ACCESS_TOKEN`), lectures
+  sur l'alias `dh-asis-<projet>-<exécution>`, `sf org logout` garanti (`finally`, erreur ou annulation), CLI dans un
+  `HOME` temporaire supprimé à la fin (trousseau `sf` du serveur intact). Org CLI inchangée ; org à jeton du wizard :
+  « reconnectez votre org par OAuth ». `553ceab`
+- **Modale Paramètres** : « URL My Domain de votre org (Setup → My Domain) », obligatoire en OAuth ; consigne External
+  Client App / Client Credentials Flow / Run As. `5b332a1`
+- BUILD et déploiement d'une org OAuth : analysés (tout passe par `sf` sur `sf_username`), mécanisme proposé, non codé.
+- Suite complète : référence `7f5e4ec` `2 failed, 2542 passed` (les 2 `vauclerc_b` connus) → `5b332a1` `2 failed, 2575 passed`
+  (les mêmes ; +33 tests).
+  Aucun appel Anthropic, Stripe, Salesforce ni Spark.
+
 ## 2026-12-18 (soir) — Version d'une org connectée par OAuth/jeton ; PLATFORM STATE pour Sophie, Olivia, Marcus, Emma
 
 Branche `correctifs/org-version-portees-20261218` (non poussée, non fusionnée). Fiche :
