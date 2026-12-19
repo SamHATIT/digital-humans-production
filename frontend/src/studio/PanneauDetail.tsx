@@ -5,7 +5,7 @@
  */
 import { X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
-import ReadableValue from '../components/deliverables/ReadableValue';
+import ReadableValue, { ReadableCompact } from '../components/deliverables/ReadableValue';
 import { asObjects, isObject, pickText, type JsonObject } from '../components/deliverables/json';
 import { useLivrable } from './donnees';
 import { libelleLivrable } from './logique/activite';
@@ -99,7 +99,9 @@ export default function PanneauDetail({ detail, ids, onFermer }: { detail: Detai
           <X className="w-4 h-4" />
         </button>
       </div>
-      <Corps d={detail} ids={ids} />
+      <ReadableCompact.Provider value={true}>
+        <Corps d={detail} ids={ids} />
+      </ReadableCompact.Provider>
     </aside>
   );
 }

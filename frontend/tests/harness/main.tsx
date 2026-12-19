@@ -16,7 +16,7 @@ import { LangProvider } from '../../src/contexts/LangContext';
 import ChatSidebarStudio from '../../src/components/studio/ChatSidebarStudio';
 import ChatSidebar from '../../src/components/ChatSidebar';
 import AiDisclosureBanner from '../../src/components/AiDisclosureBanner';
-import ReadableValue from '../../src/components/deliverables/ReadableValue';
+import ReadableValue, { ReadableCompact } from '../../src/components/deliverables/ReadableValue';
 import '../../src/index.css';
 
 // Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
@@ -45,6 +45,22 @@ const DECISION_LONGUE = {
   },
 };
 
+// Vue `detail_ecarts` (19/12/2026) : une liste d'écarts (tableau d'objets à 5 colonnes, comme le
+// GAP-001 du run 201) dans la largeur du panneau Détail. Contrôle : aucun élément du panneau ne
+// déborde horizontalement (ni le panneau, ni un défilement interne du tableau).
+const ECARTS = {
+  artifact_id: 'GAP-001',
+  title: 'Analyse des écarts – My Logifleet (Agentforce Service)',
+  gaps: [1, 2, 3, 4].map((n) => ({
+    id: `GAP-001-0${n}`,
+    category: n > 2 ? 'DATA_MODEL' : 'OTHER',
+    uc_refs: ['UC-027-01', 'UC-003-02', 'UC-004-01'].slice(0, n % 3 + 1),
+    current_state: 'Aucun. Projet greenfield : il n’existe aucun objet Salesforce correspondant dans l’org.',
+    target_state: 'Objet personnalisé Vehicule__c avec immatriculation, kilométrage et état, relié au contrat.',
+    effort: 'M',
+  })),
+};
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
@@ -53,6 +69,13 @@ createRoot(document.getElementById('root')!).render(
       )}
       {quelle === 'legacy' && <ChatSidebar executionId={1} isOpen onClose={() => {}} />}
       {quelle === 'banner' && <AiDisclosureBanner />}
+      {quelle === 'detail_ecarts' && (
+        <aside data-testid="panneau-detail" className="w-[340px] p-5 flex flex-col gap-3.5 overflow-y-auto">
+          <ReadableCompact.Provider value={true}>
+            <div className="text-[13px]"><ReadableValue value={ECARTS} /></div>
+          </ReadableCompact.Provider>
+        </aside>
+      )}
       {quelle === 'detail' && (
         <aside data-testid="panneau-detail" className="w-[340px] p-5 flex flex-col gap-3.5 overflow-y-auto">
           <div className="text-[13px]"><ReadableValue value={DECISION_LONGUE} /></div>

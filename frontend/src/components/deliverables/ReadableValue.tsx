@@ -4,12 +4,16 @@
  * brut. Sert aux sections que les rendus dédiés ne connaissent pas, et aux
  * champs inattendus d'une forme connue.
  */
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { asText, humanize, isObject, type Json, type JsonObject } from './json';
 
 type T = <V>(en: V, fr: V) => V;
+
+/** Rendu étroit (panneau Détail, 340 px) : une liste d'objets devient des fiches empilées au lieu
+ *  d'un tableau à colonnes, illisible à cette largeur (19/12/2026, GAP-001 du run 201). */
+export const ReadableCompact = createContext(false);
 
 const MAX_ROWS = 60;
 
@@ -43,9 +47,34 @@ function cellText(v: Json, t: T): string {
 
 function ObjectTable({ rows }: { rows: JsonObject[] }) {
   const { t } = useLang();
+  const compact = useContext(ReadableCompact);
   const cols = columnsOf(rows);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? rows : rows.slice(0, MAX_ROWS);
+  if (compact) {
+    // Fiches empilées : toutes les clés de chaque ligne, lues de haut en bas.
+    return (
+      <div className="space-y-2">
+        {shown.map((r, i) => (
+          <div key={i} className="border border-bone/10 rounded-md px-2.5 py-2 min-w-0">
+            <dl className="grid grid-cols-[minmax(84px,max-content)_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-xs m-0">
+              {Object.entries(r).map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-bone-4 [overflow-wrap:anywhere]">{humanize(k)}</dt>
+                  <dd className="m-0 min-w-0 text-bone-2 whitespace-pre-wrap [overflow-wrap:anywhere]">{cellText(v, t)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+        {rows.length > MAX_ROWS && (
+          <button type="button" onClick={() => setShowAll((s) => !s)} className="text-xs text-brass hover:underline">
+            {showAll ? t('Show less', 'Réduire') : t(`Show the next ${rows.length - MAX_ROWS} rows`, `Afficher les ${rows.length - MAX_ROWS} lignes suivantes`)}
+          </button>
+        )}
+      </div>
+    );
+  }
   const hiddenKeys = new Set<string>();
   for (const r of rows) for (const k of Object.keys(r)) if (!cols.includes(k)) hiddenKeys.add(k);
   return (
