@@ -4,6 +4,11 @@ import {
   ExternalLink, Settings, Eye, EyeOff, Terminal, Key
 } from 'lucide-react';
 import api from '../services/api';
+import {
+  CONSIGNE_APPLICATION_OAUTH,
+  LIBELLE_URL_MY_DOMAIN,
+  urlMyDomainManquante,
+} from '../lib/connexionSalesforce';
 
 interface ProjectSettingsModalProps {
   projectId: number;
@@ -117,6 +122,12 @@ export default function ProjectSettingsModal({
   };
 
   const testSalesforceConnection = async () => {
+    // Mission OAuth My Domain (19/12/2026) : en OAuth, l'URL My Domain est obligatoire.
+    const manque = urlMyDomainManquante(sfAuthMethod, settings.sf_instance_url);
+    if (manque) {
+      setTestResult({ success: false, message: manque });
+      return;
+    }
     setTesting(true);
     setTestResult(null);
     try {
@@ -318,20 +329,18 @@ export default function ProjectSettingsModal({
               {sfAuthMethod === 'oauth' && (
                 <div className="space-y-4">
                   <div className="bg-warning/10 border border-warning/40 p-4 rounded-lg">
-                    <h4 className="text-sm font-medium text-warning mb-2">Connected App Setup Required</h4>
-                    <p className="text-xs text-bone-4">
-                      Create a Connected App in Salesforce Setup → App Manager → New Connected App.
-                      Enable OAuth with "Full access" scope and "Enable Client Credentials Flow".
-                    </p>
+                    <h4 className="text-sm font-medium text-warning mb-2">Application OAuth requise</h4>
+                    <p className="text-xs text-bone-4">{CONSIGNE_APPLICATION_OAUTH}</p>
                   </div>
 
                   <div>
-                    <label className="block text-sm text-bone-4 mb-1">Instance URL *</label>
+                    <label className="block text-sm text-bone-4 mb-1">{LIBELLE_URL_MY_DOMAIN} *</label>
                     <input
                       type="url"
+                      required
                       value={settings.sf_instance_url}
                       onChange={(e) => setSettings({ ...settings, sf_instance_url: e.target.value })}
-                      placeholder="https://mycompany.my.salesforce.com"
+                      placeholder="https://votre-domaine.my.salesforce.com"
                       className="w-full bg-[#0d1829] rounded-lg px-4 py-3 text-bone placeholder-bone-4 focus:outline-none focus:ring-2 focus:ring-brass"
                     />
                   </div>
