@@ -454,20 +454,29 @@ async def test_salesforce_connection(
             return {"success": False, "message": "Please enter Consumer Key and Consumer Secret"}
         
         if not instance_url:
-            return {"success": False, "message": "Please enter the Salesforce Instance URL"}
+            return {"success": False, "message": "Indiquez l'URL My Domain de votre org (Setup → My Domain)."}
         
+        # Mission OAuth My Domain (19/12/2026, 14 h 01) : le jeton du Client Credentials Flow se
+        # demande au My Domain de l'org (`POST https://<My Domain>/services/oauth2/token`) ; la
+        # route l'envoyait a login/test.salesforce.com, qui ne sert pas ce flux. Regle partagee
+        # avec la lecture de version et l'etat des lieux. SEC-09 (Ouvert 2 du 18/12) : la
+        # destination passe par url_guard avant tout envoi. L'URL du jeton et l'URL d'instance
+        # sont la meme origine (le My Domain) : un seul controle couvre les deux.
+        from app.services.version_salesforce import (
+            UrlMyDomainRequise, message_refus_jeton, url_d_authentification,
+        )
+        from app.utils.url_guard import DestinationInterdite, valider_url_salesforce
         try:
-            # Clean up instance URL
-            api_url = instance_url.strip().rstrip('/')
-            
-            # Determine login URL (regle partagee avec la lecture de version de l'org).
-            from app.services.version_salesforce import url_d_authentification
-            login_url = url_d_authentification(api_url)
-            
-            async with httpx.AsyncClient() as client:
+            api_url = url_d_authentification(instance_url)
+            await asyncio.to_thread(valider_url_salesforce, api_url)
+        except (UrlMyDomainRequise, DestinationInterdite) as e:
+            return {"success": False, "message": str(e)}
+
+        try:
+            async with httpx.AsyncClient(follow_redirects=False) as client:
                 # OAuth 2.0 Client Credentials Flow
                 token_response = await client.post(
-                    f"{login_url}/services/oauth2/token",
+                    f"{api_url}/services/oauth2/token",
                     data={
                         "grant_type": "client_credentials",
                         "client_id": consumer_key,
@@ -494,9 +503,13 @@ async def test_salesforce_connection(
                     else:
                         return {"success": False, "message": f"API test failed: {test_status}"}
                 else:
-                    error_data = token_response.json() if 'json' in token_response.headers.get('content-type', '') else {}
-                    error_msg = error_data.get('error_description', token_response.text[:200])
-                    return {"success": False, "message": f"OAuth failed: {error_msg}"}
+                    try:
+                        error_data = token_response.json()
+                    except Exception:  # noqa: BLE001 — corps non JSON : le statut suffit
+                        error_data = {}
+                    return {"success": False, "message": message_refus_jeton(
+                        token_response.status_code, error_data,
+                        masquer=(consumer_key, consumer_secret))}
                     
         except httpx.TimeoutException:
             return {"success": False, "message": "Connection timeout. Check instance URL."}

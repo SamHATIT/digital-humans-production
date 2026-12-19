@@ -147,7 +147,9 @@ def test_connected_app_client_credentials_puis_rest(monde):
     ref = vs.version_de_reference(_Projet())
     assert ref.api_version == "66.0"
     (m1, url1, donnees), (m2, url2, entetes) = monde.http.appels
-    assert (m1, url1) == ("POST", "https://test.salesforce.com/services/oauth2/token")
+    # Mission OAuth My Domain (19/12/2026) : le jeton se demande au My Domain de l'org (ici une
+    # sandbox), plus à test.salesforce.com.
+    assert (m1, url1) == ("POST", f"{INSTANCE}/services/oauth2/token")
     assert donnees == {"grant_type": "client_credentials", "client_id": CLE_CA, "client_secret": SECRET_CA}
     assert (m2, url2, entetes) == ("GET", f"{INSTANCE}/services/data/", {"Authorization": "Bearer JETON-FRAIS"})
 
@@ -224,8 +226,9 @@ def test_le_wizard_et_la_lecture_partagent_le_libelle_du_jeton():
 
 
 def test_connexion_oauth_et_lecture_meme_url_d_authentification():
-    assert vs.url_d_authentification(INSTANCE) == "https://test.salesforce.com"
-    assert vs.url_d_authentification("https://client.my.salesforce.com") == "https://login.salesforce.com"
+    # Mission OAuth My Domain (19/12/2026) : le serveur d'authentification est le My Domain.
+    assert vs.url_d_authentification(INSTANCE) == INSTANCE
+    assert vs.url_d_authentification("https://client.my.salesforce.com") == "https://client.my.salesforce.com"
     source = (BACKEND / "app/api/routes/projects.py").read_text(encoding="utf-8")
     assert "url_d_authentification" in source and "'.sandbox.my.salesforce.com' in api_url" not in source
 

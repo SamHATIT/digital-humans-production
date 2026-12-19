@@ -51,6 +51,12 @@ HOTES_GIT_AUTORISES = (
 )
 
 
+#: Hotes d'une instance Salesforce joignable par la plateforme (connexion OAuth, lecture de
+#: version, etat des lieux) : le My Domain de l'org — `*.my.salesforce.com`, y compris
+#: `*.develop.`, `*.sandbox.`, `*.scratch.my.salesforce.com` (mission OAuth My Domain, 19/12/2026).
+SUFFIXES_SALESFORCE = (".my.salesforce.com",)
+
+
 def _resoudre(hote: str) -> List[str]:
     """Toutes les adresses d'un hote. Isolee pour etre simulable en test :
     le bac a sable de la vague 0 n'a pas de reseau sortant."""
@@ -79,6 +85,7 @@ def valider_url_sortante(
     url: str,
     *,
     hotes_autorises: Sequence[str] | None = None,
+    suffixes_autorises: Sequence[str] | None = None,
     schemes: Iterable[str] = SCHEMES_AUTORISES,
 ) -> str:
     """Rend l'URL si elle est joignable sans risque, leve sinon."""
@@ -101,6 +108,14 @@ def valider_url_sortante(
         raise DestinationInterdite(
             f"Destination refusee : {hote!r} n'est pas un hote supporte "
             f"({', '.join(hotes_autorises)})."
+        )
+
+    if suffixes_autorises is not None and not any(
+        hote.endswith(suffixe) and len(hote) > len(suffixe) for suffixe in suffixes_autorises
+    ):
+        raise DestinationInterdite(
+            f"Destination refusee : {hote!r} n'est pas une instance Salesforce My Domain "
+            f"(attendu : *{', *'.join(suffixes_autorises)})."
         )
 
     try:
@@ -138,6 +153,11 @@ def valider_url_sortante(
             )
 
     return url
+
+
+def valider_url_salesforce(url: str) -> str:
+    """Meme controle, restreint au My Domain d'une org Salesforce, en https."""
+    return valider_url_sortante(url, suffixes_autorises=SUFFIXES_SALESFORCE)
 
 
 def valider_url_git(url: str) -> str:
