@@ -21,6 +21,7 @@ import type { ChangeRequestItem, CRStatus, CRPriority } from '../components/proj
 import ChangeRequestModal from '../components/projects/ChangeRequestModal';
 import ProjectSettingsModal from '../components/ProjectSettingsModal';
 import AiDisclosureBanner from '../components/AiDisclosureBanner';
+import AiMistakeNotice from '../components/AiMistakeNotice';
 import { readChatReply, readCrStatus } from '../lib/apiContracts';
 import { withFallbackNotice } from '../lib/opusConsent.ts';
 
@@ -721,6 +722,7 @@ export default function ProjectDetailPage() {
               {t('Send', 'Envoyer')}
             </button>
           </div>
+          <AiMistakeNotice prenom="Sophie" className="px-5 pb-4 -mt-2" />
         </div>
       )}
 

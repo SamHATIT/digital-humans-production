@@ -16,6 +16,7 @@ import { Loader2, Send } from 'lucide-react';
 import { api } from '../services/api';
 import { useLang } from '../contexts/LangContext';
 import AiDisclosureBanner from '../components/AiDisclosureBanner';
+import AiMistakeNotice from '../components/AiMistakeNotice';
 import { renderInlineMarkdown } from '../lib/safeMarkdown';
 
 interface StudioAgentRow {
@@ -239,6 +240,7 @@ export default function StudioChatPage() {
             {t('Send', 'Envoyer')}
           </button>
         </div>
+        <AiMistakeNotice prenom={courant?.name ?? null} className="px-5 pb-4 -mt-2" />
       </div>
 
       <p className="mt-4 font-mono text-[10px] text-bone-4">
