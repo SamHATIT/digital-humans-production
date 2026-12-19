@@ -5,6 +5,16 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-19 — État des lieux : une org connectée est lue même si le projet est déclaré « greenfield »
+
+Branche `correctifs/asis-org-connectee-20261219` (non poussée, non fusionnée). Aucune migration.
+
+- Exécution 201 (projet 141, org connectée par OAuth) : la phase 3.0 suivait l'org (« mode existing »), mais
+  `_get_salesforce_metadata` refusait encore sur le type déclaré (`greenfield_or_not_connected`) ; Marcus a fait
+  l'état des lieux sur un état vide. Refus désormais sur la seule absence de connexion ; `org_presente()`
+  (connectée ou utilisateur saisi) partagée avec la phase 3.0 (une org OAuth sans utilisateur saisi comptait
+  comme vierge). Preuve : `tests/test_asis_org_connectee_greenfield.py` 2 rouges → 3 verts ; voisins 186 passés.
+
 ## 2026-12-19 — Connexion OAuth sur My Domain ; état des lieux d'une org connectée par OAuth
 
 Branche `correctifs/oauth-mydomain-asis-20261219` (non poussée, non fusionnée). Fiche :
