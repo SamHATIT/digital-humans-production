@@ -44,6 +44,7 @@ const ORDRE: CleActe[] = ACTES.map((a) => a.cle);
 export function acteDeEtat(etat: string | null | undefined): CleActe | null {
   const s = (etat || '').toLowerCase();
   if (s === 'waiting_br_validation') return 'brief';
+  if (s === 'waiting_use_case_validation') return 'cas';
   if (s === 'waiting_architecture_validation') return 'architecture';
   if (s === 'waiting_expert_validation') return 'experts';
   if (s === 'waiting_sds_validation' || s === 'sds_complete') return 'sds';
@@ -64,6 +65,7 @@ export interface Acte extends DefActe {
 
 const PORTE: Record<string, CleActe> = {
   waiting_br_validation: 'brief',
+  waiting_use_case_validation: 'cas',
   waiting_architecture_validation: 'architecture',
   waiting_expert_validation: 'experts',
   waiting_sds_validation: 'sds',

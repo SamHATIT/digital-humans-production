@@ -30,6 +30,7 @@ import { familleEnTete, libelleFamille, lignesParActe, modeleEnTete } from '../s
 import { construireFil, livrableMontre, type MessageFil } from '../studio/logique/fil';
 import { choisirMode, type DocumentAtelier } from '../studio/logique/mode';
 import { TEXTES_ATELIER, modeAtelier } from '../studio/logique/atelier';
+import { TEXTES_PORTE } from '../studio/logique/revueCas';
 import ColonneActes from '../studio/ColonneActes';
 import Fil from '../studio/Fil';
 import ZoneSaisie from '../studio/ZoneSaisie';
@@ -43,6 +44,12 @@ import { StudioContext, type ContexteStudio, type Detail } from '../studio/commu
 
 const DERNIER = (livrables: { id: number; type: string; at: string | null }[], test: (t: string) => boolean) =>
   [...livrables].filter((l) => test(l.type)).sort((a, b) => (a.at || '').localeCompare(b.at || '')).at(-1)?.id ?? null;
+
+/** Portes ouvertes, pour le mode de l'atelier (mission porte des cas d'usage, §0.6). */
+const PORTES = (status: string) => ({
+  architecture: status === 'waiting_architecture_validation',
+  casUsage: status === 'waiting_use_case_validation',
+});
 
 export default function StudioExecutionPage() {
   const { executionId } = useParams<{ executionId: string }>();
@@ -147,6 +154,7 @@ export default function StudioExecutionPage() {
     }
   }, [envoiEnCours, id, lang, setMessages]);
 
+  const rafraichirPage = s.refresh;
   const ctx: ContexteStudio = useMemo(() => ({
     executionId: id,
     projectId: progress?.project_id ?? null,
@@ -156,7 +164,9 @@ export default function StudioExecutionPage() {
     ouvrirDetail: (d: Detail) => setDetail(d),
     ouvrirAtelier: (doc) => { setAtelier(doc); setSalleQuittee(true); },
     envoiEnCours,
-  }), [id, progress?.project_id, agentEnCours, envoyer, envoiEnCours]);
+    statut: status,
+    rafraichir: () => { void rafraichirPage(); },
+  }), [id, progress?.project_id, agentEnCours, envoyer, envoiEnCours, status, rafraichirPage]);
 
   const choix = choisirMode({ status, atelier, salleQuittee });
   const filPret = entrees.length > 0;
@@ -268,7 +278,8 @@ export default function StudioExecutionPage() {
               conversation={conversationCompacte({ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document],
                 <div className="flex gap-3"><Avatar agent={{ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document]} taille={32} />
                   <div><NomAgent agent={{ cas: 'ba', exigences: 'pm', conception: 'architect' }[choix.document]} />
-                    <p className="m-0 mt-1 text-[13px] text-bone-3">{(modeAtelier(choix.document, status === 'waiting_architecture_validation') === 'decision' ? TEXTES_ATELIER.conversationDecision : TEXTES_ATELIER.conversationRemarque)[lang]}</p></div></div>)} />
+                    <p className="m-0 mt-1 text-[13px] text-bone-3">{(modeAtelier(choix.document, PORTES(status)) !== 'decision' ? TEXTES_ATELIER.conversationRemarque
+                      : choix.document === 'cas' ? TEXTES_PORTE.conversationDecision : TEXTES_ATELIER.conversationDecision)[lang]}</p></div></div>)} />
           ) : (
             <main className="flex-1 min-w-0 flex flex-col">
               <div className="flex-1 w-full max-w-[820px] mx-auto px-4 lg:px-6 pt-7 pb-3 flex flex-col gap-[22px]">

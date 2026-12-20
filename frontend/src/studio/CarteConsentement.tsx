@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
 import { carteConsentement, texteAlertePlafond, texteSecondTemps, type ConsommationOpus } from './logique/consentement';
+import { texteBascule } from './logique/revueCas';
 import { Avatar, Bouton, Carte, NomAgent } from './ui';
 
 export default function CarteConsentementOpus({ executionId, conso, onDecision }: {
@@ -79,6 +80,13 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
           {c.indisponible && (
             <p className="m-0 text-warning text-[12px]" role="status" data-testid="consentement-indisponible">
               {t('Your answer cannot be recorded yet', 'Votre réponse ne peut pas encore être enregistrée')} : {c.indisponible}.
+            </p>
+          )}
+          {!c.secondTemps && (
+            // Mission porte des cas d'usage (§0.5) : qui passera sur Sonnet. Exécution 202 : la carte ne
+            // le disait pas ; Olivia, Emma et Marcus ont basculé (et le second temps n'a pas été proposé).
+            <p className="m-0 text-[13px] text-bone-2" data-testid="bascule-agents">
+              {t('If you switch to Sonnet', 'Si vous passez sur Sonnet')} : {texteBascule(c.agentsBascule, c.agentsBasculeIndisponible, lang === 'fr' ? 'fr' : 'en')}
             </p>
           )}
           {erreur && <p className="m-0 text-error text-[13px]" role="alert">{erreur}</p>}

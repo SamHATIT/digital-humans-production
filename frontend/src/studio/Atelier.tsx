@@ -8,19 +8,27 @@
  * annotations rangées côté serveur et portées par la décision de la porte
  * (`logique/atelier.ts`, mode `decision`). Ailleurs, l'atelier dit que le geste
  * est une remarque au chat, pas une décision enregistrée (mode `remarque`).
+ *
+ * Mission porte des cas d'usage (20/12/2026, §0.6) : sur les cas d'usage, porte des cas d'usage
+ * ouverte, l'atelier passe en mode `decision` : Retirer (immédiat, gratuit), Fusionner avec…
+ * (sélection, Olivia rédige, accepter/refuser), Commenter, Rétablir ; en tête, le coût estimé de la
+ * suite et « Valider les cas d'usage » (`PorteCasUsage`). Les lignes viennent de la revue servie
+ * (statut retenu / retiré / fusionné) ; hors porte, seuls les cas retenus sont montrés.
  */
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
 import { getAgentById } from '../lib/agents';
-import { useLivrable, useRevueAtelier } from './donnees';
+import { useLivrable, useRevueAtelier, useRevueCas } from './donnees';
+import { TEXTES_PORTE, type StatutCas } from './logique/revueCas';
+import PorteCasUsage from './PorteCasUsage';
 import { ecranDecisions, ecranExigences } from './logique/ecrans';
 import { TEXTES_ATELIER, corpsGeste, decisionsSansGeste, etatsRevue, modeAtelier, phraseRemarque, type EtatLigne, type Geste } from './logique/atelier';
 import type { DocumentAtelier } from './logique/mode';
 import { Bouton } from './ui';
 import { libelleCategorie, useStudioCtx, useUcs } from './commun';
 
-interface Ligne { id: string; titre: string; colonne: string; categorie: string; recherche: string }
+interface Ligne { id: string; titre: string; colonne: string; categorie: string; recherche: string; statut?: StatutCas; fusion?: string | null; commentaires?: number }
 
 const AGENT_DOC: Record<DocumentAtelier, string> = { cas: 'ba', exigences: 'pm', conception: 'architect' };
 
@@ -50,7 +58,13 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
   const decisions = useMemo(() => ecranDecisions(conception.data).decisions, [conception.data]);
   const agent = AGENT_DOC[document];
   const revue = useRevueAtelier(ctx.executionId, document === 'conception');
-  const mode = modeAtelier(document, !!revue.revue?.porte_ouverte);
+  const revueCas = useRevueCas(ctx.executionId, document === 'cas', ctx.statut);
+  const rc = revueCas.revue;
+  const mode = modeAtelier(document, { architecture: !!revue.revue?.porte_ouverte, casUsage: !!rc?.porte_ouverte });
+  const decisionCas = mode === 'decision' && document === 'cas';
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const [consigne, setConsigne] = useState('');
+  const [commentaire, setCommentaire] = useState<{ id: string; texte: string } | null>(null);
   const etats = useMemo(() => (mode === 'decision' ? etatsRevue(revue.revue?.annotations) : new Map<string, EtatLigne>()),
     [mode, revue.revue]);
   const [saisie, setSaisie] = useState<{ geste: Geste; id: string; texte: string } | null>(null);
@@ -58,6 +72,16 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
 
   const catDeBr = useMemo(() => new Map(exig.exigences.map((e) => [e.id, e.categorie])), [exig]);
   const lignes: Ligne[] = useMemo(() => {
+    if (document === 'cas' && rc?.revue_ouverte) {
+      // Revue des cas d'usage : la liste servie (statuts, cas fusionnés) ; hors porte, les retenus.
+      const lus = new Map((ucs || []).map((u) => [u.id, u]));
+      return rc.cas.filter((c) => rc.porte_ouverte || c.statut === 'retenu').map((c) => {
+        const u = lus.get(c.id);
+        return { id: c.id, titre: c.titre, colonne: c.acteur || u?.acteur || '', categorie: catDeBr.get(c.br || '') || '',
+          recherche: `${c.id} ${c.brs.join(' ')} ${c.titre} ${c.acteur || ''} ${(u?.objets || []).join(' ')}`,
+          statut: c.statut, fusion: c.fusion, commentaires: c.commentaires.length };
+      });
+    }
     if (document === 'cas') {
       return (ucs || []).map((u) => ({ id: u.id, titre: u.titre, colonne: u.acteur, categorie: catDeBr.get(u.br) || '',
         recherche: `${u.id} ${u.br} ${u.titre} ${u.acteur} ${u.objets.join(' ')}` }));
@@ -67,7 +91,7 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
         recherche: `${e.id} ${e.titre} ${e.description} ${e.categorie}` }));
     }
     return decisions.map((d) => ({ id: d.id, titre: d.sujet, colonne: '', categorie: '', recherche: `${d.id} ${d.sujet} ${d.decision}` }));
-  }, [document, ucs, exig, decisions, catDeBr]);
+  }, [document, ucs, exig, decisions, catDeBr, rc]);
 
   const categories = useMemo(() => {
     const n = new Map<string, number>();
@@ -98,10 +122,23 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
       if (!(await revue.poser(id, { statut: 'ok', commentaire: null }))) break;
     }
   };
-  const bandeau = mode === 'decision' ? TEXTES_ATELIER.bandeauDecision
+  const comptesCas = { retenu: 0, retire: 0, fondu: 0 };
+  for (const l of lignes) if (l.statut) comptesCas[l.statut] += 1;
+  const basculerSelection = (id: string) => setSelection((s) => (s ? (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]) : [id]));
+  const demanderFusion = async () => {
+    if (!selection || selection.length < 2) return;
+    if (await revueCas.fusionner(selection, consigne.trim())) { setSelection(null); setConsigne(''); }
+  };
+  const enregistrerCommentaire = async () => {
+    if (!commentaire) return;
+    if (!commentaire.texte.trim()) { setErreurGeste(t('Write your comment before saving it.', 'Écrivez votre commentaire avant de l’enregistrer.')); return; }
+    setErreurGeste(null);
+    if (await revueCas.commenter(commentaire.id, commentaire.texte.trim())) setCommentaire(null);
+  };
+  const bandeau = decisionCas ? TEXTES_PORTE.bandeauDecision : mode === 'decision' ? TEXTES_ATELIER.bandeauDecision
     : document === 'conception' ? TEXTES_ATELIER.bandeauConceptionHorsPorte : TEXTES_ATELIER.bandeauRemarque;
   const onglets: [DocumentAtelier, string][] = [
-    ['cas', `${t('Use cases', 'Cas d’usage')} · ${ucs?.length ?? '…'}`],
+    ['cas', `${t('Use cases', 'Cas d’usage')} · ${rc?.revue_ouverte ? rc.uc_retenus : (ucs?.length ?? '…')}`],
     ['exigences', `${t('Requirements', 'Exigences')} · ${exig.total || '…'}`],
     ['conception', `${t('Design decisions', 'Décisions de conception')} · ${decisions.length || '…'}`],
   ];
@@ -120,14 +157,19 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
           ))}
           <div className="flex-1" />
           <span className="text-[12px] text-bone-3" data-testid="compte-atelier">
-            {mode === 'decision'
+            {decisionCas
+              ? <>{comptesCas.retenu} {t('kept', 'retenus')} · {comptesCas.retire} {t('removed', 'retirés')} · {comptesCas.fondu} {t('merged', 'fusionnés')}</>
+              : mode === 'decision'
               ? <>{compte.valide} {t('validated', 'validés')} · {compte.annote} {t('annotated', 'annotés')} · {compte.reprise} {t('rework', 'reprises')} · {aRevoir} {t('to review', 'à revoir')}</>
               : <>{lignes.length} {t('rows', 'lignes')}</>}
           </span>
           <button type="button" onClick={onFermer} aria-label={t('Close the workshop', 'Fermer l’atelier')} className="ml-2 text-bone-3 hover:text-bone"><X className="w-4 h-4" /></button>
         </header>
         <p className="m-0 mx-4 mt-3 text-[13px] text-bone-3" data-testid="bandeau-atelier" data-mode={mode}>{bandeau[lang]}</p>
-        {(erreurGeste || revue.erreur) && <p className="m-0 mx-4 mt-2 text-[13px] text-error" role="alert">{erreurGeste || revue.erreur}</p>}
+        {decisionCas && <div className="mx-4 mt-3"><PorteCasUsage dansAtelier /></div>}
+        {(erreurGeste || revue.erreur || (document === 'cas' && revueCas.erreur)) && (
+          <p className="m-0 mx-4 mt-2 text-[13px] text-error" role="alert">{erreurGeste || revue.erreur || revueCas.erreur}</p>
+        )}
         <div className="p-4 flex gap-2 flex-wrap items-center">
           <label htmlFor="filtre-atelier" className="text-[12px] text-bone-3">{t('Filter', 'Filtrer')}</label>
           <input id="filtre-atelier" value={filtre} onChange={(e) => setFiltre(e.target.value)}
@@ -152,18 +194,38 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
               const ouverte = choisie === l.id;
               return (
                 <div key={l.id} role="row" className={`border-t border-[#1A1A1D] ${ouverte ? 'bg-[#1A1519]' : ''}`}>
-                  <button type="button" onClick={() => setChoisie(ouverte ? null : l.id)}
-                    className="w-full text-left grid grid-cols-[110px_minmax(0,1fr)_170px_130px] gap-3 px-3.5 py-3 items-center hover:bg-[#151517]">
+                  {decisionCas && selection && l.statut === 'retenu' && (
+                    <label className="flex gap-2 items-center px-3.5 pt-2 text-[12px] text-bone-3">
+                      <input type="checkbox" checked={selection.includes(l.id)} onChange={() => basculerSelection(l.id)}
+                        aria-label={t(`Merge ${l.id}`, `Fusionner ${l.id}`)} />
+                      {t('to merge', 'à fusionner')}
+                    </label>
+                  )}
+                  <button type="button" onClick={() => setChoisie(ouverte ? null : l.id)} data-statut={l.statut}
+                    className={`w-full text-left grid grid-cols-[110px_minmax(0,1fr)_170px_130px] gap-3 px-3.5 py-3 items-center hover:bg-[#151517] ${l.statut && l.statut !== 'retenu' ? 'opacity-60' : ''}`}>
                     <span className="font-mono text-[12px] text-brass">{l.id}</span>
-                    <span className="leading-snug">{l.titre}</span>
+                    <span className={`leading-snug ${l.statut && l.statut !== 'retenu' ? 'line-through' : ''}`}>{l.titre}</span>
                     <span className="text-[13px] text-bone-3 truncate">{l.colonne}</span>
-                    {mode === 'decision'
+                    {decisionCas && l.statut
+                      ? <span className={`text-[12px] ${l.statut === 'retenu' ? 'text-[#9CC294]' : 'text-bone-3'}`}>
+                          {TEXTES_PORTE.statut[l.statut][lang]}{l.fusion ? ` → ${l.fusion}` : ''}{l.commentaires ? ` · ${l.commentaires} ✎` : ''}
+                        </span>
+                      : mode === 'decision'
                       ? <span className={`text-[12px] ${ETAT_UI[e].c}`}>{ETAT_UI[e][lang]}</span>
                       : <span className="text-[12px] text-bone-4">—</span>}
                   </button>
                   {ouverte && (
                     <div className="flex gap-2 flex-wrap px-3.5 pb-3">
-                      {mode === 'decision' ? (<>
+                      {decisionCas ? (<>
+                        {l.statut === 'retenu' && (<>
+                          <Bouton className="h-9" disabled={revueCas.envoi} onClick={() => void revueCas.retirer([l.id])}>{TEXTES_PORTE.retirer[lang]}</Bouton>
+                          <Bouton className="h-9" disabled={revueCas.envoi || !!rc?.fusion_en_attente} onClick={() => setSelection([l.id])}>{TEXTES_PORTE.fusionner[lang]}</Bouton>
+                          <Bouton className="h-9" disabled={revueCas.envoi} onClick={() => { setErreurGeste(null); setCommentaire({ id: l.id, texte: '' }); }}>{TEXTES_PORTE.commenter[lang]}</Bouton>
+                        </>)}
+                        {l.statut === 'retire' && (
+                          <Bouton className="h-9" disabled={revueCas.envoi} onClick={() => void revueCas.retablir(l.id)}>{TEXTES_PORTE.retablir[lang]}</Bouton>
+                        )}
+                      </>) : mode === 'decision' ? (<>
                         <Bouton variante="plein" className="h-9" disabled={revue.envoi} onClick={() => geste('valider', l.id)}>{t('Validate', 'Valider')}</Bouton>
                         <Bouton className="h-9" disabled={revue.envoi} onClick={() => geste('annoter', l.id)}>{t('Annotate', 'Annoter')}</Bouton>
                         <Bouton className="h-9" disabled={revue.envoi} onClick={() => geste('reprendre', l.id)}>{t('Ask for a rework', 'Demander une reprise')}</Bouton>
@@ -177,6 +239,20 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
                         document === 'cas' ? { type: 'uc', id: l.id } : document === 'exigences' ? { type: 'br', id: l.id } : { type: 'decision', id: l.id })}>
                         {t('Detail', 'Détail')}
                       </Bouton>
+                    </div>
+                  )}
+                  {ouverte && decisionCas && commentaire?.id === l.id && (
+                    <div className="px-3.5 pb-3 flex flex-col gap-2">
+                      <label htmlFor={`commentaire-${l.id}`} className="text-[12px] text-bone-3">
+                        {t(`Your comment on ${l.id} (Olivia reads it if she reworks this case):`, `Votre commentaire sur ${l.id} (Olivia le lira si elle reprend ce cas) :`)}
+                      </label>
+                      <textarea id={`commentaire-${l.id}`} value={commentaire.texte} rows={3}
+                        onChange={(ev) => setCommentaire({ id: l.id, texte: ev.target.value })}
+                        className="rounded-[10px] border border-[#2A2A2F] bg-[#141416] text-bone px-3 py-2 outline-none focus:border-bone-4" />
+                      <div className="flex gap-2">
+                        <Bouton variante="plein" className="h-9" disabled={revueCas.envoi} onClick={() => void enregistrerCommentaire()}>{t('Save', 'Enregistrer')}</Bouton>
+                        <Bouton variante="discret" className="h-9" onClick={() => { setCommentaire(null); setErreurGeste(null); }}>{t('Cancel', 'Annuler')}</Bouton>
+                      </div>
                     </div>
                   )}
                   {ouverte && enSaisie && (
@@ -202,7 +278,17 @@ export default function Atelier({ document, ids, onDocument, onFermer, conversat
           </div>
         </div>
         <div className="mt-auto px-4 py-3.5 border-t border-[#1F1F23] flex gap-2.5 items-center flex-wrap">
-          {mode === 'decision' && (<>
+          {decisionCas && selection && (<>
+            <span className="text-[13px] text-bone-3" data-testid="selection-fusion">{TEXTES_PORTE.fusionSelection[lang](selection.length)}</span>
+            <input value={consigne} onChange={(e) => setConsigne(e.target.value)} aria-label={t('Instruction for Olivia (optional)', 'Consigne pour Olivia (facultative)')}
+              placeholder={t('Instruction for Olivia (optional)', 'Consigne pour Olivia (facultative)')}
+              className="h-[34px] w-64 rounded-[10px] border border-[#2A2A2F] bg-[#141416] text-bone px-3 outline-none focus:border-bone-4" />
+            <Bouton variante="plein" disabled={revueCas.envoi || selection.length < 2} onClick={() => void demanderFusion()}>
+              {revueCas.envoi ? t('Olivia is writing…', 'Olivia rédige…') : TEXTES_PORTE.demanderFusion[lang]}
+            </Bouton>
+            <Bouton variante="discret" onClick={() => { setSelection(null); setConsigne(''); }}>{TEXTES_PORTE.annulerFusion[lang]}</Bouton>
+          </>)}
+          {mode === 'decision' && !decisionCas && (<>
             <span className="text-[13px] text-bone-3">{t('When everything suits you:', 'Quand tout vous convient :')}</span>
             <Bouton variante="plein" disabled={revue.envoi} onClick={() => void validerTout()}>
               {t('Validate the remaining decisions', 'Valider les décisions restantes')}

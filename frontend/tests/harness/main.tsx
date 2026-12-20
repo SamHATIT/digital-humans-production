@@ -21,6 +21,10 @@ import ZoneSaisie from '../../src/studio/ZoneSaisie';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ProjectWizard from '../../src/pages/ProjectWizard';
 import { StudioContext, type ContexteStudio } from '../../src/studio/commun';
+import EcranLivrable from '../../src/studio/Ecrans';
+import Atelier from '../../src/studio/Atelier';
+import CarteConsentementOpus from '../../src/studio/CarteConsentement';
+import Fil from '../../src/studio/Fil';
 import '../../src/index.css';
 
 const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio';
@@ -28,7 +32,9 @@ const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio
 // Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
 // ouverte sur une execution qui n'a encore rien produit. Vue `wizard` exceptée :
 // ses requêtes sont interceptées par Playwright (`page.route`), qui les compte.
-if (quelle !== 'wizard') {
+// Vues de la porte des cas d'usage (20/12/2026) : requêtes servies par Playwright (`chk_porte_cas.mjs`).
+const SERVIES_PAR_PLAYWRIGHT = ['wizard', 'revue_cas', 'atelier_cas', 'bascule'];
+if (!SERVIES_PAR_PLAYWRIGHT.includes(quelle)) {
   window.fetch = (async () =>
     new Response(JSON.stringify({ agents: [], messages: [] }), {
       status: 200,
@@ -88,6 +94,35 @@ function Saisie({ compacte }: { compacte: boolean }) {
   );
 }
 
+// Vues `revue_cas`, `atelier_cas`, `bascule` (mission porte des cas d'usage, 20/12/2026) : l'écran
+// d'Olivia pendant la porte (coût en tête, « Valider les cas d'usage »), l'atelier « cas » en mode
+// décision, la proposition d'Olivia dans le fil, et la carte de bascule Sonnet (agents nommés).
+// Le serveur est simulé par Playwright (état des cas, coût recalculé, corps de /resume relevé).
+const CTX_PORTE: ContexteStudio = { ...CTX, executionId: 9, agentEnCours: 'ba', statut: 'waiting_use_case_validation',
+  ouvrirAtelier: () => { window.location.search = '?vue=atelier_cas'; } };
+function VuePorte() {
+  return (
+    <StudioContext.Provider value={CTX_PORTE}>
+      <div className="w-[820px] p-4 text-bone flex flex-col gap-4" data-testid="vue-porte">
+        <EcranLivrable id={5} type="ba_use_cases" brLivrableId={null} />
+        <Fil entrees={[{ type: 'message', acte: null, at: null, message: { role: 'assistant', agent: 'ba', id: 41, format: 'proposition_uc', at: null, contenu: '',
+          proposition: { type: 'revue_cas_usage', message_id: 41, statut: 'a_valider', explication: 'Ces deux cas décrivent la même facturation.',
+            retraits: [], fusions: [{ sources: ['UC-002-01', 'UC-002-02'], titres: ['Facturer', 'Relancer'], cas: { title: 'Facturer et relancer une session' } }],
+            ecartees: [], gain: { uc_avant: 6, uc_apres: 5, credits_avant: 1604, credits_apres: 1448, credits_economises: 156 } } } }]}
+          actes={[]} brLivrableId={null} envoiEnCours={false} onEvenement={() => {}} executionId={9} onProposition={() => {}} />
+      </div>
+    </StudioContext.Provider>
+  );
+}
+function VueAtelierCas() {
+  return (
+    <StudioContext.Provider value={CTX_PORTE}>
+      <Atelier document="cas" ids={{ br: null, conception: null }} onDocument={() => {}} onFermer={() => {}}
+        conversation={<p className="p-4">conversation</p>} />
+    </StudioContext.Provider>
+  );
+}
+
 // Vue `wizard` (19/12/2026, §5) : le vrai ProjectWizard ; une navigation sortante affiche sa cible.
 function Arrivee() {
   return <p data-testid="arrivee">{useLocation().pathname}</p>;
@@ -107,6 +142,16 @@ createRoot(document.getElementById('root')!).render(
             <div className="text-[13px]"><ReadableValue value={ECARTS} /></div>
           </ReadableCompact.Provider>
         </aside>
+      )}
+      {quelle === 'revue_cas' && <VuePorte />}
+      {quelle === 'atelier_cas' && <VueAtelierCas />}
+      {quelle === 'bascule' && (
+        <div className="w-[720px] p-4 text-bone">
+          <CarteConsentementOpus executionId={9} onDecision={() => {}} conso={{
+            consentement: { decision: 'accepte', modele: 'claude-opus-4-7' }, plafond: 2000, consommes: 1900, reste: 100,
+            credits_par_appel: 120, alerte: true, bascule_sonnet: false, supplement_propose: 480, texte_version: 'v',
+            agents_bascule: ['olivia', 'emma', 'marcus', 'juge'], agents_bascule_indisponible: null }} />
+        </div>
       )}
       {quelle === 'saisie' && <Saisie compacte={false} />}
       {quelle === 'atelier' && <Saisie compacte />}
