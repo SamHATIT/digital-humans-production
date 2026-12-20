@@ -27,6 +27,13 @@ Les « autres experts » (Aisha, Jordan, Lucas : un appel chacun) sont comptés 
 les donne ; leur entrée grossit avec la liste des UC compactée, mais deux exécutions de 65 et 67 UC
 ne permettent pas de séparer une part fixe : c'est dit au rapport (erreur de la formule).
 
+Erreur mesurée (20/12/2026, docs/missions/preuves-porte-uc/erreur_formule.py, vraie fonction
+:func:`estimer` aux tarifs de ``dh_ui_db``) : X(67) = 15 110 pour 11 434 réels sur la 200 (+32,1 %),
+X(65) = 14 697 pour 11 342 sur la 201 (+29,6 %). L'excès vient d'Emma, Marcus et du juge, comptés au
+montant MAXIMAL du consentement (constantes au plus fort ratio, réserve du juge à 32 000 jetons de
+sortie) ; WBS, Elena et autres experts : +2,4 %, +0,6 %, +5,5 % sur la 200 (la 201 sert d'étalon).
+X(N) est donc une estimation prudente, et l'écran le dit (``TEXTES_PORTE.noteCout``).
+
 Un modèle sans tarif : :class:`EstimationImpossible` (règle 6 : pas de montant deviné).
 """
 from __future__ import annotations

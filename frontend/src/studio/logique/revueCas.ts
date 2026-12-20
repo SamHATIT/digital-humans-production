@@ -250,9 +250,12 @@ export const TEXTES_PORTE = {
     fr: 'Olivia a rédigé les cas d’usage. Emma, Marcus et la suite ne partent qu’après votre validation : retirez, fusionnez ou commentez les cas, le coût de la suite est recalculé à chaque geste.',
     en: 'Olivia has written the use cases. Emma, Marcus and the next steps only start after your validation: remove, merge or comment on cases; the cost of the next steps is recalculated after each action.',
   },
+  // Mesure du 20/12 (erreur_formule_20261220.json) : X(N) dépasse la suite réelle de 30 % environ
+  // (200 : +32,1 %, 201 : +29,6 %), tout entier dans Emma, Marcus et le juge, comptés au montant
+  // maximal du consentement ; WBS, Elena et autres experts à ±6 %. La note le dit.
   noteCout: {
-    fr: 'Estimation fondée sur les exécutions mesurées (crédits réels du grand livre) ; le montant facturé est celui des appels réellement faits.',
-    en: 'Estimate based on measured runs (actual ledger credits); the amount charged is that of the calls actually made.',
+    fr: 'Estimation prudente : Emma, Marcus et le juge sont comptés au montant maximal du consentement, le reste d’après les exécutions mesurées. Sur nos exécutions de référence, la suite a coûté environ 30 % de moins. Seuls les appels réellement faits sont facturés.',
+    en: 'Cautious estimate: Emma, Marcus and the judge are counted at the consent’s maximum amount, the rest from measured runs. On our reference runs, the next steps cost about 30% less. Only the calls actually made are charged.',
   },
   valider: { fr: 'Valider les cas d’usage', en: 'Validate the use cases' },
   ouvrir: { fr: 'Revoir les cas un par un', en: 'Review the cases one by one' },
