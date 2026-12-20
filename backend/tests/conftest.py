@@ -108,10 +108,16 @@ def db_session():
     précédente (clé étrangère agent_deliverables_agent_id_fkey, test_f42).
     """
     from app.services.agent_pk_resolver import reset_cache
+    from app.services.llm_service import invalidate_tier_cache
 
     # Create tables
     Base.metadata.create_all(bind=engine)
     reset_cache()
+    # Mission porte des cas d'usage (20/12/2026) : même défaut pour le palier mis en cache par
+    # execution_id (`_resolve_tier_for_execution`, lru_cache) — la base recréée réattribue les
+    # mêmes identifiants, et un test héritait du palier « free » d'un test précédent (routé vers
+    # nemotron, sans tarif dans la base de test).
+    invalidate_tier_cache()
 
     # Create session
     db = TestingSessionLocal()
@@ -123,6 +129,7 @@ def db_session():
         # Drop tables after test
         Base.metadata.drop_all(bind=engine)
         reset_cache()
+        invalidate_tier_cache()
 
 
 @pytest.fixture(scope="function")
