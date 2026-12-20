@@ -31,3 +31,23 @@ export function suggestionsMention(prefixe: string): StudioAgent[] {
 export function destinataire(texte: string, agentEnCours: string | null): string {
   return analyserMention(texte).agent ?? agentEnCours ?? 'pm';
 }
+
+/** Agents connus mentionnés par `@Prénom`, distincts, dans l'ordre d'apparition. */
+export function agentsMentionnes(texte: string): string[] {
+  const motif = new RegExp(MOTIF.source, 'gu');
+  const ids: string[] = [];
+  for (const m of texte.matchAll(motif)) {
+    const id = PAR_PRENOM.get(plat(m[2]));
+    if (id && !ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/**
+ * Agent unique à qui l'on écrit, pour la mention « <Prénom> est une IA… » :
+ * `null` si plusieurs agents distincts sont mentionnés (le message ne part
+ * qu'au premier, mais l'utilisateur s'adresse à plusieurs).
+ */
+export function destinataireUnique(texte: string, agentParDefaut: string | null): string | null {
+  return agentsMentionnes(texte).length > 1 ? null : destinataire(texte, agentParDefaut);
+}

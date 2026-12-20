@@ -13,6 +13,7 @@ import {
   type StudioAgent,
 } from '../../lib/agents';
 import AiDisclosureBanner from '../AiDisclosureBanner';
+import AiMistakeNotice from '../AiMistakeNotice';
 import DiffViewer from '../DiffViewer';
 import { renderInlineMarkdown } from '../../lib/safeMarkdown';
 import { withFallbackNotice } from '../../lib/opusConsent.ts';
@@ -483,6 +484,7 @@ export default function ChatSidebarStudio({
             <Send className="w-4 h-4" />
           </button>
         </div>
+        <AiMistakeNotice prenom={selected.name[lang]} className="mt-2" />
         <p className="mt-2 font-mono text-[9px] tracking-eyebrow uppercase text-bone-4">
           {t('Submit feedback ↩', 'Envoyer ↩')}
         </p>

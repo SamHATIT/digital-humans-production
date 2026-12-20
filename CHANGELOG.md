@@ -15,6 +15,28 @@ Branche `correctifs/asis-org-connectee-20261219` (non poussée, non fusionnée).
   (connectée ou utilisateur saisi) partagée avec la phase 3.0 (une org OAuth sans utilisateur saisi comptait
   comme vierge). Preuve : `tests/test_asis_org_connectee_greenfield.py` 2 rouges → 3 verts ; voisins 186 passés.
 
+## 2026-12-19 (soir) — Mention IA sous la saisie ; org Salesforce à la création ; trois défauts d'interface
+
+Branche `correctifs/parcours-org-mention-ia-20261219` (non poussée, non fusionnée). Fiche :
+`docs/missions/MISSION_PARCOURS_ORG_MENTION_IA.md` ; rapport : `docs/missions/RAPPORT_PARCOURS_ORG_MENTION_IA.md`. Aucune migration.
+
+- **Mention IA** (charte du 27/11, §2) : « <Prénom> est une IA et peut se tromper. » sous chaque zone de saisie d'agent
+  (fil, Salle, Atelier, panneau du suivi, `/chat`, onglet chat du projet), au prénom du destinataire ; plusieurs agents
+  mentionnés → « Les agents de Digital·Humans sont des IA et peuvent se tromper. » Bandeau AI Act inchangé. `1240d33`
+- **Page de lancement** : « ≈ 0,11 $ · 3 à 5 minutes » et « ≈ 0,40 $ · 6 à 12 minutes » retirés ; le texte dit ce qui
+  sera soumis en crédits (aucune estimation totale n'est calculée avant lancement). `5d70e63`
+- **Réglages** : la fenêtre se rouvre sur la méthode des identifiants enregistrés, connectés ou non ; « Un secret est
+  enregistré… » (jamais renvoyé, `sf_consumer_secret_saved`). `b10b791`
+- **Test SFDX** : la vraie cause (sortie `--json`), CLI sans vérification de mise à jour ; « Cet utilisateur n'est pas
+  connecté au CLI Salesforce du serveur. Utilisez plutôt la méthode OAuth. » `a06d37c`
+- **Org à la création** : acte « Org Salesforce (facultatif) » du wizard (OAuth, « Tester la connexion », « Continuer
+  sans org ») ; au lancement, projet créé, identifiants enregistrés et testés — échec → le SDS ne part pas, projet
+  conservé ; `PUT /settings {sf_oauth_effacer}` pour « sans org » après un essai raté ; ni clé ni secret dans le
+  brouillon (harnais Chromium, contrôle négatif). `55126e8`
+- Suite complète : référence `c3b472d` `2 failed, 2575 passed` (les 2 `vauclerc_b` connus) → `55126e8`
+  `2 failed, 2589 passed` (les mêmes ; +14 tests). Front : tests node 187/187, `tsc -b` 0, `vite build` construit.
+  Aucun appel Anthropic, Stripe, Salesforce ni Spark.
+
 ## 2026-12-19 — Connexion OAuth sur My Domain ; état des lieux d'une org connectée par OAuth
 
 Branche `correctifs/oauth-mydomain-asis-20261219` (non poussée, non fusionnée). Fiche :

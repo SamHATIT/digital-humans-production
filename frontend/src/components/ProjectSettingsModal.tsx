@@ -7,6 +7,8 @@ import api from '../services/api';
 import {
   CONSIGNE_APPLICATION_OAUTH,
   LIBELLE_URL_MY_DOMAIN,
+  methodeInitiale,
+  secretEnregistreAide,
   urlMyDomainManquante,
 } from '../lib/connexionSalesforce';
 
@@ -23,6 +25,8 @@ interface ProjectSettings {
   sf_username: string;
   sf_consumer_key: string;
   sf_consumer_secret: string;
+  /** Un secret client est enregistré côté serveur (jamais renvoyé). */
+  sf_consumer_secret_saved: boolean;
   sf_connected: boolean;
   sf_connection_date: string | null;
   sf_auth_method: string | null;
@@ -56,6 +60,7 @@ export default function ProjectSettingsModal({
     sf_username: '',
     sf_consumer_key: '',
     sf_consumer_secret: '',
+    sf_consumer_secret_saved: false,
     sf_connected: false,
     sf_connection_date: null,
     sf_auth_method: null,
@@ -81,6 +86,7 @@ export default function ProjectSettingsModal({
         sf_username: response.sf_username || '',
         sf_consumer_key: response.sf_consumer_key || '',
         sf_consumer_secret: '',
+        sf_consumer_secret_saved: response.sf_consumer_secret_saved === true,
         sf_connected: response.sf_connected || false,
         sf_connection_date: response.sf_connection_date,
         sf_auth_method: response.sf_auth_method || null,
@@ -90,10 +96,8 @@ export default function ProjectSettingsModal({
         git_connected: response.git_connected || false,
         git_connection_date: response.git_connection_date,
       });
-      // Set auth method based on what's saved
-      if (response.sf_auth_method) {
-        setSfAuthMethod(response.sf_auth_method as SFAuthMethod);
-      }
+      // Mission parcours org (19/12/2026) : méthode des identifiants enregistrés, connectés ou non.
+      setSfAuthMethod(methodeInitiale(response.sf_auth_method));
     } catch (error) {
       console.error('Failed to load settings:', error);
     } finally {
@@ -368,13 +372,13 @@ export default function ProjectSettingsModal({
                   </div>
 
                   <div>
-                    <label className="block text-sm text-bone-4 mb-1">Consumer Secret (Client Secret) *</label>
+                    <label className="block text-sm text-bone-4 mb-1">Consumer Secret (Client Secret){settings.sf_consumer_secret_saved ? '' : ' *'}</label>
                     <div className="relative">
                       <input
                         type={showSecret ? 'text' : 'password'}
                         value={settings.sf_consumer_secret}
                         onChange={(e) => setSettings({ ...settings, sf_consumer_secret: e.target.value })}
-                        placeholder="Enter your Consumer Secret"
+                        placeholder={settings.sf_consumer_secret_saved ? '•••••••• (secret enregistré)' : 'Enter your Consumer Secret'}
                         className="w-full bg-[#0d1829] rounded-lg px-4 py-3 pr-10 text-bone placeholder-bone-4 focus:outline-none focus:ring-2 focus:ring-brass"
                       />
                       <button
@@ -385,6 +389,11 @@ export default function ProjectSettingsModal({
                         {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
+                    {secretEnregistreAide(settings.sf_consumer_secret_saved) && (
+                      <p data-testid="secret-enregistre" className="mt-1.5 text-xs text-bone-4">
+                        {secretEnregistreAide(settings.sf_consumer_secret_saved)}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}

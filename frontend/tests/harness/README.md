@@ -23,6 +23,16 @@ Le `file://` ne suffit pas : Chromium refuse les modules ES chargés depuis ce
 protocole (CORS). Il faut servir le répertoire en HTTP local.
 
 Vues disponibles via `?vue=` : `studio` (`ChatSidebarStudio`), `legacy`
-(`ChatSidebar`), `banner` (le bandeau seul).
+(`ChatSidebar`), `banner` (le bandeau seul), `detail`, `saisie` (zone de saisie
+du fil, agent en cours Marcus) et `atelier` (zone compacte, destinataire Olivia) ;
+`&brouillon=` pré-remplit la zone (ex. `@Zara …`).
+
+Constaté le 19/12/2026 : sans `--config vite.config.ts`, le build prend
+`tests/harness` pour racine, ignore le plugin React et la page rend
+« React is not defined ». Commande qui marche :
+`npx vite build --config vite.config.ts --base ./ --outDir dist-harness --emptyOutDir tests/harness`,
+puis `python3 -m http.server 8199 --bind 127.0.0.1` dans `dist-harness/`
+(`npx http-server` n'est pas installé : npx le téléchargerait).
+Contrôle de la mention « <Prénom> est une IA… » : `chk_mention_ia.mjs`.
 
 `dist-harness/` est un artefact de build : il n'est pas suivi par git.

@@ -46,3 +46,21 @@ test('la modale utilise le libellé et le contrôle (pas un texte recopié)', ()
   assert.match(src, /CONSIGNE_APPLICATION_OAUTH/);
   assert.doesNotMatch(src, />Instance URL \*</);
 });
+
+// Mission parcours org (19/12/2026), §3 : un secret enregistré n'est jamais renvoyé ; la fenêtre
+// dit qu'il l'est, qu'il n'est à ressaisir que pour le changer, et que le test l'utilise.
+import { secretEnregistreAide, methodeInitiale } from '../src/lib/connexionSalesforce.ts';
+
+test('secret enregistré : le dire, sans le montrer', () => {
+  assert.equal(secretEnregistreAide(true),
+    'Un secret est enregistré (il n’est jamais affiché). Ne le ressaisissez que pour le changer : « Test Connection » utilise le secret enregistré si ce champ est vide.');
+  assert.equal(secretEnregistreAide(false), null);
+});
+
+test('la fenêtre s’ouvre sur la méthode des identifiants enregistrés', () => {
+  assert.equal(methodeInitiale('oauth'), 'oauth');
+  assert.equal(methodeInitiale('sfdx'), 'sfdx');
+  // contrôle : rien d'enregistré → méthode par défaut ; valeur inconnue → pas de devinette OAuth
+  assert.equal(methodeInitiale(null), 'sfdx');
+  assert.equal(methodeInitiale('jwt'), 'sfdx');
+});

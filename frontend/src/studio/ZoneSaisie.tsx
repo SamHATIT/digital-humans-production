@@ -10,7 +10,8 @@ import { ArrowUp, Paperclip, X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
 import { documents } from '../services/api';
 import { STUDIO_ENSEMBLE, getAgentById } from '../lib/agents';
-import { analyserMention, destinataire, suggestionsMention } from './logique/mentions';
+import { analyserMention, destinataire, destinataireUnique, suggestionsMention } from './logique/mentions';
+import AiMistakeNotice from '../components/AiMistakeNotice';
 import { libelleLivrable } from './logique/activite';
 import type { LivrableBref } from './logique/fil';
 import { teinte, useStudioCtx } from './commun';
@@ -37,6 +38,9 @@ export default function ZoneSaisie({ brouillon, setBrouillon, livrables, enDirec
   const cible = destinataire(brouillon, defaut);
   const mention = analyserMention(brouillon);
   const nomCible = getAgentById(cible)?.name[lang] ?? cible;
+  // Mention IA (charte §2) : prénom affiché du destinataire unique ; sinon formulation collective.
+  const unique = destinataireUnique(brouillon, defaut);
+  const prenomMention = unique ? getAgentById(unique)?.name[lang] ?? null : null;
   const fragment = /(^|\s)@([\p{L}]*)$/u.exec(brouillon)?.[2];
   const suggestions = useMemo(() => (fragment !== undefined ? suggestionsMention(fragment) : []), [fragment]);
 
@@ -155,6 +159,7 @@ export default function ZoneSaisie({ brouillon, setBrouillon, livrables, enDirec
           </button>
         </div>
       </div>
+      <AiMistakeNotice prenom={prenomMention} />
       {erreur && <p className="m-0 text-[12px] text-error" role="alert">{erreur}</p>}
     </div>
   );

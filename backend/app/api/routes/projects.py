@@ -275,19 +275,30 @@ def get_project_settings(
         ProjectCredential.credential_type == CredentialType.SALESFORCE_TOKEN
     ).first()
     
-    # Determine auth method from stored data
-    sf_auth_method = None
-    if project.sf_connected:
-        # Check if we have OAuth credentials
-        if oauth_cred and oauth_cred.label:  # consumer_key stored in label
-            sf_auth_method = 'oauth'
-        else:
-            sf_auth_method = 'sfdx'
-    
+    # Mission parcours org (19/12/2026), §3 : la méthode est celle des identifiants
+    # enregistrés, connectés ou non. Avant, `sf_auth_method` n'était rendu que si
+    # `sf_connected` : des identifiants OAuth enregistrés mais pas encore testés
+    # rouvraient la fenêtre sur « SFDX CLI » (projet 141).
+    # Le libellé est le seul discriminant stocké : « Salesforce Access Token » est le
+    # jeton d'accès du wizard (chemin C), pas une Consumer Key — à reconnecter par OAuth.
+    from app.services.version_salesforce import LIBELLE_JETON_D_ACCES
+    jeton_wizard = bool(oauth_cred and oauth_cred.label == LIBELLE_JETON_D_ACCES)
+    cle_client = oauth_cred.label if (oauth_cred and oauth_cred.label and not jeton_wizard) else ""
+    # Le secret n'est jamais renvoyé : seulement le fait qu'il est enregistré.
+    secret_enregistre = bool(cle_client and oauth_cred.encrypted_value)
+
+    if cle_client or jeton_wizard:
+        sf_auth_method = 'oauth'
+    elif project.sf_username or project.sf_connected:
+        sf_auth_method = 'sfdx'
+    else:
+        sf_auth_method = None
+
     return {
         "sf_instance_url": project.sf_instance_url or "",
         "sf_username": project.sf_username or "",
-        "sf_consumer_key": oauth_cred.label if oauth_cred else "",
+        "sf_consumer_key": cle_client,
+        "sf_consumer_secret_saved": secret_enregistre,
         "sf_connected": project.sf_connected or False,
         "sf_connection_date": project.sf_connection_date.isoformat() if project.sf_connection_date else None,
         "sf_auth_method": sf_auth_method,
@@ -315,6 +326,21 @@ def update_project_settings(
     if project.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not authorized")
     
+    # Mission parcours org (19/12/2026), §5 : « Continuer sans org » après un test échoué à la
+    # création du projet. Sans effacement, le projet « sans org » garderait la clé et le secret
+    # de l'essai raté, et l'état des lieux tenterait l'org avec eux. Rien d'autre n'est lu.
+    if settings.get("sf_oauth_effacer") is True:
+        db.query(ProjectCredential).filter(
+            ProjectCredential.project_id == project_id,
+            ProjectCredential.credential_type == CredentialType.SALESFORCE_TOKEN,
+        ).delete(synchronize_session=False)
+        project.sf_instance_url = None
+        project.sf_connected = False
+        project.sf_connection_date = None
+        db.commit()
+        db.refresh(project)
+        return {"success": True, "message": "Salesforce OAuth credentials removed"}
+
     # Update basic Salesforce settings
     if "sf_instance_url" in settings:
         project.sf_instance_url = settings["sf_instance_url"]

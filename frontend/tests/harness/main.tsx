@@ -10,24 +10,31 @@
  * des composants sont neutralises ici, parce que ce qui est teste est le
  * rendu, pas le transport.
  */
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LangProvider } from '../../src/contexts/LangContext';
 import ChatSidebarStudio from '../../src/components/studio/ChatSidebarStudio';
 import ChatSidebar from '../../src/components/ChatSidebar';
 import AiDisclosureBanner from '../../src/components/AiDisclosureBanner';
 import ReadableValue, { ReadableCompact } from '../../src/components/deliverables/ReadableValue';
+import ZoneSaisie from '../../src/studio/ZoneSaisie';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import ProjectWizard from '../../src/pages/ProjectWizard';
+import { StudioContext, type ContexteStudio } from '../../src/studio/commun';
 import '../../src/index.css';
 
-// Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
-// ouverte sur une execution qui n'a encore rien produit.
-window.fetch = (async () =>
-  new Response(JSON.stringify({ agents: [], messages: [] }), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  })) as typeof fetch;
-
 const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio';
+
+// Aucun backend ici : toute requete rend une reponse vide, comme une fenetre
+// ouverte sur une execution qui n'a encore rien produit. Vue `wizard` exceptée :
+// ses requêtes sont interceptées par Playwright (`page.route`), qui les compte.
+if (quelle !== 'wizard') {
+  window.fetch = (async () =>
+    new Response(JSON.stringify({ agents: [], messages: [] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })) as typeof fetch;
+}
 
 // Vue `detail` (16/12/2026) : une décision d'architecture dans la largeur du panneau Détail
 // (340 px, padding 20 px), avec des identifiants pointés sans espace comme ceux de l'AD-03 du
@@ -61,6 +68,31 @@ const ECARTS = {
   })),
 };
 
+// Vues `saisie` / `atelier` (19/12/2026) : la zone de saisie du fil (agent en cours : Marcus)
+// et celle de l'Atelier (compacte, destinataire Olivia). Paramètre `brouillon` : texte initial
+// (ex. « @Zara … » ou deux mentions) pour vérifier le prénom de la ligne « … est une IA ».
+const CTX: ContexteStudio = {
+  executionId: 1, projectId: null, agentEnCours: 'architect',
+  envoyer: async () => {}, preparer: () => {}, ouvrirDetail: () => {}, ouvrirAtelier: () => {},
+  envoiEnCours: false,
+};
+function Saisie({ compacte }: { compacte: boolean }) {
+  const [b, setB] = useState(new URLSearchParams(window.location.search).get('brouillon') ?? '');
+  return (
+    <StudioContext.Provider value={CTX}>
+      <div data-testid="zone" className="w-[560px] p-4 text-bone">
+        <ZoneSaisie brouillon={b} setBrouillon={setB} livrables={[]} enDirect compacte={compacte}
+          agentParDefaut={compacte ? 'ba' : undefined} />
+      </div>
+    </StudioContext.Provider>
+  );
+}
+
+// Vue `wizard` (19/12/2026, §5) : le vrai ProjectWizard ; une navigation sortante affiche sa cible.
+function Arrivee() {
+  return <p data-testid="arrivee">{useLocation().pathname}</p>;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
@@ -75,6 +107,16 @@ createRoot(document.getElementById('root')!).render(
             <div className="text-[13px]"><ReadableValue value={ECARTS} /></div>
           </ReadableCompact.Provider>
         </aside>
+      )}
+      {quelle === 'saisie' && <Saisie compacte={false} />}
+      {quelle === 'atelier' && <Saisie compacte />}
+      {quelle === 'wizard' && (
+        <MemoryRouter initialEntries={['/wizard']}>
+          <Routes>
+            <Route path="/wizard" element={<ProjectWizard />} />
+            <Route path="*" element={<Arrivee />} />
+          </Routes>
+        </MemoryRouter>
       )}
       {quelle === 'detail' && (
         <aside data-testid="panneau-detail" className="w-[340px] p-5 flex flex-col gap-3.5 overflow-y-auto">

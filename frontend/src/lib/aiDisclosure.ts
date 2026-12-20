@@ -55,3 +55,31 @@ export function aiChatDisclosure(langue: unknown = LANG_PAR_DEFAUT): string {
 export function aiDeliverableDisclosure(langue: unknown = LANG_PAR_DEFAUT): string {
   return AI_DELIVERABLE_DISCLOSURE[normaliser(langue)];
 }
+
+/**
+ * Charte du 27/11 (§2), décision de Sam du 19/12 : sous chaque zone de saisie
+ * d'un agent, une ligne sobre, sans excuse, au prénom de l'agent à qui l'on
+ * écrit. Distincte du bandeau « vous échangez avec une IA » (qui reste) : le
+ * bandeau dit à qui l'on parle, cette ligne dit que la réponse peut être fausse.
+ */
+export const AI_MISTAKE_NOTICE: Record<DisclosureLang, (prenom: string) => string> = {
+  fr: (prenom) => `${prenom} est une IA et peut se tromper.`,
+  en: (prenom) => `${prenom} is AI and can make mistakes.`,
+};
+
+/** Sans destinataire unique (plusieurs @, fil général) : formulation collective. */
+export const AI_MISTAKE_NOTICE_GROUP: Record<DisclosureLang, string> = {
+  fr: 'Les agents de Digital·Humans sont des IA et peuvent se tromper.',
+  en: 'Digital·Humans agents are AI and can make mistakes.',
+};
+
+/**
+ * « <Prénom> est une IA et peut se tromper. » — prénom affiché, pas
+ * l'identifiant technique. Un prénom absent ou vide donne la formulation
+ * collective, jamais une ligne vide (règle 6).
+ */
+export function aiMistakeNotice(prenom: unknown, langue: unknown = LANG_PAR_DEFAUT): string {
+  const l = normaliser(langue);
+  const p = typeof prenom === 'string' ? prenom.trim() : '';
+  return p ? AI_MISTAKE_NOTICE[l](p) : AI_MISTAKE_NOTICE_GROUP[l];
+}
