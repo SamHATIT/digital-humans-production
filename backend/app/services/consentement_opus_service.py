@@ -358,12 +358,19 @@ def estimer(db: Session, subscription_tier: Optional[str], router=None) -> Estim
 
 def compter_uc(db: Session, execution_id: int) -> int:
     """Cas d'usage rédigés par Olivia pour l'exécution (``deliverable_items`` de type
-    ``use_case``, ceux que la mesure compte)."""
+    ``use_case``, ceux que la mesure compte), retenus à la revue des cas d'usage."""
     from app.models.deliverable_item import DeliverableItem
-    return int(db.query(func.count(DeliverableItem.id))
-               .filter(DeliverableItem.execution_id == execution_id,
-                       DeliverableItem.agent_id == "ba",
-                       DeliverableItem.item_type == "use_case").scalar() or 0)
+    from app.services.revue_cas_usage import ids_exclus
+    # Mission porte des cas d'usage (20/12/2026) : le second temps se calcule sur la liste finale —
+    # un UC retiré (ou fondu dans un cas fusionné) à la revue n'est plus compté.
+    q = (db.query(func.count(DeliverableItem.id))
+         .filter(DeliverableItem.execution_id == execution_id,
+                 DeliverableItem.agent_id == "ba",
+                 DeliverableItem.item_type == "use_case"))
+    exclus = ids_exclus(db, execution_id)
+    if exclus:
+        q = q.filter(DeliverableItem.item_id.notin_(sorted(exclus)))
+    return int(q.scalar() or 0)
 
 
 def proposer_second_temps(db: Session, consentement: ConsentementOpus, router=None) -> SecondTemps:

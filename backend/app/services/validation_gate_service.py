@@ -24,6 +24,9 @@ logger = logging.getLogger(__name__)
 # The three new gates are configurable and disabled by default.
 DEFAULT_VALIDATION_GATES = {
     "after_br_extraction": True,       # Always on (existing Phase 1 HITL)
+    # Mission porte des cas d'usage (20/12/2026) : revue des UC d'Olivia avant Emma. Active par
+    # défaut, coupable par projet (le nombre d'UC pilote le coût de la suite : le client a la main).
+    "after_use_cases": True,
     "after_architecture": True,        # Always on (existing H12 coverage gate)
     "after_expert_specs": False,       # Configurable: pause after Phase 4
     "after_sds_generation": False,     # Configurable: pause after Phase 5
@@ -47,6 +50,7 @@ GATE_STATE_MAP = {
 # Human-readable labels
 GATE_LABELS = {
     "after_br_extraction": "Business Requirements Validation",
+    "after_use_cases": "Use Case Review",
     "after_architecture": "Architecture Coverage Validation",
     "after_expert_specs": "Expert Specifications Review",
     "after_sds_generation": "SDS Document Review",

@@ -692,6 +692,7 @@ def resume_du_projet_pour_reprise(db, project, execution_id: int) -> str:
 # I1.1.1: Zombie job exclusion — these statuses are legitimate waits, not zombies
 ZOMBIE_EXCLUSIONS = [
     ExecutionStatus.WAITING_BR_VALIDATION,
+    ExecutionStatus.WAITING_USE_CASE_VALIDATION,
     ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION,
 ]
 ZOMBIE_TIMEOUT_HOURS = 2       # RUNNING executions older than this are zombies
@@ -1326,6 +1327,15 @@ class PMOrchestratorServiceV2:
                     execution.status = ExecutionStatus.FAILED
                 raise Exception("No Use Cases generated. Business Analyst failed to produce outputs.")
             logger.info(f"[GATE] ✅ {all_ucs_count} UCs available - proceeding to Phase 2.5")
+
+            # Mission porte des cas d'usage (20/12/2026) : revue des UC par le client avant Emma.
+            # Posée après Olivia (porte `after_use_cases`, active par défaut) ; reposée sur toute
+            # reprise tant qu'elle n'a pas été franchie (redémarrage, reprise d'une exécution FAILED :
+            # le checkpoint `phase2_ba` mène à `phase2_5`). Une exécution d'avant la porte (aucune
+            # revue ouverte) et une reprise en `phase3` (Emma déjà faite) continuent comme avant.
+            if resume_from != "phase3" and self._porte_cas_usage_due(
+                    execution, project_id, olivia_vient_de_finir=resume_from not in ("phase2_5", "phase3")):
+                return self._poser_porte_cas_usage(execution, project_id, sm, uc_stats, results)
             
             
             # VAGUE 3 / §3.1 — reprise en phase 3 : Emma n'est pas rejouee.
@@ -3491,18 +3501,69 @@ class PMOrchestratorServiceV2:
         
         return saved_count
     
+    def _porte_cas_usage_due(self, execution: Execution, project_id: int, olivia_vient_de_finir: bool) -> bool:
+        """Mission porte des cas d'usage : la porte se pose-t-elle ici ?
+
+        - déjà ouverte et non franchie (`revue_cas_usage.attente_due`) : oui, toujours ;
+        - Olivia vient de rédiger les UC et le projet n'a pas coupé `after_use_cases` : oui ;
+        - sinon non (exécution d'avant la porte, porte franchie, projet qui l'a coupée)."""
+        from app.services import revue_cas_usage
+        from app.services.validation_gate_service import ValidationGateService
+        self.db.refresh(execution)
+        if revue_cas_usage.attente_due(execution):
+            return True
+        if not olivia_vient_de_finir or revue_cas_usage.porte_approuvee(execution):
+            return False
+        return bool(ValidationGateService(self.db).get_project_gates(project_id).get(revue_cas_usage.PORTE))
+
+    def _poser_porte_cas_usage(self, execution: Execution, project_id: int, sm, uc_stats: Dict[str, int],
+                               results: Dict[str, Any]) -> Dict[str, Any]:
+        """Arrête l'exécution sur « Revue des cas d'usage » : état, statut, revue ouverte (une fois),
+        `pending_validation` pour l'écran. Emma, Marcus et la suite attendent la décision (`/resume`)."""
+        from app.services import revue_cas_usage
+        from app.services.validation_gate_service import GATE_LABELS
+        try:
+            sm.transition_to(revue_cas_usage.ETAT_PORTE)
+        except Exception as e:
+            logger.warning(f"[StateMachine] transition failed: {e}")
+        execution = self.db.query(Execution).get(execution.id)
+        execution.execution_state = revue_cas_usage.ETAT_PORTE
+        execution.status = ExecutionStatus.WAITING_USE_CASE_VALIDATION
+        revue_cas_usage.ouvrir(self.db, execution, uc_stats.get("parsed", 0))
+        execution.pending_validation = {
+            "gate": revue_cas_usage.PORTE, "gate_label": GATE_LABELS.get(revue_cas_usage.PORTE),
+            "deliverables": {"use_cases": uc_stats.get("parsed", 0)},
+            "paused_at": datetime.now(timezone.utc).isoformat()}
+        flag_modified(execution, "pending_validation")
+        self.db.commit()
+        logger.info(f"[Porte UC] Execution {execution.id} : revue des cas d'usage "
+                    f"({uc_stats.get('parsed', 0)} UC) — Emma attend la décision du client")
+        return {
+            "execution_id": execution.id, "project_id": project_id,
+            "status": revue_cas_usage.ETAT_PORTE, "use_cases": uc_stats.get("parsed", 0),
+            "message": "Use cases written. Waiting for the client's review.",
+            "artifacts": results["artifacts"], "metrics": results["metrics"]}
+
     def _get_use_cases(self, execution_id: int, limit: int = None) -> List[Dict]:
         """
         Retrieve Use Cases from deliverable_items table.
         Only returns successfully parsed UCs.
+
+        Mission porte des cas d'usage (20/12/2026) : seulement les UC RETENUS à la revue — un cas
+        retiré ou fondu dans un cas fusionné n'est vu ni d'Emma, ni de Marcus, ni d'Elena, ni du
+        WBS, ni du SDS (tous lisent ici).
         """
         try:
+            from app.services.revue_cas_usage import ids_exclus
+            exclus = ids_exclus(self.db, execution_id)
             query = self.db.query(DeliverableItem).filter(
                 DeliverableItem.execution_id == execution_id,
                 DeliverableItem.agent_id == "ba",
                 DeliverableItem.item_type == "use_case",
                 DeliverableItem.parse_success == True
             ).order_by(DeliverableItem.id)
+            if exclus:
+                query = query.filter(DeliverableItem.item_id.notin_(sorted(exclus)))
             
             if limit:
                 query = query.limit(limit)
@@ -3674,7 +3735,13 @@ class PMOrchestratorServiceV2:
                 DeliverableItem.execution_id == execution_id,
                 DeliverableItem.agent_id == "ba",
                 DeliverableItem.parse_success == True
-            ).count()
+            )
+            # Mission porte des cas d'usage : un UC retiré à la revue n'est plus compté.
+            from app.services.revue_cas_usage import ids_exclus
+            exclus = ids_exclus(self.db, execution_id)
+            if exclus:
+                parsed = parsed.filter(DeliverableItem.item_id.notin_(sorted(exclus)))
+            parsed = parsed.count()
             
             raw = self.db.query(DeliverableItem).filter(
                 DeliverableItem.execution_id == execution_id,
