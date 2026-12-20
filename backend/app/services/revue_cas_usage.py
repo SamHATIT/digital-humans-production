@@ -503,3 +503,86 @@ def tracer_refus_proposition(db, execution: Execution, proposition: dict, messag
         s for f in proposition.get("fusions") or [] for s in f["sources"]]
     _tracer(revue, "proposition_refusee", ids, "chat", user_id, message_id=message_id)
     return _ecrire(db, execution, revue)
+
+
+# ── Second temps du consentement, intégré à la porte (décision de Sam §0.1) ───
+
+#: Version du texte du second temps tel que la porte le présente (frontend `PorteCasUsage`),
+#: tracée avec la réponse (`opus_consent_complements.texte_version`).
+TEXTE_VERSION_SECOND_TEMPS_PORTE = "gl22-v5-porte-uc-20261220"
+NOMS_AGENTS = {"sophie": "Sophie", "olivia": "Olivia", "emma": "Emma", "marcus": "Marcus",
+               "juge": "le juge de qualité"}
+
+
+def noms(agents: List[str]) -> str:
+    n = [NOMS_AGENTS.get(a, a) for a in agents]
+    return n[0] if len(n) == 1 else (", ".join(n[:-1]) + " et " + n[-1] if n else "")
+
+
+def _consentement(db, execution_id: int):
+    from app.models.consentement_opus import ConsentementOpus
+    return (db.query(ConsentementOpus).filter(ConsentementOpus.execution_id == execution_id)
+            .order_by(ConsentementOpus.id).first())
+
+
+def second_temps_a_la_porte(db, execution: Execution, router=None) -> Optional[dict]:
+    """La proposition du second temps à faire à la porte (montant calculé sur les UC RETENUS), ou
+    None s'il n'y a rien à décider : pas de consentement accepté, consentement d'avant les deux
+    temps, bascule déjà choisie à la carte, second temps déjà répondu, ou rien d'Opus en jeu."""
+    from app.models.consentement_opus import DECISION_ACCEPTE
+    from app.services import consentement_opus_service as cos
+    ligne = _consentement(db, execution.id)
+    if ligne is None or ligne.decision != DECISION_ACCEPTE or not getattr(ligne, "deux_temps", False):
+        return None
+    etat = cos.lire_complements(db, ligne.id)
+    if etat.bascule or etat.second_temps is not None:
+        return None
+    p = cos.proposer_second_temps(db, ligne, router=router).as_dict()
+    if int(p.get("credits") or 0) <= 0:
+        return None
+    p["texte_version"] = TEXTE_VERSION_SECOND_TEMPS_PORTE
+    p["agents_concernes"] = list(p.get("agents") or []) + (["juge"] if p.get("credits_reserve_juge") else [])
+    return p
+
+
+class SecondTempsRefuse(ValueError):
+    """Réponse au second temps refusée (montant ou texte qui n'est plus celui présenté)."""
+
+
+def repondre_second_temps(db, execution: Execution, user_id: int, reponse: dict, router=None) -> Optional[dict]:
+    """Enregistre la réponse au second temps donnée à la porte (sans commit) ; None s'il n'y avait
+    rien à décider. ``reponse`` = {"decision": supplement_accepte | bascule_sonnet, "credits",
+    "texte_version"}. Refus nommé : Emma, Marcus et le juge passent sur Sonnet, annoncé."""
+    from app.models.consentement_opus_complement import (
+        DECISION_BASCULE, DECISION_SUPPLEMENT, OBJET_SECOND_TEMPS, ConsentementOpusComplement)
+    from app.services import consentement_opus_service as cos
+    from app.services.studio_consentement import lire_consommation
+    p = second_temps_a_la_porte(db, execution, router=router)
+    if p is None:
+        return None
+    decision = (reponse or {}).get("decision")
+    if decision not in (DECISION_SUPPLEMENT, DECISION_BASCULE):
+        raise SecondTempsRefuse(f"décision du second temps inconnue {decision!r}")
+    if reponse.get("texte_version") != TEXTE_VERSION_SECOND_TEMPS_PORTE:
+        raise SecondTempsRefuse(f"texte du second temps {reponse.get('texte_version')!r} : la version en "
+                                f"vigueur est {TEXTE_VERSION_SECOND_TEMPS_PORTE!r}, rechargez la page")
+    credits = int(reponse.get("credits") or 0) if decision == DECISION_SUPPLEMENT else 0
+    if decision == DECISION_SUPPLEMENT and credits != int(p["credits"]):
+        raise SecondTempsRefuse(f"montant {credits} ≠ {p['credits']} proposés pour {p['uc']} cas d'usage "
+                                "retenus : la liste a changé, relisez le montant")
+    ligne = _consentement(db, execution.id)
+    if ligne.user_id != user_id:
+        raise SecondTempsRefuse("consentement donné par un autre compte")
+    etat = lire_consommation(db, execution.id)
+    db.add(ConsentementOpusComplement(
+        consentement_id=ligne.id, user_id=user_id, execution_id=execution.id, decision=decision,
+        credits_supplementaires=credits, consommes_au_moment=etat["consommes"], plafond_avant=etat["plafond"],
+        texte_version=TEXTE_VERSION_SECOND_TEMPS_PORTE, objet=OBJET_SECOND_TEMPS,
+        credits_reserve_juge=int(p["credits_reserve_juge"]) if decision == DECISION_SUPPLEMENT else 0,
+        uc=int(p["uc"])))
+    if decision == DECISION_BASCULE:
+        concernes = p["agents_concernes"]
+        cos.annoncer_repli(db, execution.id, (
+            f"Second temps refusé à la revue des cas d'usage : {noms(concernes)} "
+            f"{'passent' if len(concernes) > 1 else 'passe'} sur {p['modele_repli']}."))
+    return {"decision": decision, "credits": credits, "uc": p["uc"], "agents_concernes": p["agents_concernes"]}

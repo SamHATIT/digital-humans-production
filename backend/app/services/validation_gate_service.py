@@ -293,7 +293,15 @@ class ValidationGateService:
         gate: str,
         approved: bool,
         annotations=None,
+        details: Optional[dict] = None,
     ) -> dict:
+        """Trace une decision prise hors des portes configurables.
+
+        Mission porte des cas d'usage (20/12/2026) : ``details`` (facultatif) complète la trace
+        (UC retenus, exigences sans UC confirmées, réponse au second temps)."""
+        return self._enregistrer_decision(execution_id, gate, approved, annotations, details)
+
+    def _enregistrer_decision(self, execution_id, gate, approved, annotations, details) -> dict:
         """Trace une decision prise hors des portes configurables.
 
         UI lot A / A3 — la validation des BR (`after_br_extraction`) et celle de
@@ -314,6 +322,7 @@ class ValidationGateService:
             "approved": approved,
             "annotations": annotations,
             "decided_at": datetime.now(timezone.utc).isoformat(),
+            **(details or {}),
         }
         history = list(execution.validation_history or [])
         history.append(result)
