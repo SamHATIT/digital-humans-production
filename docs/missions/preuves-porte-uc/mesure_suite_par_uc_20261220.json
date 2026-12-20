@@ -1,0 +1,200 @@
+{
+ "200": {
+  "uc": 67,
+  "composantes": {
+   "autres_experts": {
+    "appels": 3,
+    "credits": 973,
+    "entree": 239826,
+    "sortie": 146499,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 14.52
+   },
+   "elena": {
+    "appels": 14,
+    "credits": 3952,
+    "entree": 499994,
+    "sortie": 688858,
+    "lus": 37856,
+    "ecrits": 0,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 58.99
+   },
+   "emma": {
+    "appels": 2,
+    "credits": 922,
+    "entree": 145327,
+    "sortie": 63002,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 13.76
+   },
+   "juge": {
+    "appels": 1,
+    "credits": 751,
+    "entree": 323875,
+    "sortie": 10269,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 11.21
+   },
+   "marcus": {
+    "appels": 4,
+    "credits": 2734,
+    "entree": 361534,
+    "sortie": 200934,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 40.81
+   },
+   "reprise_200": {
+    "appels": 22,
+    "credits": 5798,
+    "entree": 766019,
+    "sortie": 995466,
+    "lus": 49696,
+    "ecrits": 19316,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 86.54
+   },
+   "wbs": {
+    "appels": 15,
+    "credits": 2102,
+    "entree": 146445,
+    "sortie": 372949,
+    "lus": 222766,
+    "ecrits": 36335,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 31.37
+   }
+  },
+  "suite_credits": 11434
+ },
+ "201": {
+  "uc": 65,
+  "composantes": {
+   "autres_experts": {
+    "appels": 3,
+    "credits": 994,
+    "entree": 237118,
+    "sortie": 151025,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 15.29
+   },
+   "elena": {
+    "appels": 12,
+    "credits": 3855,
+    "entree": 451404,
+    "sortie": 677040,
+    "lus": 47040,
+    "ecrits": 4704,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 59.31
+   },
+   "emma": {
+    "appels": 2,
+    "credits": 1091,
+    "entree": 152410,
+    "sortie": 78474,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 16.78
+   },
+   "juge": {
+    "appels": 1,
+    "credits": 814,
+    "entree": 329630,
+    "sortie": 15444,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 12.52
+   },
+   "marcus": {
+    "appels": 4,
+    "credits": 2479,
+    "entree": 281058,
+    "sortie": 191478,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-opus-5-5"
+    ],
+    "credits_par_uc": 38.14
+   },
+   "wbs": {
+    "appels": 14,
+    "credits": 2109,
+    "entree": 140189,
+    "sortie": 376471,
+    "lus": 199410,
+    "ecrits": 33235,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 32.45
+   }
+  },
+  "suite_credits": 11342
+ },
+ "202": {
+  "uc": 82,
+  "composantes": {
+   "emma": {
+    "appels": 1,
+    "credits": 216,
+    "entree": 52303,
+    "sortie": 32687,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 2.63
+   },
+   "wbs": {
+    "appels": 2,
+    "credits": 437,
+    "entree": 48854,
+    "sortie": 77616,
+    "lus": 0,
+    "ecrits": 0,
+    "modeles": [
+     "claude-sonnet-5-5"
+    ],
+    "credits_par_uc": 5.33
+   }
+  },
+  "suite_credits": 653
+ }
+}
