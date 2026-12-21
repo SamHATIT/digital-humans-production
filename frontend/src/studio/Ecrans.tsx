@@ -9,7 +9,9 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { executions, files } from '../services/api';
-import { useLivrable } from './donnees';
+import { useLivrable, useRevueCas } from './donnees';
+import PorteCasUsage from './PorteCasUsage';
+import { TEXTES_PORTE } from './logique/revueCas';
 import { ecranCouverture, ecranDecisions, ecranEcartsEmma, ecranExigences, phraseCouverture } from './logique/ecrans';
 import { libelleLivrable } from './logique/activite';
 import { Bouton, Carte, Pastille } from './ui';
@@ -83,20 +85,47 @@ function GrilleCategories({ categories }: { categories: { cle: string; n: number
 
 // ---------------------------------------------------------------- Olivia : couverture et cas
 
+/**
+ * Mission porte des cas d'usage (20/12/2026) : « Valider les cas d'usage » n'envoie plus un message
+ * au chat d'Olivia ; pendant la porte, l'écran porte la décision (`PorteCasUsage`) ; hors porte, il
+ * n'y a plus rien à valider ici. Quand la revue a eu lieu, la couverture est celle des cas RETENUS
+ * (exigences sans cas : celles que sert le serveur).
+ */
 function EcranCasUsage({ brLivrableId }: { brLivrableId: number | null }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const ctx = useStudioCtx();
   const { ucs, erreur } = useUcs(ctx.executionId);
+  const rc = useRevueCas(ctx.executionId, true, ctx.statut).revue;
   const br = useLivrable(brLivrableId);
   const exig = useMemo(() => ecranExigences(br.data), [br.data]);
-  const cov = useMemo(() => ecranCouverture(ucs || [], exig.exigences.map((x) => x.id)), [ucs, exig]);
+  const retenus = useMemo(() => {
+    if (!rc?.revue_ouverte) return ucs;
+    const ids = new Set(rc.cas.filter((c) => c.statut === 'retenu').map((c) => c.id));
+    return (ucs || []).filter((u) => ids.has(u.id));
+  }, [ucs, rc]);
+  const cov = useMemo(() => {
+    const brIds = exig.exigences.map((x) => x.id);
+    const c = ecranCouverture(retenus || [], brIds);
+    if (!rc?.revue_ouverte) return c;
+    // Un cas fusionné couvre toutes les exigences de ses sources : le serveur les compte.
+    const trous = brIds.filter((b) => rc.brs_sans_cas.some((x) => x.id === b));
+    return { ...c, totalCas: rc.uc_retenus, trous, couvertes: brIds.length - trous.length };
+  }, [retenus, exig, rc]);
   if (erreur) return <Erreur texte={erreur} />;
-  if (!ucs || (brLivrableId !== null && !br.charge)) return <Chargement />;
+  if (!ucs || !retenus || (brLivrableId !== null && !br.charge)) return <Chargement />;
   const dense = [...cov.parBr].sort((a, b) => b.cas - a.cas)[0];
-  const exemples = dense ? ucs.filter((u) => u.br === dense.br).slice(0, 3) : [];
+  const exemples = dense ? retenus.filter((u) => u.br === dense.br).slice(0, 3) : [];
+  const l = lang === 'fr' ? 'fr' : 'en';
   const titreBr = exig.exigences.find((x) => x.id === dense?.br)?.titre;
   return (
     <>
+      {rc?.porte_ouverte && <PorteCasUsage />}
+      {rc?.porte_franchie && rc.revue_ouverte && (
+        <p className="m-0 text-[13px] text-bone-3" data-testid="porte-franchie">
+          {TEXTES_PORTE.franchie[l]}{rc.uc_initiaux !== null && rc.uc_initiaux !== rc.uc_retenus
+            ? t(` ${rc.uc_retenus} kept out of ${rc.uc_initiaux}.`, ` ${rc.uc_retenus} retenus sur ${rc.uc_initiaux}.`) : ''}
+        </p>
+      )}
       <Phrase>{t(
         `${cov.totalCas} use cases for ${cov.totalExigences} requirements; ${cov.trous.length ? `${cov.trous.length} without any use case.` : 'each requirement has at least one.'}`,
         `${cov.totalCas} cas d’usage pour ${cov.totalExigences} exigences ; ${cov.trous.length ? `${cov.trous.length} sans aucun cas.` : 'chaque exigence en a au moins un.'}`,
@@ -136,10 +165,6 @@ function EcranCasUsage({ brLivrableId }: { brLivrableId: number | null }) {
           </>
         )}
         <div className="flex gap-2.5 flex-wrap">
-          <Bouton variante="plein" disabled={ctx.envoiEnCours}
-            onClick={() => void ctx.envoyer(t(`I validate the ${cov.totalCas} use cases.`, `Je valide les ${cov.totalCas} cas d’usage.`), 'ba')}>
-            {t('Validate the use cases', 'Valider les cas d’usage')}
-          </Bouton>
           <Bouton onClick={() => ctx.ouvrirAtelier('cas')}>{t(`Open the ${cov.totalCas} cases`, `Ouvrir les ${cov.totalCas} cas`)}</Bouton>
           <Bouton onClick={() => ctx.preparer('@Olivia ')}>{t('Comment on a case', 'Commenter un cas')}</Bouton>
         </div>

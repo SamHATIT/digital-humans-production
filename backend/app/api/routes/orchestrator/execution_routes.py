@@ -308,6 +308,188 @@ def delete_geste_atelier(
     return _revue_atelier_corps(db, execution)
 
 
+# ── Mission porte des cas d'usage (20/12/2026) : revue des UC d'Olivia avant Emma ──
+
+class GesteRetrait(BaseModel):
+    ids: List[str]
+
+
+class GesteCas(BaseModel):
+    id: str
+    texte: Optional[str] = None
+
+
+class DemandeFusion(BaseModel):
+    ids: List[str]
+    consigne: Optional[str] = None
+
+
+class DecisionRevue(BaseModel):
+    decision: str  # « accepter » | « refuser »
+
+
+def _decision_revue(d: DecisionRevue) -> bool:
+    if d.decision not in ("accepter", "refuser"):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail=f"décision inconnue {d.decision!r} : « accepter » ou « refuser »")
+    return d.decision == "accepter"
+
+
+def _revue_cas_usage_corps(db: Session, execution: Execution) -> dict:
+    """Ce que l'écran de la porte montre : cas et statuts, coût estimé de la suite (recalculé sur
+    les UC retenus), exigences sans UC, fusion en attente, second temps à décider, journal."""
+    from app.services import estimation_suite, revue_cas_usage as rcu
+    db.refresh(execution)
+    cas = rcu.cas(db, execution)
+    n = sum(1 for c in cas if c["statut"] == "retenu")
+    estimation, indisponible = None, None
+    try:
+        estimation = estimation_suite.estimer_pour_execution(db, execution, n)
+    except (estimation_suite.EstimationImpossible, Exception) as e:  # dit, jamais deviné
+        logger.error("[Porte UC] estimation de la suite impossible (exécution %s) : %s", execution.id, e)
+        indisponible = str(e)
+    second, second_indisponible = None, None
+    try:
+        second = rcu.second_temps_a_la_porte(db, execution) if rcu.porte_ouverte(execution) else None
+    except Exception as e:
+        logger.error("[Porte UC] second temps illisible (exécution %s) : %s", execution.id, e)
+        second_indisponible = str(e)
+    revue = execution.revue_cas_usage or {}
+    return {
+        "execution_id": execution.id,
+        "porte_ouverte": rcu.porte_ouverte(execution),
+        "porte_franchie": rcu.porte_approuvee(execution),
+        "revue_ouverte": execution.revue_cas_usage is not None,
+        "uc_initiaux": revue.get("uc_initiaux"),
+        "uc_retenus": n,
+        "cas": cas,
+        "estimation": estimation,
+        "estimation_indisponible": indisponible,
+        "brs_sans_cas": rcu.brs_sans_cas(db, execution),
+        "fusion_en_attente": revue.get("fusion_en_attente"),
+        "second_temps": second,
+        "second_temps_indisponible": second_indisponible,
+        "journal": revue.get("journal") or [],
+    }
+
+
+def _erreur_revue(e: Exception) -> HTTPException:
+    from app.services import revue_cas_usage as rcu
+    if isinstance(e, rcu.PorteFermee):
+        return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    if isinstance(e, rcu.CasInconnu):
+        return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    if isinstance(e, rcu.GesteRefuse):
+        return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+    if isinstance(e, rcu.OliviaIndisponible):
+        return HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+    raise e
+
+
+@router.get("/execute/{execution_id}/revue-cas-usage")
+def get_revue_cas_usage(execution_id: int, db: Session = Depends(get_db),
+                        current_user: User = Depends(get_current_user)):
+    """État de la revue des cas d'usage (porte `after_use_cases`)."""
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/retirer")
+def post_retirer_cas(execution_id: int, geste: GesteRetrait, db: Session = Depends(get_db),
+                     current_user: User = Depends(get_current_user)):
+    """Retire un ou plusieurs cas (sans IA, immédiat, gratuit). 409 hors porte, 404 cas inconnu."""
+    from app.services import revue_cas_usage as rcu
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        rcu.retirer(db, execution, geste.ids, current_user.id)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse) as e:
+        raise _erreur_revue(e)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/retablir")
+def post_retablir_cas(execution_id: int, geste: GesteCas, db: Session = Depends(get_db),
+                      current_user: User = Depends(get_current_user)):
+    from app.services import revue_cas_usage as rcu
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        rcu.retablir(db, execution, geste.id, current_user.id)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse) as e:
+        raise _erreur_revue(e)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/commentaires")
+def post_commenter_cas(execution_id: int, geste: GesteCas, db: Session = Depends(get_db),
+                       current_user: User = Depends(get_current_user)):
+    """Commentaire structuré sur un cas : relu par Olivia si elle reprend ce cas (fusion)."""
+    from app.services import revue_cas_usage as rcu
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        rcu.commenter(db, execution, geste.id, geste.texte or "", current_user.id)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse) as e:
+        raise _erreur_revue(e)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/fusion")
+def post_fusion_cas(execution_id: int, demande: DemandeFusion, db: Session = Depends(get_db),
+                    current_user: User = Depends(get_current_user)):
+    """« Fusionner avec… » : Olivia rédige le cas fusionné (appel facturé), montré avant application."""
+    from app.services import revue_cas_usage as rcu
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        rcu.proposer_fusion(db, execution, demande.ids, current_user.id, demande.consigne)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse, rcu.OliviaIndisponible) as e:
+        raise _erreur_revue(e)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/fusion/decision")
+def post_decision_fusion(execution_id: int, d: DecisionRevue, db: Session = Depends(get_db),
+                         current_user: User = Depends(get_current_user)):
+    from app.services import revue_cas_usage as rcu
+    accepter = _decision_revue(d)
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    try:
+        rcu.decider_fusion(db, execution, accepter, current_user.id)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse) as e:
+        raise _erreur_revue(e)
+    return _revue_cas_usage_corps(db, execution)
+
+
+@router.post("/execute/{execution_id}/revue-cas-usage/propositions/{message_id}/decision")
+def post_decision_proposition_uc(execution_id: int, message_id: int, d: DecisionRevue,
+                                 db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """La proposition d'Olivia faite dans le chat : acceptée, la liste change ; refusée, rien.
+    Une seule décision par proposition."""
+    from app.models.project_conversation import ProjectConversation
+    from app.services import propositions_cr, revue_cas_usage as rcu
+    accepter = _decision_revue(d)
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    carte = db.query(ProjectConversation).filter(
+        ProjectConversation.id == message_id, ProjectConversation.execution_id == execution_id,
+        ProjectConversation.project_id == execution.project_id, ProjectConversation.role == "assistant").first()
+    lu = propositions_cr.lire(carte.message) if carte else None
+    if not lu or lu["format"] != propositions_cr.FORMAT_PROPOSITION_UC:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposition introuvable pour cette exécution")
+    if propositions_cr.decision_uc(db, execution_id, message_id) is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cette proposition a déjà reçu une décision.")
+    try:
+        if accepter:
+            rcu.appliquer_proposition(db, execution, lu["donnees"], message_id, current_user.id)
+        else:
+            rcu.tracer_refus_proposition(db, execution, lu["donnees"], message_id, current_user.id)
+    except (rcu.PorteFermee, rcu.CasInconnu, rcu.GesteRefuse) as e:
+        raise _erreur_revue(e)
+    db.add(ProjectConversation(
+        project_id=execution.project_id, execution_id=execution_id, agent_id=carte.agent_id, role="user",
+        message=propositions_cr.envelopper_decision_uc(message_id, "acceptee" if accepter else "refusee"),
+        tokens_used=0))
+    db.commit()
+    return _revue_cas_usage_corps(db, execution)
+
+
 @router.post("/execute/{execution_id}/resume", response_model=ExecutionStartResponse, status_code=status.HTTP_202_ACCEPTED)
 @require_feature("sds_document")
 async def resume_execution(
@@ -332,6 +514,7 @@ async def resume_execution(
 
     allowed_statuses = [
         ExecutionStatus.WAITING_BR_VALIDATION,
+        ExecutionStatus.WAITING_USE_CASE_VALIDATION,
         ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION,
         # P2-Full: Configurable validation gates
         ExecutionStatus.WAITING_EXPERT_VALIDATION,
@@ -394,6 +577,14 @@ async def resume_execution(
             from app.services import revue_atelier
             ex = db.query(Execution).get(execution_id)
             revue_atelier.vider(db, ex)
+
+    # ── Mission porte des cas d'usage (20/12/2026) : « Valider les cas d'usage » ──
+    if execution.status == ExecutionStatus.WAITING_USE_CASE_VALIDATION:
+        try:
+            body = await request.json()
+        except Exception:
+            body = {}
+        return await _valider_porte_cas_usage(execution, body or {}, db, current_user)
 
     # ── H12: Architecture validation resume ──
     if execution.status == ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION:
@@ -526,6 +717,73 @@ async def resume_execution(
         status="resumed",
         message=f"Execution resumed from {resume_point}. Use the progress endpoint to track status.",
     )
+
+
+async def _valider_porte_cas_usage(execution: Execution, body: dict, db: Session, current_user: User):
+    """La décision de la porte des cas d'usage. Refus nommés (409) : action absente, fusion en
+    attente, aucun UC retenu, exigences sans UC non confirmées, second temps sans réponse. Puis :
+    réponse au second temps (montant calculé sur la liste finale), décision tracée dans
+    `validation_history` (UC retenus, exigences confirmées), reprise à Emma (`phase2_5`)."""
+    from app.services import revue_cas_usage as rcu
+    from app.services.validation_gate_service import ValidationGateService
+
+    if body.get("action") != "approve_use_cases":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Action required: 'approve_use_cases'")
+    if body.get("annotations"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Les remarques sur les cas se donnent par « Commenter », pas avec la validation.")
+
+    def _decider():
+        db.refresh(execution)
+        revue = execution.revue_cas_usage or {}
+        if revue.get("fusion_en_attente"):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                "code": "fusion_en_attente",
+                "message": "Une fusion rédigée par Olivia attend votre réponse : acceptez-la ou refusez-la d'abord."})
+        retenus = rcu.retenus(db, execution)
+        if not retenus:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                "code": "aucun_cas", "message": "Aucun cas d'usage retenu : la suite n'aurait rien à analyser."})
+        sans = rcu.brs_sans_cas(db, execution)
+        if sans and body.get("confirmer_brs_sans_cas") is not True:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                "code": "brs_sans_cas", "brs": sans,
+                "message": (f"{len(sans)} exigence(s) n'ont plus aucun cas d'usage retenu : "
+                            f"{', '.join(b['id'] for b in sans)}. Confirmez pour continuer sans elles.")})
+        second = rcu.second_temps_a_la_porte(db, execution)
+        reponse_second = None
+        if second is not None:
+            if not body.get("second_temps"):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                    "code": "second_temps_requis", "second_temps": second,
+                    "message": "Choisissez la suite sur Opus ou sur Sonnet avant de valider."})
+            try:
+                reponse_second = rcu.repondre_second_temps(db, execution, current_user.id, body["second_temps"])
+            except rcu.SecondTempsRefuse as e:
+                db.rollback()
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={
+                    "code": "second_temps_perime", "message": str(e), "second_temps": second})
+        db.commit()
+        ValidationGateService(db).enregistrer_decision(
+            execution.id, rcu.PORTE, True, None,
+            details={"uc_initiaux": revue.get("uc_initiaux"), "uc_retenus": len(retenus),
+                     "brs_sans_cas_confirmees": [b["id"] for b in sans],
+                     "gestes": len(revue.get("journal") or []), "second_temps": reponse_second})
+        ex = db.query(Execution).get(execution.id)
+        ex.pending_validation = None
+        ex.status = ExecutionStatus.RUNNING
+        db.commit()
+
+    await asyncio.to_thread(_decider)
+    pool = await get_redis_pool()
+    await enfiler_execution(
+        pool, db, execution, "execute_sds_task", file=await file_de_reprise(pool, execution),
+        execution_id=execution.id, project_id=execution.project_id,
+        selected_agents=execution.selected_agents, resume_from="phase2_5")
+    return ExecutionStartResponse(
+        execution_id=execution.id, status="resumed",
+        message="Use cases validated: Emma starts. Use the progress endpoint to track status.")
 
 
 @router.post("/execute/{execution_id}/cancel", status_code=status.HTTP_202_ACCEPTED)

@@ -297,6 +297,8 @@ def build_agent_progress(execution: Execution) -> tuple:
         current_phase = "Failed"
     elif execution.status == ExecutionStatus.WAITING_BR_VALIDATION:
         current_phase = "Waiting for BR Validation"
+    elif execution.status == ExecutionStatus.WAITING_USE_CASE_VALIDATION:
+        current_phase = "Waiting for Use Case Review"
     elif execution.status == ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION:
         current_phase = "Waiting for Architecture Validation"
 

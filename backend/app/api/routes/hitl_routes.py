@@ -479,6 +479,31 @@ def chat_with_sophie_contextual(
     # à valider ou refuser — et aucune CR n'existe avant la validation du client. (Avant :
     # `create_from_chat` créait une CR « draft » à chaque message classé comme demande.)
     from app.services import propositions_cr
+    # Mission porte des cas d'usage (20/12/2026) : pendant la revue des UC, une demande faite à
+    # Olivia (« regroupe tous les cas de facturation ») reçoit une proposition structurée sur la
+    # liste (retraits, fusions rédigées, gain en crédits), que le client accepte ou refuse d'un
+    # clic. Le message lui-même ne modifie jamais la liste. Pas de demande de changement (CR) ici :
+    # il n'y a pas encore de SDS à changer.
+    from app.services import revue_cas_usage as rcu
+    if canonical_agent_id == "olivia" and rcu.porte_ouverte(execution):
+        proposition, indisponible = None, None
+        try:
+            proposition = rcu.proposer_depuis_chat(db, execution, body.message)
+        except rcu.OliviaIndisponible as e:
+            indisponible = f"proposition sur les cas d'usage indisponible : {e}"
+        if proposition is not None:
+            ligne = ProjectConversation(
+                project_id=project.id, execution_id=execution_id, agent_id=canonical_agent_id,
+                role="assistant", message=propositions_cr.envelopper_proposition_uc(proposition),
+                tokens_used=0, model_used=proposition.get("modele"))
+            db.add(ligne)
+            db.commit()
+            proposition = dict(proposition, message_id=ligne.id, statut="a_valider")
+        return ChatResponse(
+            response=tour["affiche"], agent_id=canonical_agent_id, agent_name=profile["name"],
+            avis_repli=tour["reponse"].get("avis_repli"), format=tour["format"], message_id=tour["message_id"],
+            proposition=proposition, proposition_indisponible=indisponible)
+
     cr_service = ChangeRequestService(db)
     indisponible = None
     try:
@@ -1196,6 +1221,19 @@ def get_agent_chat_history(
     sortie = []
     for msg in messages:
         pc = propositions_cr.lire(msg.message)
+        if pc is not None and pc["format"] in (propositions_cr.FORMAT_PROPOSITION_UC, propositions_cr.FORMAT_DECISION_UC):
+            # Mission porte des cas d'usage : proposition d'Olivia sur la liste des UC, et sa décision.
+            item = {"id": msg.id, "role": msg.role, "format": pc["format"],
+                    "timestamp": msg.created_at.isoformat() if msg.created_at else None,
+                    "tokens_used": msg.tokens_used, "content": propositions_cr.pour_le_modele(msg.message)}
+            if pc["format"] == propositions_cr.FORMAT_PROPOSITION_UC:
+                d = propositions_cr.decision_uc(db, execution_id, msg.id) or {}
+                item["content"] = propositions_cr.resume_uc(pc["donnees"])
+                item["proposition"] = dict(pc["donnees"], message_id=msg.id, statut=d.get("statut", "a_valider"))
+            else:
+                item["decision"] = pc["donnees"]
+            sortie.append(item)
+            continue
         if pc is not None:
             # G1 : carte de demande de changement, et décision du client.
             item = {"id": msg.id, "role": msg.role, "format": pc["format"],

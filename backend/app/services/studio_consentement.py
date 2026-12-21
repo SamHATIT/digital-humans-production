@@ -145,6 +145,44 @@ def etat_second_temps(db: Session, c: ConsentementOpus) -> Optional[dict[str, An
             "texte_version": TEXTE_VERSION_SECOND_TEMPS}
 
 
+#: Mission porte des cas d'usage (20/12/2026, §0.5) : checkpoint à partir duquel un agent du SDS a
+#: fini (il ne basculerait plus). Le juge relit le SDS écrit : fini à l'export.
+FINI_A = {"sophie": "phase1_pm", "olivia": "phase2_ba", "emma": "phase2_5_emma", "marcus": "phase3_wbs",
+          "juge": "phase6_export"}
+
+
+def agents_bascule(db: Session, c: ConsentementOpus) -> list[str]:
+    """Les agents qui passeraient sur Sonnet si le client choisit « la suite sur Sonnet » à la carte,
+    dans l'ordre du parcours : ceux que le palier sert sur le modèle du consentement et qui n'ont pas
+    fini, plus le juge de qualité s'il juge avec ce modèle (porte de qualité active).
+
+    Constat du 20/12 (exécution 202) : la bascule choisie pendant Olivia a fait passer Olivia, Emma et
+    Marcus sur Sonnet — et le second temps n'a pas été proposé — sans que la carte le dise. Un agent
+    déjà sur Sonnet (second temps refusé) n'est pas nommé. Le routage illisible lève (pas de liste
+    devinée)."""
+    from app.models.execution import Execution
+    from app.models.user import User
+    from app.services import consentement_opus_service as cos
+    from app.services import porte_qualite_sds
+    from app.services.llm_router_service import get_llm_router
+    from app.services.pm_orchestrator_service_v2 import ORDRE_CHECKPOINTS
+    router = get_llm_router()
+    user = db.get(User, c.user_id)
+    r = cos._routage_opt_in(db, (user.subscription_tier if user else None) or "free", router)
+    agents = [a for a in (r.agents if r and r.tarif.model_name == c.model_name else [])]
+    juge = (porte_qualite_sds.active()
+            and router._get_model_id(porte_qualite_sds.fournisseur_du_juge(router)) == c.model_name)
+    if juge:
+        agents.append("juge")
+    etat = lire_complements(db, c.id)
+    if getattr(c, "deux_temps", False) and etat.second_temps == DECISION_BASCULE:
+        agents = [a for a in agents if a not in ("emma", "marcus", "juge")]
+    e = db.get(Execution, c.execution_id)
+    point = e.last_completed_phase if e is not None else None
+    rang = ORDRE_CHECKPOINTS.index(point) if point in ORDRE_CHECKPOINTS else -1
+    return [a for a in agents if ORDRE_CHECKPOINTS.index(FINI_A[a]) > rang]
+
+
 def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     c = _consentement(db, execution_id)
     if c is None:
@@ -193,8 +231,17 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
         alerte = True
         supplement = int(second["proposition"]["credits"])
         texte_version = TEXTE_VERSION_SECOND_TEMPS
+    bascule_agents, bascule_indisponible = None, None
+    if accepte and not bascule:
+        try:
+            bascule_agents = agents_bascule(db, c)
+        except Exception as e:  # dit sur la carte, jamais deviné
+            bascule_indisponible = str(e)
     return {
         "execution_id": execution_id,
+        # Mission porte des cas d'usage (§0.5) : qui passerait sur Sonnet si le client bascule.
+        "agents_bascule": bascule_agents,
+        "agents_bascule_indisponible": bascule_indisponible,
         "consentement": {"decision": c.decision, "modele": c.model_name,
                          "famille": famille_modele(c.model_name),
                          "credits_acceptes": int(c.credits_estimes),

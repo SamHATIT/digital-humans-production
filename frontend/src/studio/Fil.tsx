@@ -15,6 +15,7 @@ import type { EntreeFil, MessageFil } from './logique/fil';
 import type { GroupeActivite } from './logique/activite';
 import EcranLivrable from './Ecrans';
 import CarteDemandeChangement from './CarteDemandeChangement';
+import CarteRevueCas from './CarteRevueCas';
 import { Avatar, NomAgent, Separateur } from './ui';
 import { agentDuLivrable, heure } from './commun';
 
@@ -86,6 +87,8 @@ function MessageAgent({ m, verrouille, onEvenement, executionId, onProposition }
         <NomAgent agent={m.agent} suffixe={m.at ? <span className="text-bone-4 text-[12px]"> · {heure(m.at, lang)}</span> : null} />
         {m.format === 'proposition_cr' && executionId !== undefined ? (
           <CarteDemandeChangement executionId={executionId} proposition={m.proposition} onDecision={() => onProposition?.()} />
+        ) : m.format === 'proposition_uc' ? (
+          <CarteRevueCas proposition={m.proposition} onDecision={() => onProposition?.()} />
         ) : m.format === 'openui' ? (
           <MessageOpenUI contenu={m.contenu} verrouille={verrouille || !!m.reponseUi} reponse={m.reponseUi}
             contexteReponse={m.reponseContexte} classesMarkdown={MD} onEvenement={(e) => onEvenement(m, e)} />

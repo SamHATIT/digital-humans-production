@@ -5,6 +5,29 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-20 — Porte « Revue des cas d'usage » après Olivia : coût estimé de la suite, élagage, second temps intégré
+
+Branche `feature/porte-cas-usage-20261220` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_PORTE_CAS_USAGE.md` ;
+rapport : `docs/missions/RAPPORT_PORTE_CAS_USAGE.md`. **Migration 038** (valeur d'enum `WAITING_USE_CASE_VALIDATION`,
+colonne `executions.revue_cas_usage`) : appliquée à `dh_ui_correctifs` seulement ; **au studio, avant le code**.
+
+- **Porte après Olivia**, active par défaut (`after_use_cases`) : Emma, Marcus et la suite attendent « Valider les cas
+  d'usage », qui devient la vraie décision de la porte (`/resume`, `approve_use_cases`) ; avant, le bouton n'écrivait
+  qu'au chat d'Olivia. Une exécution d'avant la porte continue comme avant. `70b5a3c` `f0abb13`
+- **Coût en tête** : « N cas d'usage → environ X crédits pour la suite (Emma, Marcus, Elena, juge) », recalculé à chaque
+  geste ; formule et erreur mesurées sur 200/201 (+32,1 % / +29,6 %, dues aux bornes du consentement pour Emma, Marcus
+  et le juge ; parts mesurées à ±6 %) ; l'écran dit que l'estimation est prudente. `c093aa6` `454e9d2`
+- **Gestes** : Retirer, Rétablir, Commenter, Fusionner avec… (Olivia rédige, accepter/refuser) ; proposition d'Olivia
+  dans le chat (marqueur `]]>dh:proposition_uc`), acceptée ou refusée d'un clic. Identifiants stables, sources des
+  fusions tracées, exigence sans cas à confirmer, journal des gestes ; Emma, Marcus, Elena, WBS et SDS ne lisent que
+  les cas retenus. `c093aa6` `f0abb13` `0bb0f2d`
+- **Second temps Opus à la porte** : un seul arrêt, montant sur la liste finale ; refus annoncé en nommant Emma, Marcus
+  et le juge. **Carte de bascule** : « Olivia, puis Emma, Marcus et le juge de qualité passeront sur Sonnet. » (après
+  une bascule, le juge juge sur Sonnet). `f0abb13` `0bb0f2d`
+- Preuves : tests backend `test_porte_uc_1/2/3` rouges puis verts (30) ; node 196/196 ; `tsc -b`, `vite build` ;
+  harnais Chromium 23/23 ; suite complète : avant 2 échecs connus / 2 592 passés, après 2 échecs connus / 2 622 passés.
+- Tests : cache du palier par exécution vidé à chaque base de test recréée (fuite entre tests). `22b8b4f`
+
 ## 2026-12-19 — État des lieux : une org connectée est lue même si le projet est déclaré « greenfield »
 
 Branche `correctifs/asis-org-connectee-20261219` (non poussée, non fusionnée). Aucune migration.

@@ -23,6 +23,9 @@ export interface ConsommationOpus {
   pause?: PauseOpus | null;
   /** Consentement en deux temps (15/12/2026) : où en est la suite (null : consentement d'avant). */
   second_temps?: SecondTempsServi | null;
+  /** Mission porte des cas d'usage (§0.5) : agents qui passeraient sur Sonnet (« olivia », « juge »…). */
+  agents_bascule?: string[] | null;
+  agents_bascule_indisponible?: string | null;
 }
 
 /** Proposition du second temps telle que le serveur l'a faite dans le fil (`SecondTemps.as_dict()`). */
@@ -85,6 +88,9 @@ export interface CarteConsentement {
   agent: string | null;
   /** Le second temps proposé (et sans réponse) : la carte le présente au lieu d'un supplément. */
   secondTemps: SecondTempsCarte | null;
+  /** Mission porte des cas d'usage (§0.5) : qui passera sur Sonnet si le client bascule (null : illisible). */
+  agentsBascule: string[] | null;
+  agentsBasculeIndisponible: string | null;
 }
 
 /** `agent_type` → prénom (même table que `pause_opus.PRENOMS` côté serveur). */
@@ -127,6 +133,8 @@ export function carteConsentement(c: ConsommationOpus | null | undefined): Carte
     echeance: c.pause?.echeance ?? null,
     agent: c.pause?.agent ? (PRENOMS[c.pause.agent] ?? c.pause.agent) : null,
     secondTemps: secondTempsCarte(c.second_temps),
+    agentsBascule: c.agents_bascule ?? null,
+    agentsBasculeIndisponible: c.agents_bascule_indisponible ?? (c.agents_bascule ? null : 'liste non servie'),
   };
 }
 

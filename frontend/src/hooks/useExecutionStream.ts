@@ -57,6 +57,7 @@ const STOP_STATUSES = new Set([
   'failed',
   'cancelled',
   'waiting_br_validation',
+  'waiting_use_case_validation',
   'waiting_architecture_validation',
   'waiting_expert_validation',
   'waiting_sds_validation',

@@ -78,7 +78,7 @@ interface ReponseChat {
   content?: string;
   message_id?: number;
   format?: string;
-  proposition?: PropositionCR | null;
+  proposition?: (PropositionCR & { type?: string }) | null;
   proposition_indisponible?: string | null;
 }
 
@@ -87,12 +87,16 @@ export function messagesDeReponseChat(r: ReponseChat | null | undefined, agent: 
   texte: (contenu: string) => string): MessageFil[] {
   const sortie: MessageFil[] = [{ role: 'assistant', agent, id: r?.message_id, format: r?.format, at,
     contenu: texte(r?.response || r?.content || '') }];
+  // Mission porte des cas d'usage (20/12/2026) : pendant la revue des UC, Olivia répond par une
+  // proposition sur la liste (`type: "revue_cas_usage"`), rendue par sa propre carte.
+  const surLesCas = r?.proposition?.type === 'revue_cas_usage';
   if (r?.proposition && typeof r.proposition.message_id === 'number') {
-    sortie.push({ role: 'assistant', agent, id: r.proposition.message_id, format: 'proposition_cr', at, contenu: '',
-      proposition: r.proposition });
+    sortie.push({ role: 'assistant', agent, id: r.proposition.message_id, format: surLesCas ? 'proposition_uc' : 'proposition_cr',
+      at, contenu: '', proposition: r.proposition });
   } else if (r?.proposition_indisponible) {
+    const t = r.proposition_indisponible;
     sortie.push({ role: 'assistant', agent, format: 'text', at,
-      contenu: `Demande de changement : ${r.proposition_indisponible}.` });
+      contenu: /^proposition sur les cas d/.test(t) ? `${t.charAt(0).toUpperCase()}${t.slice(1)}.` : `Demande de changement : ${t}.` });
   }
   return sortie;
 }

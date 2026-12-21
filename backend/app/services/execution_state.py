@@ -35,6 +35,8 @@ class ExecutionState(str, PyEnum):
 
     SDS_PHASE2_RUNNING = "sds_phase2_running"
     SDS_PHASE2_COMPLETE = "sds_phase2_complete"
+    # Mission porte des cas d'usage (20/12/2026) : revue des UC avant Emma.
+    WAITING_USE_CASE_VALIDATION = "waiting_use_case_validation"
 
     SDS_PHASE2_5_RUNNING = "sds_phase2_5_running"
     SDS_PHASE2_5_COMPLETE = "sds_phase2_5_complete"
@@ -102,6 +104,7 @@ TRANSITIONS: Dict[str, List[str]] = {
                              "sds_phase2_5_running", "sds_phase3_running",
                              "sds_phase4_running", "sds_phase5_running",
                              "waiting_br_validation", "waiting_architecture_validation",
+                             "waiting_use_case_validation",
                              "waiting_expert_validation", "waiting_sds_validation",
                              "build_queued", "build_running",
                              "failed", "cancelled"],
@@ -111,7 +114,9 @@ TRANSITIONS: Dict[str, List[str]] = {
     "waiting_br_validation": ["sds_phase2_running", "cancelled", "queued", "failed"],
 
     "sds_phase2_running":   ["sds_phase2_complete", "failed", "queued", "cancelled"],
-    "sds_phase2_complete":  ["sds_phase2_5_running", "queued", "failed", "cancelled"],
+    "sds_phase2_complete":  ["sds_phase2_5_running", "waiting_use_case_validation", "queued", "failed", "cancelled"],
+    # Mission porte des cas d'usage (20/12/2026) : la décision du client relance Emma.
+    "waiting_use_case_validation": ["sds_phase2_5_running", "queued", "failed", "cancelled"],
 
     "sds_phase2_5_running": ["sds_phase2_5_complete", "failed", "queued", "cancelled"],
     "sds_phase2_5_complete": ["sds_phase3_running", "queued", "failed", "cancelled"],
@@ -255,6 +260,7 @@ class ExecutionStateMachine:
             "cancelled": ExecutionStatus.CANCELLED,
             "waiting_br_validation": ExecutionStatus.WAITING_BR_VALIDATION,
             "waiting_architecture_validation": ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION,
+            "waiting_use_case_validation": ExecutionStatus.WAITING_USE_CASE_VALIDATION,
             "waiting_expert_validation": ExecutionStatus.WAITING_EXPERT_VALIDATION,
             "waiting_sds_validation": ExecutionStatus.WAITING_SDS_VALIDATION,
             "waiting_build_validation": ExecutionStatus.WAITING_BUILD_VALIDATION,
@@ -274,6 +280,7 @@ class ExecutionStateMachine:
             "waiting_br": 1,
             "sds_phase2_5": 2,
             "sds_phase2": 2,
+            "waiting_use_case": 2,
             "sds_phase3": 3,
             "waiting_arch": 3,
             "sds_phase4": 4,

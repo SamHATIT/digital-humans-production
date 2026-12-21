@@ -51,6 +51,8 @@ export function libelleCategorie(c: string, lang: 'fr' | 'en') {
 }
 
 const ucsCache = new Map<number, Promise<UcLu[]>>();
+/** Mission porte des cas d'usage : après une fusion, la liste lue doit être relue (nouveau cas). */
+export function oublierUcs(executionId: number) { ucsCache.delete(executionId); }
 export function useUcs(executionId: number, actif = true) {
   const [ucs, setUcs] = useState<UcLu[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -91,6 +93,10 @@ export interface ContexteStudio {
   ouvrirDetail: (d: Detail) => void;
   ouvrirAtelier: (doc: 'cas' | 'exigences' | 'conception') => void;
   envoiEnCours: boolean;
+  /** Mission porte des cas d'usage : statut de l'exécution (la revue se relit quand il change) et
+   *  relecture de la page après la décision de la porte. Optionnels (harnais, anciennes vues). */
+  statut?: string;
+  rafraichir?: () => void;
 }
 
 export const StudioContext = createContext<ContexteStudio | null>(null);

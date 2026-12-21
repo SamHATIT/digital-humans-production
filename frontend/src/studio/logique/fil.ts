@@ -19,7 +19,8 @@ export interface MessageFil {
   reponseContexte?: unknown;
   contexte?: unknown;
   /** G1 : carte de demande de changement (`format: "proposition_cr"`). */
-  proposition?: import('./propositions.ts').PropositionCR | null;
+  /** Mission porte des cas d'usage : proposition d'Olivia sur la liste (`format: "proposition_uc"`). */
+  proposition?: (import('./propositions.ts').PropositionCR & import('./revueCas.ts').PropositionUC) | null;
 }
 
 export type EntreeFil =

@@ -12,9 +12,10 @@
  *   geste est une annotation structurée rangée côté serveur
  *   (`/execute/{id}/revue-atelier/{AD-xx}`), portée par la décision de la porte
  *   (Approuver / Demander une révision) et relue par Marcus à la révision.
- * - `remarque` : tout le reste (cas d'usage, exigences — aucun chemin de reprise
- *   ne relit un geste à cet endroit, voir `retour_client.py` — ou conception hors
- *   porte). Le geste est un message à l'agent dans le fil ; l'atelier le dit et
+ * - `remarque` : tout le reste (exigences, cas d'usage hors de leur porte,
+ *   conception hors porte).
+ * Mission porte des cas d'usage (20/12/2026) : le document « cas » est en mode
+ * `decision` pendant la porte des cas d'usage (gestes de `logique/revueCas.ts`). Le geste est un message à l'agent dans le fil ; l'atelier le dit et
  *   n'affiche aucun état « validé ».
  */
 import type { DocumentAtelier } from './mode';
@@ -38,8 +39,15 @@ export interface RevueAtelier {
 
 type Texte = { fr: string; en: string };
 
-export function modeAtelier(document: DocumentAtelier, porteOuverte: boolean): ModeAtelier {
-  return document === 'conception' && porteOuverte ? 'decision' : 'remarque';
+/** Portes ouvertes de l'exécution. Mission porte des cas d'usage (20/12/2026, §0.6) : chaque
+ *  document a la sienne — « cas » pendant la revue des cas d'usage, « conception » pendant la porte
+ *  d'architecture ; « exigences » n'a pas de mode décision dans l'atelier (salle de revue des BR). */
+export interface PortesOuvertes { architecture: boolean; casUsage: boolean }
+
+export function modeAtelier(document: DocumentAtelier, portes: PortesOuvertes): ModeAtelier {
+  if (document === 'conception') return portes.architecture ? 'decision' : 'remarque';
+  if (document === 'cas') return portes.casUsage ? 'decision' : 'remarque';
+  return 'remarque';
 }
 
 /** État d'une ligne d'après l'annotation rangée côté serveur (seule source). */

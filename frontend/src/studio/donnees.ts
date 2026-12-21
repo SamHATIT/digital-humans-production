@@ -19,6 +19,8 @@ import type { Activite } from './logique/activite';
 import type { ConsommationOpus } from './logique/consentement';
 import type { MessageFil, LivrableBref } from './logique/fil';
 import type { RevueAtelier } from './logique/atelier';
+import type { RevueCasUsage } from './logique/revueCas';
+import { oublierUcs } from './commun';
 
 export interface Projet { id: number; name: string; description?: string | null; business_requirements?: string | null }
 export interface Apercu { id: number; deliverable_type: string; created_at: string | null; content_size?: number }
@@ -189,4 +191,59 @@ export function useRevueAtelier(executionId: number, actif: boolean) {
     ecrire(() => api.put(`${base}/${encodeURIComponent(id)}`, corps)), [base, ecrire]);
   const retirer = useCallback((id: string) => ecrire(() => api.delete(`${base}/${encodeURIComponent(id)}`)), [base, ecrire]);
   return { revue, erreur, envoi, poser, retirer, relire };
+}
+
+/**
+ * Mission porte des cas d'usage (20/12/2026) — la revue des cas d'usage
+ * (`/api/pm-orchestrator/execute/{id}/revue-cas-usage`). Chaque geste renvoie l'état complet
+ * (cas, coût estimé recalculé, exigences sans UC, fusion en attente, second temps) ; rien n'est
+ * recalculé ici. Une erreur (porte fermée, cas inconnu, Olivia indisponible) est gardée et montrée.
+ */
+const EVENEMENT_REVUE_CAS = 'dh-revue-cas-usage';
+
+export function useRevueCas(executionId: number, actif: boolean, statut?: string) {
+  const [revue, setRevue] = useState<RevueCasUsage | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const base = `/api/pm-orchestrator/execute/${executionId}/revue-cas-usage`;
+  const relire = useCallback((forcer = false) => {
+    if (!actif && !forcer) return;
+    api.get(base).then((d: RevueCasUsage) => {
+      setRevue(d); setErreur(null);
+      window.dispatchEvent(new CustomEvent(EVENEMENT_REVUE_CAS, { detail: { executionId, revue: d } }));
+    }).catch((e: unknown) => setErreur(msg(e)));
+  }, [base, actif, executionId]);
+  // Relue quand le statut change (la porte s'ouvre après Olivia, se ferme à la validation).
+  useEffect(() => { relire(); }, [relire, statut]);
+  // Plusieurs vues lisent la même revue (écran d'Olivia, atelier, carte de proposition) : un geste
+  // fait dans l'une met les autres à jour (état complet renvoyé par le serveur).
+  useEffect(() => {
+    const ecoute = (e: Event) => {
+      const d = (e as CustomEvent<{ executionId: number; revue: RevueCasUsage }>).detail;
+      if (d.executionId === executionId) setRevue(d.revue);
+    };
+    window.addEventListener(EVENEMENT_REVUE_CAS, ecoute);
+    return () => window.removeEventListener(EVENEMENT_REVUE_CAS, ecoute);
+  }, [executionId]);
+  const ecrire = useCallback(async (f: () => Promise<RevueCasUsage>) => {
+    setEnvoi(true);
+    try {
+      const d = await f();
+      setRevue(d); setErreur(null);
+      window.dispatchEvent(new CustomEvent(EVENEMENT_REVUE_CAS, { detail: { executionId, revue: d } }));
+      // Un cas fusionné est une nouvelle ligne : la liste des UC lue ailleurs (détail) est relue.
+      oublierUcs(executionId);
+      return true;
+    } catch (e) { setErreur(msg(e)); relire(true); return false; } finally { setEnvoi(false); }
+  }, [relire, executionId]);
+  return {
+    revue, erreur, envoi, relire,
+    retirer: (ids: string[]) => ecrire(() => api.post(`${base}/retirer`, { ids })),
+    retablir: (id: string) => ecrire(() => api.post(`${base}/retablir`, { id })),
+    commenter: (id: string, texte: string) => ecrire(() => api.post(`${base}/commentaires`, { id, texte })),
+    fusionner: (ids: string[], consigne?: string) => ecrire(() => api.post(`${base}/fusion`, { ids, consigne: consigne || null })),
+    deciderFusion: (decision: 'accepter' | 'refuser') => ecrire(() => api.post(`${base}/fusion/decision`, { decision })),
+    deciderProposition: (messageId: number, decision: 'accepter' | 'refuser') =>
+      ecrire(() => api.post(`${base}/propositions/${messageId}/decision`, { decision })),
+  };
 }

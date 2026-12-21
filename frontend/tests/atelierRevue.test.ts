@@ -14,11 +14,13 @@ import {
 } from '../src/studio/logique/atelier.ts';
 
 test('mode : seule la conception, porte ouverte, enregistre des décisions', () => {
-  assert.equal(modeAtelier('conception', true), 'decision');
-  // Contrôles négatifs : hors porte (la 200 après 14:17:21), cas d'usage et exigences (aucun chemin de reprise).
-  assert.equal(modeAtelier('conception', false), 'remarque');
-  assert.equal(modeAtelier('cas', true), 'remarque');
-  assert.equal(modeAtelier('exigences', true), 'remarque');
+  assert.equal(modeAtelier('conception', { architecture: true, casUsage: false }), 'decision');
+  // Contrôles négatifs : hors porte (la 200 après 14:17:21) ; cas d'usage pendant la porte
+  // d'architecture (mission porte des cas d'usage : « cas » n'a la main qu'à SA porte, voir
+  // porteCasUsage.test.ts) ; exigences (aucun chemin de reprise).
+  assert.equal(modeAtelier('conception', { architecture: false, casUsage: false }), 'remarque');
+  assert.equal(modeAtelier('cas', { architecture: true, casUsage: false }), 'remarque');
+  assert.equal(modeAtelier('exigences', { architecture: true, casUsage: true }), 'remarque');
 });
 
 test('états : lus dans les annotations rangées côté serveur, pas dans le chat', () => {

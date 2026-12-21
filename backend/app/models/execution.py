@@ -18,6 +18,8 @@ class ExecutionStatus(str, enum.Enum):
     FAILED = "failed"
     CANCELLED = "cancelled"
     WAITING_BR_VALIDATION = "waiting_br_validation"
+    # Mission porte des cas d'usage (20/12/2026) : revue des UC d'Olivia avant Emma.
+    WAITING_USE_CASE_VALIDATION = "waiting_use_case_validation"
     WAITING_ARCHITECTURE_VALIDATION = "waiting_architecture_validation"
     # P2-Full: Configurable validation gates
     WAITING_EXPERT_VALIDATION = "waiting_expert_validation"
@@ -72,6 +74,11 @@ class Execution(Base):
     # (AD-xx → AnnotationStructuree), tant que la porte d'architecture est ouverte ; fusionnés dans
     # la décision de la porte par /resume, puis vidés (app/services/revue_atelier.py).
     revue_atelier = Column(JSONB, nullable=True)
+    # Mission porte des cas d'usage (20/12/2026) : revue des UC d'Olivia pendant la porte
+    # `after_use_cases` — retraits, fusions, commentaires, propositions et journal des gestes
+    # (app/services/revue_cas_usage.py). Nulle : la porte n'a jamais été ouverte (exécution
+    # ancienne, ou projet qui l'a coupée) ; l'exécution suit alors le parcours d'avant.
+    revue_cas_usage = Column(JSONB, nullable=True)
 
     # VAGUE 3 / §4 — selection des experts SDS, decidee par Marcus en fin de
     # phase 3 et **persistee** (contrainte 2, arbitrage Sam).
