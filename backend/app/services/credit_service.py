@@ -471,6 +471,15 @@ class CreditService:
                                          cache_read=cache_read_tokens, cache_creation=cache_creation_tokens,
                                          cache_creation_1h=cache_creation_1h_tokens)
             balance = self._lock_balance(tx.user_id)
+            # Décision de Sam du 21/12/2026 : au-delà du montant Opus accepté pour l'exécution, le
+            # client ne paie pas (le plafond compte l'appel à son coût probable). Calculé sous le verrou
+            # du solde : les règlements du compte passent un par un. Les jetons réels restent au journal.
+            mesure = actual
+            hors_montant = 0
+            if getattr(pricing, "requires_opt_in", False) and tx.execution_id:
+                from app.services.consentement_opus_service import credits_hors_montant
+                hors_montant = credits_hors_montant(self.db, tx, mesure, pricing.model_name)
+                actual = mesure - hors_montant
             # Packs (14/12/2026) : l'estimation retenue est rendue à ses sources (inclus, packs),
             # puis le coût mesuré est imputé selon la règle (inclus d'abord). Sans pack, l'effet sur
             # used_credits est le même qu'avant : + (mesuré − estimé).
@@ -488,7 +497,13 @@ class CreditService:
             tx.cache_creation_1h_tokens = ecrit_1h
             tx.cache_creation_5m_tokens = int(cache_creation_tokens or 0) - ecrit_1h
             tx.model_used = pricing.model_name
-            tx.note = f"{tx.note or ''} ; réglée : {actual} crédits mesurés".strip(" ;")
+            tx.note = f"{tx.note or ''} ; réglée : {mesure} crédits mesurés".strip(" ;")
+            if hors_montant:
+                tx.note += (f" ; {hors_montant} crédits non facturés (au-delà du montant Opus accepté, "
+                            f"{mesure} mesurés, {actual} facturés)")
+                logger.warning("[CreditService] execution=%s reservation=%s : %s crédits au-delà du montant "
+                               "Opus accepté, non facturés (%s mesurés)", tx.execution_id, tx.id,
+                               hors_montant, mesure)
             self.db.commit()
         except SQLAlchemyError:
             self.db.rollback()

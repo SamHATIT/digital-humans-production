@@ -1706,6 +1706,12 @@ class LLMRouterService:
                 tarif, request.max_tokens,
                 len(request.prompt or "") + len(request.system_prompt or "")
                 + len(request.system_prompt_variable or ""))
+            # Décision de Sam du 21/12/2026 (option A) : le plafond compte cet appel à son coût
+            # probable (plus fort appel réglé de l'agent dans l'exécution), pas à sa borne haute ; la
+            # pause et le supplément proposé partent de ce même montant. Un excédent réel n'est pas
+            # facturé (CreditService.settle → consentement.credits_hors_montant).
+            estimation = consentement.estimation_probable(
+                db, request.execution_id, tarif.model_name, request.agent_type, estimation)
             # Correctifs Vauclerc, lot E : une pause ouverte pour cette exécution (autre agent,
             # autre lot) se termine avant que cet appel ne se décide.
             pause_opus.attendre_pause_en_cours(request.execution_id)

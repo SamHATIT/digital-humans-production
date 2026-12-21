@@ -116,14 +116,23 @@ JETONS_PREMIER_TEMPS = {
     "olivia": Jetons(entree=31_250, sortie=119_704, appels=15),
 }
 
-#: Second temps — par agent, les jetons de l'exécution au plus fort ratio demande / UC, et son
-#: nombre d'UC : la part pour ``n`` UC est ``jetons × n / UC`` (arrondi supérieur). Emma : 198
-#: (3 265 crédits pour 95 UC, ≈ 34,4 par UC) ; Marcus : 196 (3 675 pour 57 UC, ≈ 64,5 par UC).
-#: Ensemble ≈ 98,9 crédits par UC au barème 032 (« environ 95 » dans la proposition du 14/12).
-#: Par agent (et non sur la somme) : le Pro ne sert que Marcus.
+#: Second temps — par agent, les jetons de l'exécution au plus fort ratio coût / UC, et son
+#: nombre d'UC : la part pour ``n`` UC est ``jetons × n / UC`` (arrondi supérieur). Par agent (et non
+#: sur la somme) : le Pro ne sert que Marcus.
+#:
+#: Décision de Sam du 21/12/2026 (11 h 14) : plus haut ratio mesuré sur les exécutions **200 et 201**,
+#: les deux SDS complets du parcours actuel (porte des cas d'usage, WBS sur Sonnet, Elena par lots).
+#: Grand livre ``credit_transactions`` de ``dh_ui_db`` (lecture seule, 21/12), appels ``charge`` sur
+#: claude-opus-5-5 : Emma — 200 : 922 crédits pour 67 UC (13,8 / UC), **201 : 1 091 pour 65 (16,8)** ;
+#: Marcus — **200 : 2 734 pour 67 (40,8)**, 201 : 2 479 pour 65 (38,1). Sans lecture ni écriture du
+#: cache sur ces appels. Ensemble ≈ 57,6 crédits par UC au barème 032.
+#: Avant (15/12) : exécutions 198 et 196 (≈ 98,9 par UC), +105 % à +150 % sur Emma et +58 % à +69 %
+#: sur Marcus par rapport à la 200 et à la 201 (rapport de la porte des cas d'usage, 20/12).
+#: À recaler sur chaque nouvelle exécution servie par Opus (la 202, passée sur Sonnet, ne compte pas).
+EXECUTIONS_MESUREES_SECOND_TEMPS = (200, 201)
 JETONS_PAR_UC = {
-    "emma": (Jetons(entree=459_384, sortie=234_282, appels=8), 95),
-    "marcus": (Jetons(entree=336_462, sortie=299_797, appels=7), 57),
+    "emma": (Jetons(entree=152_410, sortie=78_474, appels=2), 65),       # 201, lignes 895, 901
+    "marcus": (Jetons(entree=361_534, sortie=200_934, appels=4), 67),    # 200, lignes 793, 794, 799, 801
 }
 
 AGENTS_PREMIER_TEMPS = ("sophie", "olivia")
@@ -548,6 +557,54 @@ def debits_retenus(db: Session, execution_id: int, model_name: str) -> Dict[Opti
         retenus[agent] = retenus.get(agent, 0) + sum(
             r if mesure is None else min(r, mesure) for r in reservations)
     return retenus
+
+
+def estimation_probable(db: Session, execution_id: Optional[int], model_name: str,
+                        agent_type: Optional[str], borne: int) -> int:
+    """Coût probable du prochain appel d'un agent, pour le plafond (décision de Sam du 21/12/2026,
+    11 h 19, option A) : le plus fort coût d'un appel déjà RÉGLÉ de cet agent sur ce modèle dans
+    cette exécution, sans dépasser ``borne`` (l'estimation haute de l'appel, ``credits_estimes_appel``) ;
+    ``borne`` tant qu'aucun appel de l'agent n'est réglé (rien pour estimer).
+
+    Même règle que pour les appels en vol (:func:`debits_retenus`, 16/12). Avant : chaque nouvel appel
+    comptait à sa borne haute (``max_tokens`` en sortie) ; avec un montant au ratio mesuré, le dernier
+    appel de Marcus aurait demandé une rallonge sans dépassement réel. Si l'appel coûte plus que
+    prévu et que le total dépasse le montant accepté, l'excédent n'est pas facturé
+    (:func:`credits_hors_montant`)."""
+    if not execution_id or not agent_type:
+        return int(borne)
+    plus_fort = (db.query(func.max(CreditTransaction.credits_consumed))
+                 .filter(CreditTransaction.execution_id == execution_id,
+                         CreditTransaction.model_used == model_name,
+                         CreditTransaction.agent_type == agent_type,
+                         CreditTransaction.transaction_type == TRANSACTION_TYPE_CHARGE)
+                 .scalar())
+    return int(borne) if plus_fort is None else min(int(borne), int(plus_fort))
+
+
+def credits_hors_montant(db: Session, tx: CreditTransaction, mesure: int, model_name: str) -> int:
+    """Crédits d'un appel au-delà du montant accepté, que le client ne paie pas (décision de Sam du
+    21/12/2026, 11 h 19) : « au plus » reste vrai, Digital·Humans absorbe l'écart entre le coût réel
+    du dernier appel et son coût probable (:func:`estimation_probable`).
+
+    = max(0, réglé de l'exécution sur ce modèle (hors cet appel) + ``mesure`` − montant accepté, suppléments
+    du fil compris). 0 sans exécution, sans consentement accepté pour ce modèle, ou dans le montant.
+    Appelé par ``CreditService.settle`` sous le verrou du solde du compte : les règlements d'une
+    même exécution passent un par un, le total réglé ne dépasse jamais le montant accepté."""
+    if not tx.execution_id:
+        return 0
+    ligne = (db.query(ConsentementOpus)
+             .filter_by(execution_id=tx.execution_id, model_name=model_name).first())
+    if ligne is None or ligne.decision != DECISION_ACCEPTE:
+        return 0
+    plafond = int(ligne.credits_estimes) + lire_complements(db, ligne.id).supplement
+    regle = (db.query(func.coalesce(func.sum(CreditTransaction.credits_consumed), 0))
+             .filter(CreditTransaction.execution_id == tx.execution_id,
+                     CreditTransaction.model_used == model_name,
+                     CreditTransaction.transaction_type == TRANSACTION_TYPE_CHARGE,
+                     CreditTransaction.id != tx.id)
+             .scalar())
+    return max(0, min(int(mesure), int(regle) + int(mesure) - plafond))
 
 
 def verifier_pour_appel(db: Session, user_id: Optional[int], execution_id: Optional[int],
