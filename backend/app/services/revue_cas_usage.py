@@ -509,7 +509,9 @@ def tracer_refus_proposition(db, execution: Execution, proposition: dict, messag
 
 #: Version du texte du second temps tel que la porte le présente (frontend `PorteCasUsage`),
 #: tracée avec la réponse (`opus_consent_complements.texte_version`).
-TEXTE_VERSION_SECOND_TEMPS_PORTE = "gl22-v5-porte-uc-20261220"
+#: v6 (21/12/2026) : montant au plus haut ratio mesuré (200, 201), note de l'en-tête à la moyenne, part
+#: Opus jamais facturée au-delà du montant accepté.
+TEXTE_VERSION_SECOND_TEMPS_PORTE = "gl22-v6-porte-uc-20261221"
 NOMS_AGENTS = {"sophie": "Sophie", "olivia": "Olivia", "emma": "Emma", "marcus": "Marcus",
                "juge": "le juge de qualité"}
 

@@ -50,8 +50,12 @@ PREUVES = Path(__file__).resolve().parents[2] / "docs" / "missions" / "preuves-c
 
 #: Calculé hors application (constantes_deux_temps.txt), barème 032.
 PREMIER_TEMPS_TEAM = {"sophie": 128, "olivia": 1_275}
-SECOND_TEMPS_199_TEAM = 7_522          # Emma + Marcus pour 76 UC, hors juge
-SECOND_TEMPS_199_PRO = 4_905           # Marcus seul pour 76 UC
+# 21/12/2026 (décision de Sam, plus haut ratio mesuré sur 200 et 201) : calcul hors application, pour
+# 76 UC au barème 032 (entrée 2, sortie 10 crédits / 1 000 jetons), jetons à l'échelle arrondis au
+# supérieur, un crédit par appel. Emma (201, 65 UC) : 178 203 / 91 755 jetons, 3 appels → 1 274 + 3 =
+# 1 277 ; Marcus (200, 67 UC) : 410 099 / 227 925, 5 appels → 3 100 + 5 = 3 105. Avant : 7 522 et 4 905.
+SECOND_TEMPS_199_TEAM = 4_382          # Emma + Marcus pour 76 UC, hors juge
+SECOND_TEMPS_199_PRO = 3_105           # Marcus seul pour 76 UC
 DEMANDE_199 = {"sophie": 110, "olivia": 1_082, "emma": 2_359, "marcus": 3_523}
 OPUS_SERVI_199 = 6_479
 
@@ -223,9 +227,10 @@ def test_premier_temps_team_sophie_et_olivia_seulement(db_session, bareme_032, t
     assert est.parts_agents == PREMIER_TEMPS_TEAM
     assert est.credits_estimes == est.credits_agents_estimes == 1_403
     assert est.credits_reserve_juge == 0, "la réserve du juge vient au second temps"
-    # La suite est annoncée, pas comptée : environ 99 crédits par UC, réserve du juge prévue.
+    # La suite est annoncée, pas comptée : environ 58 crédits par UC (21/12 : 16 794 + 40 843 pour
+    # 1 000 UC, calcul hors application ; avant : 99), réserve du juge prévue.
     assert est.agents_second_temps == ["emma", "marcus"]
-    assert est.credits_par_uc == 99
+    assert est.credits_par_uc == 58
     assert est.reserve_juge_second_temps > 0
     assert est.texte_version == consentement.TEXTE_VERSION == "gl22-v4-20261215"
 
@@ -238,7 +243,7 @@ def test_premier_temps_pro_vaut_zero_le_principe_seulement(db_session, bareme_03
     assert est.agents_premier_temps == [] and est.parts_agents == {}
     assert est.credits_estimes == 0 and est.credits_repli_estimes == 0
     assert est.agents_second_temps == ["marcus"]
-    assert 64 <= est.credits_par_uc <= 65
+    assert est.credits_par_uc == 41      # Marcus : 40 843 pour 1 000 UC (avant : 64 à 65)
 
 
 def test_free_aucun_consentement(db_session, bareme_032, transport):
@@ -482,36 +487,39 @@ def test_consentement_ancien_continue_comme_avant(db_session, bareme_032, transp
 # ── 7. Le cas de la 199, et l'erreur sur les cinq exécutions mesurées ─────────
 
 def test_cas_de_la_199(db_session, bareme_032, transport):
-    """La 199 (Team, 76 UC) : chaque agent couvert, le total couvre la demande mesurée et l'Opus
-    servi ; la sur-estimation (+1 851, +26 %) est celle du calcul hors application."""
+    """La 199 (Team, 76 UC). Premier temps : Sophie et Olivia couvertes (constantes inchangées).
+
+    Second temps, depuis le 21/12 (décision de Sam : plus haut ratio mesuré sur 200 et 201, « quitte
+    à demander une rallonge ») : la 199 est SOUS le montant proposé pour Emma (1 277 pour 2 359
+    demandés, −46 %) et pour Marcus (3 105 pour 3 523, −12 %) — une exécution comme elle demanderait
+    une rallonge. Écart dit à Sam ; ce test le garde visible (il échoue si les constantes changent)."""
     u = _compte(db_session)
     e = _execution(db_session, u, uc=76)
     ligne = _consentir_v4(db_session, u, e)
     est = _estimer(db_session, "team")
     st = consentement.proposer_second_temps(db_session, ligne, router=_routeur())
-    parts = {**est.parts_agents, **st.parts_agents}
-    for agent, demande in DEMANDE_199.items():
-        assert parts[agent] >= demande, agent
-    total = est.credits_estimes + st.credits_agents
-    assert total >= OPUS_SERVI_199
-    assert total - sum(DEMANDE_199.values()) == 1_851
+    for agent in ("sophie", "olivia"):
+        assert est.parts_agents[agent] >= DEMANDE_199[agent], agent
+    assert st.parts_agents == {"emma": 1_277, "marcus": 3_105}
+    assert st.parts_agents["emma"] < DEMANDE_199["emma"] and st.parts_agents["marcus"] < DEMANDE_199["marcus"]
 
 
 @pytest.mark.parametrize("palier, premier, second", [
     ("team", ("sophie", "olivia"), ("emma", "marcus")), ("pro", (), ("marcus",))])
 def test_jamais_sous_la_demande_sur_les_executions_mesurees(db_session, bareme_032, transport,
                                                             palier, premier, second):
-    """182, 185, 196, 198, 199 : la formule en deux temps n'est sous la demande mesurée d'aucun
-    agent (mesure rejouée le 15/12, lecture seule)."""
+    """182, 185, 196, 198, 199 : le premier temps n'est sous la demande mesurée ni de Sophie ni
+    d'Olivia (mesure rejouée le 15/12, lecture seule). Le second temps se mesure depuis le 21/12 sur
+    200 et 201 (tests/test_consentement_ratio_mesure.py) ; sur 185, 196, 198 et 199 il est sous la
+    demande d'Emma ou de Marcus (−12 % à −51 %), décision de Sam du 21/12 : rallonge dans ce cas."""
     mesure = json.loads((PREUVES / "mesure_opus_20261215.json").read_text())
     tarif = db_session.get(ModelPricing, OPUS)
     est = _estimer(db_session, palier)
     for ex, v in mesure.items():
         uc = v["contexte"]["uc"]
-        for agent in premier + second:
-            part = (est.parts_agents[agent] if agent in premier
-                    else consentement.part_second_temps(tarif, agent, uc))
-            assert part >= v["demande_par_agent"][agent]["credits"], (ex, agent)
+        for agent in premier:
+            assert est.parts_agents[agent] >= v["demande_par_agent"][agent]["credits"], (ex, agent)
+        assert tarif is not None and uc > 0 and second
 
 
 # ── 8. Migration ──────────────────────────────────────────────────────────────

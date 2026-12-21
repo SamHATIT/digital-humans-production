@@ -5,6 +5,29 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-21 — Consentement Opus au ratio mesuré, prochain appel à son coût probable, dépassement non facturé
+
+Branche `correctifs/consentement-ratio-mesure-20261221` (non poussée, non fusionnée). Décisions de Sam du 21/12/2026
+(11 h 09, 11 h 14, 11 h 19). Aucune migration.
+
+- **Montant du second temps** : plus haut ratio coût / UC mesuré sur les exécutions **200 et 201** (Emma : 201,
+  1 091 crédits pour 65 UC ; Marcus : 200, 2 734 pour 67), au lieu de 198 et 196 (+105 % à +150 % sur Emma, +58 % à
+  +69 % sur Marcus). ≈ 58 crédits par UC au lieu de 99 ; 65 UC : 3 747 pour Emma et Marcus, plus la réserve du juge
+  (inchangée, 1 322 au barème 032). Sur 185, 196, 198 et 199 (8 appels d'Emma, 7 de Marcus, contre 2 et 4 sur 200/201),
+  ce montant est sous la demande mesurée d'Emma ou de Marcus (−12 % à −51 %) : une exécution comme elles demanderait
+  une rallonge.
+- **Plafond** : le prochain appel compte à son coût probable (plus fort appel réglé du même agent dans l'exécution,
+  borne haute s'il n'y en a pas), comme les appels en vol depuis le 16/12 ; la pause et le supplément proposé partent
+  de ce montant (`consentement_opus_service.estimation_probable`, routeur).
+- **Dépassement non facturé** : au règlement, ce qui dépasse le montant Opus accepté (suppléments compris) n'est pas
+  débité ; les jetons réels restent au journal, la note de la ligne dit le mesuré et le facturé
+  (`credits_hors_montant`, `CreditService.settle`).
+- **En-tête de la porte** : Emma, Marcus et le juge à la moyenne mesurée (200 + 201) ; erreur de X(N) sur la suite
+  réelle : moins de 5 % (avant : +32,1 % / +29,6 %). Note de l'écran réécrite ; version de texte de la porte v6.
+- Preuves : `tests/test_consentement_ratio_mesure.py` rouge (13 échecs) puis vert (21) ; mutations (routeur sans coût
+  probable, règlement sans plafond) → les 2 tests visés échouent ; tests du consentement, de la pause et de la porte
+  mis à jour (74 verts) ; node 196/196 ; `tsc -b`.
+
 ## 2026-12-20 — Porte « Revue des cas d'usage » après Olivia : coût estimé de la suite, élagage, second temps intégré
 
 Branche `feature/porte-cas-usage-20261220` (non poussée, non fusionnée). Fiche : `docs/missions/MISSION_PORTE_CAS_USAGE.md` ;

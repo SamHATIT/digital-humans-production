@@ -209,13 +209,19 @@ def test_consentement_accepte_opus_sert_marcus(db_session, socle, transport):
 
 def test_plafond_consenti_atteint_le_reste_passe_sur_sonnet_annonce(
         db_session, socle, transport):
-    """Consentement pour UN appel : le premier est servi par Opus (mesuré
-    1 000/1 000 → 30 crédits), le second ne tient plus (30 + 960 > 960)."""
+    """Consentement pour UN appel estimé : le premier est servi par Opus (mesuré 1 000/1 000 → 30
+    crédits). Depuis le 21/12 (décision de Sam), l'appel suivant de Marcus compte à son coût probable
+    (30, son appel réglé) et non plus à 960 : on consomme ici 920 crédits d'un autre agent pour que
+    le montant soit vraiment atteint (30 + 920 + 30 > 960)."""
+    from app.models.credit import CreditTransaction
     u = _compte(db_session)
     e = _execution(db_session, u)
     _consentir(db_session, u, e, "accepte", CREDITS_OPUS_PAR_APPEL)
 
     _appel_marcus(u, e)
+    db_session.add(CreditTransaction(user_id=u.id, execution_id=e.id, transaction_type="charge",
+                                     model_used=OPUS, credits_consumed=920, agent_type="ba"))
+    db_session.commit()
     _appel_marcus(u, e)
 
     assert transport == ["anthropic/claude-opus", "anthropic/claude-sonnet"]

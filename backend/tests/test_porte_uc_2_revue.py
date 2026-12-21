@@ -110,8 +110,9 @@ def _ids_lus(db, e):
 
 SONNET_T = {"in": Decimal(1), "out": Decimal(5), "lus": Decimal("0.05"), "ecrits": Decimal("1.25")}
 REF = {  # jetons (entrée, sortie, lus, écrits, appels), UC de référence
-    "emma": ((459_384, 234_282, 0, 0, 8), 95),
-    "marcus": ((336_462, 299_797, 0, 0, 7), 57),
+    # 21/12/2026 : l'en-tête compte Emma et Marcus à la moyenne mesurée (200 + 201, 132 UC).
+    "emma": ((297_737, 141_476, 0, 0, 4), 132),
+    "marcus": ((642_592, 392_412, 0, 0, 8), 132),
     "wbs": ((140_189, 376_471, 199_410, 33_235, 14), 65),
     "elena": ((451_404, 677_040, 47_040, 4_704, 12), 65),
     "autres_experts": ((237_118, 151_025, 0, 0, 3), 65),
@@ -127,9 +128,9 @@ def _part(n, composante, t=SONNET_T):
 
 
 def _juge_sonnet():
-    from app.services import porte_qualite_sds
-    entree = max(32000, math.ceil((len(porte_qualite_sds.GRILLE) + 1_000_000) / 2))
-    return math.ceil(Decimal(entree) / 1000 + Decimal(32000) * 5 / 1000)
+    # 21/12/2026 : moyenne des deux appels mesurés du juge (200 : 323 875 / 10 269 ; 201 : 329 630 /
+    # 15 444), soit 326 753 / 12 857 jetons et 1 appel, au tarif Sonnet (1 et 5).
+    return math.ceil(Decimal(326_753) / 1000 + Decimal(12_857) * 5 / 1000) + 1
 
 
 def attendu_sonnet(n):
