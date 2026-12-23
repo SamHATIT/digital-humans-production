@@ -305,8 +305,6 @@ def reprise_wbs_possible(db, execution) -> Tuple[bool, str]:
       l'approbation, dans le second cas).
     Rend (possible, raison) ; la raison dit ce qui manque.
     """
-    from app.services import version_en_vigueur as vev
-
     checkpoint = execution.last_completed_phase
     approuvee_le = None
     if checkpoint != "phase3_4_gap":
@@ -315,6 +313,15 @@ def reprise_wbs_possible(db, execution) -> Tuple[bool, str]:
         approuvee_le = approbation_porte_architecture(execution.validation_history)
         if approuvee_le is None:
             return False, "la porte d'architecture n'a pas ete approuvee (validation_history)"
+    return _conception_et_ecarts(db, execution, approuvee_le)
+
+
+def _conception_et_ecarts(db, execution, approuvee_le: Optional[datetime]) -> Tuple[bool, str]:
+    """Une conception en vigueur, et une analyse d'ecarts enregistree APRES elle (et apres
+    l'approbation de la porte quand `approuvee_le` est donne). Partage par la reprise au WBS
+    (16/12) et la relance au WBS d'un SDS termine (23/12)."""
+    from app.services import version_en_vigueur as vev
+
     conception = vev.conception_en_vigueur(db, execution.id)
     if conception is None:
         return False, "aucune conception en vigueur"
@@ -331,6 +338,30 @@ def reprise_wbs_possible(db, execution) -> Tuple[bool, str]:
     return True, (f"conception {conception.id} et ecarts {gap.id} conserves"
                   + (f", porte approuvee le {approuvee_le.isoformat()}" if approuvee_le else
                      ", checkpoint phase3_4_gap"))
+
+
+#: Relance au WBS d'un SDS termine (demande de Sam du 23/12/2026, execution 204) : etat de la machine
+#: a etats exige (SDS fini, aucun BUILD), et checkpoints au-dela des ecarts (porte franchie).
+ETAT_RELANCE_WBS = "sds_complete"
+CHECKPOINTS_APRES_ECARTS = ORDRE_CHECKPOINTS[ORDRE_CHECKPOINTS.index("phase3_4_gap"):]
+CHECKPOINT_RELANCE_WBS = "phase3_4_gap"
+
+
+def relance_wbs_possible(db, execution) -> Tuple[bool, str]:
+    """Un SDS termine peut-il repartir du WBS (WBS de Marcus, experts, ecriture du SDS) ?
+
+    Il faut : etat `sds_complete` (pas de BUILD, rien en cours, aucune porte en attente) ;
+    un checkpoint au-dela de l'analyse d'ecarts (la porte d'architecture a ete franchie) ;
+    une conception en vigueur et une analyse d'ecarts posterieure. Rend (possible, raison).
+    """
+    etat = execution.execution_state
+    if etat != ETAT_RELANCE_WBS:
+        return False, (f"etat {etat!r} : seul un SDS termine ({ETAT_RELANCE_WBS!r}), sans BUILD "
+                       f"et sans phase en cours, repart du WBS")
+    checkpoint = execution.last_completed_phase
+    if checkpoint not in CHECKPOINTS_APRES_ECARTS:
+        return False, f"checkpoint {checkpoint!r} : l'analyse d'ecarts n'a pas ete atteinte"
+    return _conception_et_ecarts(db, execution, None)
 
 
 def point_de_reprise_execution(db, execution) -> Optional[str]:

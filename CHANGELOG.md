@@ -5,6 +5,26 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Relancer un SDS terminé à partir du WBS
+
+Branche `feature/relance-wbs-sds-termine-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (15 h 51).
+
+- Défaut : après le correctif du WBS (agent Agent Script, dc962d6), l'exécution 204 (SDS terminé, checkpoint
+  `phase6_export`) ne pouvait pas refaire son WBS : « Rejouer l'acte » et `/retry` n'acceptent que FAILED /
+  CANCELLED, `/resume` les portes et FAILED, `reprise_wbs_possible` refuse `phase6_export`. Restait une
+  écriture à la main en base, ou une nouvelle exécution (tout refait, ~7 000 crédits).
+- Correctif : `POST /execute/{id}/relancer-wbs`. Contrôle `relance_wbs_possible` : état `sds_complete` (aucun
+  BUILD, rien en cours, aucune porte), checkpoint au-delà des écarts, conception en vigueur avec une analyse
+  d'écarts postérieure (vérification partagée avec `reprise_wbs_possible`). Transition `sds_complete → queued`
+  tracée (checkpoint d'avant, utilisateur), checkpoint remis à `phase3_4_gap`, puis la reprise `phase3_5` du
+  16/12 : WBS de Marcus, experts, écriture du SDS. Refus : 409, raison dite, rien de changé. Studio : bouton
+  « Relancer à partir du WBS » sur un SDS terminé, confirmation qui dit ce qui sera remplacé.
+- Preuves : `tests/test_relance_wbs_sds_termine.py` rouge (10) puis vert (10), dont le parcours route → worker
+  où seuls le WBS puis les experts partent, la double relance refusée et 5 états refusés sans changement ;
+  mutations (contrôle d'état retiré : 6 échecs ; checkpoint non remis : 2 échecs, le worker refuse) ;
+  `frontend/tests/relanceWbs.test.ts` (dont contrôle négatif, rouge par mutation) ; harnais Chromium
+  `chk_relance_wbs.mjs` 7/7 ; 198 tests frontend verts ; `tsc` sans erreur.
+
 ## 2026-12-23 — WBS : l'agent Agent Script (Winter '27) a enfin ses tâches
 
 Branche `correctifs/wbs-agent-script-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (14 h 59).

@@ -38,6 +38,8 @@ import PanneauDetail from '../studio/PanneauDetail';
 import Atelier from '../studio/Atelier';
 import Salle from '../studio/Salle';
 import CarteConsentementOpus from '../studio/CarteConsentement';
+import RelanceWbs from '../studio/RelanceWbs';
+import { relanceWbsProposee } from '../studio/logique/relanceWbs';
 import { messagesDeReponseChat } from '../studio/logique/propositions';
 import { Avatar, Bouton, NomAgent } from '../studio/ui';
 import { StudioContext, type ContexteStudio, type Detail } from '../studio/commun';
@@ -323,6 +325,9 @@ export default function StudioExecutionPage() {
                           </div>
                         </div>
                       </div>
+                    )}
+                    {relanceWbsProposee(progress) && (
+                      <RelanceWbs relancer={() => executions.relancerWbs(id)} onLancee={() => void s.refresh()} />
                     )}
                     {envoiEnCours && <p className="m-0 text-[13px] text-bone-3">{nomCible ?? ''} {t('is writing…', 'rédige…')}</p>}
                   </>} />

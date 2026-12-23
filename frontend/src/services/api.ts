@@ -482,6 +482,13 @@ export const executions = {
     });
   },
 
+  // 23/12/2026 (Sam) : relancer un SDS terminé à partir du WBS (WBS, experts, SDS).
+  relancerWbs: async (executionId: number) => {
+    return apiCall(`/api/pm-orchestrator/execute/${executionId}/relancer-wbs`, {
+      method: 'POST',
+    });
+  },
+
   // ORCH-04: Get retry info for failed execution
   getRetryInfo: async (executionId: number) => {
     return apiCall(`/api/pm-orchestrator/execute/${executionId}/retry-info`, {

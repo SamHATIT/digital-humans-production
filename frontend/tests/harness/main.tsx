@@ -23,6 +23,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ProjectWizard from '../../src/pages/ProjectWizard';
 import { StudioContext, type ContexteStudio } from '../../src/studio/commun';
 import EcranLivrable from '../../src/studio/Ecrans';
+import RelanceWbs from '../../src/studio/RelanceWbs';
 import Atelier from '../../src/studio/Atelier';
 import CarteConsentementOpus from '../../src/studio/CarteConsentement';
 import Fil from '../../src/studio/Fil';
@@ -155,6 +156,21 @@ createRoot(document.getElementById('root')!).render(
           </CadreDetail>
         </div>
       )}
+      {quelle === 'relance_wbs' && (() => {
+        // Relance au WBS (23/12/2026) : 1er essai refusé par le serveur (409), 2e accepté.
+        let essais = 0;
+        const w = window as unknown as { relances: number; lancee: boolean };
+        w.relances = 0; w.lancee = false;
+        return (
+          <div className="w-[760px] p-4 bg-ink text-bone">
+            <RelanceWbs onLancee={() => { w.lancee = true; }} relancer={async () => {
+              essais += 1; w.relances = essais;
+              if (essais === 1) throw new Error("Relance au WBS refusée : etat 'build_queued' : seul un SDS termine repart du WBS.");
+              return { status: 'resumed' };
+            }} />
+          </div>
+        );
+      })()}
       {quelle === 'revue_cas' && <VuePorte />}
       {quelle === 'atelier_cas' && <VueAtelierCas />}
       {quelle === 'bascule' && (

@@ -786,6 +786,67 @@ async def _valider_porte_cas_usage(execution: Execution, body: dict, db: Session
         message="Use cases validated: Emma starts. Use the progress endpoint to track status.")
 
 
+@router.post("/execute/{execution_id}/relancer-wbs", response_model=ExecutionStartResponse,
+             status_code=status.HTTP_202_ACCEPTED)
+@require_feature("sds_document")
+async def relancer_au_wbs(
+    execution_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Relance un SDS terminé à partir du WBS (demande de Sam du 23/12/2026, exécution 204).
+
+    Conception validée, couverture d'Emma et écarts conservés ; repartent le WBS de Marcus,
+    les experts et l'écriture du SDS (reprise `phase3_5` du 16/12). Refus (409, raison dite,
+    rien de changé) hors d'un SDS terminé sans BUILD dont la conception a ses écarts.
+    """
+    execution = await asyncio.to_thread(verify_execution_access, execution_id, current_user.id, db)
+    from app.services.execution_state import ExecutionStateMachine
+    from app.services.pm_orchestrator_service_v2 import CHECKPOINT_RELANCE_WBS, relance_wbs_possible
+
+    def _preparer() -> Optional[str]:
+        possible, raison = relance_wbs_possible(db, execution)
+        if not possible:
+            return raison
+        avant = execution.last_completed_phase
+        # Transition autorisée et tracée (state_history) ; elle verrouille la ligne : une
+        # seconde relance simultanée trouve l'état `queued` et est refusée.
+        ExecutionStateMachine(db, execution.id).transition_to(
+            "queued", {"relance": "wbs", "checkpoint_avant": avant, "par": current_user.id})
+        try:
+            execution.last_completed_phase = CHECKPOINT_RELANCE_WBS
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        logger.info(f"[Relance WBS] Execution {execution.id} : checkpoint {avant!r} -> "
+                    f"{CHECKPOINT_RELANCE_WBS!r}, reprise phase3_5 ({raison})")
+        return None
+
+    refus = await asyncio.to_thread(_preparer)
+    if refus:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail=f"Relance au WBS refusée : {refus}.")
+
+    pool = await get_redis_pool()
+    await enfiler_execution(
+        pool,
+        db,
+        execution,
+        "execute_sds_task",
+        file=await file_de_reprise(pool, execution),
+        execution_id=execution.id,
+        project_id=execution.project_id,
+        selected_agents=execution.selected_agents,
+        resume_from="phase3_5",
+    )
+    return ExecutionStartResponse(
+        execution_id=execution.id,
+        status="resumed",
+        message="SDS relancé à partir du WBS : WBS, experts puis écriture du SDS.",
+    )
+
+
 @router.post("/execute/{execution_id}/cancel", status_code=status.HTTP_202_ACCEPTED)
 async def cancel_execution(
     execution_id: int,
