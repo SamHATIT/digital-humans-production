@@ -3,6 +3,7 @@
  */
 import { parseApiError } from '../lib/apiContracts';
 import { renvoieVersLogin } from '../lib/authRedirect.ts';
+import { avecNavigationInterne } from '../lib/navigationDocument.ts';
 import type { Annotation as ReviewAnnotation } from '../components/deliverables/reviewState';
 import { buildStartBody, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 
@@ -147,7 +148,7 @@ async function openAuthenticated(endpoint: string): Promise<void> {
   // Studio (test : test_f1_7c_controle_negatif_l_origine_reste_opaque).
   cadre.setAttribute('sandbox', 'allow-scripts allow-modals');
   cadre.setAttribute('referrerpolicy', 'no-referrer');
-  cadre.srcdoc = contenu;
+  cadre.srcdoc = avecNavigationInterne(contenu); // sommaire : voir lib/navigationDocument.ts
   cadre.style.cssText = 'flex:1;width:100%;border:0;border-radius:.5rem;background:#fff';
 
   const retirer = () => {
