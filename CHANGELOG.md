@@ -18,6 +18,13 @@ blanc par Salesforce.
 - Un chemin que Salesforce ne reconnaît pas (`lightningPages/`…) revient à son auteur avant toute revue payée ; la table vient
   du registre du CLI (`app/data/dossiers_metadonnees.json`).
 - Deux lots pour un même ensemble d'autorisations : le plus complet est gardé, plus le premier venu.
+- Droits : un ensemble d'autorisations prévu en lecture seule recevait création et modification (le générateur lisait
+  `allowCreate`, « oui » par défaut, Raj écrit `allow_create`). Un droit non accordé explicitement est maintenant refusé.
+- Phase 6, Aisha : son prompt demandait un format que le code ne lisait pas, et ses fichiers n'étaient jamais chargés. Elle rend
+  des CSV, des scripts et un plan d'étapes, contrôlé (colonnes, identifiant externe, aucun effacement) puis exécuté dans l'ordre ;
+  une ligne refusée est un échec, qui lui revient. Toutes ses tâches vont en phase 6.
+- Les champs créés par déploiement ne sont visibles de personne, administrateur compris (constaté sur `sandbox-build`) : un
+  ensemble technique `DH_Chargement_Donnees` est attribué le temps du chargement, puis retiré.
 
 ## 2026-12-23 — BUILD, du WBS à l'org (B9, B5, B2) ; effacement et abonnement (L8) ; besoins et droits dans le SDS (S15)
 

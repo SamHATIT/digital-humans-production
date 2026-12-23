@@ -40,6 +40,9 @@ class PhaseContextRegistry:
     
     # Phase 6: Data Migration
     generated_migration_scripts: List[str] = field(default_factory=list)
+    migration_headers: Dict[str, str] = field(default_factory=dict)  # B9 : en-tete des CSV prepares
+    # B9 : operations de la phase 1, pour les droits du chargement (phase 6)
+    data_model_operations: List[Dict[str, Any]] = field(default_factory=list)
     
     # Deployed components (après validation Jordan)
     deployed_components: Dict[int, List[str]] = field(default_factory=dict)
@@ -68,6 +71,7 @@ class PhaseContextRegistry:
     def _register_data_model(self, output: Dict[str, Any]) -> None:
         """Enregistre les outputs Phase 1 (Raj Data Model)."""
         operations = output.get("operations", [])
+        self.data_model_operations.extend(op for op in operations if op not in self.data_model_operations)
         
         for op in operations:
             op_type = op.get("type", "")
@@ -176,6 +180,8 @@ class PhaseContextRegistry:
         for path in files.keys():
             if path not in self.generated_migration_scripts:
                 self.generated_migration_scripts.append(path)
+            if path.endswith(".csv"):
+                self.migration_headers[path] = (files[path].splitlines() or [""])[0][:500]
     
     def mark_phase_deployed(self, phase: int, components: List[str]) -> None:
         """Marque les composants d'une phase comme déployés."""
@@ -232,6 +238,10 @@ class PhaseContextRegistry:
             context_parts.append(self.get_component_signatures())
             context_parts.append(self._format_phase4_context())
             context_parts.append(self._format_phase5_context())
+            if include_previous_batches and self.generated_migration_scripts:
+                context_parts.append("## FICHIERS DÉJÀ PRÉPARÉS (lots précédents, utilisables par leur chemin)\n" + "\n".join(
+                    f"- {p}" + (f" : {self.migration_headers[p]}" if p in self.migration_headers else "")
+                    for p in self.generated_migration_scripts))
         
         return "\n\n".join(filter(None, context_parts))
     

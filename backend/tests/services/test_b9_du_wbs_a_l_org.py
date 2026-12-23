@@ -135,7 +135,7 @@ def test_nature_des_taches(tache, nature):
     (_t("1", "config_layouts", "admin"), 5), (_t("2", "config_apps", "admin"), 5), (_t("3", "config_reports", "admin"), 5),
     (_t("4", "dev_lwc", "lwc"), 3), (_t("5", "dev_apex", "apex"), 2),
     (_t("6", "test_unit", "qa", deliverables=["Tests Jest"]), 3), (_t("7", "test_unit", "qa"), 2),
-    (_t("8", "test_integration", "data", "Réconcilier"), 6), (_t("9", "dev_data_model", "data"), 1),
+    (_t("8", "test_integration", "data", "Réconcilier"), 6), (_t("9", "dev_data_model", "data"), 6), (_t("10", "dev_apex", "Aisha"), 6),
 ])
 def test_chaque_tache_va_a_la_phase_de_l_agent_qui_sait_la_faire(tache, phase):
     groupes = _executeur().group_tasks_by_phase([dict(tache)])

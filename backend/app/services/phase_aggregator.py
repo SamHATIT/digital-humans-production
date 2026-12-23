@@ -290,6 +290,7 @@ class PhaseAggregator:
             "phase_name": "data_migration",
             "files": {},
             "scripts": [],  # Scripts Apex anonymous à exécuter
+            "steps": [],    # B9 : etapes de chargement, dans l'ordre des lots
             "metadata": {
                 "total_batches": len(batch_results),
                 "files_count": 0,
@@ -305,6 +306,8 @@ class PhaseAggregator:
                     aggregated["files"][normalized_path] = content
                     aggregated["metadata"]["files_count"] += 1
             
+            aggregated["steps"].extend(batch.get("steps") or [])
+
             # Scripts Apex anonymous
             for script in batch.get("scripts", []):
                 aggregated["scripts"].append(script)

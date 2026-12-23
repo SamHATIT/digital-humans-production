@@ -912,6 +912,48 @@ class SFDXService:
             if os.path.exists(temp_file):
                 os.unlink(temp_file)
     
+    async def upsert_csv(self, objet: str, chemin_csv: str, cle_externe: str) -> Dict[str, Any]:
+        """B9 : charge un CSV (Bulk API 2.0). Une seule ligne refusee est un echec, avec le compte."""
+        self._refuser_ecriture("upsert_csv")
+        ok, r = await self._run_command(["data", "upsert", "bulk", "--sobject", objet, "--file", chemin_csv,
+                                         "--external-id", cle_externe, "--wait", "10"], timeout=660)
+        info = (r.get("result") or {}).get("jobInfo") or {}
+        refusees = int(info.get("numberRecordsFailed") or 0)
+        traitees = int(info.get("numberRecordsProcessed") or 0)
+        ok = ok and refusees == 0 and info.get("state") in (None, "JobComplete")
+        return {"success": ok, "traitees": traitees, "refusees": refusees, "error": None if ok else (
+            f"{refusees} ligne(s) refusee(s) sur {traitees}" if refusees else
+            str(r.get("message") or r.get("error") or info.get("errorMessage") or "chargement echoue"))[:600]}
+
+    async def requete(self, soql: str) -> Dict[str, Any]:
+        """Lecture seule."""
+        ok, r = await self._run_command(["data", "query", "--query", soql], timeout=120)
+        res = r.get("result") or {}
+        return {"success": ok, "total": res.get("totalSize"), "records": res.get("records") or [],
+                "error": None if ok else str(r.get("message") or r.get("error") or "requete refusee")[:600]}
+
+    async def attribuer_ensemble(self, nom: str) -> Dict[str, Any]:
+        """Attribue un ensemble d'autorisations a l'utilisateur connecte."""
+        self._refuser_ecriture("attribuer_ensemble")
+        ok, r = await self._run_command(["org", "assign", "permset", "--name", nom], timeout=120)
+        echecs = (r.get("result") or {}).get("failures") or []
+        # Une attribution deja faite n'est pas une panne.
+        ok = ok or (bool(echecs) and all("duplicate" in str(e.get("message", "")).lower() for e in echecs))
+        return {"success": ok, "error": None if ok else str((echecs[0].get("message") if echecs else None)
+                                                            or r.get("message") or r.get("error") or "attribution refusee")[:600]}
+
+    async def retirer_ensemble(self, nom: str, username: str) -> Dict[str, Any]:
+        """Retire l'attribution de cet ensemble a cet utilisateur ; l'ensemble reste, sans effet."""
+        self._refuser_ecriture("retirer_ensemble")
+        lu = await self.requete("SELECT Id FROM PermissionSetAssignment WHERE "
+                                f"PermissionSet.Name = '{nom}' AND Assignee.Username = '{username}'")
+        for ligne in lu["records"]:
+            ok, r = await self._run_command(["data", "delete", "record", "--sobject", "PermissionSetAssignment",
+                                             "--record-id", ligne["Id"]], timeout=120)
+            if not ok:
+                return {"success": False, "error": str(r.get("message") or r.get("error"))[:600]}
+        return {"success": lu["success"], "error": lu["error"]}
+
     async def deploy_with_manifest(self, manifest_path: str, source_dir: str = None) -> Dict[str, Any]:
         """
         Deploy using a package.xml manifest.
