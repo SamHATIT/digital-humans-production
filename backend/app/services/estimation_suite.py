@@ -8,22 +8,20 @@ Formule, pour ``N`` cas d'usage retenus :
 
     X(N) = Emma(N) + Marcus(N) + Juge + WBS(N) + Elena(N) + Autres experts(N)
 
-- **Emma(N), Marcus(N)** : la MOYENNE mesurée sur les exécutions 200 et 201 (décision de Sam du
-  21/12/2026, 11 h 09 : « afficher la moyenne mesurée ») — jetons des deux exécutions cumulés, divisés
-  par leurs 132 UC (:data:`JETONS_MOYENS_PAR_UC`), au tarif du modèle qui les servira : Opus si le
-  client l'a accepté (ou s'il doit encore répondre : variante « Opus » de la porte), le repli sinon.
-  Le montant du second temps (``proposer_second_temps``) reste au PLUS HAUT ratio des deux : c'est un
-  plafond, un peu au-dessus de l'en-tête (≈ 5 % pour Emma et Marcus à 65 UC).
-- **Juge** : la moyenne de ses deux appels mesurés (:data:`JETONS_JUGE_MOYEN`) ; ne dépend pas de N.
+- **Emma(N), Marcus(N)** : la MOYENNE mesurée (décision de Sam du 21/12/2026, 11 h 09) sur les
+  exécutions servies par Opus 5.6 — la 203 seule le 23/12 (décision de Sam, 12 h 24) — jetons cumulés
+  divisés par les UC cumulés (:data:`JETONS_MOYENS_PAR_UC`), au tarif du modèle qui les servira : Opus si
+  le client l'a accepté (ou s'il doit encore répondre : variante « Opus » de la porte), le repli sinon.
+  Le montant du second temps (``proposer_second_temps``) est au PLUS HAUT ratio : avec une seule
+  exécution mesurée, les deux coïncident.
+- **Juge** : la moyenne de ses appels mesurés (:data:`JETONS_JUGE_MOYEN`) ; ne dépend pas de N.
   0 si la porte de qualité est coupée. La réserve du juge dans le consentement reste l'estimation
   haute de son appel (il n'en fait qu'un, compté à sa borne haute faute de mesure).
-- **WBS(N), Elena(N), Autres experts(N)** : jetons mesurés sur le grand livre de l'exécution 201
-  (65 UC, ``credit_transactions``, ``dh_ui_db`` en lecture seule le 20/12/2026 :
-  docs/missions/preuves-porte-uc/mesure_suite_par_uc.py et son résultat
-  ``mesure_suite_par_uc_20261220.json``), mis à l'échelle ``× N / 65`` (arrondi supérieur, comme
-  le consentement), au tarif du modèle que le routage sert à chacun (Sonnet aujourd'hui). La 201
-  donne le plus fort ratio des trois parts parmi les passes complètes mesurées (200, dernière passe :
-  WBS 31,4, Elena 59,0, autres 14,5 crédits par UC ; 201 : 32,4, 59,3 et 15,3).
+- **WBS(N), Elena(N), Autres experts(N)** : jetons mesurés sur le grand livre de l'exécution 203
+  (76 UC, Sonnet 5.6, ``credit_transactions``, ``dh_ui_db`` en lecture seule le 23/12/2026), mis à
+  l'échelle ``× N / 76`` (arrondi supérieur, comme le consentement), au tarif du modèle que le routage
+  sert à chacun (Sonnet aujourd'hui), écritures du cache à 1 h comptées à leur tarif. 203 : WBS 18,2,
+  Elena 28,5, autres 8,1 crédits par UC (Sonnet 5.5, 200 et 201 : 31–32, 59 et 15).
 
 Les « autres experts » (Aisha, Jordan, Lucas : un appel chacun) sont comptés par UC comme la mesure
 les donne ; leur entrée grossit avec la liste des UC compactée, mais deux exécutions de 65 et 67 UC
@@ -48,29 +46,30 @@ from app.services.consentement_opus_service import Jetons, _credits_mesures
 
 logger = logging.getLogger(__name__)
 
-#: Mesure du 20/12/2026, exécution 201 (65 UC) : jetons de la composante, et le nombre d'UC.
-UC_REFERENCE = 65
-EXECUTION_REFERENCE = 201
-EXECUTIONS_MESUREES = (200, 201)
+#: Mesure du 23/12/2026, exécution 203 (76 UC, Sonnet 5.6) : jetons de la composante, et le nombre d'UC.
+#: Avant : 201 (65 UC, Sonnet 5.5).
+UC_REFERENCE = 76
+EXECUTION_REFERENCE = 203
+EXECUTIONS_MESUREES = (203,)
 JETONS_SUITE_PAR_UC: Dict[str, Jetons] = {
-    # Marcus, tâche « wbs » (routage_par_tache) : 7 lots + 7 passes.
-    "wbs": Jetons(entree=140_189, sortie=376_471, lus=199_410, ecrits=33_235, appels=14),
-    # Elena (qa_tester) : un appel d'ensemble + 11 lots de cas de test.
-    "elena": Jetons(entree=451_404, sortie=677_040, lus=47_040, ecrits=4_704, appels=12),
-    # Aisha (data_migration), Jordan (devops), Lucas (trainer) : un appel chacun.
-    "autres_experts": Jetons(entree=237_118, sortie=151_025, appels=3),
+    # Marcus, tâche « wbs » (routage_par_tache) : 16 appels (lignes 977 à 992), écritures du cache à 1 h.
+    "wbs": Jetons(entree=136_361, sortie=233_031, lus=226_688, ecrits_1h=32_384, appels=16),
+    # Elena (qa_tester) : 14 appels (993, 997 à 1009).
+    "elena": Jetons(entree=480_492, sortie=334_218, lus=6_392, ecrits_1h=3_995, appels=14),
+    # Aisha (data_migration, 995), Jordan (devops, 994), Lucas (trainer, 996) : un appel chacun.
+    "autres_experts": Jetons(entree=230_590, sortie=77_008, appels=3),
 }
-#: En-tête — moyenne mesurée d'Emma et de Marcus (décision de Sam du 21/12/2026) : jetons des appels
-#: ``charge`` sur claude-opus-5-5 des exécutions 200 (67 UC) et 201 (65 UC) cumulés, sur 132 UC.
-#: Emma : 145 327 + 152 410 en entrée, 63 002 + 78 474 en sortie, 2 + 2 appels ; Marcus : 361 534 +
-#: 281 058, 200 934 + 191 478, 4 + 4 appels. Aucun jeton de cache sur ces appels.
-UC_MOYENNE = 67 + 65
+#: En-tête — moyenne mesurée d'Emma et de Marcus sur les exécutions Opus 5.6 : la 203 seule (76 UC).
+#: Emma : 138 885 / 36 021, 2 appels ; Marcus : 354 713 / 180 303, 5 appels. Aucun jeton de cache.
+#: Avant (21/12) : 200 et 201 sur Opus 5.5, 132 UC cumulés.
+UC_MOYENNE = 76
 JETONS_MOYENS_PAR_UC: Dict[str, Jetons] = {
-    "emma": Jetons(entree=297_737, sortie=141_476, appels=4),
-    "marcus": Jetons(entree=642_592, sortie=392_412, appels=8),
+    "emma": Jetons(entree=138_885, sortie=36_021, appels=2),
+    "marcus": Jetons(entree=354_713, sortie=180_303, appels=5),
 }
-#: Juge de qualité : ses deux appels (200 : 323 875 / 10 269 ; 201 : 329 630 / 15 444), à diviser par 2.
-JETONS_JUGE_MOYEN = Jetons(entree=653_505, sortie=25_713, appels=2)
+#: Juge de qualité : ses appels mesurés et leur nombre (203 : 245 797 / 8 810, ligne 1010).
+JETONS_JUGE_MOYEN = Jetons(entree=245_797, sortie=8_810, appels=1)
+JUGE_APPELS_MESURES = 1
 #: ``agent_type`` (et tâche) que le routeur reçoit pour chaque composante mesurée.
 ROUTAGE_COMPOSANTE = {
     "wbs": ("architect", "wbs"),
@@ -173,7 +172,7 @@ def _juge(db: Session, router, choix: str) -> tuple:
         return 0, ""
     modele = router._get_model_id(porte_qualite_sds.fournisseur_du_juge(router))
     modele = _modele_servi(db, router, modele, choix)
-    return _credits_mesures(_tarif(db, modele), JETONS_JUGE_MOYEN.a_l_echelle(1, 2)), modele
+    return _credits_mesures(_tarif(db, modele), JETONS_JUGE_MOYEN.a_l_echelle(1, JUGE_APPELS_MESURES)), modele
 
 
 def estimer(db: Session, palier: Optional[str], uc: int, opus: bool, router=None) -> EstimationSuite:

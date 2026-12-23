@@ -90,12 +90,16 @@ class Jetons:
     #: (``_credits_for_tokens``) ; la part compte un crédit par appel pour ne pas passer sous la
     #: demande mesurée, qui est la somme de ces arrondis.
     appels: int = 0
+    #: 23/12/2026 : écritures du cache à 1 h (tarif propre) ; ``ecrits`` reste l'écriture à 5 min.
+    #: Avant, toutes les écritures comptaient à 5 min (sous-estimation pour le WBS et Elena).
+    ecrits_1h: int = 0
 
     def a_l_echelle(self, n: int, sur: int) -> "Jetons":
         """Ces jetons × ``n / sur``, arrondis à l'entier supérieur (``sur`` > 0)."""
         def f(x: int) -> int:
             return -(-x * n // sur)
-        return Jetons(f(self.entree), f(self.sortie), f(self.lus), f(self.ecrits), f(self.appels))
+        return Jetons(f(self.entree), f(self.sortie), f(self.lus), f(self.ecrits), f(self.appels),
+                      ecrits_1h=f(self.ecrits_1h))
 
 
 #: Agents du SDS susceptibles d'être servis par Opus : identifiant canonique → ``agent_type``
@@ -129,12 +133,16 @@ JETONS_PREMIER_TEMPS = {
 #: Avant (15/12) : exécutions 198 et 196 (≈ 98,9 par UC), +105 % à +150 % sur Emma et +58 % à +69 %
 #: sur Marcus par rapport à la 200 et à la 201 (rapport de la porte des cas d'usage, 20/12).
 #: À recaler sur chaque nouvelle exécution servie par Opus (la 202, passée sur Sonnet, ne compte pas).
-#: 23/12/2026 : mesurées sur Opus 5.5 ; le routage sert Opus 5.6 (même prix par jeton) — à recaler
-#: après la première exécution en 5.6 (décision de Sam), la rallonge couvrant un écart d'ici là.
-EXECUTIONS_MESUREES_SECOND_TEMPS = (200, 201)
+#:
+#: 23/12/2026 (décision de Sam, 12 h 24) : recalées sur les exécutions servies par **Opus 5.6** — la
+#: seule à ce jour est la **203** (Pipeline Tuner, 76 UC) : Emma 639 crédits (8,4 / UC), Marcus 2 514
+#: (33,1 / UC), contre 13,8–16,8 et 38,1–40,8 sur Opus 5.5 (200, 201). Le plus haut ratio des
+#: exécutions 5.6 est donc celui de la 203 ; une exécution plus coûteuse demandera une rallonge.
+#: Avant : 200 et 201 (Opus 5.5) — +100 % pour Emma et +24 % pour Marcus sur la 203.
+EXECUTIONS_MESUREES_SECOND_TEMPS = (203,)
 JETONS_PAR_UC = {
-    "emma": (Jetons(entree=152_410, sortie=78_474, appels=2), 65),       # 201, lignes 895, 901
-    "marcus": (Jetons(entree=361_534, sortie=200_934, appels=4), 67),    # 200, lignes 793, 794, 799, 801
+    "emma": (Jetons(entree=138_885, sortie=36_021, appels=2), 76),       # 203, lignes 970, 974
+    "marcus": (Jetons(entree=354_713, sortie=180_303, appels=5), 76),    # 203, lignes 971-973, 975, 976
 }
 
 AGENTS_PREMIER_TEMPS = ("sophie", "olivia")
@@ -263,10 +271,11 @@ def _modele_de(router, agent_type: str, palier: str, tache: Optional[str] = None
 
 def _credits_mesures(tarif, jetons: Jetons) -> int:
     from app.services.credit_service import _credits_for_tokens
-    if not (jetons.entree or jetons.sortie or jetons.lus or jetons.ecrits):
+    if not (jetons.entree or jetons.sortie or jetons.lus or jetons.ecrits or jetons.ecrits_1h):
         return 0
     return _credits_for_tokens(tarif, jetons.entree, jetons.sortie, cache_read=jetons.lus,
-                               cache_creation=jetons.ecrits, cache_creation_1h=0) + jetons.appels
+                               cache_creation=jetons.ecrits + jetons.ecrits_1h,
+                               cache_creation_1h=jetons.ecrits_1h) + jetons.appels
 
 
 def part_second_temps(tarif, agent: str, uc: int) -> int:

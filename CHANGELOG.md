@@ -5,6 +5,23 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Consentement recalé sur Opus 5.6 (exécution 203) ; plus de rallonge par anticipation à la porte
+
+Branche `correctifs/consentement-203-et-carte-20261223` (non poussée, non fusionnée). Décisions de Sam du 23/12/2026
+(12 h 24). Aucune migration.
+
+- **Recalage** : second temps (plus haut ratio) et en-tête de la porte (moyenne) sur l'exécution 203, seule servie par
+  Opus et Sonnet 5.6 à ce jour. 76 UC : Emma 640, Marcus 2 518 (réel 639 et 2 514), + réserve du juge 1 322 = 4 480
+  (avant : 5 704) ; en-tête 7 926 pour 7 903 réels (avant : 13 069). Une exécution plus coûteuse demandera une rallonge.
+- **Écritures du cache à 1 h** comptées à leur tarif dans les estimations (`Jetons.ecrits_1h`) ; avant, toutes à 5 min.
+- **Carte de consentement** : pas d'alerte d'anticipation (80 % du montant) tant que le second temps attend et que
+  Sophie et Olivia ont fini — à la porte de la 203, elle proposait 400 crédits (1 178 / 1 403) acceptés inutilement.
+  Une vraie pause au plafond allume toujours la carte.
+- Preuves : `tests/test_carte_sans_rallonge_a_la_porte.py` rouge (1) puis vert, contrôles négatifs (Olivia en cours ;
+  vraie pause) verts ; mutation (condition retirée) → échec ; tests du consentement, de la pause, de la porte et de
+  la carte : 156 verts (constantes mises à jour : `test_consentement_ratio_mesure`, `test_deux_temps_1`,
+  `test_porte_uc_2`).
+
 ## 2026-12-23 — Panneau Détail agrandissable (lecture, correction, validation des livrables)
 
 Branche `feature/detail-plein-ecran-20261223` (non poussée, non fusionnée). Frontend seul, aucune migration.
