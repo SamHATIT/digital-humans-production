@@ -15,6 +15,14 @@ from app.services.jordan_deploy_service import JordanDeployService, PHASE_CONFIG
 logger = logging.getLogger(__name__)
 
 
+class LotEnEchec(RuntimeError):
+    """B8 : un lot du BUILD n'a rien rendu apres un nouvel essai. La phase s'arrete et le dit."""
+
+    def __init__(self, agent: str, tasks: List[Dict], cause: str):
+        self.taches = [str(t.get("task_id") or t.get("id") or t.get("name")) for t in tasks]
+        super().__init__(f"Lot en echec ({agent}, taches {', '.join(self.taches)}) : {cause}")
+
+
 class PhaseStatus(str, Enum):
     PENDING = "pending"
     GENERATING = "generating"
@@ -157,6 +165,8 @@ class PhasedBuildExecutor:
         self.aggregator = PhaseAggregator()
         self.jordan_service = None
         
+        self._hors_perimetre: List[Dict[str, str]] = []
+        self._cause_lot = ""
         self.phase_results: Dict[int, Dict] = {}
         self.current_phase = 0
     
@@ -303,6 +313,7 @@ class PhasedBuildExecutor:
         
         retry_count = 0
         retry_feedback = ""
+        self._hors_perimetre: List[Dict[str, str]] = []
         # Lots précédents (indexés comme dans l'output précédent) :
         previous_batches: List[Dict] = []
         previous_task_batches: List[List[Dict]] = []
@@ -330,6 +341,10 @@ class PhasedBuildExecutor:
                 
                 if not batches:
                     result["error"] = "No batches generated"
+                    if self._hors_perimetre:  # B8 : on dit pourquoi
+                        result["error"] = (f"Aucun lot : toutes les taches de la phase sont hors du perimetre "
+                                           f"de {agent} — {self._hors_perimetre[0]['raison']}")
+                        result["taches_hors_perimetre"] = list(self._hors_perimetre)
                     return result
                 
                 # Step 2: Aggregate
@@ -403,8 +418,13 @@ class PhasedBuildExecutor:
                     result["deployed_components"] = deploy_result.get("deployed_components", [])
                     result["aggregated_snapshot"] = aggregated
                     
-                    # Mark tasks as completed
-                    await self._mark_tasks_completed(tasks)
+                    # Mark tasks as completed — sauf celles que l'agent a declarees hors de son
+                    # perimetre (B8) : elles sont SKIPPED avec leur raison, pas terminees.
+                    ecartees = {h["task_id"] for h in self._hors_perimetre}
+                    result["taches_hors_perimetre"] = list(self._hors_perimetre)
+                    self._marquer_hors_perimetre(self._hors_perimetre)
+                    await self._mark_tasks_completed(
+                        [t for t in tasks if str(t.get("task_id") or t.get("id")) not in ecartees])
                     
                     logger.info(f"[PhasedBuild] Phase {phase_num} completed successfully")
                     return result
@@ -412,6 +432,14 @@ class PhasedBuildExecutor:
                     result["error"] = deploy_result.get("error", "Deploy failed")
                     return result
                 
+            except LotEnEchec as e:
+                # B8 : le lot a deja eu son nouvel essai ; refaire la phase entiere paierait a
+                # nouveau tous les autres lots. Arret, avec les taches nommees.
+                logger.error(f"[PhasedBuild] Phase {phase_num} arretee : {e}")
+                result["error"] = str(e)
+                result["taches_en_echec"] = e.taches
+                return result
+
             except Exception as e:
                 logger.exception(f"[PhasedBuild] Phase {phase_num} error")
                 retry_count += 1
@@ -465,8 +493,8 @@ class PhasedBuildExecutor:
         Similaire a generate_phase_batches, mais renvoie aussi la tache de chaque lot.
 
         Returns:
-            (batches, task_batches) — lots produits et leur tache(s) correepondante(s),
-            indexés pareil (les lots qui échouent dans la premiere tentative sont absents).
+            (batches, task_batches) — lots produits et leurs taches, indexes pareil. Un lot hors
+            perimetre est absent (note dans `_hors_perimetre`) ; un lot en echec leve LotEnEchec.
         """
         batches = []
         task_batches_records: List[List[Dict]] = []
@@ -485,25 +513,66 @@ class PhasedBuildExecutor:
         for i, batch_tasks in enumerate(task_batches):
             logger.debug(f"[PhasedBuild] Generating batch {i+1}/{len(task_batches)}")
 
-            try:
-                batch_result = await self._generate_single_batch(
-                    agent, batch_tasks, phase, context, retry_feedback
-                )
+            batch_result = await self._lot_ou_echec(agent, batch_tasks, phase, context, retry_feedback)
+            if batch_result is None:  # hors perimetre : note, rien a agreger
+                continue
+            batches.append(batch_result)
+            task_batches_records.append(batch_tasks)
+            self._publish_batch_progress(phase, len(batches), len(task_batches))
 
-                if batch_result:
-                    batches.append(batch_result)
-                    task_batches_records.append(batch_tasks)
-                    self._publish_batch_progress(phase, len(batches), len(task_batches))
-
-                    # Update context with this batch's output
-                    self.context_registry.register_batch_output(phase, batch_result)
-                    context = self.context_registry.get_context_for_batch(phase)
-
-            except Exception as e:
-                logger.error(f"[PhasedBuild] Batch {i+1} failed: {e}")
-                # Continue with other batches
+            # Update context with this batch's output
+            self.context_registry.register_batch_output(phase, batch_result)
+            context = self.context_registry.get_context_for_batch(phase)
 
         return batches, task_batches_records
+
+    async def _lot_ou_echec(self, agent: str, batch_tasks: List[Dict], phase: int, context: str,
+                            retry_feedback: str = "") -> Optional[Dict]:
+        """B8 : un lot, avec UN nouvel essai s'il ne rend rien ; puis LotEnEchec.
+
+        Avant, un lot en echec etait ignore : la phase continuait sans lui et ses taches etaient
+        marquees terminees. Rend None pour un lot que l'agent declare hors de son perimetre : ses
+        taches sont notees avec la raison, et la phase continue.
+        """
+        self._cause_lot = ""
+        for essai in (1, 2):
+            lot = await self._generate_single_batch(agent, batch_tasks, phase, context, retry_feedback)
+            if isinstance(lot, dict) and lot.get("out_of_scope"):
+                raison = str(lot.get("reason") or "raison non donnee par l'agent")
+                for t in batch_tasks:
+                    ref = str(t.get("task_id") or t.get("id"))
+                    if ref not in {h["task_id"] for h in self._hors_perimetre}:
+                        self._hors_perimetre.append({"task_id": ref, "raison": raison})
+                logger.warning(f"[PhasedBuild] Lot hors perimetre de {agent} : {raison}")
+                return None
+            if lot:
+                return lot
+            logger.warning(f"[PhasedBuild] Lot sans resultat ({agent}, essai {essai}/2) : {self._cause_lot}")
+        raise LotEnEchec(agent, batch_tasks, self._cause_lot or "l'agent n'a rendu ni fichier ni operation")
+
+    @staticmethod
+    def _tache_du_lot(tasks: List[Dict]) -> Dict:
+        """B8 : la tache transmise a l'agent porte TOUT le lot (la classe et ses tests).
+
+        Les agents de code recoivent une seule tache : les suivantes sont ajoutees a sa description
+        et a ses criteres. Une tache seule est transmise telle quelle.
+        """
+        if len(tasks) == 1:
+            return tasks[0]
+        principale = dict(tasks[0])
+        lignes = [str(principale.get("description") or principale.get("name") or ""),
+                  "", "Also required in this same batch (produce every item):"]
+        criteres = []
+        for t in tasks:
+            c = t.get("validation_criteria", t.get("acceptance_criteria")) or []
+            criteres += c if isinstance(c, list) else [str(c)]
+        for t in tasks[1:]:
+            lignes.append(f"- [{t.get('task_id') or t.get('id')}] {t.get('name')} "
+                          f"({t.get('task_type')}): {t.get('description') or ''}")
+        principale["description"] = "\n".join(lignes)
+        if criteres:
+            principale["validation_criteria"] = criteres
+        return principale
 
     # ═══════════════════════════════════════════════════════════════
     # RELANCE CIBLEE (D3)
@@ -589,13 +658,11 @@ class PhasedBuildExecutor:
         for i, previous_batch in enumerate(previous_batches):
             batch_tasks = previous_task_batches[i] if i < len(previous_task_batches) else []
             if i in indices_cibles:
-                new_batch = await self._generate_single_batch(
-                    agent, batch_tasks, phase, context, retry_feedback,
-                )
+                # B8 : un echec leve LotEnEchec. Reprendre la version qu'Elena vient de refuser
+                # paierait une revue de plus pour le meme refus.
+                new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context, retry_feedback)
                 if new_batch is None:
-                    # Le lot cible a echoue : on conserve l'output precedent tel quel
-                    logger.warning(f"[PhasedBuild] Phase {phase}: lot cible {i} régénere en echec — output précédent conservé")
-                    new_batch = previous_batch
+                    continue
                 new_batches.append(new_batch)
                 new_tasks_records.append(batch_tasks)
             else:
@@ -663,7 +730,7 @@ class PhasedBuildExecutor:
             if "test" in task_type.lower() or "test" in name.lower():
                 # This is a test, find its target
                 target = name.replace("Test", "").replace("_Test", "")
-                tests[target] = task
+                tests.setdefault(target, []).append(task)
             else:
                 classes.append(task)
         
@@ -671,11 +738,14 @@ class PhasedBuildExecutor:
         for cls_task in classes:
             name = cls_task.get("class_name") or cls_task.get("name", "")
             batch = [cls_task]
-            if name in tests:
-                batch.append(tests[name])
+            batch.extend(tests.pop(name, []))
             batches.append(batch)
-        
-        return batches if batches else [[t] for t in tasks]
+
+        # B8 : un test dont le nom ne designe aucune classe du lot garde son propre lot (il etait
+        # ecarte sans erreur, puis marque termine avec la phase).
+        batches.extend([t] for groupe in tests.values() for t in groupe)
+
+        return batches
     
     def _group_automations(self, tasks: List[Dict]) -> List[List[Dict]]:
         """Groupe les automatisations Phase 4."""
@@ -721,45 +791,53 @@ class PhasedBuildExecutor:
                     execution_id=str(self.execution_id),
                     previous_feedback=retry_feedback
                 )
-                return result if result.get("success") else None
+                if not result.get("success") and not result.get("out_of_scope"):
+                    self._cause_lot = str(result.get("error") or "")
+                    return None
+                return result
                 
             elif agent == "diego":
                 from agents.roles.salesforce_developer_apex import generate_build
 
-                task = tasks[0]  # Primary task
+                task = self._tache_du_lot(tasks)
                 result = generate_build(
                     task=task,
                     architecture_context=context,
                     execution_id=str(self.execution_id),
                     previous_feedback=retry_feedback
                 )
+                self._cause_lot = str(result.get("error") or "")
                 return {"files": result.get("content", {}).get("files", {})} if result.get("success") else None
                 
             elif agent == "zara":
                 from agents.roles.salesforce_developer_lwc import generate_build
 
-                task = tasks[0]
+                task = self._tache_du_lot(tasks)
                 result = generate_build(
                     task=task,
                     architecture_context=context,
                     execution_id=str(self.execution_id),
                     previous_feedback=retry_feedback
                 )
+                self._cause_lot = str(result.get("error") or "")
                 return {"files": result.get("content", {}).get("files", {})} if result.get("success") else None
                 
             elif agent == "aisha":
                 from agents.roles.salesforce_data_migration import generate_build
                 
-                task = tasks[0]
+                task = self._tache_du_lot(tasks)
                 result = generate_build(
                     task=task,
                     architecture_context=context,
-                    execution_id=str(self.execution_id)
+                    execution_id=str(self.execution_id),
+                    previous_feedback=retry_feedback
                 )
+                self._cause_lot = str(result.get("error") or "")
                 return result.get("content", {}) if result.get("success") else None
                 
-        except Exception:
+        except Exception as e:
             logger.exception(f"[PhasedBuild] Agent {agent} failed")
+            self._cause_lot = f"{type(e).__name__}: {e}"
             return None
         
         return None
@@ -961,6 +1039,7 @@ class PhasedBuildExecutor:
                 UPDATE task_executions SET status = CAST(:target AS taskstatus)
                 WHERE execution_id = :exec_id AND ({cond})
                   AND status <> CAST(:target AS taskstatus)
+                  AND status <> 'SKIPPED'  -- B8 : ecartee avec sa raison, jamais « terminee »
             """), params)
             self.db.commit()
             if res.rowcount:
@@ -1052,7 +1131,7 @@ class PhasedBuildExecutor:
             from sqlalchemy import text, bindparam
             q = text("""
                 SELECT count(*) FROM task_executions
-                WHERE execution_id = :exec_id AND task_id IN :refs AND status = 'COMPLETED'
+                WHERE execution_id = :exec_id AND task_id IN :refs AND status IN ('COMPLETED', 'SKIPPED')
             """).bindparams(bindparam("refs", expanding=True))
             n = self.db.execute(q, {"exec_id": self.execution_id, "refs": refs}).scalar() or 0
             return n == len(set(refs))
@@ -1060,6 +1139,23 @@ class PhasedBuildExecutor:
             self.db.rollback()
             logger.warning(f"[PhasedBuild] Verification des taches impossible : {e}")
             return False
+
+    def _marquer_hors_perimetre(self, ecartees: List[Dict[str, str]]) -> None:
+        """B8 : les taches ecartees par l'agent passent SKIPPED, avec la raison dans `last_error`."""
+        if not ecartees:
+            return
+        try:
+            from sqlalchemy import text
+            for h in ecartees:
+                self.db.execute(
+                    text("UPDATE task_executions SET status = 'SKIPPED', last_error = :raison "
+                         "WHERE execution_id = :exec_id AND task_id = :ref"),
+                    {"exec_id": self.execution_id, "ref": h["task_id"],
+                     "raison": f"Hors perimetre de l'agent : {h['raison']}"})
+            self.db.commit()
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"[PhasedBuild] Taches hors perimetre non marquees : {e}")
 
     async def _mark_tasks_completed(self, tasks: List[Dict]):
         """Marque les tâches comme complétées en DB."""
