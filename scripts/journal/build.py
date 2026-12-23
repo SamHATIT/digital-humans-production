@@ -67,7 +67,10 @@ STATIC = ROOT / "static"
 OUTPUT = Path("/var/www/journal")
 
 GHOST_URL = "https://blog-admin.digital-humans.fr"
-CONTENT_KEY = os.environ.get("GHOST_CONTENT_KEY", "9985b20698251c494e823ca162")
+# La cle vit dans backend/.env (rotation du 06/09/2026). Absente = arret explicite, jamais de valeur de repli :
+# l'ancienne cle ecrite ici a fige le Journal du 06/09 au 23/12/2026 sans que personne ne soit prevenu.
+ENV_FILE = ROOT.parents[1] / "backend" / ".env"
+TEMOIN_ECHEC = Path("/var/log/journal-build/en-echec")
 SITE_URL = "https://digital-humans.fr"
 
 # ─── Studio rubrics ───────────────────────────────────────────────────
@@ -128,6 +131,44 @@ DEFAULT_AGENT = {
 }
 
 
+# ─── Secrets et alerte ────────────────────────────────────────────────
+def lire_env(nom: str) -> str:
+    """Valeur de l'environnement, sinon de backend/.env ; chaine vide si absente."""
+    valeur = os.environ.get(nom, "")
+    if not valeur and ENV_FILE.is_file():
+        for ligne in ENV_FILE.read_text().splitlines():
+            if ligne.startswith(nom + "="):
+                valeur = ligne.split("=", 1)[1].strip().strip("\"'")
+    return valeur
+
+
+def cle_contenu() -> str:
+    cle = lire_env("GHOST_CONTENT_KEY")
+    if not cle:
+        raise RuntimeError(f"GHOST_CONTENT_KEY absente de l'environnement et de {ENV_FILE}")
+    return cle
+
+
+def masquer(texte: str) -> str:
+    return re.sub(r"key=[^&\s]+", "key=***", texte)
+
+
+def alerter(message: str) -> bool:
+    """Envoie sur Telegram. Rend False, et le dit, si l'alerte n'est pas partie."""
+    jeton, salon = lire_env("TELEGRAM_BOT_TOKEN"), lire_env("TELEGRAM_CHAT_ID")
+    if not jeton or not salon:
+        print("[journal-build] alerte non envoyee : Telegram non configure", file=sys.stderr)
+        return False
+    try:
+        requests.post(f"https://api.telegram.org/bot{jeton}/sendMessage",
+                      data={"chat_id": salon, "text": message}, timeout=15).raise_for_status()
+    except requests.RequestException as exc:
+        # Pas le texte de l'exception : il porte l'URL, donc le jeton.
+        print(f"[journal-build] alerte non envoyee : {type(exc).__name__}", file=sys.stderr)
+        return False
+    return True
+
+
 # ─── Ghost client ─────────────────────────────────────────────────────
 def fetch_ghost_posts() -> list[dict[str, Any]]:
     url = f"{GHOST_URL}/ghost/api/content/posts/"
@@ -135,7 +176,7 @@ def fetch_ghost_posts() -> list[dict[str, Any]]:
     page = 1
     while True:
         params = {
-            "key": CONTENT_KEY,
+            "key": cle_contenu(),
             "limit": 50,
             "page": page,
             "include": "tags,authors",
@@ -479,7 +520,18 @@ def main() -> None:
         for p_ in posts:
             print(f"  {p_['num']}  [{p_['rubric']['id']}]  {p_['author']['slug']:<20}  {p_['title']}")
         return
-    build(verbose=args.verbose)
+    # Une alerte par panne (le script tourne toutes les 15 min), puis une au retablissement.
+    try:
+        build(verbose=args.verbose)
+    except Exception as exc:  # noqa: BLE001 — dit au journal, alerte, code de sortie 1
+        cause = masquer(f"{type(exc).__name__}: {exc}")[:400]
+        print(f"[journal-build] ECHEC {dt.datetime.now():%Y-%m-%d %H:%M} {cause}", file=sys.stderr)
+        if not TEMOIN_ECHEC.exists() and alerter(f"Journal : la mise a jour echoue. {cause}"):
+            TEMOIN_ECHEC.write_text(cause)
+        sys.exit(1)
+    if TEMOIN_ECHEC.exists():
+        alerter("Journal : la mise a jour refonctionne.")
+        TEMOIN_ECHEC.unlink()
 
 
 if __name__ == "__main__":
