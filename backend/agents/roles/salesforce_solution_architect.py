@@ -366,6 +366,12 @@ def preparer_metadonnees_as_is(sfdx_metadata: str) -> str:
         compact = {k: brut[k] for k in _ORDRE_METADONNEES if k in brut}
         if isinstance(brut.get("metadata_types"), list):
             compact["metadata_types_count"] = len(brut["metadata_types"])
+        if isinstance(brut.get("objects"), list):
+            # S5 (23/12/2026) : une org a environ 1 700 objets standard (45 Ko de noms) ; ils pousseraient
+            # les champs existants hors du plafond. Les objets personnalisés sont nommés, le reste compté.
+            noms = [o for o in brut["objects"] if isinstance(o, str)]
+            perso = [o for o in noms if o.lower().endswith(("__c", "__mdt", "__e", "__x", "__b"))]
+            compact["objects"] = {"custom": perso, "standard_count": len(noms) - len(perso)}
         for k, v in brut.items():
             if k not in compact and k != "metadata_types":
                 compact[k] = v

@@ -38,24 +38,26 @@ TARIF_OPUS = SimpleNamespace(model_name="claude-opus-5-5", credits_per_1k_input=
 # Les 200 et 201 (Opus 5.5) restent décrites dans l'en-tête de ce fichier ; elles coûtaient plus cher.
 REEL = {  # crédits réglés, grand livre
     203: {"uc": 76, "emma": 639, "marcus": 2514, "juge": 580},
+    # S8 : 204, première passe seulement (lignes 1011 à 1066) ; la relance au WBS n'est pas comptée.
+    204: {"uc": 60, "emma": 677, "marcus": 2377, "juge": 462},
 }
 
 
 # ── 1. Montant du consentement : plus haut ratio mesuré sur 200 et 201 ─────────
 
-@pytest.mark.parametrize("ex", [203])
+@pytest.mark.parametrize("ex", [203, 204])
 @pytest.mark.parametrize("agent", ["emma", "marcus"])
 def test_le_second_temps_couvre_les_executions_mesurees(ex, agent):
     r = REEL[ex]
     assert cos.part_second_temps(TARIF_OPUS, agent, r["uc"]) >= r[agent]
 
 
-@pytest.mark.parametrize("agent,ex", [("emma", 203), ("marcus", 203)])
+@pytest.mark.parametrize("agent,ex", [("emma", 204), ("marcus", 204)])
 def test_le_second_temps_est_au_plus_haut_ratio_mesure_pas_au_dela(agent, ex):
     """Sur l'exécution qui donne le ratio, la part est le réel (arrondis par appel compris) :
     au plus 1 crédit par appel au-dessus. Avant : 2 238 pour Emma (+105 %), 4 325 pour Marcus."""
     r = REEL[ex]
-    appels = {"emma": 2, "marcus": 5}[agent]
+    appels = {"emma": 3, "marcus": 8}[agent]
     part = cos.part_second_temps(TARIF_OPUS, agent, r["uc"])
     assert r[agent] <= part <= r[agent] + appels
 
@@ -171,10 +173,11 @@ from tests.test_porte_uc_2_revue import bareme, olivia  # noqa: E402,F401 (fixtu
 
 #: Suite réellement facturée (rapport de la porte des cas d'usage, mesure du 20/12) :
 #: Emma + Marcus + juge + WBS + Elena + autres experts.
-SUITE_REELLE = {203: 7903}   # 23/12 : 639 + 2 514 + 580 + 1 385 + 2 167 + 618
+SUITE_REELLE = {203: 7903,   # 23/12 : 639 + 2 514 + 580 + 1 385 + 2 167 + 618
+                204: 6596}   # 677 + 2 377 + 462 + 1 033 + 1 566 + 481, sans la relance au WBS
 
 
-@pytest.mark.parametrize("ex", [203])
+@pytest.mark.parametrize("ex", [203, 204])
 def test_l_entete_est_a_moins_de_5_pour_cent_de_la_suite_reelle(db_session, bareme, olivia, ex):
     """Avant : +32,1 % (200) et +29,6 % (201), Emma, Marcus et juge comptés au maximum."""
     from app.services import estimation_suite as es
@@ -184,14 +187,17 @@ def test_l_entete_est_a_moins_de_5_pour_cent_de_la_suite_reelle(db_session, bare
     assert abs(ecart) <= 0.05, (est.credits, est.parts)
 
 
-@pytest.mark.parametrize("ex", [203])
+@pytest.mark.parametrize("ex", [203, 204])
 @pytest.mark.parametrize("agent", ["emma", "marcus", "juge"])
 def test_l_entete_compte_emma_marcus_et_le_juge_a_la_moyenne(db_session, bareme, olivia, ex, agent):
     """Moyenne des deux exécutions (jetons cumulés / UC cumulés ; juge : moyenne des deux appels) :
-    chaque part tombe entre les deux mesures, donc à ±12 % de chacune."""
+    chaque part tombe ENTRE les deux mesures. S8 : l'ancienne tolérance de ±12 % valait pour la 200 et la
+    201 ; Emma va de 8,4 à 11,3 crédits par UC entre la 203 et la 204 (une révision de plus)."""
     from app.services import estimation_suite as es
-    part = es.estimer(db_session, "team", REEL[ex]["uc"], opus=True).parts[agent]
-    assert abs(part - REEL[ex][agent]) / REEL[ex][agent] <= 0.12, part
+    uc = REEL[ex]["uc"]
+    part = es.estimer(db_session, "team", uc, opus=True).parts[agent]
+    mesures = [r[agent] * (1 if agent == "juge" else uc / r["uc"]) for r in REEL.values()]
+    assert min(mesures) < part < max(mesures) and part not in mesures, (part, mesures)
 
 
 def test_l_entete_reste_sous_le_montant_du_consentement(db_session, bareme, olivia):

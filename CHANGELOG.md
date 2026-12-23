@@ -5,6 +5,19 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Lecture de l'org, estimations recalées, Free à 300 (S5, S8, S12) et interface SDS (S6, S9, S14)
+
+Branches `correctifs/sds-interface-20261223` et `correctifs/sds-org-estimations-20261223`. Aucun appel payant.
+
+- S5 : l'état des lieux annonçait 0 objet et une édition inconnue : l'option `--sobject-type` n'existe pas et l'échec était
+  ignoré. Commande corrigée (1 740 objets sur l'org de démonstration), édition lue dans `Organization`. Une lecture en échec
+  est dite à Marcus et tracée, jamais rendue comme « 0 ». Marcus reçoit les objets personnalisés et le nombre d'objets standard.
+- S8 : montants recalés sur la 204 (plus haut ratio pour le consentement, moyenne 203-204 pour l'en-tête), sans la relance au WBS.
+- S12 : migration `040`, Free à 300 crédits par jour sur une base neuve ; aucun effet sur les bases actuelles.
+- S6 : connexion de l'org dans le parcours de Sophie, facultative, formulaire partagé avec le formulaire détaillé.
+- S14 : bouton « Word modifiable » dans l'écran SDS du studio. S9 : notice sur la conservation des échanges avec Opus 5.6,
+  rattachée au modèle (`lib/noticesModeles.ts`) ; texte à valider par Sam.
+
 ## 2026-12-23 — Demandes de changement : les agents sont vraiment relancés, un échec se voit (S17)
 
 Branche `correctifs/demande-changement-20261223`. Demande de Sam du 23/12/2026 (20 h 14). Aucun appel payant.
