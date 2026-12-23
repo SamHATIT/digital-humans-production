@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — BUILD : états du projet, santé du worker, journal long (B3)
+
+Branche `correctifs/build-etats-20261223`. Aucun appel payant.
+
+- Un BUILD réussi passe le projet à `BUILD_COMPLETED` ; il restait « en cours » pour toujours. Un BUILD refusé par la porte
+  des droits clôt l'exécution au lieu de la laisser RUNNING.
+- La relance d'un BUILD annulé (admise depuis D2) restait RUNNING après la fin du job : la machine d'états refusait l'entrée,
+  donc la sortie. Elle passe par `queued`. Le motif d'un BUILD arrêté est écrit au journal, avec la phase.
+- `/workers/health` : un worker occupé par un long appel est `busy` (200) si un de ses jobs bat ; sans battement, 503.
+- Journal « tronqué à 48 Ko » : c'est `journald`, qui coupe toute ligne de plus de 49 152 octets. Le résultat du BUILD est
+  écrit en parties numérotées (`app/utils/journal_long.py`).
+- Interface : libellés des deux états du BUILD, bouton « Relancer le BUILD » après un échec ou une annulation.
+- Sécurité : `GET /execute/{id}/budget` répondait sans connexion pour toute exécution ; réservé à son propriétaire.
+
 ## 2026-12-23 — Lecture de l'org, estimations recalées, Free à 300 (S5, S8, S12) et interface SDS (S6, S9, S14)
 
 Branches `correctifs/sds-interface-20261223` et `correctifs/sds-org-estimations-20261223`. Aucun appel payant.

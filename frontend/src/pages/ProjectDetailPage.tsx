@@ -25,6 +25,7 @@ import AiDisclosureBanner from '../components/AiDisclosureBanner';
 import AiMistakeNotice from '../components/AiMistakeNotice';
 import { readChatReply, readCrStatus } from '../lib/apiContracts';
 import { withFallbackNotice } from '../lib/opusConsent.ts';
+import { LIBELLES_BUILD, peutRelancerBuild } from '../lib/statutProjet';
 
 interface Project {
   id: number;
@@ -88,6 +89,7 @@ function phaseLabel(status: string, t: <T>(en: T, fr: T) => T): string {
     sds_in_review:  { en: 'SDS review',  fr: 'Revue SDS' },
     sds_approved:   { en: 'SDS approved', fr: 'SDS approuvé' },
     build_ready:    { en: 'BUILD phase', fr: 'Phase BUILD' },
+    ...LIBELLES_BUILD,
     completed:      { en: 'Live',        fr: 'En production' },
     failed:         { en: 'Failed',      fr: 'Échoué' },
   };
@@ -105,6 +107,7 @@ export default function ProjectDetailPage() {
   const [crs, setCrs] = useState<RawCR[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [latestExecutionId, setLatestExecutionId] = useState<number | null>(null);
+  const [latestExecutionStatus, setLatestExecutionStatus] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +152,7 @@ export default function ProjectDetailPage() {
           const list = exec?.executions ?? exec ?? [];
           if (Array.isArray(list) && list.length > 0) {
             setLatestExecutionId(list[0]?.id ?? null);
+            setLatestExecutionStatus(list[0]?.status ?? null);
           }
         } catch {/* ignore */}
       } catch (err: any) {
@@ -272,8 +276,9 @@ export default function ProjectDetailPage() {
       if (resp?.execution_id) {
         navigate(`/execution/${resp.execution_id}/build`);
       }
-    } catch {
-      window.alert(t('Could not start BUILD.', 'Démarrage BUILD impossible.'));
+    } catch (err) {
+      // Le motif du refus (palier, BUILD déjà en cours) est montré.
+      window.alert(err instanceof Error ? err.message : t('Could not start BUILD.', 'Démarrage BUILD impossible.'));
     } finally {
       setStartingBuild(false);
     }
@@ -435,7 +440,8 @@ export default function ProjectDetailPage() {
   }
 
   const showApproveSDS = ['sds_generated', 'sds_in_review'].includes(project.status);
-  const showStartBuild = project.status === 'sds_approved';
+  const relanceBuild = peutRelancerBuild(project.status, latestExecutionStatus);
+  const showStartBuild = project.status === 'sds_approved' || relanceBuild;
 
   const tabsList = [
     { id: 'overview' as TabId,     label: t('Overview',     'Vue') },
@@ -478,11 +484,14 @@ export default function ProjectDetailPage() {
         <div className="bg-ink-2 border border-brass/30 p-5 mb-8 flex items-center justify-between gap-6">
           <div className="min-w-0">
             <p className="font-mono text-[10px] tracking-eyebrow uppercase text-brass mb-1">
-              {showApproveSDS ? t('SDS ready for review', 'SDS prête à revue') : t('SDS approved', 'SDS approuvé')}
+              {showApproveSDS ? t('SDS ready for review', 'SDS prête à revue')
+                : relanceBuild ? t('BUILD stopped', 'BUILD arrêté') : t('SDS approved', 'SDS approuvé')}
             </p>
             <p className="font-serif italic text-xl text-bone">
               {showApproveSDS
                 ? t('The casting is set. Approve to move to BUILD.', 'Le casting est posé. Approuvez pour passer au BUILD.')
+                : relanceBuild
+                ? t('What is already deployed is kept. The BUILD resumes from there.', 'Ce qui est déjà déployé est conservé. Le BUILD reprend à partir de là.')
                 : t('Curtain up. Begin the BUILD phase.', 'Lever de rideau. Démarrez la phase BUILD.')}
             </p>
           </div>
@@ -505,7 +514,7 @@ export default function ProjectDetailPage() {
               className="inline-flex items-center gap-2 px-5 py-3 bg-brass text-ink font-mono text-[10px] tracking-cta uppercase hover:bg-brass-2 transition-colors disabled:opacity-50 flex-shrink-0"
             >
               {startingBuild ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : '◗'}
-              {t('Begin BUILD', 'Démarrer BUILD')} →
+              {relanceBuild ? t('Restart BUILD', 'Relancer le BUILD') : t('Begin BUILD', 'Démarrer BUILD')} →
             </button>
           )}
         </div>

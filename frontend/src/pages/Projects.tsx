@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { projects } from '../services/api';
 import StudioPlaceholderCover from '../components/layout/StudioPlaceholderCover';
+import { LIBELLES_BUILD } from '../lib/statutProjet';
 
 interface Project {
   id: number;
@@ -19,7 +20,7 @@ interface Project {
 
 type Filter = 'all' | 'casting' | 'live' | 'archived';
 
-const SDS_REVIEW_STATUSES = ['sds_generated', 'sds_in_review', 'sds_approved', 'build_ready'];
+const SDS_REVIEW_STATUSES = ['sds_generated', 'sds_in_review', 'sds_approved', 'build_ready', ...Object.keys(LIBELLES_BUILD)];
 
 function classifyStatus(status: string): Filter {
   const s = status.toLowerCase();
@@ -38,6 +39,7 @@ function statusEyebrow(status: string, t: <T>(en: T, fr: T) => T): string {
     sds_in_review:  { en: 'SDS review',     fr: 'SDS en revue' },
     sds_approved:   { en: 'SDS approved',   fr: 'SDS approuvé' },
     build_ready:    { en: 'Build phase',    fr: 'Phase BUILD' },
+    ...LIBELLES_BUILD,
     completed:      { en: 'Live',           fr: 'En production' },
     failed:         { en: 'Failed',         fr: 'Échoué' },
     archived:       { en: 'Archived',       fr: 'Archivé' },

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { projects } from '../services/api';
 import { useLang } from '../contexts/LangContext';
+import { LIBELLES_BUILD } from '../lib/statutProjet';
 
 interface RecentProject {
   id: number;
@@ -21,6 +22,7 @@ const HUMAN_STATUS = (status: string, lang: 'en' | 'fr'): string => {
     in_progress: { en: 'On stage', fr: 'En scène' },
     sds_in_review: { en: 'Reviewing the brief', fr: 'Brief en revue' },
     sds_approved: { en: 'SDS approved', fr: 'SDS approuvé' },
+    ...LIBELLES_BUILD,
     sds_generated: { en: 'SDS ready', fr: 'SDS prêt' },
     build_ready: { en: 'Ready to build', fr: 'Prêt à bâtir' },
     completed: { en: 'Finished', fr: 'Terminé' },

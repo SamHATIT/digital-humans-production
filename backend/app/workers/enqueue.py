@@ -58,6 +58,10 @@ async def file_de_reprise(pool, execution: Execution) -> str:
         return ARQ_QUEUE_NAME
     if await pool.exists(memorisee + health_check_key_suffix):
         return memorisee
+    # B3 c : cle de sante en retard pendant un long appel, mais un job de cette file bat encore.
+    from app.workers.battement import jobs_vivants
+    if await jobs_vivants(pool, memorisee):
+        return memorisee
     logger.warning(
         f"[ARQ] Execution {execution.id} : file memorisee {memorisee!r} servie par aucun "
         f"worker de cet environnement — reprise sur {ARQ_QUEUE_NAME!r} (CAL-07)"

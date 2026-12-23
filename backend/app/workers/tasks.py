@@ -1,10 +1,12 @@
 """ARQ task definitions for long-running executions."""
 import asyncio
+import json
 import logging
 import time
 from datetime import datetime, timezone
 from app.database import SessionLocal
 from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
+from app.utils.journal_long import journaliser
 from app.workers.battement import Battement
 
 logger = logging.getLogger("arq.worker")
@@ -275,6 +277,19 @@ async def resume_architecture_task(ctx, execution_id: int, project_id: int, acti
         db.close()
 
 
+def _marquer_projet_construit(db, project_id: int, execution_id: int) -> None:
+    """B3 b : un BUILD reussi fait passer le projet a BUILD_COMPLETED. Avant, il restait « BUILD en cours »
+    pour toujours. Seul un projet encore en BUILD est touche."""
+    from app.models.project import Project, ProjectStatus
+    projet = db.query(Project).filter(Project.id == project_id).first()
+    if projet is None or projet.status != ProjectStatus.BUILD_IN_PROGRESS:
+        logger.warning(f"[ARQ] BUILD {execution_id} reussi, projet {project_id} non marque : "
+                       f"{'introuvable' if projet is None else projet.status.value}")
+        return
+    projet.status = ProjectStatus.BUILD_COMPLETED
+    db.commit()
+
+
 async def execute_build_task(ctx, project_id: int, execution_id: int):
     """ARQ task: Execute BUILD v2 with PhasedBuildExecutor."""
     from app.services.phased_build_executor import PhasedBuildExecutor
@@ -298,6 +313,10 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
             logger.error(
                 f"[ARQ] BUILD v2 refuse pour l'execution {execution_id} : {refus}"
             )
+            # B3 : sans cloture, l'execution restait RUNNING et le projet « BUILD en cours », sans
+            # relance possible.
+            _clore_en_echec(db, execution_id, "Le BUILD n'a pas démarré : il n'est pas autorisé pour ce compte.",
+                            code="build_refuse", detail=str(refus))
             return {"success": False, "error": "build_not_allowed", "detail": str(refus)}
 
         logger.info(f"[ARQ] BUILD v2 starting for project {project_id}, execution {execution_id}")
@@ -306,9 +325,12 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
         sm = ExecutionStateMachine(db, execution_id)
         try:
             sm.transition_to("build_running")
-            db.commit()
-        except InvalidTransitionError as e:
-            logger.warning(f"[ARQ] BUILD state transition skipped: {e}")
+        except InvalidTransitionError:
+            # B3 : relance d'un BUILD annule (`cancelled` n'ouvre que `queued`). Sans ce passage, l'etat
+            # restait `cancelled`, la cloture etait refusee et l'execution restait RUNNING.
+            sm.transition_to("queued")
+            sm.transition_to("build_running")
+        db.commit()
 
         tasks = db.query(TaskExecution).filter(
             TaskExecution.execution_id == execution_id
@@ -340,16 +362,21 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
             await executor.close()
 
         # Transition to build_complete or failed
-        try:
-            if result.get("success"):
-                sm.transition_to("build_complete")
-            else:
-                sm.transition_to("failed")
+        if result.get("success"):
+            sm.transition_to("build_complete")
             db.commit()
-        except InvalidTransitionError as e:
-            logger.warning(f"[ARQ] BUILD final state transition skipped: {e}")
+            _marquer_projet_construit(db, project_id, execution_id)
+        else:
+            # Par la cloture commune : motif au journal, et une annulation demandee reste une annulation.
+            phases = [str(n) for n, p in (result.get("phase_results") or {}).items()
+                      if isinstance(p, dict) and not p.get("success")]
+            _clore_en_echec(db, execution_id,
+                            "Le BUILD s'est arrêté" + (f" à la phase {', '.join(phases)}" if phases else "")
+                            + ". Ce qui est déjà déployé est conservé ; vous pouvez le relancer.",
+                            code="build_echec", detail=str(result.get("error") or "")[:2000] or None)
 
-        logger.info(f"[ARQ] BUILD v2 completed: {result}")
+        journaliser(logger, logging.INFO, f"[ARQ] BUILD v2 completed, execution {execution_id}",
+                    json.dumps(result, ensure_ascii=False, default=str))
         return result
     except asyncio.CancelledError:
         _clore_job_annule(db, execution_id, "build", debut, "BUILD")
