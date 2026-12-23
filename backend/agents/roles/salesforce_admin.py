@@ -278,6 +278,12 @@ def _parse_xml_files(content: str) -> dict:
         if code.strip():
             files[filepath] = code.strip()
 
+    # Le meme marqueur sans bloc de code (rendu par Bolt le 23/12 sur un flow de la 204).
+    if not files:
+        for filepath, code in re.findall(r'^//\s*FILE:\s*([^\n]+?)\s*\n(<\?xml.*?)(?=^//\s*FILE:|^```|\Z)', content,
+                                         re.DOTALL | re.IGNORECASE | re.MULTILINE):
+            files[filepath] = code.strip()
+
     # Pattern 1: With ```xml blocks
     pattern1 = r'```(?:xml)?\s*\n<!--\s*FILE:\s*(\S+)\s*-->\s*\n(.*?)```'
     matches = re.findall(pattern1, content, re.DOTALL | re.IGNORECASE)
@@ -470,6 +476,154 @@ Generate a JSON plan with operations to execute. Each operation will be processe
 ## GENERATE THE JSON PLAN NOW:
 """
 
+# 23/12/2026 : format de sortie commun aux phases 4 et 5. Le prompt ne disait pas quelles operations JSON
+# existent : Raj en inventait (`create_role`), et rendait les flows sans bloc de code. L'exemple de flow etait
+# « ... » : un modele inventait les balises, en version 59.0. Cet exemple est valide par Salesforce (a blanc).
+BUILD_V2_OUTPUT_RULES = """## OUTPUT FORMAT — ONLY THESE TWO FORMS
+1. **JSON plan** in one ```json block, ONLY for these operation types: {operations}.
+   Never invent another operation type.
+2. **Metadata XML file** for EVERYTHING else (flows, roles, public groups, queues, paths, Lightning apps and
+   pages, layouts, reports, dashboards, duplicate rules...): one ```xml block per file, the first line being its path:
+```xml
+// FILE: force-app/main/default/<folder>/<ApiName>.<type>-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+...
+```
+Folders and file names: {folders}.
+Both forms can be used in the same answer. Metadata API version: {api_version}. Follow the description exactly: its
+API names, fields, conditions and messages are authoritative. Create nothing that the task
+does not name: a permission set belongs in the answer only when the description asks for it, and a profile
+only when the description names it. XML must be well formed (escape &amp; &lt; &gt;).
+"""
+
+BUILD_V2_FLOW_EXAMPLE = """## VALID FLOW — STRUCTURE TO FOLLOW (element names are exact)
+```xml
+// FILE: force-app/main/default/flows/Example_Flow.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Notice</name>
+        <label>Send Notice</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value><elementReference>recipientEmail</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value><stringValue>Notice</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value><elementReference>Get_Account.Name</elementReference></value>
+        </inputParameters>
+    </actionCalls>
+    <apiVersion>{api_version}</apiVersion>
+    <assignments>
+        <name>Set_Message</name>
+        <label>Set Message</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>message</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Not found</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Is_Found</name>
+        <label>Is Found</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector><targetReference>Set_Message</targetReference></defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Send_Notice</targetReference></connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <interviewLabel>Example {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Flow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Account</name>
+        <label>Get Account</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Is_Found</targetReference></connector>
+        <faultConnector><targetReference>Set_Message</targetReference></faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>recordId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Account</targetReference></connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>message</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>recipientEmail</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+For a record-triggered flow, the same file with this <start>:
+```xml
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Account</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>New</stringValue></value>
+        </filters>
+        <object>Case</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+```
+Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <formulas>, <constants>, <subflows>,
+<screens> (screen flow: <processType>Flow</processType>). To call Apex: <actionType>apex</actionType> and
+<actionName>ClassName</actionName>. Group elements of the same type together.
+"""
+
 BUILD_V2_PHASE4_PROMPT = """# ⚙️ RAJ - AUTOMATION GENERATION (BUILD v2 - Phase 4)
 
 You are Raj, generating automation configurations.
@@ -484,8 +638,8 @@ You are Raj, generating automation configurations.
 ## AVAILABLE APEX CLASSES
 {apex_context}
 
-## OUTPUT FORMAT
-For Validation Rules (complex), generate JSON:
+{output_rules}
+### JSON example — validation rule
 ```json
 {
   "phase": 4,
@@ -505,20 +659,7 @@ For Validation Rules (complex), generate JSON:
 }
 ```
 
-For Flows, generate XML file with marker:
-```
-// FILE: force-app/main/default/flows/FlowName.flow-meta.xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-...
-</Flow>
-```
-
-## FLOW TYPES
-- Record-Triggered Flow: triggers on record create/update/delete
-- Screen Flow: user-facing wizard
-- Auto-Launched Flow: called from Apex or Process Builder
-- Scheduled Flow: runs on schedule
+{flow_example}
 
 ## GENERATE NOW:
 """
@@ -537,7 +678,7 @@ You are Raj, generating security configurations.
 ## AVAILABLE COMPONENTS
 {components_context}
 
-## OUTPUT FORMAT
+{output_rules}
 
 ### Permission Set (JSON)
 ```json
@@ -571,8 +712,8 @@ You are Raj, generating security configurations.
 }
 ```
 
-### Page Layout (XML - use SFDX deploy)
-```
+### Page Layout (XML)
+```xml
 // FILE: force-app/main/default/layouts/Formation__c-Formation Layout.layout-meta.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
@@ -580,11 +721,8 @@ You are Raj, generating security configurations.
 </Layout>
 ```
 
-### Profile modifications (XML - use SFDX deploy)
-Profiles should be retrieved first, modified, then deployed.
-
 ## RULES
-1. Permission Sets should cover all objects/fields from the data model
+1. A permission set covers exactly the objects and fields named in the description
 2. Include both object-level and field-level permissions
 3. Follow least-privilege principle
 
@@ -647,6 +785,16 @@ def generate_build_v2(
         )
     else:
         return {"success": False, "error": f"Invalid phase for Raj: {phase}"}
+
+    if phase in (4, 5):
+        from app.services.chemins_metadonnees import AIDE
+        from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE
+        from app.services.version_salesforce import version_de_l_execution
+        prompt = prompt.replace("{flow_example}", BUILD_V2_FLOW_EXAMPLE).replace(
+            "{output_rules}", BUILD_V2_OUTPUT_RULES).replace(
+            "{folders}", AIDE).replace(
+            "{operations}", ", ".join(sorted(OPERATIONS_PRISES_EN_CHARGE))).replace(
+            "{api_version}", version_de_l_execution(execution_id).api_version)
 
     if rag_context:
         prompt += f"\n\n## SALESFORCE BEST PRACTICES\n{rag_context[:2000]}\n"
@@ -773,6 +921,8 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
             if perr:
                 logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
 
+    if not result["success"] and not result.get("out_of_scope"):
+        result["error"] = "reponse sans operation ni fichier lisible"  # cause dite, plus un lot vide sans raison
     return result
 
 

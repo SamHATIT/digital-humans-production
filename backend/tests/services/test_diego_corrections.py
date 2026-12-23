@@ -64,13 +64,12 @@ class TestDiegoCorrections:
         sanitized = sanitize_apex_code(code)
         assert ";;" not in sanitized
     
-    def test_sanitize_multiple_spaces(self):
-        """Spec: Normalise les espaces multiples"""
-        code = "Integer   x   =   1;"
-        sanitized = sanitize_apex_code(code)
-        # Ne doit pas y avoir plus de 2 espaces consécutifs
-        assert "   " not in sanitized
-    
+    def test_sanitize_garde_les_espaces(self):
+        """23/12/2026 : les espaces ne sont plus réduits. La règle touchait aussi l'indentation et les
+        chaînes de caractères ('a  b'), pour un effet sans valeur."""
+        code = "    String x = 'a  b';"
+        assert sanitize_apex_code(code) == code
+
     def test_sanitize_preserves_valid_code(self):
         """Sanitize ne doit pas casser du code valide"""
         code = """

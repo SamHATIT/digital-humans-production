@@ -239,7 +239,13 @@ class PhaseAggregator:
                 api_name = op.get("api_name", "")
                 
                 if op_type == "create_permission_set":
+                    # 23/12/2026 : deux lots pour un meme ensemble (un profil ou une page en ajoute une
+                    # ebauche) : on garde le plus complet, pas le premier venu.
                     if api_name in seen_ps:
+                        rang = next(i for i, o in enumerate(aggregated["operations"])
+                                    if o.get("type") == op_type and o.get("api_name") == api_name)
+                        if self._etendue(op) > self._etendue(aggregated["operations"][rang]):
+                            aggregated["operations"][rang] = {**op, "order": aggregated["operations"][rang]["order"]}
                         continue
                     seen_ps.add(api_name)
                     aggregated["metadata"]["permission_sets_count"] += 1
@@ -270,6 +276,11 @@ class PhaseAggregator:
         logger.info(f"[Aggregator] Security aggregated: {aggregated['metadata']}")
         return aggregated
     
+    @staticmethod
+    def _etendue(op: Dict[str, Any]) -> int:
+        """Nombre de droits decrits par un ensemble d'autorisations."""
+        return sum(len(v) for k, v in op.items() if isinstance(v, list) and k != "type")
+
     def aggregate_data_migration(self, batch_results: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
         Phase 6: Fusionne scripts migration (SDL, Apex anonymous, SOQL).

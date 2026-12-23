@@ -1,0 +1,1455 @@
+{
+ "source": "@salesforce/source-deploy-retrieve, metadataRegistry.json (CLI sf 2.113.6)",
+ "dossiers": {
+  "AccountForecastSettings": [
+   "accountForecastSetting"
+  ],
+  "ActionLauncherItemDef": [
+   "actionLauncherItemDef"
+  ],
+  "ActionableEventOrchDefSettings": [
+   "settings"
+  ],
+  "ActionableEventTypeDefSettings": [
+   "settings"
+  ],
+  "AdvAccountForecastSet": [
+   "advAccountForecastSet"
+  ],
+  "AdvAcctForecastDimSource": [
+   "advAcctForecastDimSource"
+  ],
+  "AdvAcctForecastPeriodGroup": [
+   "advAcctForecastPeriodGroup"
+  ],
+  "ApplicationRecordTypeConfig": [
+   "applicationRecordTypeConfig"
+  ],
+  "ApplicationSubtypeDefinitions": [
+   "applicationSubtypeDefinition"
+  ],
+  "AssessmentConfigurations": [
+   "assessmentConfiguration"
+  ],
+  "AssessmentQuestionSets": [
+   "aqs"
+  ],
+  "AssessmentQuestions": [
+   "aq"
+  ],
+  "BusinessProcessTypeDefinitions": [
+   "businessProcessTypeDefinition"
+  ],
+  "Canvases": [
+   "Canvas"
+  ],
+  "CaseSubjectParticles": [
+   "CaseSubjectParticle"
+  ],
+  "ChannelObjectLinkingRules": [
+   "ChannelObjectLinkingRule"
+  ],
+  "ChatterExtensions": [
+   "ChatterExtension"
+  ],
+  "ChoiceList": [
+   "ChoiceList"
+  ],
+  "ConvIntelligenceSignalRule": [
+   "ConvIntelligenceSignalRule"
+  ],
+  "ConversationVendorFieldDefinitions": [
+   "ConversationVendorFieldDefinition"
+  ],
+  "ConversationVendorInformation": [
+   "ConversationVendorInformation"
+  ],
+  "DataPackageKitObjects": [
+   "DataPackageKitObject"
+  ],
+  "EmbeddedServiceBranding": [
+   "EmbeddedServiceBranding"
+  ],
+  "EmbeddedServiceConfig": [
+   "EmbeddedServiceConfig"
+  ],
+  "EmbeddedServiceFieldService": [
+   "EmbeddedServiceFieldService"
+  ],
+  "EmbeddedServiceFlowConfig": [
+   "EmbeddedServiceFlowConfig"
+  ],
+  "EmbeddedServiceLiveAgent": [
+   "EmbeddedServiceLiveAgent"
+  ],
+  "EmbeddedServiceMenuSettings": [
+   "EmbeddedServiceMenuSettings"
+  ],
+  "ExplainabilityActionDefinitions": [
+   "explainabilityActionDefinition"
+  ],
+  "ExplainabilityActionVersions": [
+   "explainabilityActionVersion"
+  ],
+  "ExplainabilityMsgTemplates": [
+   "explainabilityMsgTemplate"
+  ],
+  "ExternalStoragePrvdConfig": [
+   "ExternalStoragePrvdConfigSet"
+  ],
+  "IPAddressRanges": [
+   "IPAddressRange"
+  ],
+  "IdentityVerificationProcDefs": [
+   "IdentityVerificationProcDef"
+  ],
+  "IndustriesManufacturingSettings": [
+   "settings"
+  ],
+  "LeadConvertSettings": [
+   "LeadConvertSetting"
+  ],
+  "MfgProgramTemplate": [
+   "mfgProgramTemplate"
+  ],
+  "MobileApplicationDetails": [
+   "MobileApplicationDetail"
+  ],
+  "ObjectHierarchyRelationship": [
+   "settings"
+  ],
+  "OmniExtTrackingDefs": [
+   "OmniExtTrackingDef"
+  ],
+  "OmniInteractionAccessConfig": [
+   "omniInteractionAccessConfig"
+  ],
+  "OmniInteractionConfig": [
+   "omniInteractionConfig"
+  ],
+  "OmniTrackingGroups": [
+   "OmniTrackingGroup"
+  ],
+  "PlatformEventSubscriberConfigs": [
+   "platformEventSubscriberConfig"
+  ],
+  "PublicKeyCertificate": [
+   "PublicKeyCertificate"
+  ],
+  "PublicKeyCertificateSet": [
+   "PublicKeyCertificateSet"
+  ],
+  "RecordAggregationDefinitions": [
+   "RecordAggregationDefinition"
+  ],
+  "RetrievalSummaryDefinitions": [
+   "RetrievalSummaryDefinition"
+  ],
+  "SchedulingObjectives": [
+   "schedulingObjective"
+  ],
+  "SchedulingRules": [
+   "schedulingRule"
+  ],
+  "SearchCriteriaConfigurationSettings": [
+   "SearchCriteriaConfigurationSetting"
+  ],
+  "SearchableObjDataSyncInfoSettings": [
+   "SearchableObjDataSyncInfoSetting"
+  ],
+  "VirtualVisitConfigs": [
+   "virtualVisitConfig"
+  ],
+  "accessControlPolicies": [
+   "policy"
+  ],
+  "accountPlanObjMeasCalcDefs": [
+   "accountPlanObjMeasCalcDef"
+  ],
+  "accountRelationshipShareRules": [
+   "accountRelationshipShareRule"
+  ],
+  "accountingFieldMappings": [
+   "accountingFieldMapping"
+  ],
+  "accountingModelConfigs": [
+   "accountingModelConfig"
+  ],
+  "acctMgrTargetSettings": [
+   "acctMgrTargetSetting"
+  ],
+  "actionLinkGroupTemplates": [
+   "actionLinkGroupTemplate"
+  ],
+  "actionPlanTemplates": [
+   "apt"
+  ],
+  "actionableListDefinitions": [
+   "actionableListDefinition"
+  ],
+  "activationPlatforms": [
+   "activationPlatform"
+  ],
+  "actnblListKeyPrfmIndDefs": [
+   "actnblListKeyPrfmIndDef"
+  ],
+  "affinityScoreDefinitions": [
+   "affinityScoreDefinition"
+  ],
+  "aiApplicationConfigs": [
+   "aiapplicationconfig"
+  ],
+  "aiApplications": [
+   "ai"
+  ],
+  "aiAssistantTemplates": [
+   "aiAssistantTemplate"
+  ],
+  "aiAuthoringBundles": [],
+  "aiEvaluationDefinitions": [
+   "aiEvaluationDefinition"
+  ],
+  "aiScoringModelDefinitions": [
+   "aiScoringModelDefVersion",
+   "aiScoringModelDefinition"
+  ],
+  "aiUsecaseDefinitions": [
+   "aiUsecaseDefinitions"
+  ],
+  "analyticSnapshots": [
+   "snapshot"
+  ],
+  "analyticsDashboards": [
+   "uadash"
+  ],
+  "analyticsVisualizations": [
+   "uaviz"
+  ],
+  "analyticsWorkspaces": [
+   "uawork"
+  ],
+  "animationRules": [
+   "animationRule"
+  ],
+  "apexEmailNotifications": [
+   "notifications"
+  ],
+  "apiNamedQueries": [
+   "apiNamedQuery"
+  ],
+  "appMenus": [
+   "appMenu"
+  ],
+  "appTemplates": [],
+  "applications": [
+   "app"
+  ],
+  "appointmentAssignmentPolicies": [
+   "policy"
+  ],
+  "appointmentSchedulingPolicies": [
+   "policy"
+  ],
+  "approvalProcesses": [
+   "approvalProcess"
+  ],
+  "assignmentRules": [
+   "assignmentRule",
+   "assignmentRules"
+  ],
+  "assistantContextItems": [
+   "assistantContextItem"
+  ],
+  "assistantDefinitions": [
+   "assistantDefinition"
+  ],
+  "assistantRecommendationTypes": [
+   "assistantRecommendationType"
+  ],
+  "assistantSkillQuickActions": [
+   "assistantSkillQuickAction"
+  ],
+  "assistantSkillSobjectActions": [
+   "assistantSkillSobjectAction"
+  ],
+  "assistantVersions": [
+   "assistantVersion"
+  ],
+  "audience": [
+   "audience"
+  ],
+  "aura": [],
+  "authproviders": [
+   "authprovider"
+  ],
+  "autoResponseRules": [
+   "autoResponseRule",
+   "autoResponseRules"
+  ],
+  "batchCalcJobDefinitions": [
+   "batchCalcJobDefinition"
+  ],
+  "batchProcessJobDefinitions": [
+   "batchProcessJobDefinition"
+  ],
+  "benefitActions": [
+   "benefitAction"
+  ],
+  "blacklistedConsumers": [
+   "blacklistedConsumer"
+  ],
+  "botBlocks": [
+   "botBlock"
+  ],
+  "botTemplates": [
+   "botTemplate"
+  ],
+  "bots": [
+   "bot",
+   "botVersion"
+  ],
+  "brandingSets": [
+   "brandingSet"
+  ],
+  "briefcaseDefinitions": [
+   "briefcaseDefinition"
+  ],
+  "buildingEnergyIntensityConfigs": [
+   "buildingEnergyIntensityConfig"
+  ],
+  "businessProcessFeedbackConfigurations": [
+   "businessProcessFeedbackConfiguration"
+  ],
+  "businessProcessGroups": [
+   "businessProcessGroup"
+  ],
+  "cachePartitions": [
+   "cachePartition"
+  ],
+  "callCenterRoutingMaps": [
+   "callCenterRoutingMap"
+  ],
+  "callCenters": [
+   "callCenter"
+  ],
+  "callCoachingMediaProviders": [
+   "callCoachingMediaProvider"
+  ],
+  "callCtrAgentFavTrfrDests": [
+   "callCtrAgentFavTrfrDest"
+  ],
+  "campaignInfluenceModels": [
+   "campaignInfluenceModel"
+  ],
+  "careBenefitVerifySettings": [
+   "careBenefitVerifySettings"
+  ],
+  "careLimitTypes": [
+   "careLimitType"
+  ],
+  "careProviderAfflRoleConfigs": [
+   "careProviderAfflRoleConfig"
+  ],
+  "careProviderSearchConfigs": [
+   "careProviderSearchConfig"
+  ],
+  "careRequestConfigurations": [
+   "careRequestConfiguration"
+  ],
+  "careSystemFieldMappings": [
+   "careSystemFieldMapping"
+  ],
+  "catalogedApiArtifactVersionInfos": [
+   "catalogedApiArtifactVersionInfo"
+  ],
+  "catalogedApiVersions": [
+   "catalogedApiVersion"
+  ],
+  "catalogedApis": [
+   "catalogedApi"
+  ],
+  "certs": [
+   "crt"
+  ],
+  "channelLayouts": [
+   "channelLayout"
+  ],
+  "classes": [
+   "cls"
+  ],
+  "clauseCatgConfigurations": [
+   "clauseCatgConfiguration"
+  ],
+  "cleanDataServices": [
+   "cleanDataService"
+  ],
+  "cmsConnectSource": [
+   "cmsConnectSource"
+  ],
+  "commandActions": [
+   "commandaction"
+  ],
+  "communities": [
+   "community"
+  ],
+  "communityTemplateDefinitions": [
+   "communityTemplateDefinition"
+  ],
+  "communityThemeDefinitions": [
+   "communityThemeDefinition"
+  ],
+  "components": [
+   "component"
+  ],
+  "computeExtensions": [
+   "computeExtension"
+  ],
+  "connectedApps": [
+   "connectedApp"
+  ],
+  "contentTypes": [],
+  "contentassets": [
+   "asset"
+  ],
+  "contextDefinitions": [
+   "contextDefinition"
+  ],
+  "contextUseCaseMappings": [
+   "contextUseCaseMapping"
+  ],
+  "contractTypes": [
+   "contractType"
+  ],
+  "conversationChannelDefinitions": [
+   "ConversationChannelDefinition"
+  ],
+  "conversationMessageDefinitions": [
+   "conversationMessageDefinition"
+  ],
+  "corsWhitelistOrigins": [
+   "corsWhitelistOrigin"
+  ],
+  "cspTrustedSites": [
+   "cspTrustedSite"
+  ],
+  "customApplicationComponents": [
+   "customApplicationComponent"
+  ],
+  "customExperiences": [
+   "customExperience"
+  ],
+  "customHelpMenuSections": [
+   "customHelpMenuSection"
+  ],
+  "customMetadata": [
+   "md"
+  ],
+  "customPermissions": [
+   "customPermission"
+  ],
+  "customindex": [
+   "indx"
+  ],
+  "dashboards": [
+   "dashboard",
+   "dashboardFolder"
+  ],
+  "dataCalcInsightTemplates": [
+   "dataCalcInsightTemplate"
+  ],
+  "dataConnectorIngestApis": [
+   "dataConnectorIngestApi"
+  ],
+  "dataKitObjectDependencies": [
+   "dataKitObjectDependency"
+  ],
+  "dataKitObjectTemplates": [
+   "dataKitObjectTemplate"
+  ],
+  "dataMapperDefinitions": [
+   "dataMapperDefinition"
+  ],
+  "dataObjectBuildOrgTemplates": [
+   "dataObjectBuildOrgTemplate"
+  ],
+  "dataPackageKitDefinitions": [
+   "dataPackageKitDefinition"
+  ],
+  "dataPipelines": [
+   "dataPipeline"
+  ],
+  "dataSourceBundleDefinitions": [
+   "dataSourceBundleDefinition"
+  ],
+  "dataSourceObjects": [
+   "dataSourceObject"
+  ],
+  "dataSourceTenants": [
+   "dataSourceTenant"
+  ],
+  "dataSources": [
+   "dataSource"
+  ],
+  "dataSrcDataModelFieldMaps": [
+   "dataSrcDataModelFieldMap"
+  ],
+  "dataStreamDefinitions": [
+   "dataStreamDefinition"
+  ],
+  "dataStreamTemplates": [
+   "dataStreamTemplate"
+  ],
+  "datacategorygroups": [
+   "datacategorygroup"
+  ],
+  "dataconnectors": [
+   "dataconnector"
+  ],
+  "datatypes": [
+   "datatype"
+  ],
+  "decisionMatrixDefinition": [
+   "decisionMatrixDefinition"
+  ],
+  "decisionMatrixVersion": [
+   "decisionMatrixVersion"
+  ],
+  "decisionTableDatasetLinks": [
+   "decisionTableDatasetLink"
+  ],
+  "decisionTables": [
+   "decisionTable"
+  ],
+  "delegateGroups": [
+   "delegateGroup"
+  ],
+  "dgtAssetMgmtProviders": [
+   "dgtAssetMgmtProvider"
+  ],
+  "dgtAssetMgmtPrvdLghtCpnts": [
+   "dgtAssetMgmtPrvdLghtCpnt"
+  ],
+  "digitalExperienceConfigs": [
+   "digitalExperienceConfig"
+  ],
+  "digitalExperiences": [
+   "digitalExperience"
+  ],
+  "disclosureDefinitionVersions": [
+   "disclosureDefinitionVersion"
+  ],
+  "disclosureDefinitions": [
+   "disclosureDefinition"
+  ],
+  "disclosureTypes": [
+   "disclosureType"
+  ],
+  "discovery": [
+   "goal",
+   "model",
+   "story"
+  ],
+  "documentCategory": [
+   "documentCategory"
+  ],
+  "documentCategoryDocumentTypes": [
+   "documentCategoryDocumentType"
+  ],
+  "documentGenerationSettings": [
+   "documentGenerationSetting"
+  ],
+  "documentTemplates": [
+   "dt"
+  ],
+  "documentTypes": [
+   "documentType"
+  ],
+  "documents": [
+   "document",
+   "documentFolder"
+  ],
+  "duplicateRules": [
+   "duplicateRule"
+  ],
+  "dw": [
+   "dwl"
+  ],
+  "dynamicTriggers": [
+   "dynamicTrigger"
+  ],
+  "eSignatureConfigs": [
+   "eSignatureConfig"
+  ],
+  "eSignatureEnvelopeConfigs": [
+   "eSignatureEnvelopeConfig"
+  ],
+  "eclair": [
+   "geodata"
+  ],
+  "email": [
+   "email",
+   "emailFolder",
+   "emailTemplateFolder"
+  ],
+  "emailservices": [
+   "xml"
+  ],
+  "employeeDataSyncProfiles": [
+   "employeeDataSyncProfile"
+  ],
+  "enablementMeasureDefinitions": [
+   "enablementMeasureDefinition"
+  ],
+  "enablementProgramDefinitions": [
+   "enablementProgramDefinition"
+  ],
+  "enblProgramTaskSubCategories": [
+   "enblProgramTaskSubCategory"
+  ],
+  "entitlementProcesses": [
+   "entitlementProcess"
+  ],
+  "entitlementTemplates": [
+   "entitlementTemplate"
+  ],
+  "entityImplements": [
+   "entityImplements"
+  ],
+  "escalationRules": [
+   "escalationRule",
+   "escalationRules"
+  ],
+  "eventDeliveries": [
+   "delivery"
+  ],
+  "eventRelays": [
+   "eventRelay"
+  ],
+  "eventSubscriptions": [
+   "subscription"
+  ],
+  "eventTypes": [
+   "eventType"
+  ],
+  "experiencePropertyTypeBundles": [],
+  "experiences": [],
+  "expressionSetDefinition": [
+   "expressionSetDefinition"
+  ],
+  "expressionSetMessageToken": [
+   "expressionSetMessageToken"
+  ],
+  "expressionSetObjectAlias": [
+   "expressionSetObjectAlias"
+  ],
+  "expressionSetVersion": [
+   "expressionSetVersion"
+  ],
+  "extDataTranObjectTemplates": [
+   "extDataTranFieldTemplate",
+   "extDataTranObjectTemplate"
+  ],
+  "externalAIModels": [
+   "externalAIModel"
+  ],
+  "externalAuthIdentityProviders": [
+   "externalAuthIdentityProvider"
+  ],
+  "externalClientApps": [
+   "eca"
+  ],
+  "externalCredentials": [
+   "externalCredential"
+  ],
+  "externalDataConnectors": [
+   "externalDataConnector"
+  ],
+  "externalDataTranObjects": [
+   "externalDataTranObject"
+  ],
+  "externalDocStorageConfigs": [
+   "externalDocStorageConfig"
+  ],
+  "externalServiceRegistrations": [
+   "externalServiceRegistration"
+  ],
+  "extlClntAppCanvasStngs": [
+   "ecaCanvas"
+  ],
+  "extlClntAppGlobalOauthSets": [
+   "ecaGlblOauth"
+  ],
+  "extlClntAppMobilePolicies": [
+   "ecaMobilePlcy"
+  ],
+  "extlClntAppMobileSettings": [
+   "ecaMobile"
+  ],
+  "extlClntAppNotifSettings": [
+   "ecaNotifications"
+  ],
+  "extlClntAppOauthPolicies": [
+   "ecaOauthPlcy"
+  ],
+  "extlClntAppOauthSettings": [
+   "ecaOauth"
+  ],
+  "extlClntAppPolicies": [
+   "ecaPlcy"
+  ],
+  "extlClntAppPushPolicies": [
+   "ecaPushPlcy"
+  ],
+  "extlClntAppPushSettings": [
+   "ecaPush"
+  ],
+  "extlClntAppSamlConfigurablePolicies": [
+   "ecaSamlPlcy"
+  ],
+  "extlClntAppSamplePolicies": [
+   "ecaSmplPlcy"
+  ],
+  "extlClntAppSampleSettings": [
+   "ecaSmpl"
+  ],
+  "featureParameters": [
+   "featureParameterBoolean",
+   "featureParameterDate",
+   "featureParameterInteger"
+  ],
+  "feedFilters": [
+   "feedFilter"
+  ],
+  "fieldMappingConfigs": [
+   "fieldMappingConfig",
+   "fieldMappingConfigItem"
+  ],
+  "fieldRestrictionRules": [
+   "rule"
+  ],
+  "fieldServiceMobileConfigs": [
+   "fieldServiceMobileConfig"
+  ],
+  "fieldServiceMobileExtensions": [
+   "fieldServiceMobileExtension"
+  ],
+  "fieldSrcTrgtRelationships": [
+   "fieldSrcTrgtRelationship"
+  ],
+  "flexipages": [
+   "flexipage"
+  ],
+  "flowCategories": [
+   "flowCategory"
+  ],
+  "flowDefinitions": [
+   "flowDefinition"
+  ],
+  "flowValueMaps": [
+   "flowvaluemap"
+  ],
+  "flows": [
+   "flow"
+  ],
+  "flowtests": [
+   "flowtest"
+  ],
+  "forecastingFilterConditions": [
+   "forecastingFilterCondition"
+  ],
+  "forecastingFilters": [
+   "forecastingFilter"
+  ],
+  "forecastingGroups": [
+   "forecastingGroup"
+  ],
+  "forecastingSourceDefinitions": [
+   "forecastingSourceDefinition"
+  ],
+  "forecastingTypeSources": [
+   "forecastingTypeSource"
+  ],
+  "forecastingTypes": [
+   "forecastingType"
+  ],
+  "forms": [
+   "form",
+   "formSection"
+  ],
+  "fuelTypeSustnUoms": [
+   "fuelTypeSustnUom"
+  ],
+  "fuelTypes": [
+   "fuelType"
+  ],
+  "functions": [
+   "function"
+  ],
+  "fundraisingConfigs": [
+   "fundraisingConfig"
+  ],
+  "gatewayProviderPaymentMethodTypes": [
+   "gatewayProviderPaymentMethodType"
+  ],
+  "genAiFunctions": [],
+  "genAiPlannerBundles": [],
+  "genAiPlanners": [
+   "genAiPlanner"
+  ],
+  "genAiPlugins": [
+   "genAiPlugin"
+  ],
+  "genAiPromptTemplateActivations": [
+   "genAiPromptTemplateActivation"
+  ],
+  "genAiPromptTemplates": [
+   "genAiPromptTemplate"
+  ],
+  "giftEntryGridTemplates": [
+   "giftEntryGridTemplate"
+  ],
+  "globalPicklists": [
+   "globalPicklist"
+  ],
+  "globalValueSetTranslations": [
+   "globalValueSetTranslation"
+  ],
+  "globalValueSets": [
+   "globalValueSet"
+  ],
+  "groups": [
+   "group"
+  ],
+  "homePageComponents": [
+   "homePageComponent"
+  ],
+  "homePageLayouts": [
+   "homePageLayout"
+  ],
+  "icons": [
+   "icon"
+  ],
+  "iframeWhiteListUrlSettings": [
+   "iframeWhiteListUrlSettings"
+  ],
+  "inboundCertificates": [
+   "inboundCertificate"
+  ],
+  "inboundNetworkConnections": [
+   "inboundNetworkConnection"
+  ],
+  "insightTypes": [
+   "insightType"
+  ],
+  "installedPackages": [
+   "installedPackage"
+  ],
+  "integrationHub": [
+   "settings",
+   "type"
+  ],
+  "integrationProcdDefinitions": [
+   "integrationProcdDefinition"
+  ],
+  "integrationProviderDefinitions": [
+   "integrationProviderDefinition"
+  ],
+  "internalDataConnectors": [
+   "internalDataConnector"
+  ],
+  "internalOrganizations": [
+   "internalOrganization"
+  ],
+  "invocableactionextensions": [
+   "invocableactionextension"
+  ],
+  "iot": [
+   "orchestration",
+   "orchestrationContext"
+  ],
+  "labels": [
+   "labels"
+  ],
+  "layouts": [
+   "layout"
+  ],
+  "learningAchievementConfigs": [
+   "learningAchievementConfig"
+  ],
+  "learningItemTypes": [
+   "learningItemType"
+  ],
+  "letterhead": [
+   "letter"
+  ],
+  "licenseDefinitions": [
+   "licenseDefinition"
+  ],
+  "lifeSciConfigCategories": [
+   "lifeSciConfigCategory"
+  ],
+  "lifeSciConfigRecords": [
+   "lifeSciConfigRecord"
+  ],
+  "lightningBolts": [
+   "lightningBolt"
+  ],
+  "lightningExperienceThemes": [
+   "lightningExperienceTheme"
+  ],
+  "lightningOnboardingConfigs": [
+   "lightningOnboardingConfig"
+  ],
+  "lightningTypes": [],
+  "liveChatAgentConfigs": [
+   "liveChatAgentConfig"
+  ],
+  "liveChatButtons": [
+   "liveChatButton"
+  ],
+  "liveChatDeployments": [
+   "liveChatDeployment"
+  ],
+  "liveChatSensitiveDataRule": [
+   "liveChatSensitiveDataRule"
+  ],
+  "locationUses": [
+   "locationUse"
+  ],
+  "loyaltyProgramSetups": [
+   "loyaltyProgramSetup"
+  ],
+  "lwc": [],
+  "managedContentTypes": [
+   "managedContentType"
+  ],
+  "managedEventSubscriptions": [
+   "managedEventSubscription"
+  ],
+  "managedTopics": [
+   "managedTopic",
+   "managedTopics"
+  ],
+  "marketSegmentDefinitions": [
+   "marketSegmentDefinition"
+  ],
+  "marketingResourceType": [
+   "marketingResourceType"
+  ],
+  "marketingappextensions": [
+   "marketingappextension"
+  ],
+  "matchingRules": [
+   "matchingRule"
+  ],
+  "mcpServerDefinitions": [
+   "mcpServerDefinition"
+  ],
+  "messageChannels": [
+   "messageChannel"
+  ],
+  "messagingChannels": [
+   "messagingChannel"
+  ],
+  "milestoneTypes": [
+   "milestoneType"
+  ],
+  "mktCalcInsightObjectDefs": [
+   "mktCalcInsightObjectDef"
+  ],
+  "mktDataConnectionSrcParams": [
+   "mktDataConnectionSrcParam"
+  ],
+  "mktDataConnections": [
+   "mktDataConnection"
+  ],
+  "mktDataSources": [
+   "dataSource"
+  ],
+  "mktDataTranObjects": [
+   "mktDataTranField",
+   "mktDataTranObject"
+  ],
+  "mlDataDefinitions": [
+   "mlDataDefinition"
+  ],
+  "mlDomains": [
+   "mlDomain"
+  ],
+  "mlPredictions": [
+   "mlPrediction"
+  ],
+  "mlRecommendations": [
+   "mlRecommendation"
+  ],
+  "mobSecurityCertPinConfigs": [
+   "mobSecurityCertPinConfig"
+  ],
+  "mobileSecurityAssignments": [
+   "mobileSecurityAssignment"
+  ],
+  "mobileSecurityPolicies": [
+   "mobileSecurityPolicy"
+  ],
+  "mobileSecurityPolicySets": [
+   "mobileSecurityPolicySet"
+  ],
+  "moderation": [
+   "keywords",
+   "rule"
+  ],
+  "mutingpermissionsets": [
+   "mutingpermissionset"
+  ],
+  "myDomainDiscoverableLogins": [
+   "myDomainDiscoverableLogin"
+  ],
+  "namedCredentials": [
+   "namedCredential"
+  ],
+  "navigationMenus": [
+   "navigationMenu"
+  ],
+  "networkBranding": [
+   "networkBranding"
+  ],
+  "networks": [
+   "network"
+  ],
+  "notificationTypeConfig": [
+   "config"
+  ],
+  "notificationtypes": [
+   "notiftype"
+  ],
+  "oauthcustomscopes": [
+   "oauthcustomscope"
+  ],
+  "oauthtokenexchangehandlers": [
+   "oauthtokenexchangehandler"
+  ],
+  "objIntegProviderDefMappings": [
+   "objIntegProviderDefMapping"
+  ],
+  "objectSourceTargetMaps": [
+   "objectSourceTargetMap"
+  ],
+  "objectTranslations": [
+   "fieldTranslation",
+   "objectTranslation"
+  ],
+  "objects": [
+   "businessProcess",
+   "compactLayout",
+   "field",
+   "fieldSet",
+   "index",
+   "listView",
+   "object",
+   "recordType",
+   "sharingReason",
+   "validationRule",
+   "webLink"
+  ],
+  "ocrSampleDocuments": [
+   "ocrSampleDocument"
+  ],
+  "ocrTemplates": [
+   "ocrTemplate"
+  ],
+  "omniDataTransforms": [
+   "rpt"
+  ],
+  "omniIntegrationProcedures": [
+   "oip"
+  ],
+  "omniScripts": [
+   "os"
+  ],
+  "omniSupervisorConfigs": [
+   "omniSupervisorConfig"
+  ],
+  "omniUiCard": [
+   "ouc"
+  ],
+  "omniscriptDefinitions": [
+   "omniscriptDefinition"
+  ],
+  "outboundNetworkConnections": [
+   "outboundNetworkConnection"
+  ],
+  "pages": [
+   "page"
+  ],
+  "participantRoles": [
+   "participantRole"
+  ],
+  "pathAssistants": [
+   "pathAssistant"
+  ],
+  "paymentGatewayProviders": [
+   "paymentGatewayProvider"
+  ],
+  "permissionSetLicenseDefinitions": [
+   "permissionSetLicenseDefinition"
+  ],
+  "permissionsetgroups": [
+   "permissionsetgroup"
+  ],
+  "permissionsets": [
+   "permissionset"
+  ],
+  "personAccountOwnerPowerUsers": [
+   "personAccountOwnerPowerUser"
+  ],
+  "pipelineInspMetricConfigs": [
+   "pipelineInspMetricConfig"
+  ],
+  "platformEventChannelMembers": [
+   "platformEventChannelMember"
+  ],
+  "platformEventChannels": [
+   "platformEventChannel"
+  ],
+  "portalDelegablePermissionSet": [
+   "portalDelegablePermissionSet"
+  ],
+  "portals": [
+   "portal"
+  ],
+  "postTemplates": [
+   "postTemplate"
+  ],
+  "presenceDeclineReasons": [
+   "presenceDeclineReason"
+  ],
+  "presenceUserConfigs": [
+   "presenceUserConfig"
+  ],
+  "pricingActionParameters": [
+   "pricingActionParameters"
+  ],
+  "pricingRecipe": [
+   "pricingRecipe"
+  ],
+  "processflowmigrations": [
+   "processflowmigration"
+  ],
+  "productAttrDisplayConfigs": [
+   "productAttrDisplayConfig"
+  ],
+  "productAttributeSets": [
+   "productAttributeSet"
+  ],
+  "productSpecificationRecTypes": [
+   "productSpecificationRecType"
+  ],
+  "productSpecificationTypeDefinitions": [
+   "productSpecificationTypeDefinition"
+  ],
+  "productSpecificationTypes": [
+   "productSpecificationType"
+  ],
+  "profilePasswordPolicies": [
+   "profilePasswordPolicy"
+  ],
+  "profileSessionSettings": [
+   "profileSessionSetting"
+  ],
+  "profiles": [
+   "profile"
+  ],
+  "prompts": [
+   "prompt"
+  ],
+  "queueRoutingConfigs": [
+   "queueRoutingConfig"
+  ],
+  "queues": [
+   "queue"
+  ],
+  "quickActions": [
+   "quickAction"
+  ],
+  "recAlrtDataSrcExpSetDefs": [
+   "recAlrtDataSrcExpSetDef"
+  ],
+  "recommendationStrategies": [
+   "recommendationStrategy"
+  ],
+  "recordActionDeployments": [
+   "deployment"
+  ],
+  "recordAlertCategories": [
+   "recordAlertCategory"
+  ],
+  "recordAlertDataSources": [
+   "recordAlertDataSource"
+  ],
+  "recordAlertTemplates": [
+   "recordAlertTemplate"
+  ],
+  "redirectWhitelistUrls": [
+   "redirectWhitelistUrl"
+  ],
+  "registeredExternalServices": [
+   "registeredExternalService"
+  ],
+  "relatedRecordAssocCriteria": [
+   "relatedRecordAssocCriteria"
+  ],
+  "relationshipGraphDefinitions": [
+   "relationshipGraphDefinition"
+  ],
+  "remoteSiteSettings": [
+   "remoteSite"
+  ],
+  "reportTypes": [
+   "reportType"
+  ],
+  "reports": [
+   "report",
+   "reportFolder"
+  ],
+  "restrictionRules": [
+   "rule"
+  ],
+  "roles": [
+   "role"
+  ],
+  "ruleLibraryDefinition": [
+   "ruleLibraryDefinition"
+  ],
+  "rules": [
+   "territory2Rule"
+  ],
+  "s3DataConnectors": [
+   "s3DataConnector"
+  ],
+  "salesAgreementSettings": [
+   "salesAgreementSetting"
+  ],
+  "samlssoconfigs": [
+   "samlssoconfig"
+  ],
+  "scontrols": [
+   "scf"
+  ],
+  "scoreCategories": [
+   "scoreCategory"
+  ],
+  "searchCustomizations": [
+   "searchCustomization"
+  ],
+  "searchOrgWideConfiguration": [
+   "searchOrgWideObjectConfig"
+  ],
+  "serviceAISetupDescriptions": [
+   "serviceAISetupDescription"
+  ],
+  "serviceAISetupFields": [
+   "serviceAISetupField"
+  ],
+  "serviceChannels": [
+   "serviceChannel"
+  ],
+  "servicePresenceStatuses": [
+   "servicePresenceStatus"
+  ],
+  "serviceprocess": [
+   "serviceprocess"
+  ],
+  "settings": [
+   "settings"
+  ],
+  "sharingRules": [
+   "sharingCriteriaRule",
+   "sharingGuestRule",
+   "sharingOwnerRule",
+   "sharingRules",
+   "sharingTerritoryRule"
+  ],
+  "sharingSets": [
+   "sharingSet"
+  ],
+  "siteDotComSites": [
+   "site"
+  ],
+  "sites": [
+   "site"
+  ],
+  "skills": [
+   "skill"
+  ],
+  "skilltypes": [
+   "skilltype"
+  ],
+  "slackapps": [
+   "slackapp"
+  ],
+  "stageDefinitions": [
+   "stageDefinition"
+  ],
+  "standardValueSetTranslations": [
+   "standardValueSetTranslation"
+  ],
+  "standardValueSets": [
+   "standardValueSet"
+  ],
+  "staticresources": [
+   "resource"
+  ],
+  "stationaryAssetEnvSourceConfigs": [
+   "stationaryAssetEnvSourceConfig"
+  ],
+  "streamingAppDataConnectors": [
+   "streamingAppDataConnector"
+  ],
+  "sustainabilityUoms": [
+   "sustainabilityUom"
+  ],
+  "sustnUomConversions": [
+   "sustnUomConversion"
+  ],
+  "svcCatalogCategories": [
+   "category"
+  ],
+  "svcCatalogFilterConditions": [
+   "catalogFilterCondition"
+  ],
+  "svcCatalogFilterCriterias": [
+   "catalogFilterCriteria"
+  ],
+  "svcCatalogFulfillmentFlows": [
+   "fulfillmentFlow"
+  ],
+  "svcCatalogItemDefFiltrCrits": [
+   "catalogItemDefFiltrCrit"
+  ],
+  "svcCatalogItems": [
+   "catalogItem"
+  ],
+  "synonymDictionaries": [
+   "synonymDictionary"
+  ],
+  "tabs": [
+   "tab"
+  ],
+  "territories": [
+   "territory",
+   "territory2"
+  ],
+  "territory2Models": [
+   "territory2Model"
+  ],
+  "territory2Types": [
+   "territory2Type"
+  ],
+  "testSuites": [
+   "testSuite"
+  ],
+  "timeSheetTemplates": [
+   "timeSheetTemplate"
+  ],
+  "timelineObjectDefinitions": [
+   "timelineObjectDefinition"
+  ],
+  "topicsForObjects": [
+   "topicsForObjects"
+  ],
+  "transactionProcessingTypes": [
+   "transactionProcessingType"
+  ],
+  "transactionSecurityPolicies": [
+   "transactionSecurityPolicy"
+  ],
+  "translations": [
+   "translation"
+  ],
+  "triggers": [
+   "trigger"
+  ],
+  "uiFormatSpecificationSets": [
+   "uiFormatSpecificationSet"
+  ],
+  "uiObjectRelationConfigs": [
+   "uiObjectRelationConfig"
+  ],
+  "uiPreviewMessageTabDefs": [
+   "uiPreviewMessageTabDef"
+  ],
+  "uiplugins": [
+   "uiplugin"
+  ],
+  "uiviews": [
+   "uiview"
+  ],
+  "userAuthCertificates": [
+   "userAuthCertificate"
+  ],
+  "userCriteria": [
+   "userCriteria"
+  ],
+  "userProfileSearchScopes": [
+   "userProfileSearchScope"
+  ],
+  "userProvisioningConfigs": [
+   "userProvisioningConfig"
+  ],
+  "useraccesspolicies": [
+   "useraccesspolicy"
+  ],
+  "vehicleAssetEmssnSourceConfigs": [
+   "vehicleAssetEmssnSourceConfig"
+  ],
+  "viewdefinitions": [
+   "view"
+  ],
+  "visualizationPlugins": [
+   "visualizationPlugin"
+  ],
+  "wave": [
+   "collection",
+   "refdash",
+   "wapp",
+   "wcomp",
+   "wdash",
+   "wdf",
+   "wdpr",
+   "wds",
+   "wlens",
+   "xmd"
+  ],
+  "waveTemplates": [],
+  "webStoreBundles": [
+   "webStoreBundle"
+  ],
+  "webStoreTemplates": [
+   "webStoreTemplate"
+  ],
+  "weblinks": [
+   "weblink"
+  ],
+  "workSkillRoutings": [
+   "workSkillRouting",
+   "workSkillRoutingAttribute"
+  ],
+  "workflowFlowAutomations": [
+   "workflowFlowAutomation"
+  ],
+  "workflows": [
+   "workflow",
+   "workflowAlert",
+   "workflowFieldUpdate",
+   "workflowFlowAction",
+   "workflowKnowledgePublish",
+   "workflowOutboundMessage",
+   "workflowRule",
+   "workflowSend",
+   "workflowTask"
+  ],
+  "xorghubs": [
+   "xorghub"
+  ]
+ }
+}
