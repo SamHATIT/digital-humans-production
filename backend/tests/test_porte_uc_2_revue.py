@@ -111,13 +111,13 @@ def _ids_lus(db, e):
 SONNET_T = {"in": Decimal(1), "out": Decimal(5), "lus": Decimal("0.05"), "ecrits": Decimal("1.25"),
             "ecrits_1h": Decimal(2)}
 REF = {  # jetons (entrée, sortie, lus, écrits, appels), UC de référence
-    # 23/12/2026 : tout recalé sur l'exécution 203 (Opus et Sonnet 5.6, 76 UC) ; 6e valeur : écritures
+    # 23/12/2026 : exécutions 203 (76 UC) et 204 (60 UC, première passe) cumulées (S8) ; 6e valeur : écritures
     # du cache à 1 h (tarif propre).
-    "emma": ((138_885, 36_021, 0, 0, 2, 0), 76),
-    "marcus": ((354_713, 180_303, 0, 0, 5, 0), 76),
-    "wbs": ((136_361, 233_031, 226_688, 0, 16, 32_384), 76),
-    "elena": ((480_492, 334_218, 6_392, 0, 14, 3_995), 76),
-    "autres_experts": ((230_590, 77_008, 0, 0, 3, 0), 76),
+    "emma": ((298_832, 71_546, 0, 0, 5, 0), 136),
+    "marcus": ((659_088, 356_861, 0, 0, 13, 0), 136),
+    "wbs": ((239_183, 405_585, 383_348, 0, 30, 58_494), 136),
+    "elena": ((752_140, 587_333, 17_457, 0, 25, 15_060), 136),
+    "autres_experts": ((406_134, 137_814, 0, 0, 6, 0), 136),
 }
 
 
@@ -130,8 +130,8 @@ def _part(n, composante, t=SONNET_T):
 
 
 def _juge_sonnet():
-    # 23/12/2026 : l'appel mesuré du juge sur la 203 (245 797 / 8 810 jetons, 1 appel), au tarif Sonnet.
-    return math.ceil(Decimal(245_797) / 1000 + Decimal(8_810) * 5 / 1000) + 1
+    # 23/12/2026 : moyenne du juge sur la 203 et la 204 (245 797 / 8 810 et 194 810 / 7 212), au tarif Sonnet.
+    return math.ceil(Decimal(220_304) / 1000 + Decimal(8_011) * 5 / 1000) + 1
 
 
 def attendu_sonnet(n):
