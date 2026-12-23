@@ -1110,6 +1110,9 @@ class PMOrchestratorServiceV2:
             # GATE: Validate BRs before Phase 2
             # ========================================
             if not business_requirements:
+                # D1 : si l'annulation est demandee, retourner par le chemin
+                # cooperatif — l'execution se ferme en CANCELLED, pas en FAILED
+                self._annule_si_demandee(execution, "la phase 2")
                 logger.error("[GATE] No Business Requirements available - cannot proceed to Phase 2")
                 try:
                     sm.transition_to("failed")
@@ -1336,6 +1339,7 @@ class PMOrchestratorServiceV2:
                 # la seule issue — la dire evite de chercher une panne d'Olivia
                 # qui n'a pas eu lieu.
                 if resume_from in ("phase2_5", "phase3"):
+                    self._annule_si_demandee(execution, f"la reprise en {resume_from}")
                     logger.error(
                         f"[GATE] Reprise en {resume_from} impossible : aucun Use "
                         f"Case en base pour l'execution {execution_id}."
@@ -1350,6 +1354,7 @@ class PMOrchestratorServiceV2:
                         f"{resume_from}. Olivia n'a pas produit d'UC pour cette "
                         f"execution — reprendre en 'phase2' pour les generer."
                     )
+                self._annule_si_demandee(execution, "la phase 2.5")
                 logger.error("[GATE] No Use Cases generated - cannot proceed")
                 try:
                     sm.transition_to("failed")
@@ -2181,7 +2186,56 @@ class PMOrchestratorServiceV2:
             logger.error(f"Execution {execution_id} failed: {str(e)}")
             import traceback
             traceback.print_exc()
-            
+
+            # D1 : une execution deja terminale n'est jamais reecrite. On rel
+            # l'execution en base (l'objet en memoire peut etre stale) et on
+            # re-lit l'etat effectif avant de fermer.
+            execution = self.db.query(Execution).filter(
+                Execution.id == execution_id
+            ).first()
+            if execution is not None and execution.status in (
+                ExecutionStatus.COMPLETED,
+                ExecutionStatus.FAILED,
+                ExecutionStatus.CANCELLED,
+            ):
+                logger.info(
+                    f"Execution {execution_id} deja terminale ({execution.status.value}) — "
+                    f"fermeture ignoree"
+                )
+                return {
+                    "success": False,
+                    "execution_id": execution_id,
+                    "error": str(e),
+                }
+
+            # D1 : si l'annulation est demandee, l'execution ferme en CANCELLED —
+            # jamais en FAILED. Le travail deja produit est conserve.
+            if execution is not None and execution.cancel_requested_at:
+                message = (
+                    f"Annulation demandee le {execution.cancel_requested_at.isoformat()} — "
+                    f"l'execution ferme avant la phase courante. Le travail deja produit est conserve."
+                )
+                logger.info(f"[Annulation] Execution {execution_id} : {message}")
+                self._clore_annulee(execution, message)
+                audit_service.log(
+                    actor_type=ActorType.SYSTEM,
+                    actor_id="orchestrator",
+                    action=ActionCategory.EXECUTION_FAIL,
+                    entity_type="execution",
+                    entity_id=str(execution_id),
+                    project_id=project_id,
+                    execution_id=execution_id,
+                    success="false",
+                    error_message=f"annulation demandee : {message}",
+                )
+                return {
+                    "success": False,
+                    "cancelled": True,
+                    "status": "cancelled",
+                    "execution_id": execution_id,
+                    "message": message,
+                }
+
             # CORE-001: Audit log - execution failed
             audit_service.log(
                 actor_type=ActorType.SYSTEM,
@@ -3153,6 +3207,33 @@ class PMOrchestratorServiceV2:
                 f"Annulation demandee le "
                 f"{execution.cancel_requested_at.isoformat()} — arret avant "
                 f"{etape}. Le travail deja produit est conserve."
+            )
+
+    def _annule_si_demandee(self, execution: Execution, etape: str) -> None:
+        """D1 : leve ExecutionAnnulee si une annulation a ete demandee avant cet arret.
+
+        Les sorties anormales (gates, exceptions du workflow) doivent reutiliser le
+        meme chemin de fermeture que le point cooperatif : si la demande existe,
+        l'execution se ferme en CANCELLED et non en FAILED — meme sans job aborde.
+
+        La demande arrive par une autre session (la route /cancel) : on rel a plat.
+
+        Raises:
+            ExecutionAnnulee: si l'annulation est demandee.
+        """
+        try:
+            self.db.refresh(execution, ["cancel_requested_at"])
+        except Exception:
+            try:
+                execution = self.db.query(Execution).filter(
+                    Execution.id == execution.id
+                ).first()
+            except Exception:
+                return
+        if execution is not None and execution.cancel_requested_at:
+            raise ExecutionAnnulee(
+                f"Annulation demandee le {execution.cancel_requested_at.isoformat()} — "
+                f"arret avant {etape}. Le travail deja produit est conserve."
             )
 
     def _clore_annulee(self, execution: Execution, message: str) -> None:
@@ -5457,6 +5538,9 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                     logger.info(f"[Architecture Resume] ⏸️ Re-paused — {coverage_pct}%")
                     return results  # Pause again
                 else:
+                    # D1 : si l'annulation est demandee, retourner par le chemin
+                    # cooperatif — l'execution se ferme en CANCELLED, pas en FAILED
+                    self._annule_si_demandee(execution, "la reprise d'architecture")
                     try:
                         sm.transition_to("failed")
                     except Exception as e:
@@ -5582,20 +5666,37 @@ class BuildPhaseService:
         if not project:
             return {"success": False, "error": "Project not found", "code": 404}
         
-        if project.status != ProjectStatus.SDS_APPROVED:
+        # D2 : un projet BUILD_IN_PROGRESS est admis si la derniere execution
+        # (le BUILD qui l'a bloque) est terminale (FAILED / CANCELLED / COMPLETED) —
+        # c'est le cas d'un BUILD interrompu ou echoue. Un projet jamais approuve
+        # reste refuse (DRAFT, READY, active...), tout comme une BUILD qui tourne.
+        if project.status != ProjectStatus.SDS_APPROVED and project.status != ProjectStatus.BUILD_IN_PROGRESS:
             return {
-                "success": False, 
+                "success": False,
                 "error": f"Project must be in SDS_APPROVED status. Current: {project.status.value}",
                 "code": 400
             }
-        
+
         # 2. Récupérer la dernière exécution
         execution = self.db.query(Execution).filter(
             Execution.project_id == project_id
         ).order_by(Execution.id.desc()).first()
-        
+
         if not execution:
             return {"success": False, "error": "No execution found for this project", "code": 400}
+
+        if project.status == ProjectStatus.BUILD_IN_PROGRESS:
+            terminal_statuses = (
+                ExecutionStatus.COMPLETED,
+                ExecutionStatus.FAILED,
+                ExecutionStatus.CANCELLED,
+            )
+            if execution.status not in terminal_statuses:
+                return {
+                    "success": False,
+                    "error": f"Project already has a BUILD in progress. Current: {execution.status.value}",
+                    "code": 400,
+                }
         
         # 3. Récupérer le WBS de Marcus
         # F1.3 : le WBS en vigueur (le dernier), plus `.first()` sans ordre.
