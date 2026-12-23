@@ -5,6 +5,18 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — WBS : l'agent Agent Script (Winter '27) a enfin ses tâches
+
+Branche `correctifs/wbs-agent-script-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (14 h 59).
+
+- Défaut (204) : WBS de 182 tâches sans construction de l'agent (bundle Agent Script, sous-agents, évaluation),
+  relevé par le juge. Cause : la conception rend l'agent sous `automation_design.agents` (`subagents`) et ses
+  métadonnées dans la liste typée `automation_design.metadata_components` ; `SPECS_ELEMENTS` ne lisait aucun de
+  ces chemins (0 élément Agentforce, aucun lot, contrôle de complétude muet) — même famille que la 199.
+- Correctif : agents et sous-agents lus ; tout composant typé IA (`Ai…`, `GenAi…`) inventorié où qu'il soit
+  dans la conception ; composants IA de `metadata_components` au lot Agentforce, les autres à l'automatisation.
+- Preuves : `tests/test_wbs_agent_script_204.py` (fixture : conception 1330 de la 204) rouge (5) puis vert (6) ;
+  30 tests WBS existants verts (199 Agentforce, empreinte des lots inchangée).
 ## 2026-12-23 — Carte de consommation Opus : plus de rallonge par anticipation ; dépassement non facturé signalé
 
 Branche `correctifs/carte-sans-anticipation-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026.

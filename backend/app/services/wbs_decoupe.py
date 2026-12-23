@@ -72,7 +72,42 @@ SPECS_ELEMENTS: Tuple[Tuple[str, str, str], ...] = (
     ("agentforce", f"{_AGENTS}[].topics", "agentforce"),
     ("agentforce", f"{_AGENTS}[].topics[].actions", "agentforce"),
     ("lwc", "ui_components.lwc_components", "interface"),
+    # WBS de la 204 (23/12/2026) : sur Winter '27, Marcus rend l'agent sous `automation_design.agents`
+    # avec le vocabulaire Agent Script (`subagents`) ; jamais lus → 0 élément Agentforce, aucune tâche pour
+    # construire l'agent. Ses métadonnées (AiAuthoringBundle…) : voir `_composants_ia`.
+    ("agentforce", "automation_design.agents", "agentforce"),
+    ("agentforce", "automation_design.agents[].subagents", "agentforce"),
 )
+
+#: Composants typés IA (`type` commençant par « Ai » ou « GenAi » : AiAuthoringBundle,
+#: AiEvaluationDefinition, GenAiFunction, GenAiPlugin, GenAiPlannerBundle…) : inventoriés comme éléments
+#: Agentforce OÙ QU'ILS SOIENT dans la conception (204 : liste typée `automation_design.metadata_components`).
+#: Une forme future de la conception ne peut plus faire disparaître l'agent du WBS sans le dire.
+_TYPE_IA = re.compile(r"^(Ai|GenAi)[A-Z]")
+
+
+def _est_ia(objet: Any) -> bool:
+    return isinstance(objet, dict) and isinstance(objet.get("type"), str) and bool(_TYPE_IA.match(objet["type"]))
+
+
+def _composants_ia(conception: Any) -> List[str]:
+    noms: List[str] = []
+
+    def parcourir(x: Any) -> None:
+        if isinstance(x, dict):
+            if _est_ia(x):
+                n = _nom(x)
+                for m in (_scinder(n) if n else []):
+                    if m not in noms:
+                        noms.append(m)
+            for v in x.values():
+                parcourir(v)
+        elif isinstance(x, list):
+            for v in x:
+                parcourir(v)
+
+    parcourir(conception)
+    return noms
 
 # Groupes de sections, dans l'ordre de construction. Une sous-clé d'`automation_design`
 # qui n'est ni Apex ni Agentforce va au groupe `automatisation`. Une section de
@@ -100,7 +135,8 @@ _SECTIONS_GROUPE = {
 _AD_APEX = {"apex_classes", "apex_triggers"}
 _AD_MODELE = {"platform_events"}   # correctifs Arvelle, point 5 : objets `__e`, avant l'Apex qui s'y abonne
 _AD_AGENTFORCE = {"agentforce_design", "agentforce_metadata",
-                  "agentforce_agents", "prompt_templates"}   # mission Elena / WBS Agentforce (14/12)
+                  "agentforce_agents", "prompt_templates",   # mission Elena / WBS Agentforce (14/12)
+                  "agents"}                                   # WBS de la 204 (23/12) : Agent Script
 _CATEGORIE_ECART = {
     "DATA_MODEL": "modele_donnees", "SECURITY": "securite", "INTEGRATION": "securite",
     "AUTOMATION": "automatisation", "UI": "interface",
@@ -204,6 +240,9 @@ def inventaire(conception: Dict[str, Any]) -> Dict[str, List[str]]:
         for n in _elements_au_chemin(conception, chemin):
             if n not in inv[cat]:
                 inv[cat].append(n)
+    for n in _composants_ia(conception):
+        if n not in inv["agentforce"]:
+            inv["agentforce"].append(n)
     return inv
 
 
@@ -237,6 +276,16 @@ def _contexte_groupes(conception: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             continue
         if cle == "automation_design" and isinstance(valeur, dict):
             for sous, v in valeur.items():
+                if sous == "metadata_components" and isinstance(v, list):
+                    # 23/12/2026 : liste typée — les composants IA vont au lot Agentforce, le reste
+                    # (règles de doublons, ressources statiques…) reste avec l'automatisation.
+                    ia = [x for x in v if _est_ia(x)]
+                    autres = [x for x in v if not _est_ia(x)]
+                    if ia:
+                        ctx["agentforce"].setdefault("automation_design", {})[sous] = ia
+                    if autres:
+                        ctx["automatisation"].setdefault("automation_design", {})[sous] = autres
+                    continue
                 groupe = ("apex" if sous in _AD_APEX else "modele_donnees" if sous in _AD_MODELE
                           else "agentforce" if sous in _AD_AGENTFORCE else "automatisation")
                 ctx[groupe].setdefault("automation_design", {})[sous] = v
@@ -288,6 +337,10 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
             if (cat, n) not in deja:
                 deja.add((cat, n))
                 elements_par_groupe[groupe].append((cat, n))
+    for n in _composants_ia(conception):
+        if ("agentforce", n) not in deja:
+            deja.add(("agentforce", n))
+            elements_par_groupe["agentforce"].append(("agentforce", n))
 
     lots: List[Dict[str, Any]] = []
     for groupe, titre in GROUPES:
