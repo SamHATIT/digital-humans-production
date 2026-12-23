@@ -418,6 +418,18 @@ CATALOGUE_FR: Dict[str, str] = {
     "as written by Marcus": "tels que rédigés par Marcus",
     "(none)": "(aucun)",
     "8.2 Critical Gaps": "8.2 Manques critiques",
+    # S2 et S15 (23/12/2026) : incohérences constatées par script, logique des flows
+    "8.3 Inconsistencies to resolve before the build": "8.3 Incohérences à lever avant la construction",
+    "8.3 · Inconsistencies": "8.3 · Incohérences",
+    "Element": "Élément", "Finding": "Constat", "Correction": "Correction",
+    "None found by the automatic checks (number formats, duplicate rules, migration fields).":
+        "Aucune, d'après les contrôles automatiques (formats de nombres, règles en double, champs de la reprise).",
+    "This score measures whether each element named by the use cases exists in the design. It does not measure whether every requested behaviour is implemented.":
+        "Ce score mesure la présence, dans la conception, de chaque élément nommé par les cas d'usage. Il ne mesure pas si chaque comportement demandé est réalisé.",
+    "requested behaviours are not implemented by the design: see section 11.7.":
+        "comportements demandés ne sont pas réalisés par la conception : voir la section 11.7.",
+    "Step": "Étape", "What it does": "Ce qu'elle fait", "Error handling:": "Gestion des erreurs :",
+    "The design does not detail the steps of this flow.": "La conception ne détaille pas les étapes de ce flow.",
     "gaps account for the missing": "manques représentent la part non couverte de",
     "Missing element": "Élément manquant",
     # Reprise R2 : rapprochements de CAL-08
@@ -622,6 +634,18 @@ VALEURS_FR: Dict[str, str] = {
     "high": "élevée", "medium": "moyenne", "low": "faible", "critical": "critique",
 }
 
+#: Gravités du contrôle de cohérence (écrites en français par le script).
+VALEURS_EN: Dict[str, str] = {"majeure": "major", "mineure": "minor"}
+
+#: Clés JSON des étapes de flow. Une clé inconnue est rendue telle quelle, en mots séparés.
+CLES_FR: Dict[str, str] = {
+    "object": "objet", "filter": "filtre", "filters": "filtres", "purpose": "rôle", "conditions": "conditions",
+    "field_assignments": "valeurs affectées", "assignments": "valeurs affectées", "message": "message",
+    "path": "branche", "action": "action", "collection": "collection", "store": "valeurs lues",
+    "fields": "champs", "criteria": "critères", "description": "description", "next": "suite",
+    "fault_path": "en cas d'erreur",
+}
+
 # Chaînes du contexte (tools/lib/collect_sds.py) : sommaire, statut, héros.
 TOC_FR: Dict[str, str] = {
     "Project Overview": "Présentation du projet", "Business Requirements": "Exigences métier",
@@ -662,11 +686,17 @@ def traducteur(langue: str):
         return catalogue[texte]
 
     def _v(valeur: Any) -> Any:
-        if langue != "fr" or not isinstance(valeur, str):
+        if not isinstance(valeur, str):
             return valeur
-        return VALEURS_FR.get(valeur, valeur)
+        return (VALEURS_FR if langue == "fr" else VALEURS_EN).get(valeur, valeur)
 
     return _, _v
+
+
+def libelle_cle(cle: Any, langue: str) -> str:
+    """Libellé d'une clé JSON écrite par un agent (« field_assignments » → « valeurs affectées »)."""
+    mots = str(cle).replace("_", " ")
+    return CLES_FR.get(str(cle), mots) if langue == "fr" else mots
 
 
 def mois_annee(date, langue: str) -> str:
@@ -682,7 +712,7 @@ def installer_i18n(env, langue: Optional[str]) -> str:
     environnement Jinja ; rend la langue retenue."""
     code = langue_du_projet(langue)
     _, _v = traducteur(code)
-    env.globals.update({"_": _, "_v": _v, "langue_sds": code})
+    env.globals.update({"_": _, "_v": _v, "_k": lambda c: libelle_cle(c, code), "langue_sds": code})
     env.filters["mois_annee"] = lambda d: mois_annee(d, code)
     return code
 

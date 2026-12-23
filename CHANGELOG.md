@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — SDS, conception : incohérences vues par script, logique des flows, gros projets (S2, S3, S15)
+
+Branche `correctifs/sds-conception-20261223`. Accord de Sam du 23/12/2026 (18 h 16). Aucun appel payant.
+
+- S2 : `app/services/controle_coherence.py` compare conception, reprise de données et WBS : nombre trop court pour sa valeur
+  par défaut, règle à deux formules, champ rempli par la reprise mais jamais créé. Dit dans le rapport d'Emma (score
+  inchangé), transmis à Marcus pour le WBS, montré en section 8.3 du SDS. Retrouvé aussi sur la 201 (TVA, `Legacy_Id__c`).
+- S2 : le SDS précise ce que le score de couverture mesure et cite les comportements non réalisés (32 sur la 204).
+- S15 : le SDS montre les étapes de chaque flow. Elles étaient dans la conception et dans les tâches du WBS ; seul le
+  document ne les affichait pas.
+- S3 : au-delà de 70 cas d'usage, la conception technique de Marcus part en deux appels ; en dessous, un appel coupé est
+  refait en deux au lieu d'arrêter l'exécution (cas de la 202).
+- Reste pour B4 : ordre de déploiement de l'agent, à traiter dans le WBS et le BUILD ensemble.
+
 ## 2026-12-23 — Tests stables (S10)
 
 Branche `correctifs/tests-stables-20261223`. Accord de Sam du 23/12/2026 (16 h 48). Tests seulement.

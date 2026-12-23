@@ -22,6 +22,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 from app.services import entree_bornee  # Mission F1 — F1.2
 from app.services import couverture_typee  # Mission F2
+from app.services import controle_coherence  # S2
 from app.services import questions_agents  # Mission F4 — F4.1
 
 logger = logging.getLogger(__name__)
@@ -538,6 +539,8 @@ class ResearchAnalystAgent(BaseAgent):
                 "besoins": rapport.get("besoins", []),
                 "erreurs_referentiel": rapport.get("erreurs_referentiel", []),
                 "erreurs_conception": rapport.get("erreurs_conception", []),
+                # S2 : hors du score (une incohérence n'est pas un manque), mais dit au rapport.
+                "incoherences": controle_coherence.controler(solution_design),
                 "fusions": rapport.get("fusions", []),
                 "standard_cites": rapport.get("standard_cites", []),
                 "inventaire": rapport.get("inventaire", {}),
