@@ -596,6 +596,10 @@ def besoins(use_cases: Iterable[dict], business_requirements: Optional[Iterable[
                         noter_erreur(nom, uc_id, "objet absent du référentiel")
                         continue
                     nom = ref.officiel(nom) or nom
+                elif n.get("proposed"):
+                    # S4 : nom choisi par Olivia, pas par le client. Marcus peut en choisir un autre :
+                    # on compare le type seul, comme lorsque le nom était vide.
+                    nom = None
                 ajouter(t, nom, _categorie(t), "type_olivia", uc, None)
             continue
         # Cas d'usage d'avant F2 : type déduit par le référentiel.

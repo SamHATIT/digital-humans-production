@@ -214,3 +214,34 @@ def estimer_pour_execution(db: Session, execution, uc: int, router=None) -> Dict
     retenue = estimer(db, palier, uc, opus=(choix != CHOIX_REPLI), router=router)
     repli = estimer(db, palier, uc, opus=False, router=router) if choix == CHOIX_A_DECIDER else None
     return {"choix": choix, "retenue": retenue.as_dict(), "repli": repli.as_dict() if repli else None}
+
+
+#: S7 — Olivia : jetons mesurés du premier temps (``JETONS_PREMIER_TEMPS``, exécution 198), rapportés
+#: à ses 95 cas (``deliverable_items`` de ``dh_ui_db``, lecture seule, 23/12/2026).
+UC_OLIVIA_MESURES = 95
+
+
+def estimer_par_choix(db: Session, execution, nb_exigences: int, router=None) -> Dict[str, object]:
+    """S7 — ce que coûte la suite du SDS selon le nombre de cas par exigence (1, 2 ou 3) : Olivia, puis
+    Emma, Marcus, Elena, les autres experts et le juge. Le nombre de cas est le MAXIMUM demandé à
+    Olivia (exigences × choix) ; le coût est donc un ordre de grandeur haut, dit comme tel à l'écran."""
+    from app.models.user import User
+    from app.services.consentement_opus_service import JETONS_PREMIER_TEMPS
+    from app.services.llm_router_service import get_llm_router
+    from app.services.noms_cas_usage import CAS_PAR_EXIGENCE_CHOIX, CAS_PAR_EXIGENCE_DEFAUT
+    router = router or get_llm_router()
+    user = db.get(User, execution.user_id)
+    palier = (user.subscription_tier if user else None) or "free"
+    choix = choix_suite(db, execution)
+    opus = choix != CHOIX_REPLI
+    modele = _modele_servi(db, router, _modele(router, "ba", palier), CHOIX_OPUS if opus else CHOIX_REPLI)
+    tarif = _tarif(db, modele)
+    options = []
+    for n in CAS_PAR_EXIGENCE_CHOIX:
+        cas = nb_exigences * n
+        suite = estimer(db, palier, cas, opus=opus, router=router)
+        olivia = _credits_mesures(tarif, JETONS_PREMIER_TEMPS["olivia"].a_l_echelle(cas, UC_OLIVIA_MESURES))
+        options.append({"cas_par_exigence": n, "uc_max": cas, "credits": suite.credits + olivia,
+                        "credits_olivia": olivia, "credits_suite": suite.credits})
+    return {"exigences": nb_exigences, "defaut": CAS_PAR_EXIGENCE_DEFAUT, "variante": CHOIX_OPUS if opus else CHOIX_REPLI,
+            "options": options}

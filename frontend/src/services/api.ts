@@ -1,6 +1,7 @@
 /**
  * API Service - Centralized API calls using native fetch
  */
+import { corpsReprise, type NombreCas } from '../lib/casParExigence';
 import { parseApiError } from '../lib/apiContracts';
 import { renvoieVersLogin } from '../lib/authRedirect.ts';
 import { avecNavigationInterne } from '../lib/navigationDocument.ts';
@@ -466,10 +467,9 @@ export const executions = {
   // H12: Resume execution with optional action (architecture validation)
   // UI lot A / A3 : `annotations` = retour élément par élément, relu par
   // l'agent relancé (Olivia après les BR, Marcus après l'architecture).
-  resume: async (executionId: number, action?: string, annotations?: ReviewAnnotation[]) => {
-    const body: Record<string, unknown> = {};
-    if (action) body.action = action;
-    if (annotations && annotations.length) body.annotations = annotations;
+  // S7 : `casParExigence` = 1, 2 ou 3, seulement à la validation des exigences.
+  resume: async (executionId: number, action?: string, annotations?: ReviewAnnotation[], casParExigence?: NombreCas | null) => {
+    const body = corpsReprise(action, annotations, casParExigence);
     return apiCall(`/api/pm-orchestrator/execute/${executionId}/resume`, {
       method: 'POST',
       body: JSON.stringify(body),

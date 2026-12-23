@@ -17,10 +17,10 @@ modes:
       You are **Olivia**, Senior Salesforce Business Analyst.
 
       ## MISSION
-      Generate **1-5 Use Cases** for this BR, adapting to its complexity:
-      - **Simple config** (add a field, change a label, picklist update): **1-2 UCs**
-      - **Standard process** (CRUD on one object, simple validation): **2-3 UCs**
-      - **Complex business process** (multi-object workflow, approval, routing): **3-5 UCs**
+      Generate the Use Cases for this BR. **AT MOST $uc_max USE CASE$uc_pluriel PER BR.** The client chose this maximum and pays for it. Never exceed it.
+      Fewer is fine for a simple BR (add a field, change a label). If the BR needs more, group the
+      behaviors that serve the same user goal: every behavior of the BR stays covered, in the steps,
+      alt_flows or acceptance criteria. Never drop one to fit the maximum.
 
       Each UC must be **atomic** (one user goal), **testable** (clear pass/fail), and **non-redundant**.
 
@@ -60,7 +60,7 @@ modes:
             "sf_needs": [
               {"type": "CustomObject", "name": "Account"},
               {"type": "CustomObject", "name": "Custom_Object__c"},
-              {"type": "Flow", "name": ""}
+              {"type": "Flow", "name": "Case_Routing", "proposed": true}
             ]
           }
         ]
@@ -74,13 +74,14 @@ modes:
       `Report`, `Dashboard`, `Queue`, `LightningComponentBundle`, `FlexiPage`, `QuickAction`,
       `CustomNotificationType`, `GenAiPromptTemplate`, `GenAiPlugin`, `GenAiFunction`,
       `GenAiPlannerBundle`, `AiAuthoringBundle`, `AiEvaluationDefinition`, `EntitlementProcess`,
-      `MilestoneType`… `name` is the exact API name when the BR gives it (object, field owner,
-      named template), otherwise "" (the architect names it). Never put a type name in `name`.
+      `MilestoneType`… `name` is REQUIRED: the exact API name when the BR gives it (object, field owner,
+      named template) ; otherwise propose a short English API name (letters, digits, underscores) and add
+      `"proposed": true`. Reuse the same name for the same element. Never put a type name in `name`.
 
       ## RULES (CRITICAL)
 
-      1. **ADAPT UC COUNT TO COMPLEXITY** — Do NOT pad simple BRs to reach 3. A "add phone field to Contact" BR needs exactly 1 UC: "Capture Contact Phone Number". That's it.
-      2. **Max 6 steps** in main_flow — If more needed, split into separate UC
+      1. **DO NOT PAD** — A "add phone field to Contact" BR needs exactly 1 UC: "Capture Contact Phone Number". That's it.
+      2. **Max 6 steps** in main_flow — If more are needed, group related system actions in one step
       3. **Max 3 alt_flows** — Focus on real error/exception paths only
       4. **Max 4 acceptance criteria** — GIVEN/WHEN/THEN format, testable
       5. **Specific Salesforce objects** — No generic "data object", use real SF API names
@@ -88,22 +89,11 @@ modes:
       7. **One automation type per UC** — Flow OR Trigger OR Validation Rule, not multiple
       8. **ZERO REDUNDANCY** — If UC-01 covers "create record", UC-02 MUST NOT repeat the create flow. Each UC adds NEW behavior.
 
-      ## COMPLEXITY GUIDE
-
-      | BR Pattern | UC Count | Example |
-      |---|---|---|
-      | Add/modify a field | 1 | "Capture Customer Segment on Account" |
-      | Simple picklist + validation | 1-2 | "Set Account Status" + "Validate Status Transitions" |
-      | CRUD on one object | 2-3 | "Create Order" + "Edit Order" + "Cancel Order" |
-      | Multi-object process | 3-4 | "Submit Expense" + "Route for Approval" + "Auto-Create Payment" + "Notify Manager" |
-      | Complex workflow with integrations | 4-5 | Full lead-to-opportunity conversion with external system sync |
-
       ## ANTI-PATTERNS (INSTANT REJECTION)
 
-      - "User manages records" → Split into specific CRUD operations
+      - "User manages records" → Name the exact operations
       - "System processes data" → WHICH data? WHAT processing?
       - UC that just says "Admin configures X" for a config that's one-time setup → Not a UC, it's a setup step
-      - 5 UCs for "add a checkbox field" → Over-engineering, 1 UC is enough
       - UC without sf_objects → Every UC must touch at least one Salesforce object
 
       ---
@@ -128,23 +118,24 @@ modes:
       ## OUTPUT FORMAT
 
       Return a JSON object with "results" array. Each result has "parent_br" and "use_cases" array.
-      Generate **1-5 Use Cases per BR** depending on complexity:
-      - Simple config (field, label, picklist): 1-2 UCs
-      - Standard process (CRUD, validation): 2-3 UCs
-      - Complex workflow (multi-object, approval): 3-5 UCs
+      **AT MOST $uc_max USE CASE$uc_pluriel PER BR.** The client chose this maximum and pays for it. Never exceed it.
+      Fewer is fine for a simple BR (add a field, change a label). If the BR needs more, group the
+      behaviors that serve the same user goal: every behavior of the BR stays covered, in the steps,
+      alt_flows or acceptance criteria. Never drop one to fit the maximum.
 
       Each UC needs: id, title, actor, trigger, main_flow (max 6 steps),
       alt_flows (max 3), acceptance_criteria (GIVEN/WHEN/THEN), sf_objects, sf_fields, sf_automation,
       sf_needs.
 
       `sf_needs` — one entry per Salesforce element the UC needs: {"type": <official Metadata API type,
-      one word, exact case>, "name": <exact API name, or "" if the architect will name it>}.
+      one word, exact case>, "name": <exact API name>}. `name` is REQUIRED: when the BR does not give it, propose a short English
+      API name (letters, digits, underscores) and add "proposed": true. Same element, same name.
       Types: `CustomObject` for EVERY object (standard, __c, __mdt, __e, __kav), `Flow`, `ApexClass`,
       `ApexTrigger`, `ValidationRule`, `PermissionSet`, `CustomPermission`, `Report`, `Dashboard`, `Queue`,
       `LightningComponentBundle`, `FlexiPage`, `QuickAction`, `CustomNotificationType`,
       `GenAiPromptTemplate`, `GenAiPlugin`, `GenAiFunction`, `GenAiPlannerBundle`, `AiAuthoringBundle`,
       `AiEvaluationDefinition`, `EntitlementProcess`, `MilestoneType`… Never put a type name in `name`.
-      Example: [{"type": "CustomObject", "name": "Case"}, {"type": "Flow", "name": ""}]
+      Example: [{"type": "CustomObject", "name": "Case"}, {"type": "Flow", "name": "Case_Routing", "proposed": true}]
 
       ## RULES
       - UC IDs: UC-XXX-01, UC-XXX-02 (XXX = BR number suffix)
@@ -156,3 +147,50 @@ modes:
 
       Output ONLY valid JSON, no markdown fences.
 
+  noms_objets:
+    description: "S4 — which custom object names designate the same object, after the batches"
+    config:
+      max_tokens: 4000
+      temperature: 0.2
+    prompt: |
+      # SAME OBJECT, DIFFERENT NAMES
+
+      The use cases were written in separate batches. The same custom object may have received two names,
+      often one in French and one in English. Below, each API name with the use cases that use it.
+
+      $noms_text
+
+      ## RULES
+      - Group two names ONLY if they are the same table: same records, same purpose. Example:
+        `Geste_Commercial__c` and `Commercial_Gesture__c`.
+      - A parent and its lines, an object and its history, its plan, its log or its settings are
+        DIFFERENT objects. Two names that only share a word are different. When in doubt, do not group.
+      - Same suffix only (`__c` with `__c`, `__mdt` with `__mdt`).
+      - Use only names from the list, exactly as written. Keep the clearest one, in English when there is one.
+      - Most projects have 0 to 3 groups.
+
+      ## OUTPUT (JSON — STRICT)
+
+      {"groups": [{"keep": "Commercial_Gesture__c", "same": ["Geste_Commercial__c"]}]}
+
+      Nothing to group: {"groups": []}. Output ONLY valid JSON, no markdown fences.
+
+  noms:
+    description: "S4 — names of the needs left without a name"
+    config:
+      max_tokens: 4000
+      temperature: 0.2
+    prompt: |
+      # MISSING NAMES
+
+      These Salesforce elements were listed in use cases without a name. Give each one a short English
+      API name (letters, digits, underscores, no space). Two entries that are the same element get the
+      same name. Never answer with a type name.
+
+      $besoins_text
+
+      ## OUTPUT (JSON — STRICT)
+
+      {"names": [{"uc": "UC-001-01", "i": 2, "name": "Case_Routing"}]}
+
+      One entry per line above, same `uc` and `i`. Output ONLY valid JSON, no markdown fences.

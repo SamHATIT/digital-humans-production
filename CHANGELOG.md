@@ -5,6 +5,22 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — SDS, cas d'usage : un nom par objet, besoins nommés, nombre de cas au choix du client (S4, S7)
+
+Branche `correctifs/sds-cas-usage-20261223`. Accord de Sam du 23/12/2026 (19 h 14). Aucun appel payant.
+
+- S4 : `app/services/noms_cas_usage.py`. Les lots d'Olivia partent en parallèle et nommaient chacun les objets à leur façon.
+  Une fois les cas enregistrés, les noms d'un même objet sont réunis partout (objets, besoins, champs, textes) : d'abord
+  sans modèle (traductions), puis en un appel court à Olivia (`noms_objets`), qui ne peut réunir que des noms déjà employés.
+  Refusés quoi qu'elle réponde : deux noms du même lot, un nom qui précise l'autre, aucun mot apparenté, autre suffixe.
+- S4 : un besoin Salesforce sans nom est redemandé une fois ; ce qui reste est compté et tracé. Un nom choisi par Olivia
+  (`proposed`) n'est pas exigé de Marcus : la couverture compare le type, comme avant.
+- S7 : à la validation des exigences (studio et page dédiée), 1, 2 ou 3 cas par exigence, 2 par défaut, coût estimé pour
+  chacun (`GET /execute/{id}/choix-cas-usage`). Le choix est tracé dans `validation_history` (aucune migration) et transmis
+  à Olivia comme maximum. Hors de 1 à 3 : 422. Dépassement : rien n'est supprimé, c'est tracé.
+- Sommaire du SDS : 9.9 et 9.10 n'apparaissent que si leur section existe.
+- Code de repli mort retiré de l'agent d'Olivia (gabarits « 3-5 UCs » jamais atteints).
+
 ## 2026-12-23 — Visionneuse du SDS : le sommaire défile au lieu de blanchir la page
 
 Signalé par Sam (19 h 12). Dans le cadre isolé, un lien `#section` prenait l'adresse du studio et quittait le SDS.
