@@ -14,7 +14,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
-import { executions, projects } from '../services/api';
+import api, { executions, projects } from '../services/api';
+import EtapeOrg, { type EtatTestOrg } from '../components/EtapeOrg';
+import NoticeModele from '../components/NoticeModele';
+import { SAISIE_ORG_VIDE, TEXTES_ORG, preparerProjetEtOrg, type ChoixOrg, type SaisieOrg } from '../lib/orgCreation';
 import { agentsOpusText, nommerAgents, opusConsentText, readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 import LangToggle from '../components/layout/LangToggle';
 import { PRODUITS, contradictionsCadrage, preremplirCadrage, type Depart } from '../studio/logique/cadrage';
@@ -47,6 +50,15 @@ export default function CadragePage() {
   const [envoi, setEnvoi] = useState(false);
   const [projetId, setProjetId] = useState<number | null>(null);
   const [estimation, setEstimation] = useState<OpusEstimate | null>(null);
+  // S6 (décision de Sam du 19/12) : connecter l'org ici, avant le lancement. Facultatif : « sans org »
+  // est coché. Clé et secret restent dans cet état, jamais dans un brouillon ni un journal.
+  const [choixOrg, setChoixOrg] = useState<ChoixOrg>('sans');
+  const [saisieOrg, setSaisieOrg] = useState<SaisieOrg>(SAISIE_ORG_VIDE);
+  const [orgEnregistree, setOrgEnregistree] = useState(false);
+  const [orgTestee, setOrgTestee] = useState(false);
+  const [testOrg, setTestOrg] = useState<EtatTestOrg>({ enCours: false });
+  // Une modification annule un test réussi : « connectée » ne vaut que pour ce qui a été testé.
+  const oublierTest = () => { setOrgTestee(false); setTestOrg({ enCours: false }); };
 
   const lire = () => {
     setNom(pre.nom.valeur ?? '');
@@ -105,11 +117,31 @@ export default function CadragePage() {
     }
   };
 
+  /** Enregistre et teste l'org choisie (ou efface un essai raté). Faux : ne pas lancer le SDS. */
+  const preparerOrg = async (choix: ChoixOrg): Promise<boolean> => {
+    if (projetId === null) return false;
+    if (choix === 'avec' && orgTestee) return true;
+    setTestOrg({ enCours: choix === 'avec' });
+    const l = lang === 'fr' ? 'fr' : 'en';
+    const r = await preparerProjetEtOrg({
+      creerProjet: async () => projetId,
+      enregistrer: (pid, corps) => api.put(`/api/projects/${pid}/settings`, corps),
+      tester: (pid) => api.post(`/api/projects/${pid}/test-salesforce`, { auth_method: 'oauth' }),
+      effacer: (pid) => api.put(`/api/projects/${pid}/settings`, { sf_oauth_effacer: true }),
+    }, { projetId, choix, saisie: saisieOrg, orgEnregistree }, l);
+    setOrgEnregistree(r.orgEnregistree);
+    setOrgTestee(r.testee);
+    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? (choix === 'avec' ? TEXTES_ORG.succesTest[l] : undefined) : r.message });
+    if (!r.ok && choix !== 'avec') setErreur(r.message ?? null);
+    return r.ok;
+  };
+
   const lancer = async (decision: 'accepte' | 'refuse' | null) => {
     if (projetId === null) return;
     setEnvoi(true);
     setErreur(null);
     try {
+      if (!(await preparerOrg(choixOrg))) return;
       const choix: OpusChoice | undefined = decision && estimation?.requis ? { decision, estimation } : undefined;
       const r = await executions.start(projetId, AGENTS_SDS, choix);
       const eid = r?.execution_id ?? r?.id;
@@ -230,8 +262,8 @@ export default function CadragePage() {
                 ))}
                 {depart === 'existante' && (
                   <p className="sm:col-span-2 m-0 text-[12px] text-bone-3 leading-normal">{t(
-                    'Marcus analyses the existing org only once it is connected: you connect it in the project settings.',
-                    'Marcus n’analyse l’existant qu’une fois l’org connectée : vous la connectez dans les réglages du projet.',
+                    'Marcus analyses the existing org only once it is connected: you can connect it at the next step.',
+                    'Marcus n’analyse l’existant qu’une fois l’org connectée : vous pouvez la connecter à l’étape suivante.',
                   )}</p>
                 )}
                 {erreur && <p className="sm:col-span-2 m-0 text-error text-[13px]" role="alert">{erreur}</p>}
@@ -254,6 +286,13 @@ export default function CadragePage() {
                 ? t('Last thing: part of the team is served by Opus for your plan. Here is what I expect.', 'Dernière chose : une partie de l’équipe est servie par Opus pour votre offre. Voici ce que je prévois.')
                 : t('The framing is recorded. I can start the team.', 'Le cadrage est enregistré. Je peux lancer l’équipe.')}</p>
               <div className="border border-[#2A2A2F] rounded-2xl bg-[#121214] p-4 flex flex-col gap-3">
+                <div className="border-b border-[#2A2A2F] pb-4 flex flex-col gap-3">
+                  <p className="m-0 font-semibold">{TEXTES_ORG.titre[lang === 'fr' ? 'fr' : 'en']}</p>
+                  <p className="m-0 text-[12px] text-bone-3 leading-normal">{TEXTES_ORG.lede[lang === 'fr' ? 'fr' : 'en']}</p>
+                  <EtapeOrg lang={lang === 'fr' ? 'fr' : 'en'} choix={choixOrg} saisie={saisieOrg} test={testOrg}
+                    onChoix={(c) => { setChoixOrg(c); oublierTest(); }} onSaisie={(s) => { setSaisieOrg(s); oublierTest(); }}
+                    onTester={() => void preparerOrg('avec')} />
+                </div>
                 {estimation?.requis && (
                   <>
                     {/* 15/12/2026 : consentement en deux temps — maintenant Sophie et Olivia (ou le
@@ -264,14 +303,15 @@ export default function CadragePage() {
                       <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('All on', 'Tout en')} {estimation.modele_repli} · {agentsOpusText(estimation, lang)}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_repli_estimes)} + {nb(estimation.credits_repli_par_uc)} {t('/ use case', '/ cas d’usage')}</p></div>
                     </div>
                     <p className="m-0 text-[12px] text-bone-3 leading-normal" data-testid="texte-consentement-opus">{opusConsentText(estimation, lang === 'fr' ? 'fr' : 'en').body}</p>
+                    <NoticeModele modele={estimation.modele} />
                   </>
                 )}
                 <p className="m-0 text-[12px] text-bone-3">{t('If the estimate is exceeded, I will tell you here before changing anything.', 'Si l’estimation est dépassée, je vous le dirai ici avant de changer quoi que ce soit.')}</p>
                 <div className="flex gap-2 flex-wrap">
-                  <Bouton variante="plein" disabled={envoi} onClick={() => void lancer(estimation?.requis ? 'accepte' : null)}>
+                  <Bouton variante="plein" disabled={envoi || testOrg.enCours} onClick={() => void lancer(estimation?.requis ? 'accepte' : null)}>
                     {estimation?.requis ? t('Accept and start', 'Accepter et lancer') : t('Start', 'Lancer')}
                   </Bouton>
-                  {estimation?.requis && <Bouton disabled={envoi} onClick={() => void lancer('refuse')}>{t('All on Sonnet', 'Tout en Sonnet')}</Bouton>}
+                  {estimation?.requis && <Bouton disabled={envoi || testOrg.enCours} onClick={() => void lancer('refuse')}>{t('All on Sonnet', 'Tout en Sonnet')}</Bouton>}
                 </div>
               </div>
             </div>

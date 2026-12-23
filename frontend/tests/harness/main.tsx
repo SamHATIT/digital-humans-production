@@ -28,6 +28,9 @@ import Atelier from '../../src/studio/Atelier';
 import CarteConsentementOpus from '../../src/studio/CarteConsentement';
 import Fil from '../../src/studio/Fil';
 import Salle from '../../src/studio/Salle';
+import CadragePage from '../../src/pages/CadragePage';
+import OpusConsentDialog from '../../src/components/OpusConsentDialog';
+import type { OpusEstimate } from '../../src/lib/opusConsent';
 import BRValidationPage from '../../src/pages/BRValidationPage';
 import '../../src/index.css';
 
@@ -37,7 +40,7 @@ const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio
 // ouverte sur une execution qui n'a encore rien produit. Vue `wizard` exceptée :
 // ses requêtes sont interceptées par Playwright (`page.route`), qui les compte.
 // Vues de la porte des cas d'usage (20/12/2026) : requêtes servies par Playwright (`chk_porte_cas.mjs`).
-const SERVIES_PAR_PLAYWRIGHT = ['wizard', 'revue_cas', 'atelier_cas', 'bascule', 'salle_exigences', 'page_exigences'];
+const SERVIES_PAR_PLAYWRIGHT = ['wizard', 'revue_cas', 'atelier_cas', 'bascule', 'salle_exigences', 'page_exigences', 'cadrage', 'ecran_sds', 'consentement'];
 if (!SERVIES_PAR_PLAYWRIGHT.includes(quelle)) {
   window.fetch = (async () =>
     new Response(JSON.stringify({ agents: [], messages: [] }), {
@@ -189,6 +192,29 @@ createRoot(document.getElementById('root')!).render(
             <Route path="*" element={<Arrivee />} />
           </Routes>
         </MemoryRouter>
+      )}
+      {/* Lot 5 (23/12/2026) : org dans le parcours de Sophie (S6), notice du modèle (S9), Word (S14). */}
+      {quelle === 'cadrage' && (
+        <MemoryRouter initialEntries={['/cadrage']}>
+          <Routes>
+            <Route path="/cadrage" element={<CadragePage />} />
+            <Route path="*" element={<Arrivee />} />
+          </Routes>
+        </MemoryRouter>
+      )}
+      {quelle === 'ecran_sds' && (
+        <MemoryRouter>
+          <StudioContext.Provider value={{ ...CTX, executionId: 203 }}>
+            <EcranLivrable id={5} type="research_analyst_sds_document" brLivrableId={null} />
+          </StudioContext.Provider>
+        </MemoryRouter>
+      )}
+      {quelle === 'consentement' && (
+        <OpusConsentDialog onDecide={() => {}} onCancel={() => {}} estimation={{
+          requis: true, modele: new URLSearchParams(window.location.search).get('modele'), modele_repli: 'claude-sonnet-5-6', deux_temps: true,
+          agents_opus: ['marcus'], agents_premier_temps: [], parts_agents: {}, credits_agents_estimes: 0, credits_reserve_juge: 0, credits_estimes: 0,
+          credits_repli_estimes: 0, agents_second_temps: ['marcus'], credits_par_uc: 33, credits_repli_par_uc: 10, reserve_juge_second_temps: 0,
+          executions_mesurees: [], texte_version: 'v', raison: '' } as OpusEstimate} />
       )}
       {quelle === 'revue_cas' && <VuePorte />}
       {quelle === 'atelier_cas' && <VueAtelierCas />}

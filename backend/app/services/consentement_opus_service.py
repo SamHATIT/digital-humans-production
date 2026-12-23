@@ -139,10 +139,15 @@ JETONS_PREMIER_TEMPS = {
 #: (33,1 / UC), contre 13,8–16,8 et 38,1–40,8 sur Opus 5.5 (200, 201). Le plus haut ratio des
 #: exécutions 5.6 est donc celui de la 203 ; une exécution plus coûteuse demandera une rallonge.
 #: Avant : 200 et 201 (Opus 5.5) — +100 % pour Emma et +24 % pour Marcus sur la 203.
-EXECUTIONS_MESUREES_SECOND_TEMPS = (203,)
+#:
+#: S8 (23/12/2026, le soir) : la **204** (Vin en ligne, 60 UC) dépasse la 203 par UC — Emma 677 crédits
+#: (11,3 / UC) et Marcus 2 377 (39,6 / UC) : une révision de la conception, donc 3 appels d'Emma et 8 de
+#: Marcus. Le plus haut ratio devient le sien. La relance au WBS du même jour (lignes 1067 et suivantes)
+#: n'y entre pas : elle ne passe ni par Emma ni par la conception.
+EXECUTIONS_MESUREES_SECOND_TEMPS = (203, 204)
 JETONS_PAR_UC = {
-    "emma": (Jetons(entree=138_885, sortie=36_021, appels=2), 76),       # 203, lignes 970, 974
-    "marcus": (Jetons(entree=354_713, sortie=180_303, appels=5), 76),    # 203, lignes 971-973, 975, 976
+    "emma": (Jetons(entree=159_947, sortie=35_525, appels=3), 60),       # 204, lignes 1027 à 1036
+    "marcus": (Jetons(entree=304_375, sortie=176_558, appels=8), 60),    # 204, lignes 1028 à 1037
 }
 
 AGENTS_PREMIER_TEMPS = ("sophie", "olivia")

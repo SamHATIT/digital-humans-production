@@ -48,28 +48,32 @@ logger = logging.getLogger(__name__)
 
 #: Mesure du 23/12/2026, exécution 203 (76 UC, Sonnet 5.6) : jetons de la composante, et le nombre d'UC.
 #: Avant : 201 (65 UC, Sonnet 5.5).
-UC_REFERENCE = 76
-EXECUTION_REFERENCE = 203
-EXECUTIONS_MESUREES = (203,)
+#: S8 (23/12/2026, le soir) : 203 et 204 cumulées, 136 UC. De la 204, seule la première passe compte
+#: (lignes 1011 à 1066) : la relance au WBS du même jour a refait WBS, Elena, experts et juge.
+UC_REFERENCE = 76 + 60
+EXECUTION_REFERENCE = 204
+EXECUTIONS_MESUREES = (203, 204)
 JETONS_SUITE_PAR_UC: Dict[str, Jetons] = {
     # Marcus, tâche « wbs » (routage_par_tache) : 16 appels (lignes 977 à 992), écritures du cache à 1 h.
-    "wbs": Jetons(entree=136_361, sortie=233_031, lus=226_688, ecrits_1h=32_384, appels=16),
+    "wbs": Jetons(entree=136_361 + 102_822, sortie=233_031 + 172_554, lus=226_688 + 156_660,
+                  ecrits_1h=32_384 + 26_110, appels=16 + 14),
     # Elena (qa_tester) : 14 appels (993, 997 à 1009).
-    "elena": Jetons(entree=480_492, sortie=334_218, lus=6_392, ecrits_1h=3_995, appels=14),
+    "elena": Jetons(entree=480_492 + 271_648, sortie=334_218 + 253_115, lus=6_392 + 11_065,
+                    ecrits_1h=3_995 + 11_065, appels=14 + 11),
     # Aisha (data_migration, 995), Jordan (devops, 994), Lucas (trainer, 996) : un appel chacun.
-    "autres_experts": Jetons(entree=230_590, sortie=77_008, appels=3),
+    "autres_experts": Jetons(entree=230_590 + 175_544, sortie=77_008 + 60_806, appels=3 + 3),
 }
 #: En-tête — moyenne mesurée d'Emma et de Marcus sur les exécutions Opus 5.6 : la 203 seule (76 UC).
 #: Emma : 138 885 / 36 021, 2 appels ; Marcus : 354 713 / 180 303, 5 appels. Aucun jeton de cache.
 #: Avant (21/12) : 200 et 201 sur Opus 5.5, 132 UC cumulés.
-UC_MOYENNE = 76
+UC_MOYENNE = 76 + 60
 JETONS_MOYENS_PAR_UC: Dict[str, Jetons] = {
-    "emma": Jetons(entree=138_885, sortie=36_021, appels=2),
-    "marcus": Jetons(entree=354_713, sortie=180_303, appels=5),
+    "emma": Jetons(entree=138_885 + 159_947, sortie=36_021 + 35_525, appels=2 + 3),
+    "marcus": Jetons(entree=354_713 + 304_375, sortie=180_303 + 176_558, appels=5 + 8),
 }
 #: Juge de qualité : ses appels mesurés et leur nombre (203 : 245 797 / 8 810, ligne 1010).
-JETONS_JUGE_MOYEN = Jetons(entree=245_797, sortie=8_810, appels=1)
-JUGE_APPELS_MESURES = 1
+JETONS_JUGE_MOYEN = Jetons(entree=245_797 + 194_810, sortie=8_810 + 7_212, appels=2)
+JUGE_APPELS_MESURES = 2
 #: ``agent_type`` (et tâche) que le routeur reçoit pour chaque composante mesurée.
 ROUTAGE_COMPOSANTE = {
     "wbs": ("architect", "wbs"),

@@ -21,7 +21,7 @@ Les deux clés sont effacées à la fin normale du job, et à son annulation.
 """
 import logging
 import threading
-from typing import Optional
+from typing import List, Optional
 
 logger = logging.getLogger("arq.worker")
 
@@ -80,7 +80,7 @@ class Battement:
         try:
             self._redis = _client_sync()
             self._redis.set(cle_protocole(self.job_id), b"1", ex=DUREE_PROTOCOLE_S)
-            self._redis.set(cle_vivant(self.job_id), b"1", ex=self.duree_de_vie)
+            self._redis.set(cle_vivant(self.job_id), self._file(), ex=self.duree_de_vie)
         except Exception as e:
             # Sans battement, la réconciliation retombe sur le statut ARQ (comportement d'avant).
             # Le job n'est pas arrêté pour autant, mais le défaut est dit.
@@ -92,10 +92,16 @@ class Battement:
         self._thread.start()
         return self
 
+    @staticmethod
+    def _file() -> str:
+        """Valeur du battement : la file de ce worker (B3 c), pour savoir laquelle est servie."""
+        from app.workers.arq_config import ARQ_QUEUE_NAME
+        return ARQ_QUEUE_NAME
+
     def _boucle(self):
         while not self._arret.wait(self.intervalle):
             try:
-                self._redis.set(cle_vivant(self.job_id), b"1", ex=self.duree_de_vie)
+                self._redis.set(cle_vivant(self.job_id), self._file(), ex=self.duree_de_vie)
             except Exception as e:
                 logger.error(f"[Battement] job {self.job_id} : renouvellement impossible ({e})")
 
@@ -121,6 +127,20 @@ async def etat_battement(redis, job_id: str) -> str:
     if await redis.exists(cle_protocole(job_id)):
         return EXPIRE
     return INCONNU
+
+
+async def jobs_vivants(redis, file: str) -> List[str]:
+    """B3 c — jobs de ``file`` qui battent en ce moment. ARQ pose sa clé de santé depuis sa boucle : un
+    long appel synchrone (Diego, BUILD du 15/11) l'empêche de la renouveler alors que le worker
+    travaille. Le battement du job, posé par un thread, le prouve."""
+    prefixe, vivants = cle_vivant(""), []
+    async for cle in redis.scan_iter(match=f"{prefixe}*", count=200):
+        cle = cle.decode() if isinstance(cle, bytes) else cle
+        valeur = await redis.get(cle)
+        valeur = valeur.decode() if isinstance(valeur, bytes) else valeur
+        if valeur == file:
+            vivants.append(cle[len(prefixe):])
+    return sorted(vivants)
 
 
 async def oublier(redis, job_id: str) -> None:

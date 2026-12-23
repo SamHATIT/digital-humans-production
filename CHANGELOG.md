@@ -5,6 +5,52 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — BUILD, du WBS à l'org (B9, B5, B2) ; effacement et abonnement (L8) ; besoins et droits dans le SDS (S15)
+
+Branche `correctifs/build-contenu-20261223`. Aucun appel payant ; validations à blanc sur les orgs Developer Edition.
+
+- B9, contenu : seul le titre des tâches arrivait aux développeurs (330 tâches en base, 0 description). Spécification,
+  critères et livrables du WBS sont enregistrés et transmis ; les tâches déjà créées sont complétées à la relance.
+- B9, destinataire : documentation, recettes et campagnes de test reviennent à une personne (SKIPPED avec la raison), les
+  déploiements sont faits par le BUILD. Mises en page, applications et rapports vont à Raj, en phase 5.
+- B9, déploiement : `sf` partait hors d'un projet Salesforce, donc aucune phase 2, 3 ou 5 ne pouvait passer. Flows XML et
+  permission sets JSON n'étaient jamais déployés. Un seul déploiement par phase, tout ou rien, validé à blanc (B5).
+- B9, boucle : le marqueur `// FILE:` imposé à Raj est lu ; Elena voit les opérations ; une opération inconnue ou une erreur de
+  Salesforce sur un composant revient à l'auteur de ce composant ; l'org est contrôlée avant le premier appel payé.
+- B2 : BUILD d'une org connectée par OAuth, par une session `sf` temporaire à chaque phase ; trousseau du serveur intact.
+  Commandes `sf` à exécutable doublé corrigées (récupération, scripts de données).
+- B4, partiel : les tâches de l'agent Agentforce ne cassent plus la phase Apex et sont dites non construites. Leur publication
+  demande un CLI plus récent que 2.113.6.
+- L8 : effacer un compte arrête d'abord son abonnement Stripe ; Stripe injoignable = effacement partiel, alerté et repris.
+- S15 : besoins du brief entiers en 1.2 ; matrice des droits par objet et par champ en 6.5.
+
+## 2026-12-23 — BUILD : états du projet, santé du worker, journal long (B3)
+
+Branche `correctifs/build-etats-20261223`. Aucun appel payant.
+
+- Un BUILD réussi passe le projet à `BUILD_COMPLETED` ; il restait « en cours » pour toujours. Un BUILD refusé par la porte
+  des droits clôt l'exécution au lieu de la laisser RUNNING.
+- La relance d'un BUILD annulé (admise depuis D2) restait RUNNING après la fin du job : la machine d'états refusait l'entrée,
+  donc la sortie. Elle passe par `queued`. Le motif d'un BUILD arrêté est écrit au journal, avec la phase.
+- `/workers/health` : un worker occupé par un long appel est `busy` (200) si un de ses jobs bat ; sans battement, 503.
+- Journal « tronqué à 48 Ko » : c'est `journald`, qui coupe toute ligne de plus de 49 152 octets. Le résultat du BUILD est
+  écrit en parties numérotées (`app/utils/journal_long.py`).
+- Interface : libellés des deux états du BUILD, bouton « Relancer le BUILD » après un échec ou une annulation.
+- Sécurité : `GET /execute/{id}/budget` répondait sans connexion pour toute exécution ; réservé à son propriétaire.
+
+## 2026-12-23 — Lecture de l'org, estimations recalées, Free à 300 (S5, S8, S12) et interface SDS (S6, S9, S14)
+
+Branches `correctifs/sds-interface-20261223` et `correctifs/sds-org-estimations-20261223`. Aucun appel payant.
+
+- S5 : l'état des lieux annonçait 0 objet et une édition inconnue : l'option `--sobject-type` n'existe pas et l'échec était
+  ignoré. Commande corrigée (1 740 objets sur l'org de démonstration), édition lue dans `Organization`. Une lecture en échec
+  est dite à Marcus et tracée, jamais rendue comme « 0 ». Marcus reçoit les objets personnalisés et le nombre d'objets standard.
+- S8 : montants recalés sur la 204 (plus haut ratio pour le consentement, moyenne 203-204 pour l'en-tête), sans la relance au WBS.
+- S12 : migration `040`, Free à 300 crédits par jour sur une base neuve ; aucun effet sur les bases actuelles.
+- S6 : connexion de l'org dans le parcours de Sophie, facultative, formulaire partagé avec le formulaire détaillé.
+- S14 : bouton « Word modifiable » dans l'écran SDS du studio. S9 : notice sur la conservation des échanges avec Opus 5.6,
+  rattachée au modèle (`lib/noticesModeles.ts`) ; texte à valider par Sam.
+
 ## 2026-12-23 — Demandes de changement : les agents sont vraiment relancés, un échec se voit (S17)
 
 Branche `correctifs/demande-changement-20261223`. Demande de Sam du 23/12/2026 (20 h 14). Aucun appel payant.

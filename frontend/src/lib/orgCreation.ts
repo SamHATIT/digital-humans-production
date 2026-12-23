@@ -35,8 +35,8 @@ export const TEXTES_ORG = {
   sans: { fr: 'Continuer sans org', en: 'Continue without an org' },
   tester: { fr: 'Tester la connexion', en: 'Test the connection' },
   noteTest: {
-    fr: 'Le test crée le projet pour y enregistrer la connexion ; le SDS ne démarre qu’au lever de rideau.',
-    en: 'The test creates the project to store the connection; the SDS only starts when the curtain rises.',
+    fr: 'Le test crée le projet pour y enregistrer la connexion ; le SDS ne démarre qu’au lancement.',
+    en: 'The test creates the project to store the connection; the SDS only starts at launch.',
   },
   succesTest: { fr: 'Connexion réussie.', en: 'Connection succeeded.' },
   choixRequis: {

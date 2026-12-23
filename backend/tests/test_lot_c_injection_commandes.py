@@ -533,10 +533,20 @@ def test_pm_orchestrator_run_sfdx_async_sans_shell():
         for t in node.targets if isinstance(t, ast.Name)
         if isinstance(node.value, ast.List)
     }
+    # S5 : les commandes de `lecture_org` sont des fonctions dont le seul `return` est une liste litterale.
+    lecture = ast.parse((BACKEND_APP / "services" / "lecture_org.py").read_text(encoding="utf-8"))
+    commandes = {
+        f.name for f in lecture.body if isinstance(f, ast.FunctionDef)
+        and (retours := [r for r in ast.walk(f) if isinstance(r, ast.Return)])
+        and all(isinstance(r.value, ast.List) and "JoinedStr" not in ast.dump(r.value) for r in retours)
+    }
     for appel in appels:
         arg = appel.args[0]
         assert isinstance(arg, ast.List) or (
             isinstance(arg, ast.Name) and arg.id in noms_listes
+        ) or (
+            isinstance(arg, ast.Call) and isinstance(arg.func, ast.Attribute)
+            and getattr(arg.func.value, "id", "") == "lecture_org" and arg.func.attr in commandes
         ), f"ligne {appel.lineno} : la commande n'est pas une liste d'arguments"
 
     assert "JoinedStr" not in ast.dump(helper), "f-string residuelle dans le helper"

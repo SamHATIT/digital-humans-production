@@ -423,9 +423,14 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     # édition). Une ligne numérotée (« 1. », « 2) ») est un besoin. Les contraintes et les lignes
     # libres sous « ## Objectifs métier » restent hors de la liste (décision Arvelle, point 6 :
     # tests/test_arvelle_6_brief_section_1_2.py, contrôle négatif).
-    sous_besoins = False
-    for line in business_requirements_text.splitlines():
-        line = line.strip()
+    # S15 (23/12/2026) : un objectif sur plusieurs lignes, la suite en retrait sous sa puce. Seule la
+    # première ligne était gardée (204 : 7 objectifs sur 9 coupés en pleine phrase). Une ligne en retrait
+    # qui suit un besoin le prolonge ; une ligne libre sans retrait reste hors de la liste.
+    sous_besoins, suite_possible = False, False
+    for brute in business_requirements_text.splitlines():
+        line = brute.strip()
+        en_retrait, prolonge = brute[:1] in (" ", "\t"), suite_possible
+        suite_possible = False
         if line.startswith("#"):
             sous_besoins = False
             continue
@@ -440,12 +445,45 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
             item = line[1:].strip()
         elif _NUMERO.match(line):
             item = _NUMERO.sub("", line, count=1).strip()
+        elif en_retrait and prolonge:
+            needs[-1] = f"{needs[-1]} {line}"
+            suite_possible = True
+            continue
         elif sous_besoins:
             item = line
         else:
             continue
         needs.append(item)
+        suite_possible = True
     return needs
+
+
+_DROITS_OBJET = ("create", "read", "edit", "delete", "view_all", "modify_all")
+
+
+def matrice_des_droits(ensembles) -> dict:
+    """S15 (23/12/2026) — droits par objet et par champ, lus dans la conception de Marcus.
+
+    Ils y étaient (204 : 7 ensembles, 105 droits de champ) et le document n'en montrait que la phrase de
+    description. Rien n'est déduit : un droit absent de la conception n'est pas affiché."""
+    ensembles = [e for e in ensembles or [] if isinstance(e, dict)]
+    noms = [str(e.get("api_name") or e.get("name") or "") for e in ensembles]
+    objets, champs = {}, []
+    for i, e in enumerate(ensembles):
+        for d in e.get("object_permissions") or []:
+            if isinstance(d, dict) and d.get("object"):
+                accordes = [x for x in _DROITS_OBJET if d.get(x) is True]
+                objets.setdefault(str(d["object"]), [[] for _ in noms])[i] = accordes
+        par_objet = {}
+        for d in e.get("field_permissions") or []:
+            if not isinstance(d, dict) or not d.get("field"):
+                continue
+            objet, _, champ = str(d["field"]).rpartition(".")
+            acces = "modifiables" if d.get("editable") is True else "lecture" if d.get("readable") is True else None
+            if acces:
+                par_objet.setdefault(objet or str(d.get("object") or ""), {"modifiables": [], "lecture": []})[acces].append(champ)
+        champs += [{"ensemble": noms[i], "objet": o, **v} for o, v in par_objet.items()]
+    return {"ensembles": noms, "objets": [{"objet": o, "droits": d} for o, d in objets.items()], "champs": champs}
 
 
 _PREFIXE_PRODUIT = "produit salesforce :"
@@ -1134,6 +1172,7 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
         # Solution Design : sous-clés exposées au top-level pour le partial
         "data_model": sd["data_model"],
         "security_model": sd["security_model"],
+        "matrice_droits": matrice_des_droits((sd["security_model"] or {}).get("permission_sets")),
         "queues": sd["queues"],
         "reporting": sd["reporting"],
         "automation_design": sd["automation_design"],

@@ -69,6 +69,7 @@ from app.services import troncature
 from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
+from app.services import lecture_org
 from app.services import noms_cas_usage
 from app.services import relance_demande as rd
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
@@ -1540,6 +1541,9 @@ class PMOrchestratorServiceV2:
                 if sf_metadata_result["success"]:
                     org_metadata = sf_metadata_result["full_metadata"]
                     org_summary = sf_metadata_result["summary"]
+                    if org_metadata.get("lectures_en_echec"):
+                        self._tracer_degradation(execution_id, "lecture_org_incomplete",
+                                                 lecture_org.texte_echecs(org_metadata))
                     logger.info(f"[Phase 3.0] ✅ Salesforce metadata retrieved: {org_summary.get('org_edition', 'Unknown')} edition")
                 else:
                     org_metadata = {}
@@ -2426,7 +2430,14 @@ class PMOrchestratorServiceV2:
             metadata["org_info"] = filtrer_resultat_org_salesforce(
                 org_data.get("result", {})
             )
-            logger.info(f"[Metadata] ✅ Org info retrieved: {metadata['org_info'].get('edition', 'Unknown')} edition")
+            # S5 : `sf org display` ne donne pas l'édition ; elle se lit dans l'objet Organization.
+            valeur, cause = lecture_org.resultat(
+                await self._run_sfdx_async(lecture_org.commande_organisation(cible), timeout=30, **kw), dict)
+            organisation = lecture_org.decrire_organisation(valeur)
+            metadata["org_info"].update(organisation)
+            if not organisation.get("edition"):
+                lecture_org.noter_echec(metadata, "édition", cause or "absente de la réponse")
+            logger.info(f"[Metadata] ✅ Org info retrieved: {metadata['org_info'].get('edition', 'non lue')}")
             # Mission versions d'API (18/12/2026) : cette lecture est la premiere connexion a
             # l'org (decision de Sam). Sa version est memorisee par version_salesforce : le
             # BUILD et le deploiement de l'execution s'en servent sans relire l'org.
@@ -2452,14 +2463,13 @@ class PMOrchestratorServiceV2:
                 logger.info(f"[Metadata] ✅ {len(metadata['metadata_types'])} metadata types available")
 
             # 3. List all objects (standard + custom)
-            objects_cmd = [
-                "sf", "sobject", "list", "--sobject-type", "all",
-                "--target-org", cible, "--json",
-            ]
-            objects_result = await self._run_sfdx_async(objects_cmd, timeout=60, **kw)
-            if objects_result.returncode == 0:
-                objects_data = json.loads(objects_result.stdout)
-                metadata["objects"] = objects_data.get("result", [])
+            objets, cause = lecture_org.resultat(
+                await self._run_sfdx_async(lecture_org.commande_objets(cible), timeout=60, **kw), list)
+            if objets is None:
+                lecture_org.noter_echec(metadata, "objets", cause)
+                metadata["objects"] = None  # pas lu, et non « aucun »
+            else:
+                metadata["objects"] = objets
                 custom_count = len([o for o in metadata["objects"] if o.endswith("__c")])
                 logger.info(f"[Metadata] ✅ {len(metadata['objects'])} objects ({custom_count} custom)")
 
@@ -2473,6 +2483,8 @@ class PMOrchestratorServiceV2:
                 pkg_data = json.loads(pkg_result.stdout)
                 metadata["installed_packages"] = pkg_data.get("result", [])
                 logger.info(f"[Metadata] ✅ {len(metadata['installed_packages'])} installed packages")
+            else:
+                lecture_org.noter_echec(metadata, "paquets installés", lecture_org.resultat(pkg_result, list)[1])
 
             # 5. Get org limits
             limits_cmd = [
@@ -2613,18 +2625,22 @@ class PMOrchestratorServiceV2:
     def _create_metadata_summary(self, metadata: Dict) -> Dict:
         """Create a condensed summary of metadata for Marcus prompt"""
         org_info = metadata.get("org_info", {})
+        objets = metadata.get("objects")  # None : pas lus (S5), à ne pas confondre avec une org vide
+        personnalises = [o for o in objets or [] if o.endswith("__c")]
+        echecs = lecture_org.texte_echecs(metadata)
         
         summary = {
-            "org_edition": org_info.get("edition", "Unknown"),
-            "org_type": org_info.get("instanceName", "Unknown"),
+            "org_edition": org_info.get("edition", "not read"),
+            "org_type": org_info.get("instanceName", "not read"),
+            "is_sandbox": org_info.get("isSandbox"),
             "api_version": metadata.get("api_version") or org_info.get("apiVersion"),
             "username": org_info.get("username", ""),
             "instance_url": org_info.get("instanceUrl", ""),
             
             # Object counts
-            "total_objects": len(metadata.get("objects", [])),
-            "custom_objects": [o for o in metadata.get("objects", []) if o.endswith("__c")],
-            "custom_object_count": len([o for o in metadata.get("objects", []) if o.endswith("__c")]),
+            "total_objects": None if objets is None else len(objets),
+            "custom_objects": personnalises,
+            "custom_object_count": None if objets is None else len(personnalises),
             
             # Installed packages
             "installed_packages": [
@@ -2653,6 +2669,8 @@ class PMOrchestratorServiceV2:
             # Note for Marcus
             "note": "Standard object fields (Case, Contact, Account, Lead, Opportunity) included above. Use these before creating custom fields."
         }
+        if echecs:
+            summary["not_read"] = f"NOT READ, say so and never conclude that the org is empty: {echecs}"
         
         return summary
 
@@ -5828,6 +5846,10 @@ class BuildPhaseService:
                 TaskExecution.execution_id == execution.id,
                 TaskExecution.status.in_([TaskStatus.FAILED, TaskStatus.RUNNING])
             ).update({"status": TaskStatus.PENDING, "attempt_count": 0, "last_error": None}, synchronize_session=False)
+            # B9 : taches creees avant le 23/12/2026, sans leur contenu.
+            from app.services import contenu_tache_build
+            contenu_tache_build.completer(
+                self.db.query(TaskExecution).filter(TaskExecution.execution_id == execution.id).all(), tasks)
             
             execution.status = ExecutionStatus.RUNNING
             project.status = ProjectStatus.BUILD_IN_PROGRESS
@@ -5847,6 +5869,7 @@ class BuildPhaseService:
             "lucas": "trainer", "marcus": "architect"
         }
         
+        from app.services import contenu_tache_build
         created_tasks = 0
         for task in tasks:
             assigned = task.get("assigned_agent", task.get("assigned_to", "")).lower()
@@ -5882,7 +5905,8 @@ class BuildPhaseService:
                 assigned_agent=agent_id,
                 task_type=wbs_task_type,
                 status=TaskStatus.PENDING,
-                depends_on=task.get("dependencies", [])
+                depends_on=task.get("dependencies", []),
+                **contenu_tache_build.champs(task),  # B9 : la specification, pas seulement le titre
             )
             self.db.add(task_exec)
             created_tasks += 1

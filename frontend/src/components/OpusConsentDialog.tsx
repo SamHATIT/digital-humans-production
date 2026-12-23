@@ -7,6 +7,7 @@
  * Refuser n'annule pas : l'exécution part avec Sonnet, et le dit.
  */
 import { useLang } from '../contexts/LangContext';
+import NoticeModele from './NoticeModele';
 import { opusConsentText, type OpusDecision, type OpusEstimate } from '../lib/opusConsent.ts';
 
 interface Props {
@@ -36,6 +37,7 @@ export default function OpusConsentDialog({ estimation, stale, busy, onDecide, o
           <p className="mt-3 font-mono text-[11px] text-warning">{texte.stale}</p>
         )}
         <p className="mt-4 font-mono text-[12px] leading-relaxed text-bone-3">{texte.body}</p>
+        <div className="mt-4"><NoticeModele modele={estimation.modele} /></div>
         <div className="mt-6 flex flex-col gap-3">
           <button
             type="button"

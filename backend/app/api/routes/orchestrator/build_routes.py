@@ -113,6 +113,10 @@ def get_build_tasks(
     running = len([t for t in tasks if t.status == TaskStatus.RUNNING])
     failed = len([t for t in tasks if t.status == TaskStatus.FAILED])
     pending = len([t for t in tasks if t.status == TaskStatus.PENDING])
+    # B9 : ce que le BUILD laisse a une personne n'est pas de l'avancement a venir. Compte dans le total,
+    # un BUILD fini plafonnait (67 % sur le WBS de la 204).
+    skipped = len([t for t in tasks if t.status == TaskStatus.SKIPPED])
+    a_faire = total - skipped
 
     return {
         "execution_id": execution_id,
@@ -123,7 +127,8 @@ def get_build_tasks(
             "running": running,
             "failed": failed,
             "pending": pending,
-            "progress_percent": int((completed / total) * 100) if total > 0 else 0,
+            "skipped": skipped,
+            "progress_percent": int((completed / a_faire) * 100) if a_faire > 0 else 0,
         },
         "tasks_by_agent": tasks_by_agent,
         "all_tasks": [

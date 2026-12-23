@@ -447,6 +447,14 @@ class AccountService:
         perimetre = dict(effacement.perimetre or {})
 
         try:
+            # 0. Stripe d'abord (L8) : un compte effacé ne doit plus être prélevé. Stripe injoignable =
+            #    effacement partiel, alerté et repris ; rien n'a encore été détruit.
+            abonnements_arretes = []
+            if utilisateur.stripe_customer_id:
+                from app.services import stripe_service
+                abonnements_arretes = stripe_service.arreter_abonnements(utilisateur.stripe_customer_id)
+                self._noter_etape(effacement, "stripe", abonnements_arretes)
+
             # 1. Hors base, tant que les lignes qui les désignent existent.
             chunks_supprimes = self._purger_chroma(perimetre)
             self._noter_etape(effacement, "chroma", chunks_supprimes)
@@ -506,6 +514,7 @@ class AccountService:
                 "chunks_chroma_supprimes": chunks_supprimes,
                 "fichiers_supprimes": fichiers_supprimes,
                 "fichiers_ignores": fichiers_ignores,
+                "abonnements_arretes": len(abonnements_arretes),
             }
         )
         return rapport

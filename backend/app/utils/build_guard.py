@@ -191,7 +191,7 @@ def _preuve_est_non_productive(preuve: Optional[Mapping[str, Any]]) -> bool:
     return identifiant[:15] in _orgs_de_test_declarees()
 
 
-def obtenir_preuve_org(cible: str, executer=subprocess.run) -> Optional[dict]:
+def obtenir_preuve_org(cible: str, executer=subprocess.run, env: Optional[Mapping[str, str]] = None) -> Optional[dict]:
     """Lit dans l'org elle-meme son identifiant et `IsSandbox`.
 
     C'est la « source Salesforce authentifiee » qu'exigeait SEC-08 : la
@@ -203,6 +203,7 @@ def obtenir_preuve_org(cible: str, executer=subprocess.run) -> Optional[dict]:
             ["sf", "data", "query", "--target-org", cible,
              "--query", REQUETE_PREUVE_ORG, "--json"],
             capture_output=True, text=True, timeout=60,
+            **({"env": dict(env)} if env else {}),  # B2 : session temporaire d'une org OAuth
         )
         donnees = json.loads(sortie.stdout or "{}")
         enregistrements = (donnees.get("result") or {}).get("records") or []
@@ -221,6 +222,7 @@ def obtenir_preuve_org(cible: str, executer=subprocess.run) -> Optional[dict]:
 def ensure_salesforce_write_allowed(
     cible: str,
     preuve_org: Optional[Mapping[str, Any]] = None,
+    env: Optional[Mapping[str, str]] = None,
 ) -> None:
     """Leve avant toute ecriture dans une org Salesforce.
 
@@ -247,7 +249,7 @@ def ensure_salesforce_write_allowed(
         )
 
     if preuve_org is None:
-        preuve_org = obtenir_preuve_org(cible)
+        preuve_org = obtenir_preuve_org(cible, env=env) if env else obtenir_preuve_org(cible)
 
     if not _preuve_est_non_productive(preuve_org):
         raise SalesforceOrgNonVerifiee(

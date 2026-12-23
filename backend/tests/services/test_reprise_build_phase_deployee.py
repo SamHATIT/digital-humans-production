@@ -26,6 +26,7 @@ TACHES = [
 def _executeur(phases_deployees, taches_terminees=True):
     ex = PhasedBuildExecutor(project_id=1, execution_id=185, db=MagicMock())
     ex.jordan_service = MagicMock()
+    ex.jordan_service.verifier_connexion = AsyncMock(return_value={"connected": True})
     ex.jordan_service.generate_final_package_xml = AsyncMock(return_value={})
     ex._charger_phases_deployees = MagicMock(return_value=phases_deployees)
     ex._taches_toutes_terminees = MagicMock(return_value=taches_terminees)

@@ -18,6 +18,14 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 
+#: Operations JSON de Raj ecrites par `_generate_metadata_files`. Un autre type revient a Raj (B9).
+OPERATIONS_PRISES_EN_CHARGE = frozenset({
+    "create_object", "create_field", "create_validation_rule", "complex_validation_rule", "create_record_type",
+    "create_list_view", "create_flow", "create_approval_process", "create_permission_set", "create_page_layout",
+    "create_sharing_rule", "create_custom_metadata_record", "create_tab",
+})
+
+
 @dataclass
 class DeployResult:
     """Résultat d'un déploiement."""
@@ -30,6 +38,8 @@ class DeployResult:
     output_dir: Optional[str] = None
     created_components: List[Dict[str, str]] = field(default_factory=list)
     deploy_id: Optional[str] = None
+    # B9 : composants refuses par Salesforce, `{file, issue}`, pour un retour cible au developpeur.
+    component_failures: List[Dict[str, str]] = field(default_factory=list)
 
 
 # ── FIX-SUFFIXE-002 (08/08/2026) ──────────────────────────────────────────
@@ -106,6 +116,20 @@ ACTIVITY_CONTAINER = {"task", "event", "activity"}
 # (`__b`) ou un objet externe (`__x`) a deja son suffixe. Lui ajouter `__c`
 # donnait `Lead_Scoring_Rule__mdt__c`, refuse par Salesforce.
 SUFFIXES_TYPES_SPECIAUX = ("__mdt", "__e", "__b", "__x")
+
+
+def _composants_refuses(reponse: Dict[str, Any]) -> List[Dict[str, str]]:
+    """Composants en echec d'une reponse de `sf project deploy start` (sf 2 : `result.details` ou, selon la
+    version, `result.files` avec `state: Failed`)."""
+    resultat = reponse.get("result") or {}
+    echecs = (resultat.get("details") or {}).get("componentFailures") or []
+    if isinstance(echecs, dict):  # un seul echec : objet au lieu d'une liste
+        echecs = [echecs]
+    if not echecs:
+        echecs = [f for f in resultat.get("files") or [] if f.get("state") == "Failed"]
+    return [{"file": str(e.get("fullName") or ""),
+             "issue": f"{e.get('problem') or e.get('error') or '?'}"
+                      + (f" (ligne {e['lineNumber']})" if e.get("lineNumber") else "")} for e in echecs]
 
 
 def _x(valeur) -> str:
@@ -193,6 +217,7 @@ class SFAdminService:
             target_org: Username ou alias de l'org cible SFDX
         """
         self.target_org = target_org
+        self.env: Optional[Dict[str, str]] = None  # B2 : session `sf` temporaire d'une org OAuth
         self.created_components: List[Dict[str, str]] = []
         self.operations_ignorees: List[Dict[str, Any]] = []
         # FIX-PERSIST-001 : ou conserver les metadonnees generees, pour que
@@ -215,19 +240,25 @@ class SFAdminService:
         Returns:
             DeployResult avec succès/échec
         """
-        operations = plan.get("operations", [])
+        operations = plan.get("operations") or []
+        files = plan.get("files") or {}
+        # Le service sert toutes les phases : sans remise a zero, une phase declarait aussi les
+        # composants des precedentes.
+        self.created_components = []
+        self.operations_ignorees = []
         
-        if not operations:
+        if not operations and not files:
             logger.warning("[SFAdmin] Empty plan, nothing to deploy")
             return DeployResult(success=True, components_deployed=0)
         
-        logger.info(f"[SFAdmin] Executing plan with {len(operations)} operations")
+        logger.info(f"[SFAdmin] Executing plan with {len(operations)} operations, {len(files)} files")
         
         # Créer répertoire temporaire avec structure SFDX
         with tempfile.TemporaryDirectory() as temp_dir:
             try:
                 # 1. Générer les fichiers XML
                 self._generate_metadata_files(operations, temp_dir)
+                self._ecrire_fichiers(files, temp_dir)
                 
                 # 2. Créer sfdx-project.json
                 self._create_sfdx_project(temp_dir)
@@ -267,6 +298,26 @@ class SFAdminService:
                 logger.error(f"[SFAdmin] Plan execution failed: {e}")
                 return DeployResult(success=False, errors=[str(e)])
     
+    def _ecrire_fichiers(self, files: Dict[str, str], temp_dir: str) -> None:
+        """B9 : le code et les metadonnees XML des agents, dans le meme deploiement que les operations.
+        Une classe ou un declencheur sans son `-meta.xml` en recoit un : Salesforce le refuserait."""
+        from app.utils.path_guard import resoudre_sous_racine
+
+        a_ecrire = dict(files)
+        for chemin in files:
+            racine = {".cls": "ApexClass", ".trigger": "ApexTrigger"}.get(os.path.splitext(chemin)[1])
+            if racine and f"{chemin}-meta.xml" not in files:
+                a_ecrire[f"{chemin}-meta.xml"] = (
+                    '<?xml version="1.0" encoding="UTF-8"?>\n'
+                    f'<{racine} xmlns="http://soap.sforce.com/2006/04/metadata">\n'
+                    f"    <apiVersion>{self._version_api(self.execution_id)}</apiVersion>\n"
+                    f"    <status>Active</status>\n</{racine}>\n")
+        for chemin, contenu in a_ecrire.items():
+            cible = resoudre_sous_racine(temp_dir, chemin)  # SEC-03 : refus d'un chemin hors racine
+            Path(cible).parent.mkdir(parents=True, exist_ok=True)
+            Path(cible).write_text(contenu, encoding="utf-8")
+        self.created_components += [{"type": "SourceFile", "name": c} for c in files]
+
     def _generate_metadata_files(self, operations: List[Dict], temp_dir: str) -> None:
         """Génère les fichiers XML pour chaque opération."""
         
@@ -291,7 +342,7 @@ class SFAdminService:
                     objects_data[obj_name] = {"object": None, "fields": []}
                 objects_data[obj_name]["fields"].append(op)
                 
-            elif op_type == "create_validation_rule":
+            elif op_type in ("create_validation_rule", "complex_validation_rule"):
                 self._generate_validation_rule(op, temp_dir)
                 
             elif op_type == "create_record_type":
@@ -375,6 +426,7 @@ class SFAdminService:
                     f"[SFAdmin] Champ {field_name} non genere (definition "
                     f"incomplete) — ignore, les autres champs continuent"
                 )
+                self.operations_ignorees.append({"type": "create_field", "name": f"{obj_name}.{field_name}"})
                 continue
             field_file = fields_dir / f"{field_name}.field-meta.xml"
             field_file.write_text(field_xml, encoding="utf-8")
@@ -606,7 +658,7 @@ class SFAdminService:
         try:
             r = subprocess.run(
                 ["sf", "org", "display", "--target-org", self.target_org, "--json"],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, text=True, timeout=60, env=self.env,
             )
             if r.returncode == 0 and r.stdout:
                 return (json.loads(r.stdout).get("result", {})
@@ -631,7 +683,7 @@ class SFAdminService:
         )
 
         try:
-            ensure_salesforce_write_allowed(self.target_org)
+            ensure_salesforce_write_allowed(self.target_org, **({"env": self.env} if self.env else {}))
         except (SalesforceWritesDisabled, SalesforceOrgNonVerifiee) as refus:
             logger.error(f"[SFAdmin] {refus}")
             return DeployResult(success=False, errors=[str(refus)], components_deployed=0)
@@ -677,7 +729,7 @@ class SFAdminService:
         try:
             v = subprocess.run(
                 cmd_validation, cwd=temp_dir, capture_output=True,
-                text=True, timeout=600,
+                text=True, timeout=600, env=self.env,
             )
             if v.returncode != 0:
                 detail = json.loads(v.stdout or "{}") if v.stdout else {}
@@ -695,6 +747,7 @@ class SFAdminService:
                     errors=["VALIDATION AVANT DEPLOIEMENT — rien n'a ete ecrit dans l'org."]
                            + erreurs,
                     components_deployed=0,
+                    component_failures=_composants_refuses(detail),
                 )
             logger.info("[SFAdmin] Validation XML reussie — deploiement autorise")
         except subprocess.TimeoutExpired:
@@ -718,7 +771,8 @@ class SFAdminService:
                 cwd=temp_dir,
                 capture_output=True,
                 text=True,
-                timeout=120
+                env=self.env,
+                timeout=600  # B9 : du code aussi passe par ici, 120 s ne suffisaient qu'au modele de donnees
             )
             
             # Parse JSON response
@@ -758,11 +812,12 @@ class SFAdminService:
                     success=False,
                     components_deployed=deploy_result.get("numberComponentsDeployed", 0),
                     components_failed=deploy_result.get("numberComponentErrors", 0),
-                    errors=errors
+                    errors=errors,
+                    component_failures=_composants_refuses(response),
                 )
                 
         except subprocess.TimeoutExpired:
-            return DeployResult(success=False, errors=["Deployment timeout (120s)"])
+            return DeployResult(success=False, errors=["Deployment timeout (600s)"])
         except Exception as e:
             return DeployResult(success=False, errors=[str(e)])
 

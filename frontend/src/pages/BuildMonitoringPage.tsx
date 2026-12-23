@@ -64,6 +64,7 @@ interface BuildPhaseStats {
   running: number;
   failed: number;
   pending: number;
+  skipped?: number;
   progress_percent: number;
 }
 
@@ -487,6 +488,12 @@ export default function BuildMonitoringPage() {
                       <dt className="font-mono text-[9px] tracking-eyebrow uppercase text-bone-4">{t('Pending', 'À faire')}</dt>
                       <dd className="mt-0.5 font-serif text-lg text-bone-4">{stats.pending}</dd>
                     </div>
+                    {!!stats.skipped && (
+                      <div className="col-span-2">
+                        <dt className="font-mono text-[9px] tracking-eyebrow uppercase text-bone-4">{t('For your team', 'Pour votre équipe')}</dt>
+                        <dd className="mt-0.5 font-serif text-lg text-bone-3">{stats.skipped}</dd>
+                      </div>
+                    )}
                   </dl>
                 </div>
               </section>
@@ -626,11 +633,7 @@ export default function BuildMonitoringPage() {
               agent={heroAgent}
               currentTask={runningTask?.task_name}
               excerpt={runningTask?.last_error ? `Error: ${runningTask.last_error}` : null}
-              progress={
-                stats
-                  ? Math.round((stats.completed / Math.max(1, stats.total_tasks)) * 100)
-                  : 0
-              }
+              progress={stats?.progress_percent ?? 0}
               state={stage}
             />
 
@@ -787,6 +790,9 @@ function DetailView({ focus, focusedAgent, tasks, t }: DetailViewProps) {
                     <p className="mt-2 font-mono text-[10px] text-error border-l border-error pl-2">
                       {task.last_error.slice(0, 200)}…
                     </p>
+                  )}
+                  {task.last_error && task.status === 'skipped' && (
+                    <p className="mt-2 font-mono text-[10px] text-bone-3 border-l border-bone/20 pl-2">{task.last_error}</p>
                   )}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">

@@ -202,7 +202,7 @@ def test_recuperation_metadonnees_sfdx_project(org, monkeypatch):
     vu = {}
 
     async def faux_run(cmd, *a, **k):
-        tmp = cmd[cmd.index("--output-dir") + 1]
+        tmp = k["cwd"]  # B2 : la commande part du projet, seule façon d'être acceptée par `sf`
         vu["projet"] = json.loads(Path(tmp, "sfdx-project.json").read_text())
         return False, {"error": "simulé"}
     monkeypatch.setattr(sfdx, "_run_command", faux_run)
@@ -254,6 +254,9 @@ def test_jordan_transmet_l_execution_au_service_admin(org, monkeypatch):
                    None])                                                                   # jeton git
     j = JordanDeployService(140, db=SimpleNamespace(
         execute=lambda *a, **k: SimpleNamespace(fetchone=lambda: next(lignes))), execution_id=200)
+    async def sans_oauth(*a):
+        return None
+    monkeypatch.setattr(j, "_preparer_oauth", sans_oauth)  # testé dans test_b2_build_org_oauth
     asyncio.run(j.initialize())
     assert vu["execution_id"] == 200
 

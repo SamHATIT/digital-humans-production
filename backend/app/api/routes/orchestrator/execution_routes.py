@@ -28,6 +28,7 @@ from app.utils.dependencies import get_current_user, get_current_user_from_token
 from arq.jobs import Job
 
 from app.workers.arq_config import ARQ_QUEUE_NAME, get_redis_pool
+from app.workers.battement import jobs_vivants
 from app.workers.enqueue import enfiler_execution, file_de_reprise
 from app.services.budget_service import BudgetService, BudgetExceededError
 from app.rate_limiter import limiter, RateLimits
@@ -1421,8 +1422,13 @@ def list_available_agents(
 def get_execution_budget(
     execution_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    """Get budget status for an execution (P1.1)."""
+    """Get budget status for an execution (P1.1). Réservé à son propriétaire : la route répondait à
+    tous, sans connexion, pour n'importe quel numéro (constaté sur le studio le 23/12/2026)."""
+    if not db.query(Execution.id).filter(
+            Execution.id == execution_id, Execution.user_id == current_user.id).first():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Execution not found")
     service = BudgetService(db)
     try:
         return service.check_budget(execution_id)
@@ -1474,6 +1480,7 @@ async def worker_health(response: Response):
         queued = await pool.zcard(ARQ_QUEUE_NAME)
         plus_ancienne = await pool.zrange(ARQ_QUEUE_NAME, 0, 0, withscores=True)
         battement = await pool.get(cle_battement)
+        jobs = [] if battement is not None else await jobs_vivants(pool, ARQ_QUEUE_NAME)
     except Exception as e:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"redis": "error", "worker": "unknown", "detail": f"{type(e).__name__}: {e}"}
@@ -1490,6 +1497,12 @@ async def worker_health(response: Response):
         "queued_jobs": queued,
         "oldest_job_age_s": age_s,
     }
+    if battement is None and jobs:
+        # B3 c : la boucle d'ARQ est prise par un long appel, mais un job bat : le worker travaille.
+        corps["worker"] = "busy"
+        corps["jobs"] = jobs
+        corps["detail"] = "battement ARQ en retard, battement du job present : worker occupe"
+        return corps
     if battement is None:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         corps["worker"] = "absent"

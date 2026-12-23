@@ -45,6 +45,7 @@ class SFDXService:
             target_org: Org alias or username. If None, uses default org.
         """
         self.target_org = target_org
+        self.env: Optional[Dict[str, str]] = None  # B2 : session `sf` temporaire d'une org OAuth
         self.sfdx_path = self._find_sfdx()
         self.project_id = project_id
         self.execution_id = execution_id
@@ -105,6 +106,7 @@ class SFDXService:
         ensure_salesforce_write_allowed(
             self.target_org or "(org par defaut)",
             preuve_org=getattr(self, "preuve_org", None),
+            **({"env": self.env} if self.env else {}),
         )
 
     async def _run_command(
@@ -136,7 +138,8 @@ class SFDXService:
                 *cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                cwd=cwd
+                cwd=cwd,
+                env=self.env,
             )
             
             stdout, stderr = await asyncio.wait_for(
@@ -811,14 +814,9 @@ class SFDXService:
             os.makedirs(os.path.join(tmpdir, "force-app", "main", "default"), exist_ok=True)
             
             # Run retrieve command
-            cmd = [
-                self.sfdx_path, "project", "retrieve", "start",
-                "--metadata", f"{metadata_type}:{metadata_name}",
-                "--output-dir", tmpdir
-            ]
-            
-            if self.target_org:
-                cmd.extend(["--target-org", self.target_org])
+            # B2 (23/12/2026) : `_run_command` pose deja l'executable et l'org ; ils etaient doubles
+            # (`sf sf project retrieve …`), et la commande partait hors du projet : jamais reussie.
+            cmd = ["project", "retrieve", "start", "--metadata", f"{metadata_type}:{metadata_name}"]
             
             start_time = time.time()
             # FIX-TUPLE-001 (08/08/2026) : _run_command renvoie un TUPLE
@@ -827,7 +825,7 @@ class SFDXService:
             # be integers or slices, not str" au moment ou Jordan recupere les
             # metadonnees apres deploiement. Bug de longue date, revele par le
             # premier passage reel a cette etape.
-            success, result = await self._run_command(cmd)
+            success, result = await self._run_command(cmd, cwd=tmpdir)
             duration_ms = int((time.time() - start_time) * 1000)
 
             if not success:
@@ -883,13 +881,7 @@ class SFDXService:
             temp_file = f.name
         
         try:
-            cmd = [
-                self.sfdx_path, "apex", "run",
-                "--file", temp_file
-            ]
-            
-            if self.target_org:
-                cmd.extend(["--target-org", self.target_org])
+            cmd = ["apex", "run", "--file", temp_file]
             
             start_time = time.time()
             success, result = await self._run_command(cmd)
@@ -904,7 +896,13 @@ class SFDXService:
             
             return {
                 "success": success,
-                "output": result.get("stdout", ""),
+                # B2 : `sf apex run --json` rend le resultat sous `result` ; une exception Apex y porte
+                # `success: false` et sa cause.
+                "output": (result.get("result") or {}).get("logs", ""),
+                "error": None if success else str(
+                    (result.get("result") or {}).get("exceptionMessage")
+                    or (result.get("result") or {}).get("compileProblem")
+                    or result.get("message") or result.get("error") or "echec sans detail"),
                 "logs": result.get("stderr", ""),
                 "execution_time_ms": duration_ms
             }
@@ -927,7 +925,7 @@ class SFDXService:
         """
         self._refuser_ecriture("deploy_with_manifest")
         cmd = [
-            self.sfdx_path, "project", "deploy", "start",
+            "project", "deploy", "start",
             "--manifest", manifest_path,
             "--wait", "30"
         ]
@@ -935,8 +933,6 @@ class SFDXService:
         if source_dir:
             cmd.extend(["--source-dir", source_dir])
         
-        if self.target_org:
-            cmd.extend(["--target-org", self.target_org])
         
         start_time = time.time()
         success, result = await self._run_command(cmd)

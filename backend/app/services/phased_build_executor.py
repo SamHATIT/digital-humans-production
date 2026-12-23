@@ -8,6 +8,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from enum import Enum
 
+from app.services import aiguillage_build
 from app.services.phase_context_registry import PhaseContextRegistry
 from app.services.phase_aggregator import PhaseAggregator
 from app.services.jordan_deploy_service import JordanDeployService, PHASE_CONFIGS
@@ -57,8 +58,10 @@ TASK_TYPE_TO_PHASE = {
     "test_unit": 2,
     "test_integration": 2,
 
-    "config_layouts": 3,
-    "config_apps": 3,
+    # B9 (23/12/2026) : mises en page, applications et rapports sont des taches de Raj. En phase 3 et 6,
+    # elles partaient chez Zara et Aisha. En phase 5, Raj les ecrit apres les composants qu'elles placent.
+    "config_layouts": 5,
+    "config_apps": 5,
 
     "dev_flow": 4,
     "dev_validation": 4,
@@ -82,7 +85,7 @@ TASK_TYPE_TO_PHASE = {
     "setup_permissions": 5,
     "config_sharing": 5,
 
-    "config_reports": 6,
+    "config_reports": 5,
     "test_uat": 6,
     "doc_technical": 6,
     "doc_user": 6,
@@ -169,6 +172,7 @@ class PhasedBuildExecutor:
         self._cause_lot = ""
         self.phase_results: Dict[int, Dict] = {}
         self.current_phase = 0
+        self._refs_par_phase: Dict[int, List[str]] = {}  # B9 : taches reelles de chaque phase
     
     async def initialize(self):
         """Initialise les services."""
@@ -211,7 +215,18 @@ class PhasedBuildExecutor:
         
         try:
             # Group tasks by phase
-            tasks_by_phase = self.group_tasks_by_phase(wbs_tasks)
+            a_construire, services = self._trier(wbs_tasks)
+            result["non_construites"] = self._non_construites  # ce que le BUILD laisse a une personne
+            if not a_construire:
+                raise RuntimeError("Aucune tache a construire dans ce WBS")
+            # L'org d'abord : injoignable, rien ne pourra etre deploye et chaque lot serait paye pour rien.
+            org = await self.jordan_service.verifier_connexion()
+            if not org.get("connected"):
+                raise RuntimeError(f"Org Salesforce injoignable : {org.get('error') or 'raison inconnue'}")
+            self._marquer([self._ref(t) for t in services if aiguillage_build.phase_deployee_par(t) is None],
+                          "COMPLETED")
+            tasks_by_phase = self.group_tasks_by_phase(a_construire)
+            self._refs_par_phase = {n: [self._ref(t) for t in ts] for n, ts in tasks_by_phase.items()}
             phases_deja_deployees = self._charger_phases_deployees()
             logger.info(f"[PhasedBuild] Tasks grouped: {[(p, len(t)) for p, t in tasks_by_phase.items()]}")
             
@@ -260,6 +275,8 @@ class PhasedBuildExecutor:
                     result["deployed_components"].extend(phase_result.get("deployed_components", []))
                     await self._update_phase_status(phase_num, phase_name, PhaseStatus.COMPLETED)
                     self._sauver_phase_deployee(phase_num, phase_result.pop("aggregated_snapshot", None))
+                    self._marquer([self._ref(t) for t in services
+                                   if aiguillage_build.phase_deployee_par(t) == phase_num], "COMPLETED")
                 else:
                     result["phases_failed"] += 1
                     result["success"] = False
@@ -269,6 +286,11 @@ class PhasedBuildExecutor:
                     logger.error(f"[PhasedBuild] Phase {phase_num} failed, stopping BUILD")
                     break
             
+            if result["success"]:
+                vides = [self._ref(t) for t in services
+                         if (n := aiguillage_build.phase_deployee_par(t)) is not None and not tasks_by_phase.get(n)]
+                self._marquer(vides, "SKIPPED", "Aucune tache a deployer dans cette phase.")
+
             # Final packaging if all phases succeeded
             if result["success"] and result["phases_completed"] > 0:
                 package_result = await self.jordan_service.generate_final_package_xml(
@@ -288,6 +310,44 @@ class PhasedBuildExecutor:
         
         return result
     
+    @staticmethod
+    def _ref(task: Dict) -> str:
+        return str(task.get("task_id") or task.get("id"))
+
+    def _trier(self, tasks: List[Dict]):
+        """B9 : (taches a construire, taches que le BUILD fait lui-meme). Les autres reviennent a une
+        personne : marquees SKIPPED avec leur raison, jamais envoyees a un agent."""
+        a_construire, services, humaines = [], [], {}
+        for t in tasks:
+            nature, raison = aiguillage_build.nature(t)
+            if nature == aiguillage_build.CONSTRUCTION:
+                a_construire.append(t)
+            elif nature == aiguillage_build.SERVICE:
+                services.append(t)
+            else:
+                humaines.setdefault(raison, []).append(self._ref(t))
+        self._non_construites = {raison: list(refs) for raison, refs in humaines.items()}
+        for raison, refs in humaines.items():
+            self._marquer(refs, "SKIPPED", raison)
+        logger.info(f"[PhasedBuild] {len(a_construire)} taches a construire, {len(services)} du ressort du BUILD, "
+                    f"{sum(map(len, humaines.values()))} a faire par une personne")
+        return a_construire, services
+
+    def _marquer(self, refs: List[str], statut: str, raison: Optional[str] = None) -> None:
+        if not refs:
+            return
+        try:
+            from sqlalchemy import bindparam, text
+            self.db.execute(text(
+                "UPDATE task_executions SET status = CAST(:statut AS taskstatus), last_error = :raison "
+                "WHERE execution_id = :exec_id AND task_id IN :refs"
+            ).bindparams(bindparam("refs", expanding=True)),
+                {"statut": statut, "raison": raison, "exec_id": self.execution_id, "refs": refs})
+            self.db.commit()
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"[PhasedBuild] Taches {refs} non marquees {statut} : {e}")
+
     async def execute_phase(self, phase_config: Dict, tasks: List[Dict]) -> Dict[str, Any]:
         """
         Exécute une phase complète.
@@ -428,9 +488,20 @@ class PhasedBuildExecutor:
                     
                     logger.info(f"[PhasedBuild] Phase {phase_num} completed successfully")
                     return result
-                else:
-                    result["error"] = deploy_result.get("error", "Deploy failed")
+
+                result["error"] = deploy_result.get("error", "Deploy failed")
+                # B9 : une erreur portee par un composant (compilation, champ inconnu) revient a son auteur,
+                # comme un refus d'Elena. Le deploiement est tout ou rien : l'org n'a pas change. Un refus
+                # sans composant (org, droits, ecritures fermees) ne se corrige pas en reecrivant le code.
+                fautifs = deploy_result.get("composants_en_echec") or []
+                retry_count += 1
+                if not fautifs or retry_count >= self.MAX_RETRIES:
                     return result
+                logger.warning(f"[PhasedBuild] Phase {phase_num} : deploiement refuse, {len(fautifs)} composant(s), "
+                               f"essai {retry_count}/{self.MAX_RETRIES}")
+                retry_feedback = "Salesforce a refuse le deploiement :\n" + "\n".join(
+                    f"- {c.get('file')} : {c.get('issue')}" for c in fautifs)
+                previous_batches, previous_task_batches, previous_issues = batches, task_batches_records, fautifs
                 
             except LotEnEchec as e:
                 # B8 : le lot a deja eu son nouvel essai ; refaire la phase entiere paierait a
@@ -610,7 +681,19 @@ class PhasedBuildExecutor:
             return True
         if a.endswith("/" + b) or b.endswith("/" + a):
             return True
-        return os.path.basename(a) == os.path.basename(b)
+        base_a, base_b = os.path.basename(a), os.path.basename(b)
+        # B9 : Salesforce nomme un composant sans extension (« QuotaService »).
+        return base_a == base_b or base_a.split(".")[0] == base_b
+
+    @staticmethod
+    def _noms_des_operations(batch: Any) -> List[str]:
+        """B9 : un lot de Raj est fait d'operations ; Elena et Salesforce les citent par leur nom."""
+        ops = (batch.get("operations") or []) if isinstance(batch, dict) else []
+        noms = []
+        for op in ops:
+            nom, objet = str(op.get("api_name") or ""), str(op.get("object") or "")
+            noms += [n for n in (nom, f"{objet}.{nom}" if objet and nom else "") if n]
+        return noms
 
     async def _generate_retry_batches(
         self,
@@ -640,7 +723,8 @@ class PhasedBuildExecutor:
         indices_cibles = set()
         for i, batch in enumerate(previous_batches):
             files = batch.get("files", {}) if isinstance(batch, dict) else {}
-            for path in (files or {}):
+            noms = list(files or {}) + self._noms_des_operations(batch)
+            for path in noms:
                 normalized = self._normaliser_chemin_cible(str(path))
                 for cible in cibles_norm:
                     if self._chemin_cible_matche(normalized, cible):
@@ -781,13 +865,24 @@ class PhasedBuildExecutor:
                 from agents.roles.salesforce_admin import generate_build_v2
                 
                 target = tasks[0].get("target_object") or tasks[0].get("name", "unknown")
-                description = "\n".join([(t.get("description") or "") for t in tasks])
+                tache = self._tache_du_lot(tasks)
+                description = str(tache.get("description") or tache.get("name") or "")
+                criteres = tache.get("validation_criteria") or []
+                if criteres:
+                    description += "\n\n### Validation criteria\n" + "\n".join(f"- {c}" for c in criteres)
+                # Lus par les prompts des phases 4 et 5, jamais fournis : Raj voyait « Not provided ».
+                registre = {
+                    "existing_context": context,
+                    "data_model_context": self.context_registry.get_full_data_model(),
+                    "apex_context": self.context_registry.get_class_signatures(),
+                    "components_context": self.context_registry.get_component_signatures(),
+                }
                 
                 result = generate_build_v2(
                     phase=phase,
                     target=target,
                     task_description=description,
-                    context={"existing_context": context},
+                    context={k: v for k, v in registre.items() if v},
                     execution_id=str(self.execution_id),
                     previous_feedback=retry_feedback
                 )
@@ -851,6 +946,24 @@ class PhasedBuildExecutor:
         try:
             from agents.roles.salesforce_qa_tester import structural_validation, review_phase_output
             
+            # B9 : une operation que le deploiement ne sait pas ecrire etait ignoree, phase « reussie ».
+            from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE
+            inconnues = [op for op in aggregated.get("operations") or []
+                         if op.get("type") not in OPERATIONS_PRISES_EN_CHARGE]
+            if inconnues:
+                return {
+                    "verdict": "FAIL",
+                    "validation_type": "structural",
+                    "issues": [{"severity": "critical", "file": op.get("api_name") or op.get("developer_name") or "",
+                                "issue": f"operation {op.get('type')!r} non prise en charge"} for op in inconnues],
+                    "feedback_for_developer":
+                        "Operation types that cannot be deployed as JSON: "
+                        + ", ".join(sorted({str(op.get("type")) for op in inconnues}))
+                        + ". Return each of these components as a metadata XML file instead, in a ```xml block whose "
+                          "first line is // FILE: force-app/main/default/<folder>/<Name>.<type>-meta.xml. JSON "
+                          "operations accepted: " + ", ".join(sorted(OPERATIONS_PRISES_EN_CHARGE)) + ".",
+                }
+
             # First: structural validation
             files = aggregated.get("files", {})
             if files:
@@ -881,9 +994,9 @@ class PhasedBuildExecutor:
             from agents.roles.salesforce_qa_tester import generate_test
             
             # Prepare input for generate_test
-            code_files = aggregated.get("files", {})
-            if not code_files and aggregated.get("operations"):
-                code_files = {"plan.json": json.dumps(aggregated.get("operations"), indent=2)}
+            code_files = dict(aggregated.get("files") or {})
+            if aggregated.get("operations"):  # B9 : avec des fichiers aussi, Elena ne les voyait pas
+                code_files.update({"plan.json": json.dumps(aggregated.get("operations"), indent=2, ensure_ascii=False)})
             
             result = generate_test(
                 input_data={
@@ -932,7 +1045,7 @@ class PhasedBuildExecutor:
             assigned_agent = (task.get("assigned_agent") or "").lower()
             
             # Try to determine phase from task_type
-            phase = TASK_TYPE_TO_PHASE.get(task_type)
+            phase = aiguillage_build.phase_particuliere(task) or TASK_TYPE_TO_PHASE.get(task_type)
             
             if not phase:
                 # Fallback: determine by agent
@@ -1027,6 +1140,17 @@ class PhasedBuildExecutor:
             elif status_str == "failed":
                 target = "FAILED"
             else:
+                return
+            if self._refs_par_phase:  # B9 : les taches reelles de la phase, pas des mots de leur groupe
+                refs = self._refs_par_phase.get(phase) or []
+                if refs:
+                    from sqlalchemy import bindparam
+                    self.db.execute(text("""
+                        UPDATE task_executions SET status = CAST(:target AS taskstatus)
+                        WHERE execution_id = :exec_id AND task_id IN :refs AND status <> 'SKIPPED'
+                    """).bindparams(bindparam("refs", expanding=True)),
+                        {"target": target, "exec_id": self.execution_id, "refs": refs})
+                    self.db.commit()
                 return
             kws = self.PHASE_TASK_KEYWORDS.get(phase, [])
             if not kws:

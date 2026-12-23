@@ -2,7 +2,10 @@
 Jordan Deploy Service - BUILD v2
 Service centralisé de déploiement, utilisé par Jordan (Tech Lead).
 """
+import asyncio
 import logging
+import subprocess
+from contextlib import asynccontextmanager
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
@@ -55,6 +58,8 @@ class JordanDeployService:
         self.git_service = None
         self.sfdx_service = None
         self.sf_admin_service = None
+        self._projet = None
+        self._identifiant_oauth = None  # B2 : (cle, secret) d'une org connectee par OAuth
     
     async def initialize(self):
         """Initialise les services nécessaires."""
@@ -186,9 +191,69 @@ class JordanDeployService:
         
         # Créer SFAdminService
         self.sf_admin_service = await create_sf_admin_service(self.project_id, self.db, execution_id=self.execution_id)
+        await self._preparer_oauth(sf_username)
         
         logger.info(f"[Jordan] Services initialized for project {self.project_id}")
     
+    async def verifier_connexion(self) -> Dict[str, Any]:
+        """B9 : l'org repond-elle ? Demande avant le premier appel paye d'un BUILD."""
+        from app.services.etat_des_lieux_oauth import EtatDesLieuxOAuthRefuse
+
+        if not self.sfdx_service:
+            return {"connected": False, "error": "aucune org Salesforce connectee a ce projet"}
+        try:
+            async with self._acces():
+                return await self.sfdx_service.check_connection()
+        except EtatDesLieuxOAuthRefuse as e:
+            return {"connected": False, "error": str(e)}
+
+    async def _preparer_oauth(self, sf_username: Optional[str]) -> None:
+        """B2 (23/12/2026) : une org connectee par OAuth n'est pas dans le trousseau `sf` du serveur. Avant,
+        Jordan n'avait aucun service de deploiement pour elle. Meme regle que l'etat des lieux : un
+        utilisateur authentifie dans `sf` passe d'abord ; sinon l'application connectee du projet."""
+        from app.models.project import Project
+        from app.services import version_salesforce
+
+        projet = self.db.query(Project).filter(Project.id == self.project_id).first()
+        nature, identifiant = await asyncio.to_thread(version_salesforce.nature_de_l_identifiant, projet)
+        if nature != "connected_app":
+            return
+        if sf_username and (await self.sfdx_service.check_connection()).get("connected"):
+            return
+        from app.services.sf_admin_service import SFAdminService
+        from app.services.sfdx_service import SFDXService
+        self._projet, self._identifiant_oauth = projet, identifiant
+        cible = f"org-oauth-projet-{self.project_id}"  # remplacee par l'alias temporaire, voir `_acces`
+        self.sfdx_service = SFDXService(target_org=cible, project_id=self.project_id, execution_id=self.execution_id)
+        self.sf_admin_service = SFAdminService(target_org=cible, execution_id=self.execution_id)
+        logger.info(f"[Jordan] Projet {self.project_id} : org connectee par OAuth, session temporaire par phase")
+
+    @asynccontextmanager
+    async def _acces(self):
+        """Acces `sf` a l'org, le temps d'un deploiement. Org classique : rien a faire. Org OAuth : une
+        session neuve dans un `HOME` temporaire, fermee dans tous les cas (`session_sf_oauth`). Une session
+        par phase et non une pour tout le BUILD : le jeton expirerait pendant les heures de generation."""
+        if self._identifiant_oauth is None:
+            yield
+            return
+        from app.services.etat_des_lieux_oauth import session_sf_oauth
+
+        async def lancer(args, timeout=60, env=None):
+            return await asyncio.to_thread(subprocess.run, list(args), capture_output=True, text=True,
+                                           timeout=timeout, env=env)
+
+        services = (self.sfdx_service, self.sf_admin_service)
+        avant = [(s.target_org, s.env) for s in services]
+        async with session_sf_oauth(self._projet, f"build-{self.execution_id}", self._identifiant_oauth,
+                                    lancer) as (alias, env):
+            for s in services:
+                s.target_org, s.env = alias, env
+            try:
+                yield
+            finally:
+                for s, (cible, ancien) in zip(services, avant):
+                    s.target_org, s.env = cible, ancien
+
     async def close(self):
         """Ferme les connexions."""
         # sf_admin_service n'a plus de connexion persistante (utilise SFDX CLI)
@@ -249,6 +314,20 @@ class JordanDeployService:
                     return result
                 result["merge_sha"] = merge_result.get("sha")
             
+            async with self._acces():
+                return await self._deployer_phase(phase, config, aggregated_output, branch_name, result)
+
+        except Exception as e:
+            logger.exception(f"[Jordan] Phase {phase} deployment failed")
+            result["error"] = str(e)
+            if result.get("merge_sha"):  # acces a l'org refuse apres la fusion : rien n'est deploye
+                await self.revert_merge(result["merge_sha"])
+            return result
+
+    async def _deployer_phase(self, phase: int, config: PhaseDeployConfig, aggregated_output: Dict[str, Any],
+                              branch_name: str, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Etapes 2 a 4 de `deploy_phase`, l'org etant accessible."""
+        try:
             # Step 2: Deploy based on method
             if config.deploy_method == DeployMethod.TOOLING_API:
                 deploy_result = await self.deploy_admin_config(aggregated_output)
@@ -263,6 +342,7 @@ class JordanDeployService:
             
             if not deploy_result.get("success"):
                 result["error"] = f"Deploy failed: {deploy_result.get('error')}"
+                result["composants_en_echec"] = deploy_result.get("composants_en_echec") or []
                 # Rollback merge if we merged
                 if result.get("merge_sha"):
                     await self.revert_merge(result["merge_sha"])
@@ -456,8 +536,9 @@ class JordanDeployService:
             logger.error(f"[Jordan] ECHEC : " + str("SF Admin service not initialized"))
             return {"success": False, "error": "SF Admin service not initialized"}
         
-        operations = aggregated_output.get("operations", [])
-        if not operations:
+        operations = aggregated_output.get("operations") or []
+        files = aggregated_output.get("files") or {}
+        if not operations and not files:
             # FIX-SILENCE-001 (08/08) : ce chemin sortait SANS RIEN JOURNALISER.
             # Resultat le 08/08 : la phase 1 restait en "deploying" sans qu'aucun
             # message n'apparaisse, et il a fallu une demi-heure pour comprendre
@@ -472,9 +553,10 @@ class JordanDeployService:
             logger.error(f"[Jordan] ECHEC : " + str("No operations to deploy"))
             return {"success": False, "error": "No operations to deploy"}
         
-        logger.info(f"[Jordan] Deploying {len(operations)} operations via SFDX CLI")
+        logger.info(f"[Jordan] Deploying {len(operations)} operations, {len(files)} files via SFDX CLI")
         
-        plan = {"operations": operations}
+        # B9 : un seul deploiement par phase, tout ou rien. Les flows XML de la phase 4 n'y etaient pas.
+        plan = {"operations": operations, "files": files}
         
         # execute_plan est synchrone, on l'appelle dans un thread
         import asyncio
@@ -504,48 +586,24 @@ class JordanDeployService:
             "components_deployed": result.components_deployed,
             "components_failed": result.components_failed,
             "errors": result.errors,
+            "error": "; ".join(str(e) for e in result.errors[:10]) or None,
+            "composants_en_echec": result.component_failures,
+            "operations_ignorees": list(self.sf_admin_service.operations_ignorees),
             "deployed_components": [c["name"] for c in result.created_components],
             "deploy_id": result.deploy_id
         }
     
     async def deploy_source_code(self, aggregated_output: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Phase 2/3/5: Déploie via SFDX source deploy.
+        Phase 2/3/5: meme deploiement que les phases 1 et 4 (B9, 23/12/2026).
+
+        Avant : fichiers ecrits dans un dossier sans `sfdx-project.json` ; Salesforce repondait « does not
+        contain a valid Salesforce DX project » a chaque fois (execute). Les operations JSON de la phase 5
+        etaient abandonnees, et ni la garde anti-production ni la validation a blanc ne s'appliquaient.
         """
-        if not self.sfdx_service:
-            logger.error(f"[Jordan] ECHEC : " + str("SFDX service not initialized"))
-            return {"success": False, "error": "SFDX service not initialized"}
-        
-        files = aggregated_output.get("files", {})
-        if not files:
-            # Check if there are XML files in operations
-            files = aggregated_output.get("xml_files", {})
-        
-        if not files:
-            logger.error(f"[Jordan] ECHEC : " + str("No files to deploy"))
-            return {"success": False, "error": "No files to deploy"}
-        
-        logger.info(f"[Jordan] Deploying {len(files)} files via SFDX")
-        
-        # Write files to temp directory
-        import tempfile
-        import os
-        
-        with tempfile.TemporaryDirectory() as tmpdir:
-            for path, content in files.items():
-                full_path = os.path.join(tmpdir, path)
-                os.makedirs(os.path.dirname(full_path), exist_ok=True)
-                with open(full_path, 'w') as f:
-                    f.write(content)
-            
-            # Deploy using SFDX
-            result = await self.sfdx_service.deploy_source(tmpdir)
-        
-        if result.get("success"):
-            result["deployed_components"] = list(files.keys())
-        
-        return result
-    
+        files = aggregated_output.get("files") or aggregated_output.get("xml_files") or {}
+        return await self.deploy_admin_config({**aggregated_output, "files": files})
+
     async def execute_data_migration(self, aggregated_output: Dict[str, Any]) -> Dict[str, Any]:
         """
         Phase 6: Exécute les scripts de migration de données.
@@ -574,6 +632,7 @@ class JordanDeployService:
                 results["details"].append({
                     "script": script_name,
                     "success": exec_result.get("success", False),
+                    "error": exec_result.get("error"),
                     "output": exec_result.get("output", "")
                 })
                 
@@ -581,6 +640,7 @@ class JordanDeployService:
                     results["scripts_executed"] += 1
                 else:
                     results["success"] = False
+                    results["error"] = f"{script_name} : {exec_result.get('error') or 'echec sans detail'}"
         
         # Commit data files (SDL, CSV, SOQL) to Git
         if files:

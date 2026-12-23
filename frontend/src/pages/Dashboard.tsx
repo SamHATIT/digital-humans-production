@@ -5,6 +5,7 @@ import { api, projects } from '../services/api';
 import { useLang } from '../contexts/LangContext';
 import StudioPlaceholderCover from '../components/layout/StudioPlaceholderCover';
 import WelcomeBanner from '../components/onboarding/WelcomeBanner';
+import { LIBELLES_BUILD } from '../lib/statutProjet';
 
 interface ProjectRow {
   id: number;
@@ -343,7 +344,7 @@ export default function Dashboard() {
                   key={project.id}
                   type="button"
                   onClick={() => {
-                    const sdsStatuses = ['sds_generated', 'sds_in_review', 'sds_approved', 'build_ready'];
+                    const sdsStatuses = ['sds_generated', 'sds_in_review', 'sds_approved', 'build_ready', ...Object.keys(LIBELLES_BUILD)];
                     if (sdsStatuses.includes(project.status)) {
                       navigate(`/project/${project.id}`);
                     } else {

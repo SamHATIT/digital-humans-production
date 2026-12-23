@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
 import { carteConsentement, texteAlertePlafond, texteSecondTemps, type ConsommationOpus } from './logique/consentement';
+import NoticeModele from '../components/NoticeModele';
 import { texteBascule } from './logique/revueCas';
 import { Avatar, Bouton, Carte, NomAgent } from './ui';
 
@@ -89,6 +90,7 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
               {t('If you switch to Sonnet', 'Si vous passez sur Sonnet')} : {texteBascule(c.agentsBascule, c.agentsBasculeIndisponible, lang === 'fr' ? 'fr' : 'en')}
             </p>
           )}
+          <NoticeModele modele={c.modele} />
           {erreur && <p className="m-0 text-error text-[13px]" role="alert">{erreur}</p>}
           <div className="flex gap-2 flex-wrap">
             <Bouton variante="plein" disabled={envoi || !!c.indisponible} onClick={() => void decider('supplement_accepte')}>
