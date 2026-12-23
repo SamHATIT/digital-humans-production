@@ -164,6 +164,12 @@ def test_controle_un_appel_qui_tient_le_gil_bloque_la_boucle_meme_en_to_thread()
 def test_le_demarrage_ne_compte_pas_chroma_dans_le_processus(monkeypatch, pas_de_sonde_spark):
     faux = _ChromaQuiTientLeGil()
     monkeypatch.setattr(rag_service, "get_client", lambda: faux)
+    # S10 (23/12/2026) : la limite fixe de 0,3 s cedait sur une machine chargee (0,38 s mesure).
+    # Un comptage dans le processus tiendrait le GIL 4 repetitions ; la limite vaut la duree de 2,
+    # mesuree ici, sur cette machine et sous sa charge.
+    t0 = time.monotonic()
+    _ChromaQuiTientLeGil(repetitions=2).count()
+    limite = time.monotonic() - t0
     if sonde_rag is not None:
         _installer_sonde(monkeypatch, commande=_enfant(RESULTAT_OK, duree=0.3))
     with TestClient(app) as http:
@@ -175,7 +181,7 @@ def test_le_demarrage_ne_compte_pas_chroma_dans_le_processus(monkeypatch, pas_de
         appels = faux.appels
     assert r.status_code == 200
     assert appels == 0, "le comptage Chroma a tourne dans le processus de l'API"
-    assert latence < 0.3, f"GET / a attendu {latence:.2f} s pendant la sonde de demarrage"
+    assert latence < limite, f"GET / a attendu {latence:.2f} s pendant la sonde de demarrage (limite {limite:.2f} s)"
 
 
 # ---------------------------------------------------------------------------

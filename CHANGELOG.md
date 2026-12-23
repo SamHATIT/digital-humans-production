@@ -5,6 +5,17 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Tests stables (S10)
+
+Branche `correctifs/tests-stables-20261223`. Accord de Sam du 23/12/2026 (16 h 48). Tests seulement.
+
+- `test_vauclerc_b` [57] et [95] : échecs réguliers, pas instables. L'empreinte attendue datait d'avant deux
+  changements voulus de l'entrée d'Elena (7f7a19c, ad54ed1) ; recalculée commit par commit, puis recalée.
+- `test_wbs_passes` (tâche Jordan) : injection selon le rang d'appel, défini seulement en série → concurrence 1.
+- `test_vauclerc_e` (appel synchrone en pause) : marge de 0,3 s, 9 échecs sur 12 → 3 s pour une pause de 4 s.
+- `test_vauclerc_c` (lots en attente) : l'arrêt est daté quand l'agent le pose, et l'ordre des fils est imposé.
+- `test_vague2_b_ops01` : limite fixe de 0,3 s (0,38 s mesuré) → limite mesurée sur la machine.
+
 ## 2026-12-23 — Relancer un SDS terminé à partir du WBS
 
 Branche `feature/relance-wbs-sds-termine-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (15 h 51).
