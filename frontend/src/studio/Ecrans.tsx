@@ -5,7 +5,8 @@
  * un constat chiffré tiré du livrable, pas une parole prêtée à l'agent.
  * Types sans écran dédié : vue lisible existante (`ReadableValue`), dite comme repli.
  */
-import { useMemo } from 'react';
+import { TEXTES_WORD, cheminWord, nomWord } from '../lib/versionWord';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { executions, files } from '../services/api';
@@ -277,8 +278,19 @@ function EcranEcarts({ id }: { id: number }) {
 // ---------------------------------------------------------------- SDS
 
 function EcranSds() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const ctx = useStudioCtx();
+  const [word, setWord] = useState<'repos' | 'envoi' | 'echec'>('repos');
+  const l = lang === 'fr' ? 'fr' : 'en';
+  const telechargerWord = async () => {
+    setWord('envoi');
+    try {
+      await files.downloadAuthenticated(cheminWord(ctx.executionId), nomWord(ctx.executionId));
+      setWord('repos');
+    } catch {
+      setWord('echec');
+    }
+  };
   return (
     <>
       <Phrase>{t('The SDS is assembled from all deliverables.', 'Le SDS est assemblé à partir de tous les livrables.')}</Phrase>
@@ -290,7 +302,10 @@ function EcranSds() {
           <Bouton onClick={() => void files.downloadAuthenticated(`/api/pm-orchestrator/execute/${ctx.executionId}/sds-html`, `SDS_execution_${ctx.executionId}.html`)}>
             {t('Download', 'Télécharger')}
           </Bouton>
+          <Bouton disabled={word === 'envoi'} onClick={() => void telechargerWord()}>{TEXTES_WORD.bouton[l]}</Bouton>
         </div>
+        <p className="m-0 text-[12px] text-bone-3">{TEXTES_WORD.note[l]}</p>
+        {word === 'echec' && <p className="m-0 text-error text-[13px]" role="alert">{TEXTES_WORD.echec[l]}</p>}
       </Carte>
     </>
   );

@@ -5,6 +5,7 @@
  *
  * Préserve TOUS les contrats API existants (project, sds-versions, change-requests, chat).
  */
+import { TEXTES_WORD, cheminWord, nomWord } from '../lib/versionWord';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Send, Loader2, Settings, ExternalLink } from 'lucide-react';
@@ -324,32 +325,10 @@ export default function ProjectDetailPage() {
   // client est prevenu avant le telechargement, en toute transparence.
   const exportEditableSDS = () => {
     if (!latestExecutionId) return;
-    const ok = window.confirm(
-      t(
-        'Editable version (Word), generated automatically from the online version.\n\n' +
-          'The conversion does not faithfully reproduce the layout: tables, cover page, ' +
-          'table of contents and numbering may contain formatting errors that you should check.\n\n' +
-          'The reference document is the PDF.',
-        'Version éditable (Word), générée automatiquement à partir de la version en ligne.\n\n' +
-          'La conversion ne reproduit pas fidèlement la mise en page : tableaux, page de garde, ' +
-          'sommaire et numérotation peuvent contenir des erreurs de mise en forme à vérifier.\n\n' +
-          'Le document de référence est le PDF.',
-      ),
-    );
-    if (!ok) return;
+    if (!window.confirm(t(TEXTES_WORD.avertissement.en, TEXTES_WORD.avertissement.fr))) return;
     void files
-      .downloadAuthenticated(
-        `/api/pm-orchestrator/execute/${latestExecutionId}/sds-editable`,
-        `SDS_${latestExecutionId}_editable.docx`,
-      )
-      .catch(() =>
-        window.alert(
-          t(
-            'Editable version unavailable for this SDS.',
-            'Version éditable indisponible pour ce SDS.',
-          ),
-        ),
-      );
+      .downloadAuthenticated(cheminWord(latestExecutionId), nomWord(latestExecutionId))
+      .catch(() => window.alert(t(TEXTES_WORD.echec.en, TEXTES_WORD.echec.fr)));
   };
 
   const previewSDSHtml = () => {
