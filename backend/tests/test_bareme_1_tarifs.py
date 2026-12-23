@@ -44,6 +44,9 @@ TARIFS_PUBLICS_USD_MTOK = {
                         "ecriture_5m": Decimal("5"),
                         "ecriture_1h": Decimal("8")},
 }
+# 23/12/2026 : Opus 5.6 et Sonnet 5.6 au même prix par jeton que les 5.5 (guide de migration d'Anthropic).
+TARIFS_PUBLICS_USD_MTOK["claude-sonnet-5-6"] = TARIFS_PUBLICS_USD_MTOK["claude-sonnet-5-5"]
+TARIFS_PUBLICS_USD_MTOK["claude-opus-5-6"] = TARIFS_PUBLICS_USD_MTOK["claude-opus-5-5"]
 
 #: Exception déclarée : modèles locaux du Spark (pas de coût Anthropic), barème du §0.
 LOCAUX_SPARK = {"nemotron-bolt", "inkling2-mini", "muse-glimmer"}
@@ -153,6 +156,7 @@ def test_garde_le_debit_du_cache_suit_la_regle(db_session, etat_avant):
     `_credits_for_tokens`, coûtent tarif public / 0,002 $."""
     from app.services.credit_service import _credits_for_tokens
     _appliquer(db_session, "032")
+    _appliquer(db_session, "039")   # 23/12/2026 : Opus et Sonnet 5.6, copiés des 5.5
     M = 1_000_000
     for modele, t in TARIFS_PUBLICS_USD_MTOK.items():
         p = db_session.get(ModelPricing, modele)

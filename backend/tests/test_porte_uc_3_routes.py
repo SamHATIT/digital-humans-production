@@ -188,7 +188,8 @@ def test_second_temps_refuse_sonnet_annonce_en_nommant_les_agents(client, db_ses
     assert r.status_code == 202, r.text
     db_session.expire_all()
     marques = [m["detail"] for m in db_session.get(Execution, e.id).degraded or []]
-    assert any("Emma, Marcus et le juge de qualité passent sur claude-sonnet-5-5" in m for m in marques), marques
+    from tests.test_vague2_c_gl22_consentement_opus import SONNET
+    assert any(f"Emma, Marcus et le juge de qualité passent sur {SONNET}" in m for m in marques), marques
     ligne = db_session.query(cos.ConsentementOpus).filter_by(execution_id=e.id).one()
     for agent in ("research_analyst", "architect", cos.AGENT_JUGE):
         ok, code, _ = cos.verifier_pour_appel(db_session, e.user_id, e.id, ligne.model_name, 10, agent_type=agent)

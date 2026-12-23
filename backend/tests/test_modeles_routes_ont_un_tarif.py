@@ -40,6 +40,7 @@ def test_chaque_modele_anthropic_route_a_un_tarif_seme_par_migration():
     assert not manquants, f"modeles routes sans tarif model_pricing : {sorted(manquants)}"
 
 
-def test_les_modeles_5_5_sont_routes():
+def test_les_modeles_5_6_sont_routes():
+    """23/12/2026 : bascule 5.5 -> 5.6 (decision de Sam), tarifs semes par la migration 039."""
     routes = _modeles_anthropic_routes()
-    assert "claude-opus-5-5" in routes and "claude-sonnet-5-5" in routes
+    assert "claude-opus-5-6" in routes and "claude-sonnet-5-6" in routes

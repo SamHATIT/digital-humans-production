@@ -129,6 +129,8 @@ JETONS_PREMIER_TEMPS = {
 #: Avant (15/12) : exécutions 198 et 196 (≈ 98,9 par UC), +105 % à +150 % sur Emma et +58 % à +69 %
 #: sur Marcus par rapport à la 200 et à la 201 (rapport de la porte des cas d'usage, 20/12).
 #: À recaler sur chaque nouvelle exécution servie par Opus (la 202, passée sur Sonnet, ne compte pas).
+#: 23/12/2026 : mesurées sur Opus 5.5 ; le routage sert Opus 5.6 (même prix par jeton) — à recaler
+#: après la première exécution en 5.6 (décision de Sam), la rallonge couvrant un écart d'ici là.
 EXECUTIONS_MESUREES_SECOND_TEMPS = (200, 201)
 JETONS_PAR_UC = {
     "emma": (Jetons(entree=152_410, sortie=78_474, appels=2), 65),       # 201, lignes 895, 901
