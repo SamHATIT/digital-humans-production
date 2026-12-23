@@ -28,7 +28,7 @@ def faux_stripe(monkeypatch):
     def annuler(ref):
         s.appels.append(("cancel", ref))
         s.subs[ref].status = "canceled"
-    monkeypatch.setattr(stripe, "api_key", "sk_test_l8")
+    monkeypatch.setattr(stripe, "api_key", "cle-factice")
     monkeypatch.setattr(stripe.Subscription, "list", lister)
     monkeypatch.setattr(stripe.Subscription, "modify", modifier)
     monkeypatch.setattr(stripe.Subscription, "cancel", annuler)
