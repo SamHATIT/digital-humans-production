@@ -192,7 +192,29 @@
 <td>{% if f.uc_refs %}{{ f.uc_refs | join(', ') }}{% else %}<span class='muted'>—</span>{% endif %}</td>
 </tr>
 {% endfor %}</tbody></table>
-<h3 class='sec-h3'>{{ _("Apex Triggers (") }}{{ automation_design.apex_triggers | length }})</h3>
+{#- S15 (23/12/2026) : la logique des flows est dans la conception (`elements`), mais le SDS n'en montrait que
+    le nom et le déclencheur ; le juge de la 204 en a conclu que le BUILD devrait l'inventer. -#}
+{% for f in automation_design.flows %}
+<h4 class='sec-h4'>{{ f.api_name | etext }}{% if f.label %} — {{ f.label | etext }}{% endif %}</h4>
+{% if f.elements %}<table class='tbl'>
+<thead><tr>
+<th><strong>#</strong></th>
+<th><strong>{{ _("Step") }}</strong></th>
+<th><strong>{{ _("Type") }}</strong></th>
+<th><strong>{{ _("What it does") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for e in f.elements %}<tr>
+<td>{{ loop.index }}</td>
+{% if e is mapping %}<td><strong>{{ (e.name or e.label or e.api_name or '—') | etext }}</strong></td>
+<td>{{ (e.type or '—') | etext }}</td>
+<td>{% for k, v in e.items() %}{% if k not in ['type', 'name', 'label', 'api_name'] and v not in [none, '', [], {}] %}<div><span class='key'>{{ _k(k) }}</span> : {% if v is mapping %}{% for kk, vv in v.items() %}{{ _k(kk) }} = {{ vv | string | etext }}{% if not loop.last %} ; {% endif %}{% endfor %}{% elif v is sequence and v is not string %}{% for x in v %}{% if x is mapping %}{{ x.values() | map('string') | join(' → ') | etext }}{% else %}{{ x | string | etext }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}{% else %}{{ v | string | etext }}{% endif %}</div>{% endif %}{% endfor %}</td>
+{% else %}<td colspan='3'>{{ e | string | etext }}</td>
+{% endif %}</tr>
+{% endfor %}</tbody></table>
+{% else %}<p class='note'>{{ _("The design does not detail the steps of this flow.") }}</p>
+{% endif %}{% if f.error_handling %}<p><strong>{{ _("Error handling:") }}</strong> {{ f.error_handling | string | etext }}</p>
+{% endif %}{% endfor %}<h3 class='sec-h3'>{{ _("Apex Triggers (") }}{{ automation_design.apex_triggers | length }})</h3>
 <table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Trigger") }}</strong></th>

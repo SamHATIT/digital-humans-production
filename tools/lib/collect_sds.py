@@ -85,6 +85,16 @@ def normalize_monitoring(raw: Any) -> dict[str, Any]:
 
 
 # ─── Connexion DB ──────────────────────────────────────────────────────────
+def _module_pur(nom: str):
+    """Module pur du backend (bibliothèque standard seulement), chargé par son fichier."""
+    import importlib.util
+    chemin = Path(__file__).resolve().parents[2] / "backend" / "app" / "services" / f"{nom}.py"
+    spec = importlib.util.spec_from_file_location(f"dh_{nom}", chemin)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _regle_version_en_vigueur():
     """F1.3 (05/12/2026) : la règle « version en vigueur » est celle du backend
     (`backend/app/services/version_en_vigueur.py`), une seule pour tous les consommateurs.
@@ -1090,6 +1100,9 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     qa = collect_test_strategy(execution_id)
     devops = collect_devops(execution_id)
     wbs = collect_wbs(execution_id)  # F1.3 : section 13
+    # S2 : incohérences entre conception, reprise et WBS en vigueur, constatées au rendu.
+    incoherences = _module_pur("controle_coherence").controler(
+        sd, data_mig, wbs, "fr" if (meta["project"].get("language") or "fr") == "fr" else "en")
     etat_experts = etat_sections_experts(
         execution_id, {"data": data_mig, "trainer": training, "qa": qa, "devops": devops})
     
@@ -1117,6 +1130,7 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
         "execution": meta["execution"],
         "project": meta["project"],
         "coverage": cov,
+        "incoherences": incoherences,  # sec-8.3 (S2)
         # Solution Design : sous-clés exposées au top-level pour le partial
         "data_model": sd["data_model"],
         "security_model": sd["security_model"],

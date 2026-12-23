@@ -5,7 +5,9 @@
 <p><strong>{{ coverage.score }}%</strong></p>
 <p><strong>{{ _v(coverage.verdict) }}</strong></p>
 <p>{{ _("Emma's programmatic validator scored Marcus's solution design at") }} {{ coverage.score }}{{ _("%. Verdict thresholds: approved from 95%, minor revision from 80%. Method:") }} {{ coverage.scoring_method }}.</p>
-<h2 id='sub-8-1' class='sec-h2'><span>{{ _("8.1 Score by Category") }}</span></h2>
+<p class='note'>{{ _("This score measures whether each element named by the use cases exists in the design. It does not measure whether every requested behaviour is implemented.") }}</p>
+{% set hors = qa.behaviours_not_in_design or [] %}{% if hors %}<p><strong>{{ hors | length }}</strong> {{ _("requested behaviours are not implemented by the design: see section 11.7.") }}</p>
+{% endif %}<h2 id='sub-8-1' class='sec-h2'><span>{{ _("8.1 Score by Category") }}</span></h2>
 <table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Category") }}</strong></th>
@@ -56,4 +58,22 @@
 <td>{{ _v(cg.category) }}</td>
 </tr>
 {% endfor %}</tbody></table>
-</section>
+{# S2 (23/12/2026) : constatées par script (controle_coherence.py) entre la conception, la reprise et le WBS. #}
+<h2 id='sub-8-3' class='sec-h2'><span>{{ _("8.3 Inconsistencies to resolve before the build") }}</span> <em class='brass'>({{ incoherences | length }})</em></h2>
+{% if incoherences %}<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Element") }}</strong></th>
+<th><strong>{{ _("Finding") }}</strong></th>
+<th><strong>{{ _("Correction") }}</strong></th>
+<th><strong>{{ _("Severity") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for x in incoherences %}<tr>
+<td><code>{{ x.element | etext }}</code></td>
+<td>{{ x.description | etext }}</td>
+<td>{{ x.correction | etext }}</td>
+<td>{{ _v(x.gravite) }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% else %}<p>{{ _("None found by the automatic checks (number formats, duplicate rules, migration fields).") }}</p>
+{% endif %}</section>

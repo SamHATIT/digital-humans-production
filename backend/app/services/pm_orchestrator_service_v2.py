@@ -586,6 +586,20 @@ AGENTS_PATH = settings.BACKEND_ROOT / "agents" / "roles"
 # H12: Coverage gate thresholds
 COVERAGE_AUTO_APPROVE = 95   # >= this: auto-proceed, no pause
 COVERAGE_MIN_PROCEED = 70    # >= this: pause for HITL validation; below: fail
+
+#: S3 — au-delà, la conception technique part en deux appels. Mesures (sortie technique) : 67 cas sur
+#: Opus 84 125 jetons, 65 cas 68 827 ; 82 cas sur Sonnet coupés à 128 000, soit plus de 1 560 par cas.
+UC_CONCEPTION_EN_DEUX = 70
+SECTIONS_INTERFACES = ("integration_points", "ui_components", "uc_traceability", "technical_considerations", "risks")
+
+
+def _nombre_cas_usage(entree: Dict[str, Any]) -> int:
+    """Cas d'usage soumis à Marcus : somme du condensé d'Emma, sinon liste brute."""
+    par_br = (entree.get("uc_digest") or {}).get("by_requirement") or {}
+    compte = sum(int(b.get("uc_count") or 0) for b in par_br.values() if isinstance(b, dict))
+    return compte or len(entree.get("use_cases") or [])
+
+
 MAX_ARCHITECTURE_REVISIONS = 2  # Max times user can request revision
 
 # REVISION-001 -- Mapping des categories de gaps Emma vers les sections Marcus.
@@ -1654,20 +1668,8 @@ class PMOrchestratorServiceV2:
                 self._update_progress(execution, "architect", "running", 60, "Designing automation, integrations & UI...")
                 logger.info("[Phase 3.2b] Marcus designing TECHNICAL architecture (automation + UI)...")
                 
-                tech_result = await self._run_design_until_parsed(
-                    "3.2b",
-                    input_data={
-                        **design_input_base,
-                        "design_focus": "technical",
-                        "data_model_context": {
-                            "data_model": core_content.get("data_model", {}),
-                            "security_model": core_content.get("security_model", {}),
-                            "queues": core_content.get("queues", []),
-                        }
-                    },
-                    execution_id=execution_id,
-                    project_id=project_id
-                )
+                tech_result = await self._concevoir_technique(
+                    design_input_base, core_content, execution_id, project_id)
                 
                 if tech_result.get("success"):
                     tech_content = tech_result["output"].get("content", {})
@@ -2638,6 +2640,52 @@ class PMOrchestratorServiceV2:
         
         return summary
 
+    async def _concevoir_technique(self, base: dict, coeur: dict, execution_id: int, project_id: int) -> dict:
+        """S3 (23/12/2026) : conception technique de Marcus, en un appel ou en deux.
+
+        L'exécution 202 (82 cas d'usage) a été perdue : sortie coupée à 128 000 jetons. Au-delà de
+        `UC_CONCEPTION_EN_DEUX` cas d'usage, les automatisations partent d'abord, puis interfaces,
+        intégrations et traçabilité, qui les reçoivent en contexte. En dessous, un seul appel comme
+        avant ; s'il est malgré tout coupé, il est refait en deux au lieu d'arrêter l'exécution.
+        """
+        contexte = {"data_model": coeur.get("data_model", {}), "security_model": coeur.get("security_model", {}),
+                    "queues": coeur.get("queues", [])}
+
+        async def appel(phase: str, focus: str, ctx: dict) -> dict:
+            return await self._run_design_until_parsed(
+                phase, input_data={**base, "design_focus": focus, "data_model_context": ctx},
+                execution_id=execution_id, project_id=project_id)
+
+        n_uc = _nombre_cas_usage(base)
+        if n_uc <= UC_CONCEPTION_EN_DEUX:
+            self._troncature_rattrapable = True
+            try:
+                return await appel("3.2b", "technical", contexte)
+            except troncature.SortieTronqueeError as exc:
+                logger.warning(f"[Phase 3.2b] conception technique coupée ({n_uc} cas d'usage) : refaite en deux appels. {exc}")
+            finally:
+                self._troncature_rattrapable = False
+        else:
+            logger.info(f"[Phase 3.2b] {n_uc} cas d'usage > {UC_CONCEPTION_EN_DEUX} : conception technique en deux appels")
+
+        contenu: Dict[str, Any] = {}
+        jetons, premier = 0, None
+        for phase, focus, sections in (("3.2b1", "technical_automation", ("automation_design",)),
+                                       ("3.2b2", "technical_interfaces", SECTIONS_INTERFACES)):
+            r = await appel(phase, focus, {**contexte, **contenu})
+            if not r.get("success"):
+                return r
+            recu = r["output"].get("content", {})
+            # Une partie ne rend que ses sections : une clé vide de l'autre moitié ne doit rien écraser.
+            contenu.update({s: recu[s] for s in sections if recu.get(s)})
+            exigee = sections[0] if focus == "technical_automation" else "uc_traceability"
+            if not contenu.get(exigee):
+                return {"success": False, "error": f"Phase {phase} : section {exigee} absente de la réponse"}
+            jetons += r["output"].get("metadata", {}).get("tokens_used", 0)
+            premier = premier or r
+        return {**premier, "output": {**premier["output"], "content": contenu,
+                                      "metadata": {**premier["output"].get("metadata", {}), "tokens_used": jetons}}}
+
     async def _run_design_until_parsed(self, phase: str, input_data: dict,
                                        execution_id: int, project_id: int,
                                        attempts: int = 2) -> dict:
@@ -2783,6 +2831,9 @@ class PMOrchestratorServiceV2:
         ce message (journal de l'exécution, lu par le studio).
         """
         message = troncature.message_client(agent_id, mode, troncatures)
+        if mode == "design" and getattr(self, "_troncature_rattrapable", False):
+            # S3 : l'appel va être refait en deux ; l'alerte « exécution arrêtée » serait fausse.
+            raise troncature.SortieTronqueeError(message, troncatures)
         try:
             from app.services import admin_alert_service
             admin_alert_service.alerter_admin(

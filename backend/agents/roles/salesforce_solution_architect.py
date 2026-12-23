@@ -29,6 +29,7 @@ from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
+from app.services import controle_coherence  # S2
 from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
 from app.services import parallele  # Mission parallélisme SDS (09/12) — lots de conception en parallèle
 from app.services import entree_bornee  # Mission F1 — F1.2
@@ -181,7 +182,7 @@ Set these sections to EMPTY objects/arrays (they will be generated in a second p
 This lets you use your FULL token budget for data model and security detail.
 
 """
-    elif design_focus == "technical":
+    elif design_focus in ("technical", "technical_automation", "technical_interfaces"):
         import json as _json
         # F1.2 : plus de coupe muette à 30 000 caractères ; borne déclarée.
         dm_json = entree_bornee.borner(_json.dumps(data_model_context, indent=2, ensure_ascii=False),
@@ -211,6 +212,18 @@ Set these sections to EMPTY (they are already generated):
 - reporting: {{}}
 
 """
+        # S3 : la partie technique d'un gros projet dépasse la sortie d'un appel ; elle part en deux.
+        if design_focus == "technical_automation":
+            focus_instruction += (
+                "\n## THIS CALL: AUTOMATION ONLY — OVERRIDES THE LIST ABOVE\n"
+                "Generate ONLY automation_design, in full. Leave integration_points, ui_components, uc_traceability, "
+                "technical_considerations and risks EMPTY: a second call produces them.\n\n")
+        elif design_focus == "technical_interfaces":
+            focus_instruction += (
+                "\n## THIS CALL: EVERYTHING EXCEPT AUTOMATION — OVERRIDES THE LIST ABOVE\n"
+                "automation_design is ALREADY designed (see the existing design above): leave it EMPTY and reuse its "
+                "exact component names. Generate ONLY integration_points, ui_components, uc_traceability (EVERY UC), "
+                "technical_considerations and risks.\n\n")
     if focus_instruction:
         revision_context = focus_instruction + revision_context
 
@@ -927,7 +940,10 @@ class SolutionArchitectAgent(BaseAgent):
         conception = input_data.get('architecture') or {}
         gaps_entree = input_data.get('gaps', {})
         gaps = gaps_entree.get('gaps', []) if isinstance(gaps_entree, dict) else list(gaps_entree or [])
-        constraints = input_data.get('constraints', '')
+        # S2 : les incohérences constatées par script partent avec les contraintes, chaque tâche
+        # porte alors une seule définition, corrigée. Aucune incohérence → consigne vide.
+        constraints = (input_data.get('constraints') or '') + controle_coherence.consigne(
+            controle_coherence.controler(conception))
         cumul = {"tokens_used": 0, "input_tokens": 0, "cost_usd": 0.0, "model": "", "provider": ""}
         # Complément reprise (07/12) : plafonds de sortie lus dans la config AVANT tout appel ;
         # absents ou illisibles → ValueError, aucun appel (règle 6).

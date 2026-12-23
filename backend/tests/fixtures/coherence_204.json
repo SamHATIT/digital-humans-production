@@ -1,0 +1,1340 @@
+{
+ "conception": {
+  "data_model": {
+   "standard_objects": [
+    {
+     "api_name": "Account",
+     "custom_fields": [
+      {
+       "api_name": "Categorie__c",
+       "type": "Picklist",
+       "description": "Catégorie du client. Obligatoire par règle de validation pour le Record Type Compte_Professionnel."
+      },
+      {
+       "api_name": "Region__c",
+       "type": "Picklist",
+       "description": "Région administrative, clé de la carte des clients. Obligatoire par règle de validation. Découpage à confirmer par le client."
+      },
+      {
+       "api_name": "Grille_Tarifaire__c",
+       "type": "Picklist",
+       "description": "Grille du client, basée sur le Global Value Set Grille_Tarifaire. Obligatoire par règle de validation, historisée."
+      },
+      {
+       "api_name": "Encours_Autorise__c",
+       "type": "Currency(12,2)",
+       "description": "Plafond d'encours TTC. Valeur par défaut 0 : un compte créé par un commercial ne peut pas avoir de commande validée avant fixation du plafond par le gérant. Vide ou négatif refusé par règle de validation. Historisé."
+      },
+      {
+       "api_name": "Factures_Impayees__c",
+       "type": "Currency(12,2)",
+       "description": "Total TTC des factures non réglées, saisi par le gérant. Valeur par défaut 0."
+      },
+      {
+       "api_name": "Commandes_Engagees__c",
+       "type": "Currency(12,2)",
+       "description": "Total TTC des commandes de catégorie Activated non facturées, recalculé par EncoursService. Valeur par défaut 0. Non modifiable par les utilisateurs."
+      },
+      {
+       "api_name": "Encours_Actuel__c",
+       "type": "Formula(Currency)",
+       "description": "BLANKVALUE(Factures_Impayees__c, 0) + BLANKVALUE(Commandes_Engagees__c, 0)"
+      },
+      {
+       "api_name": "Date_Maj_Encours__c",
+       "type": "DateTime",
+       "description": "Date du dernier recalcul des commandes engagées."
+      },
+      {
+       "api_name": "Id_Externe_Test__c",
+       "type": "Text(50)",
+       "description": "External ID unique, utilisé pour charger les 20 comptes de test par upsert sans doublon."
+      }
+     ]
+    },
+    {
+     "api_name": "Contact",
+     "custom_fields": []
+    },
+    {
+     "api_name": "Product2",
+     "custom_fields": [
+      {
+       "api_name": "Cuvee__c",
+       "type": "Lookup(Cuvee__c)",
+       "description": "Cuvée d'appartenance. Obligatoire par règle de validation. Suppression de la cuvée interdite si des millésimes existent (Restrict)."
+      },
+      {
+       "api_name": "Millesime__c",
+       "type": "Text(4)",
+       "description": "Année sur quatre chiffres, contrôlée par règle de validation. Texte pour éviter le séparateur de milliers. Obligatoire si Allocation_Limitee__c est coché."
+      },
+      {
+       "api_name": "Cle_Cuvee_Millesime__c",
+       "type": "Text(80)",
+       "description": "Champ unique alimenté avant sauvegarde : Id de la cuvée, tiret, puis millésime ou NM si non millésimé."
+      },
+      {
+       "api_name": "Stock_Bouteilles__c",
+       "type": "Number(8,0)",
+       "description": "Stock disponible en bouteilles, source unique. Vide ou négatif refusé par règle de validation. 0 signifie rupture."
+      },
+      {
+       "api_name": "Allocation_Limitee__c",
+       "type": "Checkbox",
+       "description": "Cuvée soumise à un quota par client. Valeur par défaut false."
+      },
+      {
+       "api_name": "Tarif_Complet__c",
+       "type": "Checkbox",
+       "description": "Vrai si un prix actif supérieur à zéro existe dans les grilles A, B et C. Alimenté par automatisation lors du contrôle d'activation."
+      },
+      {
+       "api_name": "Id_Externe_Test__c",
+       "type": "Text(50)",
+       "description": "External ID unique pour charger les millésimes et leur stock de test."
+      }
+     ]
+    },
+    {
+     "api_name": "Pricebook2",
+     "custom_fields": [
+      {
+       "api_name": "Grille_Tarifaire__c",
+       "type": "Picklist",
+       "description": "Grille correspondante, basée sur le Global Value Set Grille_Tarifaire. Vide sur le Standard Price Book."
+      }
+     ]
+    },
+    {
+     "api_name": "PricebookEntry",
+     "custom_fields": []
+    },
+    {
+     "api_name": "Order",
+     "custom_fields": [
+      {
+       "api_name": "Taux_TVA__c",
+       "type": "Percent(3,2)",
+       "description": "Taux de TVA de la commande. Valeur par défaut 20 %, à confirmer pour les ventes hors France métropolitaine."
+      },
+      {
+       "api_name": "Montant_TTC__c",
+       "type": "Formula(Currency)",
+       "description": "TotalAmount * (1 + BLANKVALUE(Taux_TVA__c, 0)). Montant utilisé pour l'encours."
+      },
+      {
+       "api_name": "Grille_Appliquee__c",
+       "type": "Formula(Text)",
+       "description": "TEXT(Pricebook2.Grille_Tarifaire__c). Grille réellement appliquée, indépendante d'un changement ultérieur sur le compte."
+      },
+      {
+       "api_name": "Facturee__c",
+       "type": "Checkbox",
+       "description": "Commande facturée, donc exclue des commandes engagées. Valeur par défaut false."
+      },
+      {
+       "api_name": "Quota_Consomme__c",
+       "type": "Checkbox",
+       "description": "Marqueur technique garantissant une seule consommation et une seule restitution du quota. Valeur par défaut false."
+      }
+     ]
+    },
+    {
+     "api_name": "OrderItem",
+     "custom_fields": [
+      {
+       "api_name": "Depassement_Stock__c",
+       "type": "Checkbox",
+       "description": "Vrai si la quantité dépasse Product2.Stock_Bouteilles__c. N'empêche pas l'enregistrement."
+      },
+      {
+       "api_name": "Cuvee_Nom__c",
+       "type": "Formula(Text)",
+       "description": "Product2.Cuvee__r.Name. Permet le regroupement par cuvée dans les rapports standards."
+      }
+     ]
+    },
+    {
+     "api_name": "MessagingSession",
+     "custom_fields": [
+      {
+       "api_name": "Identite_Verifiee__c",
+       "type": "Checkbox",
+       "description": "Vrai après saisie du bon code. Valeur par défaut false."
+      },
+      {
+       "api_name": "Compte_Verifie__c",
+       "type": "Lookup(Account)",
+       "description": "Compte du contact vérifié ; seul périmètre de données autorisé pour l'agent."
+      },
+      {
+       "api_name": "Contact_Verifie__c",
+       "type": "Lookup(Contact)",
+       "description": "Contact destinataire du code, considéré comme vérifié uniquement si Identite_Verifiee__c est vrai."
+      },
+      {
+       "api_name": "Code_Hash__c",
+       "type": "Text(64)",
+       "description": "Empreinte SHA-256 hexadécimale du code, salée. Aucun droit de lecture accordé ; effacée après vérification."
+      },
+      {
+       "api_name": "Code_Expiration__c",
+       "type": "DateTime",
+       "description": "Date limite de validité du code."
+      },
+      {
+       "api_name": "Tentatives_Code__c",
+       "type": "Number(2,0)",
+       "description": "Nombre de saisies erronées. Valeur par défaut 0."
+      }
+     ]
+    },
+    {
+     "api_name": "MessagingEndUser",
+     "custom_fields": []
+    },
+    {
+     "api_name": "User",
+     "custom_fields": []
+    }
+   ],
+   "custom_objects": [
+    {
+     "api_name": "Cuvee__c",
+     "fields": [
+      {
+       "api_name": "Id_Externe_Test__c",
+       "type": "Text(50)",
+       "description": "External ID unique pour charger les 8 cuvées de test sans doublon."
+      }
+     ]
+    },
+    {
+     "api_name": "Allocation__c",
+     "fields": [
+      {
+       "api_name": "Compte__c",
+       "type": "MasterDetail(Account)",
+       "description": "Client bénéficiaire. Relation enfant : Allocations."
+      },
+      {
+       "api_name": "Produit__c",
+       "type": "Lookup(Product2)",
+       "description": "Cuvée-millésime concernée ; doit avoir Allocation_Limitee__c à vrai."
+      },
+      {
+       "api_name": "Millesime__c",
+       "type": "Formula(Text)",
+       "description": "Produit__r.Millesime__c"
+      },
+      {
+       "api_name": "Quota_Initial__c",
+       "type": "Number(8,0)",
+       "description": "Nombre de bouteilles allouées, strictement positif."
+      },
+      {
+       "api_name": "Quantite_Consommee__c",
+       "type": "Number(8,0)",
+       "description": "Bouteilles des commandes validées. Valeur par défaut 0. Modifiée uniquement par AllocationQuotaService."
+      },
+      {
+       "api_name": "Quota_Restant__c",
+       "type": "Formula(Number)",
+       "description": "Quota_Initial__c - BLANKVALUE(Quantite_Consommee__c, 0)"
+      },
+      {
+       "api_name": "Statut__c",
+       "type": "Picklist",
+       "description": "Valeur par défaut Active. Seule une allocation Active est contrôlée et restituée par l'agent."
+      },
+      {
+       "api_name": "Cle_Allocation__c",
+       "type": "Text(40)",
+       "description": "Champ unique alimenté avant sauvegarde : Id du compte, tiret, Id du produit."
+      }
+     ]
+    },
+    {
+     "api_name": "Creneau__c",
+     "fields": [
+      {
+       "api_name": "Type__c",
+       "type": "Picklist",
+       "description": "Type d'activité, filtre de la page publique."
+      },
+      {
+       "api_name": "Debut__c",
+       "type": "DateTime",
+       "description": "Début du créneau."
+      },
+      {
+       "api_name": "Fin__c",
+       "type": "DateTime",
+       "description": "Fin du créneau, postérieure au début."
+      },
+      {
+       "api_name": "Capacite_Max__c",
+       "type": "Number(4,2)",
+       "description": "Nombre maximal de personnes. Deux décimales sont acceptées par le champ afin que la règle de validation puisse refuser explicitement une valeur non entière. Jamais inférieure à Places_Confirmees__c."
+      },
+      {
+       "api_name": "Places_Confirmees__c",
+       "type": "Rollup Summary(SUM Reservation__c.Nombre_Participants__c)",
+       "description": "Somme filtrée sur Reservation__c.Statut__c = 'Confirmée' ; exclut la liste d'attente et les annulations."
+      },
+      {
+       "api_name": "Places_Restantes__c",
+       "type": "Formula(Number)",
+       "description": "Capacite_Max__c - Places_Confirmees__c"
+      },
+      {
+       "api_name": "Statut__c",
+       "type": "Picklist",
+       "description": "Valeur par défaut Planifié. Un créneau annulé n'est plus proposé au public."
+      }
+     ]
+    },
+    {
+     "api_name": "Reservation__c",
+     "fields": [
+      {
+       "api_name": "Creneau__c",
+       "type": "MasterDetail(Creneau__c)",
+       "description": "Créneau réservé. Relation enfant : Reservations."
+      },
+      {
+       "api_name": "Nom_Visiteur__c",
+       "type": "Text(120)",
+       "description": "Nom du visiteur. Donnée personnelle, durée de conservation à définir avec le client."
+      },
+      {
+       "api_name": "Email_Visiteur__c",
+       "type": "Email",
+       "description": "Adresse de contact du visiteur. Donnée personnelle."
+      },
+      {
+       "api_name": "Nombre_Participants__c",
+       "type": "Number(3,0)",
+       "description": "Nombre de personnes, au moins 1."
+      },
+      {
+       "api_name": "Statut__c",
+       "type": "Picklist",
+       "description": "Attribué à la création selon les places restantes. Aucune valeur par défaut ; une création sans statut calculé est refusée."
+      },
+      {
+       "api_name": "Date_Liste_Attente__c",
+       "type": "DateTime",
+       "description": "Date d'entrée en liste d'attente, ordre de traitement des demandes."
+      }
+     ]
+    }
+   ]
+  },
+  "security_model": {
+   "custom_permissions": [
+    {
+     "type": "CustomPermission",
+     "api_name": "Corriger_Statut_Commande",
+     "label": "Corriger le statut d'une commande",
+     "description": "CustomPermission Corriger_Statut_Commande : autorise uniquement le retour d'une commande de Préparée à Validée ou d'Expédiée à Préparée, pour corriger une erreur de saisie. Ces statuts restent en catégorie Activated : les contrôles de quota et d'encours exécutés à la validation ne sont pas contournés. Exception à AD-08, à confirmer par le client.",
+     "uc_refs": [
+      "UC-011-02"
+     ],
+     "assigned_permission_sets": [
+      "PS_Administration_Domaine"
+     ],
+     "assignment_notes": "Cette permission n'accorde aucun droit objet. La modification de Order provient de PS_Gerant, également attribué à l'administrateur. Le gérant et les commerciaux ne disposent pas de cette permission.",
+     "validation_rule_update": {
+      "object": "Order",
+      "name": "Transition_Statut",
+      "rule_name": "Transition_Statut",
+      "formula": "AND(NOT(ISNEW()), ISCHANGED(Status), NOT(OR(AND(ISPICKVAL(PRIORVALUE(Status), 'Brouillon'), OR(ISPICKVAL(Status, 'Validée'), ISPICKVAL(Status, 'Annulée'))), AND(ISPICKVAL(PRIORVALUE(Status), 'Validée'), OR(ISPICKVAL(Status, 'Préparée'), ISPICKVAL(Status, 'Brouillon'), ISPICKVAL(Status, 'Annulée'))), AND(ISPICKVAL(PRIORVALUE(Status), 'Préparée'), ISPICKVAL(Status, 'Expédiée')), AND($Permission.Corriger_Statut_Commande, OR(AND(ISPICKVAL(PRIORVALUE(Status), 'Préparée'), ISPICKVAL(Status, 'Validée')), AND(ISPICKVAL(PRIORVALUE(Status), 'Expédiée'), ISPICKVAL(Status, 'Préparée')))))))",
+      "error_message": "Ce changement de statut n'est pas autorisé. Respectez l'ordre Brouillon, Validée, Préparée, Expédiée. Pour corriger une erreur de saisie, contactez l'administrateur."
+     }
+    }
+   ]
+  },
+  "automation_design": {
+   "validation_rules": [
+    {
+     "object": "Order",
+     "name": "Compte_Obligatoire",
+     "formula": "ISBLANK(AccountId)",
+     "error_location": "AccountId",
+     "message": "Renseignez le compte client de la commande.",
+     "uc_refs": [
+      "UC-008-01"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Compte_Fige",
+     "formula": "AND(NOT(ISNEW()), ISCHANGED(AccountId))",
+     "error_location": "AccountId",
+     "message": "Le client ne peut pas être changé. Annulez la commande et créez-en une nouvelle.",
+     "uc_refs": [
+      "UC-008-01",
+      "UC-010-02"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Catalogue_Fige",
+     "formula": "AND(NOT(ISNEW()), ISCHANGED(Pricebook2Id))",
+     "error_location": "TOP",
+     "message": "La grille tarifaire de la commande est celle du client et ne peut pas être changée.",
+     "uc_refs": [
+      "UC-003-02",
+      "UC-008-01"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Statut_Initial",
+     "formula": "AND(ISNEW(), NOT(ISPICKVAL(Status, 'Brouillon')))",
+     "error_location": "Status",
+     "message": "Une nouvelle commande doit être au statut Brouillon.",
+     "uc_refs": [
+      "UC-011-01"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Transition_Statut",
+     "formula": "AND(NOT(ISNEW()), ISCHANGED(Status), NOT(OR(AND(ISPICKVAL(PRIORVALUE(Status), 'Brouillon'), OR(ISPICKVAL(Status, 'Validée'), ISPICKVAL(Status, 'Annulée'))), AND(ISPICKVAL(PRIORVALUE(Status), 'Validée'), OR(ISPICKVAL(Status, 'Préparée'), ISPICKVAL(Status, 'Brouillon'), ISPICKVAL(Status, 'Annulée'))), AND(ISPICKVAL(PRIORVALUE(Status), 'Préparée'), ISPICKVAL(Status, 'Expédiée')))))",
+     "error_location": "Status",
+     "message": "Ce changement de statut n'est pas autorisé. Enchaînement : Brouillon, Validée, Préparée, Expédiée.",
+     "uc_refs": [
+      "UC-011-02"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Commande_Annulee_Figee",
+     "formula": "AND(NOT(ISNEW()), ISPICKVAL(PRIORVALUE(Status), 'Annulée'))",
+     "error_location": "TOP",
+     "message": "Une commande annulée ne peut plus être modifiée.",
+     "uc_refs": [
+      "UC-011-02"
+     ]
+    },
+    {
+     "object": "Order",
+     "name": "Facturation_Commande_Active",
+     "formula": "AND(Facturee__c, OR(ISPICKVAL(Status, 'Brouillon'), ISPICKVAL(Status, 'Annulée')))",
+     "error_location": "Facturee__c",
+     "message": "Une commande facturée ne peut être ni en brouillon ni annulée.",
+     "uc_refs": [
+      "UC-010-02"
+     ]
+    }
+   ],
+   "flows": [
+    {
+     "api_name": "OrderItem_Controler_Quota_Et_Alerter",
+     "label": "Ligne de commande - Contrôle du quota et alerte de stock",
+     "type": "Record-Triggered Flow",
+     "trigger": {
+      "object": "OrderItem",
+      "event": "After Save (création et modification)",
+      "condition": "ISNEW() OR ISCHANGED(Quantity)"
+     },
+     "uc_refs": [
+      "UC-009-01",
+      "UC-012-01"
+     ],
+     "elements": [
+      {
+       "type": "Get Records",
+       "name": "Lire_Commande",
+       "object": "Order",
+       "filter": "Id = $Record.OrderId",
+       "purpose": "Lire AccountId, OwnerId et OrderNumber"
+      },
+      {
+       "type": "Get Records",
+       "name": "Lire_Produit",
+       "object": "Product2",
+       "filter": "Id = $Record.Product2Id",
+       "purpose": "Lire Name, Allocation_Limitee__c et Stock_Bouteilles__c"
+      },
+      {
+       "type": "Decision",
+       "name": "Allocation_Limitee",
+       "conditions": [
+        {
+         "label": "Oui",
+         "criteria": "Lire_Produit.Allocation_Limitee__c = true"
+        },
+        {
+         "label": "Non, aller à Depassement_Stock",
+         "criteria": "Default"
+        }
+       ]
+      },
+      {
+       "type": "Get Records",
+       "name": "Lire_Allocation",
+       "object": "Allocation__c",
+       "filter": "Compte__c = Lire_Commande.AccountId AND Produit__c = $Record.Product2Id AND Statut__c = 'Active'",
+       "purpose": "Lire Quota_Restant__c"
+      },
+      {
+       "type": "Decision",
+       "name": "Allocation_Existe",
+       "conditions": [
+        {
+         "label": "Absente",
+         "criteria": "Lire_Allocation est null"
+        },
+        {
+         "label": "Présente",
+         "criteria": "Default"
+        }
+       ]
+      },
+      {
+       "type": "Custom Error",
+       "name": "Erreur_Sans_Allocation",
+       "path": "Absente",
+       "message": "Ce client n'a pas d'allocation active pour cette cuvée."
+      },
+      {
+       "type": "Get Records",
+       "name": "Lire_Lignes_Produit",
+       "object": "OrderItem",
+       "filter": "OrderId = $Record.OrderId AND Product2Id = $Record.Product2Id",
+       "purpose": "Lire toutes les lignes du même millésime, ligne courante comprise"
+      },
+      {
+       "type": "Loop",
+       "name": "Parcourir_Lignes",
+       "collection": "Lire_Lignes_Produit",
+       "purpose": "Cumuler les quantités"
+      },
+      {
+       "type": "Assignment",
+       "name": "Cumuler_Quantite",
+       "field_assignments": [
+        {
+         "field": "varQuantiteTotale (variable Number, défaut 0)",
+         "value": "Add : Parcourir_Lignes.Quantity"
+        }
+       ]
+      },
+      {
+       "type": "Decision",
+       "name": "Quota_Suffisant",
+       "conditions": [
+        {
+         "label": "Dépassé",
+         "criteria": "varQuantiteTotale > Lire_Allocation.Quota_Restant__c"
+        },
+        {
+         "label": "Suffisant",
+         "criteria": "Default"
+        }
+       ]
+      },
+      {
+       "type": "Custom Error",
+       "name": "Erreur_Quota",
+       "path": "Dépassé",
+       "message": "Quota dépassé : {!varQuantiteTotale} bouteilles demandées, {!Lire_Allocation.Quota_Restant__c} restantes."
+      },
+      {
+       "type": "Decision",
+       "name": "Depassement_Stock",
+       "conditions": [
+        {
+         "label": "Oui",
+         "criteria": "$Record.Depassement_Stock__c = true"
+        },
+        {
+         "label": "Non",
+         "criteria": "Default"
+        }
+       ]
+      },
+      {
+       "type": "Get Records",
+       "name": "Lire_Type_Notification",
+       "object": "CustomNotificationType",
+       "filter": "DeveloperName = 'Alerte_Stock'",
+       "purpose": "Obtenir l'Id du type de notification"
+      },
+      {
+       "type": "Action",
+       "name": "Notifier_Commercial",
+       "action": "customNotificationAction",
+       "purpose": "Destinataire Lire_Commande.OwnerId, cible $Record.OrderId. Titre : Stock insuffisant. Corps : cuvée, quantité demandée et stock disponible"
+      }
+     ],
+     "error_handling": "Erreur de lecture du quota : Custom Error, car le contrôle est bloquant. Erreur de notification : fault path terminé sans blocage, Depassement_Stock__c restant visible sur la ligne."
+    },
+    {
+     "api_name": "Agent_Envoyer_Code",
+     "label": "Agent - Envoyer un code de vérification",
+     "type": "Autolaunched Flow",
+     "trigger": {
+      "object": "MessagingSession",
+      "event": "Action de l'agent",
+      "condition": "Entrées : sessionId (variable liée, jamais fournie par le modèle) et email"
+     },
+     "uc_refs": [
+      "UC-013-01",
+      "UC-015-02",
+      "UC-017-01"
+     ],
+     "elements": [
+      {
+       "type": "Action",
+       "name": "Demander_Code",
+       "action": "Apex VerificationIdentiteService",
+       "purpose": "operation = 'ENVOYER' (constante du flow), sessionId, email"
+      },
+      {
+       "type": "Assignment",
+       "name": "Renvoyer_Message",
+       "field_assignments": [
+        {
+         "field": "message (sortie)",
+         "value": "Si cette adresse correspond à un contact enregistré, un code vient de lui être envoyé."
+        }
+       ]
+      }
+     ],
+     "error_handling": "Fault path : même message neutre, afin de ne révéler ni l'existence d'un contact ni une erreur d'envoi."
+    }
+   ]
+  }
+ },
+ "migration": {
+  "field_mapping": [
+   {
+    "target_object": "Account",
+    "mappings": [
+     {
+      "source_field": "cle_compte",
+      "target_field": "Id_Externe_Test__c",
+      "transformation": "TRIM + UPPER, préfixe TEST-ACC-",
+      "required": true,
+      "notes": "Clé d'upsert"
+     },
+     {
+      "source_field": "raison_sociale",
+      "target_field": "Name",
+      "transformation": "TRIM",
+      "required": true,
+      "notes": "Max 255 caractères"
+     },
+     {
+      "source_field": "type_enregistrement",
+      "target_field": "RecordTypeId",
+      "transformation": "Résolution par DeveloperName = Compte_Professionnel",
+      "required": true,
+      "notes": "Aucun Id codé en dur"
+     },
+     {
+      "source_field": "commercial",
+      "target_field": "OwnerId",
+      "transformation": "Résolution par Username",
+      "required": true,
+      "notes": "Au moins deux commerciaux pour tester la visibilité"
+     },
+     {
+      "source_field": "categorie",
+      "target_field": "Categorie__c",
+      "transformation": "MAP vers Caviste, Restaurant, Hôtel",
+      "required": true,
+      "notes": "Obligatoire par Categorie_Obligatoire"
+     },
+     {
+      "source_field": "region",
+      "target_field": "Region__c",
+      "transformation": "MAP vers les valeurs exactes de la picklist",
+      "required": true,
+      "notes": "Inclure plusieurs régions, Outre-mer et Étranger"
+     },
+     {
+      "source_field": "grille",
+      "target_field": "Grille_Tarifaire__c",
+      "transformation": "UPPER : A, B ou C",
+      "required": true,
+      "notes": "Les trois grilles sont représentées"
+     },
+     {
+      "source_field": "encours_autorise_ttc",
+      "target_field": "Encours_Autorise__c",
+      "transformation": "Décimal avec point, 2 décimales",
+      "required": true,
+      "notes": "Positif ou nul"
+     },
+     {
+      "source_field": "impayes_ttc",
+      "target_field": "Factures_Impayees__c",
+      "transformation": "Vide vers 0",
+      "required": false,
+      "notes": "Positif ou nul"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Commandes_Engagees__c",
+      "transformation": "NON CHARGÉ : recalculé par EncoursService",
+      "required": false,
+      "notes": "Lecture seule"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Encours_Actuel__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Factures impayées + commandes engagées"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Date_Maj_Encours__c",
+      "transformation": "NON CHARGÉ : alimenté par EncoursService",
+      "required": false,
+      "notes": "Contrôlé après validation"
+     },
+     {
+      "source_field": "telephone",
+      "target_field": "Phone",
+      "transformation": "Format +33 X XX XX XX XX",
+      "required": false,
+      "notes": "Champ standard"
+     },
+     {
+      "source_field": "rue, code_postal, ville, pays",
+      "target_field": "BillingStreet, BillingPostalCode, BillingCity, BillingCountry",
+      "transformation": "TRIM ; code postal en texte",
+      "required": false,
+      "notes": "Cohérent avec Region__c"
+     }
+    ]
+   },
+   {
+    "target_object": "Contact",
+    "mappings": [
+     {
+      "source_field": "cle_contact",
+      "target_field": "Legacy_Id__c",
+      "transformation": "Préfixe TEST-CON-",
+      "required": true,
+      "notes": "Champ proposé"
+     },
+     {
+      "source_field": "cle_compte",
+      "target_field": "AccountId",
+      "transformation": "Relation par Account.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Compte_Obligatoire"
+     },
+     {
+      "source_field": "prenom, nom",
+      "target_field": "FirstName, LastName",
+      "transformation": "TRIM",
+      "required": true,
+      "notes": "LastName obligatoire"
+     },
+     {
+      "source_field": "email",
+      "target_field": "Email",
+      "transformation": "LOWER + contrôle de format",
+      "required": false,
+      "notes": "Prévoir un e-mail absent et un e-mail partagé pour les tests négatifs de l'agent"
+     },
+     {
+      "source_field": "fonction, telephone",
+      "target_field": "Title, Phone",
+      "transformation": "TRIM",
+      "required": false,
+      "notes": "Champs standards"
+     }
+    ]
+   },
+   {
+    "target_object": "Cuvee__c",
+    "mappings": [
+     {
+      "source_field": "cle_cuvee",
+      "target_field": "Id_Externe_Test__c",
+      "transformation": "Préfixe TEST-CUV-",
+      "required": true,
+      "notes": "Clé d'upsert"
+     },
+     {
+      "source_field": "nom_cuvee",
+      "target_field": "Name",
+      "transformation": "TRIM",
+      "required": true,
+      "notes": "8 noms distincts ; prévoir deux noms proches pour le cas ambigu de l'agent"
+     }
+    ]
+   },
+   {
+    "target_object": "Product2",
+    "mappings": [
+     {
+      "source_field": "cle_produit",
+      "target_field": "Id_Externe_Test__c",
+      "transformation": "TEST-PRD- + cuvée + millésime",
+      "required": true,
+      "notes": "Clé d'upsert"
+     },
+     {
+      "source_field": "libelle",
+      "target_field": "Name",
+      "transformation": "Nom de cuvée + millésime",
+      "required": true,
+      "notes": "Champ standard"
+     },
+     {
+      "source_field": "cle_cuvee",
+      "target_field": "Cuvee__c",
+      "transformation": "Cuvee__r.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Cuvee_Obligatoire"
+     },
+     {
+      "source_field": "millesime",
+      "target_field": "Millesime__c",
+      "transformation": "Texte de 4 chiffres (hypothèse : 2022, 2023, 2024)",
+      "required": true,
+      "notes": "Obligatoire si allocation limitée"
+     },
+     {
+      "source_field": "stock",
+      "target_field": "Stock_Bouteilles__c",
+      "transformation": "Entier positif ou nul",
+      "required": true,
+      "notes": "Inclure des ruptures (0) et un stock faible"
+     },
+     {
+      "source_field": "allocation_limitee",
+      "target_field": "Allocation_Limitee__c",
+      "transformation": "OUI/NON vers true/false",
+      "required": false,
+      "notes": "Valeur par défaut false"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Cle_Cuvee_Millesime__c",
+      "transformation": "NON CHARGÉ : alimenté par Product2_Controler_Cle_Et_Tarifs",
+      "required": false,
+      "notes": "Unique"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Tarif_Complet__c",
+      "transformation": "NON CHARGÉ : évalué par automatisation",
+      "required": false,
+      "notes": "Doit valoir true après activation"
+     },
+     {
+      "source_field": "-",
+      "target_field": "IsActive",
+      "transformation": "Mis à true par le script après les prix",
+      "required": false,
+      "notes": "Jamais dans le CSV"
+     }
+    ]
+   },
+   {
+    "target_object": "Pricebook2",
+    "mappings": [
+     {
+      "source_field": "nom_grille",
+      "target_field": "Name",
+      "transformation": "Grille A, Grille B, Grille C",
+      "required": true,
+      "notes": "Créés ou contrôlés, jamais dupliqués"
+     },
+     {
+      "source_field": "code_grille",
+      "target_field": "Grille_Tarifaire__c",
+      "transformation": "A, B ou C",
+      "required": false,
+      "notes": "Vide sur le Standard Price Book ; un seul catalogue actif par grille"
+     },
+     {
+      "source_field": "actif",
+      "target_field": "IsActive",
+      "transformation": "true",
+      "required": true,
+      "notes": "Champ standard"
+     }
+    ]
+   },
+   {
+    "target_object": "PricebookEntry",
+    "mappings": [
+     {
+      "source_field": "grille",
+      "target_field": "Pricebook2Id",
+      "transformation": "Résolution par Grille_Tarifaire__c ou IsStandard",
+      "required": true,
+      "notes": "Standard en premier"
+     },
+     {
+      "source_field": "cle_produit",
+      "target_field": "Product2Id",
+      "transformation": "Résolution par Product2.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Clé composée avec le catalogue"
+     },
+     {
+      "source_field": "prix_ht",
+      "target_field": "UnitPrice",
+      "transformation": "Décimal, strictement positif",
+      "required": true,
+      "notes": "Prix HT ; une seule devise"
+     },
+     {
+      "source_field": "-",
+      "target_field": "IsActive",
+      "transformation": "true",
+      "required": true,
+      "notes": "Champ standard"
+     }
+    ]
+   },
+   {
+    "target_object": "Allocation__c",
+    "mappings": [
+     {
+      "source_field": "cle_allocation",
+      "target_field": "Legacy_Id__c",
+      "transformation": "Préfixe TEST-ALL-",
+      "required": true,
+      "notes": "Champ proposé"
+     },
+     {
+      "source_field": "cle_compte",
+      "target_field": "Compte__c",
+      "transformation": "Account.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Master-Detail"
+     },
+     {
+      "source_field": "cle_produit",
+      "target_field": "Produit__c",
+      "transformation": "Product2.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Produit en allocation limitée"
+     },
+     {
+      "source_field": "quota",
+      "target_field": "Quota_Initial__c",
+      "transformation": "Entier strictement positif",
+      "required": true,
+      "notes": "Quota_Positif"
+     },
+     {
+      "source_field": "statut",
+      "target_field": "Statut__c",
+      "transformation": "Active ou Clôturée",
+      "required": true,
+      "notes": "Prévoir au moins une allocation Clôturée"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Millesime__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Issu du produit"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Quantite_Consommee__c",
+      "transformation": "NON CHARGÉ : modifié par AllocationQuotaService",
+      "required": false,
+      "notes": "Obtenu en validant des commandes"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Quota_Restant__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Contrôlé après chargement"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Cle_Allocation__c",
+      "transformation": "NON CHARGÉ : alimenté par Allocation_Controler_Et_Cle",
+      "required": false,
+      "notes": "Unicité compte-produit"
+     }
+    ]
+   },
+   {
+    "target_object": "Order",
+    "mappings": [
+     {
+      "source_field": "cle_commande",
+      "target_field": "Legacy_Id__c",
+      "transformation": "Préfixe TEST-CMD-",
+      "required": true,
+      "notes": "Champ proposé"
+     },
+     {
+      "source_field": "cle_compte",
+      "target_field": "AccountId",
+      "transformation": "Account.Id_Externe_Test__c",
+      "required": true,
+      "notes": "Non modifiable ensuite (Compte_Fige)"
+     },
+     {
+      "source_field": "decalage_jours",
+      "target_field": "EffectiveDate",
+      "transformation": "Date de référence + décalage",
+      "required": true,
+      "notes": "Des ventes dans le mois en cours et le mois précédent"
+     },
+     {
+      "source_field": "statut_initial",
+      "target_field": "Status",
+      "transformation": "Toujours Brouillon à la création",
+      "required": true,
+      "notes": "statut_cible est appliqué ensuite par transitions"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Pricebook2Id",
+      "transformation": "NON CHARGÉ : affecté par Order_Affecter_Grille",
+      "required": false,
+      "notes": "Catalogue_Fige"
+     },
+     {
+      "source_field": "taux_tva",
+      "target_field": "Taux_TVA__c",
+      "transformation": "20 par défaut",
+      "required": false,
+      "notes": "Vérifier que la précision du champ accepte 20"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Montant_TTC__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Base du contrôle d'encours"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Grille_Appliquee__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Issue du catalogue"
+     },
+     {
+      "source_field": "facturee",
+      "target_field": "Facturee__c",
+      "transformation": "Mise à jour après validation",
+      "required": false,
+      "notes": "Interdit en Brouillon ou Annulée"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Quota_Consomme__c",
+      "transformation": "NON CHARGÉ : marqueur technique",
+      "required": false,
+      "notes": "Alimenté à la validation"
+     }
+    ]
+   },
+   {
+    "target_object": "OrderItem",
+    "mappings": [
+     {
+      "source_field": "cle_commande",
+      "target_field": "OrderId",
+      "transformation": "Order.Legacy_Id__c",
+      "required": true,
+      "notes": "Commande en Brouillon"
+     },
+     {
+      "source_field": "cle_produit",
+      "target_field": "PricebookEntryId",
+      "transformation": "Entrée du catalogue de la commande",
+      "required": true,
+      "notes": "Product2Id en découle"
+     },
+     {
+      "source_field": "quantite",
+      "target_field": "Quantity",
+      "transformation": "Entier strictement positif",
+      "required": true,
+      "notes": "Quantite_Entiere_Positive"
+     },
+     {
+      "source_field": "-",
+      "target_field": "UnitPrice",
+      "transformation": "PricebookEntry.UnitPrice",
+      "required": true,
+      "notes": "Doit être égal à ListPrice"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Depassement_Stock__c",
+      "transformation": "NON CHARGÉ : flow",
+      "required": false,
+      "notes": "Contrôlé dans le scénario de stock"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Cuvee_Nom__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Regroupement des rapports"
+     }
+    ]
+   },
+   {
+    "target_object": "Creneau__c",
+    "mappings": [
+     {
+      "source_field": "cle_creneau",
+      "target_field": "Legacy_Id__c",
+      "transformation": "Préfixe TEST-CR-",
+      "required": true,
+      "notes": "Champ proposé"
+     },
+     {
+      "source_field": "type",
+      "target_field": "Type__c",
+      "transformation": "Visite, Dégustation, Visite et dégustation",
+      "required": true,
+      "notes": "Couvrir les trois types"
+     },
+     {
+      "source_field": "debut_relatif",
+      "target_field": "Debut__c",
+      "transformation": "Date de référence + décalage, Europe/Paris vers ISO 8601",
+      "required": true,
+      "notes": "Inclure un créneau passé"
+     },
+     {
+      "source_field": "duree_minutes",
+      "target_field": "Fin__c",
+      "transformation": "Debut__c + durée",
+      "required": true,
+      "notes": "Horaires_Coherents"
+     },
+     {
+      "source_field": "capacite",
+      "target_field": "Capacite_Max__c",
+      "transformation": "Entier strictement positif",
+      "required": true,
+      "notes": "Capacite_Entiere_Positive"
+     },
+     {
+      "source_field": "statut",
+      "target_field": "Statut__c",
+      "transformation": "Planifié ou Annulé",
+      "required": true,
+      "notes": "Inclure un créneau annulé"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Places_Confirmees__c",
+      "transformation": "NON CHARGÉ : Rollup Summary",
+      "required": false,
+      "notes": "Réservations confirmées"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Places_Restantes__c",
+      "transformation": "NON CHARGÉ : formule",
+      "required": false,
+      "notes": "Jamais négatif"
+     }
+    ]
+   },
+   {
+    "target_object": "Reservation__c",
+    "mappings": [
+     {
+      "source_field": "cle_reservation",
+      "target_field": "Legacy_Id__c",
+      "transformation": "Préfixe TEST-RES-",
+      "required": true,
+      "notes": "Champ proposé"
+     },
+     {
+      "source_field": "cle_creneau",
+      "target_field": "Creneau__c",
+      "transformation": "Creneau__c.Legacy_Id__c",
+      "required": true,
+      "notes": "Master-Detail"
+     },
+     {
+      "source_field": "nom",
+      "target_field": "Nom_Visiteur__c",
+      "transformation": "Nom fictif",
+      "required": true,
+      "notes": "Aucune donnée personnelle réelle"
+     },
+     {
+      "source_field": "email",
+      "target_field": "Email_Visiteur__c",
+      "transformation": "Adresse fictive en @example.com",
+      "required": true,
+      "notes": "Aucun envoi aux visiteurs prévu"
+     },
+     {
+      "source_field": "participants",
+      "target_field": "Nombre_Participants__c",
+      "transformation": "Entier supérieur ou égal à 1",
+      "required": true,
+      "notes": "Participants_Minimum"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Statut__c",
+      "transformation": "NON CHARGÉ à la création : calculé par ReservationTrigger ; annulation par mise à jour",
+      "required": true,
+      "notes": "Contrôlé contre la matrice"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Date_Liste_Attente__c",
+      "transformation": "NON CHARGÉ : trigger",
+      "required": false,
+      "notes": "Ordre de la liste d'attente"
+     }
+    ]
+   },
+   {
+    "target_object": "MessagingSession",
+    "mappings": [
+     {
+      "source_field": "-",
+      "target_field": "Identite_Verifiee__c",
+      "transformation": "NON CHARGÉ : VerificationIdentiteService",
+      "required": false,
+      "notes": "Valeur par défaut false"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Compte_Verifie__c",
+      "transformation": "NON CHARGÉ : service de vérification",
+      "required": false,
+      "notes": "Périmètre de l'agent"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Contact_Verifie__c",
+      "transformation": "NON CHARGÉ : service de vérification",
+      "required": false,
+      "notes": "Destinataire du code"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Code_Hash__c",
+      "transformation": "NON CHARGÉ : aucun accès",
+      "required": false,
+      "notes": "Ne jamais exporter"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Code_Expiration__c",
+      "transformation": "NON CHARGÉ : service de vérification",
+      "required": false,
+      "notes": "Validité de 10 minutes à valider"
+     },
+     {
+      "source_field": "-",
+      "target_field": "Tentatives_Code__c",
+      "transformation": "NON CHARGÉ : service de vérification",
+      "required": false,
+      "notes": "5 tentatives au maximum à valider"
+     }
+    ]
+   }
+  ]
+ },
+ "wbs": {
+  "phases": [
+   {
+    "tasks": [
+     {
+      "id": "TASK-007",
+      "name": "Créer les 5 champs Order pour la TVA, la grille, la facturation et le quota",
+      "task_type": "dev_data_model",
+      "gap_refs": [
+       "GAP-001-06"
+      ],
+      "uc_refs": [
+       "UC-004-02",
+       "UC-009-02",
+       "UC-009-03",
+       "UC-010-01",
+       "UC-010-02",
+       "UC-012-01"
+      ],
+      "assigned_agent": "Raj",
+      "effort_days": 0.75,
+      "dependencies": [
+       "TASK-005",
+       "TASK-006"
+      ],
+      "prerequisites": [],
+      "priority": "P1",
+      "implementation_spec": {
+       "object_api_name": "Order",
+       "fields": [
+        {
+         "api_name": "Taux_TVA__c",
+         "type": "Percent",
+         "precision": 5,
+         "scale": 2,
+         "defaultValue": "0.2",
+         "required": false
+        },
+        {
+         "api_name": "Montant_TTC__c",
+         "type": "Formula(Currency)",
+         "formula": "TotalAmount * (1 + BLANKVALUE(Taux_TVA__c, 0))",
+         "scale": 2
+        },
+        {
+         "api_name": "Grille_Appliquee__c",
+         "type": "Formula(Text)",
+         "formula": "TEXT(Pricebook2.Grille_Tarifaire__c)"
+        },
+        {
+         "api_name": "Facturee__c",
+         "type": "Checkbox",
+         "defaultValue": false
+        },
+        {
+         "api_name": "Quota_Consomme__c",
+         "type": "Checkbox",
+         "defaultValue": false
+        }
+       ],
+       "indexes": [],
+       "page_layout": "Section Montants et tarif : Taux_TVA__c, Montant_TTC__c, Grille_Appliquee__c, Facturee__c. Quota_Consomme__c absent du layout",
+       "open_points": [
+        "Taux de 20 % à confirmer hors France métropolitaine",
+        "Base TTC de l'encours à confirmer (AD-06)"
+       ]
+      },
+      "deliverables": [
+       "5 champs Order déployés",
+       "Page layout Commande"
+      ],
+      "validation_criteria": [
+       "DONE WHEN: Une commande d'essai de 100 HT affiche un Montant_TTC__c de 120 avec le taux par défaut et la grille de son catalogue",
+       "VERIFIED BY: Création d'une commande avec une ligne, puis contrôle de la fiche et SOQL"
+      ],
+      "test_approach": "Test manuel des formules et valeurs par défaut"
+     }
+    ]
+   }
+  ]
+ }
+}
