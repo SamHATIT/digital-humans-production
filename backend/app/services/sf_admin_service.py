@@ -931,26 +931,47 @@ class SFAdminService:
         perm_sets_dir = Path(temp_dir) / "force-app" / "main" / "default" / "permissionsets"
         perm_sets_dir.mkdir(parents=True, exist_ok=True)
         
+        # 23/12/2026 : seul `allowCreate` etait lu, avec « oui » par defaut, alors que le prompt de Raj
+        # demande `allow_create`. Un ensemble en lecture seule recevait donc creation et modification.
+        # Toutes les ecritures sont lues ; un droit qui n'est pas accorde explicitement est refuse.
+        def accorde(perm: Dict, *cles: str) -> str:
+            return "true" if any(perm.get(c) in (True, "true", "True") for c in cles) else "false"
+
         obj_perms_xml = ""
         for obj_perm in object_permissions:
+            d = {
+                "allowCreate": accorde(obj_perm, "allow_create", "allowCreate", "create"),
+                "allowDelete": accorde(obj_perm, "allow_delete", "allowDelete", "delete"),
+                "allowEdit": accorde(obj_perm, "allow_edit", "allowEdit", "edit"),
+                "allowRead": accorde(obj_perm, "allow_read", "allowRead", "read"),
+                "modifyAllRecords": accorde(obj_perm, "modify_all", "modifyAllRecords", "modify_all_records"),
+                "viewAllRecords": accorde(obj_perm, "view_all", "viewAllRecords", "view_all_records"),
+            }
+            if "true" not in d.values():
+                continue  # Salesforce refuse un objet sans aucun droit
             obj_perms_xml += f'''
     <objectPermissions>
-        <allowCreate>{str(obj_perm.get("allowCreate", True)).lower()}</allowCreate>
-        <allowDelete>{str(obj_perm.get("allowDelete", False)).lower()}</allowDelete>
-        <allowEdit>{str(obj_perm.get("allowEdit", True)).lower()}</allowEdit>
-        <allowRead>{str(obj_perm.get("allowRead", True)).lower()}</allowRead>
-        <modifyAllRecords>{str(obj_perm.get("modifyAllRecords", False)).lower()}</modifyAllRecords>
+        <allowCreate>{d["allowCreate"]}</allowCreate>
+        <allowDelete>{d["allowDelete"]}</allowDelete>
+        <allowEdit>{d["allowEdit"]}</allowEdit>
+        <allowRead>{d["allowRead"]}</allowRead>
+        <modifyAllRecords>{d["modifyAllRecords"]}</modifyAllRecords>
         <object>{obj_perm.get("object", "")}</object>
-        <viewAllRecords>{str(obj_perm.get("viewAllRecords", False)).lower()}</viewAllRecords>
+        <viewAllRecords>{d["viewAllRecords"]}</viewAllRecords>
     </objectPermissions>'''
         
         field_perms_xml = ""
         for field_perm in field_permissions:
+            champ = str(field_perm.get("field", ""))
+            if "." not in champ and field_perm.get("object"):
+                champ = f"{field_perm['object']}.{champ}"
+            modifiable = accorde(field_perm, "editable", "edit")
+            lisible = "true" if modifiable == "true" else accorde(field_perm, "readable", "read")
             field_perms_xml += f'''
     <fieldPermissions>
-        <editable>{str(field_perm.get("editable", True)).lower()}</editable>
-        <field>{field_perm.get("field", "")}</field>
-        <readable>{str(field_perm.get("readable", True)).lower()}</readable>
+        <editable>{modifiable}</editable>
+        <field>{champ}</field>
+        <readable>{lisible}</readable>
     </fieldPermissions>'''
         
         xml_content = f'''<?xml version="1.0" encoding="UTF-8"?>

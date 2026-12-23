@@ -187,7 +187,7 @@ modes:
   build:
     description: "Generate data migration artifacts for BUILD tasks"
     config:
-      max_tokens: 8000
+      max_tokens: 32000
       temperature: 0.2
     prompt: |
       # DATA MIGRATION ARTIFACTS — BUILD MODE
@@ -202,13 +202,35 @@ modes:
       ## ARCHITECTURE CONTEXT
       $architecture_context
 
-      ## OUTPUT
-      Generate a JSON object with file artifacts:
-      - "csv_templates": Array of {filename, headers, sample_rows}
-      - "mapping_files": Array of {filename, mappings}
-      - "validation_queries": Array of {filename, queries}
-      - "apex_scripts": Array of {filename, code} (if complex transformations needed)
+      ## OUTPUT — FILES, THEN ONE EXECUTION PLAN
+      1. Each file in its own block, its first line being the path. CSV: comma separated, header = field API
+      names, one external id column, relationships through the parent external id (Parent__r.EXTERNAL_ID_FIELD__c).
+      ```csv
+      // FILE: data/accounts.csv
+      EXTERNAL_ID_FIELD__c,Name,Parent__r.EXTERNAL_ID_FIELD__c
+      ACC-001,Example,
+      ```
+      Anonymous Apex (setup menus, prices, records that need logic): idempotent, look up existing records
+      before inserting, bulkified, never deletes a record.
+      ```apex
+      // FILE: scripts/apex/02_prices.apex
+      ```
+      Documents (mapping, procedure): a ``` block with the same first line.
+      2. ONE final block with the steps to run for THIS task, in order:
+      ```json
+      {"steps": [
+        {"type": "upsert", "object": "Account", "external_id": "EXTERNAL_ID_FIELD__c", "file": "data/accounts.csv"},
+        {"type": "apex", "file": "scripts/apex/02_prices.apex"},
+        {"type": "check", "query": "SELECT COUNT() FROM Account WHERE EXTERNAL_ID_FIELD__c LIKE 'ACC-%'", "expected": 1}
+      ]}
+      ```
+      Only these three types exist. Use {"steps": []} when the task only prepares files. A file already prepared
+      by a previous batch (listed in the context) can be used by its path without writing it again.
 
-      Use ACTUAL object and field names from the architecture context.
-      Output ONLY valid JSON.
+      ## RULES
+      - The examples only show the format. Take every object, field and external id name from the task and the
+        context (EXTERNAL_ID_FIELD__c is a placeholder), and every file path from the task when it gives one.
+      - Use the ACTUAL object and field names from the context. Never write a formula, roll-up or auto-number field.
+      - Test data only when the task asks for it, entirely fictitious (example.com addresses).
+      - If the data must come from the client, do not invent it: give a CSV with its header only, and no step for it.
 

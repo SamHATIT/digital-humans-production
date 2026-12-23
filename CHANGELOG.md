@@ -5,6 +5,27 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — BUILD : essais réels des agents, un gel et des formats illisibles corrigés (B9, suite)
+
+Branche `correctifs/apex-boucle-20261223`. Essais sur Bolt (Spark, gratuit) avec les tâches de la 204 ; exemples de flow validés à
+blanc par Salesforce.
+
+- Gel : `sanitize_apex_code` bouclait sans fin dès qu'une classe portait deux requêtes `WITH SECURITY_ENFORCED` sur des lignes
+  différentes ; le BUILD restait figé jusqu'à son délai maximal. Réécrit, requête par requête. Il ne casse plus `for(;;)` ni les
+  chaînes de caractères.
+- Raj, phases 4 et 5 : le prompt liste les opérations et les dossiers que le déploiement sait écrire, donne la version d'API et un
+  flow valide au lieu de « … ». Sur 10 tâches réelles : 10 réponses lisibles, 0 opération inconnue, 0 dossier inconnu.
+- Un chemin que Salesforce ne reconnaît pas (`lightningPages/`…) revient à son auteur avant toute revue payée ; la table vient
+  du registre du CLI (`app/data/dossiers_metadonnees.json`).
+- Deux lots pour un même ensemble d'autorisations : le plus complet est gardé, plus le premier venu.
+- Droits : un ensemble d'autorisations prévu en lecture seule recevait création et modification (le générateur lisait
+  `allowCreate`, « oui » par défaut, Raj écrit `allow_create`). Un droit non accordé explicitement est maintenant refusé.
+- Phase 6, Aisha : son prompt demandait un format que le code ne lisait pas, et ses fichiers n'étaient jamais chargés. Elle rend
+  des CSV, des scripts et un plan d'étapes, contrôlé (colonnes, identifiant externe, aucun effacement) puis exécuté dans l'ordre ;
+  une ligne refusée est un échec, qui lui revient. Toutes ses tâches vont en phase 6.
+- Les champs créés par déploiement ne sont visibles de personne, administrateur compris (constaté sur `sandbox-build`) : un
+  ensemble technique `DH_Chargement_Donnees` est attribué le temps du chargement, puis retiré.
+
 ## 2026-12-23 — BUILD, du WBS à l'org (B9, B5, B2) ; effacement et abonnement (L8) ; besoins et droits dans le SDS (S15)
 
 Branche `correctifs/build-contenu-20261223`. Aucun appel payant ; validations à blanc sur les orgs Developer Edition.

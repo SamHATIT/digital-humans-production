@@ -411,6 +411,8 @@ class PhasedBuildExecutor:
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.AGGREGATING)
                 
                 aggregated = self.aggregator.aggregate(phase_num, batches)
+                if phase_num == 6:
+                    aggregated["data_model_operations"] = self.context_registry.data_model_operations
                 result["aggregated"] = {
                     "operations_count": len(aggregated.get("operations", [])),
                     "files_count": len(aggregated.get("files", {})),
@@ -691,7 +693,8 @@ class PhasedBuildExecutor:
         ops = (batch.get("operations") or []) if isinstance(batch, dict) else []
         noms = []
         for op in ops:
-            nom, objet = str(op.get("api_name") or ""), str(op.get("object") or "")
+            nom = str(op.get("api_name") or op.get("developer_name") or op.get("name") or op.get("label") or "")
+            objet = str(op.get("object") or "")
             noms += [n for n in (nom, f"{objet}.{nom}" if objet and nom else "") if n]
         return noms
 
@@ -954,7 +957,8 @@ class PhasedBuildExecutor:
                 return {
                     "verdict": "FAIL",
                     "validation_type": "structural",
-                    "issues": [{"severity": "critical", "file": op.get("api_name") or op.get("developer_name") or "",
+                    "issues": [{"severity": "critical", "file": str(op.get("api_name") or op.get("developer_name") or op.get("name")
+                                                                       or op.get("label") or ""),
                                 "issue": f"operation {op.get('type')!r} non prise en charge"} for op in inconnues],
                     "feedback_for_developer":
                         "Operation types that cannot be deployed as JSON: "
@@ -966,6 +970,31 @@ class PhasedBuildExecutor:
 
             # First: structural validation
             files = aggregated.get("files", {})
+            if phase == 6:
+                from app.services import chargement_donnees
+                chargement = chargement_donnees.defauts(
+                    aggregated.get("steps") or [], files,
+                    {o: self.context_registry.generated_fields.get(o, []) for o in self.context_registry.generated_objects})
+                if chargement:
+                    return {
+                        "verdict": "FAIL",
+                        "validation_type": "structural",
+                        "issues": chargement,
+                        "feedback_for_developer": "The execution plan cannot run:\n" + "\n".join(
+                            f"- {c['file']}: {c['issue']}" for c in chargement),
+                    }
+            if phase != 6:  # la phase 6 porte des scripts et des CSV, pas des metadonnees
+                from app.services import chemins_metadonnees
+                chemins = chemins_metadonnees.defauts(files)
+                if chemins:
+                    return {
+                        "verdict": "FAIL",
+                        "validation_type": "structural",
+                        "issues": chemins,
+                        "feedback_for_developer": "Salesforce does not recognise these files:\n" + "\n".join(
+                            f"- {c['file']}: {c['issue']}" for c in chemins)
+                        + f"\nValid folders and names: {chemins_metadonnees.AIDE}.",
+                    }
             if files:
                 struct_result = structural_validation(files, phase)
                 if not struct_result.get("valid"):
@@ -995,6 +1024,8 @@ class PhasedBuildExecutor:
             
             # Prepare input for generate_test
             code_files = dict(aggregated.get("files") or {})
+            if aggregated.get("steps"):
+                code_files["execution_plan.json"] = json.dumps(aggregated["steps"], indent=2, ensure_ascii=False)
             if aggregated.get("operations"):  # B9 : avec des fichiers aussi, Elena ne les voyait pas
                 code_files.update({"plan.json": json.dumps(aggregated.get("operations"), indent=2, ensure_ascii=False)})
             

@@ -473,11 +473,21 @@ FIX THESE ISSUES.
 
         # Call LLM
         content, tokens_used, input_tokens, model_used, provider_used = self._call_llm(
-            prompt, max_tokens=8000, temperature=0.2, execution_id=execution_id
+            prompt, max_tokens=32000, temperature=0.2, execution_id=execution_id
         )
 
         execution_time = time.time() - start_time
         files = self._parse_files(content)
+        # B9 : ce qui doit etre execute, dans l'ordre. Sans plan lisible, le lot est en echec : ses
+        # fichiers seraient ranges et rien ne serait charge.
+        from app.services import chargement_donnees
+        steps, erreur = [], None
+        try:
+            steps = chargement_donnees.lire_plan(content)
+        except ValueError as e:
+            erreur = str(e)
+        if not files and not steps:
+            erreur = erreur or "reponse sans fichier ni etape"
         logger.info(
             f"DataMigrationAgent build generated {len(files)} file(s) in {execution_time:.1f}s, "
             f"tokens={tokens_used}, model={model_used}"
@@ -498,18 +508,19 @@ FIX THESE ISSUES.
             rag_context=rag_context,
             previous_feedback=previous_feedback,
             parsed_files={"files": list(files.keys()), "count": len(files)},
-            success=len(files) > 0,
+            success=erreur is None,
         )
 
         return {
-            "success": len(files) > 0,
+            "success": erreur is None,
+            "error": erreur,
             "agent_id": "aisha",
             "agent_name": "Aisha (Data Migration)",
             "mode": "build",
             "task_id": task_id,
             "execution_id": str(execution_id),
             "deliverable_type": "migration_artifacts",
-            "content": {"raw_response": content, "files": files, "file_count": len(files)},
+            "content": {"raw_response": content, "files": files, "file_count": len(files), "steps": steps},
             "metadata": {
                 "tokens_used": tokens_used,
                 "cost_usd": getattr(self, '_total_cost', 0.0),  # COST-001
@@ -619,7 +630,7 @@ FIX THESE ISSUES.
         """Parse migration artifact files from LLM response."""
         files = {}
         patterns = [
-            r'```(?:csv)\s*\n//\s*FILE:\s*(\S+)\s*\n(.*?)```',
+            r'```(?:csv|markdown|md|text|soql|json)\s*\n//\s*FILE:\s*(\S+)\s*\n(.*?)```',
             r'```(?:xml)\s*\n<!--\s*FILE:\s*(\S+)\s*-->\s*\n(.*?)```',
             r'```(?:sql)\s*\n--\s*FILE:\s*(\S+)\s*\n(.*?)```',
             r'```(?:apex)\s*\n//\s*FILE:\s*(\S+)\s*\n(.*?)```',

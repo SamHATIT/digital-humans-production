@@ -66,9 +66,11 @@ def nature(t: Dict[str, Any]) -> Tuple[str, str]:
 
 def phase_particuliere(t: Dict[str, Any]) -> Optional[int]:
     """Phase d'une tâche que son seul type enverrait à un agent qui ne sait pas la faire."""
+    if _agent(t) in _AISHA:
+        # Reprise de données, quel que soit le type : ses CSV (`dev_data_model`) partaient chez Raj et ses
+        # scripts anonymes (`dev_apex`) chez Diego, qui les aurait déployés comme des classes.
+        return 6
     if _type(t) in ("test_unit", "test_integration"):
-        if _agent(t) in _AISHA:
-            return 6  # contrôle d'une reprise de données
         if _JEST.search(f"{t.get('name') or ''} {_livrables(t)}"):
             return 3  # test d'un composant LWC
     return None

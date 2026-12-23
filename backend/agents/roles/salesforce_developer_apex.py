@@ -179,39 +179,38 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
 # BUILD V2 - SANITIZE FUNCTIONS
 # ============================================================================
 
+_REQUETE_SOQL = re.compile(r"\[\s*SELECT\b[^\[\]]*\]", re.IGNORECASE)
+_SECURITE = re.compile(r"\s*\bWITH\s+SECURITY_ENFORCED\b", re.IGNORECASE)
+_CLAUSE_SUIVANTE = re.compile(r"\s*\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|OFFSET|FOR\s+(?:UPDATE|VIEW|REFERENCE))\b", re.IGNORECASE)
+
+
+def _ranger_securite(m) -> str:
+    """Une requete : `WITH SECURITY_ENFORCED` une seule fois, avant GROUP BY, ORDER BY, LIMIT…"""
+    requete = m.group(0)
+    if not _SECURITE.search(requete):
+        return requete
+    nue = _SECURITE.sub("", requete)
+    # La clause suivante est cherchee apres le dernier FROM : une sous-requete garde les siennes.
+    depart = [f.end() for f in re.finditer(r"\bFROM\b", nue, re.IGNORECASE)]
+    suivante = _CLAUSE_SUIVANTE.search(nue, depart[-1] if depart else 0)
+    position = suivante.start() if suivante else len(nue[:-1].rstrip())
+    rangee = f"{nue[:position]} WITH SECURITY_ENFORCED{nue[position:]}"
+    return requete if "".join(rangee.split()).upper() == "".join(requete.split()).upper() else rangee
+
+
 def sanitize_apex_code(content: str) -> str:
+    """Corrige deux erreurs courantes des modeles : `WITH SECURITY_ENFORCED` mal place ou en double dans une
+    requete, et `;;` en fin de ligne.
+
+    Reecrit le 23/12/2026. L'ancienne version bouclait SANS FIN des qu'une classe portait deux requetes
+    protegees sur des lignes differentes : elle voulait n'en garder qu'une pour tout le fichier, et son motif
+    ne franchissait pas les fins de ligne. Le BUILD se figeait jusqu'a son delai maximal (constate avec le
+    vrai agent sur la tache AllocationQuotaService de la 204). Sur une meme ligne, elle retirait la
+    protection de la seconde requete. Elle cassait aussi `for(;;)`, et reduisait les espaces jusque dans
+    les chaines de caracteres.
     """
-    Corrige les erreurs LLM courantes dans le code Apex.
-
-    Fixes:
-    - WITH SECURITY_ENFORCED mal place (apres GROUP BY au lieu d'avant)
-    - Double point-virgule
-    - Espaces excessifs
-    """
-    # Fix 1: WITH SECURITY_ENFORCED mal place apres GROUP BY
-    # Pattern: GROUP BY ... WITH SECURITY_ENFORCED -> WITH SECURITY_ENFORCED GROUP BY ...
-    content = re.sub(
-        r'(GROUP\s+BY\s+[^\]]+?)\s+(WITH\s+SECURITY_ENFORCED)',
-        r'\2 \1', content, flags=re.IGNORECASE
-    )
-
-    # Fix 2: WITH SECURITY_ENFORCED mal place apres ORDER BY
-    content = re.sub(
-        r'(ORDER\s+BY\s+[^\]]+?)\s+(WITH\s+SECURITY_ENFORCED)',
-        r'\2 \1', content, flags=re.IGNORECASE
-    )
-
-    # Fix 3: Double WITH SECURITY_ENFORCED
-    while content.count('WITH SECURITY_ENFORCED') > 1:
-        content = re.sub(r'(WITH\s+SECURITY_ENFORCED.*?)WITH\s+SECURITY_ENFORCED', r'\1', content, count=1, flags=re.IGNORECASE)
-
-    # Fix 4: Double point-virgule
-    content = re.sub(r';;', ';', content)
-
-    # Fix 5: Espaces multiples -> simple
-    content = re.sub(r' {2,}', ' ', content)
-
-    return content
+    content = _REQUETE_SOQL.sub(_ranger_securite, content)
+    return re.sub(r";(?:[ \t]*;)+(?=[ \t]*(?://[^\n]*)?$)", ";", content, flags=re.MULTILINE)
 
 
 def validate_apex_structure(content: str) -> dict:

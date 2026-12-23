@@ -60,6 +60,7 @@ class JordanDeployService:
         self.sf_admin_service = None
         self._projet = None
         self._identifiant_oauth = None  # B2 : (cle, secret) d'une org connectee par OAuth
+        self._etapes_faites: set = set()  # B9 : etapes de chargement deja passees dans ce BUILD
     
     async def initialize(self):
         """Initialise les services nécessaires."""
@@ -612,46 +613,88 @@ class JordanDeployService:
             logger.error(f"[Jordan] ECHEC : " + str("SFDX service not initialized"))
             return {"success": False, "error": "SFDX service not initialized"}
         
-        scripts = aggregated_output.get("scripts", [])
-        files = aggregated_output.get("files", {})
-        
-        results = {
-            "success": True,
-            "scripts_executed": 0,
-            "files_committed": 0,
-            "details": [],
-        }
-        
-        # Execute Apex anonymous scripts
-        for script in scripts:
-            script_name = script.get("name", "unnamed")
-            script_code = script.get("code", "")
-            
-            if script_code:
-                exec_result = await self.sfdx_service.execute_anonymous(script_code)
-                results["details"].append({
-                    "script": script_name,
-                    "success": exec_result.get("success", False),
-                    "error": exec_result.get("error"),
-                    "output": exec_result.get("output", "")
-                })
-                
-                if exec_result.get("success"):
-                    results["scripts_executed"] += 1
-                else:
-                    results["success"] = False
-                    results["error"] = f"{script_name} : {exec_result.get('error') or 'echec sans detail'}"
-        
-        # Commit data files (SDL, CSV, SOQL) to Git
+        steps = [{"type": "apex", "file": None, "nom": x.get("name", "unnamed"), "code": x.get("code", "")}
+                 for x in aggregated_output.get("scripts") or [] if x.get("code")]
+        steps += aggregated_output.get("steps") or []
+        files = aggregated_output.get("files") or {}
+        results = {"success": True, "scripts_executed": 0, "enregistrements": 0, "files_committed": 0, "details": []}
+
+        if steps:
+            await self._charger(steps, files, aggregated_output.get("data_model_operations") or [], results)
+        else:
+            results["details"].append({"step": "aucune etape de chargement"})
+
         if files:
-            commit_result = await self.commit_files(files, "chore: add data migration files")
+            results["details"].append({"step": "commit_files", "result": await self.commit_files(
+                files, "chore: add data migration files")})
             results["files_committed"] = len(files)
-            results["details"].append({"step": "commit_files", "result": commit_result})
-        
-        results["deployed_components"] = [s.get("name", "script") for s in scripts]
-        
+        results["deployed_components"] = [d["etape"] for d in results["details"] if d.get("success") and d.get("etape")]
         return results
-    
+
+    async def _charger(self, steps, files, operations, results) -> None:
+        """Execute le plan d'Aisha, dans l'ordre, et s'arrete a la premiere etape refusee. Une etape reussie et
+        inchangee n'est pas rejouee quand la phase est reprise apres correction."""
+        import os
+        import tempfile
+
+        from app.services import chargement_donnees as cd
+        from app.utils.path_guard import resoudre_sous_racine
+
+        def arreter(etape, cause, fichier=None):
+            results.update(success=False, error=f"{etape} : {cause}")
+            if fichier:  # revient a Aisha, avec sa cause
+                results["composants_en_echec"] = [{"file": fichier, "issue": cause}]
+
+        droits, org = cd.ensemble_de_chargement(operations), {}
+        attribue = False
+        if droits["field_permissions"] or droits["object_permissions"]:
+            org = await self.sfdx_service.check_connection()
+            pose = await asyncio.to_thread(self.sf_admin_service.execute_plan, {"operations": [droits]})
+            if not pose.success:
+                return arreter("droits du chargement", "; ".join(map(str, pose.errors[:5])))
+            attribue = True
+        try:
+            if attribue:
+                r = await self.sfdx_service.attribuer_ensemble(cd.ENSEMBLE_CHARGEMENT)
+                if not r["success"]:
+                    return arreter("droits du chargement", r["error"])
+            with tempfile.TemporaryDirectory() as racine:
+                for e in steps:
+                    fichier = e.get("file")
+                    contenu = e.get("code") or files.get(fichier, "")
+                    etape = e.get("nom") or f"{e['type']} {fichier or e.get('query')}"
+                    marque = repr((sorted((k, str(v)) for k, v in e.items()), contenu))
+                    if marque in self._etapes_faites and e["type"] != cd.CONTROLE:
+                        results["details"].append({"etape": etape, "success": True, "deja_faite": True})
+                        continue
+                    if e["type"] == cd.APEX:
+                        r = await self.sfdx_service.execute_anonymous(contenu)
+                    elif e["type"] == cd.UPSERT:
+                        chemin = str(resoudre_sous_racine(racine, fichier))
+                        os.makedirs(os.path.dirname(chemin), exist_ok=True)
+                        with open(chemin, "w", encoding="utf-8", newline="\n") as f:
+                            f.write(contenu.strip() + "\n")
+                        r = await self.sfdx_service.upsert_csv(e["object"], chemin, e["external_id"])
+                        results["enregistrements"] += r.get("traitees") or 0
+                    else:
+                        r = await self.sfdx_service.requete(e["query"])
+                        attendu = e.get("expected")
+                        if r["success"] and attendu is not None and r["total"] != attendu:
+                            r = {"success": False, "error": f"{r['total']} trouve(s), {attendu} attendu(s)"}
+                    results["details"].append({"etape": etape, "script": etape, "success": r["success"],
+                                               "error": r.get("error"), "output": r.get("output", "")})
+                    if not r["success"]:
+                        return arreter(etape, r.get("error") or "echec sans detail", fichier)
+                    self._etapes_faites.add(marque)
+                    results["scripts_executed"] += e["type"] == cd.APEX
+        finally:
+            if attribue and org.get("username"):
+                r = await self.sfdx_service.retirer_ensemble(cd.ENSEMBLE_CHARGEMENT, org["username"])
+                if not r["success"]:
+                    logger.error(f"[Jordan] ensemble {cd.ENSEMBLE_CHARGEMENT} non retire : {r['error']}")
+                    results["details"].append({"step": "droits a retirer a la main", "error": r["error"],
+                                               "ensemble": cd.ENSEMBLE_CHARGEMENT})
+
     async def retrieve_and_commit_metadata(
         self,
         aggregated_output: Dict[str, Any],
