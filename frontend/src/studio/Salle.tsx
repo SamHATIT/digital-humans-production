@@ -13,6 +13,8 @@ import { useLang } from '../contexts/LangContext';
 import { api, executions } from '../services/api';
 import { STUDIO_ENSEMBLE, getAgentById } from '../lib/agents';
 import ArchitectureReviewPanel from '../components/ArchitectureReviewPanel';
+import ChoixCasParExigence from '../components/ChoixCasParExigence';
+import type { NombreCas } from '../lib/casParExigence';
 import { ElementReview, ReviewProvider } from '../components/deliverables/review';
 import { annotationsAEnvoyer, compterRevue, restreindre, useReviewState, type Annotation } from '../components/deliverables/reviewState';
 import type { ExecutionProgress } from '../hooks/useExecutionStream';
@@ -43,6 +45,7 @@ function SalleExigences({ projectId, onFait }: { projectId: number; onFait: () =
   const [brs, setBrs] = useState<BrServeur[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [casParExigence, setCasParExigence] = useState<NombreCas | null>(null);
   useEffect(() => {
     api.get(`/api/br/${projectId}`).then((d: { brs?: BrServeur[] }) => setBrs(d?.brs || []))
       .catch((e: unknown) => setErreur(e instanceof Error ? e.message : String(e)));
@@ -59,7 +62,7 @@ function SalleExigences({ projectId, onFait }: { projectId: number; onFait: () =
     setErreur(null);
     try {
       await api.post(`/api/br/${projectId}/validate-all`);
-      await executions.resume(ctx.executionId, undefined, annotations as Annotation[]);
+      await executions.resume(ctx.executionId, undefined, annotations as Annotation[], casParExigence);
       onFait();
     } catch (e) {
       setErreur(e instanceof Error ? e.message : String(e));
@@ -92,6 +95,7 @@ function SalleExigences({ projectId, onFait }: { projectId: number; onFait: () =
         ))}
         {!brs && !erreur && <p className="text-bone-3">…</p>}
       </div>
+      {brs && <ChoixCasParExigence executionId={ctx.executionId} nbExigences={ids.length} choix={casParExigence} onChoix={setCasParExigence} />}
       <div className="flex gap-2.5 sticky bottom-0 py-3 bg-[#0D0D0F]">
         <Bouton variante="plein" disabled={enCours || !brs} onClick={() => void valider()}>{t('Validate the requirements', 'Valider les exigences')}</Bouton>
       </div>

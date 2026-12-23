@@ -386,6 +386,27 @@ def _erreur_revue(e: Exception) -> HTTPException:
     raise e
 
 
+@router.get("/execute/{execution_id}/choix-cas-usage")
+def get_choix_cas_usage(execution_id: int, db: Session = Depends(get_db),
+                        current_user: User = Depends(get_current_user)):
+    """S7 — à la validation des exigences : 1, 2 ou 3 cas par exigence, et le coût estimé de chacun.
+    Une estimation impossible est dite (`indisponible`) ; le choix reste possible."""
+    from app.models.business_requirement import BRStatus, BusinessRequirement
+    from app.services import estimation_suite, noms_cas_usage
+    execution = verify_execution_access(execution_id, current_user.id, db)
+    n = db.query(BusinessRequirement).filter(
+        BusinessRequirement.execution_id == execution.id,
+        BusinessRequirement.status != BRStatus.DELETED).count()
+    try:
+        return {**estimation_suite.estimer_par_choix(db, execution, n), "indisponible": None}
+    except Exception as e:  # dit, jamais deviné
+        logger.error("[S7] estimation par choix impossible (exécution %s) : %s", execution.id, e)
+        return {"exigences": n, "defaut": noms_cas_usage.CAS_PAR_EXIGENCE_DEFAUT, "variante": None,
+                "options": [{"cas_par_exigence": c, "uc_max": n * c, "credits": None}
+                            for c in noms_cas_usage.CAS_PAR_EXIGENCE_CHOIX],
+                "indisponible": "estimation momentanément indisponible"}
+
+
 @router.get("/execute/{execution_id}/revue-cas-usage")
 def get_revue_cas_usage(execution_id: int, db: Session = Depends(get_db),
                         current_user: User = Depends(get_current_user)):
@@ -505,9 +526,11 @@ async def resume_execution(
     # Parse optional action from request body
     action = None
     annotations_brutes = None
+    cas_par_exigence = None
     try:
         body = await request.json()
         action = body.get("action")
+        cas_par_exigence = body.get("cas_par_exigence")
         annotations_brutes = body.get("annotations")
     except Exception:
         pass  # No body or invalid JSON — action stays None
@@ -533,6 +556,19 @@ async def resume_execution(
     # element par element du client) est tracee ici, dans
     # `validation_history`, pour que l'agent relance la relise.
     decision_a_tracer = None
+    details_decision = None
+    from app.services import noms_cas_usage
+    if execution.status == ExecutionStatus.WAITING_BR_VALIDATION:
+        # S7 : 1 à 3 cas par exigence ; sans choix, le défaut est tracé. Hors bornes : refus.
+        try:
+            details_decision = {noms_cas_usage.CLE_CHOIX: noms_cas_usage.valider_cas_par_exigence(
+                noms_cas_usage.CAS_PAR_EXIGENCE_DEFAUT if cas_par_exigence is None else cas_par_exigence)}
+        except ValueError as e:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+    elif cas_par_exigence is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le nombre de cas par exigence se choisit à la validation des exigences.")
     if execution.status in (
         ExecutionStatus.WAITING_BR_VALIDATION,
         ExecutionStatus.WAITING_ARCHITECTURE_VALIDATION,
@@ -570,7 +606,7 @@ async def resume_execution(
 
         porte, approuvee, annotations = decision_a_tracer
         ValidationGateService(db).enregistrer_decision(
-            execution_id, porte, approuvee, annotations
+            execution_id, porte, approuvee, annotations, details_decision
         )
         if porte == "after_architecture":
             # La décision porte désormais les gestes de l'atelier : une seule liste.

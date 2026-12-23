@@ -67,6 +67,7 @@ from app.services import troncature
 from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
+from app.services import noms_cas_usage
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
 from app.services.llm_service import credit_owner, reset_credit_owner, set_credit_owner
@@ -1246,6 +1247,10 @@ class PMOrchestratorServiceV2:
                 lots_br = [(k, i, business_requirements[i:i + BATCH_SIZE])
                            for k, i in enumerate(range(0, len(business_requirements), BATCH_SIZE))]
 
+                # S7 : maximum de cas par exigence, choisi par le client à la validation des exigences.
+                max_cas = noms_cas_usage.cas_par_exigence_de(execution.validation_history)
+                besoins_sans_nom = 0
+
                 def _ids_lot(i: int, batch_brs: list) -> list:
                     return [br.get("id", f"BR-{i+j+1:03d}") for j, br in enumerate(batch_brs)]
 
@@ -1262,6 +1267,7 @@ class PMOrchestratorServiceV2:
                             input_data = {"business_requirements": batch_brs}
                         else:
                             input_data = {"business_requirement": batch_brs[0]}
+                        input_data["max_cas_par_exigence"] = max_cas
 
                         return await self._run_agent(
                             agent_id="ba",
@@ -1274,7 +1280,7 @@ class PMOrchestratorServiceV2:
                 uc_rompu = False
 
                 def _sauver_uc(issue) -> None:
-                    nonlocal ba_ucs_saved, ba_tokens_total, uc_rompu
+                    nonlocal ba_ucs_saved, ba_tokens_total, uc_rompu, besoins_sans_nom
                     uc_rompu = uc_rompu or not issue.ok
                     if uc_rompu:
                         return
@@ -1289,6 +1295,7 @@ class PMOrchestratorServiceV2:
                         tokens_used = metadata.get("tokens_used", 0)
                         model_used = metadata.get("model", "unknown")
                         exec_time = metadata.get("execution_time_seconds", 0)
+                        besoins_sans_nom += metadata.get("besoins_sans_nom", 0)
 
                         # SAVE IMMEDIATELY TO DATABASE (database-first)
                         saved = self._save_use_cases_from_result(
@@ -1314,6 +1321,11 @@ class PMOrchestratorServiceV2:
                 erreur_uc = parallele.premiere_erreur(issues_uc)
                 if erreur_uc is not None:
                     raise erreur_uc
+                # S4 : un seul nom par objet entre les lots, avant toute lecture des cas.
+                registre, jetons_noms = await self._accorder_noms_objets(
+                    execution_id, project_id, {br: k for k, i, b in lots_br for br in _ids_lot(i, b)})
+                ba_tokens_total += jetons_noms
+                bilan_noms = self._bilan_cas_usage(execution_id, registre, besoins_sans_nom, max_cas)
 
                 # Get final stats from database
                 uc_stats = self._get_use_case_count(execution_id)
@@ -1325,7 +1337,8 @@ class PMOrchestratorServiceV2:
                     "raw_saved": uc_stats["raw_saved"],
                     "metadata": {"tokens_used": ba_tokens_total},
                     "storage": "database-first",
-                    "table": "deliverable_items"
+                    "table": "deliverable_items",
+                    **bilan_noms,
                 }
                 results["agent_outputs"]["ba"] = results["artifacts"]["USE_CASES"]
                 results["metrics"]["tokens_by_agent"]["ba"] = ba_tokens_total
@@ -3604,6 +3617,54 @@ class PMOrchestratorServiceV2:
         if m and parent_ref == f"BR-{m.group(1)}":
             return parent_ref
         return None
+
+    async def _accorder_noms_objets(self, execution_id: int, project_id: int, lot_de: Dict[str, int]) -> tuple:
+        """S4 : (registre, jetons). Réunit les noms d'un même objet dans les cas enregistrés : d'abord
+        sans modèle, puis en un appel court à Olivia s'il reste au moins deux objets personnalisés. Un
+        appel en échec n'arrête pas l'exécution, mais il est tracé."""
+        items = (self.db.query(DeliverableItem).filter(
+            DeliverableItem.execution_id == execution_id, DeliverableItem.agent_id == "ba",
+            DeliverableItem.item_type == "use_case", DeliverableItem.parse_success == True)  # noqa: E712
+            .order_by(DeliverableItem.id).all())
+        ucs = [i.content_parsed for i in items]
+        registre, jetons = noms_cas_usage.RegistreNoms(), 0
+        if len(registre.observer(ucs)) > 1:
+            noms = noms_cas_usage.contexte_des_noms(ucs, registre)
+            r = await self._run_agent(agent_id="ba", mode="noms_objets", input_data={"noms": noms},
+                                      execution_id=execution_id, project_id=project_id)
+            sortie = r.get("output") or {}
+            jetons = (sortie.get("metadata") or {}).get("tokens_used", 0)
+            try:
+                if not r.get("success"):
+                    raise ValueError(r.get("error") or "échec sans message")
+                registre.reunir(noms_cas_usage.lire_groupes(
+                    sortie.get("content"), noms, noms_cas_usage.noms_distincts(ucs, registre, lot_de)))
+            except ValueError as e:
+                logger.error(f"[S4] regroupement des noms d'objets non fait : {e}")
+                self._tracer_degradation(execution_id, "noms_objets_non_regroupes", str(e))
+        if registre.renommes:
+            for item in items:
+                neuf = registre.appliquer(item.content_parsed)
+                if neuf != item.content_parsed:
+                    item.content_parsed = neuf
+                    item.content_raw = json.dumps(neuf, ensure_ascii=False)
+            self.db.commit()
+        return registre, jetons
+
+    def _bilan_cas_usage(self, execution_id: int, registre, sans_nom: int, max_cas: int) -> Dict[str, Any]:
+        """S4 / S7 : ce qui a été renommé, ce qui reste sans nom, les exigences au-dessus du maximum.
+        Rien n'est supprimé : le client retire ou fusionne à la porte des cas d'usage."""
+        depassements = noms_cas_usage.exigences_au_dessus(self._get_use_cases(execution_id), max_cas)
+        if sans_nom:
+            self._tracer_degradation(execution_id, "besoins_sans_nom", f"{sans_nom} besoin(s) Salesforce sans nom")
+        if depassements:
+            self._tracer_degradation(
+                execution_id, "cas_au_dessus_du_maximum",
+                f"maximum choisi {max_cas} : " + ", ".join(f"{br} {n}" for br, n in sorted(depassements.items())))
+        if registre.renommes:
+            logger.info(f"[S4] objets renommés : {registre.renommes}")
+        return {"cas_par_exigence": max_cas, "objets_renommes": dict(registre.renommes),
+                "besoins_sans_nom": sans_nom, "exigences_au_dessus": depassements}
 
     def _save_use_cases_from_result(
         self,

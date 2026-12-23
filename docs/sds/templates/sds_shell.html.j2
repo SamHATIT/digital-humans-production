@@ -534,8 +534,8 @@
 <li><a href='#sub-9-6'>{{ _("9.6 · Validation Plan") }}</a></li>
 <li><a href='#sub-9-7'>{{ _("9.7 · Rollback Strategy") }}</a></li>
 <li><a href='#sub-9-8'>{{ _("9.8 · Migration Timeline") }}</a></li>
-<li><a href='#sub-9-9'>{{ _("9.9 · Custom Migration Fields") }}</a></li>
-<li><a href='#sub-9-10'>{{ _("9.10 · Post-Migration Tasks") }}</a></li>
+{% if data_mig.custom_migration_fields %}<li><a href='#sub-9-9'>{{ _("9.9 · Custom Migration Fields") }}</a></li>{% endif %}
+{% if data_mig.post_migration_tasks %}<li><a href='#sub-9-10'>{{ _("9.10 · Post-Migration Tasks") }}</a></li>{% endif %}
 </ol>
 </li>
 <li class='toc-side-item' data-sec='sec-10'>

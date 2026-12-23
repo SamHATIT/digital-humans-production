@@ -27,6 +27,8 @@ import RelanceWbs from '../../src/studio/RelanceWbs';
 import Atelier from '../../src/studio/Atelier';
 import CarteConsentementOpus from '../../src/studio/CarteConsentement';
 import Fil from '../../src/studio/Fil';
+import Salle from '../../src/studio/Salle';
+import BRValidationPage from '../../src/pages/BRValidationPage';
 import '../../src/index.css';
 
 const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio';
@@ -35,7 +37,7 @@ const quelle = new URLSearchParams(window.location.search).get('vue') ?? 'studio
 // ouverte sur une execution qui n'a encore rien produit. Vue `wizard` exceptée :
 // ses requêtes sont interceptées par Playwright (`page.route`), qui les compte.
 // Vues de la porte des cas d'usage (20/12/2026) : requêtes servies par Playwright (`chk_porte_cas.mjs`).
-const SERVIES_PAR_PLAYWRIGHT = ['wizard', 'revue_cas', 'atelier_cas', 'bascule'];
+const SERVIES_PAR_PLAYWRIGHT = ['wizard', 'revue_cas', 'atelier_cas', 'bascule', 'salle_exigences', 'page_exigences'];
 if (!SERVIES_PAR_PLAYWRIGHT.includes(quelle)) {
   window.fetch = (async () =>
     new Response(JSON.stringify({ agents: [], messages: [] }), {
@@ -171,6 +173,23 @@ createRoot(document.getElementById('root')!).render(
           </div>
         );
       })()}
+      {/* S7 (23/12/2026) : choix du nombre de cas, aux deux endroits qui valident les exigences. */}
+      {quelle === 'salle_exigences' && (
+        <MemoryRouter>
+          <StudioContext.Provider value={{ ...CTX, executionId: 9, projectId: 4, agentEnCours: 'pm' }}>
+            <Salle document="exigences" progress={{} as never} onQuitter={() => { document.title = 'quitte'; }}
+              discussion={null} participant="pm" onParticipant={() => {}} />
+          </StudioContext.Provider>
+        </MemoryRouter>
+      )}
+      {quelle === 'page_exigences' && (
+        <MemoryRouter initialEntries={['/br-validation/4?executionId=9']}>
+          <Routes>
+            <Route path="/br-validation/:projectId" element={<BRValidationPage />} />
+            <Route path="*" element={<Arrivee />} />
+          </Routes>
+        </MemoryRouter>
+      )}
       {quelle === 'revue_cas' && <VuePorte />}
       {quelle === 'atelier_cas' && <VueAtelierCas />}
       {quelle === 'bascule' && (

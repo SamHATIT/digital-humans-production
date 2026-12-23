@@ -14,6 +14,8 @@ import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
 
+from app.services.noms_cas_usage import (  # S4, S7
+    CAS_PAR_EXIGENCE_DEFAUT, besoins_sans_nom, completer_noms, lire_groupes, valider_cas_par_exigence)
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 logger = logging.getLogger(__name__)
 
@@ -63,7 +65,7 @@ PROMPT_SERVICE = PromptService()
 
 # ============================================================================
 # PROMPT: BR -> USE CASES (~100 lines)
-def get_uc_generation_prompt(br: dict, rag_context: str = "") -> str:
+def get_uc_generation_prompt(br: dict, rag_context: str = "", max_cas: int = CAS_PAR_EXIGENCE_DEFAUT) -> str:
     br_id = br.get('id', 'BR-XXX')
     br_title = br.get('title', br.get('requirement', '')[:50])
     br_description = br.get('description', br.get('requirement', ''))
@@ -91,7 +93,6 @@ def get_uc_generation_prompt(br: dict, rag_context: str = "") -> str:
 {rag_context[:1500]}
 """
 
-    # Try external prompt first
     return PROMPT_SERVICE.render("olivia_ba", "generate", {
         "br_id": br_id,
         "br_title": br_title,
@@ -101,86 +102,12 @@ def get_uc_generation_prompt(br: dict, rag_context: str = "") -> str:
         "metadata_section": metadata_section,
         "rag_section": rag_section,
         "br_id_suffix": br_id[3:] if len(br_id) > 3 else "XXX",
+        **_variables_nombre(max_cas),
     })
-
-    # FALLBACK: original f-string prompt
-    return f'''# USE CASE GENERATION - COMPACT FORMAT
-
-You are **Olivia**, Senior Salesforce Business Analyst.
-
-## MISSION
-Generate 3-5 **concise** Use Cases for this BR. Each UC must be:
-- **Atomic**: One user goal per UC
-- **Testable**: Clear pass/fail criteria
-- **Compact**: No filler text, only essential info
-
-## INPUT BR
-
-**{br_id}: {br_title}**
-- Category: {br_category}
-- Stakeholder: {br_stakeholder}
-- Description: {br_description}
-{metadata_section}
-{rag_section}
-
-## OUTPUT FORMAT (JSON - STRICT)
-
-```json
-{{
-  "parent_br": "{br_id}",
-  "use_cases": [
-    {{
-      "id": "UC-{br_id[3:]}-01",
-      "title": "Action-oriented title (max 8 words)",
-      "actor": "Role (e.g., Sales Rep, System Admin)",
-      "trigger": "What starts this UC (e.g., User clicks button)",
-      "main_flow": [
-        "1. User does X",
-        "2. System validates Y",
-        "3. System saves Z"
-      ],
-      "alt_flows": [
-        "1a. If validation fails: show error"
-      ],
-      "acceptance_criteria": [
-        "GIVEN [context] WHEN [action] THEN [result]"
-      ],
-      "sf_objects": ["Account", "Custom_Object__c"],
-      "sf_fields": ["Account.Name", "Custom_Object__c.Status__c"],
-      "sf_automation": "Record-Triggered Flow / Apex Trigger / None"
-    }}
-  ]
-}}
-```
-
-## RULES (CRITICAL)
-
-1. **3-5 UCs only** - More is waste, less is incomplete
-2. **Max 6 steps** in main_flow - If more needed, split into separate UC
-3. **Max 3 alt_flows** - Focus on critical paths only
-4. **Max 4 acceptance criteria** - Use GIVEN/WHEN/THEN format
-5. **Specific Salesforce objects** - No generic "data object", use real SF names
-6. **Real field names** - Use API names (MyField__c), not labels
-7. **One automation type** per UC - Flow OR Trigger, not both
-8. **No redundancy** - If UC-01 covers "create record", UC-02 should NOT repeat it
-
-## ANTI-PATTERNS TO AVOID
-
-- "User performs action" -> "User clicks Save button"
-- "System processes data" -> "System runs validation rule"
-- "Record is updated" -> "Account.Status__c = 'Qualified'"
-- Long paragraphs -> Short numbered steps
-- 10+ acceptance criteria -> 3-4 key testable criteria
-
----
-
-**Generate Use Cases for {br_id}. Output ONLY valid JSON, no markdown fences or explanations.**
-'''
-
 
 
 # F-081: Batch mode prompt for processing 2 BRs at once
-def get_uc_generation_prompt_batch(brs: list, rag_context: str = "") -> str:
+def get_uc_generation_prompt_batch(brs: list, rag_context: str = "", max_cas: int = CAS_PAR_EXIGENCE_DEFAUT) -> str:
     """Generate UC prompt for 1 or 2 BRs at once (F-081 optimization)"""
     br_sections = []
     br_ids = []
@@ -208,36 +135,17 @@ def get_uc_generation_prompt_batch(brs: list, rag_context: str = "") -> str:
 
     rag_section = f"\n## SALESFORCE CONTEXT\n{rag_context[:1200]}\n" if rag_context else ""
 
-    # Try external prompt first
     return PROMPT_SERVICE.render("olivia_ba", "generate_batch", {
         "br_count": str(br_count),
         "brs_text": brs_text,
         "rag_section": rag_section,
+        **_variables_nombre(max_cas),
     })
 
-    # FALLBACK: original f-string prompt
-    return f"""# USE CASE GENERATION - {br_count} BR{"s" if br_count > 1 else ""}
 
-You are **Olivia**, Senior Salesforce Business Analyst.
-
-## INPUT BRs
-
-{brs_text}
-{rag_section}
-
-## OUTPUT FORMAT
-
-Return a JSON object with "results" array. Each result has "parent_br" and "use_cases" array.
-Generate 3-5 Use Cases per BR with: id, title, actor, trigger, main_flow (max 6 steps),
-alt_flows (max 3), acceptance_criteria (GIVEN/WHEN/THEN), sf_objects, sf_fields, sf_automation.
-
-## RULES
-- UC IDs: UC-XXX-01, UC-XXX-02 (XXX = BR number)
-- Real Salesforce object/field names with __c suffix
-- One automation type per UC (Flow/Apex/None)
-- Max 6 main_flow steps, max 4 acceptance criteria
-
-Output ONLY valid JSON, no markdown fences."""
+def _variables_nombre(max_cas: int) -> dict:
+    """S7 : le maximum choisi par le client, tel que les deux gabarits l'écrivent."""
+    return {"uc_max": str(max_cas), "uc_pluriel": "S" if max_cas > 1 else ""}
 
 
 # ============================================================================
@@ -253,6 +161,7 @@ class BusinessAnalystAgent(BaseAgent):
     Modes:
         - generate_uc: Generate Use Cases from Business Requirements
           (supports single BR and batch BR input via F-081)
+        - noms_objets: tell which custom object names designate the same object (S4)
 
     Usage (import):
         agent = BusinessAnalystAgent()
@@ -267,7 +176,7 @@ class BusinessAnalystAgent(BaseAgent):
     agent_type = 'ba'
     display_name = 'Olivia (BA)'
 
-    VALID_MODES = ("generate_uc",)
+    VALID_MODES = ("generate_uc", "noms_objets")
 
     SYSTEM_PROMPT = (
         "You are Olivia, a Senior Salesforce Business Analyst. "
@@ -324,8 +233,13 @@ class BusinessAnalystAgent(BaseAgent):
         # Parse input content
         input_data = self._parse_input(input_content)
 
+        if mode == "noms_objets":
+            return self._regrouper_noms(input_data, execution_id, project_id, start_time)
+
         # Extract BR(s) from input
         brs = self._extract_brs(input_data)
+        # S7 : maximum choisi par le client ; hors de 1 à 3, refusé avant tout appel.
+        max_cas = valider_cas_par_exigence(input_data.get("max_cas_par_exigence", CAS_PAR_EXIGENCE_DEFAUT))
         batch_mode = len(brs) > 1
         br_ids = [br.get('id', 'BR-XXX') for br in brs]
         br = brs[0]
@@ -341,9 +255,9 @@ class BusinessAnalystAgent(BaseAgent):
         # impair de BR, l'orchestrateur batchant par 2) levait un
         # UnboundLocalError sur `prompt` et perdait ses UC en silence.
         if batch_mode:
-            prompt = get_uc_generation_prompt_batch(brs, rag_context)
+            prompt = get_uc_generation_prompt_batch(brs, rag_context, max_cas)
         else:
-            prompt = get_uc_generation_prompt(br, rag_context)
+            prompt = get_uc_generation_prompt(br, rag_context, max_cas)
         prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
         logger.info(f"BusinessAnalystAgent prompt_size={len(prompt)} chars")
 
@@ -374,6 +288,11 @@ class BusinessAnalystAgent(BaseAgent):
         # Parse JSON response (with json_cleaner and batch support)
         parsed_content, uc_count = self._parse_response(content, br_id, br_ids, batch_mode)
 
+        # S4 : un besoin sans nom est redemandé une fois ; ce qui reste est compté et signalé.
+        ucs = parsed_content.get("use_cases") or [] if isinstance(parsed_content, dict) else []
+        sans_nom, jetons_noms = self._redemander_noms(ucs, execution_id)
+        tokens_used += jetons_noms
+
         # Build output
         output_data = {
             "success": True,
@@ -392,6 +311,7 @@ class BusinessAnalystAgent(BaseAgent):
                 "execution_time_seconds": round(execution_time, 2),
                 "content_length": len(content),
                 "uc_count": uc_count,
+                "besoins_sans_nom": sans_nom,
                 "rag_used": bool(rag_context),
                 "rag_context_length": len(rag_context),
                 "generated_at": datetime.now().isoformat(),
@@ -399,6 +319,59 @@ class BusinessAnalystAgent(BaseAgent):
         }
 
         return output_data
+
+    @staticmethod
+    def _lire_json(content: str) -> Any:
+        if JSON_CLEANER_AVAILABLE:
+            lu, erreur = clean_llm_json_response(content)
+            if lu is None:
+                raise ValueError(f"réponse illisible : {erreur}")
+            return lu
+        return json.loads(content)
+
+    def _redemander_noms(self, ucs: list, execution_id: int) -> tuple:
+        """S4 : (besoins encore sans nom, jetons). Aucun appel si tous sont nommés."""
+        manquants = besoins_sans_nom(ucs)
+        if not manquants:
+            return 0, 0
+        lignes = "\n".join(
+            f"- uc={uc.get('id')} i={i} type={uc['sf_needs'][i].get('type')} — {uc.get('title', '')}"
+            f" ({uc.get('sf_automation') or '-'}; {', '.join(str(o) for o in uc.get('sf_objects') or [])})"
+            for uc, i in manquants)
+        prompt = PROMPT_SERVICE.render("olivia_ba", "noms", {
+            "besoins_text": lignes})
+        content, jetons, entree, modele, fournisseur, _cout = self._call_llm(
+            prompt, self.SYSTEM_PROMPT, execution_id=execution_id)
+        self._log_interaction(mode="noms", prompt=prompt, content=content, execution_id=execution_id,
+                              input_tokens=entree, tokens_used=jetons, model_used=modele,
+                              provider_used=fournisseur, execution_time=0.0)
+        try:
+            reste = completer_noms(ucs, self._lire_json(content))
+        except ValueError as e:
+            logger.error(f"[S4] noms redemandés illisibles : {e}")
+            reste = len(manquants)
+        if reste:
+            logger.error(f"[S4] {reste} besoin(s) sans nom sur {len(manquants)} après une seconde demande")
+        return reste, jetons
+
+    def _regrouper_noms(self, input_data: Dict, execution_id: int, project_id: int, debut: float) -> Dict[str, Any]:
+        """S4 : lesquels des noms employés désignent le même objet. Réponse illisible : échec nommé."""
+        noms = input_data["noms"]
+        prompt = PROMPT_SERVICE.render("olivia_ba", "noms_objets", {
+            "noms_text": "\n".join(f"- {n}: {' ; '.join(titres[:4])}" for n, titres in noms.items())})
+        content, jetons, entree, modele, fournisseur, _cout = self._call_llm(
+            prompt, self.SYSTEM_PROMPT, execution_id=execution_id)
+        duree = time.time() - debut
+        self._log_interaction(mode="noms_objets", prompt=prompt, content=content, execution_id=execution_id,
+                              input_tokens=entree, tokens_used=jetons, model_used=modele,
+                              provider_used=fournisseur, execution_time=duree)
+        return {
+            "success": True, "agent_id": "ba", "agent_name": "Olivia (Business Analyst)",
+            "execution_id": execution_id, "project_id": project_id, "deliverable_type": "noms_objets",
+            "content": {"groups": lire_groupes(self._lire_json(content), noms)},
+            "metadata": {"tokens_used": jetons, "model": modele, "provider": fournisseur,
+                         "execution_time_seconds": round(duree, 2)},
+        }
 
     def _parse_input(self, input_content: str) -> Dict:
         """Parse input content string to dict."""

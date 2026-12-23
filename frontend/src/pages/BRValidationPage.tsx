@@ -21,6 +21,8 @@ import {
   restreindre,
   useReviewState,
 } from '../components/deliverables/reviewState';
+import ChoixCasParExigence from '../components/ChoixCasParExigence';
+import type { NombreCas } from '../lib/casParExigence';
 import { useLang } from '../contexts/LangContext';
 import StudioInput from '../components/studio/StudioInput';
 import StudioTextarea from '../components/studio/StudioTextarea';
@@ -104,6 +106,7 @@ export default function BRValidationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);
+  const [casParExigence, setCasParExigence] = useState<NombreCas | null>(null);
 
   const [editingBR, setEditingBR] = useState<BusinessRequirement | null>(null);
   const [inlineEditId, setInlineEditId] = useState<number | null>(null);
@@ -226,7 +229,7 @@ export default function BRValidationPage() {
     try {
       await api.post(`/api/br/${projectId}/validate-all`);
       if (executionId) {
-        await executions.resume(Number(executionId), undefined, retour);
+        await executions.resume(Number(executionId), undefined, retour, casParExigence);
         navigate(`/execution/${executionId}/monitor`);
       } else {
         navigate(`/execution/${projectId}`);
@@ -622,6 +625,13 @@ export default function BRValidationPage() {
               ? t('No requirement matches the filters.', 'Aucune exigence ne correspond aux filtres.')
               : t('No requirement yet.', 'Aucune exigence pour le moment.')}
           </p>
+        </div>
+      )}
+
+      {executionId && (
+        <div className="mb-8">
+          <ChoixCasParExigence executionId={Number(executionId)} nbExigences={brs.length}
+            choix={casParExigence} onChoix={setCasParExigence} />
         </div>
       )}
 
