@@ -307,6 +307,13 @@ CATALOGUE_FR: Dict[str, str] = {
     "License": "Licence",
     "Permission Sets (": "Ensembles d'autorisations (",
     "Permission Set": "Ensemble d'autorisations",
+    "Object permissions": "Droits par objet",
+    "Field permissions": "Droits par champ",
+    "Editable fields": "Champs modifiables",
+    "Read-only fields": "Champs en lecture seule",
+    "C: create, R: read, E: edit, D: delete, VA: view all records, MA: modify all records.":
+        "C : créer, L : lire, M : modifier, S : supprimer, VT : voir tout, MT : modifier tout.",
+    "C": "C", "R": "L", "E": "M", "D": "S", "VA": "VT", "MA": "MT",
     "Grants": "Accorde",
     "Sharing Rules (": "Règles de partage (",
     "Name": "Nom",

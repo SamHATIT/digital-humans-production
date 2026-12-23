@@ -92,7 +92,37 @@
 <td>{{ ps.description }}</td>
 </tr>
 {% endfor %}</tbody></table>
-<h3 class='sec-h3'>{{ _("Sharing Rules (") }}{{ security_model.sharing_rules | length }})</h3>
+{% if matrice_droits and matrice_droits.objets %}<h3 class='sec-h3'>{{ _("Object permissions") }}</h3>
+<p>{{ _("C: create, R: read, E: edit, D: delete, VA: view all records, MA: modify all records.") }}</p>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Object") }}</strong></th>
+{% for nom in matrice_droits.ensembles %}<th><strong>{{ nom }}</strong></th>
+{% endfor %}</tr></thead>
+<tbody>
+{% set lettres = {'create': _("C"), 'read': _("R"), 'edit': _("E"), 'delete': _("D"), 'view_all': _("VA"), 'modify_all': _("MA")} %}
+{% for ligne in matrice_droits.objets %}<tr>
+<td><strong>{{ ligne.objet }}</strong></td>
+{% for droits in ligne.droits %}<td>{% for d in droits %}{{ lettres[d] }}{% if not loop.last %} {% endif %}{% else %}—{% endfor %}</td>
+{% endfor %}</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% if matrice_droits and matrice_droits.champs %}<h3 class='sec-h3'>{{ _("Field permissions") }}</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Permission Set") }}</strong></th>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Editable fields") }}</strong></th>
+<th><strong>{{ _("Read-only fields") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for ligne in matrice_droits.champs %}<tr>
+<td><strong>{{ ligne.ensemble }}</strong></td>
+<td>{{ ligne.objet }}</td>
+<td>{{ ligne.modifiables | join(', ') or '—' }}</td>
+<td>{{ ligne.lecture | join(', ') or '—' }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endif %}<h3 class='sec-h3'>{{ _("Sharing Rules (") }}{{ security_model.sharing_rules | length }})</h3>
 <table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Name") }}</strong></th>

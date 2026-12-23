@@ -2,7 +2,10 @@
 Jordan Deploy Service - BUILD v2
 Service centralisé de déploiement, utilisé par Jordan (Tech Lead).
 """
+import asyncio
 import logging
+import subprocess
+from contextlib import asynccontextmanager
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 from enum import Enum
@@ -55,6 +58,8 @@ class JordanDeployService:
         self.git_service = None
         self.sfdx_service = None
         self.sf_admin_service = None
+        self._projet = None
+        self._identifiant_oauth = None  # B2 : (cle, secret) d'une org connectee par OAuth
     
     async def initialize(self):
         """Initialise les services nécessaires."""
@@ -186,14 +191,68 @@ class JordanDeployService:
         
         # Créer SFAdminService
         self.sf_admin_service = await create_sf_admin_service(self.project_id, self.db, execution_id=self.execution_id)
+        await self._preparer_oauth(sf_username)
         
         logger.info(f"[Jordan] Services initialized for project {self.project_id}")
     
     async def verifier_connexion(self) -> Dict[str, Any]:
         """B9 : l'org repond-elle ? Demande avant le premier appel paye d'un BUILD."""
+        from app.services.etat_des_lieux_oauth import EtatDesLieuxOAuthRefuse
+
         if not self.sfdx_service:
             return {"connected": False, "error": "aucune org Salesforce connectee a ce projet"}
-        return await self.sfdx_service.check_connection()
+        try:
+            async with self._acces():
+                return await self.sfdx_service.check_connection()
+        except EtatDesLieuxOAuthRefuse as e:
+            return {"connected": False, "error": str(e)}
+
+    async def _preparer_oauth(self, sf_username: Optional[str]) -> None:
+        """B2 (23/12/2026) : une org connectee par OAuth n'est pas dans le trousseau `sf` du serveur. Avant,
+        Jordan n'avait aucun service de deploiement pour elle. Meme regle que l'etat des lieux : un
+        utilisateur authentifie dans `sf` passe d'abord ; sinon l'application connectee du projet."""
+        from app.models.project import Project
+        from app.services import version_salesforce
+
+        projet = self.db.query(Project).filter(Project.id == self.project_id).first()
+        nature, identifiant = await asyncio.to_thread(version_salesforce.nature_de_l_identifiant, projet)
+        if nature != "connected_app":
+            return
+        if sf_username and (await self.sfdx_service.check_connection()).get("connected"):
+            return
+        from app.services.sf_admin_service import SFAdminService
+        from app.services.sfdx_service import SFDXService
+        self._projet, self._identifiant_oauth = projet, identifiant
+        cible = f"org-oauth-projet-{self.project_id}"  # remplacee par l'alias temporaire, voir `_acces`
+        self.sfdx_service = SFDXService(target_org=cible, project_id=self.project_id, execution_id=self.execution_id)
+        self.sf_admin_service = SFAdminService(target_org=cible, execution_id=self.execution_id)
+        logger.info(f"[Jordan] Projet {self.project_id} : org connectee par OAuth, session temporaire par phase")
+
+    @asynccontextmanager
+    async def _acces(self):
+        """Acces `sf` a l'org, le temps d'un deploiement. Org classique : rien a faire. Org OAuth : une
+        session neuve dans un `HOME` temporaire, fermee dans tous les cas (`session_sf_oauth`). Une session
+        par phase et non une pour tout le BUILD : le jeton expirerait pendant les heures de generation."""
+        if self._identifiant_oauth is None:
+            yield
+            return
+        from app.services.etat_des_lieux_oauth import session_sf_oauth
+
+        async def lancer(args, timeout=60, env=None):
+            return await asyncio.to_thread(subprocess.run, list(args), capture_output=True, text=True,
+                                           timeout=timeout, env=env)
+
+        services = (self.sfdx_service, self.sf_admin_service)
+        avant = [(s.target_org, s.env) for s in services]
+        async with session_sf_oauth(self._projet, f"build-{self.execution_id}", self._identifiant_oauth,
+                                    lancer) as (alias, env):
+            for s in services:
+                s.target_org, s.env = alias, env
+            try:
+                yield
+            finally:
+                for s, (cible, ancien) in zip(services, avant):
+                    s.target_org, s.env = cible, ancien
 
     async def close(self):
         """Ferme les connexions."""
@@ -255,6 +314,20 @@ class JordanDeployService:
                     return result
                 result["merge_sha"] = merge_result.get("sha")
             
+            async with self._acces():
+                return await self._deployer_phase(phase, config, aggregated_output, branch_name, result)
+
+        except Exception as e:
+            logger.exception(f"[Jordan] Phase {phase} deployment failed")
+            result["error"] = str(e)
+            if result.get("merge_sha"):  # acces a l'org refuse apres la fusion : rien n'est deploye
+                await self.revert_merge(result["merge_sha"])
+            return result
+
+    async def _deployer_phase(self, phase: int, config: PhaseDeployConfig, aggregated_output: Dict[str, Any],
+                              branch_name: str, result: Dict[str, Any]) -> Dict[str, Any]:
+        """Etapes 2 a 4 de `deploy_phase`, l'org etant accessible."""
+        try:
             # Step 2: Deploy based on method
             if config.deploy_method == DeployMethod.TOOLING_API:
                 deploy_result = await self.deploy_admin_config(aggregated_output)
@@ -559,6 +632,7 @@ class JordanDeployService:
                 results["details"].append({
                     "script": script_name,
                     "success": exec_result.get("success", False),
+                    "error": exec_result.get("error"),
                     "output": exec_result.get("output", "")
                 })
                 
@@ -566,6 +640,7 @@ class JordanDeployService:
                     results["scripts_executed"] += 1
                 else:
                     results["success"] = False
+                    results["error"] = f"{script_name} : {exec_result.get('error') or 'echec sans detail'}"
         
         # Commit data files (SDL, CSV, SOQL) to Git
         if files:

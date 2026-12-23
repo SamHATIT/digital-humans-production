@@ -10,6 +10,8 @@ import re
 from typing import Any, Dict, Optional, Tuple
 
 CONSTRUCTION, SERVICE, HUMAINE = "construction", "service", "humaine"
+RAISON_AGENT = ("L'agent Agentforce n'est pas encore construit par le BUILD : publiez-le depuis Agentforce Studio "
+                "à partir de la conception.")
 
 _DOC = {"doc_technical", "doc_user", "doc_training"}
 _SERVICE = {"setup_environment", "setup_repository", "devops_setup",
@@ -18,6 +20,10 @@ _DOCUMENTALISTES = {"lucas", "trainer", "marcus", "architect"}
 _AISHA = {"aisha", "data"}
 #: Un test à écrire : une classe nommée (OrderTriggersTest), un fichier .cls, « classe/méthodes de test », Jest.
 _TEST_A_ECRIRE = re.compile(r"\b[A-Z]\w*Tests?\b|\.cls\b|(?i:classes? de test|m[ée]thodes? de test|test (?:class|method)|\bjest\b)")
+#: Construction d'un agent (Agent Script). `sf agent validate/publish authoring-bundle` manque au CLI installe
+#: (2.113.6, constate le 23/12/2026) : ces taches faisaient echouer la phase Apex. Voir B4 du WBS.
+_AGENT_NOM = re.compile(r"AiAuthoringBundle|AiEvaluationDefinition|\b(?:subagents?|sous-agents?)\b", re.I)
+_AGENT_SPEC = re.compile(r'"subagent"\s*:|\bsf agent (?:publish|activate|validate)\b|aiAuthoringBundles/|aiEvaluationDefinitions/')
 _JEST = re.compile(r"\bjest\b", re.I)
 
 
@@ -29,8 +35,12 @@ def _agent(t: Dict[str, Any]) -> str:
     return str(t.get("assigned_agent") or "").lower()
 
 
+def _json(valeur: Any) -> str:
+    return json.dumps(valeur or "", ensure_ascii=False)
+
+
 def _livrables(t: Dict[str, Any]) -> str:
-    return json.dumps(t.get("deliverables") or "", ensure_ascii=False)
+    return _json(t.get("deliverables"))
 
 
 def nature(t: Dict[str, Any]) -> Tuple[str, str]:
@@ -42,6 +52,10 @@ def nature(t: Dict[str, Any]) -> Tuple[str, str]:
         return HUMAINE, "Recette à mener par une personne, une fois la solution déployée."
     if type_ in _SERVICE and agent not in _AISHA:
         return SERVICE, "Le BUILD contrôle l'org et déploie lui-même, une fois par phase."
+    if type_ in ("dev_apex", "test_integration", "test_unit") and (
+            _AGENT_NOM.search(str(t.get("name") or ""))
+            or _AGENT_SPEC.search(f"{t.get('description') or ''} {_json(t.get('implementation_spec'))}")):
+        return HUMAINE, RAISON_AGENT
     if type_ in ("test_unit", "test_integration") and agent not in _AISHA:
         # Sans livrable connu, un test unitaire s'écrit ; une campagne d'intégration s'exécute.
         a_ecrire = bool(_TEST_A_ECRIRE.search(f"{t.get('name') or ''} {_livrables(t)}"))

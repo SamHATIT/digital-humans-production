@@ -217,6 +217,7 @@ class SFAdminService:
             target_org: Username ou alias de l'org cible SFDX
         """
         self.target_org = target_org
+        self.env: Optional[Dict[str, str]] = None  # B2 : session `sf` temporaire d'une org OAuth
         self.created_components: List[Dict[str, str]] = []
         self.operations_ignorees: List[Dict[str, Any]] = []
         # FIX-PERSIST-001 : ou conserver les metadonnees generees, pour que
@@ -657,7 +658,7 @@ class SFAdminService:
         try:
             r = subprocess.run(
                 ["sf", "org", "display", "--target-org", self.target_org, "--json"],
-                capture_output=True, text=True, timeout=60,
+                capture_output=True, text=True, timeout=60, env=self.env,
             )
             if r.returncode == 0 and r.stdout:
                 return (json.loads(r.stdout).get("result", {})
@@ -682,7 +683,7 @@ class SFAdminService:
         )
 
         try:
-            ensure_salesforce_write_allowed(self.target_org)
+            ensure_salesforce_write_allowed(self.target_org, **({"env": self.env} if self.env else {}))
         except (SalesforceWritesDisabled, SalesforceOrgNonVerifiee) as refus:
             logger.error(f"[SFAdmin] {refus}")
             return DeployResult(success=False, errors=[str(refus)], components_deployed=0)
@@ -728,7 +729,7 @@ class SFAdminService:
         try:
             v = subprocess.run(
                 cmd_validation, cwd=temp_dir, capture_output=True,
-                text=True, timeout=600,
+                text=True, timeout=600, env=self.env,
             )
             if v.returncode != 0:
                 detail = json.loads(v.stdout or "{}") if v.stdout else {}
@@ -770,6 +771,7 @@ class SFAdminService:
                 cwd=temp_dir,
                 capture_output=True,
                 text=True,
+                env=self.env,
                 timeout=600  # B9 : du code aussi passe par ici, 120 s ne suffisaient qu'au modele de donnees
             )
             

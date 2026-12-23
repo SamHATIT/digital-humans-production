@@ -5,6 +5,25 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — BUILD, du WBS à l'org (B9, B5, B2) ; effacement et abonnement (L8) ; besoins et droits dans le SDS (S15)
+
+Branche `correctifs/build-contenu-20261223`. Aucun appel payant ; validations à blanc sur les orgs Developer Edition.
+
+- B9, contenu : seul le titre des tâches arrivait aux développeurs (330 tâches en base, 0 description). Spécification,
+  critères et livrables du WBS sont enregistrés et transmis ; les tâches déjà créées sont complétées à la relance.
+- B9, destinataire : documentation, recettes et campagnes de test reviennent à une personne (SKIPPED avec la raison), les
+  déploiements sont faits par le BUILD. Mises en page, applications et rapports vont à Raj, en phase 5.
+- B9, déploiement : `sf` partait hors d'un projet Salesforce, donc aucune phase 2, 3 ou 5 ne pouvait passer. Flows XML et
+  permission sets JSON n'étaient jamais déployés. Un seul déploiement par phase, tout ou rien, validé à blanc (B5).
+- B9, boucle : le marqueur `// FILE:` imposé à Raj est lu ; Elena voit les opérations ; une opération inconnue ou une erreur de
+  Salesforce sur un composant revient à l'auteur de ce composant ; l'org est contrôlée avant le premier appel payé.
+- B2 : BUILD d'une org connectée par OAuth, par une session `sf` temporaire à chaque phase ; trousseau du serveur intact.
+  Commandes `sf` à exécutable doublé corrigées (récupération, scripts de données).
+- B4, partiel : les tâches de l'agent Agentforce ne cassent plus la phase Apex et sont dites non construites. Leur publication
+  demande un CLI plus récent que 2.113.6.
+- L8 : effacer un compte arrête d'abord son abonnement Stripe ; Stripe injoignable = effacement partiel, alerté et repris.
+- S15 : besoins du brief entiers en 1.2 ; matrice des droits par objet et par champ en 6.5.
+
 ## 2026-12-23 — BUILD : états du projet, santé du worker, journal long (B3)
 
 Branche `correctifs/build-etats-20261223`. Aucun appel payant.

@@ -216,6 +216,7 @@ class PhasedBuildExecutor:
         try:
             # Group tasks by phase
             a_construire, services = self._trier(wbs_tasks)
+            result["non_construites"] = self._non_construites  # ce que le BUILD laisse a une personne
             if not a_construire:
                 raise RuntimeError("Aucune tache a construire dans ce WBS")
             # L'org d'abord : injoignable, rien ne pourra etre deploye et chaque lot serait paye pour rien.
@@ -325,6 +326,7 @@ class PhasedBuildExecutor:
                 services.append(t)
             else:
                 humaines.setdefault(raison, []).append(self._ref(t))
+        self._non_construites = {raison: list(refs) for raison, refs in humaines.items()}
         for raison, refs in humaines.items():
             self._marquer(refs, "SKIPPED", raison)
         logger.info(f"[PhasedBuild] {len(a_construire)} taches a construire, {len(services)} du ressort du BUILD, "

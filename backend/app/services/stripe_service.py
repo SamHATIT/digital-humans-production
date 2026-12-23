@@ -344,6 +344,33 @@ def create_portal_session(user: User, return_url: str) -> str:
 # Webhook — Stripe events → DB sync
 # ---------------------------------------------------------------------------
 
+#: Abonnements finis : plus rien à arrêter.
+_ABONNEMENT_FINI = {"canceled", "incomplete_expired"}
+#: Abonnements en règle : arrêt à la fin de la période payée, comme `/billing/cancel`.
+_ABONNEMENT_EN_REGLE = {"active", "trialing"}
+
+
+def arreter_abonnements(customer_id: str) -> List[Dict[str, str]]:
+    """L8 (23/12/2026) — aucun prélèvement ne doit suivre l'effacement d'un compte.
+
+    Avant, l'effacement ne touchait pas à Stripe : l'abonnement se renouvelait, sans compte pour l'arrêter.
+    En règle : `cancel_at_period_end`. Impayé, incomplet ou en pause : annulation immédiate, sinon Stripe
+    continuerait de retenter le paiement. Rejouable. Une erreur Stripe remonte : l'appelant doit la dire.
+    """
+    _ensure_configured()
+    faits = []
+    for sub in stripe.Subscription.list(customer=customer_id, status="all", limit=100).auto_paging_iter():
+        if sub.status in _ABONNEMENT_FINI or (sub.status in _ABONNEMENT_EN_REGLE and sub.cancel_at_period_end):
+            continue
+        if sub.status in _ABONNEMENT_EN_REGLE:
+            stripe.Subscription.modify(sub.id, cancel_at_period_end=True)
+            faits.append({"abonnement": sub.id, "action": "arret_fin_de_periode"})
+        else:
+            stripe.Subscription.cancel(sub.id)
+            faits.append({"abonnement": sub.id, "action": "annule"})
+    return faits
+
+
 def verify_webhook(payload: bytes, signature: str) -> stripe.Event:
     """Verify a webhook signature and return the parsed Event.
 

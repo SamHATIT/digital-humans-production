@@ -364,3 +364,15 @@ def test_ce_qui_n_a_pas_pu_etre_ecrit_est_dit(admin):
 def test_contenu_texte_sans_specification():
     assert contenu.texte_pour_l_agent({"name": "N", "description": "D"}) == "D"
     assert contenu.texte_pour_l_agent({"name": "N"}) == ""
+
+
+def test_un_build_fini_affiche_cent_pour_cent(db_session):
+    from app.api.routes.orchestrator.build_routes import get_build_tasks
+    from app.models.user import User
+    p, e = _preparer(db_session, [dict(TACHE), {**TACHE, "id": "D", "name": "Doc", "task_type": "doc_user"}])
+    ex = PhasedBuildExecutor(p.id, e.id, db_session)
+    ex._marquer(["TASK-040"], "COMPLETED")
+    ex._marquer(["D"], "SKIPPED", "Documentation")
+    r = get_build_tasks(e.id, db_session, db_session.get(User, p.user_id))
+    assert (r["build_phase"]["progress_percent"], r["build_phase"]["skipped"], r["build_phase"]["pending"]) == (100, 1, 0)
+    assert {t["task_id"]: t["last_error"] for t in r["all_tasks"]}["D"] == "Documentation"
