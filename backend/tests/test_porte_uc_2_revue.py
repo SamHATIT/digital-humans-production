@@ -108,29 +108,30 @@ def _ids_lus(db, e):
 
 # ── Coût attendu, calculé ici (Decimal, hors application) ─────────────────────
 
-SONNET_T = {"in": Decimal(1), "out": Decimal(5), "lus": Decimal("0.05"), "ecrits": Decimal("1.25")}
+SONNET_T = {"in": Decimal(1), "out": Decimal(5), "lus": Decimal("0.05"), "ecrits": Decimal("1.25"),
+            "ecrits_1h": Decimal(2)}
 REF = {  # jetons (entrée, sortie, lus, écrits, appels), UC de référence
-    # 21/12/2026 : l'en-tête compte Emma et Marcus à la moyenne mesurée (200 + 201, 132 UC).
-    "emma": ((297_737, 141_476, 0, 0, 4), 132),
-    "marcus": ((642_592, 392_412, 0, 0, 8), 132),
-    "wbs": ((140_189, 376_471, 199_410, 33_235, 14), 65),
-    "elena": ((451_404, 677_040, 47_040, 4_704, 12), 65),
-    "autres_experts": ((237_118, 151_025, 0, 0, 3), 65),
+    # 23/12/2026 : tout recalé sur l'exécution 203 (Opus et Sonnet 5.6, 76 UC) ; 6e valeur : écritures
+    # du cache à 1 h (tarif propre).
+    "emma": ((138_885, 36_021, 0, 0, 2, 0), 76),
+    "marcus": ((354_713, 180_303, 0, 0, 5, 0), 76),
+    "wbs": ((136_361, 233_031, 226_688, 0, 16, 32_384), 76),
+    "elena": ((480_492, 334_218, 6_392, 0, 14, 3_995), 76),
+    "autres_experts": ((230_590, 77_008, 0, 0, 3, 0), 76),
 }
 
 
 def _part(n, composante, t=SONNET_T):
-    (ent, sor, lus, ecr, app), ref = REF[composante]
-    ech = [-(-x * n // ref) for x in (ent, sor, lus, ecr, app)]
+    (ent, sor, lus, ecr, app, ecr1h), ref = REF[composante]
+    ech = [-(-x * n // ref) for x in (ent, sor, lus, ecr, app, ecr1h)]
     brut = (Decimal(ech[0]) * t["in"] + Decimal(ech[1]) * t["out"] + Decimal(ech[2]) * t["lus"]
-            + Decimal(ech[3]) * t["ecrits"]) / 1000
+            + Decimal(ech[3]) * t["ecrits"] + Decimal(ech[5]) * t["ecrits_1h"]) / 1000
     return (math.ceil(brut) if brut > 0 else 0) + ech[4]
 
 
 def _juge_sonnet():
-    # 21/12/2026 : moyenne des deux appels mesurés du juge (200 : 323 875 / 10 269 ; 201 : 329 630 /
-    # 15 444), soit 326 753 / 12 857 jetons et 1 appel, au tarif Sonnet (1 et 5).
-    return math.ceil(Decimal(326_753) / 1000 + Decimal(12_857) * 5 / 1000) + 1
+    # 23/12/2026 : l'appel mesuré du juge sur la 203 (245 797 / 8 810 jetons, 1 appel), au tarif Sonnet.
+    return math.ceil(Decimal(245_797) / 1000 + Decimal(8_810) * 5 / 1000) + 1
 
 
 def attendu_sonnet(n):
