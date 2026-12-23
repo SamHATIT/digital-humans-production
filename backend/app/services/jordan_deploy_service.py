@@ -189,6 +189,12 @@ class JordanDeployService:
         
         logger.info(f"[Jordan] Services initialized for project {self.project_id}")
     
+    async def verifier_connexion(self) -> Dict[str, Any]:
+        """B9 : l'org repond-elle ? Demande avant le premier appel paye d'un BUILD."""
+        if not self.sfdx_service:
+            return {"connected": False, "error": "aucune org Salesforce connectee a ce projet"}
+        return await self.sfdx_service.check_connection()
+
     async def close(self):
         """Ferme les connexions."""
         # sf_admin_service n'a plus de connexion persistante (utilise SFDX CLI)
@@ -263,6 +269,7 @@ class JordanDeployService:
             
             if not deploy_result.get("success"):
                 result["error"] = f"Deploy failed: {deploy_result.get('error')}"
+                result["composants_en_echec"] = deploy_result.get("composants_en_echec") or []
                 # Rollback merge if we merged
                 if result.get("merge_sha"):
                     await self.revert_merge(result["merge_sha"])
@@ -456,8 +463,9 @@ class JordanDeployService:
             logger.error(f"[Jordan] ECHEC : " + str("SF Admin service not initialized"))
             return {"success": False, "error": "SF Admin service not initialized"}
         
-        operations = aggregated_output.get("operations", [])
-        if not operations:
+        operations = aggregated_output.get("operations") or []
+        files = aggregated_output.get("files") or {}
+        if not operations and not files:
             # FIX-SILENCE-001 (08/08) : ce chemin sortait SANS RIEN JOURNALISER.
             # Resultat le 08/08 : la phase 1 restait en "deploying" sans qu'aucun
             # message n'apparaisse, et il a fallu une demi-heure pour comprendre
@@ -472,9 +480,10 @@ class JordanDeployService:
             logger.error(f"[Jordan] ECHEC : " + str("No operations to deploy"))
             return {"success": False, "error": "No operations to deploy"}
         
-        logger.info(f"[Jordan] Deploying {len(operations)} operations via SFDX CLI")
+        logger.info(f"[Jordan] Deploying {len(operations)} operations, {len(files)} files via SFDX CLI")
         
-        plan = {"operations": operations}
+        # B9 : un seul deploiement par phase, tout ou rien. Les flows XML de la phase 4 n'y etaient pas.
+        plan = {"operations": operations, "files": files}
         
         # execute_plan est synchrone, on l'appelle dans un thread
         import asyncio
@@ -504,48 +513,24 @@ class JordanDeployService:
             "components_deployed": result.components_deployed,
             "components_failed": result.components_failed,
             "errors": result.errors,
+            "error": "; ".join(str(e) for e in result.errors[:10]) or None,
+            "composants_en_echec": result.component_failures,
+            "operations_ignorees": list(self.sf_admin_service.operations_ignorees),
             "deployed_components": [c["name"] for c in result.created_components],
             "deploy_id": result.deploy_id
         }
     
     async def deploy_source_code(self, aggregated_output: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Phase 2/3/5: Déploie via SFDX source deploy.
+        Phase 2/3/5: meme deploiement que les phases 1 et 4 (B9, 23/12/2026).
+
+        Avant : fichiers ecrits dans un dossier sans `sfdx-project.json` ; Salesforce repondait « does not
+        contain a valid Salesforce DX project » a chaque fois (execute). Les operations JSON de la phase 5
+        etaient abandonnees, et ni la garde anti-production ni la validation a blanc ne s'appliquaient.
         """
-        if not self.sfdx_service:
-            logger.error(f"[Jordan] ECHEC : " + str("SFDX service not initialized"))
-            return {"success": False, "error": "SFDX service not initialized"}
-        
-        files = aggregated_output.get("files", {})
-        if not files:
-            # Check if there are XML files in operations
-            files = aggregated_output.get("xml_files", {})
-        
-        if not files:
-            logger.error(f"[Jordan] ECHEC : " + str("No files to deploy"))
-            return {"success": False, "error": "No files to deploy"}
-        
-        logger.info(f"[Jordan] Deploying {len(files)} files via SFDX")
-        
-        # Write files to temp directory
-        import tempfile
-        import os
-        
-        with tempfile.TemporaryDirectory() as tmpdir:
-            for path, content in files.items():
-                full_path = os.path.join(tmpdir, path)
-                os.makedirs(os.path.dirname(full_path), exist_ok=True)
-                with open(full_path, 'w') as f:
-                    f.write(content)
-            
-            # Deploy using SFDX
-            result = await self.sfdx_service.deploy_source(tmpdir)
-        
-        if result.get("success"):
-            result["deployed_components"] = list(files.keys())
-        
-        return result
-    
+        files = aggregated_output.get("files") or aggregated_output.get("xml_files") or {}
+        return await self.deploy_admin_config({**aggregated_output, "files": files})
+
     async def execute_data_migration(self, aggregated_output: Dict[str, Any]) -> Dict[str, Any]:
         """
         Phase 6: Exécute les scripts de migration de données.

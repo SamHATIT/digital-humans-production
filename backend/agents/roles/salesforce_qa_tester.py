@@ -405,6 +405,10 @@ async def review_phase_output(
             f"=== {path} ===\n{content}"
             for path, content in list(files.items())[:20]  # Limite 20 fichiers
         ])
+    else:
+        # B9 : phases 4 et 5 sans fichier, seulement des operations — la variable n'etait pas posee et la
+        # revue levait UnboundLocalError, donc un refus a chaque essai.
+        code_content = json.dumps({"operations": operations}, indent=2, ensure_ascii=False)
     # Step 3: Generer le prompt adapte a la phase
     prompt = get_phase_review_prompt(phase, code_content, context)
 

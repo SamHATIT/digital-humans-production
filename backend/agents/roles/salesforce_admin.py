@@ -270,6 +270,14 @@ def _parse_xml_files(content: str) -> dict:
     """
     files = {}
 
+    # Pattern 0 (B9, 23/12/2026) : `// FILE: chemin`, le marqueur que les prompts des phases 4 et 5
+    # imposent a Raj. Il n'etait pas lu : un flow rendu comme demande etait perdu. Le chemin peut porter
+    # des espaces (« Account-Account Layout.layout-meta.xml »).
+    for filepath, code in re.findall(r'```(?:xml)?\s*\n//\s*FILE:\s*([^\n]+?)\s*\n(.*?)```', content,
+                                     re.DOTALL | re.IGNORECASE):
+        if code.strip():
+            files[filepath] = code.strip()
+
     # Pattern 1: With ```xml blocks
     pattern1 = r'```(?:xml)?\s*\n<!--\s*FILE:\s*(\S+)\s*-->\s*\n(.*?)```'
     matches = re.findall(pattern1, content, re.DOTALL | re.IGNORECASE)

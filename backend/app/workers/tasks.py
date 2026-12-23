@@ -347,6 +347,8 @@ async def execute_build_task(ctx, project_id: int, execution_id: int):
                 "assigned_agent": task.assigned_agent,
                 "description": task.description or task.task_name,
                 "phase_name": task.phase_name,
+                "validation_criteria": task.validation_criteria or [],
+                "deliverables": task.deliverables or [],
             })
 
         logger.info(f"[ARQ] BUILD v2 found {len(wbs_tasks)} tasks")

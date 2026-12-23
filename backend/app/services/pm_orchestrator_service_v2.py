@@ -5846,6 +5846,10 @@ class BuildPhaseService:
                 TaskExecution.execution_id == execution.id,
                 TaskExecution.status.in_([TaskStatus.FAILED, TaskStatus.RUNNING])
             ).update({"status": TaskStatus.PENDING, "attempt_count": 0, "last_error": None}, synchronize_session=False)
+            # B9 : taches creees avant le 23/12/2026, sans leur contenu.
+            from app.services import contenu_tache_build
+            contenu_tache_build.completer(
+                self.db.query(TaskExecution).filter(TaskExecution.execution_id == execution.id).all(), tasks)
             
             execution.status = ExecutionStatus.RUNNING
             project.status = ProjectStatus.BUILD_IN_PROGRESS
@@ -5865,6 +5869,7 @@ class BuildPhaseService:
             "lucas": "trainer", "marcus": "architect"
         }
         
+        from app.services import contenu_tache_build
         created_tasks = 0
         for task in tasks:
             assigned = task.get("assigned_agent", task.get("assigned_to", "")).lower()
@@ -5900,7 +5905,8 @@ class BuildPhaseService:
                 assigned_agent=agent_id,
                 task_type=wbs_task_type,
                 status=TaskStatus.PENDING,
-                depends_on=task.get("dependencies", [])
+                depends_on=task.get("dependencies", []),
+                **contenu_tache_build.champs(task),  # B9 : la specification, pas seulement le titre
             )
             self.db.add(task_exec)
             created_tasks += 1
