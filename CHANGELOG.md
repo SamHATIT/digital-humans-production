@@ -5,6 +5,17 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Agent fantôme du fil : livrable de lecture de l'org attribué à Marcus
+
+Branche `correctifs/agent-fantome-asis-20261223` (non poussée, non fusionnée). Aucune migration.
+
+- `_get_salesforce_metadata` enregistrait la lecture de l'org au nom de « system », clé absente du registre des
+  agents : `agent_id` NULL et « Unknown agent » dans le fil (202, 203 ; livrable 1308). Enregistré désormais au nom
+  de Marcus (`architect`) ; le lecteur (`like '%salesforce_metadata'`) le retrouve comme avant. Livrables déjà en
+  base laissés tels quels (décision de Sam).
+- Preuves : `tests/test_asis_livrable_attribue_a_marcus.py` rouge puis vert, contrôle négatif (« system » non
+  résolu) ; 222 tests liés verts (lecture de l'org, état des lieux OAuth, couverture F2, orchestrateur).
+
 ## 2026-12-23 — Opus 5.6 et Sonnet 5.6 à la place des 5.5
 
 Branche `correctifs/modeles-5-6-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (9 h 22).

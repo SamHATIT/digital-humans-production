@@ -2419,10 +2419,13 @@ class PMOrchestratorServiceV2:
             # Create summary for Marcus
             summary = self._create_metadata_summary(metadata)
 
-            # Store full metadata in DB as a deliverable
+            # Store full metadata in DB as a deliverable.
+            # 23/12/2026 (agent fantôme du fil) : au nom de Marcus (« architect »), qui fait l'analyse de
+            # l'existant. Avant : « system », clé absente du registre des agents → agent_id NULL et
+            # « Unknown agent » dans le fil (202, 203). Le lecteur (like '%salesforce_metadata') est inchangé.
             self._save_deliverable(
                 execution_id=execution_id,
-                agent_id="system",
+                agent_id="architect",
                 deliverable_type="salesforce_metadata",
                 content={
                     "full_metadata": metadata,
