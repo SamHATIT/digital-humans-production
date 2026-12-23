@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Panneau Détail agrandissable (lecture, correction, validation des livrables)
+
+Branche `feature/detail-plein-ecran-20261223` (non poussée, non fusionnée). Frontend seul, aucune migration.
+Demande de Sam (23/12, 11 h 38), modèle : le panneau de document de Claude.
+
+- Bouton « Agrandir le panneau » à côté de la croix : le Détail passe de 340 px à environ la moitié de l'écran
+  (`min(1000px, 55vw)`) ; le fil reste visible et utilisable à gauche (on peut écrire à l'agent pendant la
+  lecture) ; les tableaux redeviennent des tableaux (mode compact seulement en colonne). Échap ou le même bouton
+  le remettent en colonne. Composant `CadreDetail` (PanneauDetail.tsx).
+- Preuves : harnais Chromium `chk_detail_plein.mjs` (9 contrôles : largeurs, tableaux, fil non recouvert et
+  saisissable, Échap, bouton), rouge (composant absent) puis vert ; mutation (compact gardé en large) → le
+  contrôle des tableaux échoue ; `chk_detail_ecarts.mjs` toujours vert ; node 196/196 ; `tsc -b`.
+  Journal et capture : `docs/missions/preuves-detail-large/`.
+
 ## 2026-12-23 — Opus 5.6 et Sonnet 5.6 à la place des 5.5
 
 Branche `correctifs/modeles-5-6-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (9 h 22).

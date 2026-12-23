@@ -18,6 +18,7 @@ import ChatSidebar from '../../src/components/ChatSidebar';
 import AiDisclosureBanner from '../../src/components/AiDisclosureBanner';
 import ReadableValue, { ReadableCompact } from '../../src/components/deliverables/ReadableValue';
 import ZoneSaisie from '../../src/studio/ZoneSaisie';
+import { CadreDetail } from '../../src/studio/PanneauDetail';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import ProjectWizard from '../../src/pages/ProjectWizard';
 import { StudioContext, type ContexteStudio } from '../../src/studio/commun';
@@ -142,6 +143,17 @@ createRoot(document.getElementById('root')!).render(
             <div className="text-[13px]"><ReadableValue value={ECARTS} /></div>
           </ReadableCompact.Provider>
         </aside>
+      )}
+      {quelle === 'detail_plein' && (
+        <div className="flex min-h-screen bg-ink text-bone">
+          <main data-testid="fil-derriere" className="flex-1 min-w-0 p-6 flex flex-col gap-3">
+            <p>Marcus · Solution Architect — le fil continue.</p>
+            <input data-testid="saisie-fil" className="bg-[#18181b] border border-[#232327] p-2" placeholder="Écrire à Marcus…" />
+          </main>
+          <CadreDetail onFermer={() => {}}>
+            <div className="text-[13px]"><ReadableValue value={ECARTS} /></div>
+          </CadreDetail>
+        </div>
       )}
       {quelle === 'revue_cas' && <VuePorte />}
       {quelle === 'atelier_cas' && <VueAtelierCas />}
