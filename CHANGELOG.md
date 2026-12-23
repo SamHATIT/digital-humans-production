@@ -5,6 +5,11 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Visionneuse du SDS : le sommaire défile au lieu de blanchir la page
+
+Signalé par Sam (19 h 12). Dans le cadre isolé, un lien `#section` prenait l'adresse du studio et quittait le SDS.
+Le clic est traité dans le document (`frontend/src/lib/navigationDocument.ts`) ; vaut aussi pour les SDS déjà enregistrés.
+
 ## 2026-12-23 — SDS, conception : incohérences vues par script, logique des flows, gros projets (S2, S3, S15)
 
 Branche `correctifs/sds-conception-20261223`. Accord de Sam du 23/12/2026 (18 h 16). Aucun appel payant.
