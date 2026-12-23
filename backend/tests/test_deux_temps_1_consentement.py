@@ -57,8 +57,11 @@ PREMIER_TEMPS_TEAM = {"sophie": 128, "olivia": 1_275}
 # 23/12/2026 (décision de Sam, recalage sur Opus 5.6) : la 203 a 76 UC, comme la 199 — jetons de la 203
 # tels quels. Emma : 138 885 × 2 + 36 021 × 10 → 637,98 → 638 + 2 appels = 640 ; Marcus : 354 713 × 2 +
 # 180 303 × 10 → 2 512,46 → 2 513 + 5 = 2 518. Avant : 4 382 et 3 105 (200/201, Opus 5.5).
-SECOND_TEMPS_199_TEAM = 3_158          # Emma + Marcus pour 76 UC, hors juge
-SECOND_TEMPS_199_PRO = 2_518           # Marcus seul pour 76 UC
+# S8, le soir (204, 60 UC, plus haut ratio ; calcul hors application) : Emma 159 947 / 35 525 jetons à
+# l'échelle de 76 UC → 202 600 / 44 999 → 855,19 → 856 + 4 appels = 860 ; Marcus 304 375 / 176 558 →
+# 385 542 / 223 641 → 3 007,49 → 3 008 + 11 = 3 019 (appels à l'échelle aussi).
+SECOND_TEMPS_199_TEAM = 3_879          # Emma + Marcus pour 76 UC, hors juge
+SECOND_TEMPS_199_PRO = 3_019           # Marcus seul pour 76 UC
 DEMANDE_199 = {"sophie": 110, "olivia": 1_082, "emma": 2_359, "marcus": 3_523}
 OPUS_SERVI_199 = 6_479
 
@@ -230,10 +233,10 @@ def test_premier_temps_team_sophie_et_olivia_seulement(db_session, bareme_032, t
     assert est.parts_agents == PREMIER_TEMPS_TEAM
     assert est.credits_estimes == est.credits_agents_estimes == 1_403
     assert est.credits_reserve_juge == 0, "la réserve du juge vient au second temps"
-    # La suite est annoncée, pas comptée : environ 42 crédits par UC (23/12 : 8 422 + 33 125 pour
-    # 1 000 UC, calcul hors application ; 21/12 : 58 ; avant : 99), réserve du juge prévue.
+    # La suite est annoncée, pas comptée : environ 51 crédits par UC (204 : 11 303 + 39 707 pour
+    # 1 000 UC, calcul hors application ; 203 : 42 ; 21/12 : 58 ; avant : 99), réserve du juge prévue.
     assert est.agents_second_temps == ["emma", "marcus"]
-    assert est.credits_par_uc == 42
+    assert est.credits_par_uc == 51
     assert est.reserve_juge_second_temps > 0
     assert est.texte_version == consentement.TEXTE_VERSION == "gl22-v4-20261215"
 
@@ -246,7 +249,7 @@ def test_premier_temps_pro_vaut_zero_le_principe_seulement(db_session, bareme_03
     assert est.agents_premier_temps == [] and est.parts_agents == {}
     assert est.credits_estimes == 0 and est.credits_repli_estimes == 0
     assert est.agents_second_temps == ["marcus"]
-    assert est.credits_par_uc == 33      # Marcus : 33 125 pour 1 000 UC (21/12 : 41 ; avant : 64 à 65)
+    assert est.credits_par_uc == 40      # Marcus : 39 707 pour 1 000 UC (203 : 33 ; 21/12 : 41 ; avant : 64 à 65)
 
 
 def test_free_aucun_consentement(db_session, bareme_032, transport):
@@ -503,7 +506,7 @@ def test_cas_de_la_199(db_session, bareme_032, transport):
     st = consentement.proposer_second_temps(db_session, ligne, router=_routeur())
     for agent in ("sophie", "olivia"):
         assert est.parts_agents[agent] >= DEMANDE_199[agent], agent
-    assert st.parts_agents == {"emma": 640, "marcus": 2_518}    # 23/12 : recalage sur la 203
+    assert st.parts_agents == {"emma": 860, "marcus": 3_019}    # 23/12, le soir : recalage sur la 204
     assert st.parts_agents["emma"] < DEMANDE_199["emma"] and st.parts_agents["marcus"] < DEMANDE_199["marcus"]
 
 
