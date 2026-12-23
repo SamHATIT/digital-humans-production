@@ -3,7 +3,8 @@
  * (cas, exigence, écart, décision, livrable). Contenu lu dans le livrable réel,
  * rendu par la vue lisible existante (`ReadableValue`, lot A).
  */
-import { X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Maximize2, Minimize2, X } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
 import ReadableValue, { ReadableCompact } from '../components/deliverables/ReadableValue';
 import { asObjects, isObject, pickText, type JsonObject } from '../components/deliverables/json';
@@ -88,20 +89,48 @@ function Corps({ d, ids }: { d: Detail; ids: Record<string, number | null> }) {
   );
 }
 
-export default function PanneauDetail({ detail, ids, onFermer }: { detail: Detail; ids: Record<string, number | null>; onFermer: () => void }) {
+/**
+ * Cadre du panneau Détail : colonne étroite à droite, ou panneau large (demande de Sam du 23/12/2026 —
+ * lire, corriger et valider un livrable confortablement ; modèle : le panneau de document de Claude).
+ * Élargi, il prend environ la moitié de l'écran ; le fil reste visible et utilisable à gauche (on peut
+ * écrire à l'agent pendant la lecture) et les tableaux redeviennent des tableaux (pas de mode compact).
+ * Échap ou le même bouton le remettent en colonne.
+ */
+export function CadreDetail({ children, onFermer }: { children: ReactNode; onFermer: () => void }) {
   const { t } = useLang();
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    if (!large) return undefined;
+    const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') setLarge(false); };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, [large]);
+  const libelle = large ? t('Back to the narrow column (Esc)', 'Revenir à la colonne (Échap)')
+                        : t('Widen the panel', 'Agrandir le panneau');
   return (
-    <aside aria-label={t('Detail', 'Détail')} data-testid="panneau-detail"
-      className="fixed inset-0 z-40 bg-ink lg:static lg:z-auto lg:w-[340px] lg:shrink-0 border-l border-[#232327] p-5 flex flex-col gap-3.5 overflow-y-auto lg:h-[calc(100vh-52px)] lg:sticky lg:top-[52px]">
+    <aside aria-label={t('Detail', 'Détail')} data-testid="panneau-detail" data-large={large ? 'true' : 'false'}
+      className={`fixed inset-0 z-40 bg-ink lg:static lg:z-auto lg:shrink-0 border-l border-[#232327] flex flex-col gap-3.5 overflow-y-auto lg:h-[calc(100vh-52px)] lg:sticky lg:top-[52px] ${large ? 'lg:w-[min(1000px,55vw)] p-6' : 'lg:w-[340px] p-5'}`}>
       <div className="flex justify-between items-center">
         <span className="font-mono text-[11px] tracking-[0.08em] text-bone-3 uppercase">{t('Detail', 'Détail')}</span>
-        <button type="button" aria-label={t('Close the detail', 'Fermer le détail')} onClick={onFermer} className="text-bone-3 hover:text-bone">
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-3">
+          <button type="button" data-testid="detail-plein-ecran" onClick={() => setLarge(!large)}
+            aria-label={libelle} title={libelle} aria-pressed={large} className="text-bone-3 hover:text-bone">
+            {large ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          </button>
+          <button type="button" aria-label={t('Close the detail', 'Fermer le détail')} onClick={onFermer} className="text-bone-3 hover:text-bone">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
-      <ReadableCompact.Provider value={true}>
-        <Corps d={detail} ids={ids} />
-      </ReadableCompact.Provider>
+      <ReadableCompact.Provider value={!large}>{children}</ReadableCompact.Provider>
     </aside>
+  );
+}
+
+export default function PanneauDetail({ detail, ids, onFermer }: { detail: Detail; ids: Record<string, number | null>; onFermer: () => void }) {
+  return (
+    <CadreDetail onFermer={onFermer}>
+      <Corps d={detail} ids={ids} />
+    </CadreDetail>
   );
 }
