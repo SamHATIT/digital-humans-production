@@ -736,6 +736,11 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
             result["phase_name"] = json_data.get("phase_name", "")
             result["target_object"] = json_data.get("target_object", "")
             result["success"] = len(result["operations"]) > 0
+            # B8 : reponse « hors perimetre » prevue par le prompt ; perdue ici, elle devenait un
+            # lot vide ignore sans raison.
+            if json_data.get("out_of_scope") is True:
+                result["out_of_scope"] = True
+                result["reason"] = str(json_data.get("reason") or "")
             if perr:
                 logger.warning(f"[Raj] JSON recovered after issue: {perr}")
         else:
@@ -754,6 +759,9 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
         if json_data is not None and isinstance(json_data, dict):
             result["operations"] = json_data.get("operations", [])
             result["success"] = len(result["operations"]) > 0
+            if json_data.get("out_of_scope") is True:  # B8, meme reponse sans balise ```json
+                result["out_of_scope"] = True
+                result["reason"] = str(json_data.get("reason") or "")
             if perr:
                 logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
 

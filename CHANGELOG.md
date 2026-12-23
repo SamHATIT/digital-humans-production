@@ -15,6 +15,23 @@ Branche `correctifs/tests-stables-20261223`. Accord de Sam du 23/12/2026 (16 h 4
 - `test_vauclerc_e` (appel synchrone en pause) : marge de 0,3 s, 9 échecs sur 12 → 3 s pour une pause de 4 s.
 - `test_vauclerc_c` (lots en attente) : l'arrêt est daté quand l'agent le pose, et l'ordre des fils est imposé.
 - `test_vague2_b_ops01` : limite fixe de 0,3 s (0,38 s mesuré) → limite mesurée sur la machine.
+## 2026-12-23 — BUILD : les remarques d'Elena arrivent, aucune tâche ne se perd (B1, B8), annulation et relance (D1, D2)
+
+Branche `correctifs/build-boucle-20261223`. Accord de Sam du 23/12/2026 (16 h 48). D1, D2 et D3 viennent du duel
+du 27/11 (`/root/duel/repo-inkling`, jamais fusionnés) et sont repris au lieu d'être réécrits.
+
+- B1 (D3) : au nouvel essai, Diego et Zara reçoivent les remarques d'Elena et seuls les lots qui ont produit un
+  fichier refusé sont refaits. Complété : Aisha les reçoit aussi.
+- B8 : un test Apex sans classe correspondante garde son lot (il était écarté) ; toutes les tâches d'un lot
+  parviennent à l'agent (seule la première partait) ; un lot sans résultat a un nouvel essai, puis la phase
+  s'arrête en nommant les tâches (il était ignoré et ses tâches marquées terminées) ; la version refusée n'est plus
+  représentée à Elena si sa correction échoue ; la réponse « hors périmètre » de Raj est conservée et ses tâches
+  passent SKIPPED avec la raison, sans faire refaire une phase déployée à la reprise.
+- D1 : une annulation demandée par l'utilisateur ferme l'exécution en CANCELLED même si le job est interrompu
+  (conflit résolu : journal JSON de la mission F5).
+- D2 : un BUILD en échec ou annulé peut être relancé ; refusé pendant un BUILD en cours ou sans SDS approuvé.
+- Preuves : D1, D2, D3 rouges sur le studio (7 échecs) puis verts ; `test_b8_aucune_tache_perdue.py` rouge (14) puis
+  vert ; 7 mutations détectées ; 217 tests voisins verts. Aucun BUILD réel lancé (coût API).
 
 ## 2026-12-23 — Relancer un SDS terminé à partir du WBS
 

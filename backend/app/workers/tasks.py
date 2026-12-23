@@ -49,6 +49,30 @@ def _clore_en_echec(db, execution_id: int, motif: str, code: str = None,
             ExecutionStatus.CANCELLED,
         ):
             return False
+        # D1 (duel du 27/11, repris le 23/12) : une annulation demandee par l'utilisateur prime
+        # sur la cause de l'arret (job interrompu, exception) : l'execution se ferme en CANCELLED,
+        # pas en FAILED. Rend False : la cloture est voulue, aucune alerte admin a envoyer.
+        if execution.cancel_requested_at:
+            try:
+                ExecutionStateMachine(db, execution_id).transition_to(
+                    "cancelled", metadata={"raison": "annulation_demandee"}
+                )
+            except Exception as e:
+                logger.warning(
+                    f"[ARQ] Transition vers 'cancelled' refusee pour l'execution "
+                    f"{execution_id} ({e}) — statut et etat poses directement"
+                )
+                execution.status = ExecutionStatus.CANCELLED
+                execution.execution_state = "cancelled"
+            ajouter_entree(
+                execution,
+                f"[Annulation] Annulation demandee le {execution.cancel_requested_at.isoformat()}. "
+                f"Le travail deja produit est conserve.",
+                type_="info", code="annulation", detail=detail or motif)
+            execution.completed_at = datetime.now(timezone.utc)
+            db.commit()
+            logger.info(f"[ARQ] Execution {execution_id} close : annulation demandee")
+            return False
         try:
             ExecutionStateMachine(db, execution_id).transition_to(
                 "failed", metadata={"raison": motif[:200]}
