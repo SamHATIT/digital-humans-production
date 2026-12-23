@@ -506,6 +506,9 @@ def test_marcus_passe_jordan_deux_fois_au_dela_arret_nomme(architecte, donnees, 
 
 
 def test_marcus_lot_avec_tache_jordan_redemande_une_fois(architecte, donnees, monkeypatch):
+    # Le faux injecte la tâche Jordan selon le RANG d'arrivée de l'appel, défini seulement en série
+    # (même raison que test_lot_coupe_puis_reussi_une_reprise_comptee) : S10, 23/12/2026.
+    monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
     n_lots, n_passes = _passes_attendues(donnees)
     faux = FauxLLMPasses(jordan_dans_lot={2})
     res = _lancer(architecte, donnees, faux, monkeypatch)

@@ -289,9 +289,15 @@ def test_l_enveloppe_d_agent_recule_de_la_duree_de_pause():
 
 
 def test_complete_sync_ne_coupe_pas_un_appel_en_pause(db_session, socle, transport, monkeypatch):
-    """Appel synchrone depuis une boucle active (thread d'agent) : l'attente couvre la pause."""
+    """Appel synchrone depuis une boucle active (thread d'agent) : l'attente couvre la pause.
+
+    S10 (23/12/2026) : l'attente propre à l'appel valait 0,3 s, moins que le temps de l'appel hors
+    pause (base, repli) : 9 échecs sur 12. Elle reste plus courte que la pause (3 s < 4 s), donc un
+    code qui n'ajouterait pas la pause échoue toujours, et laisse 3 s à l'appel."""
+    monkeypatch.setenv("DH_OPUS_PAUSE_ATTENTE_S", "2")
+    monkeypatch.setenv("DH_OPUS_PAUSE_RELANCE_S", "2")
     u, e = _au_plafond(db_session)
-    monkeypatch.setattr(LLMRouterService, "attente_synchrone_s", lambda self: 0.3)
+    monkeypatch.setattr(LLMRouterService, "attente_synchrone_s", lambda self: 3.0)
     res = {}
     jeton = annulation.Jeton()
 
@@ -308,7 +314,7 @@ def test_complete_sync_ne_coupe_pas_un_appel_en_pause(db_session, socle, transpo
         except Exception as x:  # noqa: BLE001
             res["x"] = x
     t = _lancer(corps, jeton)
-    t.join(10)
+    t.join(20)
     assert "x" not in res, repr(res.get("x"))
     assert transport == ["anthropic/claude-sonnet"]
     assert "sans réponse du client" in (res["r"].avis_repli or "")

@@ -51,8 +51,12 @@ def ctx95(ctx196):
 #: Taille du prompt AVANT le correctif (b_mesure_avant.txt), en caractères.
 AVANT = {57: {"devops": 198_550, "data": 275_152, "trainer": 201_176},
          95: {"devops": 207_011, "data": 290_189, "trainer": 230_525}}
-#: Empreinte des entrées d'Elena (socle + lots) AVANT le correctif : elle ne doit pas changer.
-EMPREINTE_ELENA = {57: "b901246a7f75a935", 95: "ad566d95fb9933fc"}
+#: Empreinte des entrées d'Elena (socle + lots) : un changement d'extrait destiné à un AUTRE expert
+#: ne doit pas la déplacer. Une mission qui change volontairement l'entrée d'Elena la recale ici.
+#: Recalée le 23/12/2026 (S10). Suite des valeurs, recalculée en rejouant `elena_decoupe.py` de
+#: chaque commit : b901246a / ad566d95 (lot B, 08/12) → c0343e99 / 92410579 (7f7a19c, lots de 6 UC
+#: au lieu de 10) → 1078371a / 822260e5 (ad54ed1, tables de renommage et détail des automatisations).
+EMPREINTE_ELENA = {57: "1078371a0fda125d", 95: "822260e553170d50"}
 
 
 @pytest.fixture(autouse=True)
