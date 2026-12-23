@@ -32,12 +32,14 @@ import json
 import re
 import asyncio
 import subprocess
+import sys
 import time
 import tempfile
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Any, Optional, Tuple
 from pathlib import Path
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
@@ -68,6 +70,7 @@ from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
 from app.services import noms_cas_usage
+from app.services import relance_demande as rd
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
 from app.services.llm_service import credit_owner, reset_credit_owner, set_credit_owner
@@ -4303,53 +4306,44 @@ See WBS-001 artifact for details.
             business_requirements = self._get_validated_brs(project_id, execution_id=execution_id)
             logger.info(f"[Targeted Regen] Loaded {len(business_requirements)} validated BRs")
             
-            # Build CR context to inject into prompts
-            cr_context = f"""
-=== CHANGE REQUEST ===
-Numéro: {change_request.cr_number}
-Catégorie: {change_request.category}
-Titre: {change_request.title}
-Description: {change_request.description}
-======================
-IMPORTANT: Prends en compte cette modification dans ta génération.
-"""
-            
-            # Run each agent that needs to be re-run
-            for agent_id in agents_to_run:
+            a_lancer, au_build, inconnus = rd.repartir(agents_to_run)
+            if inconnus:
+                raise rd.RelanceEnEchec(f"agent(s) inconnu(s) : {', '.join(inconnus)}")
+            if not a_lancer:
+                raise rd.RelanceEnEchec("aucun agent à relancer : l'analyse d'impact n'en cite aucun")
+
+            # Rien n'est écrit tant que tous n'ont pas réussi : un échec laisse le SDS intact.
+            ecritures = []
+            demande = rd.texte_demande(change_request)
+            for agent_id in a_lancer:
+                logger.info(f"[Targeted Regen] Running {agent_id}...")
                 if agent_id == "ba":
-                    logger.info("[Targeted Regen] Running BA (Olivia) with CR context...")
-                    await self._run_ba_with_context(execution_id, project_id, business_requirements, cr_context, results)
-                    
+                    await self._relancer_olivia(execution, project_id, business_requirements, change_request,
+                                                demande, results, ecritures)
                 elif agent_id == "architect":
-                    logger.info("[Targeted Regen] Running Architect (Marcus) with CR context...")
-                    await self._run_architect_with_context(execution_id, project_id, results, cr_context)
-                    
-                elif agent_id in ["apex", "lwc", "admin", "qa", "devops", "data", "trainer"]:
-                    logger.info(f"[Targeted Regen] Running {agent_id} with CR context...")
-                    await self._run_sds_expert_with_context(execution_id, project_id, agent_id, results, cr_context)
-            
-            # Re-generate SDS document
-            logger.info("[Targeted Regen] Generating new SDS document...")
-            try:
-                sds_path = self._generate_word_sds(project, results["artifacts"], execution_id)
-                results["sds_path"] = sds_path
-                logger.info(f"[Targeted Regen] SDS generated: {sds_path}")
-            except Exception as e:
-                logger.error(f"[Targeted Regen] SDS generation failed: {e}")
-                sds_path = self._generate_markdown_sds(project, results["artifacts"], execution_id)
-                results["sds_path"] = sds_path
-            
-            # Create new SDS version
-            new_version = self._create_sds_version_for_cr(project, execution, sds_path, change_request)
-            
-            logger.info("[Targeted Regen] ========== COMPLETE ==========")
-            logger.info(f"[Targeted Regen] New SDS version: {new_version}")
-            logger.info(f"[Targeted Regen] Total tokens: {results['metrics']['total_tokens']}")
-            
+                    await self._relancer_marcus(execution_id, project_id, change_request, demande, results, ecritures)
+                else:
+                    await self._relancer_expert(project, execution_id, agent_id, demande, results, ecritures)
+            for ecrire in ecritures:
+                if ecrire() is False:
+                    raise rd.RelanceEnEchec("enregistrement refusé par la base ; voir le journal de l'exécution")
+
+            # Le document vient de la base, comme le SDS du studio.
+            outils = str(Path(__file__).resolve().parents[3] / "tools")
+            if outils not in sys.path:
+                sys.path.insert(0, outils)
+            from build_sds import build_sds
+            html = await asyncio.to_thread(build_sds, execution_id)
+            new_version, sds_path = self._create_sds_version_for_cr(project, execution, html, change_request)
+
+            logger.info(f"[Targeted Regen] COMPLETE — SDS v{new_version}, "
+                        f"{results['metrics']['total_tokens']} tokens")
+
             return {
                 "success": True,
                 "new_sds_version": new_version,
-                "agents_run": agents_to_run,
+                "agents_run": a_lancer,
+                "agents_au_build": au_build,
                 "total_tokens": results["metrics"]["total_tokens"],
                 "sds_path": sds_path
             }
@@ -4628,124 +4622,148 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                               else json.loads(livrable.content))
         return artifacts
     
-    async def _run_ba_with_context(
-        self, 
-        execution_id: int, 
-        project_id: int, 
-        business_requirements: List[Dict],
-        cr_context: str,
-        results: Dict
-    ):
-        """Run BA agent with CR context."""
-        logger.info("[Targeted Regen] BA: Starting Use Case generation with CR context")
-        
-        # Add CR context to requirements
-        input_data = {
-            "requirements": business_requirements,
-            "change_request_context": cr_context
+    @staticmethod
+    def _sortie_de_relance(agent: str, resultat: Dict[str, Any], results: Dict) -> Dict:
+        """La sortie d'un agent relancé ; ``RelanceEnEchec`` s'il a échoué. Compte ses jetons."""
+        if not resultat.get("success"):
+            raise rd.RelanceEnEchec(f"{agent} : {resultat.get('error') or 'échec sans message'}")
+        sortie = resultat["output"]
+        jetons = (sortie.get("metadata") or {}).get("tokens_used", 0)
+        results["metrics"]["total_tokens"] += jetons
+        par_agent = results["metrics"]["tokens_by_agent"]
+        par_agent[agent] = par_agent.get(agent, 0) + jetons
+        return sortie
+
+    async def _relancer_olivia(self, execution: Execution, project_id: int, exigences: List[Dict], cr,
+                               demande: str, results: Dict, ecritures: List) -> None:
+        """Olivia reprend les cas des exigences touchées, par lots de 2 comme au premier passage."""
+        from app.services.revue_cas_usage import ids_exclus
+        cas = self._get_use_cases(execution.id)
+        visees = rd.exigences_visees(cr.impact_analysis, exigences)
+        if not visees:
+            raise rd.RelanceEnEchec("Olivia : aucune exigence enregistrée pour cette exécution")
+        max_cas = noms_cas_usage.cas_par_exigence_de(execution.validation_history)
+        rendus: List[Dict] = []
+        for i in range(0, len(visees), 2):
+            lot = visees[i:i + 2]
+            ids = {b["id"] for b in lot}
+            sortie = self._sortie_de_relance("ba", await self._run_agent(
+                agent_id="ba", mode="generate_uc", execution_id=execution.id, project_id=project_id,
+                input_data={"business_requirements": lot, "max_cas_par_exigence": max_cas,
+                            "demande_changement": rd.bloc_olivia(
+                                demande, [u for u in cas if u.get("parent_br") in ids])}), results)
+            rendus += rd.cas_revises((sortie.get("content") or {}).get("use_cases"),
+                                     [b["id"] for b in lot], ids_exclus(self.db, execution.id),
+                                     [u.get("id") for u in cas])
+        brs = {b["id"] for b in visees}
+        results["use_cases"] = [u for u in cas if u.get("parent_br") not in brs] + rendus
+        ecritures.append(lambda: self._remplacer_cas(execution.id, brs, cas, rendus, cr))
+
+    def _remplacer_cas(self, execution_id: int, brs: set, avant: List[Dict], apres: List[Dict], cr) -> bool:
+        """Remplace les cas des exigences ``brs`` ; l'état d'avant est gardé dans un livrable. Les cas
+        retirés par le client restent retirés."""
+        anciens = [u for u in avant if u.get("parent_br") in brs]
+        if not self._save_deliverable(execution_id, "ba", f"cas_avant_{cr.cr_number}", {
+                "content": {"demande": cr.cr_number, "avant": anciens, "apres": apres}}):
+            return False
+        lignes = {i.item_id: i for i in self.db.query(DeliverableItem).filter(
+            DeliverableItem.execution_id == execution_id, DeliverableItem.agent_id == "ba",
+            DeliverableItem.item_type == "use_case",
+            DeliverableItem.item_id.in_([u.get("id") for u in anciens] or [""]))}
+        for uc in apres:
+            ligne = lignes.pop(uc["id"], None)
+            if ligne is None:
+                ligne = DeliverableItem(execution_id=execution_id, agent_id="ba", item_id=uc["id"], item_type="use_case")
+                self.db.add(ligne)
+            ligne.parent_ref = uc["parent_br"]
+            ligne.content_parsed = uc
+            ligne.content_raw = json.dumps(uc, ensure_ascii=False)
+            ligne.parse_success = True
+        for ligne in lignes.values():
+            self.db.delete(ligne)
+        self.db.commit()
+        return True
+
+    async def _relancer_marcus(self, execution_id: int, project_id: int, cr, demande: str,
+                               results: Dict, ecritures: List) -> None:
+        """Marcus corrige les sections touchées de la conception en vigueur (mode ``patch`` des
+        révisions). Avant : une conception entière refaite sans cas d'usage aurait remplacé la bonne."""
+        artefact = results["artifacts"].get("ARCHITECTURE") or {}
+        conception = artefact.get("content")
+        if not isinstance(conception, dict) or not conception:
+            raise rd.RelanceEnEchec("architect : aucune conception en vigueur à corriger")
+        cas = results.get("use_cases") or self._get_use_cases(execution_id)
+        brs = {b["id"] for b in rd.exigences_visees(
+            cr.impact_analysis, [{"id": b} for b in dict.fromkeys(u.get("parent_br") for u in cas)])}
+        consigne = {
+            "what_is_missing": f"Change request approved by the client: {demande}",
+            "fix_instruction": "Apply this change to the section wherever it is concerned, and only there. If it is "
+                               "not concerned, return it unchanged. Use cases of the affected requirements:\n"
+                               + json.dumps([u for u in cas if u.get("parent_br") in brs], ensure_ascii=False)}
+        neuve = dict(conception)
+        for section in rd.sections_visees(cr.impact_analysis, cr.category):
+            sortie = self._sortie_de_relance("architect", await self._run_agent(
+                agent_id="architect", mode="patch", execution_id=execution_id, project_id=project_id,
+                input_data={"section_key": section, "current_section": neuve.get(section, {}),
+                            "fix_instructions": [consigne]}), results)
+            rendue = sortie.get("content")
+            if isinstance(rendue, dict) and isinstance(rendue.get(section), dict):
+                rendue = rendue[section]
+            if not isinstance(rendue, dict) or not rendue or "parse_error" in rendue:
+                raise rd.RelanceEnEchec(f"architect : section {section} illisible")
+            neuve[section] = _merge_patched_section(neuve.get(section, {}), rendue, section, logger)
+        artefact = {"content": neuve, "metadata": artefact.get("metadata", {})}
+        results["artifacts"]["ARCHITECTURE"] = artefact
+        ecritures.append(lambda: self._save_deliverable(execution_id, "architect", "solution_design_cr", artefact))
+
+    #: Experts du SDS → thème de leur partie (phase 4 et demandes de changement).
+    FOCUS_EXPERTS = {"data": "data_migration", "trainer": "training_adoption",
+                     "qa": "quality_assurance", "devops": "deployment_cicd"}
+
+    def _contexte_experts(self, project, execution_id: int, artifacts: Dict,
+                          use_cases: Optional[List[Dict]] = None) -> Dict[str, Any]:
+        """Ce que lisent les experts du SDS. ``use_cases`` : cas révisés pas encore enregistrés."""
+        return {
+            "project": {
+                "name": project.name,
+                "description": project.description or "",
+                # Mission plateforme Fontanel (§2) : le brief par sa source nommée.
+                "requirements": brief_du_projet(project, execution_id=execution_id).texte,
+                "product": project.salesforce_product,
+                "compliance": project.compliance_requirements or ""
+            },
+            "architecture": artifacts.get("ARCHITECTURE", {}).get("content", {}),
+            # F1.2 : tous les cas d'usage ; la règle écrite (entree_bornee) les compacte par sujet.
+            "use_cases": self._get_use_cases(execution_id) if use_cases is None else use_cases,
+            "gaps": artifacts.get("GAP", {}).get("content", {}).get("gaps", []),
+            "wbs": artifacts.get("WBS", {}).get("content", {}),
+            # Correctifs Vauclerc, lot B : volumes et effectifs (synthèse d'Emma), règles de
+            # reprise (analyse d'écarts), que les experts déclaraient manquants sur 198.
+            **complements_contexte(artifacts.get("UC_DIGEST", {}).get("content", {}),
+                                   artifacts.get("GAP", {}).get("content", {})),
         }
-        
-        uc_result = await self._run_agent(
-            agent_id="ba",
-            mode="generate_uc",
-            input_data=input_data,
-            execution_id=execution_id,
-            project_id=project_id
-        )
-        
-        if uc_result.get("success"):
-            results["artifacts"]["USE_CASES"] = uc_result["output"]
-            tokens = uc_result["output"]["metadata"].get("tokens_used", 0)
-            results["metrics"]["total_tokens"] += tokens
-            results["metrics"]["tokens_by_agent"]["ba"] = tokens
-            self._save_deliverable(execution_id, "ba", "use_cases_cr", uc_result["output"])
-            logger.info(f"[Targeted Regen] BA: Use Cases regenerated ({tokens} tokens)")
-        else:
-            logger.warning(f"[Targeted Regen] BA: Failed - {uc_result.get('error')}")
-    
-    async def _run_architect_with_context(
-        self,
-        execution_id: int,
-        project_id: int,
-        results: Dict,
-        cr_context: str
-    ):
-        """Run Architect agent with CR context."""
-        logger.info("[Targeted Regen] Architect: Starting with CR context")
-        
-        # Run design phase with CR context
-        design_input = {
-            "use_cases": results["artifacts"].get("USE_CASES", {}).get("content", {}).get("use_cases", []),
-            "gaps": results["artifacts"].get("GAP", {}).get("content", {}).get("gaps", []),
-            "as_is": results["artifacts"].get("AS_IS", {}).get("content", {}),
-            "change_request_context": cr_context
-        }
-        
-        design_result = await self._run_agent(
-            agent_id="architect",
-            mode="design",
-            input_data=design_input,
-            execution_id=execution_id,
-            project_id=project_id
-        )
-        
-        if design_result.get("success"):
-            results["artifacts"]["ARCHITECTURE"] = design_result["output"]
-            tokens = design_result["output"]["metadata"].get("tokens_used", 0)
-            results["metrics"]["total_tokens"] += tokens
-            results["metrics"]["tokens_by_agent"]["architect"] = tokens
-            self._save_deliverable(execution_id, "architect", "solution_design_cr", design_result["output"])
-            logger.info(f"[Targeted Regen] Architect: Design regenerated ({tokens} tokens)")
-        else:
-            logger.warning(f"[Targeted Regen] Architect: Design failed - {design_result.get('error')}")
-    
-    async def _run_sds_expert_with_context(
-        self,
-        execution_id: int,
-        project_id: int,
-        agent_id: str,
-        results: Dict,
-        cr_context: str
-    ):
-        """Run an SDS expert agent with CR context."""
-        logger.info(f"[Targeted Regen] {agent_id}: Starting with CR context")
-        
-        # Build input based on agent type
-        input_data = {
-            "architecture": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
-            "use_cases": results["artifacts"].get("USE_CASES", {}).get("content", {}).get("use_cases", []),
-            "change_request_context": cr_context
-        }
-        
-        result = await self._run_agent(
-            agent_id=agent_id,
-            mode="sds_section",
-            input_data=input_data,
-            execution_id=execution_id,
-            project_id=project_id
-        )
-        
-        artifact_key = f"{agent_id.upper()}_SPECS"
-        
-        if result.get("success"):
-            results["artifacts"][artifact_key] = result["output"]
-            tokens = result["output"]["metadata"].get("tokens_used", 0)
-            results["metrics"]["total_tokens"] += tokens
-            results["metrics"]["tokens_by_agent"][agent_id] = tokens
-            self._save_deliverable(execution_id, agent_id, f"{agent_id}_specs_cr", result["output"])
-            logger.info(f"[Targeted Regen] {agent_id}: Specs regenerated ({tokens} tokens)")
-        else:
-            logger.warning(f"[Targeted Regen] {agent_id}: Failed - {result.get('error')}")
-    
+
+    async def _relancer_expert(self, project, execution_id: int, agent_id: str, demande: str,
+                               results: Dict, ecritures: List) -> None:
+        """Un expert du SDS refait sa section, avec le contexte et le mode de la phase 4. La demande
+        elle-même lui parvient par les faits établis du projet (``registre_projet``)."""
+        entree = dict(self._contexte_experts(project, execution_id, results["artifacts"], results.get("use_cases")),
+                      focus=self.FOCUS_EXPERTS[agent_id], change_request=demande)
+        sortie = self._sortie_de_relance(agent_id, await self._run_agent(
+            agent_id=agent_id, mode=rd.MODES_EXPERTS[agent_id], input_data=entree,
+            execution_id=execution_id, project_id=project.id), results)
+        results["artifacts"][f"{agent_id.upper()}_SPECS"] = sortie
+        ecritures.append(lambda: self._save_deliverable(execution_id, agent_id, f"{agent_id}_specifications", sortie))
+
     def _create_sds_version_for_cr(
         self,
         project: 'Project',
         execution: 'Execution',
-        sds_path: Optional[str],
+        html: str,
         change_request: 'ChangeRequest'
-    ) -> int:
-        """Create a new SDS version for a Change Request."""
-        import os
+    ) -> tuple:
+        """(numéro, chemin) de la nouvelle version du SDS, écrite comme la route de snapshot."""
+        from app.models.sds_version import SDSVersion
 
         # SEC-06 (diff de la file A) : serialiser l'allocation du numero de
         # version comme le fait la route de snapshot (`api/routes/sds_versions.py`,
@@ -4761,22 +4779,23 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
                 sa_text("SELECT pg_advisory_xact_lock(:espace, :projet)"),
                 {"espace": 6006, "projet": project.id},
             )
-        current_version = project.current_sds_version or 0
-        new_version = current_version + 1
-        
-        file_name = None
-        file_size = None
-        if sds_path and os.path.exists(sds_path):
-            file_name = os.path.basename(sds_path)
-            file_size = os.path.getsize(sds_path)
-        
+        plus_haute = self.db.query(func.max(SDSVersion.version_number)).filter(
+            SDSVersion.project_id == project.id).scalar() or 0
+        new_version = max(plus_haute, project.current_sds_version or 0) + 1
+
+        dossier = Path(str(settings.OUTPUT_DIR)) / "projects" / str(project.id)
+        dossier.mkdir(parents=True, exist_ok=True)
+        fichier = dossier / f"SDS_v{new_version}.html"
+        with open(fichier, "x", encoding="utf-8") as f:  # jamais d'écrasement d'une version
+            f.write(html)
+
         sds_version = SDSVersion(
             project_id=project.id,
             execution_id=execution.id,
             version_number=new_version,
-            file_path=sds_path,
-            file_name=file_name or f"SDS_v{new_version}.docx",
-            file_size=file_size,
+            file_path=str(fichier),
+            file_name=fichier.name,
+            file_size=fichier.stat().st_size,
             change_request_id=change_request.id,
             notes=f"Generated for {change_request.cr_number}: {change_request.title}"
         )
@@ -4787,7 +4806,7 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         
         logger.info(f"[SDS Version] Created v{new_version} for CR {change_request.cr_number}")
         
-        return new_version
+        return new_version, str(fichier)
 
 
     def _create_sds_version(self, project: 'Project', execution: 'Execution', sds_path: Optional[str]) -> None:
@@ -4922,45 +4941,14 @@ IMPORTANT: Prends en compte cette modification dans ta génération.
         else:
             logger.info("[Phase 4] No SDS Expert Agents selected - skipping Phase 4")
 
-        common_context = {
-            "project": {
-                "name": project.name,
-                "description": project.description or "",
-                # Mission plateforme Fontanel (§2) : le brief par sa source nommée.
-                "requirements": brief_du_projet(project, execution_id=execution_id).texte,
-                "product": project.salesforce_product,
-                "compliance": project.compliance_requirements or ""
-            },
-            "architecture": results["artifacts"].get("ARCHITECTURE", {}).get("content", {}),
-            # F1.2 : tous les cas d'usage ; la règle écrite (entree_bornee) les compacte par sujet.
-            "use_cases": self._get_use_cases(execution_id),
-            "gaps": results["artifacts"].get("GAP", {}).get("content", {}).get("gaps", []),
-            "wbs": results["artifacts"].get("WBS", {}).get("content", {}),
-            # Correctifs Vauclerc, lot B : volumes et effectifs (synthèse d'Emma), règles de
-            # reprise (analyse d'écarts), que les experts déclaraient manquants sur 198.
-            **complements_contexte(results["artifacts"].get("UC_DIGEST", {}).get("content", {}),
-                                   results["artifacts"].get("GAP", {}).get("content", {})),
-        }
+        common_context = self._contexte_experts(project, execution_id, results["artifacts"])
 
         async def run_sds_expert(agent_id: str) -> dict:
             agent_name = AGENT_CONFIG[agent_id]["display_name"]
             self._update_progress(execution, agent_id, "running", 80, f"{agent_name} creating specifications...")
-            expert_input = dict(common_context)
-            focus_map = {
-                "data": "data_migration",
-                "trainer": "training_adoption",
-                "qa": "quality_assurance",
-                "devops": "deployment_cicd"
-            }
-            expert_input["focus"] = focus_map.get(agent_id, agent_id)
+            expert_input = dict(common_context, focus=self.FOCUS_EXPERTS.get(agent_id, agent_id))
             try:
-                mode_map = {
-                    "trainer": "sds_strategy",
-                    "qa": "spec",
-                    "devops": "spec",
-                    "data": "spec"
-                }
-                agent_mode = mode_map.get(agent_id, "spec")
+                agent_mode = rd.MODES_EXPERTS.get(agent_id, "spec")
                 expert_result = await self._run_agent(
                     agent_id=agent_id,
                     input_data=expert_input,

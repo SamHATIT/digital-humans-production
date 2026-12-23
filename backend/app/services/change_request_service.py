@@ -391,7 +391,12 @@ Retourne UNIQUEMENT le JSON, sans texte avant ou après."""
                 cr.status = "completed"
                 cr.completed_at = datetime.now(timezone.utc)
                 cr.resulting_sds_version_id = result.get("new_sds_version")
-                cr.resolution_notes = f"Re-génération terminée. Nouveau SDS v{result.get('new_sds_version')}"
+                from app.services.relance_demande import AGENTS_BUILD
+                notes = [f"Re-génération terminée. Nouveau SDS v{result.get('new_sds_version')}.",
+                         "Le plan de travail (WBS) et la couverture ne sont pas refaits."]
+                if result.get("agents_au_build"):
+                    notes.append("Au BUILD : " + ", ".join(AGENTS_BUILD[a] for a in result["agents_au_build"]) + ".")
+                cr.resolution_notes = " ".join(notes)
                 
                 logger.info(f"[CR Service] CR {cr.cr_number} completed successfully")
                 logger.info(f"[CR Service] New SDS version: {result.get('new_sds_version')}")

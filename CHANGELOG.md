@@ -5,6 +5,19 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Demandes de changement : les agents sont vraiment relancés, un échec se voit (S17)
+
+Branche `correctifs/demande-changement-20261223`. Demande de Sam du 23/12/2026 (20 h 14). Aucun appel payant.
+
+- Avant : Olivia recevait une clé refusée, les experts un mode inexistant, Marcus une conception à refaire sans aucun cas
+  d'usage. Chaque échec n'était qu'un avertissement et la demande passait « completed » avec un SDS inchangé.
+- Olivia reprend les cas des seules exigences touchées, à partir de leurs cas actuels ; l'état d'avant est gardé.
+- Marcus corrige les sections touchées de la conception en vigueur (mode `patch`). Un changement d'écran passe par lui.
+- Experts du SDS : mode et contexte de la phase 4. Diego, Zara et Raj ne sont pas lancés avant le BUILD, et c'est dit.
+- Un agent en échec fait échouer la demande, avec la cause ; rien n'est enregistré. Le SDS de la nouvelle version est rendu
+  depuis la base, comme celui du studio.
+- Non refaits, et dit au client : la couverture et le WBS.
+
 ## 2026-12-23 — SDS, cas d'usage : un nom par objet, besoins nommés, nombre de cas au choix du client (S4, S7)
 
 Branche `correctifs/sds-cas-usage-20261223`. Accord de Sam du 23/12/2026 (19 h 14). Aucun appel payant.

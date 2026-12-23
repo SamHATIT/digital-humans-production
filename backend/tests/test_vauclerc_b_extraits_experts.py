@@ -127,10 +127,21 @@ def test_le_contexte_commun_porte_volumes_et_regles_de_reprise(ctx196):
     assert comp["migration_considerations"] == ctx196["gap_analysis"]["migration_considerations"]
 
 
-def test_l_orchestrateur_ajoute_les_complements_au_contexte_commun():
-    src = (RACINE / "backend/app/services/pm_orchestrator_service_v2.py").read_text()
-    debut = src.index("common_context = {")
-    assert "complements_contexte(" in src[debut:debut + 2500]
+def test_l_orchestrateur_ajoute_les_complements_au_contexte_commun(ctx196, monkeypatch):
+    """23/12/2026 (S17) : exécute la fonction au lieu de chercher son texte ; la phase 4 et les
+    demandes de changement la partagent."""
+    import inspect
+    from types import SimpleNamespace
+
+    from app.services import pm_orchestrator_service_v2 as orch
+    monkeypatch.setattr(orch, "brief_du_projet", lambda *a, **k: SimpleNamespace(texte="brief"))
+    service = object.__new__(orch.PMOrchestratorServiceV2)
+    projet = SimpleNamespace(name="p", description="", salesforce_product="", compliance_requirements="")
+    digest, gap = ctx196["uc_digest"], ctx196["gap_analysis"]
+    contexte = service._contexte_experts(projet, 196, {"UC_DIGEST": {"content": digest}, "GAP": {"content": gap}}, [])
+    attendu = orch.complements_contexte(digest, gap)
+    assert attendu and {k: contexte[k] for k in attendu} == attendu
+    assert "self._contexte_experts(" in inspect.getsource(orch.PMOrchestratorServiceV2._execute_from_phase4)
 
 
 # ── Suite du 08/12 (B bis) : exécution 198 réelle ──────────────────────────────

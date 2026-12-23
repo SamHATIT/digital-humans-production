@@ -258,6 +258,8 @@ class BusinessAnalystAgent(BaseAgent):
             prompt = get_uc_generation_prompt_batch(brs, rag_context, max_cas)
         else:
             prompt = get_uc_generation_prompt(br, rag_context, max_cas)
+        if input_data.get("demande_changement"):  # S17 : reprise des cas pour une demande approuvée
+            prompt = f"{prompt}\n\n{input_data['demande_changement']}"
         prompt = ajouter_retour_client(prompt, getattr(self, "_retour_client", None))
         logger.info(f"BusinessAnalystAgent prompt_size={len(prompt)} chars")
 
