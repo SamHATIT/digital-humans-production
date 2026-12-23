@@ -5,6 +5,21 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Coffre : notes de version lues par tous les agents, preview signalée
+
+Branche `correctifs/coffre-notes-de-version-20261223` (non poussée, non fusionnée). Demande de Sam du 23/12/2026.
+
+- Contexte : les notes de version Winter '27 (1 660 p.) et Spring '27 preview (960 p.) entrent dans le coffre
+  (domaines `release-notes-winter27`, `release-notes-spring27-preview`), sur le Spark.
+- Défaut : en mode `coffre` / `mixte`, `DOMAINES_PAR_AGENT` n'ouvrait les notes de version à aucun des 7 agents
+  filtrés ; et l'extrait d'une fiche n'y dit pas sa version (une fiche Spring '27 aurait paru disponible).
+  Le mode du studio (`coffre+rag`, `get_coffre_context`) n'a pas de filtre par agent et cite déjà la
+  version : vérifié par exécution sur le vrai coffre le 23/12.
+- Correctif : `release.?notes` ajouté au motif de chaque agent ; l'extrait d'une fiche en preview porte sa
+  version dans son titre.
+- Preuves : `tests/test_coffre_notes_de_version_tous_agents.py` rouge (14 + 1) puis vert (22, dont 7 contrôles
+  négatifs) ; 52 tests coffre verts.
+
 ## 2026-12-23 — Consentement recalé sur Opus 5.6 (exécution 203) ; plus de rallonge par anticipation à la porte
 
 Branche `correctifs/consentement-203-et-carte-20261223` (non poussée, non fusionnée). Décisions de Sam du 23/12/2026

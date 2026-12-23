@@ -102,6 +102,11 @@ DOMAINES_PAR_AGENT = {
     "architect": r"object.?reference|field.?reference|record.?access|sharing|large.?data|limits|apex-dev|platform.?events|change.?data|^api|metadata|experience|knowledge|omni|data 360|pub-sub|named.?credential|revenue|commerce|billing|cpq|field service|order management|contracts|subscription|manufacturing|scoping|restriction",
     "admin": r"object.?reference|field.?reference|metadata|restriction|scoping|record.?access|sharing|field.?history|audit|custom.?address|limits|knowledge|experience|communities|omni",
 }
+# 23/12/2026 (Sam) : les notes de version (Winter '27, Spring '27 preview) vont à TOUS les agents —
+# chaque agent travaille différemment s'il connaît ce qui change. Leur version est dans l'en-tête de
+# chaque fiche (« Spring '27 (preview) » : pas encore disponible en production).
+DOMAINES_NOTES_DE_VERSION = r"release.?notes"
+DOMAINES_PAR_AGENT = {agent: f"{motif}|{DOMAINES_NOTES_DE_VERSION}" for agent, motif in DOMAINES_PAR_AGENT.items()}
 
 
 def motif_domaines(agent_type: Optional[str]) -> Optional[str]:
@@ -340,7 +345,11 @@ class IndexCoffre:
             # Seul l'extrait borné est gardé en mémoire, pas le corps entier.
             idx.fiches.append({"nom": f.stem, "titre": titre, "domaine": meta.get("domaine", ""),
                                "type": meta.get("type", ""), "verification": meta.get("verification", ""),
-                               "extrait": construire_extrait(titre, corps, EXTRAIT_MAX)})
+                               # 23/12 : une fiche de release en preview le dit dans son extrait
+                               # (Spring '27 : pas encore disponible sur une org en production).
+                               "extrait": construire_extrait(
+                                   f"{titre} — {meta['release']}" if "preview" in meta.get("release", "").lower()
+                                   else titre, corps, EXTRAIT_MAX)})
         idx.longueurs = np.asarray(longueurs, dtype=np.float32)
         for m in brut_ids:
             idx.postings[m] = (np.frombuffer(brut_ids[m], dtype=np.int32),
