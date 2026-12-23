@@ -144,7 +144,7 @@ def test_plafond_invalide_arrete_le_worker_au_demarrage(monkeypatch):
 
 # ── Marcus, WBS ─────────────────────────────────────────────────────────────
 
-def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False):
+def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False, tous_ensemble=False):
     from tests.test_f1_1a_wbs_decoupe import FIXTURE, _noms_demandes
     from app.services import wbs_par_destinataire as wp
     from agents.roles.salesforce_solution_architect import SolutionArchitectAgent
@@ -162,6 +162,7 @@ def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False):
     monkeypatch.setattr(agent, "_log_interaction", lambda **k: None)
     sonde_lots, sonde_passes = Sonde(), Sonde()
     lances = []
+    tous_partis = threading.Event()
 
     def faux(prompt, system_prompt="", max_tokens=0, temperature=0, execution_id=0, tache=None):
         if wp.MARQUEUR_PASSE in prompt or wp.MARQUEUR_COMPLEMENT_TRANSVERSE in prompt:
@@ -180,6 +181,13 @@ def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False):
                 sonde_lots.evenements.append((time.monotonic(), "signal", numero))
                 from app.services import parallele
                 parallele.signaler_debut_reponse()
+            if tous_ensemble:
+                # S10 (23/12/2026) : chaque lot dure jusqu'au départ du dernier, et non 50 ms (délai
+                # dépassé sur une machine chargée). Si les lots n'étaient pas libérés au signal, le
+                # premier finirait seul au bout du délai et le test échouerait.
+                if len(set(lances)) >= n_lots:
+                    tous_partis.set()
+                tous_partis.wait(10)
             time.sleep(0.05)
             if numero == tronquer_lot:
                 troncature.signaler({"agent_type": "architect", "stop_reason": "max_tokens", "max_tokens": 1})
@@ -213,7 +221,7 @@ def test_wbs_amorce_jusqu_au_debut_puis_tous_les_lots_d_un_coup(monkeypatch):
     """Plafond = nombre de lots : le lot 1 part seul, son début de réponse libère tous les autres,
     qui partent avant sa fin."""
     monkeypatch.setenv("DH_CONCURRENCE_WBS", "9")
-    lots, passes, lances, res, _ = _wbs(monkeypatch, signaler_debut=True)
+    lots, passes, lances, res, _ = _wbs(monkeypatch, signaler_debut=True, tous_ensemble=True)
     assert res["success"], res.get("error")
     assert res["_n_lots"] == 9 and sorted(lances) == list(range(1, 10))
     signal, fin1 = lots.instant("signal", 1), lots.instant("fin", 1)

@@ -15,6 +15,8 @@ Branche `correctifs/tests-stables-20261223`. Accord de Sam du 23/12/2026 (16 h 4
 - `test_vauclerc_e` (appel synchrone en pause) : marge de 0,3 s, 9 échecs sur 12 → 3 s pour une pause de 4 s.
 - `test_vauclerc_c` (lots en attente) : l'arrêt est daté quand l'agent le pose, et l'ordre des fils est imposé.
 - `test_vague2_b_ops01` : limite fixe de 0,3 s (0,38 s mesuré) → limite mesurée sur la machine.
+- `test_parallele_sds_boucles` (amorce du WBS) : lots de 50 ms, trop courts sur une machine chargée (échoue aussi sans la branche)
+  → chaque lot dure jusqu'au départ du dernier.
 
 ## 2026-12-23 — Relancer un SDS terminé à partir du WBS
 
