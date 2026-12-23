@@ -187,9 +187,11 @@ def test_consommation_signale_l_approche_du_montant_accepte(client, db_session, 
     assert d["consommes"] == 5884
     assert d["credits_par_appel"] == 960          # 6 720 présentés / 7 appels
     assert d["reste"] == 836
-    # 5 884 + 960 > 6 720 : le prochain appel Opus ne tiendrait pas.
-    assert d["alerte"] is True
-    assert d["supplement_propose"] == 1920        # deux appels
+    # 5 884 + 960 > 6 720 : le prochain appel ne tiendrait pas à sa borne haute. 23/12/2026 (décision
+    # de Sam) : plus d'alerte par anticipation ; le routeur met en pause si l'appel ne tient vraiment
+    # pas (coût probable), et c'est la pause qui allume la carte. Avant : alerte, supplément de 1 920.
+    assert d["alerte"] is False
+    assert d["supplement_propose"] == 0
     assert d["complements"] == []
 
 
@@ -293,7 +295,7 @@ def test_alerte_quand_le_prochain_appel_ne_tient_plus_meme_sous_80_pour_cent(cli
     connecte(u)
     d = client.get(f"/api/studio/executions/{e.id}/consommation-opus").json()
     assert d["ratio"] < 0.8
-    assert d["alerte"] is True
+    assert d["alerte"] is False      # 23/12/2026 : plus d'anticipation (avant : True)
 
 
 def test_table_des_complements_absente_le_dit_sans_planter(client, db_session, connecte):
@@ -314,7 +316,7 @@ def test_table_des_complements_absente_le_dit_sans_planter(client, db_session, c
         r = client.get(f"/api/studio/executions/{e.id}/consommation-opus")
         assert r.status_code == 200, r.text
         d = r.json()
-        assert d["consommes"] == 5884 and d["alerte"] is True
+        assert d["consommes"] == 5884 and d["alerte"] is False   # 23/12 : plus d'anticipation
         assert d["complements"] is None
         assert "030s" in d["complements_indisponibles"]
         r = client.post(f"/api/studio/executions/{e.id}/consentement-complementaire",

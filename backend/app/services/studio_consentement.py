@@ -183,18 +183,6 @@ def agents_bascule(db: Session, c: ConsentementOpus) -> list[str]:
     return [a for a in agents if ORDRE_CHECKPOINTS.index(FINI_A[a]) > rang]
 
 
-def _premier_temps_fini(db: Session, c: ConsentementOpus) -> bool:
-    """Sophie et Olivia ont fini (checkpoint d'Olivia atteint) : les appels Opus suivants de l'exécution
-    relèvent du second temps."""
-    from app.models.execution import Execution
-    from app.services.pm_orchestrator_service_v2 import ORDRE_CHECKPOINTS
-    e = db.get(Execution, c.execution_id)
-    point = e.last_completed_phase if e is not None else None
-    if point not in ORDRE_CHECKPOINTS:
-        return False
-    return ORDRE_CHECKPOINTS.index(point) >= ORDRE_CHECKPOINTS.index(FINI_A["olivia"])
-
-
 def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     c = _consentement(db, execution_id)
     if c is None:
@@ -228,21 +216,20 @@ def lire_consommation(db: Session, execution_id: int) -> dict[str, Any]:
     presentes = int(c.credits_presentes) + (int(second["credits"]) if second_accepte else 0)
     par_appel = (presentes - reserve) // PARTS_PAR_APPEL
     ratio = (consommes_autres / plafond_autres) if plafond_autres else None
-    # 23/12/2026 (exécution 203) : en deux temps, une fois Sophie et Olivia finies, les appels Opus suivants
-    # attendent le second temps (proposé à la porte des cas d'usage) : l'alerte d'anticipation (80 % du
-    # montant) n'a plus d'objet et faisait accepter un supplément inutile (400 à 1 178 / 1 403). Une vraie
-    # pause au plafond et le second temps proposé allument toujours la carte (ci-dessous).
-    attente_second_temps = (second is not None and second["statut"] in ("attendu", "propose")
-                            and _premier_temps_fini(db, c))
-    alerte = bool(accepte and not bascule and plafond_autres and not attente_second_temps and (
-        consommes_autres + par_appel > plafond_autres or (ratio is not None and ratio >= SEUIL_ALERTE)))
+    # 23/12/2026, 14 h 59 (décision de Sam) : plus aucune alerte par anticipation. Avant : la carte
+    # s'allumait à 80 % du montant (SEUIL_ALERTE, gardé pour l'affichage du ratio) ou quand le prochain
+    # appel ne tenait pas à sa borne haute, et proposait un supplément — accepté sans besoin sur la 203
+    # (400 à la porte) et la 204 (2 × 1 112 après le second temps, 4 521 consommés sur 5 219). Le routeur
+    # compte le prochain appel à son coût probable et met en PAUSE s'il ne tient pas (c'est elle qui allume
+    # la carte, ci-dessous) ; un dépassement n'est pas facturé et l'admin en est prévenu (CreditService).
+    alerte = False
     pause = _pause_en_cours(db, execution_id)
-    supplement = par_appel * APPELS_SUPPLEMENT
+    supplement = 0
     texte_version = TEXTE_VERSION_CARTE
     if pause is not None:
         alerte = True
-        supplement = max(supplement, consommes_autres + int(pause.get("estimation_appel") or 0)
-                         - plafond_autres)
+        supplement = max(par_appel * APPELS_SUPPLEMENT,
+                         consommes_autres + int(pause.get("estimation_appel") or 0) - plafond_autres)
     if second is not None and second["statut"] == "propose" and not bascule:
         # Le second temps, proposé dans le fil et sans réponse : la carte le présente (pendant la
         # pause, et après : le client peut encore l'accepter pour les appels suivants).

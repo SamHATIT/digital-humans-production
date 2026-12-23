@@ -202,3 +202,20 @@ def test_l_entete_reste_sous_le_montant_du_consentement(db_session, bareme, oliv
         consentement = (cos.part_second_temps(TARIF_OPUS, "emma", uc)
                         + cos.part_second_temps(TARIF_OPUS, "marcus", uc))
         assert est.parts["emma"] + est.parts["marcus"] <= consentement
+
+
+def test_un_depassement_non_facture_previent_l_admin(db_session, socle, transport, monkeypatch):
+    """23/12/2026 (Sam : « il ne faut pas que ça nous coûte une fortune ») : chaque crédit absorbé est
+    signalé à l'admin, avec l'exécution et le montant."""
+    from app.services import admin_alert_service
+    alertes = []
+    monkeypatch.setattr(admin_alert_service, "alerter_admin",
+                        lambda sujet, corps, **k: alertes.append((sujet, corps, k)) or True)
+    u = _compte(db_session)
+    e = _execution(db_session, u)
+    _consentir(db_session, u, e, 1000)
+    _charge(db_session, u, e, "ba", 975)
+    _charge(db_session, u, e, "architect", 10)
+    _appel_marcus(u, e)
+    (sujet, corps, k), = alertes
+    assert "non factur" in sujet and "15" in corps and k.get("execution_id") == e.id

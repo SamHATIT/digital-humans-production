@@ -512,6 +512,18 @@ class CreditService:
             self.db.rollback()
             raise
         self.db.refresh(tx)
+        if hors_montant:
+            # 23/12/2026 (Sam : « il ne faut pas que ça nous coûte une fortune ») : chaque crédit absorbé
+            # est signalé, avec l'exécution et le montant. Après le commit : l'alerte ne bloque pas le débit.
+            try:
+                from app.services import admin_alert_service
+                admin_alert_service.alerter_admin(
+                    "Dépassement Opus non facturé",
+                    f"Exécution {tx.execution_id} — {hors_montant} crédits au-delà du montant Opus accepté, "
+                    f"non facturés au client ({mesure} mesurés, {actual} facturés, ligne {tx.id}).",
+                    cle_deduplication=f"hors-montant-{tx.id}", execution_id=tx.execution_id)
+            except Exception as e:  # noqa: BLE001 — l'alerte ne doit pas masquer le règlement
+                logger.error("[CreditService] alerte du dépassement non facturé en échec : %s", e)
         logger.info(
             "[CreditService] settled reservation=%s user=%s credits=%s tokens=(%s,%s)",
             tx.id, tx.user_id, actual, tokens_in, tokens_out,

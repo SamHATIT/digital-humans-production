@@ -5,6 +5,21 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Carte de consommation Opus : plus de rallonge par anticipation ; dépassement non facturé signalé
+
+Branche `correctifs/carte-sans-anticipation-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026.
+
+- Défaut (204) : deux rallonges de 1 112 crédits proposées puis acceptées après le second temps, alors que
+  la consommation finale (4 521) est restée sous le montant accepté (5 219). Cause : la carte allumait l'alerte
+  dès 80 % du montant consommé, par anticipation, même quand le reste à consommer tenait dans le montant.
+- Correctif : la carte ne propose une rallonge que lorsqu'un appel est réellement mis en pause (montant
+  insuffisant pour son coût probable) ; la proposition du second temps reste affichée. Le dépassement
+  éventuel du dernier appel n'est pas facturé (option A du 21/12) et prévient désormais l'admin
+  (`alerter_admin`, dédupliqué par ligne de crédit), pour que son coût reste visible.
+- Preuves : `test_carte_sans_rallonge_a_la_porte.py` (dont le cas 204) et 3 cas de
+  `test_ui_studio_chat_serveur.py` rouges avant, verts après ; `test_un_depassement_non_facture_previent_l_admin`
+  vert, rouge si l'appel à l'alerte est retiré (mutation) ; 112 tests consentement/carte/pause/porte verts.
+
 ## 2026-12-23 — Consentement recalé sur Opus 5.6 (exécution 203) ; plus de rallonge par anticipation à la porte
 
 Branche `correctifs/consentement-203-et-carte-20261223` (non poussée, non fusionnée). Décisions de Sam du 23/12/2026
