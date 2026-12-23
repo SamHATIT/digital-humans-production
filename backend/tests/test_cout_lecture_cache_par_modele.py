@@ -23,10 +23,10 @@ def routeur():
 
 
 @pytest.mark.parametrize("fournisseur, attendu", [
-    ("anthropic/claude-sonnet", 0.10),        # alias → claude-sonnet-5-5 : 2 $ × 0,05
-    ("anthropic/claude-opus", 0.20),          # alias → claude-opus-5-5 : 4 $ × 0,05
-    ("anthropic/claude-sonnet-5-5", 0.10),    # forme versionnée, même tarif
-    ("anthropic/claude-opus-5-5", 0.20),
+    ("anthropic/claude-sonnet", 0.10),        # alias → claude-sonnet-5-6 (23/12) : 2 $ × 0,05
+    ("anthropic/claude-opus", 0.20),          # alias → claude-opus-5-6 (23/12) : 4 $ × 0,05
+    ("anthropic/claude-sonnet-5-6", 0.10),    # forme versionnée, même tarif
+    ("anthropic/claude-opus-5-6", 0.20),
 ])
 def test_lecture_de_cache_au_prix_de_la_grille_opus_sonnet_5_5(routeur, fournisseur, attendu):
     assert routeur._calculate_cost(fournisseur, 0, 0, cache_read=M) == pytest.approx(attendu)

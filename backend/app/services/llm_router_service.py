@@ -253,6 +253,9 @@ ECRITURE_CACHE_X = {"5m": 1.25, "1h": 2.0}
 LECTURE_CACHE_X_PAR_MODELE = {
     "claude-opus-5-5": 0.05,
     "claude-sonnet-5-5": 0.05,
+    # 23/12/2026 : grille « prompt caching » d'Anthropic — 5 % aussi sur Opus 5.6 et Sonnet 5.6.
+    "claude-opus-5-6": 0.05,
+    "claude-sonnet-5-6": 0.05,
     "claude-haiku-4-5-20251001": 0.10,
 }
 #: Modele absent de la table : cas general de la grille, annonce dans le journal (regle 6).

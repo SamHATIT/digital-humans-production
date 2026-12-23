@@ -4,7 +4,7 @@ Pourquoi : le score de couverture d'Emma ne prédit pas la qualité. Sur deux pa
 (logifleet, omnichannel), le score le plus haut couronnait le livrable le plus mince. Les clients cibles sont
 des experts Salesforce qui voient immédiatement une conception superficielle ou une erreur de plateforme.
 
-Ce que fait la porte : un juge (Opus 5.5 par défaut) lit le SDS complet tel que présenté à l'approbation et
+Ce que fait la porte : un juge (l'Opus du routage par défaut) lit le SDS complet tel que présenté à l'approbation et
 rend, par appel d'outil structuré, 8 notes justifiées (grille de Sam), la liste des erreurs qu'un consultant
 relèverait (bloquante / majeure / mineure, avec l'endroit) et un verdict :
 - « publiable » : moyenne ≥ 7 et aucune erreur bloquante ;
@@ -15,7 +15,7 @@ sections vides (troncatures) que la lecture humaine avait manquées. Seuils à r
 
 La porte informe, elle ne bloque pas : l'approbation reste humaine. Une panne de la porte n'empêche jamais le
 SDS d'être présenté ; elle est journalisée et visible dans le résumé de la porte d'approbation.
-Réglages : DH_PORTE_QUALITE (on/off, on par défaut), DH_PORTE_QUALITE_MODELE (claude-opus-5-5 par défaut).
+Réglages : DH_PORTE_QUALITE (on/off, on par défaut), DH_PORTE_QUALITE_MODELE (par défaut : l'Opus du routage, alias claude-opus).
 Depuis le 14/12 (correctifs Arvelle, décision de Sam) : l'appel passe par le routeur (journal, crédits,
 consentement Opus), voir `evaluer_sds`.
 """
@@ -119,9 +119,15 @@ MAX_TOKENS = 32000
 
 
 def fournisseur_du_juge(routeur) -> str:
-    """« anthropic/<alias> » du modèle réglé (DH_PORTE_QUALITE_MODELE, un model_id). Inconnu : erreur."""
-    modele = os.environ.get("DH_PORTE_QUALITE_MODELE", "claude-opus-5-5")
+    """« anthropic/<alias> » du modèle réglé (DH_PORTE_QUALITE_MODELE, un model_id). Inconnu : erreur.
+
+    Sans réglage : l'Opus du routage (alias ``claude-opus`` de llm_routing.yaml). Avant le 23/12/2026 :
+    « claude-opus-5-5 » en dur — la bascule du YAML en 5.6 aurait fait refuser chaque revue."""
     modeles = (((routeur.config.get("providers") or {}).get("anthropic") or {}).get("models") or {})
+    modele = os.environ.get("DH_PORTE_QUALITE_MODELE") or ((modeles.get("claude-opus") or {}).get("model_id"))
+    if not modele:
+        raise RuntimeError("porte de qualité : ni DH_PORTE_QUALITE_MODELE ni alias claude-opus dans "
+                           "llm_routing.yaml : appel refusé")
     for alias, conf in modeles.items():
         if (conf or {}).get("model_id") == modele:
             return f"anthropic/{alias}"

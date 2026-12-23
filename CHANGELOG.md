@@ -5,6 +5,27 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-23 — Opus 5.6 et Sonnet 5.6 à la place des 5.5
+
+Branche `correctifs/modeles-5-6-20261223` (non poussée, non fusionnée). Décision de Sam du 23/12/2026 (9 h 22).
+**Migration 039** (tarifs crédits des 5.6) : appliquée à `dh_ui_correctifs` seulement ; **au studio, avant le code**.
+
+- **Routage** : `claude-opus` → `claude-opus-5-6`, `claude-sonnet` → `claude-sonnet-5-6` (vérifiés par `GET /v1/models`
+  avec la clé du studio, créés le 21/12). Même prix par jeton que les 5.5 (guide de migration d'Anthropic) : coût
+  interne inchangé. Effort laissé au défaut d'Anthropic (medium sur les deux 5.6 ; Sonnet 5.5 était à high), décision
+  de Sam. Rétention de 30 jours exigée par Opus 5.6 : acceptée par Sam, à dire aux clients.
+- **Migration 039** : chaque 5.6 reprend la ligne `model_pricing` de son 5.5 (entrée, sortie, cache, paliers, opt-in
+  d'Opus) ; lignes 5.5 gardées (retour arrière par le YAML). Exécutée sur `dh_ui_correctifs` : valeurs identiques ;
+  aller-retour `downgrade 038` / `upgrade 039` exécuté.
+- **Juge de qualité** : sans `DH_PORTE_QUALITE_MODELE`, il suit l'Opus du routage ; avant, « claude-opus-5-5 » en dur
+  aurait fait refuser chaque revue après la bascule.
+- **Lecture du cache** à 5 % de l'entrée pour les 5.6 (grille d'Anthropic), comme les 5.5.
+- Montants du consentement : mesurés sur Opus 5.5, à recaler après la première exécution en 5.6 (décision de Sam).
+- Preuves : `tests/test_modeles_5_6.py` rouge (6) puis vert (8) — requêtes réellement construites pour Opus et Sonnet
+  5.6 sans `temperature`, `top_p`, `top_k`, `thinking`, `output_config` ni réponse pré-remplie ; juge rouge après la
+  seule bascule du YAML, vert après correctif ; garde des tarifs (`test_modeles_routes_ont_un_tarif`) rouge puis vert ;
+  débit réel des 5.6 au barème après 032 + 039 (`test_bareme_1`) ; mutation (039 sans colonnes de cache) → 2 échecs.
+
 ## 2026-12-21 — Consentement Opus au ratio mesuré, prochain appel à son coût probable, dépassement non facturé
 
 Branche `correctifs/consentement-ratio-mesure-20261221` (non poussée, non fusionnée). Décisions de Sam du 21/12/2026
