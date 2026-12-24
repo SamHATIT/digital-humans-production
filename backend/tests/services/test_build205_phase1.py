@@ -263,7 +263,8 @@ def test_exemples_de_flow_lisibles_par_notre_lecteur():
     """Les exemples donnés à Raj sont acceptés par Salesforce (à blanc, 24/12/2026) : ils doivent le rester à la lecture."""
     from agents.roles import salesforce_admin as sa
     fichiers = sa._parse_build_v2_response(sa.BUILD_V2_FLOW_EXAMPLE, 4)["files"]
-    assert {c.split("/")[-1] for c in fichiers} >= {"Example_Daily_Alert.flow-meta.xml", "Late_Case_Alert.notiftype-meta.xml"}
+    assert {c.split("/")[-1] for c in fichiers} >= {"Example_Daily_Alert.flow-meta.xml", "Example_Recalculate_Contacts.flow-meta.xml",
+                                                         "Example_Before_Delete.flow-meta.xml", "Late_Case_Alert.notiftype-meta.xml"}
     for texte in fichiers.values():
         ET.fromstring(texte.encode("utf-8"))
 
@@ -287,3 +288,11 @@ def test_controle_negatif_flow_deja_groupe_inchange():
 def test_classe_rangee_sous_classes():
     lot = {"files": {"force-app/main/default/test/XTest.cls": "@isTest private class XTest {}"}, "operations": []}
     assert list(PhaseAggregator().aggregate(2, [lot])["files"]) == ["force-app/main/default/classes/XTest.cls"]
+
+
+def test_refus_d_attribut_donne_les_noms_acceptes():
+    """Répétition 205, phase 5 : refusée trois fois pour `filter`, sans que l'agent sache quoi écrire."""
+    op = {"type": "create_list_view", "object": "Loan__c", "api_name": "V", "label": "V", "columns": ["Name"], "filter": "x"}
+    texte = cm.defauts([op])[0]["issue"]
+    assert "filter_scope" in texte and "filters" in texte
+    assert not cm.defauts([{**{k: v for k, v in op.items() if k != "filter"}, "filters": [{"field": "A__c"}]}])

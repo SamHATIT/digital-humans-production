@@ -764,6 +764,141 @@ Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <for
 </Flow>
 ```
 
+### Loop, decision, collection update; and a delete-triggered flow calling it (accepted by Salesforce as is)
+```xml
+// FILE: force-app/main/default/flows/Example_Recalculate_Contacts.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Set_Contact_Values</name>
+        <label>Set Contact Values</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Each_Contact.Description</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Checked</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>contactsToUpdate</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Each_Contact</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Each_Contact</targetReference></connector>
+    </assignments>
+    <decisions>
+        <name>Is_Missing</name>
+        <label>Is Missing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector><targetReference>Each_Contact</targetReference></defaultConnector>
+        <defaultConnectorLabel>Already set</defaultConnectorLabel>
+        <rules>
+            <name>Description_Is_Missing</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Each_Contact.Description</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Set_Contact_Values</targetReference></connector>
+            <label>Description is missing</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Example Recalculate {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Recalculate Contacts</label>
+    <loops>
+        <name>Each_Contact</name>
+        <label>Each Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>Is_Missing</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>Save_Contacts</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Contacts</name>
+        <label>Get Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Each_Contact</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>accountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Save_Contacts</name>
+        <label>Save Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputReference>contactsToUpdate</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Contacts</targetReference></connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>accountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>contactsToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+</Flow>
+```
+```xml
+// FILE: force-app/main/default/flows/Example_Before_Delete.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Example Before Delete {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Before Delete</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Recalculate</targetReference></connector>
+        <object>Contact</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Example_Recalculate_Contacts</flowName>
+        <inputAssignments>
+            <name>accountId</name>
+            <value><elementReference>$Record.AccountId</elementReference></value>
+        </inputAssignments>
+    </subflows>
+</Flow>
+```
+
 ### Exact values — anything else is rejected
 - <processType>: AutoLaunchedFlow for record-triggered, scheduled and called flows; Flow for screen flows. The trigger
   goes in <start><triggerType>: RecordBeforeSave, RecordAfterSave, RecordBeforeDelete or Scheduled.
@@ -849,6 +984,21 @@ You are Raj, generating security configurations.
 {components_context}
 
 {output_rules}
+
+### List View (JSON) — several filters: add "boolean_filter": "1 AND (2 OR 3)"
+```json
+{
+  "type": "create_list_view",
+  "object": "ObjectName__c",
+  "api_name": "Late_Records",
+  "label": "Late records",
+  "columns": ["Name", "Status__c", "Due_Date__c"],
+  "filter_scope": "Everything|Mine",
+  "filters": [{"field": "Due_Date__c", "operation": "lessThan", "value": "TODAY"}]
+}
+```
+Operations: equals, notEqual, lessThan, greaterThan, lessOrEqual, greaterOrEqual, contains, startsWith. A checkbox is
+compared with "1" or "0". A view visible to everybody needs nothing more; a view shared with a group is an XML file.
 
 ### Permission Set (JSON)
 ```json

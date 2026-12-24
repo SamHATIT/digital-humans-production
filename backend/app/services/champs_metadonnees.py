@@ -100,8 +100,8 @@ def defauts(operations: List[Dict[str, Any]]) -> List[Dict[str, str]]:
             continue
         inconnus = sorted(k for k, v in op.items() if k not in ATTRIBUTS.get(t, op) and v not in (None, "", [], {}, False))
         if inconnus:
-            noter(op, f"attribute(s) not supported in the JSON plan: {', '.join(inconnus)}. Use the documented names, or "
-                      "return this component as an XML file")
+            noter(op, f"attribute(s) not supported in the JSON plan: {', '.join(inconnus)}. Accepted names: "
+                      f"{', '.join(sorted(ATTRIBUTS[t]))}. Otherwise return this component as an XML file")
         if t == "create_custom_metadata_record" and not str(op.get("object") or "").endswith("__mdt"):
             noter(op, f"{op.get('object')} is not a custom metadata type (__mdt): return this component as an XML file")
         if t != "create_field":
