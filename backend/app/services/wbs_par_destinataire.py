@@ -320,7 +320,12 @@ def bloc_commun(wbs_lots: Dict[str, Any]) -> str:
     ])
 
 
-def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequence[Dict[str, Any]]) -> str:
+#: Essai 205 (24/12/2026) : clé du manque « écarts sans tâche » dans le contrôle transverse.
+CLE_ECARTS = "ecarts"
+
+
+def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequence[Dict[str, Any]],
+               ecarts: Sequence[Dict[str, Any]] = ()) -> str:
     titre = passe["destinataire"] + (f" — {passe['sous_passe']}" if passe.get("sous_passe") else "")
     dest, pre = passe["destinataire"], passe["prefixe"]
     lignes = [
@@ -341,6 +346,11 @@ def bloc_passe(numero: int, total: int, passe: Dict[str, Any], deja_passes: Sequ
     if deja_passes:
         lignes += ["", "Tasks already produced by the previous recipient passes (existing too — do not repeat):",
                    resume_taches(deja_passes)]
+    siens = [str(e.get("id")) for e in ecarts if isinstance(e, dict) and e.get("id")
+             and str(e.get("assigned_agent") or "").lower() == dest.lower()]
+    if siens:
+        lignes.append(f"- Gaps assigned to {dest}: {', '.join(siens)}. Put each id in `gap_refs` of the task that "
+                      "covers it, within this scope.")
     lignes += ["", wbs_decoupe.MARQUEUR_ELEMENTS]
     lignes += [f"- `{n}` ({lib})" for lib, n in passe["elements"]] or ["(none: see the scope)"]
     lignes += [wbs_decoupe.MARQUEUR_FIN, "",
@@ -373,6 +383,9 @@ def bloc_complement_transverse(manque: Dict[str, List[str]]) -> str:
         "socle": "one setup_environment task (assigned_agent Jordan) checking the target org connection",
         "reprise_donnees": "the data migration tasks (assigned_agent Aisha) for the migration the design describes",
         "documentation": "one task of EACH of these task types (assigned_agent Lucas)",
+        CLE_ECARTS: "one task for EACH of these gaps, given to the gap's assigned agent, with the gap id in "
+                    "`gap_refs`. If existing tasks listed above already do all of it, add instead "
+                    "`\"gap_links\": [{\"gap\": \"<gap id>\", \"tasks\": [\"TASK-NNN\"]}]` at the top level",
     }
     lignes = [
         MARQUEUR_COMPLEMENT_TRANSVERSE,

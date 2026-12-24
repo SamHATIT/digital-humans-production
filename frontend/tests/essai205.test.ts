@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { wordEnPreparation } from '../src/lib/versionWord.ts';
 import { libelleGravite, titreCouverture } from '../src/lib/couvertureConception.ts';
 
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
@@ -46,4 +47,10 @@ test('S9 : chaque écran d’accord montre la case et y soumet son bouton', () =
     assert.match(src(f), /<NoticeModele [^>]*onCompris=/, f);
     assert.match(src(f), bouton, f);
   }
+});
+
+test('Word : en préparation pendant les phases du SDS, disponible ensuite', () => {
+  for (const e of ['sds_phase5_running', 'sds_phase4_running', 'SDS_PHASE3_RUNNING']) assert.equal(wordEnPreparation({ execution_state: e }), true, e);
+  for (const e of ['sds_complete', 'build_running', null]) assert.equal(wordEnPreparation({ execution_state: e }), false, String(e));
+  assert.match(src('studio/Ecrans.tsx'), /disabled=\{word === 'envoi' \|\| enPreparation\}/);
 });

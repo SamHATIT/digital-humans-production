@@ -167,8 +167,9 @@ export default function StudioExecutionPage() {
     ouvrirAtelier: (doc) => { setAtelier(doc); setSalleQuittee(true); },
     envoiEnCours,
     statut: status,
+    etat: progress?.execution_state ?? null,
     rafraichir: () => { void rafraichirPage(); },
-  }), [id, progress?.project_id, agentEnCours, envoyer, envoiEnCours, status, rafraichirPage]);
+  }), [id, progress?.project_id, agentEnCours, envoyer, envoiEnCours, status, progress?.execution_state, rafraichirPage]);
 
   const choix = choisirMode({ status, atelier, salleQuittee });
   const filPret = entrees.length > 0;

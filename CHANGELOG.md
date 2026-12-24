@@ -16,8 +16,16 @@ Branche `correctifs/noms-et-accord-20261224`. Constats de l'essai de bout en bou
 - **Couverture** — deux faux manques (`ListView`, `CustomTab`) : onglets d'application et vues nommées dans
   la traçabilité n'étaient pas lus. Livrable 1352 rejoué hors ligne : 94,8 % → 100 %.
 - **Porte d'architecture** — « 17 besoins sur 19, 2 à vérifier » en titre, note pondérée en détail.
-- **À décider avant fusion** : à 95 % ou plus, la conception est approuvée sans pause
-  (`COVERAGE_AUTO_APPROVE`). Ce correctif relève le score, donc supprimerait la relecture plus souvent.
+- **Conception toujours présentée** (décision de Sam, 24/12) — l'approbation automatique à 95 % est retirée
+  (trois endroits). Sous 70 %, la révision automatique reste.
+- **WBS : chaque écart a sa tâche** — sur la 205, 5 écarts n'avaient aucune tâche (10 règles de validation,
+  notification et groupe, contrôleur Apex) et le contrôle répondait « rien ne manque » ; les neuf WBS relus
+  (195 à 205) ont tous des écarts non cités. Module `wbs_ecarts` : écart de développement cité par une tâche
+  de son agent, sinon un complément, sinon arrêt nommé. Les écarts de Diego vont au lot Apex (ils partaient au
+  lot des flows). Chaque lot reçoit les décisions de la conception (partie en cache). Essai gratuit sur Bolt,
+  lot Apex de la 205 : 4 écarts sur 4 couverts, les quatre statuts bloquants repris.
+- **WBS lisible** — « L4-008 », « PHASE-L4-01 » suivent la renumérotation dans les textes.
+- **Studio** — « Word modifiable » attend la fin du SDS ; « juge_qualite » devient « Contrôle qualité ».
 
 ## 2026-12-23 — BUILD : essais réels des agents, un gel et des formats illisibles corrigés (B9, suite)
 

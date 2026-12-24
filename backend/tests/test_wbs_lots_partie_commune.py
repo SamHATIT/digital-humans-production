@@ -15,6 +15,10 @@ ont changé à dessein. Preuve que l'écart vient du seul `wbs_decoupe.py` (code
 l'ancien `wbs_decoupe.py` : références d'avant vertes) et blocs communs inchangés : rapport
 `docs/missions/RAPPORT_CORRECTIFS_SDS_ARVELLE.md`.
 
+Recapture du 24/12/2026 (essai 205) : la partie commune porte les décisions de la conception, chaque lot
+liste ses écarts à couvrir, et les écarts Apex vont au lot Apex. Changements voulus, testés dans
+`test_e2e205_wbs_ecarts.py`.
+
 Blocs d'un prompt de lot (découpés aux titres du gabarit `marcus_architect.yaml/wbs`, de
 `bloc_index` et de `bloc_lot`/`bloc_complement`) :
 - communs à tous les lots : entête, contraintes, format et règles, consigne finale, index ;

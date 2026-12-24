@@ -28,7 +28,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
-from app.services import troncature, wbs_decoupe  # Mission F1 — F1.1(a)
+from app.services import troncature, wbs_decoupe, wbs_ecarts  # Mission F1 — F1.1(a)
 from app.services import controle_coherence  # S2
 from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
 from app.services import parallele  # Mission parallélisme SDS (09/12) — lots de conception en parallèle
@@ -920,8 +920,10 @@ class SolutionArchitectAgent(BaseAgent):
             constraints,
             architecture_context=json.dumps(lot["contexte"], **compact),
         )
+        # Essai 205 (24/12/2026) : les décisions de la conception partent avec CHAQUE lot (partie en cache).
+        decisions = wbs_ecarts.bloc_decisions(conception)
         commun = (f"{b['entete']}{b['contraintes']}{b['format_regles']}{b['generer']}\n\n"
-                  f"{wbs_decoupe.bloc_index(conception)}\n\n")
+                  f"{wbs_decoupe.bloc_index(conception)}\n\n" + (f"{decisions}\n\n" if decisions else ""))
         return f"{commun}{MARQUEUR_CACHE}{b['gaps']}{b['architecture']}{bloc}"
 
     def _prompt_passe_wbs(self, transverse: Optional[dict], constraints: str, conception: dict,
@@ -1000,22 +1002,38 @@ class SolutionArchitectAgent(BaseAgent):
 
         wbs = wbs_decoupe.assembler(parties)
         manque = wbs_decoupe.elements_manquants(wbs, inv)
+        # Essai 205 : chaque écart d'un lot de conception doit avoir sa tâche, inventorié ou non.
+        ecarts_lots = [g for lot in lots for g in lot["gaps"]]
+        rattaches: dict = {}
+
+        def _ecarts_sans_tache(wbs_, ecarts_):
+            """Écarts sans tâche. Les parties gardent leurs `gap_refs` : à chaque assemblage, les
+            rattachements déjà prouvés sont reposés avant de compter."""
+            rattaches.update(wbs_ecarts.rattacher(wbs_, ecarts_))
+            for partie_ in parties:
+                rattaches.update(wbs_ecarts.appliquer_liens(wbs_, ecarts_, partie_))
+            return wbs_ecarts.sans_tache(wbs_, ecarts_)
+
+        sans = _ecarts_sans_tache(wbs, ecarts_lots)
         complement_fait = False
-        if manque:
-            logger.warning(f"[F1.1a] WBS assemblé sans tâche pour : {manque} — appel de complément")
-            lot_c = wbs_decoupe.lot_complement(conception, gaps, manque)
+        if manque or sans:
+            logger.warning(f"[F1.1a] WBS assemblé sans tâche pour : {manque} ; écarts sans tâche : "
+                           f"{wbs_ecarts.libelle(sans) or 'aucun'} — appel de complément")
+            lot_c = wbs_decoupe.lot_complement(conception, gaps, manque, sans)
             partie_c = self._lot_wbs_lisible(
                 "complement",
-                self._prompt_lot_wbs(lot_c, constraints, conception, wbs_decoupe.bloc_complement(lot_c)),
+                self._prompt_lot_wbs(lot_c, constraints, conception, wbs_decoupe.bloc_complement(lot_c, wbs)),
                 execution_id, cumul, reprises, lot=True)
             parties.append(partie_c)
             wbs = wbs_decoupe.assembler(parties)
             manque = wbs_decoupe.elements_manquants(wbs, inv)
+            sans = _ecarts_sans_tache(wbs, ecarts_lots)
             complement_fait = True
-        if manque:
+        if manque or sans:
             raise wbs_decoupe.WbsIncompletError(
                 "WBS incomplet après un appel de complément ; éléments de la conception sans tâche : "
-                + "; ".join(f"{c} : {', '.join(v)}" for c, v in manque.items()))
+                + ("; ".join(f"{c} : {', '.join(v)}" for c, v in manque.items()) or "aucun")
+                + (f" ; écarts sans tâche : {wbs_ecarts.libelle(sans)}" if sans else ""))
 
         # 2. Passes par destinataire (transverse), dans l'ordre du BUILD. Les parties à partir
         #    d'ici peuvent citer les ids globaux des tâches déjà assemblées.
@@ -1024,9 +1042,10 @@ class SolutionArchitectAgent(BaseAgent):
         commun = wbs_par_destinataire.bloc_commun(wbs_lots)
         plan = wbs_par_destinataire.plan_passes(conception, wbs_lots)
         bilan_passes = []
+        ecarts_transverses = list((transverse or {}).get("gaps") or [])
         for k, passe in enumerate(plan, 1):
             deja = wbs_par_destinataire.taches(wbs)[len(wbs_par_destinataire.taches(wbs_lots)):]
-            bloc = wbs_par_destinataire.bloc_passe(k, len(plan), passe, deja)
+            bloc = wbs_par_destinataire.bloc_passe(k, len(plan), passe, deja, ecarts_transverses)
             partie = self._lot_wbs_lisible(
                 f"p{k}",  # mode « wbs_lot_p<k> » (String(20)) ; le destinataire est dans le bilan
                 self._prompt_passe_wbs(transverse, constraints, conception, commun, bloc),
@@ -1048,6 +1067,9 @@ class SolutionArchitectAgent(BaseAgent):
         complement_t = False
         # Un complément ajoute des tâches, il n'en retire pas : un plafond Jordan dépassé seul
         # arrête le WBS sans appel inutile (complément Jordan, 07/12).
+        sans = _ecarts_sans_tache(wbs, gaps)
+        if sans:
+            manque_t = {**manque_t, wbs_par_destinataire.CLE_ECARTS: [wbs_ecarts.libelle([e]) for e in sans]}
         if manque_t and set(manque_t) != {"plafond_jordan"}:
             logger.warning(f"[WBS] transverse incomplet : {manque_t} — appel de complément")
             partie_c = self._lot_wbs_lisible(
@@ -1059,6 +1081,9 @@ class SolutionArchitectAgent(BaseAgent):
             parties.append(partie_c)
             wbs = wbs_decoupe.assembler(parties, globales_depuis=debut_passes)
             manque_t = wbs_par_destinataire.controle_transverse(wbs, conception)
+            sans = _ecarts_sans_tache(wbs, gaps)
+            if sans:
+                manque_t = {**manque_t, wbs_par_destinataire.CLE_ECARTS: [wbs_ecarts.libelle([e]) for e in sans]}
             complement_t = True
         if manque_t:
             raise wbs_decoupe.WbsIncompletError(
@@ -1095,6 +1120,8 @@ class SolutionArchitectAgent(BaseAgent):
                 "controle_completude": {
                     "attendus": {c: len(v) for c, v in inv.items()},
                     "manquants": manque,
+                    "ecarts": len(gaps),
+                    "ecarts_rattaches": rattaches,
                     "complement": complement_fait,
                 },
                 "controle_transverse": {

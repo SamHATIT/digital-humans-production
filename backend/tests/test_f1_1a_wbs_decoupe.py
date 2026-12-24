@@ -129,6 +129,20 @@ def _noms_demandes(prompt):
     return re.findall(r"`([^`]+)`", bloc)
 
 
+def _ecarts_demandes(prompt):
+    """Essai 205 : identifiants d'écarts qu'un lot (ou le complément) doit couvrir."""
+    from app.services import wbs_ecarts as we
+    if we.MARQUEUR_ECARTS not in prompt:
+        return []
+    return re.findall(r"^- (\S+)$", prompt.split(we.MARQUEUR_ECARTS, 1)[1].split(we.MARQUEUR_FIN_ECARTS, 1)[0], re.M)
+
+
+def _agent_ecart(prompt, g):
+    """Agent de l'écart `g`, lu dans l'analyse d'écart du prompt."""
+    m = re.search(rf'"id": ?"{re.escape(g)}".*?"assigned_agent": ?"(\w+)"', prompt, re.S)
+    return m.group(1) if m else "Raj"
+
+
 class FauxLLM:
     def __init__(self, oublier=(), oublier_aussi_au_complement=False, tronquer_au=None):
         self.prompts = []
@@ -154,6 +168,8 @@ class FauxLLM:
                 if complement and not self.oublier_complement or x not in self.oublier]
         taches = [{"id": f"L-{i:03d}", "name": f"Construire {x}", "assigned_agent": "Raj",
                    "dependencies": []} for i, x in enumerate(noms, 1)]
+        taches += [{"id": f"L-E{i}", "name": f"Traiter {g}", "assigned_agent": _agent_ecart(prompt, g), "gap_refs": [g],
+                    "dependencies": []} for i, g in enumerate(_ecarts_demandes(prompt), 1)]
         taches.append({"id": "L-999", "name": "revue", "assigned_agent": "Marcus", "dependencies": []})
         contenu = json.dumps({"phases": [{"id": "PHASE-01", "name": f"lot {n}", "tasks": taches}]})
         return contenu, 100, 50, "faux", "faux", 0.0
