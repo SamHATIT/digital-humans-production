@@ -256,7 +256,7 @@ def test_controle_negatif_xml_lisible_ou_casse_inchange(texte):
 
 def test_enregistrement_hors_metadonnees_personnalisees_refuse():
     op = {"type": "create_custom_metadata_record", "api_name": "R", "object": "CustomNotificationType"}
-    assert cm.defauts([op]) and not cm.defauts([{**op, "object": "Regle__mdt"}])
+    assert "notificationtypes/" in cm.defauts([op])[0]["issue"] and not cm.defauts([{**op, "object": "Regle__mdt"}])
 
 
 def test_exemples_de_flow_lisibles_par_notre_lecteur():

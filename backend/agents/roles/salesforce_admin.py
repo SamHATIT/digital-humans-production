@@ -499,6 +499,7 @@ only the values to ADD: the existing values of the org are kept by the deploymen
 BUILD_V2_OUTPUT_RULES = """## OUTPUT FORMAT — ONLY THESE TWO FORMS
 1. **JSON plan** in one ```json block, ONLY for these operation types: {operations}.
    Never invent another operation type.
+   create_custom_metadata_record is only for records of a type ending in __mdt, never for an action, page or alert.
 2. **Metadata XML file** for EVERYTHING else (flows, roles, public groups, queues, paths, Lightning apps and
    pages, layouts, reports, dashboards, duplicate rules...): one ```xml block per file, the first line being its path:
 ```xml

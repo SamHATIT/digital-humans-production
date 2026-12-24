@@ -103,7 +103,10 @@ def defauts(operations: List[Dict[str, Any]]) -> List[Dict[str, str]]:
             noter(op, f"attribute(s) not supported in the JSON plan: {', '.join(inconnus)}. Accepted names: "
                       f"{', '.join(sorted(ATTRIBUTS[t]))}. Otherwise return this component as an XML file")
         if t == "create_custom_metadata_record" and not str(op.get("object") or "").endswith("__mdt"):
-            noter(op, f"{op.get('object')} is not a custom metadata type (__mdt): return this component as an XML file")
+            noter(op, "create_custom_metadata_record only writes a record of a custom metadata type (\"object\": "
+                      "\"Rule__mdt\"). Return this component as an XML file, in a ```xml block whose first line is its path, "
+                      "e.g. // FILE: force-app/main/default/quickActions/Object__c.Action.quickAction-meta.xml, "
+                      "flexipages/Page.flexipage-meta.xml, notificationtypes/Alert.notiftype-meta.xml")
         if t != "create_field":
             continue
         type_ = type_champ(op)
