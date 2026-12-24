@@ -68,6 +68,26 @@ class PhaseContextRegistry:
         elif phase == 6:
             self._register_data_migration(output)
     
+    def oublier_lot(self, output: Dict[str, Any]) -> None:
+        """Retire du registre ce qu'un lot refuse avait produit (205). Sans cela, son propre objet lui revenait
+        dans « Ne recréez pas ces objets » : Raj rendait les champs sans l'objet, et Salesforce refusait
+        (« Entity 'Loan__c' not found »)."""
+        ops = (output or {}).get("operations") or []
+        self.data_model_operations = [o for o in self.data_model_operations if o not in ops]
+        for op in ops:
+            nom, objet = op.get("api_name", ""), op.get("object", "")
+            if op.get("type") == "create_object" and nom in self.generated_objects:
+                self.generated_objects.remove(nom)
+                self.generated_fields.pop(nom, None)
+            elif op.get("type") == "create_field" and nom in self.generated_fields.get(objet, []):
+                self.generated_fields[objet].remove(nom)
+            elif op.get("type") == "create_record_type" and nom in self.generated_record_types.get(objet, []):
+                self.generated_record_types[objet].remove(nom)
+            elif op.get("type") in ("create_validation_rule", "simple_validation_rule"):
+                cle = f"{objet}.{nom}" if objet else nom
+                if cle in self.generated_validation_rules:
+                    self.generated_validation_rules.remove(cle)
+
     def _register_data_model(self, output: Dict[str, Any]) -> None:
         """Enregistre les outputs Phase 1 (Raj Data Model)."""
         operations = output.get("operations", [])
@@ -144,7 +164,13 @@ class PhaseContextRegistry:
         for op in operations:
             op_type = op.get("type", "")
             
-            if op_type == "create_flow":
+            # 205 : les champs formule et cumul sont crees en phase 4 ; la phase 5 doit en donner les droits.
+            if op_type == "create_field":
+                champs = self.generated_fields.setdefault(op.get("object", ""), [])
+                if op.get("api_name") and op["api_name"] not in champs:
+                    champs.append(op["api_name"])
+
+            elif op_type == "create_flow":
                 flow_name = op.get("api_name", "")
                 if flow_name and flow_name not in self.generated_flows:
                     self.generated_flows.append(flow_name)
@@ -156,6 +182,12 @@ class PhaseContextRegistry:
                 if full_name not in self.generated_complex_vrs:
                     self.generated_complex_vrs.append(full_name)
     
+        for path in output.get("files") or {}:  # les flows sont des fichiers XML, jamais enregistres jusqu'ici
+            if path.endswith(".flow-meta.xml"):
+                nom = path.rsplit("/", 1)[-1][:-len(".flow-meta.xml")]
+                if nom not in self.generated_flows:
+                    self.generated_flows.append(nom)
+
     def _register_security(self, output: Dict[str, Any]) -> None:
         """Enregistre les outputs Phase 5 (Raj Security)."""
         operations = output.get("operations", [])

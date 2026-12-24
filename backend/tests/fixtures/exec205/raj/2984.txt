@@ -1,0 +1,59 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Configurer les filtres de recherche facultatifs de Loan__c.Account__c et Loan__c.Contact__c",
+  "api_version": "68.0",
+  "operations": [
+    {
+      "order": 1,
+      "type": "update_field",
+      "object": "Loan__c",
+      "api_name": "Account__c",
+      "field_type": "Lookup",
+      "reference_to": "Account",
+      "lookup_filter": {
+        "active": true,
+        "isOptional": true,
+        "filterItems": [
+          {
+            "field": "Account.Type",
+            "operation": "equals",
+            "value": "Musée,Galerie"
+          }
+        ],
+        "infoMessage": "Les comptes de type Musée ou Galerie sont proposés par défaut."
+      }
+    },
+    {
+      "order": 2,
+      "type": "update_field",
+      "object": "Loan__c",
+      "api_name": "Contact__c",
+      "field_type": "Lookup",
+      "reference_to": "Contact",
+      "lookup_filter": {
+        "active": true,
+        "isOptional": true,
+        "filterItems": [
+          {
+            "field": "Contact.AccountId",
+            "operation": "equals",
+            "valueField": "$Source.Account__c"
+          }
+        ],
+        "infoMessage": "Les contacts du compte sélectionné sont proposés par défaut."
+      }
+    }
+  ],
+  "notes": [
+    "L'opération update_field ne figure pas dans le format de sortie fourni. Elle est utilisée pour éviter de recréer des champs : vérifier que le processeur la prend en charge avant exécution.",
+    "Prérequis à vérifier : les champs Loan__c.Account__c et Loan__c.Contact__c existent. Le contexte fourni ne confirme que l'objet Loan__c.",
+    "Prérequis à vérifier : Account.Type contient les valeurs dont les noms API sont exactement Musée et Galerie. Sinon, les ajouter ou adapter la propriété value.",
+    "Lors de la mise à jour via Tooling API, récupérer les métadonnées complètes de chaque champ et y ajouter lookupFilter, afin de conserver les autres propriétés.",
+    "Test : vérifier dans Lightning Experience que l'utilisateur peut bien retirer le filtre ou accéder aux autres enregistrements, comme l'exige le critère d'acceptation.",
+    "Test : vérifier aussi la recherche de contacts lorsque Account__c est vide.",
+    "Les Validation Rules Loan_Account_Type_Allowed et Loan_Contact_Belongs_To_Account sont hors du périmètre de cette tâche."
+  ]
+}
+```

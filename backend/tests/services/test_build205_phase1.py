@@ -1,0 +1,214 @@
+"""BUILD de la 205 (24/12/2026), phase 1 : le plan de Raj était bon, notre code le dénaturait.
+
+Données : réponses réelles de Raj et d'Elena (brief fictif). Validées à blanc par Salesforce une fois traduites
+(`sf project deploy start --dry-run`, org d'essai) ; ici, sans réseau.
+"""
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+from agents.roles.salesforce_admin import _parse_build_v2_response
+from app.services import champs_metadonnees as cm
+from app.services.phase_aggregator import PhaseAggregator
+from app.services.phase_context_registry import PhaseContextRegistry
+from app.services.phased_build_executor import PhasedBuildExecutor
+from app.services.sf_admin_service import SFAdminService
+
+F = Path(__file__).parents[1] / "fixtures" / "exec205"
+N = "{" + cm.NS + "}"
+
+
+def _lots():
+    return [_parse_build_v2_response((F / "raj" / f"{i}.txt").read_text(), 1) for i in range(2981, 2986)]
+
+
+def _agrege():
+    ag = PhaseAggregator().aggregate(1, _lots())
+    ag["operations"] = [o for o in ag["operations"] if o["type"] != "update_record_type_picklist"]
+    return ag
+
+
+@pytest.fixture
+def service(monkeypatch):
+    monkeypatch.setattr(SFAdminService, "_version_api", staticmethod(lambda execution_id=None: "68.0"))
+    return SFAdminService("org-fictive")
+
+
+def _champ(tmp, objet, champ):
+    return ET.parse(tmp / f"force-app/main/default/objects/{objet}/fields/{champ}.field-meta.xml").getroot()
+
+
+def _v(racine, balise):
+    return racine.findtext(N + balise)
+
+
+def test_plan_reel_traduit_sans_perte(service, tmp_path):
+    ag = _agrege()
+    assert cm.defauts(ag["operations"]) == []
+    service._generate_metadata_files(ag["operations"], str(tmp_path))
+    service._ecrire_fichiers(ag["files"], str(tmp_path))
+    md = _champ(tmp_path, "Loan_Item__c", "Loan__c")
+    assert _v(md, "type") == "MasterDetail" and md.find(N + "required") is None
+    piece = _champ(tmp_path, "Loan_Item__c", "Exhibition_Piece__c")
+    assert (_v(piece, "required"), _v(piece, "deleteConstraint")) == ("true", "Restrict")
+    statut = _champ(tmp_path, "Loan_Item__c", "Loan_Status__c")
+    assert _v(statut, "formula") == "TEXT(Loan__r.Status__c)" and statut.find(N + "length") is None
+    debut = _champ(tmp_path, "Loan_Item__c", "Reservation_Start_Date__c")
+    assert (_v(debut, "type"), _v(debut, "formula")) == ("Date", "Loan__r.Departure_Date__c")
+    ref = _champ(tmp_path, "Exhibition_Piece__c", "Reference__c")
+    assert [_v(ref, b) for b in ("unique", "caseSensitive", "externalId", "required")] == ["true", "false", "true", "true"]
+    compte = _champ(tmp_path, "Loan__c", "Account__c")   # `update_field` d'un autre lot, réuni au champ
+    assert _v(compte, "required") == "true"
+    assert compte.findtext(f"{N}lookupFilter/{N}isOptional") == "true"
+    assert compte.findtext(f"{N}lookupFilter/{N}filterItems/{N}value") == "Musée,Galerie"
+    contact = _champ(tmp_path, "Loan__c", "Contact__c")
+    assert contact.findtext(f"{N}lookupFilter/{N}filterItems/{N}valueField") == "$Source.Account__c"
+    assert _v(_champ(tmp_path, "Loan__c", "Status__c"), "trackHistory") == "true"
+    pret = ET.parse(tmp_path / "force-app/main/default/objects/Loan__c/Loan__c.object-meta.xml").getroot()
+    assert _v(pret, "enableHistory") == "true" and pret.findtext(f"{N}nameField/{N}displayFormat") == "PRET-{00000}"
+    assert "standardValueSets/AccountType" in "".join(ag["files"])
+
+
+@pytest.mark.parametrize("op, attendu", [
+    ({"field_type": "Geolocation"}, "unknown field_type"),
+    ({"field_type": "Formula", "return_type": "Date"}, "needs `formula`"),
+    ({"field_type": "Formula", "formula": "1"}, "return_type"),
+    ({"field_type": "Picklist"}, "values"),
+    ({"field_type": "Summary", "summary_operation": "sum"}, "summary_foreign_key"),
+    ({"field_type": "Text", "chiffrement": "AES"}, "chiffrement"),
+])
+def test_ce_qui_ne_peut_etre_ecrit_est_refuse(op, attendu):
+    d = cm.defauts([{"type": "create_field", "object": "A__c", "api_name": "B__c", **op}])
+    assert len(d) == 1 and attendu in d[0]["issue"] and d[0]["file"] == "A__c.B__c"
+
+
+@pytest.mark.parametrize("type_", sorted(cm.XML_SEULEMENT))
+def test_les_coquilles_vides_passent_par_un_fichier(type_):
+    assert "XML file" in cm.defauts([{"type": type_, "api_name": "X"}])[0]["issue"]
+
+
+def test_controle_negatif_champs_simples_acceptes():
+    assert cm.defauts([{"type": "create_field", "object": "A__c", "api_name": "B__c", "field_type": "Text", "length": 20},
+                       {"type": "create_object", "api_name": "A__c", "label": "A"}]) == []
+
+
+def test_cumul_et_formule_case_a_cocher():
+    x = cm.champ_xml({"api_name": "Total__c", "object": "Loan__c", "field_type": "Roll-Up Summary", "summary_operation": "SUM",
+                      "summary_foreign_key": "Loan_Item__c.Loan__c", "summarized_field": "Loan_Item__c.Insured_Value__c"})
+    assert "<type>Summary</type>" in x and "<summaryOperation>sum</summaryOperation>" in x and "<required>" not in x
+    f = cm.champ_xml({"api_name": "Late__c", "field_type": "Formula", "return_type": "Checkbox", "formula": "D__c < TODAY()"})
+    assert "<type>Checkbox</type>" in f and "D__c &lt; TODAY()" in f and "defaultValue" not in f
+
+
+@pytest.mark.parametrize("obligatoire, contrainte, attendu", [
+    (True, None, "Restrict"), (True, "Cascade", "Cascade"), (False, None, "SetNull"), (False, "Restrict", "Restrict")])
+def test_contrainte_de_suppression(obligatoire, contrainte, attendu):
+    x = cm.champ_xml({"api_name": "A__c", "field_type": "Lookup", "reference_to": "Account", "required": obligatoire,
+                      "delete_constraint": contrainte})
+    assert f"<deleteConstraint>{attendu}</deleteConstraint>" in x
+
+
+def test_historique_seulement_si_l_objet_le_suit():
+    op = {"api_name": "A__c", "field_type": "Date", "track_history": True}
+    assert "trackHistory" not in cm.champ_xml(op) and "<trackHistory>true</trackHistory>" in cm.champ_xml(op, True)
+
+
+def test_le_lot_qui_cree_l_objet_fait_foi():
+    ebauche = {"operations": [{"type": "create_field", "object": "B__c", "api_name": "X__c", "field_type": "Text", "length": 1}]}
+    maitre = {"operations": [{"type": "create_object", "api_name": "B__c"},
+                             {"type": "create_field", "object": "B__c", "api_name": "X__c", "field_type": "Text", "length": 9}]}
+    ops = PhaseAggregator().aggregate(1, [ebauche, maitre])["operations"]
+    assert [o["type"] for o in ops] == ["create_object", "create_field"] and ops[1]["length"] == 9
+    seul = PhaseAggregator().aggregate(1, [ebauche])["operations"]   # contrôle négatif : objet d'une autre phase
+    assert len(seul) == 1
+
+
+def test_un_fichier_complete_le_plan_sans_l_ecraser():
+    plan = cm.champ_xml({"api_name": "A__c", "field_type": "Lookup", "reference_to": "Account", "required": True})
+    fichier = (f'<CustomField xmlns="{cm.NS}"><fullName>A__c</fullName><required>false</required>'
+               "<deleteConstraint>SetNull</deleteConstraint><lookupFilter><active>true</active></lookupFilter></CustomField>")
+    r = ET.fromstring(cm.completer(plan, fichier))
+    assert _v(r, "required") == "true" and _v(r, "deleteConstraint") == "Restrict" and r.find(N + "lookupFilter") is not None
+
+
+def _svs(*noms):
+    return f'<StandardValueSet xmlns="{cm.NS}">' + "".join(
+        f"<standardValue><fullName>{n}</fullName></standardValue>" for n in noms) + "</StandardValueSet>"
+
+
+def test_les_valeurs_existantes_du_client_sont_gardees(service, tmp_path, monkeypatch):
+    d = tmp_path / "force-app/main/default/standardValueSets"
+    d.mkdir(parents=True)
+    f = d / "AccountType.standardValueSet-meta.xml"
+    f.write_text(_svs("Prospect", "Musée"), encoding="utf-8")
+
+    def lecture(cmd, cwd=None, **k):
+        assert "retrieve" in cmd
+        c = Path(cwd) / "force-app/main/default/standardValueSets"
+        c.mkdir(parents=True)
+        (c / f.name).write_text(_svs("Prospect", "Other"), encoding="utf-8")
+        return subprocess.CompletedProcess(cmd, 0, "{}", "")
+    monkeypatch.setattr(subprocess, "run", lecture)
+    assert service._completer_valeurs_standard(str(tmp_path)) is None
+    assert [x.text for x in ET.parse(f).getroot().iter(N + "fullName")] == ["Prospect", "Other", "Musée"]
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, 1, "", "panne"))
+    assert "refuse" in service._completer_valeurs_standard(str(tmp_path)), "lecture impossible : rien n'est déployé"
+
+
+# ── Boucle de correction ───────────────────────────────────────────────────
+
+def test_les_remarques_d_elena_arrivent_au_developpeur():
+    """`generate_test` range l'avis sous `content.code_review` : il était lu à la racine, donc vide."""
+    revue = json.loads((F / "elena_2992.json").read_text())
+    avis = PhasedBuildExecutor._avis_d_elena(
+        {"verdict": "FAIL", "content": {"code_review": revue}, "feedback": revue["feedback_for_developer"]})
+    assert "étapes 17 et 18" in avis["feedback_for_developer"]
+    assert avis["issues"] and {i["severity"] for i in avis["issues"]} == {"critical"}, "les réserves ne relancent pas de lot"
+
+
+def test_refus_sans_raison_dit_et_accord_inchange():
+    assert "sans raison" in PhasedBuildExecutor._avis_d_elena({"verdict": "FAIL"})["feedback_for_developer"]
+    assert PhasedBuildExecutor._avis_d_elena({"verdict": "PASS"})["feedback_for_developer"] == ""
+
+
+def test_avis_d_elena_par_la_vraie_fonction(monkeypatch):
+    """Contrat entre l'agent et l'exécuteur : la vraie `generate_test`, seul l'appel au modèle est remplacé."""
+    from agents.roles import salesforce_qa_tester as qa
+    texte = (F / "elena_2992.json").read_text()
+    monkeypatch.setattr(qa, "LLM_SERVICE_AVAILABLE", True)
+    monkeypatch.setattr(qa, "LLM_LOGGER_AVAILABLE", False)
+    monkeypatch.setattr(qa, "generate_llm_response", lambda **k: {"success": True, "content": texte, "model": "faux"}, raising=False)
+    avis = PhasedBuildExecutor._avis_d_elena(qa.generate_test({"code_files": {"plan.json": "{}"}}, "205"))
+    assert avis["verdict"] == "FAIL" and len(avis["issues"]) == 2 and avis["feedback_for_developer"]
+
+
+def test_un_lot_refait_ne_croit_pas_son_objet_deja_cree():
+    r, lots = PhaseContextRegistry(), _lots()
+    for l in lots:
+        r.register_batch_output(1, l)
+    assert "Loan__c" in r.generated_objects
+    r.oublier_lot(lots[2])
+    assert "Loan__c" not in r.generated_objects and "Loan__c" not in r.get_context_for_batch(1).split("Objets:**")[1].replace("Loan_Item__c", "")
+    assert {"Exhibition_Piece__c", "Loan_Item__c"} <= set(r.generated_objects), "les autres lots restent"
+
+
+def test_les_flows_et_champs_de_la_phase_4_sont_connus_de_la_phase_5():
+    r = PhaseContextRegistry()
+    r.register_batch_output(4, {"operations": [{"type": "create_field", "object": "Loan__c", "api_name": "Total__c"}],
+                                "files": {"force-app/main/default/flows/F1.flow-meta.xml": "<Flow/>"}})
+    assert "Total__c" in r.generated_fields["Loan__c"] and r.generated_flows == ["F1"]
+
+
+def test_droits_et_vue_complets(service, tmp_path):
+    service._generate_permission_set({"api_name": "P", "class_accesses": ["C1"], "tab_settings": [{"tab": "Loan__c"}],
+                                      "application_visibilities": ["App"], "user_permissions": ["RunReports"]}, str(tmp_path))
+    x = (tmp_path / "force-app/main/default/permissionsets/P.permissionset-meta.xml").read_text()
+    for t in ("<apexClass>C1</apexClass>", "<tab>Loan__c</tab>", "<application>App</application>", "<name>RunReports</name>"):
+        assert t in x
+    service._generate_list_view({"object": "Loan__c", "api_name": "V", "columns": ["Name", "Status__c"],
+                                 "filters": [{"field": "Status__c", "value": "En cours"}]}, str(tmp_path))
+    v = (tmp_path / "force-app/main/default/objects/Loan__c/listViews/V.listView-meta.xml").read_text()
+    assert "<columns>NAME</columns>" in v and "<value>En cours</value>" in v

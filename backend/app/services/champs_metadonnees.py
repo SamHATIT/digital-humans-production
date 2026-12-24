@@ -1,0 +1,305 @@
+"""Champs et objets du plan JSON de Raj, traduits en métadonnées Salesforce (BUILD de la 205, 24/12/2026).
+
+Constat, phase 1 de la 205, plan correct de Raj refusé ou dénaturé par NOTRE traduction :
+- `required` écrit sur un Master-Detail, `delete_constraint` ignoré sur un Lookup obligatoire → refus ;
+- `Formula` traduit en `Text` : le champ serait parti en simple texte vide, sans aucune erreur ;
+- unicité, identifiant externe, historique, aide, format d'auto-numéro, filtre de recherche : perdus sans un mot.
+
+Règle : un type ou un attribut que ce module ne sait pas écrire est refusé avant Elena (`defauts`), avec la
+demande d'un fichier XML. Rien n'est remplacé ni abandonné en silence. Module pur (aucun appel réseau).
+"""
+from __future__ import annotations
+
+import xml.etree.ElementTree as ET
+from typing import Any, Dict, List, Optional
+from xml.sax.saxutils import escape
+
+NS = "http://soap.sforce.com/2006/04/metadata"
+VRAIS = (True, "true", "True", 1)
+
+TYPES = {"Text": "Text", "TextArea": "TextArea", "LongTextArea": "LongTextArea", "RichTextArea": "Html",
+         "Html": "Html", "Number": "Number", "Currency": "Currency", "Percent": "Percent", "Date": "Date",
+         "DateTime": "DateTime", "Time": "Time", "Checkbox": "Checkbox", "Email": "Email", "Phone": "Phone",
+         "Url": "Url", "Picklist": "Picklist", "MultiselectPicklist": "MultiselectPicklist", "Lookup": "Lookup",
+         "MasterDetail": "MasterDetail", "AutoNumber": "AutoNumber", "Formula": "Formula", "Summary": "Summary"}
+TYPES_FORMULE = frozenset({"Text", "Number", "Currency", "Percent", "Date", "DateTime", "Checkbox", "Time"})
+#: Autres écritures d'un même type (« Roll-Up Summary », « MultiPicklist »…), sans espace ni tiret, en minuscules.
+_ALIAS = {"rollupsummary": "Summary", "rollup": "Summary", "multipicklist": "MultiselectPicklist",
+          "multiselect": "MultiselectPicklist", "longtext": "LongTextArea", "richtext": "Html", "url": "Url"}
+
+_COMMUNS_OP = {"order", "type", "api_name", "object", "description", "label"}
+_CHAMP = _COMMUNS_OP | {
+    "field_type", "required", "length", "precision", "scale", "values", "picklist_values", "restricted", "sorted",
+    "default_value", "defaultValue", "visible_lines", "reference_to", "relationship_name", "relationship_label",
+    "delete_constraint", "reparentable_master_detail", "write_requires_master_read", "unique", "external_id",
+    "case_sensitive", "inline_help_text", "help_text", "track_history", "formula", "return_type", "blank_as",
+    "display_format", "starting_number", "summary_operation", "summary_foreign_key", "summarized_field",
+    "summary_filters", "lookup_filter"}
+_OBJET = _COMMUNS_OP | {
+    "plural_label", "sharing_model", "name_field_type", "name_field_label", "name_field_format", "auto_number_format",
+    "display_format", "deployment_status", "enable_history", "enable_reports", "enable_search", "enable_activities",
+    "visibility", "starting_number", "history_tracked_standard_fields"}
+_REGLE = _COMMUNS_OP | {"active", "formula", "error_condition_formula", "error_message", "error_field",
+                        "error_display_field", "name"}
+_VUE = _COMMUNS_OP | {"columns", "filter_scope", "filters", "boolean_filter"}
+_ENSEMBLE = _COMMUNS_OP | {"object_permissions", "field_permissions", "class_accesses", "tab_settings",
+                           "application_visibilities", "user_permissions", "license"}
+ATTRIBUTS = {"create_object": _OBJET, "create_field": _CHAMP, "create_validation_rule": _REGLE,
+             "complex_validation_rule": _REGLE, "create_list_view": _VUE, "create_permission_set": _ENSEMBLE}
+#: Écrits jusqu'ici comme des coquilles vides (flow sans étape, partage sans critère, approbation sans étape) ou
+#: jamais écrits (type d'enregistrement) : ces composants passent par un fichier XML.
+XML_SEULEMENT = {"create_flow": "flows/<Name>.flow-meta.xml",
+                 "create_approval_process": "approvalProcesses/<Object>.<Name>.approvalProcess-meta.xml",
+                 "create_sharing_rule": "sharingRules/<Object>.sharingRules-meta.xml",
+                 "create_record_type": "objects/<Object>/recordTypes/<Name>.recordType-meta.xml"}
+
+
+def _x(v: Any) -> str:
+    return "" if v is None else escape(str(v))
+
+
+def _vrai(v: Any) -> bool:
+    return v in VRAIS
+
+
+def type_champ(op: Dict[str, Any]) -> Optional[str]:
+    """Type connu de l'opération, ou None."""
+    brut = str(op.get("field_type") or "Text").strip()
+    if brut in TYPES:
+        return brut
+    cle = "".join(c for c in brut.lower() if c.isalpha())
+    return next((t for t in TYPES if t.lower() == cle), _ALIAS.get(cle))
+
+
+def _valeurs(op: Dict[str, Any]) -> List[Dict[str, Any]]:
+    sortie = []
+    defaut = op.get("default_value", op.get("defaultValue"))
+    for v in op.get("values") or op.get("picklist_values") or []:
+        d = v if isinstance(v, dict) else {"api_name": str(v)}
+        plein = d.get("api_name") or d.get("fullName") or d.get("value") or ""
+        if plein:
+            sortie.append({"nom": plein, "label": d.get("label") or plein,
+                           "defaut": _vrai(d.get("default")) or (defaut is not None and str(defaut) == str(plein))})
+    return sortie
+
+
+def defauts(operations: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    """Ce que la traduction ne saurait pas écrire fidèlement : `{file, issue}` par défaut."""
+    sortie: List[Dict[str, str]] = []
+
+    def noter(op, texte):
+        nom = str(op.get("api_name") or op.get("developer_name") or op.get("label") or "")
+        sortie.append({"severity": "critical", "file": f"{op['object']}.{nom}" if op.get("object") else nom,
+                       "issue": texte})
+
+    for op in operations or []:
+        t = op.get("type")
+        if t in XML_SEULEMENT:
+            noter(op, f"{t} cannot be written from JSON: return the XML file force-app/main/default/{XML_SEULEMENT[t]}")
+            continue
+        inconnus = sorted(k for k, v in op.items() if k not in ATTRIBUTS.get(t, op) and v not in (None, "", [], {}, False))
+        if inconnus:
+            noter(op, f"attribute(s) not supported in the JSON plan: {', '.join(inconnus)}. Use the documented names, or "
+                      "return this component as an XML file")
+        if t != "create_field":
+            continue
+        type_ = type_champ(op)
+        if type_ is None:
+            noter(op, f"unknown field_type {op.get('field_type')!r}")
+        elif type_ in ("Picklist", "MultiselectPicklist") and not _valeurs(op):
+            noter(op, "a picklist needs its values")
+        elif type_ == "Formula" and not op.get("formula"):
+            noter(op, "a formula field needs `formula`")
+        elif type_ == "Formula" and op.get("return_type") not in TYPES_FORMULE:
+            noter(op, f"`return_type` must be one of {', '.join(sorted(TYPES_FORMULE))}")
+        elif type_ in ("Lookup", "MasterDetail") and not op.get("reference_to"):
+            noter(op, "`reference_to` is missing")
+        elif type_ == "Summary" and not (op.get("summary_foreign_key") and op.get("summary_operation")
+                                         and (op.get("summarized_field") or op.get("summary_operation") == "count")):
+            noter(op, "a Summary field needs summary_operation (sum|count|min|max), summary_foreign_key "
+                      "(Child__c.Parent__c) and summarized_field (Child__c.Amount__c, except for count)")
+    return sortie
+
+
+def _optionnel(f: Dict[str, Any]) -> Any:
+    return next((f[c] for c in ("optional", "is_optional", "isOptional") if c in f), False)
+
+
+def _filtre(f: Dict[str, Any]) -> str:
+    items = f.get("filter_items") or f.get("filterItems") or []
+    lignes = ["", "    <lookupFilter>", f"        <active>{str(_vrai(f.get('active', True))).lower()}</active>"]
+    if f.get("boolean_filter"):
+        lignes.append(f"        <booleanFilter>{_x(f['boolean_filter'])}</booleanFilter>")
+    if f.get("error_message") and not _vrai(_optionnel(f)):
+        lignes.append(f"        <errorMessage>{_x(f['error_message'])}</errorMessage>")
+    for i in items:
+        lignes += ["        <filterItems>", f"            <field>{_x(i.get('field'))}</field>",
+                   f"            <operation>{_x(i.get('operation') or 'equals')}</operation>"]
+        champ = i.get("value_field") or i.get("valueField")
+        lignes.append(f"            <valueField>{_x(champ)}</valueField>" if champ
+                      else f"            <value>{_x(i.get('value'))}</value>")
+        lignes.append("        </filterItems>")
+    if f.get("info_message") or f.get("infoMessage"):
+        lignes.append(f"        <infoMessage>{_x(f.get('info_message') or f.get('infoMessage'))}</infoMessage>")
+    lignes += [f"        <isOptional>{str(_vrai(_optionnel(f))).lower()}</isOptional>",
+               "    </lookupFilter>"]
+    return "\n".join(lignes)
+
+
+def champ_xml(op: Dict[str, Any], historique: bool = False) -> Optional[str]:
+    """XML d'un champ, ou None s'il ne peut pas être écrit (`defauts` en dit la raison).
+    `historique` : l'objet suit l'historique ; sans cela, `trackHistory` serait refusé."""
+    type_ = type_champ(op)
+    if type_ is None:
+        return None
+    nom = str(op.get("api_name") or "")
+    nom = nom if nom.endswith("__c") else f"{nom}__c"
+    e: List[str] = [f"<fullName>{nom}</fullName>", f"<label>{_x(op.get('label') or nom[:-3])}</label>"]
+    a = e.append
+    if op.get("description"):
+        a(f"<description>{_x(op['description'])}</description>")
+    aide = op.get("inline_help_text") or op.get("help_text")
+    if aide:
+        a(f"<inlineHelpText>{_x(aide)}</inlineHelpText>")
+    obligatoire, defaut, extra = _vrai(op.get("required")), op.get("default_value", op.get("defaultValue")), ""
+    calcule = type_ in ("Formula", "Summary", "AutoNumber")
+    sans_obligation = calcule or type_ in ("MasterDetail", "Checkbox", "LongTextArea", "Html")
+
+    if type_ == "Formula":
+        retour = op.get("return_type")
+        if not op.get("formula") or retour not in TYPES_FORMULE:
+            return None
+        a(f"<type>{retour}</type>")
+        a(f"<formula>{_x(op['formula'])}</formula>")
+        a(f"<formulaTreatBlanksAs>{_x(op.get('blank_as') or 'BlankAsZero')}</formulaTreatBlanksAs>")
+        if retour in ("Number", "Currency", "Percent"):
+            a(f"<precision>{op.get('precision', 18)}</precision>")
+            a(f"<scale>{op.get('scale', 2)}</scale>")
+    else:
+        a(f"<type>{TYPES[type_]}</type>")
+    if type_ == "Text":
+        a(f"<length>{op.get('length', 255)}</length>")
+    elif type_ in ("LongTextArea", "Html"):
+        a(f"<length>{op.get('length', 32768)}</length>")
+        a(f"<visibleLines>{op.get('visible_lines', 5 if type_ == 'LongTextArea' else 10)}</visibleLines>")
+    elif type_ in ("Number", "Currency", "Percent"):
+        a(f"<precision>{op.get('precision', 18)}</precision>")
+        a(f"<scale>{op.get('scale', 0 if type_ == 'Number' else 2)}</scale>")
+    elif type_ in ("Picklist", "MultiselectPicklist"):
+        valeurs = _valeurs(op)
+        if not valeurs:
+            return None
+        if type_ == "MultiselectPicklist":
+            a(f"<visibleLines>{op.get('visible_lines', 4)}</visibleLines>")
+        extra = ("\n    <valueSet>\n        <restricted>" + str(_vrai(op.get("restricted", True))).lower()
+                 + "</restricted>\n        <valueSetDefinition>\n            <sorted>"
+                 + str(_vrai(op.get("sorted"))).lower() + "</sorted>\n" + "\n".join(
+                     "            <value>\n"
+                     f"                <fullName>{_x(v['nom'])}</fullName>\n"
+                     f"                <default>{str(v['defaut']).lower()}</default>\n"
+                     f"                <label>{_x(v['label'])}</label>\n"
+                     "            </value>" for v in valeurs)
+                 + "\n        </valueSetDefinition>\n    </valueSet>")
+    elif type_ == "Checkbox":
+        a(f"<defaultValue>{'true' if _vrai(defaut) else 'false'}</defaultValue>")
+    elif type_ == "AutoNumber":
+        a(f"<displayFormat>{_x(op.get('display_format') or 'A-{0000}')}</displayFormat>")
+        if op.get("starting_number") is not None:
+            a(f"<startingNumber>{op['starting_number']}</startingNumber>")
+    elif type_ in ("Lookup", "MasterDetail"):
+        a(f"<referenceTo>{_x(op.get('reference_to'))}</referenceTo>")
+        if op.get("relationship_label"):
+            a(f"<relationshipLabel>{_x(op['relationship_label'])}</relationshipLabel>")
+        a(f"<relationshipName>{_x(op.get('relationship_name') or nom[:-3])}</relationshipName>")
+        if type_ == "MasterDetail":
+            a(f"<reparentableMasterDetail>{str(_vrai(op.get('reparentable_master_detail'))).lower()}</reparentableMasterDetail>")
+            a(f"<writeRequiresMasterRead>{str(_vrai(op.get('write_requires_master_read'))).lower()}</writeRequiresMasterRead>")
+        else:
+            # Un Lookup obligatoire ne peut pas être vidé à la suppression : Salesforce exige Restrict ou Cascade.
+            voulu = str(op.get("delete_constraint") or "SetNull")
+            a(f"<deleteConstraint>{'Restrict' if obligatoire and voulu == 'SetNull' else _x(voulu)}</deleteConstraint>")
+        if isinstance(op.get("lookup_filter"), dict):
+            extra = _filtre(op["lookup_filter"])
+    elif type_ == "Summary":
+        if not op.get("summary_foreign_key") or not op.get("summary_operation"):
+            return None
+        a(f"<summaryForeignKey>{_x(op['summary_foreign_key'])}</summaryForeignKey>")
+        a(f"<summaryOperation>{_x(str(op['summary_operation']).lower())}</summaryOperation>")
+        if str(op["summary_operation"]).lower() != "count" and op.get("summarized_field"):
+            a(f"<summarizedField>{_x(op['summarized_field'])}</summarizedField>")
+        for f in op.get("summary_filters") or []:
+            extra += ("\n    <summaryFilterItems>\n"
+                      f"        <field>{_x(f.get('field'))}</field>\n        <operation>{_x(f.get('operation') or 'equals')}</operation>\n"
+                      f"        <value>{_x(f.get('value'))}</value>\n    </summaryFilterItems>")
+    if defaut is not None and not calcule and type_ not in ("Checkbox", "Picklist", "MultiselectPicklist", "Lookup", "MasterDetail"):
+        texte = type_ in ("Text", "TextArea", "Email", "Phone", "Url") and not str(defaut).startswith(('"', "'"))
+        a(f"<defaultValue>{_x(chr(34) + str(defaut) + chr(34) if texte else defaut)}</defaultValue>")
+    if type_ in ("Text", "Number", "Email"):
+        if _vrai(op.get("unique")):
+            a("<unique>true</unique>")
+            if type_ == "Text":
+                a(f"<caseSensitive>{str(_vrai(op.get('case_sensitive'))).lower()}</caseSensitive>")
+        if _vrai(op.get("external_id")):
+            a("<externalId>true</externalId>")
+    if historique and not calcule and "track_history" in op:
+        a(f"<trackHistory>{str(_vrai(op['track_history'])).lower()}</trackHistory>")
+    if not sans_obligation:
+        a(f"<required>{str(obligatoire).lower()}</required>")
+    if str(op.get("object", "")).endswith("__mdt"):
+        a("<fieldManageability>DeveloperControlled</fieldManageability>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<CustomField xmlns="' + NS + '">\n    '
+            + "\n    ".join(e) + extra + "\n</CustomField>")
+
+
+def completer(xml_plan: str, xml_fichier: str) -> str:
+    """Même champ décrit par le plan ET par un fichier (205 : la tâche « filtres de recherche » rendait le champ
+    entier, non obligatoire, par-dessus celui du modèle). Le plan fait foi ; le fichier n'apporte que ce que le
+    plan ne dit pas (`lookupFilter`…). Un fichier illisible lève : il serait refusé de toute façon."""
+    ET.register_namespace("", NS)
+    plan, fichier = ET.fromstring(xml_plan), ET.fromstring(xml_fichier)
+    presents = {n.tag for n in plan}
+    # `required` et `deleteConstraint` ont un défaut implicite : absents du plan, ils le sont à dessein.
+    exclus = {f"{{{NS}}}{t}" for t in ("required", "deleteConstraint", "defaultValue", "trackHistory")}
+    for n in fichier:
+        if n.tag not in presents and n.tag not in exclus:
+            plan.append(n)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(plan, encoding="unicode")
+
+
+def normaliser(operations: List[Dict[str, Any]]) -> tuple:
+    """Deux formes que Raj emploie à bon escient (205) et que rien n'écrivait : `update_field` complète le champ
+    créé dans la même phase ; `update_standard_value_set` devient un fichier. Rend (opérations, fichiers). Un
+    `update_field` sans son champ reste tel quel : il sera refusé avec sa raison."""
+    fichiers: Dict[str, str] = {}
+    champs = {(o.get("object"), o.get("api_name")): dict(o) for o in operations if o.get("type") == "create_field"}
+    sortie: List[Dict[str, Any]] = []
+    for op in operations:
+        cle = (op.get("object"), op.get("api_name"))
+        if op.get("type") == "update_field" and cle in champs:
+            for k, v in op.items():
+                if k not in ("type", "order") and v not in (None, "", [], {}):
+                    champs[cle].setdefault(k, v)
+        elif op.get("type") == "update_standard_value_set" and op.get("api_name"):
+            valeurs = op.get("values_to_add") or op.get("values") or []
+            corps = "".join(
+                f"\n    <standardValue>\n        <fullName>{_x(v['nom'])}</fullName>\n        <default>false</default>\n"
+                f"        <label>{_x(v['label'])}</label>\n    </standardValue>" for v in _valeurs({"values": valeurs}))
+            fichiers[f"force-app/main/default/standardValueSets/{op['api_name']}.standardValueSet-meta.xml"] = (
+                f'<?xml version="1.0" encoding="UTF-8"?>\n<StandardValueSet xmlns="{NS}">\n    <sorted>false</sorted>'
+                f"{corps}\n</StandardValueSet>")
+        else:
+            sortie.append(op)
+    return [champs[(o.get("object"), o.get("api_name"))] if o.get("type") == "create_field" else o for o in sortie], fichiers
+
+
+def valeurs_standard(xml_nouveau: str, xml_org: str) -> str:
+    """Valeurs de l'org d'abord, inchangées, puis les nouvelles. Déployer la seule nouveauté désactiverait les
+    valeurs existantes du client."""
+    ET.register_namespace("", NS)
+    org, nouveau = ET.fromstring(xml_org), ET.fromstring(xml_nouveau)
+    v, n = f"{{{NS}}}standardValue", f"{{{NS}}}fullName"
+    presents = {x.findtext(n) for x in org.findall(v)}
+    for x in nouveau.findall(v):
+        if x.findtext(n) not in presents:
+            org.append(x)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(org, encoding="unicode")

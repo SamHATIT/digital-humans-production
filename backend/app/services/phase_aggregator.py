@@ -55,6 +55,7 @@ class PhaseAggregator:
             "phase": 1,
             "phase_name": "data_model",
             "operations": [],
+            "files": {},  # 205 : les fichiers XML de Raj (filtres, valeurs standard) disparaissaient ici
             "metadata": {
                 "total_batches": len(batch_results),
                 "objects_count": 0,
@@ -65,9 +66,24 @@ class PhaseAggregator:
         seen_objects = set()
         seen_fields = {}  # {object: set(fields)}
         operation_order = 1
+        # 205 : un champ ajoute par le lot d'un AUTRE objet (ebauche) passait avant la definition du lot qui
+        # cree l'objet. Celle-ci fait foi, quel que soit l'ordre des lots.
+        createur = {}
+        for i, batch in enumerate(batch_results):
+            for op in batch.get("operations", []):
+                if op.get("type") == "create_object":
+                    createur.setdefault(op.get("api_name", ""), i)
+        definis = {(i, op.get("object", ""), op.get("api_name", "")) for i, batch in enumerate(batch_results)
+                   for op in batch.get("operations", []) if op.get("type") == "create_field"}
         
-        for batch in batch_results:
+        for rang, batch in enumerate(batch_results):
             operations = batch.get("operations", [])
+            for path, content in (batch.get("files") or {}).items():
+                chemin = self._normalize_path(path)
+                if chemin in aggregated["files"]:
+                    logger.warning(f"[Aggregator] Duplicate file ignored: {chemin}")
+                    continue
+                aggregated["files"][chemin] = content
             
             for op in operations:
                 op_type = op.get("type", "")
@@ -87,6 +103,10 @@ class PhaseAggregator:
                 elif op_type == "create_field":
                     if obj not in seen_fields:
                         seen_fields[obj] = set()
+                    maitre = createur.get(obj)
+                    if maitre is not None and maitre != rang and (maitre, obj, api_name) in definis:
+                        logger.info(f"[Aggregator] {obj}.{api_name} : definition du lot qui cree l'objet retenue")
+                        continue
                     
                     if api_name in seen_fields[obj]:
                         logger.warning(f"[Aggregator] Duplicate field ignored: {obj}.{api_name}")
@@ -100,6 +120,14 @@ class PhaseAggregator:
                 aggregated["operations"].append(op_copy)
                 operation_order += 1
         
+        from app.services import champs_metadonnees
+        aggregated["operations"], fichiers = champs_metadonnees.normaliser(aggregated["operations"])
+        for chemin, contenu in fichiers.items():
+            aggregated["files"].setdefault(chemin, contenu)
+        # Objets d'abord : le deploiement est unique, mais un plan lisible n'inquiete pas la relecture.
+        aggregated["operations"].sort(key=lambda o: 0 if o.get("type") == "create_object" else 1)
+        for n, o in enumerate(aggregated["operations"], 1):
+            o["order"] = n
         logger.info(f"[Aggregator] Data model aggregated: {aggregated['metadata']}")
         return aggregated
     

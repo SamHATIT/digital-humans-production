@@ -717,6 +717,8 @@ class PhasedBuildExecutor:
         """
         cibles = self._issues_files(previous_issues)
         if not cibles:
+            for b in previous_batches:
+                self.context_registry.oublier_lot(b)
             logger.info(f"[PhasedBuild] Phase {phase}: issues sans fichier — regéneration de tous les lots")
             return await self._generate_phase_batches_records(agent, tasks, phase, retry_feedback)
 
@@ -734,6 +736,9 @@ class PhasedBuildExecutor:
                         indices_cibles.add(i)
                         break
 
+        for i, b in enumerate(previous_batches):  # 205 : le lot refait doit pouvoir recreer son objet
+            if not indices_cibles or i in indices_cibles:
+                self.context_registry.oublier_lot(b)
         if not indices_cibles:
             logger.info(f"[PhasedBuild] Phase {phase}: aucun fichier cite n'a ete produit — regéneration de tous les lots")
             return await self._generate_phase_batches_records(agent, tasks, phase, retry_feedback)
@@ -944,6 +949,34 @@ class PhasedBuildExecutor:
     # ELENA REVIEW
     # ═══════════════════════════════════════════════════════════════
     
+    @staticmethod
+    def _avis_d_elena(result: Dict) -> Dict:
+        """Avis d'Elena au format de la boucle. 205 : `generate_test` range son avis sous `content.code_review` ;
+        il etait lu a la racine, donc toujours vide. Aucune remarque d'Elena n'arrivait au developpeur, et la phase
+        entiere etait refaite a l'aveugle. Un refus sans raison lisible le dit."""
+        revue = (result.get("content") or {}).get("code_review") if isinstance(result.get("content"), dict) else None
+        revue = revue if isinstance(revue, dict) else {}
+        issues = result.get("issues") or revue.get("issues") or []
+        retour = result.get("feedback_for_developer") or revue.get("feedback_for_developer") or result.get("feedback") or ""
+        verdict = result.get("verdict") or revue.get("verdict") or "FAIL"
+        if verdict == "FAIL":
+            # Les remarques secondaires (warning, info) n'appellent pas a refaire un lot.
+            graves = [i for i in issues if isinstance(i, dict)
+                      and str(i.get("severity", "")).lower() not in ("warning", "info", "minor", "low")]
+            issues = graves or issues
+            if not issues and not retour:
+                retour = "Refus d'Elena sans raison lisible."
+                logger.error("[PhasedBuild] Refus d'Elena sans remarque ni consigne")
+        return {"verdict": verdict, "issues": issues, "feedback_for_developer": retour, "validation_type": "llm"}
+
+    def _perimetre_de_revue(self, phase: int) -> str:
+        """Ce qu'Elena doit savoir pour ne pas refuser a tort (205 : ordre des etapes, regles et droits d'autres phases)."""
+        autres = [f"phase {c['phase']} ({c['name']})" for c in self.BUILD_PHASES if c["phase"] != phase]
+        return ("Everything below is deployed in ONE all-or-nothing Salesforce transaction: the order of the operations "
+                "and references between them are NOT defects. Components planned in the other phases ("
+                + ", ".join(autres) + ") are out of scope here: do not fail this phase because they are absent. "
+                "FAIL only for a defect that breaks the deployment or contradicts the specification.")
+
     async def _elena_review(self, phase: int, aggregated: Dict) -> Dict:
         """Exécute la review Elena sur l'output agrégé."""
         try:
@@ -966,6 +999,17 @@ class PhasedBuildExecutor:
                         + ". Return each of these components as a metadata XML file instead, in a ```xml block whose "
                           "first line is // FILE: force-app/main/default/<folder>/<Name>.<type>-meta.xml. JSON "
                           "operations accepted: " + ", ".join(sorted(OPERATIONS_PRISES_EN_CHARGE)) + ".",
+                }
+
+            # 205 : ce que la traduction JSON -> XML ne saurait pas ecrire fidelement est refuse ici, sans payer
+            # Elena, avec la forme attendue.
+            from app.services import champs_metadonnees
+            intraduisibles = champs_metadonnees.defauts(aggregated.get("operations") or [])
+            if intraduisibles:
+                return {
+                    "verdict": "FAIL", "validation_type": "structural", "issues": intraduisibles,
+                    "feedback_for_developer": "These operations cannot be written as Salesforce metadata:\n" + "\n".join(
+                        f"- {c['file']}: {c['issue']}" for c in intraduisibles),
                 }
 
             # First: structural validation
@@ -1031,19 +1075,15 @@ class PhasedBuildExecutor:
             
             result = generate_test(
                 input_data={
-                    "task": {"task_id": f"phase-{phase}-review", "name": f"Phase {phase} Review"},
+                    "task": {"task_id": f"phase-{phase}-review", "name": f"Phase {phase} Review",
+                             "review_scope": self._perimetre_de_revue(phase)},
                     "code_files": code_files,
                     "phase": phase,
                 },
                 execution_id=str(self.execution_id)
             )
             
-            return {
-                "verdict": result.get("verdict", "FAIL"),
-                "issues": result.get("issues", []),
-                "feedback_for_developer": result.get("feedback_for_developer", ""),
-                "validation_type": "llm"
-            }
+            return self._avis_d_elena(result)
 
         except Exception as e:
             logger.exception("[PhasedBuild] Elena review failed — failing phase visibly")

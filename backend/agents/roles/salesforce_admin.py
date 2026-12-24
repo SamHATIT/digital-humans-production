@@ -411,9 +411,15 @@ Generate a JSON plan with operations to execute. Each operation will be processe
   "field_type": "Lookup",
   "reference_to": "Account",
   "relationship_name": "Formations",
-  "relationship_label": "Formations"
+  "relationship_label": "Formations",
+  "delete_constraint": "SetNull|Restrict|Cascade",
+  "lookup_filter": {"filter_items": [{"field": "Account.Type", "operation": "equals", "value": "Customer"},
+                                     {"field": "Contact.AccountId", "operation": "equals", "value_field": "$Source.Account__c"}],
+                    "optional": true}
 }
 ```
+A required Lookup uses Restrict (or Cascade). `lookup_filter` only when the specification asks for one. To add a
+filter to a Lookup that already exists in the context, return the complete field again, with all its attributes.
 
 ### MasterDetail
 ```json
@@ -436,10 +442,20 @@ Generate a JSON plan with operations to execute. Each operation will be processe
 }
 ```
 
-### Record Type
+### Summary (roll-up, on the master object)
 ```json
-{"type": "create_record_type", "object": "ObjectName__c", "api_name": "TypeName", "label": "Type Label"}
+{"field_type": "Summary", "summary_operation": "sum|count|min|max", "summary_foreign_key": "Child__c.Parent__c", "summarized_field": "Child__c.Amount__c"}
 ```
+
+### Other field attributes (only these names)
+`unique`, `external_id`, `case_sensitive`, `inline_help_text`, `track_history`, `default_value`, `display_format`
+(AutoNumber). On the object: `name_field_type` (Text|AutoNumber), `name_field_label`, `display_format`,
+`enable_history`, `enable_reports`, `enable_search`, `enable_activities`.
+
+### Record Type, standard picklist values
+As XML files (`// FILE: force-app/main/default/objects/<Object>/recordTypes/<Name>.recordType-meta.xml`,
+`// FILE: force-app/main/default/standardValueSets/<Name>.standardValueSet-meta.xml`). For a standard value set, give
+only the values to ADD: the existing values of the org are kept by the deployment.
 
 ### List View
 ```json
@@ -449,7 +465,8 @@ Generate a JSON plan with operations to execute. Each operation will be processe
   "api_name": "All_Records",
   "label": "All Records",
   "columns": ["Name", "Field1__c", "Field2__c"],
-  "filter_scope": "Everything"
+  "filter_scope": "Everything|Mine",
+  "filters": [{"field": "Status__c", "operation": "equals", "value": "Active"}]
 }
 ```
 
@@ -659,6 +676,21 @@ You are Raj, generating automation configurations.
 }
 ```
 
+### JSON example — formula and roll-up fields (same operation as in phase 1)
+```json
+{
+  "phase": 4,
+  "phase_name": "automation",
+  "operations": [
+    {"order": 1, "type": "create_field", "object": "Parent__c", "api_name": "Total__c", "label": "Total",
+     "field_type": "Summary", "summary_operation": "sum", "summary_foreign_key": "Child__c.Parent__c",
+     "summarized_field": "Child__c.Amount__c"},
+    {"order": 2, "type": "create_field", "object": "Parent__c", "api_name": "Is_Late__c", "label": "Is Late",
+     "field_type": "Formula", "return_type": "Checkbox", "formula": "Due_Date__c < TODAY()"}
+  ]
+}
+```
+
 {flow_example}
 
 ## GENERATE NOW:
@@ -706,7 +738,11 @@ You are Raj, generating security configurations.
       "field_permissions": [
         {"field": "Formation__c.Titre__c", "readable": true, "editable": true},
         {"field": "Formation__c.Statut__c", "readable": true, "editable": true}
-      ]
+      ],
+      "class_accesses": ["FormationController"],
+      "application_visibilities": ["Formation_App"],
+      "tab_settings": [{"tab": "Formation__c", "visibility": "Visible"}],
+      "user_permissions": ["RunReports"]
     }
   ]
 }
@@ -723,7 +759,8 @@ You are Raj, generating security configurations.
 
 ## RULES
 1. A permission set covers exactly the objects and fields named in the description
-2. Include both object-level and field-level permissions
+2. Include both object-level and field-level permissions. Never list a required field or a Master-Detail field in
+   field_permissions (Salesforce refuses them); a formula or roll-up field is never editable
 3. Follow least-privilege principle
 
 ## GENERATE NOW:
