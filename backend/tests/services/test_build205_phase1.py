@@ -343,3 +343,22 @@ def test_un_lot_ne_recoit_que_ses_remarques():
     assert "- Loan__c.V: a" in rendu and "quickActions" not in rendu
     assert "Entête:" in rendu and "- remarque générale" in rendu
     assert P._remarques_du_lot(texte, issues[:1], lot) == texte  # contrôle négatif : rien à retirer
+
+
+def test_l_agent_voit_la_version_a_corriger():
+    """Répétition 205, phase 3 : trois essais, trois fois la même erreur ligne 17 ; le code refusé n'était pas montré."""
+    from app.services.phased_build_executor import PhasedBuildExecutor as P
+    js, css = "force-app/main/default/lwc/choix/choix.js", "force-app/main/default/classes/Autre.cls"
+    lot = {"files": {js: "ligne fautive", css: "code sain"},
+           "operations": [{"type": "create_list_view", "object": "Loan__c", "api_name": "V", "columns": ["Name"]}]}
+    texte = P._version_precedente(lot, [{"file": "markup://c:choix", "issue": "x"}])
+    assert "ligne fautive" in texte and js in texte and "code sain" not in texte and "columns" not in texte
+    assert '"columns"' in P._version_precedente(lot, [{"file": "Loan__c.V", "issue": "x"}])
+    assert P._version_precedente(lot, [{"file": "Inconnu", "issue": "x"}]) == ""
+
+
+def test_version_trop_longue_n_est_pas_coupee_en_silence():
+    from app.services.phased_build_executor import PhasedBuildExecutor as P
+    lot = {"files": {"force-app/main/default/classes/A.cls": "x" * 90000}}
+    texte = P._version_precedente(lot, [{"file": "A", "issue": "x"}])
+    assert len(texte) < 2000 and "too long" in texte

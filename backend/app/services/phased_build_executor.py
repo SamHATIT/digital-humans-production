@@ -666,6 +666,8 @@ class PhasedBuildExecutor:
     def _normaliser_chemin_cible(path: str) -> str:
         """Normalise un chemin pour le comparaison sans casse."""
         p = path.strip().replace("\\", "/").lstrip("/")
+        # Un composant LWC est cité `markup://c:nom` par Salesforce (répétition 205).
+        p = p[len("markup://c:"):] if p.startswith("markup://c:") else p
         prefix = "force-app/main/default/"
         if p.startswith(prefix):
             p = p[len(prefix):]
@@ -710,6 +712,33 @@ class PhasedBuildExecutor:
             (siens if any(cls._chemin_cible_matche(x, n) for x in noms) else autres).add(cible)
         return "\n".join(l for l in str(retour or "").split("\n") if not (
             l.lstrip().startswith("-") and any(c in l for c in autres) and not any(c in l for c in siens)))
+
+    @classmethod
+    def _version_precedente(cls, lot: Dict, issues: List[Dict], limite: int = 60000) -> str:
+        """Ce que le lot avait rendu et qui vient d'être refusé. Sans lui, l'agent « corrige » un code qu'il ne voit
+        pas et repart de zéro : même faute trois fois, ou nouvelle faute ailleurs (répétition 205)."""
+        cibles = {cls._normaliser_chemin_cible(c) for c in cls._issues_files(issues)}
+
+        def cite(nom) -> bool:
+            n = cls._normaliser_chemin_cible(str(nom))
+            return any(cls._chemin_cible_matche(n, c) for c in cibles)
+
+        morceaux, reste = [], limite
+        for chemin, texte in (lot.get("files") or {}).items():
+            if not cite(chemin):
+                continue
+            if len(str(texte)) > reste:
+                morceaux.append(f"// FILE: {chemin}\n(too long to show here: {len(str(texte))} characters)")
+                continue
+            reste -= len(str(texte))
+            morceaux.append(f"```\n// FILE: {chemin}\n{texte}\n```")
+        ops = [o for o in lot.get("operations") or [] if any(cite(n) for n in cls._noms_des_operations({"operations": [o]}))]
+        if ops:
+            morceaux.append("```json\n" + json.dumps(ops, ensure_ascii=False)[:reste] + "\n```")
+        if not morceaux:
+            return ""
+        return ("\n\nYOUR PREVIOUS VERSION, REFUSED — start from it, change only what the remarks require, and return your "
+                "complete answer again:\n" + "\n".join(morceaux))
 
     async def _generate_retry_batches(
         self,
@@ -766,7 +795,8 @@ class PhasedBuildExecutor:
                 # B8 : un echec leve LotEnEchec. Reprendre la version qu'Elena vient de refuser
                 # paierait une revue de plus pour le meme refus.
                 new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context,
-                                                      self._remarques_du_lot(retry_feedback, previous_issues, previous_batch))
+                                                      self._remarques_du_lot(retry_feedback, previous_issues, previous_batch)
+                                                      + self._version_precedente(previous_batch, previous_issues))
                 if new_batch is None:
                     continue
                 new_batches.append(new_batch)

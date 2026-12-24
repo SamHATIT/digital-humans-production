@@ -685,7 +685,7 @@ Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <for
             <value><elementReference>$Record.Id</elementReference></value>
         </inputParameters>
     </actionCalls>
-    <apiVersion>68.0</apiVersion>
+    <apiVersion>{api_version}</apiVersion>
     <assignments>
         <name>Add_Recipient</name>
         <label>Add Recipient</label>
@@ -770,7 +770,7 @@ Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <for
 // FILE: force-app/main/default/flows/Example_Recalculate_Contacts.flow-meta.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>68.0</apiVersion>
+    <apiVersion>{api_version}</apiVersion>
     <assignments>
         <name>Set_Contact_Values</name>
         <label>Set Contact Values</label>
@@ -872,7 +872,7 @@ Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <for
 // FILE: force-app/main/default/flows/Example_Before_Delete.flow-meta.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>68.0</apiVersion>
+    <apiVersion>{api_version}</apiVersion>
     <environments>Default</environments>
     <interviewLabel>Example Before Delete {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Example Before Delete</label>
