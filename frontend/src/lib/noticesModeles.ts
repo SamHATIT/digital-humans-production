@@ -17,6 +17,17 @@ export const NOTICES_MODELES: Record<string, NoticeModele> = {
   },
 };
 
+/** Case à cocher sous la notice (accord de Sam du 24/12/2026 : il avait accepté sans voir le texte). */
+export const COMPRIS_NOTICE = {
+  fr: 'J’ai compris que mes échanges sont conservés au moins 30 jours.',
+  en: 'I understand that my exchanges are kept for at least 30 days.',
+};
+
+/** L'accord Opus est-il possible ? Un modèle sans notice ne demande rien ; avec notice, il faut avoir coché. */
+export function accordPossible(modele: string | null | undefined, compris: boolean): boolean {
+  return !(modele && NOTICES_MODELES[modele]) || compris;
+}
+
 export function noticeModele(modele: string | null | undefined, lang: 'fr' | 'en'): string | null {
   return (modele && NOTICES_MODELES[modele]?.[lang]) || null;
 }

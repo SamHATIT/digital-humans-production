@@ -66,6 +66,7 @@ from app.config import settings
 from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
 from app.services import troncature
+from app.services.couverture_typee import compte_besoins
 from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
@@ -1800,6 +1801,7 @@ class PMOrchestratorServiceV2:
                             "approval_type": "architecture_coverage",
                             "coverage_score": coverage_pct,
                             "critical_gaps": critical_gaps,
+                            **compte_besoins(coverage_report),
                             "uncovered_use_cases": uncovered_ucs,
                             "revision_count": 0,
                             "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -2015,6 +2017,7 @@ class PMOrchestratorServiceV2:
                                 "approval_type": "architecture_coverage",
                                 "coverage_score": current_coverage,
                                 "critical_gaps": current_gaps,
+                                **compte_besoins(results["artifacts"].get("COVERAGE", {}).get("content")),
                                 "uncovered_use_cases": current_uncovered,
                                 "revision_count": revision_count,
                                 "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -2045,6 +2048,7 @@ class PMOrchestratorServiceV2:
                                 "approval_type": "architecture_coverage",
                                 "coverage_score": current_coverage,
                                 "critical_gaps": current_gaps,
+                                **compte_besoins(results["artifacts"].get("COVERAGE", {}).get("content")),
                                 "uncovered_use_cases": current_uncovered,
                                 "revision_count": revision_count,
                                 "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -5635,6 +5639,7 @@ See WBS-001 artifact for details.
                         "approval_type": "architecture_coverage",
                         "coverage_score": coverage_pct,
                         "critical_gaps": new_gaps,
+                        **compte_besoins(coverage_report),
                         "uncovered_use_cases": new_uncovered,
                         "revision_count": revision_count,
                         "max_revisions": MAX_ARCHITECTURE_REVISIONS,

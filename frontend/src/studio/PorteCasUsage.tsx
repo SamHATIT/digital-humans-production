@@ -12,6 +12,7 @@
 import { useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
+import NoticeModele from '../components/NoticeModele';
 import { useRevueCas } from './donnees';
 import {
   TEXTES_PORTE, corpsValidation, phraseCout, phraseCoutRepli, refusValidation, texteSecondTempsPorte,
@@ -27,6 +28,7 @@ export default function PorteCasUsage({ dansAtelier = false }: { dansAtelier?: b
   const rc = useRevueCas(ctx.executionId, true, ctx.statut);
   const [confirmerBrs, setConfirmerBrs] = useState(false);
   const [second, setSecond] = useState<ChoixSecondTemps>(null);
+  const [compris, setCompris] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const r = rc.revue;
@@ -37,7 +39,7 @@ export default function PorteCasUsage({ dansAtelier = false }: { dansAtelier?: b
   const f = r.fusion_en_attente;
 
   const valider = async () => {
-    const v = corpsValidation(r, { confirmerBrs, secondTemps: second });
+    const v = corpsValidation(r, { confirmerBrs, secondTemps: second, compris });
     if ('erreur' in v) { setErreur(v.erreur[l]); return; }
     setEnvoi(true);
     setErreur(null);
@@ -101,6 +103,8 @@ export default function PorteCasUsage({ dansAtelier = false }: { dansAtelier?: b
               <input type="radio" name="second-temps" checked={second === 'opus'} onChange={() => setSecond('opus')} />
               {TEXTES_PORTE.choixOpus[l]} ({nb(r.second_temps.credits)} {t('credits', 'crédits')})
             </label>
+            {/* 24/12/2026 : c'est ici que le second accord se donne, et la notice n'y était pas. */}
+            {second !== 'sonnet' && <NoticeModele modele={r.second_temps.modele} compris={compris} onCompris={setCompris} />}
             <label className="flex gap-2 items-center text-[13px]">
               <input type="radio" name="second-temps" checked={second === 'sonnet'} onChange={() => setSecond('sonnet')} />
               {TEXTES_PORTE.choixSonnet[l]}

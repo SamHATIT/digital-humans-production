@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-24 — Essai 205 : accord sur la conservation des échanges, couverture lisible
+
+Branche `correctifs/noms-et-accord-20261224`. Constats de l'essai de bout en bout (execution 205).
+
+- **S9** — Sam a accepté Opus sans voir la notice de 30 jours, et la porte des cas d'usage, où se donne le
+  second accord, ne l'affichait pas. Case « J'ai compris… » avant tout accord Opus (quatre écrans) ; Sonnet
+  reste libre. Vérifié dans Chrome (17 contrôles), sauf la page de cadrage (test de branchement seulement).
+  La case n'est pas enregistrée côté serveur.
+- **Couverture** — deux faux manques (`ListView`, `CustomTab`) : onglets d'application et vues nommées dans
+  la traçabilité n'étaient pas lus. Livrable 1352 rejoué hors ligne : 94,8 % → 100 %.
+- **Porte d'architecture** — « 17 besoins sur 19, 2 à vérifier » en titre, note pondérée en détail.
+- **À décider avant fusion** : à 95 % ou plus, la conception est approuvée sans pause
+  (`COVERAGE_AUTO_APPROVE`). Ce correctif relève le score, donc supprimerait la relecture plus souvent.
+
 ## 2026-12-23 — BUILD : essais réels des agents, un gel et des formats illisibles corrigés (B9, suite)
 
 Branche `correctifs/apex-boucle-20261223`. Essais sur Bolt (Spark, gratuit) avec les tâches de la 204 ; exemples de flow validés à

@@ -11,6 +11,8 @@ export interface AgentProgress {
   extra_data?: {
     approval_type?: string;
     coverage_score?: number;
+    besoins_couverts?: number;
+    besoins_total?: number;
     critical_gaps?: Array<{ gap: string; severity: string }>;
     uncovered_use_cases?: string[];
     revision_count?: number;

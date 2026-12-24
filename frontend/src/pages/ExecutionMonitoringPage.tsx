@@ -551,6 +551,8 @@ export default function ExecutionMonitoringPage() {
                 onRevise={(a) => handleArchitectureAction('revise_architecture', a)}
                 isActioning={isArchAction}
                 coverageScore={extra?.coverage_score ?? null}
+                besoinsCouverts={extra?.besoins_couverts ?? null}
+                besoinsTotal={extra?.besoins_total ?? null}
                 criticalGaps={extra?.critical_gaps || []}
                 uncoveredUseCases={extra?.uncovered_use_cases || []}
                 revisionCount={extra?.revision_count ?? 0}
