@@ -385,7 +385,8 @@ class PhaseAggregator:
         # Racine fictive : on ne valide ici que la FORME du chemin relatif.
         # L'ecriture reelle revalide contre sa racine d'execution.
         resoudre_sous_racine("/racine-de-validation", path)
-        return path
+        from app.services.chemins_metadonnees import completer_suffixe
+        return completer_suffixe(path)
     
     def validate_aggregated_output(self, phase: int, aggregated: Dict[str, Any]) -> Dict[str, Any]:
         """

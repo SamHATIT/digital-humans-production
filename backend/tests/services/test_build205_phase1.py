@@ -321,3 +321,13 @@ def test_controle_negatif_bloc_illisible_n_est_pas_avale():
     r = _parse_build_v2_response("```json\n" + _op("V") + "\n```\n```json\nn'importe quoi\n```", 5)
     assert not r["success"] and "illisible" in r["error"]
     assert not _parse_build_v2_response('```json\n{"note": "rien"}\n```', 5)["success"]
+
+
+@pytest.mark.parametrize("donne, attendu", [
+    ("quickActions/Loan__c.Record_Return-meta.xml", "quickActions/Loan__c.Record_Return.quickAction-meta.xml"),
+    ("notificationtypes/Alert-meta.xml", "notificationtypes/Alert.notiftype-meta.xml"),
+    ("quickActions/Loan__c.R.quickAction-meta.xml", "quickActions/Loan__c.R.quickAction-meta.xml"),
+    ("notificationtypes/Alert.autre-meta.xml", "notificationtypes/Alert.autre-meta.xml"),
+])
+def test_suffixe_manquant_complete_suffixe_faux_laisse_au_refus(donne, attendu):
+    assert PhaseAggregator()._normalize_path("force-app/main/default/" + donne) == "force-app/main/default/" + attendu
