@@ -988,13 +988,19 @@ You are Raj, generating security configurations.
 ### List View (JSON) — several filters: add "boolean_filter": "1 AND (2 OR 3)"
 ```json
 {
-  "type": "create_list_view",
-  "object": "ObjectName__c",
-  "api_name": "Late_Records",
-  "label": "Late records",
-  "columns": ["Name", "Status__c", "Due_Date__c"],
-  "filter_scope": "Everything|Mine",
-  "filters": [{"field": "Due_Date__c", "operation": "lessThan", "value": "TODAY"}]
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "type": "create_list_view",
+      "object": "ObjectName__c",
+      "api_name": "Late_Records",
+      "label": "Late records",
+      "columns": ["Name", "Status__c", "Due_Date__c"],
+      "filter_scope": "Everything|Mine",
+      "filters": [{"field": "Due_Date__c", "operation": "lessThan", "value": "TODAY"}]
+    }
+  ]
 }
 ```
 Operations: equals, notEqual, lessThan, greaterThan, lessOrEqual, greaterOrEqual, contains, startsWith. A checkbox is
@@ -1198,6 +1204,40 @@ def generate_build_v2(
     return result
 
 
+def _valeurs_json(texte: str):
+    """Les valeurs JSON d'un bloc, à la suite ou séparées par des virgules ; None si une partie n'est pas du JSON."""
+    lecteur, valeurs, i = json.JSONDecoder(), [], 0
+    while True:
+        while i < len(texte) and texte[i] in " \t\r\n,;":
+            i += 1
+        if i >= len(texte):
+            return valeurs or None
+        try:
+            v, i = lecteur.raw_decode(texte, i)
+        except ValueError:
+            return None
+        valeurs.append(v)
+
+
+def _prendre(valeur, result: dict, phase: int) -> None:
+    """Range une valeur lue : plan complet, liste d'opérations ou opération seule (répétition 205 : seul le premier
+    bloc d'une réponse était lu, les autres composants étaient perdus sans un mot)."""
+    if isinstance(valeur, list):
+        for v in valeur:
+            _prendre(v, result, phase)
+    elif isinstance(valeur, dict):
+        if isinstance(valeur.get("operations"), list):
+            result["operations"].extend(valeur["operations"])
+            for cle, defaut in (("phase", phase), ("phase_name", ""), ("target_object", "")):
+                result.setdefault(cle, valeur.get(cle, defaut))
+        elif valeur.get("type"):
+            result["operations"].append(valeur)
+        # B8 : réponse « hors périmètre » prévue par le prompt ; perdue ici, elle devenait un lot vide sans raison.
+        if valeur.get("out_of_scope") is True:
+            result["out_of_scope"] = True
+            result["reason"] = str(valeur.get("reason") or "")
+
+
 def _parse_build_v2_response(content: str, phase: int) -> dict:
     """Parse BUILD v2 response - extract JSON and/or XML files."""
     result = {
@@ -1208,24 +1248,19 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
 
     # FIX-PARSE-ADMIN-001 : parsing robuste (gere troncature via LIFO close).
     from app.utils.json_cleaner import clean_llm_json_response
-    json_match = re.search(r'```json\s*\n(.*?)\n```', content, re.DOTALL)
-    if json_match:
-        json_data, perr = clean_llm_json_response(json_match.group(1))
-        if json_data is not None and isinstance(json_data, dict):
-            result["operations"] = json_data.get("operations", [])
-            result["phase"] = json_data.get("phase", phase)
-            result["phase_name"] = json_data.get("phase_name", "")
-            result["target_object"] = json_data.get("target_object", "")
-            result["success"] = len(result["operations"]) > 0
-            # B8 : reponse « hors perimetre » prevue par le prompt ; perdue ici, elle devenait un
-            # lot vide ignore sans raison.
-            if json_data.get("out_of_scope") is True:
-                result["out_of_scope"] = True
-                result["reason"] = str(json_data.get("reason") or "")
-            if perr:
-                logger.warning(f"[Raj] JSON recovered after issue: {perr}")
-        else:
-            logger.warning(f"[Raj] JSON parse error (unrecoverable): {perr}")
+    illisibles = 0
+    for bloc in re.findall(r'```json\s*\n(.*?)\n```', content, re.DOTALL):
+        valeurs = _valeurs_json(bloc)
+        if valeurs is None:
+            json_data, perr = clean_llm_json_response(bloc)
+            valeurs = [json_data] if isinstance(json_data, (dict, list)) else None
+            logger.warning(f"[Raj] JSON {'recovered after issue' if valeurs else 'parse error (unrecoverable)'}: {perr}")
+        if valeurs is None:
+            illisibles += 1
+            continue
+        for v in valeurs:
+            _prendre(v, result, phase)
+    result["success"] = len(result["operations"]) > 0
 
     # Also extract any XML files (for flows, layouts)
     xml_files = _parse_xml_files(content)
@@ -1237,15 +1272,21 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
     # If no JSON but we have the raw content, try to parse it directly
     if not result["operations"] and not result["files"]:
         # FIX-PARSE-ADMIN-001 : recovery robuste sur la reponse entiere
-        json_data, perr = clean_llm_json_response(content)
-        if json_data is not None and isinstance(json_data, dict):
-            result["operations"] = json_data.get("operations", [])
-            result["success"] = len(result["operations"]) > 0
-            if json_data.get("out_of_scope") is True:  # B8, meme reponse sans balise ```json
-                result["out_of_scope"] = True
-                result["reason"] = str(json_data.get("reason") or "")
-            if perr:
-                logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
+        valeurs, perr = _valeurs_json(content), None
+        if valeurs is None:
+            json_data, perr = clean_llm_json_response(content)
+            valeurs = [json_data] if isinstance(json_data, (dict, list)) else []
+        for v in valeurs:
+            _prendre(v, result, phase)
+        result["success"] = len(result["operations"]) > 0
+        if perr:
+            logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
+
+    if illisibles and not result.get("out_of_scope"):
+        # Le reste a beau etre lisible, un composant manquerait sans que personne le sache.
+        result["success"] = False
+        result["error"] = f"{illisibles} bloc(s) JSON illisible(s) dans la reponse"
+        return result
 
     if not result["success"] and not result.get("out_of_scope"):
         result["error"] = "reponse sans operation ni fichier lisible"  # cause dite, plus un lot vide sans raison

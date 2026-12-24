@@ -296,3 +296,28 @@ def test_refus_d_attribut_donne_les_noms_acceptes():
     texte = cm.defauts([op])[0]["issue"]
     assert "filter_scope" in texte and "filters" in texte
     assert not cm.defauts([{**{k: v for k, v in op.items() if k != "filter"}, "filters": [{"field": "A__c"}]}])
+
+
+def _op(nom):
+    return '{"type": "create_list_view", "object": "A__c", "api_name": "%s"}' % nom
+
+
+@pytest.mark.parametrize("texte", [
+    "```json\n" + _op("V") + "\n```\npuis\n```json\n" + _op("W") + "\n```",
+    '```json\n{"phase": 5, "operations": [' + _op("V") + ']}\n```\n```json\n{"operations": [' + _op("W") + "]}\n```",
+    "```json\n[" + _op("V") + ", " + _op("W") + "]\n```",
+    "```json\n" + _op("V") + ",\n" + _op("W") + "\n```",
+    "[" + _op("V") + ", " + _op("W") + "]",
+])
+def test_toutes_les_operations_d_une_reponse_sont_lues(texte):
+    """Seul le premier bloc JSON était lu : les autres composants disparaissaient sans un mot (répétition 205)."""
+    from agents.roles.salesforce_admin import _parse_build_v2_response
+    r = _parse_build_v2_response(texte, 5)
+    assert r["success"] and [o["api_name"] for o in r["operations"]] == ["V", "W"]
+
+
+def test_controle_negatif_bloc_illisible_n_est_pas_avale():
+    from agents.roles.salesforce_admin import _parse_build_v2_response
+    r = _parse_build_v2_response("```json\n" + _op("V") + "\n```\n```json\nn'importe quoi\n```", 5)
+    assert not r["success"] and "illisible" in r["error"]
+    assert not _parse_build_v2_response('```json\n{"note": "rien"}\n```', 5)["success"]
