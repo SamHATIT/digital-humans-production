@@ -310,15 +310,33 @@ def decrire(op: Dict[str, Any]) -> str:
     return f"{nom} ({detail}{', required' if _vrai(op.get('required')) and t != 'MasterDetail' else ''})"
 
 
+_NS = "http://soap.sforce.com/2006/04/metadata"
 _LIGNE = re.compile(r"^(\s*)<(\w+)>(.*)</\2>\s*$")
 
 
-def reparer_texte_xml(xml: str) -> str:
-    """Échappe `&`, `<` et `>` nus dans le texte d'un élément (formule d'un flow : `A < TODAY()`), si et seulement si
-    le fichier est illisible. Un fichier lisible, ou qui le reste après coup, est rendu tel quel."""
-    try:
-        ET.fromstring(xml.encode("utf-8"))
+def _regrouper_flow(xml: str) -> str:
+    """Flow : Salesforce veut les éléments de même type à la suite (« Element assignments is duplicated »). L'ordre
+    des étapes est porté par les connecteurs, pas par le fichier : les regrouper ne change pas le flow."""
+    racine = ET.fromstring(xml.encode("utf-8"))
+    if racine.tag != f"{{{_NS}}}Flow":
         return xml
+    rang: Dict[str, int] = {}
+    for e in racine:
+        rang.setdefault(e.tag, len(rang))
+    if [e.tag for e in racine] == [e.tag for e in sorted(racine, key=lambda e: rang[e.tag])]:
+        return xml
+    racine[:] = sorted(racine, key=lambda e: rang[e.tag])
+    ET.register_namespace("", _NS)
+    ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(racine, encoding="unicode") + "\n"
+
+
+def reparer_texte_xml(xml: str) -> str:
+    """Échappe `&`, `<` et `>` nus dans le texte d'un élément (formule d'un flow : `A < TODAY()`) si le fichier est
+    illisible, et regroupe les éléments d'un flow. Un fichier correct, ou encore illisible après coup, est rendu tel
+    quel."""
+    try:
+        return _regrouper_flow(xml)
     except ET.ParseError:
         pass
     lignes = []
@@ -328,10 +346,8 @@ def reparer_texte_xml(xml: str) -> str:
             texte = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);)", "&amp;", m.group(3))
             ligne = f"{m.group(1)}<{m.group(2)}>{texte.replace('<', '&lt;').replace('>', '&gt;')}</{m.group(2)}>"
         lignes.append(ligne)
-    repare = "\n".join(lignes)
     try:
-        ET.fromstring(repare.encode("utf-8"))
-        return repare
+        return _regrouper_flow("\n".join(lignes))
     except ET.ParseError:
         return xml
 

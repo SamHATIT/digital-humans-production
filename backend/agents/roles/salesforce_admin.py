@@ -639,6 +639,144 @@ For a record-triggered flow, the same file with this <start>:
 Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <formulas>, <constants>, <subflows>,
 <screens> (screen flow: <processType>Flow</processType>). To call Apex: <actionType>apex</actionType> and
 <actionName>ClassName</actionName>. Group elements of the same type together.
+
+### Scheduled flow that updates records and sends a custom notification (accepted by Salesforce as is)
+```xml
+// FILE: force-app/main/default/notificationtypes/Late_Case_Alert.notiftype-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Late_Case_Alert</customNotifTypeName>
+    <desktop>true</desktop>
+    <masterLabel>Late Case Alert</masterLabel>
+    <mobile>true</mobile>
+</CustomNotificationType>
+```
+```xml
+// FILE: force-app/main/default/flows/Example_Daily_Alert.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Alert</name>
+        <label>Send Alert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value><elementReference>Get_Type.Id</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value><elementReference>recipients</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value><stringValue>Late case</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value><stringValue>Case {!$Record.CaseNumber} is late.</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputParameters>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Add_Recipient</name>
+        <label>Add Recipient</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>recipients</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>$Record.OwnerId</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Mark_Late</targetReference></connector>
+    </assignments>
+    <environments>Default</environments>
+    <formulas>
+        <name>LimitDate</name>
+        <dataType>Date</dataType>
+        <expression>IF({!$Record.IsClosed} &amp;&amp; {!$Flow.CurrentDate} &lt; TODAY(), TODAY(), {!$Flow.CurrentDate} - 7)</expression>
+    </formulas>
+    <interviewLabel>Example Daily {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Daily Alert</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Type</name>
+        <label>Get Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Add_Recipient</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Late_Case_Alert</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Mark_Late</name>
+        <label>Mark Late</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Send_Alert</targetReference></connector>
+        <inputAssignments>
+            <field>Priority</field>
+            <value><stringValue>High</stringValue></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Type</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Priority</field>
+            <operator>NotEqualTo</operator>
+            <value><stringValue>High</stringValue></value>
+        </filters>
+        <object>Case</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2027-01-01</startDate>
+            <startTime>06:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>recipients</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+### Exact values — anything else is rejected
+- <processType>: AutoLaunchedFlow for record-triggered, scheduled and called flows; Flow for screen flows. The trigger
+  goes in <start><triggerType>: RecordBeforeSave, RecordAfterSave, RecordBeforeDelete or Scheduled.
+- <operator> in filters and conditions: EqualTo, NotEqualTo, GreaterThan, GreaterThanOrEqualTo, LessThan,
+  LessThanOrEqualTo, StartsWith, EndsWith, Contains, IsNull, IsChanged.
+- All <assignments> together, then all <decisions> together, and so on: never the same element name in two places.
+- <subflows> pass values with <inputAssignments><name>…</name><value>…</value></inputAssignments>, not <inputParameters>. The
+  called flow is <flowName>.
+- <loops> have no <connector>: use <nextValueConnector> (body) and <noMoreValuesConnector> (after the last item).
+- <assignmentItems><operator>: Assign, Add, Subtract, AddAtStart, RemoveAll... (never Equals).
+- Every <name> is unique in the whole flow (elements AND decision rules): letters, digits, single underscores.
+- In XML text, write &lt; &gt; &amp; — for example <expression>{!A} &lt; {!B} &amp;&amp; {!C} &gt; 1</expression>.
+- A flow and a CustomNotificationType are files, never JSON operations.
 """
 
 BUILD_V2_PHASE4_PROMPT = """# ⚙️ RAJ - AUTOMATION GENERATION (BUILD v2 - Phase 4)

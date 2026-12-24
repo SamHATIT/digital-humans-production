@@ -21,6 +21,8 @@ Salesforce.
 - **Valeurs standard** — les valeurs existantes de l'org sont relues et gardées ; lecture impossible, refus.
 - **Apex et LWC** — `WITH SECURITY_ENFORCED` refusé en API 68 : `WITH USER_MODE`. Déclencheurs rangés, `-meta.xml`
   écrits au déploiement. Un test Jest n'est plus jugé comme un composant.
+- **Flows** — texte XML nu échappé, éléments de même type regroupés ; Raj reçoit un exemple de flow planifié avec
+  notification, accepté par Salesforce à blanc, et les valeurs exactes attendues.
 - **Contexte** — les agents suivants voient le type des champs et ceux en lecture seule ; droits : classes, onglets,
   applications ; vues : filtres et colonne du nom.
 

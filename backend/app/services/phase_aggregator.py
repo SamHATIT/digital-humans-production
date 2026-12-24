@@ -180,6 +180,8 @@ class PhaseAggregator:
                     nom = normalized_path.rsplit("/", 1)[-1]
                     if nom.endswith(".trigger"):
                         normalized_path = f"force-app/main/default/triggers/{nom}"
+                    elif nom.endswith(".cls"):
+                        normalized_path = f"force-app/main/default/classes/{nom}"
                 
                 if normalized_path in seen_files:
                     logger.warning(f"[Aggregator] Duplicate file ignored: {normalized_path}")

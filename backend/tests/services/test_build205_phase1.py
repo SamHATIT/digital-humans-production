@@ -257,3 +257,33 @@ def test_controle_negatif_xml_lisible_ou_casse_inchange(texte):
 def test_enregistrement_hors_metadonnees_personnalisees_refuse():
     op = {"type": "create_custom_metadata_record", "api_name": "R", "object": "CustomNotificationType"}
     assert cm.defauts([op]) and not cm.defauts([{**op, "object": "Regle__mdt"}])
+
+
+def test_exemples_de_flow_lisibles_par_notre_lecteur():
+    """Les exemples donnés à Raj sont acceptés par Salesforce (à blanc, 24/12/2026) : ils doivent le rester à la lecture."""
+    from agents.roles import salesforce_admin as sa
+    fichiers = sa._parse_build_v2_response(sa.BUILD_V2_FLOW_EXAMPLE, 4)["files"]
+    assert {c.split("/")[-1] for c in fichiers} >= {"Example_Daily_Alert.flow-meta.xml", "Late_Case_Alert.notiftype-meta.xml"}
+    for texte in fichiers.values():
+        ET.fromstring(texte.encode("utf-8"))
+
+
+_FLOW = ('<?xml version="1.0" encoding="UTF-8"?>\n<Flow xmlns="http://soap.sforce.com/2006/04/metadata">\n'
+         '  <assignments><name>A</name></assignments>\n  <label>L</label>\n%s</Flow>\n')
+
+
+def test_elements_d_un_flow_regroupes_par_type():
+    """Salesforce : « Element assignments is duplicated at this location in type Flow »."""
+    rendu = cm.reparer_texte_xml(_FLOW % '  <assignments><name>B</name></assignments>\n')
+    racine = ET.fromstring(rendu.encode("utf-8"))
+    assert [e.tag.split("}")[1] for e in racine] == ["assignments", "assignments", "label"]
+    assert [e[0].text for e in racine[:2]] == ["A", "B"] and "ns0:" not in rendu
+
+
+def test_controle_negatif_flow_deja_groupe_inchange():
+    assert cm.reparer_texte_xml(_FLOW % "") == _FLOW % ""
+
+
+def test_classe_rangee_sous_classes():
+    lot = {"files": {"force-app/main/default/test/XTest.cls": "@isTest private class XTest {}"}, "operations": []}
+    assert list(PhaseAggregator().aggregate(2, [lot])["files"]) == ["force-app/main/default/classes/XTest.cls"]
