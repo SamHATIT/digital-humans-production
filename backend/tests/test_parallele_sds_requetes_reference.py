@@ -8,6 +8,9 @@ Recapture du 14/12/2026 (correctifs Arvelle, point 5) : seules les entrées `wbs
 des lots, titres de groupes, événements de plateforme, règle d'égalité des écarts) ; code de HEAD
 avec l'ancien `wbs_decoupe.py` : référence d'avant verte (rapport RAPPORT_CORRECTIFS_SDS_ARVELLE).
 
+Recapture du 24/12/2026 (essai 205) : seule l'entrée `wbs` change (écarts à couvrir et décisions de la
+conception dans les lots) ; les entrées Olivia et section 3 sont identiques à l'octet.
+
 Ce qui est capturé, pour les trois boucles parallélisées :
 - Olivia (phase 2) : chaque appel `_run_agent("ba", input_data)` (l'agent construit son prompt
   depuis `input_data` seul), puis les `deliverable_items` en base, dans l'ordre des id ;
@@ -166,6 +169,10 @@ def _wbs(monkeypatch):
         taches = [{"id": f"L{numero}-{i:03d}", "name": f"Construire {x}", "assigned_agent": "Raj",
                    "dependencies": [f"L{numero}-{i - 1:03d}"] if i > 1 else []}
                   for i, x in enumerate(_noms_demandes(prompt), 1)]
+        # Essai 205 (24/12/2026) : chaque écart du lot reçoit sa tâche, chez son agent.
+        from tests.test_f1_1a_wbs_decoupe import _agent_ecart, _ecarts_demandes
+        taches += [{"id": f"L{numero}-9{i:02d}", "name": f"Traiter {g}", "assigned_agent": _agent_ecart(prompt, g),
+                    "gap_refs": [g], "dependencies": []} for i, g in enumerate(_ecarts_demandes(prompt), 1)]
         contenu_ = json.dumps({"phases": [{"id": "PHASE-01", "name": f"lot {numero}", "tasks": taches}]})
         return contenu_, 100 + numero, 50 + numero, "faux", "faux", 0.001 * numero
 

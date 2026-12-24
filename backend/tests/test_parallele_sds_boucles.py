@@ -195,6 +195,10 @@ def _wbs(monkeypatch, tronquer_lot=None, signaler_debut=False, tous_ensemble=Fal
             sonde_lots.fin(numero)
         taches = [{"id": f"L{numero}-{i:03d}", "name": f"Construire {x}", "assigned_agent": "Raj",
                    "dependencies": []} for i, x in enumerate(_noms_demandes(prompt), 1)]
+        # Essai 205 (24/12/2026) : chaque écart du lot reçoit sa tâche, chez son agent.
+        from tests.test_f1_1a_wbs_decoupe import _agent_ecart, _ecarts_demandes
+        taches += [{"id": f"L{numero}-9{i:02d}", "name": f"Traiter {g}", "assigned_agent": _agent_ecart(prompt, g),
+                    "gap_refs": [g], "dependencies": []} for i, g in enumerate(_ecarts_demandes(prompt), 1)]
         return json.dumps({"phases": [{"id": "P", "name": "p", "tasks": taches}]}), 1, 1, "faux", "faux", 0.0
 
     monkeypatch.setattr(agent, "_call_llm", faux)
