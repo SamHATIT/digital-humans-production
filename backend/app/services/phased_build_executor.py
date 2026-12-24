@@ -698,6 +698,19 @@ class PhasedBuildExecutor:
             noms += [n for n in (nom, f"{objet}.{nom}" if objet and nom else "") if n]
         return noms
 
+    @classmethod
+    def _remarques_du_lot(cls, retour: str, issues: List[Dict], lot: Dict) -> str:
+        """Le retour sans les puces qui visent les composants d'autres lots. Une ligne qui ne nomme aucun composant,
+        ou qui en nomme un de ce lot, est gardée. Répétition 205 : un lot de vues recréait l'alerte d'un autre."""
+        noms = [cls._normaliser_chemin_cible(str(n)) for n in
+                list((lot.get("files") or {}) if isinstance(lot, dict) else {}) + cls._noms_des_operations(lot)]
+        siens, autres = set(), set()
+        for cible in cls._issues_files(issues):
+            n = cls._normaliser_chemin_cible(cible)
+            (siens if any(cls._chemin_cible_matche(x, n) for x in noms) else autres).add(cible)
+        return "\n".join(l for l in str(retour or "").split("\n") if not (
+            l.lstrip().startswith("-") and any(c in l for c in autres) and not any(c in l for c in siens)))
+
     async def _generate_retry_batches(
         self,
         agent: str,
@@ -752,7 +765,8 @@ class PhasedBuildExecutor:
             if i in indices_cibles:
                 # B8 : un echec leve LotEnEchec. Reprendre la version qu'Elena vient de refuser
                 # paierait une revue de plus pour le meme refus.
-                new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context, retry_feedback)
+                new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context,
+                                                      self._remarques_du_lot(retry_feedback, previous_issues, previous_batch))
                 if new_batch is None:
                     continue
                 new_batches.append(new_batch)

@@ -331,3 +331,15 @@ def test_controle_negatif_bloc_illisible_n_est_pas_avale():
 ])
 def test_suffixe_manquant_complete_suffixe_faux_laisse_au_refus(donne, attendu):
     assert PhaseAggregator()._normalize_path("force-app/main/default/" + donne) == "force-app/main/default/" + attendu
+
+
+def test_un_lot_ne_recoit_que_ses_remarques():
+    """Répétition 205, phase 5 : chaque lot refait recevait les remarques des autres et créait leurs composants."""
+    from app.services.phased_build_executor import PhasedBuildExecutor as P
+    lot = {"operations": [{"type": "create_list_view", "object": "Loan__c", "api_name": "V"}], "files": {}}
+    issues = [{"file": "Loan__c.V", "issue": "a"}, {"file": "force-app/main/default/quickActions/Q.quickAction-meta.xml", "issue": "b"}]
+    texte = "Entête:\n- Loan__c.V: a\n- force-app/main/default/quickActions/Q.quickAction-meta.xml: b\n- remarque générale"
+    rendu = P._remarques_du_lot(texte, issues, lot)
+    assert "- Loan__c.V: a" in rendu and "quickActions" not in rendu
+    assert "Entête:" in rendu and "- remarque générale" in rendu
+    assert P._remarques_du_lot(texte, issues[:1], lot) == texte  # contrôle négatif : rien à retirer
