@@ -30,6 +30,8 @@ import math
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from app.services import wbs_ecarts
+
 MAX_ELEMENTS_PAR_LOT = 12
 
 MARQUEUR_ELEMENTS = "### ELEMENTS TO COVER (each one needs a task)"
@@ -142,6 +144,26 @@ _CATEGORIE_ECART = {
     "AUTOMATION": "automatisation", "UI": "interface",
 }
 _HORS_SECTIONS = {"artifact_id", "title"}
+#: Essai 205 (24/12/2026) : l'agent désigné par l'écart l'emporte sur sa catégorie. AUTOMATION couvre les
+#: flows de Raj ET l'Apex de Diego : trois écarts Apex partaient au lot des flows, qui les ignorait.
+_GROUPE_AGENT = {"diego": "apex", "zara": "interface"}
+
+
+def _groupe_ecart(gap: Dict[str, Any], contextes: Dict[str, Dict[str, Any]]) -> str:
+    """Groupe de repli d'un écart (quand aucun élément inventorié ne le place mieux)."""
+    agent = str(gap.get("assigned_agent") or "").strip().lower()
+    if agent in _GROUPE_AGENT:
+        return _GROUPE_AGENT[agent]
+    groupe = _CATEGORIE_ECART.get(str(gap.get("category", "")).upper(), "transverse")
+    if groupe == "transverse" and agent == "raj":
+        # Rapports et tableaux de bord classés OTHER : au groupe dont les sections nomment ces composants.
+        noms = wbs_ecarts.noms_attendus(gap)
+        scores = {g: sum(1 for n in noms if _present(n, json.dumps(contextes.get(g) or {}, ensure_ascii=False)))
+                  for g, _ in GROUPES if g != "transverse"}
+        meilleur = max(scores, key=lambda g: scores[g], default=None)
+        if meilleur and scores[meilleur] > 0:
+            return meilleur
+    return groupe
 
 
 # ── Lecture de la conception ────────────────────────────────────────────────
@@ -342,11 +364,13 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
             deja.add(("agentforce", n))
             elements_par_groupe["agentforce"].append(("agentforce", n))
 
+    replis = [_groupe_ecart(g, contextes) for g in gaps]
     lots: List[Dict[str, Any]] = []
     for groupe, titre in GROUPES:
         elements = elements_par_groupe[groupe]
         contexte = contextes[groupe]
-        if not elements and not contexte and groupe != "transverse":
+        # Essai 205 : un groupe sans section ni élément garde son lot s'il a des écarts à traiter.
+        if not elements and not contexte and groupe != "transverse" and groupe not in replis:
             continue
         n_lots = max(1, math.ceil(len(elements) / MAX_ELEMENTS_PAR_LOT))
         taille = math.ceil(len(elements) / n_lots) if elements else 0
@@ -366,9 +390,8 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
     # lot du groupe de sa catégorie ; sinon au lot transverse.
     # Correctifs Arvelle (point 5) : l'égalité ne dépend plus de l'ordre des groupes (avec
     # l'Apex placé avant les flows, 4 écarts AUTOMATION de la fixture 196 changeaient de lot).
-    for gap in gaps:
+    for gap, groupe in zip(gaps, replis):
         texte = json.dumps(gap, ensure_ascii=False)
-        groupe = _CATEGORIE_ECART.get(str(gap.get("category", "")).upper(), "transverse")
         scores = [(sum(1 for _, n in lot["elements"] if _present(n, texte)), lot) for lot in lots]
         haut = max((s for s, _ in scores), default=0)
         meilleur = None
@@ -389,7 +412,8 @@ def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
         f"## SCOPE OF THIS CALL — LOT {numero}/{total}: {lot['titre']}",
         "The WBS is produced in several calls, one per part of the design; code assembles them.",
         "In this call:",
-        "- Produce ONLY the tasks for the design sections given in ARCHITECTURE REFERENCE above.",
+        "- Produce ONLY the tasks for the design sections given in ARCHITECTURE REFERENCE above AND for the "
+        "gaps given in GAP ANALYSIS above.",
         "- EVERY element listed below MUST be named with its exact API name in at least one task "
         "(task name or implementation_spec). A task may group closely related elements only if its "
         "implementation_spec details each of them.",
@@ -410,8 +434,8 @@ def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
         )
     lignes += ["", MARQUEUR_ELEMENTS]
     lignes += [f"- `{n}` ({LIBELLES[c]})" for c, n in lot["elements"]] or ["(none in this lot)"]
-    lignes += [MARQUEUR_FIN]
-    return "\n".join(lignes)
+    lignes += [MARQUEUR_FIN, wbs_ecarts.bloc_a_couvrir(lot["gaps"])]
+    return "\n".join(lignes).rstrip("\n")
 
 
 def bloc_index(conception: Dict[str, Any]) -> str:
@@ -420,8 +444,10 @@ def bloc_index(conception: Dict[str, Any]) -> str:
 
 
 def lot_complement(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]],
-                   manque: Dict[str, List[str]]) -> Dict[str, Any]:
-    """Lot de complément : uniquement les éléments manquants, leurs sections et leurs écarts."""
+                   manque: Dict[str, List[str]], ecarts: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
+    """Lot de complément : les éléments manquants, leurs sections et leurs écarts ; `ecarts` = écarts sans
+    tâche (essai 205), avec les sections de la conception qui nomment leurs composants."""
+    noms_ecarts = {n for e in ecarts for n in wbs_ecarts.noms_attendus(e)}
     noms = {n for v in manque.values() for n in v}
     restes: Dict[str, List[str]] = {}
     for _, chemin, _g in SPECS_ELEMENTS:
@@ -434,26 +460,34 @@ def lot_complement(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]],
         retenus = [x for x in candidats if any(n in noms for r in liste_restes for n in _noms_portes(x, r))]
         if retenus:
             contexte[racine] = retenus
+        voisins = [x for x in candidats if x not in retenus
+                   and any(_present(n, json.dumps(x, ensure_ascii=False)) for n in noms_ecarts)]
+        if voisins:
+            contexte.setdefault(racine, []).extend(voisins)
+    ids = {id(e) for e in ecarts}
     return {
         "groupe": "complement",
         "titre": "Complement — elements without a task after assembly",
         "contexte": contexte,
         "elements": [(c, n) for c, v in manque.items() for n in v],
-        "gaps": [g for g in gaps if any(_present(n, json.dumps(g, ensure_ascii=False)) for n in noms)],
+        "gaps": [g for g in gaps if id(g) in ids
+                 or any(_present(n, json.dumps(g, ensure_ascii=False)) for n in noms)],
+        "ecarts": list(ecarts),
     }
 
 
-def bloc_complement(lot: Dict[str, Any]) -> str:
+def bloc_complement(lot: Dict[str, Any], wbs: Optional[Dict[str, Any]] = None) -> str:
     lignes = [
         MARQUEUR_COMPLEMENT,
-        "The WBS assembled from the previous calls has NO task for the elements below. Produce "
+        "The WBS assembled from the previous calls has NO task for the elements and gaps below. Produce "
         "tasks ONLY for them, with full implementation_spec. Task ids: C-001, C-002, ... "
         "`dependencies` may only cite ids of this call; other prerequisites go in `prerequisites`.",
         "", MARQUEUR_ELEMENTS,
     ]
     lignes += [f"- `{n}` ({LIBELLES[c]})" for c, n in lot["elements"]]
-    lignes += [MARQUEUR_FIN]
-    return "\n".join(lignes)
+    lignes += [MARQUEUR_FIN, wbs_ecarts.bloc_a_couvrir(lot.get("ecarts") or []),
+               wbs_ecarts.bloc_deja_faites(wbs or {}, lot.get("ecarts") or [])]
+    return "\n".join(lignes).rstrip("\n")
 
 
 # ── Assemblage ──────────────────────────────────────────────────────────────
@@ -470,6 +504,28 @@ def cause_illisible(partie: Any) -> Optional[str]:
     if not isinstance(partie.get("phases"), list):
         return "objet JSON sans liste `phases`"
     return None
+
+
+_ID_LOCAL = re.compile(r"(?:PHASE-)?[A-Z]{1,4}\d*-\d{2,3}")
+
+
+def _renommer(objet: Any, textes: Dict[str, str]) -> Any:
+    """Copie de `objet` où les identifiants locaux de `textes` sont remplacés dans les chaînes, sauf dans
+    `id`, `dependencies` et `gap_refs` (traités à part, ou étrangers à la renumérotation)."""
+    if not textes:
+        return dict(objet) if isinstance(objet, dict) else objet
+    motif = re.compile(r"(?<![A-Za-z0-9_-])(?:" + "|".join(
+        re.escape(k) for k in sorted(textes, key=len, reverse=True)) + r")(?![A-Za-z0-9_-])")
+
+    def passer(x: Any) -> Any:
+        if isinstance(x, str):
+            return motif.sub(lambda m: textes[m.group(0)], x)
+        if isinstance(x, list):
+            return [passer(v) for v in x]
+        if isinstance(x, dict):
+            return {k: v if k in ("id", "dependencies", "gap_refs", "uc_refs") else passer(v) for k, v in x.items()}
+        return x
+    return passer(objet)
 
 
 def assembler(parties: Sequence[Dict[str, Any]], globales_depuis: Optional[int] = None) -> Dict[str, Any]:
@@ -506,10 +562,19 @@ def assembler(parties: Sequence[Dict[str, Any]], globales_depuis: Optional[int] 
                     correspondance.setdefault(str(t["id"]), nouveau)
                 nouveaux_ids.append(nouveau)
         suivants = iter(nouveaux_ids)
+        # Essai 205 : « L4-008 », « PHASE-L4-01 » cités dans les textes restaient tels quels dans le document
+        # remis au client. Ils suivent la renumérotation ; seuls les identifiants à préfixe de lot changent.
+        n_phase = len(phases)
+        textes = {k: v for k, v in correspondance.items() if _ID_LOCAL.fullmatch(k)}
+        for p in partie["phases"]:
+            if isinstance(p, dict):
+                n_phase += 1
+                if _ID_LOCAL.fullmatch(str(p.get("id") or "")):
+                    textes[str(p["id"])] = f"PHASE-{n_phase:02d}"
         for p in partie["phases"]:
             if not isinstance(p, dict):
                 continue
-            p = dict(p)
+            p = _renommer(p, textes)
             taches = []
             for t in p.get("tasks") or []:
                 t = dict(t)
@@ -532,10 +597,10 @@ def assembler(parties: Sequence[Dict[str, Any]], globales_depuis: Optional[int] 
         ids_assembles += nouveaux_ids
         for j in partie.get("milestones") or []:
             if isinstance(j, dict):
-                jalons.append({**j, "id": f"MS-{len(jalons) + 1:02d}"})
+                jalons.append({**_renommer(j, textes), "id": f"MS-{len(jalons) + 1:02d}"})
         chemin_critique += [correspondance[str(x)] for x in partie.get("critical_path") or []
                             if str(x) in correspondance]
-        risques += list(partie.get("risks_and_mitigations") or [])
+        risques += [_renommer(r, textes) for r in partie.get("risks_and_mitigations") or []]
 
     repartition: Dict[str, Dict[str, Any]] = {}
     toutes = [t for p in phases for t in p["tasks"]]

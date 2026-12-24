@@ -4,7 +4,13 @@ type Lang = 'fr' | 'en';
 export const cheminWord = (executionId: number) => `/api/pm-orchestrator/execute/${executionId}/sds-editable`;
 export const nomWord = (executionId: number) => `SDS_${executionId}_editable.docx`;
 
+/** Essai 205 : pendant l'écriture du SDS, le Word n'existe pas encore ; un clic répondait « pas disponible ». */
+export function wordEnPreparation(statut: { execution_state?: string | null } | null | undefined): boolean {
+  return /^sds_phase\d+_/.test((statut?.execution_state || '').toLowerCase());
+}
+
 export const TEXTES_WORD = {
+  preparation: { fr: 'Le fichier Word est en cours de préparation : il sera prêt à la fin du SDS.', en: 'The Word file is being prepared: it will be ready when the SDS is finished.' },
   bouton: { fr: 'Word modifiable', en: 'Editable Word' },
   avertissement: {
     fr: 'Version éditable (Word), générée automatiquement à partir de la version en ligne.\n\nLa conversion ne reproduit pas fidèlement la mise en page : tableaux, page de garde, sommaire et numérotation peuvent contenir des erreurs de mise en forme à vérifier.\n\nLe document de référence est le PDF.',

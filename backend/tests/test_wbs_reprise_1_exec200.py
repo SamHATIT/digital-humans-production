@@ -34,7 +34,7 @@ import pytest
 
 from app.services import wbs_decoupe as wd
 from app.services import wbs_par_destinataire as wp
-from tests.test_f1_1a_wbs_decoupe import architecte  # noqa: F401
+from tests.test_f1_1a_wbs_decoupe import _agent_ecart, _ecarts_demandes, architecte  # noqa: F401
 from tests.test_wbs_passes import FauxLLMPasses
 
 FIXTURE = Path(__file__).parent / "fixtures" / "wbs_exec200.json.gz"
@@ -126,6 +126,7 @@ class RejeuLots200(FauxLLMPasses):
         self.retirer = retirer
         self.r200 = r200
         self.complements = 0
+        self.complements_ecarts = []
         self.lots_appeles = []
         lots, _ = wp.separer_transverse(wd.decouper(r200["architecture"], r200["gaps"]["gaps"]))
         self.reponses = self._repartir(lots)
@@ -163,6 +164,13 @@ class RejeuLots200(FauxLLMPasses):
         self.prompts.append(prompt)
         if wd.MARQUEUR_COMPLEMENT in prompt:
             self.complements += 1
+            if not re.search(r"^- `", prompt.split(wd.MARQUEUR_ELEMENTS)[1].split(wd.MARQUEUR_FIN)[0], re.M):
+                # Essai 205 (24/12) : tous les éléments ont leur tâche, seuls des écarts n'étaient cités par
+                # aucune (4 sur le WBS livré de la 200) ; les enregistrements sont antérieurs à ce contrôle.
+                self.complements_ecarts = _ecarts_demandes(prompt)
+                ts = [{"id": f"C-{i:03d}", "name": g, "assigned_agent": _agent_ecart(prompt, g), "gap_refs": [g]}
+                      for i, g in enumerate(self.complements_ecarts, 1)]
+                return json.dumps({"phases": [{"id": "C-P1", "name": "c", "tasks": ts}]}), 100, 50, "rejeu-200", "rejeu", 0.0
             cle = "complement" if self.complements == 1 else "complement_r"
             return self._texte(cle), 100, 50, "rejeu-200", "rejeu", 0.0
         n = int(re.search(r"## SCOPE OF THIS CALL — LOT (\d+)/\d+", prompt).group(1))
@@ -180,7 +188,8 @@ def test_marcus_wbs_200_rejoue_aboutit_sans_complement(architecte, r200, monkeyp
     faux = RejeuLots200(r200)
     res = _lancer(architecte, r200, faux, monkeypatch)
     assert res["success"], res.get("error")
-    assert faux.complements == 0, "les lots enregistrés couvraient déjà les quatre classes"
+    assert faux.complements <= 1 and faux.complements_ecarts, "aucun élément au complément : les lots enregistrés " \
+        "couvraient déjà les quatre classes ; seuls des écarts non cités y partent (essai 205)"
     md = res["metadata"]
     assert md["controle_completude"]["manquants"] == {}
     taches = wp.taches(res["content"])

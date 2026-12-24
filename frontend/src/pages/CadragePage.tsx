@@ -17,6 +17,7 @@ import { useLang } from '../contexts/LangContext';
 import api, { executions, projects } from '../services/api';
 import EtapeOrg, { type EtatTestOrg } from '../components/EtapeOrg';
 import NoticeModele from '../components/NoticeModele';
+import { accordPossible } from '../lib/noticesModeles';
 import { SAISIE_ORG_VIDE, TEXTES_ORG, preparerProjetEtOrg, type ChoixOrg, type SaisieOrg } from '../lib/orgCreation';
 import { agentsOpusText, nommerAgents, opusConsentText, readOpusConsentRequest, type OpusChoice, type OpusEstimate } from '../lib/opusConsent.ts';
 import LangToggle from '../components/layout/LangToggle';
@@ -50,6 +51,7 @@ export default function CadragePage() {
   const [envoi, setEnvoi] = useState(false);
   const [projetId, setProjetId] = useState<number | null>(null);
   const [estimation, setEstimation] = useState<OpusEstimate | null>(null);
+  const [compris, setCompris] = useState(false);
   // S6 (décision de Sam du 19/12) : connecter l'org ici, avant le lancement. Facultatif : « sans org »
   // est coché. Clé et secret restent dans cet état, jamais dans un brouillon ni un journal.
   const [choixOrg, setChoixOrg] = useState<ChoixOrg>('sans');
@@ -303,12 +305,12 @@ export default function CadragePage() {
                       <div className="rounded-xl bg-[#1A1A1D] p-3"><p className="m-0 text-[12px] text-bone-3">{t('All on', 'Tout en')} {estimation.modele_repli} · {agentsOpusText(estimation, lang)}</p><p className="m-0 mt-1 font-mono text-[16px]">≈ {nb(estimation.credits_repli_estimes)} + {nb(estimation.credits_repli_par_uc)} {t('/ use case', '/ cas d’usage')}</p></div>
                     </div>
                     <p className="m-0 text-[12px] text-bone-3 leading-normal" data-testid="texte-consentement-opus">{opusConsentText(estimation, lang === 'fr' ? 'fr' : 'en').body}</p>
-                    <NoticeModele modele={estimation.modele} />
                   </>
                 )}
                 <p className="m-0 text-[12px] text-bone-3">{t('If the estimate is exceeded, I will tell you here before changing anything.', 'Si l’estimation est dépassée, je vous le dirai ici avant de changer quoi que ce soit.')}</p>
+                {estimation?.requis && <NoticeModele modele={estimation.modele} compris={compris} onCompris={setCompris} />}
                 <div className="flex gap-2 flex-wrap">
-                  <Bouton variante="plein" disabled={envoi || testOrg.enCours} onClick={() => void lancer(estimation?.requis ? 'accepte' : null)}>
+                  <Bouton variante="plein" disabled={envoi || testOrg.enCours || (!!estimation?.requis && !accordPossible(estimation.modele, compris))} onClick={() => void lancer(estimation?.requis ? 'accepte' : null)}>
                     {estimation?.requis ? t('Accept and start', 'Accepter et lancer') : t('Start', 'Lancer')}
                   </Bouton>
                   {estimation?.requis && <Bouton disabled={envoi || testOrg.enCours} onClick={() => void lancer('refuse')}>{t('All on Sonnet', 'Tout en Sonnet')}</Bouton>}

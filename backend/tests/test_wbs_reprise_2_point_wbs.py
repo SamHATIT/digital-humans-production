@@ -161,7 +161,7 @@ def test_controle_negatif_sans_analyse_d_ecarts_apres_approbation(etat_200):
 
 def test_checkpoint_phase3_4_gap_reprend_au_wbs(etat_200):
     e = etat_200["execution"]
-    _sans_approbation(etat_200)   # approbation automatique (≥ 95 %) : rien dans validation_history
+    _sans_approbation(etat_200)   # approbation automatique (jusqu'au 24/12/2026) : rien dans validation_history
     e.last_completed_phase = "phase3_4_gap"
     etat_200["db"].commit()
     assert orch.point_de_reprise_execution(etat_200["db"], e) == "phase3_5"
@@ -216,8 +216,9 @@ async def test_reprise_au_wbs_seuls_les_appels_wbs_puis_les_experts(etat_200, ag
     experts = agents[1:-1]
     assert experts, "les experts partent après le WBS"
     assert all(a not in ("pm", "ba", "research_analyst", "architect") for a, _m in experts), agents
-    # appels LLM : uniquement la tâche WBS de Marcus (8 lots de conception, 7 passes transverses)
-    assert len(agents_comptes["llm"]) == 15 and {t for _a, t in agents_comptes["llm"]} == {"wbs"}
+    # appels LLM : uniquement la tâche WBS de Marcus (8 lots de conception, un complément pour les écarts que
+    # les réponses enregistrées ne citaient pas (essai 205), 7 passes transverses)
+    assert len(agents_comptes["llm"]) == 16 and {t for _a, t in agents_comptes["llm"]} == {"wbs"}
     db, e = etat_200["db"], etat_200["execution"]
     db.refresh(e)
     o = orch.ORDRE_CHECKPOINTS   # WBS passé ; les experts (non bloquants) ont pu avancer le checkpoint

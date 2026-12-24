@@ -11,6 +11,7 @@
  *
  * Rien n'est recalculé ici : chiffres, statuts et listes viennent du serveur.
  */
+import { accordPossible } from '../../lib/noticesModeles.ts';
 import type { PropositionSecondTemps } from './consentement.ts';
 
 type Texte = { fr: string; en: string };
@@ -161,7 +162,7 @@ export interface CorpsValidation {
 /** Corps de `POST …/resume` pour « Valider les cas d'usage », ou ce qui manque (rien n'est envoyé).
  *  Mêmes refus que le serveur (qui les refait) : fusion en attente, aucun cas, BR sans UC non
  *  confirmées, second temps sans choix. */
-export function corpsValidation(r: RevueCasUsage, o: { confirmerBrs: boolean; secondTemps: ChoixSecondTemps }):
+export function corpsValidation(r: RevueCasUsage, o: { confirmerBrs: boolean; secondTemps: ChoixSecondTemps; compris?: boolean }):
   { corps: CorpsValidation } | { erreur: Texte } {
   if (r.fusion_en_attente) return { erreur: TEXTES_PORTE.refus.fusion_en_attente };
   if (r.uc_retenus <= 0) return { erreur: TEXTES_PORTE.refus.aucun_cas };
@@ -177,6 +178,7 @@ export function corpsValidation(r: RevueCasUsage, o: { confirmerBrs: boolean; se
   const st = r.second_temps;
   if (st) {
     if (!o.secondTemps) return { erreur: TEXTES_PORTE.refus.second_temps_requis };
+    if (o.secondTemps === 'opus' && !accordPossible(st.modele, !!o.compris)) return { erreur: TEXTES_PORTE.refus.notice_non_lue };
     corps.second_temps = o.secondTemps === 'opus'
       ? { decision: 'supplement_accepte', credits: st.credits, texte_version: st.texte_version }
       : { decision: 'bascule_sonnet', credits: 0, texte_version: st.texte_version };
@@ -320,6 +322,7 @@ export const TEXTES_PORTE = {
       fr: 'Des exigences n’ont plus aucun cas d’usage retenu : confirmez pour continuer sans elles.',
       en: 'Some requirements no longer have any use case kept: confirm to continue without them.',
     },
+    notice_non_lue: { fr: 'Pour continuer sur Opus, cochez la case sur la conservation de vos échanges. Vous pouvez aussi choisir Sonnet.', en: 'To continue on Opus, tick the box about how long your exchanges are kept. You can also choose Sonnet.' },
     second_temps_requis: {
       fr: 'Choisissez la suite sur Opus ou sur Sonnet avant de valider.',
       en: 'Choose the next steps on Opus or on Sonnet before validating.',

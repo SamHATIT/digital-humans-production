@@ -189,6 +189,8 @@ export default function Salle({ document, progress, onQuitter, discussion, onPar
               onRevise={(a) => void architecture('revise_architecture', a)}
               isActioning={action}
               coverageScore={extra?.coverage_score ?? null}
+              besoinsCouverts={extra?.besoins_couverts ?? null}
+              besoinsTotal={extra?.besoins_total ?? null}
               criticalGaps={extra?.critical_gaps || []}
               uncoveredUseCases={extra?.uncovered_use_cases || []}
               revisionCount={extra?.revision_count ?? 0}

@@ -122,6 +122,8 @@ LIBELLES_MENTION = {
     "EmbeddedServiceConfig": ("embedded service",),
     "MessagingChannel": ("messaging channel", "messaging sms", "messaging for in-app and web"),
     "GenAiPromptTemplate": ("prompt template",),
+    # Essai 205 (24/12/2026) : vues nommées dans la traçabilité (« All_Pieces, Plinths (List Views) »).
+    "ListView": ("list view", "list views", "vue de liste", "vues de liste"),
 }
 _NEGATION = re.compile(r"\b(?:pas|aucune?|sans|ni|no|not|without|never|jamais)\b", re.I)
 #: Correctifs Arvelle, point 2 : préfixes de convention de nommage par type (une file
@@ -376,6 +378,13 @@ def inventaire(conception: Dict[str, Any], referentiel=None) -> Inventaire:
                     v = item.get(cle)
                     if isinstance(v, str) and IDENT.match(v.strip()):
                         ajouter(type_ref, v.strip(), f"{ou}.{cle}")
+                if type_ == "CustomApplication" and isinstance(item.get("tabs"), list):
+                    # Essai 205 : l'onglet d'un objet personnalisé vit dans l'application. Un onglet
+                    # standard (Account, Report) existe déjà : ce n'est pas un CustomTab.
+                    for onglet in item["tabs"]:
+                        n = onglet if isinstance(onglet, str) else _nom(onglet)
+                        if n and n.strip().lower().endswith("__c"):
+                            ajouter("CustomTab", n.strip(), f"{ou}.tabs")
                 if chemin[-1] == "topics":   # actions d'un sujet de l'agent → GenAiFunction
                     _actions(item, ou)
                 if type_ == "GenAiPlannerBundle" and isinstance(item.get("topics"), list):
@@ -972,3 +981,14 @@ def verifier_reponse_modele(ecarts: List[Dict[str, Any]], reponse: Any,
         if e["id"] not in vus:
             e.setdefault("sans_reponse_modele", True)
     return {"leves": leves, "refuses": refuses, "restants": restants}
+
+
+def compte_besoins(rapport: Any) -> Dict[str, int]:
+    """Essai 205 : {besoins_couverts, besoins_total} pour la porte d'architecture ; {} si le rapport ne
+    porte pas de besoins typés (ancien format) : l'écran garde alors le score seul, sans rien deviner."""
+    besoins_ = rapport.get("besoins") if isinstance(rapport, dict) else None
+    if not isinstance(besoins_, list) or not besoins_:
+        return {}
+    # Un besoin manquant = un écart ; un écart levé par une citation vérifiée sort de `critical_gaps`.
+    ecarts = len(rapport.get("critical_gaps") or [])
+    return {"besoins_couverts": max(0, len(besoins_) - ecarts), "besoins_total": len(besoins_)}

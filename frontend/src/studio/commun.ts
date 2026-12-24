@@ -96,6 +96,8 @@ export interface ContexteStudio {
   /** Mission porte des cas d'usage : statut de l'exécution (la revue se relit quand il change) et
    *  relecture de la page après la décision de la porte. Optionnels (harnais, anciennes vues). */
   statut?: string;
+  /** Essai 205 : état fin de l'exécution (`sds_phase5_running`…), pour savoir si le Word existe. */
+  etat?: string | null;
   rafraichir?: () => void;
 }
 

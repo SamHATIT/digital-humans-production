@@ -29,7 +29,7 @@ export function NomAgent({ agent, brut, suffixe }: { agent: string | null; brut?
   const a = getAgentById(agent);
   return (
     <p className="m-0 leading-tight">
-      <span className="font-serif italic text-[19px] text-bone">{a ? a.name[lang] : (brut || t('Unknown agent', 'Agent inconnu'))}</span>
+      <span className="font-serif italic text-[19px] text-bone">{a ? a.name[lang] : brut === 'juge_qualite' ? t('Quality review', 'Contrôle qualité') : (brut || t('Unknown agent', 'Agent inconnu'))}</span>
       {a && <span className="text-bone-3 text-[12px]"> · {t(a.role.en.split(' · ')[0], a.role.fr.split(' · ')[0])}</span>}
       {suffixe}
     </p>

@@ -18,6 +18,7 @@ import { useLang } from '../contexts/LangContext';
 import { api } from '../services/api';
 import { carteConsentement, texteAlertePlafond, texteSecondTemps, type ConsommationOpus } from './logique/consentement';
 import NoticeModele from '../components/NoticeModele';
+import { accordPossible } from '../lib/noticesModeles';
 import { texteBascule } from './logique/revueCas';
 import { Avatar, Bouton, Carte, NomAgent } from './ui';
 
@@ -28,6 +29,7 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
 }) {
   const { t, lang } = useLang();
   const [envoi, setEnvoi] = useState(false);
+  const [compris, setCompris] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const c = carteConsentement(conso);
   if (!c) return null;
@@ -90,10 +92,11 @@ export default function CarteConsentementOpus({ executionId, conso, onDecision }
               {t('If you switch to Sonnet', 'Si vous passez sur Sonnet')} : {texteBascule(c.agentsBascule, c.agentsBasculeIndisponible, lang === 'fr' ? 'fr' : 'en')}
             </p>
           )}
-          <NoticeModele modele={c.modele} />
+          {/* La case accompagne l'accord du second temps. Un simple supplément suit un accord déjà donné. */}
+          <NoticeModele modele={c.modele} compris={compris} onCompris={c.secondTemps ? setCompris : undefined} />
           {erreur && <p className="m-0 text-error text-[13px]" role="alert">{erreur}</p>}
           <div className="flex gap-2 flex-wrap">
-            <Bouton variante="plein" disabled={envoi || !!c.indisponible} onClick={() => void decider('supplement_accepte')}>
+            <Bouton variante="plein" disabled={envoi || !!c.indisponible || (!!c.secondTemps && !accordPossible(c.modele, compris))} onClick={() => void decider('supplement_accepte')}>
               {c.secondTemps
                 ? t(`Continue on Opus (${nb(c.supplement)} credits)`, `Continuer sur Opus (${nb(c.supplement)} crédits)`)
                 : t(`Continue on Opus (+ ${nb(c.supplement)} credits)`, `Continuer sur Opus (+ ${nb(c.supplement)} crédits)`)}

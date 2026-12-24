@@ -21,6 +21,7 @@ import Coupable from './deliverables/Coupable';
 import { erdDepuisJson } from './deliverables/erd';
 import { ReviewProvider } from './deliverables/review';
 import { annotationsAEnvoyer, compter, useReviewState, type Annotation } from './deliverables/reviewState';
+import { libelleGravite, titreCouverture } from '../lib/couvertureConception.ts';
 
 interface ArchitectureReviewPanelProps {
   executionId: number;
@@ -30,6 +31,9 @@ interface ArchitectureReviewPanelProps {
   onRevise: (annotations: Annotation[]) => void;
   isActioning?: boolean;
   coverageScore?: number | null;
+  /** Essai 205 : « 17 besoins sur 19 » dit plus qu'un pourcentage pondéré. Absents : le score seul. */
+  besoinsCouverts?: number | null;
+  besoinsTotal?: number | null;
   criticalGaps?: Array<{ gap?: string; what_is_missing?: string; id?: string; severity: string; [key: string]: any }>;
   uncoveredUseCases?: Array<string | { id?: string; title?: string; [key: string]: any }>;
   revisionCount?: number;
@@ -166,12 +170,14 @@ export default function ArchitectureReviewPanel({
   onRevise,
   isActioning = false,
   coverageScore,
+  besoinsCouverts,
+  besoinsTotal,
   criticalGaps = [],
   uncoveredUseCases = [],
   revisionCount = 0,
   gestesAtelier = null,
 }: ArchitectureReviewPanelProps) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [activeTab, setActiveTab] = useState<TabId>('data_model');
   const [archContent, setArchContent] = useState<ArchContent | null>(null);
   const [wbsPhases, setWbsPhases] = useState<WBSPhase[]>([]);
@@ -538,22 +544,22 @@ export default function ArchitectureReviewPanel({
               )}
             </p>
 
-            {coverageScore != null && (
-              <div className="mt-3 flex items-center gap-3">
-                <span className="text-bone-4 text-sm">
-                  {revisionCount > 0
-                    ? t(`Score after ${revisionCount} revision${revisionCount > 1 ? 's' : ''}:`, `Score après ${revisionCount} révision${revisionCount > 1 ? 's' : ''} :`)
-                    : t('Coverage score:', 'Score de couverture :')}
-                </span>
-                <span className={`text-2xl font-bold ${coverageScore >= 85 ? 'text-sage' : coverageScore >= 70 ? 'text-ochre' : 'text-error'}`}>
-                  {Math.round(coverageScore)}%
-                </span>
-              </div>
-            )}
+            {coverageScore != null && (() => {
+              const titre = titreCouverture(
+                { score: coverageScore, couverts: besoinsCouverts, total: besoinsTotal, revisions: revisionCount },
+                lang === 'fr' ? 'fr' : 'en',
+              );
+              return (
+                <div className="mt-3" data-testid="titre-couverture">
+                  <p className={`m-0 text-lg font-semibold ${titre.complet ? 'text-sage' : 'text-ochre'}`}>{titre.principal}</p>
+                  {titre.detail && <p className="m-0 mt-0.5 text-[13px] text-bone-4">{titre.detail}</p>}
+                </div>
+              );
+            })()}
 
             {criticalGaps.length > 0 && (
               <div className="mt-3">
-                <p className="text-sm text-bone-4 font-medium mb-1">{t(`Critical gaps (${criticalGaps.length}):`, `Écarts critiques (${criticalGaps.length}) :`)}</p>
+                <p className="text-sm text-bone-4 font-medium mb-1">{t(`To check in the design (${criticalGaps.length}):`, `À vérifier dans la conception (${criticalGaps.length}) :`)}</p>
                 <ul className="space-y-1 max-h-32 overflow-y-auto">
                   {criticalGaps.map((gap, i) => (
                     <li key={i} className="text-sm text-bone-3 flex items-start gap-2">
@@ -563,7 +569,7 @@ export default function ArchitectureReviewPanel({
                       <span>
                         <span className={`font-medium ${
                           gap.severity === 'high' ? 'text-error' : gap.severity === 'medium' ? 'text-ochre' : 'text-ochre'
-                        }`}>[{gap.severity}]</span>{' '}
+                        }`}>{libelleGravite(gap.severity, lang === 'fr' ? 'fr' : 'en')}</span>{' '}
                         {gap.what_is_missing || gap.gap || gap.id || t('Unknown gap', 'Écart non décrit')}
                       </span>
                     </li>

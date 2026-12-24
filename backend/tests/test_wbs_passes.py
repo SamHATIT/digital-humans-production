@@ -17,7 +17,7 @@ import pytest
 from app.services import troncature
 from app.services import wbs_decoupe as wd
 from app.services import wbs_par_destinataire as wp
-from tests.test_f1_1a_wbs_decoupe import _entree, _noms_demandes, architecte, donnees  # noqa: F401
+from tests.test_f1_1a_wbs_decoupe import _agent_ecart, _ecarts_demandes, _entree, _noms_demandes, architecte, donnees  # noqa: F401
 
 
 # ── Outils ──────────────────────────────────────────────────────────────────
@@ -248,10 +248,15 @@ class FauxLLMPasses:
             ts = self._complement(bloc)
         elif wp.MARQUEUR_PASSE in prompt:
             ts = self._passe(prompt, bloc)
+            siens = re.search(r"^- Gaps assigned to \w+: ([^\n]+?)\. Put", prompt, re.M)
+            if siens and ts:
+                ts[0]["gap_refs"] = siens.group(1).split(", ")
         else:
             ts = [_t("L-000", "dev_data_model", "Raj", "Objet du lot")]
             if len(self.prompts) in self.jordan_dans_lot:
                 ts.append(_t("L-D", "deploy_execute", "Jordan", "Déployer le lot"))
+            ts += [_t(f"L-G{i}", "config_apps", _agent_ecart(prompt, g), f"Traiter {g}", gap_refs=[g])
+                   for i, g in enumerate(_ecarts_demandes(prompt))]   # essai 205
             for i, (nom, lib) in enumerate(re.findall(r"- `([^`]+)` \(([^)]+)\)", bloc), 1):
                 type_, agent = _TYPE_ELEMENT.get(lib, ("config_apps", "Raj"))
                 ts.append(_t(f"L-{i:03d}", type_, agent, f"Construire {nom}"))
@@ -279,6 +284,8 @@ class FauxLLMPasses:
 
     def _complement(self, bloc):
         ts = [_t(f"C-{k}", k, "Lucas") for k in wp.TYPES_DOC if k in bloc]
+        ts += [_t(f"C-G{i}", "config_apps", _agent_ecart(self.prompts[-1], g), gap_refs=[g])
+               for i, g in enumerate(re.findall(r"\bGAP-[\d-]+\d", bloc))]
         ts += [_t(f"C-{k}", k, "Jordan") for k in ("setup_environment", "setup_repository", "deploy_prepare") if k in bloc]
         return ts
 

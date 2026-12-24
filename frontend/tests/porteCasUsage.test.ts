@@ -150,3 +150,12 @@ test('proposition d’Olivia dans le chat : carte « proposition_uc », pas une 
   assert.equal(carteRevueCas({ ...p, message_id: undefined }), null);
   assert.equal(carteRevueCas({ ...p, statut: 'peut-etre' }), null);
 });
+
+test('S9 : à la porte, le second accord Opus attend la case ; Sonnet et un modèle sans notice restent libres', () => {
+  const st = (modele: string) => revue({ second_temps: { uc: 5, agents: ['emma'], parts_agents: { emma: 600 }, credits_agents: 600, credits_reserve_juge: 751, credits: 1351, credits_repli: 260, modele, modele_repli: 'claude-sonnet-5-6', texte_version: 'v', agents_concernes: ['emma', 'juge'] } });
+  const r = st('claude-opus-5-6');
+  assert.deepEqual(corpsValidation(r, { confirmerBrs: false, secondTemps: 'opus' }), { erreur: TEXTES_PORTE.refus.notice_non_lue });
+  assert.ok('corps' in corpsValidation(r, { confirmerBrs: false, secondTemps: 'opus', compris: true }));
+  assert.ok('corps' in corpsValidation(r, { confirmerBrs: false, secondTemps: 'sonnet' }));
+  assert.ok('corps' in corpsValidation(st('claude-opus'), { confirmerBrs: false, secondTemps: 'opus' }));
+});

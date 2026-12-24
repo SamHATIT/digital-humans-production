@@ -66,6 +66,7 @@ from app.config import settings
 from app.salesforce_config import salesforce_config
 from app.services.document_generator import generate_professional_sds
 from app.services import troncature
+from app.services.couverture_typee import compte_besoins
 from app.services import annulation  # Correctifs Vauclerc — lot C
 from app.services import parallele  # Mission parallélisme SDS (09/12) — phase 2 en parallèle
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
@@ -589,7 +590,8 @@ def resolve_resume_point(emitted: Optional[str]) -> Optional[str]:
 AGENTS_PATH = settings.BACKEND_ROOT / "agents" / "roles"
 
 # H12: Coverage gate thresholds
-COVERAGE_AUTO_APPROVE = 95   # >= this: auto-proceed, no pause
+# Décision de Sam du 24/12/2026 (essai 205) : plus d'approbation automatique à 95 %. Le score dit que chaque
+# besoin a une réponse, pas que la réponse est bonne : la conception est présentée quel que soit le score.
 COVERAGE_MIN_PROCEED = 70    # >= this: pause for HITL validation; below: fail
 
 #: S3 — au-delà, la conception technique part en deux appels. Mesures (sortie technique) : 67 cas sur
@@ -1742,7 +1744,7 @@ class PMOrchestratorServiceV2:
                 # PHASE 3.3: Emma Validate — HITL Coverage Gate (H12)
                 # ========================================
                 # Emma validates that the solution design covers all UCs
-                # 3-zone gate: >=95% auto-approve, 70-94% HITL pause, <70% fail
+                # 2 zones : >= 70 % pause pour relecture (toujours), < 70 % révision automatique
 
                 self._update_progress(execution, "research_analyst", "running", 68, "Validating UC coverage...")
 
@@ -1760,9 +1762,6 @@ class PMOrchestratorServiceV2:
                 )
 
                 emma_validate_tokens = 0
-                # Mission WBS reprise (16/12/2026) : vrai quand la porte laisse passer la conception
-                # (approbation automatique) ; seul ce cas pose le checkpoint `phase3_4_gap`.
-                porte_franchie = False
                 if validate_result.get("success"):
                     coverage_report = validate_result["output"].get("content", {})
                     # H12a: Fix field name — Emma returns overall_coverage_score, not coverage_percentage
@@ -1784,15 +1783,8 @@ class PMOrchestratorServiceV2:
                                      coverage_report.get("gaps", []))
                     uncovered_ucs = coverage_report.get("uncovered_use_cases", [])
 
-                    # ── Zone 1: AUTO-APPROVE (>= 95%) ──
-                    if coverage_pct >= COVERAGE_AUTO_APPROVE:
-                        logger.info(f"[Phase 3.3] ✅ Architecture APPROVED — coverage {coverage_pct}% >= {COVERAGE_AUTO_APPROVE}%")
-                        porte_franchie = True
-                        self._update_progress(execution, "research_analyst", "completed", 72,
-                                             f"Coverage {coverage_pct}% — auto-approved")
-
-                    # ── Zone 2: HITL PAUSE (70-94%) ──
-                    elif coverage_pct >= COVERAGE_MIN_PROCEED:
+                    # ── PAUSE : la conception est toujours présentée (décision de Sam du 24/12/2026) ──
+                    if coverage_pct >= COVERAGE_MIN_PROCEED:
                         logger.info(f"[Phase 3.3] ⏸️ Coverage {coverage_pct}% — pausing for human validation")
 
                         # Store coverage data in agent_execution_status for frontend
@@ -1800,6 +1792,7 @@ class PMOrchestratorServiceV2:
                             "approval_type": "architecture_coverage",
                             "coverage_score": coverage_pct,
                             "critical_gaps": critical_gaps,
+                            **compte_besoins(coverage_report),
                             "uncovered_use_cases": uncovered_ucs,
                             "revision_count": 0,
                             "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -2004,17 +1997,13 @@ class PMOrchestratorServiceV2:
                                 break
 
                         # After revision loop — apply zones again
-                        if current_coverage >= COVERAGE_AUTO_APPROVE:
-                            logger.info(f"[Phase 3.3] ✅ Architecture APPROVED after {revision_count} revision(s) — {current_coverage}%")
-                            porte_franchie = True
-                            self._update_progress(execution, "research_analyst", "completed", 72,
-                                                 f"Coverage {current_coverage}% — approved after revision")
-                        elif current_coverage >= COVERAGE_MIN_PROCEED:
+                        if current_coverage >= COVERAGE_MIN_PROCEED:
                             logger.info(f"[Phase 3.3] ⏸️ Coverage {current_coverage}% after revision — pausing for HITL")
                             coverage_data = {
                                 "approval_type": "architecture_coverage",
                                 "coverage_score": current_coverage,
                                 "critical_gaps": current_gaps,
+                                **compte_besoins(results["artifacts"].get("COVERAGE", {}).get("content")),
                                 "uncovered_use_cases": current_uncovered,
                                 "revision_count": revision_count,
                                 "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -2045,6 +2034,7 @@ class PMOrchestratorServiceV2:
                                 "approval_type": "architecture_coverage",
                                 "coverage_score": current_coverage,
                                 "critical_gaps": current_gaps,
+                                **compte_besoins(results["artifacts"].get("COVERAGE", {}).get("content")),
                                 "uncovered_use_cases": current_uncovered,
                                 "revision_count": revision_count,
                                 "max_revisions": MAX_ARCHITECTURE_REVISIONS,
@@ -2109,8 +2099,6 @@ class PMOrchestratorServiceV2:
                     architect_tokens += gap_result["output"]["metadata"].get("tokens_used", 0)
                     self._save_deliverable(execution_id, "architect", "gap_analysis", gap_result["output"])
                     logger.info("[Phase 3.4] ✅ Gap Analysis (GAP-001)")
-                    if porte_franchie:   # mission WBS reprise : un échec du WBS reprendra au WBS
-                        self._save_checkpoint(execution, "phase3_4_gap")
                 else:
                     results["artifacts"]["GAP"] = {"artifact_id": "GAP-001", "content": {"gaps": []}}
                     logger.warning("[Phase 3.4] ⚠️ Gap Analysis failed")
@@ -5623,18 +5611,14 @@ See WBS-001 artifact for details.
 
                 logger.info(f"[Architecture Resume] Re-validation coverage: {coverage_pct}%")
 
-                # Apply 3-zone gate again
-                if coverage_pct >= COVERAGE_AUTO_APPROVE:
-                    logger.info(f"[Architecture Resume] ✅ APPROVED — {coverage_pct}%")
-                    porte_franchie = True
-                    self._update_progress(execution, "research_analyst", "completed", 72,
-                                         f"Coverage {coverage_pct}% — approved after revision")
-                elif coverage_pct >= COVERAGE_MIN_PROCEED:
+                # Même porte : toujours une pause au-dessus du minimum
+                if coverage_pct >= COVERAGE_MIN_PROCEED:
                     # Pause again for another HITL decision
                     coverage_data = {
                         "approval_type": "architecture_coverage",
                         "coverage_score": coverage_pct,
                         "critical_gaps": new_gaps,
+                        **compte_besoins(coverage_report),
                         "uncovered_use_cases": new_uncovered,
                         "revision_count": revision_count,
                         "max_revisions": MAX_ARCHITECTURE_REVISIONS,
