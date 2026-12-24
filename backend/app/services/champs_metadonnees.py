@@ -10,6 +10,7 @@ demande d'un fichier XML. Rien n'est remplacé ni abandonné en silence. Module 
 """
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional
 from xml.sax.saxutils import escape
@@ -101,6 +102,8 @@ def defauts(operations: List[Dict[str, Any]]) -> List[Dict[str, str]]:
         if inconnus:
             noter(op, f"attribute(s) not supported in the JSON plan: {', '.join(inconnus)}. Use the documented names, or "
                       "return this component as an XML file")
+        if t == "create_custom_metadata_record" and not str(op.get("object") or "").endswith("__mdt"):
+            noter(op, f"{op.get('object')} is not a custom metadata type (__mdt): return this component as an XML file")
         if t != "create_field":
             continue
         type_ = type_champ(op)
@@ -290,6 +293,47 @@ def normaliser(operations: List[Dict[str, Any]]) -> tuple:
         else:
             sortie.append(op)
     return [champs[(o.get("object"), o.get("api_name"))] if o.get("type") == "create_field" else o for o in sortie], fichiers
+
+
+def decrire(op: Dict[str, Any]) -> str:
+    """Champ en une ligne pour les agents suivants : nom, type, et ce qui change la façon de l'écrire. Avec les noms
+    seuls, un test remplissait des champs formule (« Field is not writeable », répétition 205)."""
+    t, nom = type_champ(op), str(op.get("api_name") or "")
+    if t in ("Formula", "Summary"):
+        return f"{nom} ({'formula ' + str(op.get('return_type')) if t == 'Formula' else 'roll-up'}, read-only)"
+    if t in ("Lookup", "MasterDetail"):
+        detail = f"{t} to {op.get('reference_to')}"
+    elif t in ("Picklist", "MultiselectPicklist"):
+        detail = f"{t}: " + " | ".join(str(v["nom"]) for v in _valeurs(op)[:30])
+    else:
+        detail = str(t or op.get("field_type"))
+    return f"{nom} ({detail}{', required' if _vrai(op.get('required')) and t != 'MasterDetail' else ''})"
+
+
+_LIGNE = re.compile(r"^(\s*)<(\w+)>(.*)</\2>\s*$")
+
+
+def reparer_texte_xml(xml: str) -> str:
+    """Échappe `&`, `<` et `>` nus dans le texte d'un élément (formule d'un flow : `A < TODAY()`), si et seulement si
+    le fichier est illisible. Un fichier lisible, ou qui le reste après coup, est rendu tel quel."""
+    try:
+        ET.fromstring(xml.encode("utf-8"))
+        return xml
+    except ET.ParseError:
+        pass
+    lignes = []
+    for ligne in xml.split("\n"):
+        m = _LIGNE.match(ligne)
+        if m and not re.search(r"</?[A-Za-z]\w*/?>", m.group(3)):
+            texte = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);)", "&amp;", m.group(3))
+            ligne = f"{m.group(1)}<{m.group(2)}>{texte.replace('<', '&lt;').replace('>', '&gt;')}</{m.group(2)}>"
+        lignes.append(ligne)
+    repare = "\n".join(lignes)
+    try:
+        ET.fromstring(repare.encode("utf-8"))
+        return repare
+    except ET.ParseError:
+        return xml
 
 
 def valeurs_standard(xml_nouveau: str, xml_org: str) -> str:

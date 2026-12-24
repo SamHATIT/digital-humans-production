@@ -171,6 +171,15 @@ class PhaseAggregator:
             for path, content in files.items():
                 # Normaliser le path
                 normalized_path = self._normalize_path(path)
+                if code_type == "apex":
+                    # Repetition 205 : un declencheur dont le `-meta.xml` est range sous classes/ bloquait toute la
+                    # phase. Ces fichiers sont ecrits au deploiement (`_ecrire_fichiers`), et le dossier se deduit
+                    # de l'extension : rien a redemander au developpeur.
+                    if normalized_path.endswith((".cls-meta.xml", ".trigger-meta.xml")):
+                        continue
+                    nom = normalized_path.rsplit("/", 1)[-1]
+                    if nom.endswith(".trigger"):
+                        normalized_path = f"force-app/main/default/triggers/{nom}"
                 
                 if normalized_path in seen_files:
                     logger.warning(f"[Aggregator] Duplicate file ignored: {normalized_path}")

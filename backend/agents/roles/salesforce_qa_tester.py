@@ -133,6 +133,9 @@ def structural_validation(files: dict, phase: int) -> dict:
         Dict avec valid=True/False et issues[]
     """
     issues = []
+    # Repetition du BUILD 205 (24/12/2026) : un test Jest (`lwc/<composant>/__tests__/`) n'est pas un composant.
+    # Juge comme tel (« Manque 'export default class' »), il bloquait la phase 3 a chaque essai.
+    files = {p: c for p, c in files.items() if "/__tests__/" not in p}
 
     # Verifications communes - XML valide
     for path, content in files.items():

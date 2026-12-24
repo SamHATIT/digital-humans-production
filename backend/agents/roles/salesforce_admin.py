@@ -942,7 +942,8 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
     # Also extract any XML files (for flows, layouts)
     xml_files = _parse_xml_files(content)
     if xml_files:
-        result["files"] = xml_files
+        from app.services.champs_metadonnees import reparer_texte_xml
+        result["files"] = {p: reparer_texte_xml(x) if p.endswith(".xml") else x for p, x in xml_files.items()}
         result["success"] = True
 
     # If no JSON but we have the raw content, try to parse it directly

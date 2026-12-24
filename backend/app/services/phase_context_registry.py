@@ -7,6 +7,8 @@ from typing import Dict, List, Any
 from dataclasses import dataclass, field
 import re
 
+from app.services import champs_metadonnees
+
 logger = logging.getLogger(__name__)
 
 
@@ -169,6 +171,8 @@ class PhaseContextRegistry:
                 champs = self.generated_fields.setdefault(op.get("object", ""), [])
                 if op.get("api_name") and op["api_name"] not in champs:
                     champs.append(op["api_name"])
+                if op not in self.data_model_operations:
+                    self.data_model_operations.append(op)
 
             elif op_type == "create_flow":
                 flow_name = op.get("api_name", "")
@@ -295,7 +299,10 @@ class PhaseContextRegistry:
             
             fields = self.generated_fields.get(obj, [])
             if fields:
-                lines.append("**Champs:** " + ", ".join(fields))
+                definitions = {(o.get("object"), o.get("api_name")): o for o in self.data_model_operations
+                               if o.get("type") == "create_field"}
+                lines.append("**Champs:** " + ", ".join(
+                    champs_metadonnees.decrire(definitions[(obj, f)]) if (obj, f) in definitions else f for f in fields))
             
             rts = self.generated_record_types.get(obj, [])
             if rts:

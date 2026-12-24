@@ -212,3 +212,48 @@ def test_droits_et_vue_complets(service, tmp_path):
                                  "filters": [{"field": "Status__c", "value": "En cours"}]}, str(tmp_path))
     v = (tmp_path / "force-app/main/default/objects/Loan__c/listViews/V.listView-meta.xml").read_text()
     assert "<columns>NAME</columns>" in v and "<value>En cours</value>" in v
+
+
+def test_declencheur_range_sous_classes_et_meta_en_trop():
+    r = PhaseAggregator().aggregate(2, [{"files": {
+        "force-app/main/default/classes/LoanTrigger.trigger": "trigger LoanTrigger on Loan__c (after update) {}",
+        "force-app/main/default/classes/LoanTrigger.trigger-meta.xml": "<x/>",
+        "force-app/main/default/classes/LoanTrigger.cls-meta.xml": "<x/>",
+        "force-app/main/default/classes/Service.cls": "public class Service {}"}}])["files"]
+    assert set(r) == {"force-app/main/default/triggers/LoanTrigger.trigger", "force-app/main/default/classes/Service.cls"}
+
+
+def test_un_test_jest_n_est_pas_un_composant(service, tmp_path):
+    from agents.roles.salesforce_qa_tester import structural_validation
+    b = "force-app/main/default/lwc/sel/"
+    bon = {b + "sel.js": "import { LightningElement } from 'lwc';\nexport default class Sel extends LightningElement {}",
+           b + "sel.html": "<template></template>", b + "sel.js-meta.xml": "<x/>",
+           b + "__tests__/sel.test.js": "describe('c-sel', () => {});"}
+    assert structural_validation(bon, 3)["valid"]
+    assert not structural_validation({**bon, b + "sel.js": "describe('x')"}, 3)["valid"]   # contrôle négatif
+    service._create_sfdx_project(str(tmp_path))
+    assert "__tests__" in (tmp_path / ".forceignore").read_text()
+
+
+def test_contexte_dit_le_type_et_ce_qui_est_en_lecture_seule():
+    r = PhaseContextRegistry()
+    r.register_batch_output(1, _agrege())
+    t = r.get_full_data_model()
+    assert "Loan_Status__c (formula Text, read-only)" in t and "Loan__c (MasterDetail to Loan__c)" in t
+    assert "En préparation | Confirmé" in t and "Departure_Date__c (Date, required)" in t
+
+
+@pytest.mark.parametrize("texte, attendu", [
+    ("<F>\n  <expression>A < B && C > 1</expression>\n</F>", "A < B && C > 1"), ("<F>\n  <label>R & D</label>\n</F>", "R & D")])
+def test_texte_xml_repare(texte, attendu):
+    assert ET.fromstring(cm.reparer_texte_xml(texte))[0].text == attendu
+
+
+@pytest.mark.parametrize("texte", ["<F>\n  <a>A &lt; B</a>\n</F>", "<F><a></F>"])
+def test_controle_negatif_xml_lisible_ou_casse_inchange(texte):
+    assert cm.reparer_texte_xml(texte) == texte
+
+
+def test_enregistrement_hors_metadonnees_personnalisees_refuse():
+    op = {"type": "create_custom_metadata_record", "api_name": "R", "object": "CustomNotificationType"}
+    assert cm.defauts([op]) and not cm.defauts([{**op, "object": "Regle__mdt"}])

@@ -5,6 +5,25 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-24 — BUILD de la 205 : les remarques d'Elena arrivent, le plan de Raj n'est plus dénaturé
+
+Branche `correctifs/build-phase1-20261224`. Le BUILD de la 205 s'est arrêté en phase 1 : 240 crédits, rien d'écrit
+dans l'org. Constats exécutés sur les réponses réelles, puis en répétition sur Bolt avec validation à blanc par
+Salesforce.
+
+- **Boucle de correction** — l'avis d'Elena était lu à la racine du résultat, alors qu'il est sous
+  `content.code_review` : remarques et consignes toujours vides, phases refaites à l'aveugle. Un lot refait
+  recevait aussi son propre objet dans « Ne recréez pas » ; Elena refusait pour l'ordre des étapes d'un
+  déploiement unique.
+- **Traduction du plan** (`champs_metadonnees`) — formules écrites en simple texte, Master-Detail « obligatoire »,
+  contrainte de suppression, unicité, identifiant externe, historique, filtres : traités. Ce qui ne peut pas être
+  écrit est refusé avec la forme attendue, avant Elena. Fichiers XML de la phase 1 conservés.
+- **Valeurs standard** — les valeurs existantes de l'org sont relues et gardées ; lecture impossible, refus.
+- **Apex et LWC** — `WITH SECURITY_ENFORCED` refusé en API 68 : `WITH USER_MODE`. Déclencheurs rangés, `-meta.xml`
+  écrits au déploiement. Un test Jest n'est plus jugé comme un composant.
+- **Contexte** — les agents suivants voient le type des champs et ceux en lecture seule ; droits : classes, onglets,
+  applications ; vues : filtres et colonne du nom.
+
 ## 2026-12-24 — Essai 205 : accord sur la conservation des échanges, couverture lisible
 
 Branche `correctifs/noms-et-accord-20261224`. Constats de l'essai de bout en bout (execution 205).

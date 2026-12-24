@@ -525,6 +525,8 @@ class SFAdminService:
         
         project_file = Path(temp_dir) / "sfdx-project.json"
         project_file.write_text(json.dumps(project_json, indent=2), encoding="utf-8")
+        # Les tests Jest restent au depot : Salesforce ne les accepte pas.
+        (Path(temp_dir) / ".forceignore").write_text("**/__tests__/**\n**/jsconfig.json\n**/.eslintrc.json\n", encoding="utf-8")
         logger.info("[SFAdmin] Created sfdx-project.json")
     
 
