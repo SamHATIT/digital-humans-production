@@ -5,6 +5,19 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — BUILD de la 205, phase 2 : une clause déplacée, un cumul créé trop tard
+
+Branche `correctifs/build-phase2-20261225`. Phase 1 déployée pour de vrai ; phase 2 refusée par Salesforce.
+
+- **`WITH USER_MODE ALL ROWS`** — Diego l'écrivait juste, notre nettoyage déplaçait la clause après `ALL ROWS` : il ne
+  pouvait pas corriger. Une clause déjà à sa place n'est plus touchée.
+- **Formules et cumuls en phase 1** (`dev_formula`) — créés en phase 4, ils manquaient au code de la phase 2.
+- **Phase déployée, puis complétée** — à la reprise, seules les tâches ajoutées sont faites ; le reste de la phase n'est
+  ni regénéré ni redéployé.
+- **Avis d'Elena sur plusieurs fichiers** (« A.cls, B.cls ») — chacun est reconnu.
+
+Vérifié à blanc sur l'org : le code réel de Diego (12 fichiers) et les quatre champs sont acceptés par Salesforce.
+
 ## 2026-12-24 — BUILD de la 205 : les remarques d'Elena arrivent, le plan de Raj n'est plus dénaturé
 
 Branche `correctifs/build-phase1-20261224`. Le BUILD de la 205 s'est arrêté en phase 1 : 240 crédits, rien d'écrit
