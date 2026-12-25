@@ -389,7 +389,7 @@ def test_partage_d_un_objet_cree_plus_tot_garde_sa_definition():
 
 
 def test_controle_negatif_objet_inconnu_ou_fichier_complet_inchange():
-    for corps, registre in (("<sharingModel>Private</sharingModel>", []), ("<label>L</label><sharingModel>Private</sharingModel>", [_PRET])):
+    for corps, registre in (("<sharingModel>Private</sharingModel>", []), ("<label>L</label><sharingModel>Private</sharingModel>", [])):
         ag = {"operations": [], "files": {_CHEMIN: _objet(corps)}}
         cm.partage_des_objets(ag, registre)
         assert ag == {"operations": [], "files": {_CHEMIN: _objet(corps)}}
@@ -462,3 +462,82 @@ def test_clause_apres_all_rows_est_remise_a_sa_place():
 
 def test_avis_qui_nomme_plusieurs_fichiers():
     assert PhasedBuildExecutor._issues_files([{"file": "A.cls, B.cls"}, {"file": "Loan__c-Loan Layout"}]) == {"A.cls", "B.cls", "Loan__c-Loan Layout"}
+
+
+# --- BUILD 205, phase 5 réelle (25/12/2026) ---------------------------------------------------------------------
+def test_fichier_d_objet_suppose_ne_remplace_pas_la_definition():
+    """Raj supposait `<type>Text</type>` : le numéro automatique du prêt, l'historique et les libellés auraient sauté."""
+    pret = {**_PRET, "name_field_type": "AutoNumber", "display_format": "PRET-{00000}"}
+    suppose = _objet("<compactLayoutAssignment>Vue</compactLayoutAssignment><externalSharingModel>Private</externalSharingModel>"
+                     "<label>Autre</label><nameField><label>Nom</label><type>Text</type></nameField><sharingModel>Read</sharingModel>")
+    ag = {"operations": [], "files": {_CHEMIN: suppose}}
+    cm.partage_des_objets(ag, [pret, _SUIVI])
+    op = ag["operations"][0]
+    assert (op["label"], op["name_field_type"], op["sharing_model"], op["enable_history"]) == ("Prêt", "AutoNumber", "Read", True)
+    fusion = cm.completer(SFAdminService._object_to_xml(MagicMock(), op, True), ag["files"][_CHEMIN])
+    assert "<compactLayoutAssignment>Vue</compactLayoutAssignment>" in fusion and "PRET-{00000}" in fusion
+    assert "Autre" not in fusion and fusion.count("<nameField>") == 1 and "<enableHistory>true" in fusion
+
+
+def test_l_ecriture_complete_aussi_un_objet(tmp_path):
+    cible = tmp_path / _CHEMIN
+    cible.parent.mkdir(parents=True)
+    cible.write_text(_objet("<label>Prêt</label>"), encoding="utf-8")
+    svc = SFAdminService.__new__(SFAdminService)
+    svc.created_components, svc.execution_id = [], "0"
+    svc._ecrire_fichiers({_CHEMIN: _objet("<label>Autre</label><description>D</description>")}, str(tmp_path))
+    texte = cible.read_text(encoding="utf-8")
+    assert "Prêt" in texte and "Autre" not in texte and "<description>D</description>" in texte
+
+
+def test_onglets_et_application_ne_sont_plus_perdus():
+    droits = {"type": "create_permission_set", "api_name": "Loan_Officer", "label": "Chargé",
+              "object_permissions": [{"object": "Loan__c", "allow_read": True}, {"object": "Account", "allow_read": True}]}
+    ajout = {"type": "create_permission_set", "api_name": "Loan_Officer", "label": "X", "application_visibilities": ["App"],
+             "tab_settings": [{"tab": "Loan__c", "visibility": "Visible"}, {"tab": "A", "visibility": "Visible"}, {"tab": "B", "visibility": "Visible"}],
+             "object_permissions": [{"object": "Contact", "allow_delete": True}]}
+    for lots in ([droits, ajout], [ajout, droits]):
+        ops = PhaseAggregator().aggregate(5, [{"operations": [o], "files": {}} for o in lots])["operations"]
+        assert len(ops) == 1 and ops[0]["application_visibilities"] == ["App"] and len(ops[0]["tab_settings"]) == 3
+        objets = {o["object"] for o in ops[0]["object_permissions"]}
+        assert objets == {"Loan__c", "Account"} and ops[0]["label"] == "Chargé"  # un droit d'ébauche n'est pas ajouté
+
+
+def test_colonnes_systeme_d_une_vue(tmp_path):
+    svc = SFAdminService.__new__(SFAdminService)
+    svc.created_components = []
+    svc._generate_list_view({"object": "Loan__c", "api_name": "V", "columns": ["Name", "OwnerId", "S__c"],
+                             "filters": [{"field": "CreatedDate", "operation": "equals", "value": "TODAY"}]}, str(tmp_path))
+    texte = next(tmp_path.rglob("*.listView-meta.xml")).read_text(encoding="utf-8")
+    assert "<columns>OWNER.ALIAS</columns>" in texte and "OwnerId" not in texte and "<field>CREATED_DATE</field>" in texte
+
+
+def test_graphique_sans_axe_complete():
+    def composant(t, axe=""):
+        return f"<dashboardComponent>{axe}<componentType>{t}</componentType></dashboardComponent>"
+    xml = f'<Dashboard xmlns="{cm.NS}">{composant("ColumnStacked")}{composant("Metric")}{composant("Bar", "<chartAxisRange>Manual</chartAxisRange>")}</Dashboard>'
+    rendu = cm.reparer_texte_xml(xml)
+    assert rendu.count("<chartAxisRange>Auto</chartAxisRange><componentType>ColumnStacked") == 1
+    assert rendu.count("chartAxisRange>") == 4 and cm.reparer_texte_xml(rendu) == rendu
+
+
+def test_liste_associee_recoit_son_tri_par_defaut():
+    """Salesforce, BUILD 205 : « Invalid component [lst:dynamicRelatedList]: missing required property [sortFieldAlias] »."""
+    def page(props, nom="lst:dynamicRelatedList"):
+        return (f'<FlexiPage xmlns="{cm.NS}"><itemInstances><componentInstance>{props}<componentName>{nom}</componentName>'
+                "</componentInstance></itemInstances></FlexiPage>")
+    tri = "<componentInstanceProperties><name>sortFieldAlias</name><value>NAME</value></componentInstanceProperties>"
+    rendu = cm.reparer_texte_xml(page(""))
+    assert "<name>sortFieldAlias</name><value>__DEFAULT__</value>" in rendu and "<name>sortFieldOrder</name><value>Default</value>" in rendu
+    assert ET.fromstring(rendu) is not None and cm.reparer_texte_xml(rendu) == rendu
+    assert "__DEFAULT__" not in cm.reparer_texte_xml(page(tri)) and cm.reparer_texte_xml(page("", "force:detailPanel")) == page("", "force:detailPanel")
+
+
+def test_un_flow_livre_par_le_build_est_actif():
+    """BUILD 205 : six flows sur neuf déployés en brouillon (« prêt à activer » dans le WBS), et rien ne les activait."""
+    xml = _FLOW % "  <status>Draft</status>\n"
+    assert "<status>Active</status>" in cm.reparer_texte_xml(xml)
+    autre = f'<Report xmlns="{cm.NS}"><status>Draft</status></Report>'
+    assert cm.reparer_texte_xml(autre) == autre
+    from agents.roles import salesforce_admin as sa
+    assert "<status>Active</status>, always" in sa.BUILD_V2_FLOW_EXAMPLE

@@ -5,6 +5,25 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — BUILD de la 205, phase 5 : droits, vues, pages, tableau de bord
+
+Même branche. Phases 1 à 4 déployées pour de vrai. Phase 5 arrêtée par la limite de dépense de l'espace API ; les réponses
+réelles de Raj, reprises à blanc, sont acceptées par Salesforce avec ces correctifs.
+
+- **Objet redéfini par supposition** — pour régler le partage, Raj rendait un objet complet aux valeurs supposées : le
+  numéro automatique devenait du texte. La définition de la phase 1 fait foi, le fichier n'apporte que le reste.
+- **Onglets et application perdus** — un ensemble d'autorisations complété par une autre tâche perdait ses onglets et la
+  visibilité de l'application. Ils sont réunis ; les droits, eux, ne viennent que d'un lot.
+- **Flows en brouillon** — six sur neuf, « prêts à activer », et aucune étape n'active : un flow livré est actif.
+- **Vues** : colonnes système (`OwnerId` → `OWNER.ALIAS`). **Tableau de bord** : axe automatique. **Pages** : tri par défaut
+  des listes associées, propriétés obligatoires dites à Raj.
+
+## 2026-12-25 — Les agents reçoivent les vraies signatures Apex
+
+Branche `correctifs/build-signatures-20261225`. Le contexte donnait `getAvailablePieces()` sans paramètre et taisait les
+méthodes qui rendent une liste : les tests appelaient des signatures inventées, une reprise de phase à chaque BUILD
+(205, deux passages). Signature complète désormais, annotation `@AuraEnabled` comprise, pour Diego, Zara et Raj.
+
 ## 2026-12-25 — BUILD de la 205, phase 2 : une clause déplacée, un cumul créé trop tard
 
 Branche `correctifs/build-phase2-20261225`. Phase 1 déployée pour de vrai ; phase 2 refusée par Salesforce.

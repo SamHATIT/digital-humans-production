@@ -55,6 +55,22 @@ XML_SEULEMENT = {"create_flow": "flows/<Name>.flow-meta.xml",
                  "create_record_type": "objects/<Object>/recordTypes/<Name>.recordType-meta.xml"}
 
 
+#: Colonnes système d'une vue sur un objet personnalisé : leur nom n'est pas celui du champ (BUILD 205 : « Could not
+#: resolve list view column: OwnerId »).
+_COLONNES_VUE = {"OWNERID": "OWNER.ALIAS", "OWNER": "OWNER.ALIAS", "CREATEDDATE": "CREATED_DATE", "CREATEDBYID": "CREATEDBY_USER",
+                 "LASTMODIFIEDDATE": "LAST_UPDATE", "LASTMODIFIEDBYID": "UPDATEDBY_USER", "NAME": "NAME"}
+
+
+def colonne_de_vue(nom: Any) -> str:
+    return _COLONNES_VUE.get(str(nom).strip().upper(), str(nom))
+
+
+def _colonnes_des_vues(xml: str) -> str:
+    if "<ListView" not in xml or "__c</columns>" not in xml:  # objet standard : ses colonnes ont d'autres noms
+        return xml
+    return re.sub(r"<(columns|field)>(\w+)</\1>", lambda m: f"<{m[1]}>{colonne_de_vue(m[2])}</{m[1]}>", xml)
+
+
 def _x(v: Any) -> str:
     return "" if v is None else escape(str(v))
 
@@ -310,7 +326,7 @@ def _partage(valeur: Any) -> str:
 
 def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -> None:
     """Réglage du partage d'un objet créé par une phase précédente. Salesforce refuse un objet sans libellé : on
-    reprend sa définition complète. Un objet inconnu du registre, ou un fichier complet, n'est pas touché."""
+    reprend sa définition complète. Un objet inconnu du registre n'est pas touché."""
     connus = {o.get("api_name"): o for o in registre or [] if o.get("type") == "create_object"}
     suivis = {o.get("object") for o in registre or [] if o.get("type") == "create_field" and _vrai(o.get("track_history"))}
 
@@ -321,9 +337,11 @@ def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -
 
     ops: List[Dict[str, Any]] = []
     fichiers: Dict[str, str] = {}
+    redefinis = set()
     for op in agrege.get("operations") or []:
         nom = op.get("api_name") or op.get("object")
         if op.get("type") == "create_object" and nom in connus:
+            redefinis.add(nom)
             op = {**complet(nom, op.get("sharing_model") or op.get("sharingModel"),
                             op.get("external_sharing_model") or op.get("externalSharingModel")), "order": op.get("order")}
         interne = op.get("sharing_model") or op.get("sharingModel")
@@ -344,10 +362,16 @@ def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -
                 valeurs = {n.tag.split("}")[-1]: n.text for n in ET.fromstring(xml.encode("utf-8"))}
             except ET.ParseError:
                 valeurs = {}
-            if valeurs and m[1] in connus and set(valeurs) <= {"fullName", "sharingModel", "externalSharingModel"}:
-                ops.append({**complet(m[1], valeurs.get("sharingModel"), valeurs.get("externalSharingModel")),
-                            "order": len(ops) + 1})
-                continue
+            if valeurs and m[1] in connus:
+                # La définition de la phase 1 fait foi. L'agent, qui ne la voit pas en entier, supposait le reste :
+                # libellés, et un numéro automatique devenu du texte (BUILD 205). Le fichier n'apporte que ce qu'elle
+                # ne dit pas (`completer`, à l'écriture).
+                if m[1] not in redefinis:
+                    redefinis.add(m[1])
+                    ops.append({**complet(m[1], valeurs.get("sharingModel"), valeurs.get("externalSharingModel")),
+                                "order": len(ops) + 1})
+                if set(valeurs) <= {"fullName", "sharingModel", "externalSharingModel"}:
+                    continue
         fichiers[chemin] = xml
     agrege["operations"], agrege["files"] = ops, fichiers
 
@@ -368,6 +392,31 @@ def decrire(op: Dict[str, Any]) -> str:
 
 
 _LIGNE = re.compile(r"^(\s*)<(\w+)>(.*)</\2>\s*$")
+
+
+#: Composants d'un tableau de bord qui ne sont pas des graphiques ; tous les autres, anneau compris, veulent un axe.
+_SANS_AXE = {"Metric", "Gauge", "Table", "FlexTable", "Scontrol", "VisualforcePage"}
+
+
+def _axes(xml: str) -> str:
+    """« Chart dashboard components require the chartAxisRange attribute » (BUILD 205) : l'axe automatique est écrit."""
+    def composant(m):
+        t = re.search(r"<componentType>(\w+)</componentType>", m[0])
+        if not t or t[1] in _SANS_AXE or "<chartAxisRange>" in m[0]:
+            return m[0]
+        return m[0].replace(t[0], f"<chartAxisRange>Auto</chartAxisRange>{t[0]}", 1)
+    return re.sub(r"<dashboardComponent>.*?</dashboardComponent>", composant, xml, flags=re.DOTALL) if "<Dashboard" in xml else xml
+
+
+def _tri_des_listes(xml: str) -> str:
+    """Page Lightning : une liste associée dynamique exige son tri. Absent, le tri par défaut de la liste est écrit."""
+    def instance(m):
+        if "<componentName>lst:dynamicRelatedList</componentName>" not in m[0]:
+            return m[0]
+        ajout = "".join(f"<componentInstanceProperties><name>{n}</name><value>{v}</value></componentInstanceProperties>"
+                        for n, v in (("sortFieldAlias", "__DEFAULT__"), ("sortFieldOrder", "Default")) if f"<name>{n}</name>" not in m[0])
+        return m[0].replace("<componentInstance>", f"<componentInstance>{ajout}", 1)
+    return re.sub(r"<componentInstance>.*?</componentInstance>", instance, xml, flags=re.DOTALL)
 
 
 def _regrouper_flow(xml: str) -> str:
@@ -391,6 +440,10 @@ def reparer_texte_xml(xml: str) -> str:
     """Échappe `&`, `<` et `>` nus dans le texte d'un élément (formule d'un flow : `A < TODAY()`) si le fichier est
     illisible, et regroupe les éléments d'un flow. Un fichier correct, ou encore illisible après coup, est rendu tel
     quel."""
+    if re.search(r"<Flow\s", xml):
+        # Le BUILD n'a pas d'étape d'activation : un flow en brouillon ne s'exécuterait jamais (BUILD 205).
+        xml = re.sub(r"<status>\s*Draft\s*</status>", "<status>Active</status>", xml)
+    xml = _tri_des_listes(_colonnes_des_vues(_axes(xml)))
     try:
         return _regrouper_flow(xml)
     except ET.ParseError:
