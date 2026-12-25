@@ -440,6 +440,9 @@ def reparer_texte_xml(xml: str) -> str:
     """Échappe `&`, `<` et `>` nus dans le texte d'un élément (formule d'un flow : `A < TODAY()`) si le fichier est
     illisible, et regroupe les éléments d'un flow. Un fichier correct, ou encore illisible après coup, est rendu tel
     quel."""
+    if re.search(r"<Flow\s", xml):
+        # Le BUILD n'a pas d'étape d'activation : un flow en brouillon ne s'exécuterait jamais (BUILD 205).
+        xml = re.sub(r"<status>\s*Draft\s*</status>", "<status>Active</status>", xml)
     xml = _tri_des_listes(_colonnes_des_vues(_axes(xml)))
     try:
         return _regrouper_flow(xml)

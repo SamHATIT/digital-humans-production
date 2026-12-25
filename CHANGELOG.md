@@ -14,6 +14,7 @@ réelles de Raj, reprises à blanc, sont acceptées par Salesforce avec ces corr
   numéro automatique devenait du texte. La définition de la phase 1 fait foi, le fichier n'apporte que le reste.
 - **Onglets et application perdus** — un ensemble d'autorisations complété par une autre tâche perdait ses onglets et la
   visibilité de l'application. Ils sont réunis ; les droits, eux, ne viennent que d'un lot.
+- **Flows en brouillon** — six sur neuf, « prêts à activer », et aucune étape n'active : un flow livré est actif.
 - **Vues** : colonnes système (`OwnerId` → `OWNER.ALIAS`). **Tableau de bord** : axe automatique. **Pages** : tri par défaut
   des listes associées, propriétés obligatoires dites à Raj.
 

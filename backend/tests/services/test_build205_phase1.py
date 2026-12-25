@@ -531,3 +531,13 @@ def test_liste_associee_recoit_son_tri_par_defaut():
     assert "<name>sortFieldAlias</name><value>__DEFAULT__</value>" in rendu and "<name>sortFieldOrder</name><value>Default</value>" in rendu
     assert ET.fromstring(rendu) is not None and cm.reparer_texte_xml(rendu) == rendu
     assert "__DEFAULT__" not in cm.reparer_texte_xml(page(tri)) and cm.reparer_texte_xml(page("", "force:detailPanel")) == page("", "force:detailPanel")
+
+
+def test_un_flow_livre_par_le_build_est_actif():
+    """BUILD 205 : six flows sur neuf déployés en brouillon (« prêt à activer » dans le WBS), et rien ne les activait."""
+    xml = _FLOW % "  <status>Draft</status>\n"
+    assert "<status>Active</status>" in cm.reparer_texte_xml(xml)
+    autre = f'<Report xmlns="{cm.NS}"><status>Draft</status></Report>'
+    assert cm.reparer_texte_xml(autre) == autre
+    from agents.roles import salesforce_admin as sa
+    assert "<status>Active</status>, always" in sa.BUILD_V2_FLOW_EXAMPLE

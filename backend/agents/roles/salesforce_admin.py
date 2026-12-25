@@ -913,6 +913,7 @@ Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <for
 - Every <name> is unique in the whole flow (elements AND decision rules): letters, digits, single underscores.
 - In XML text, write &lt; &gt; &amp; — for example <expression>{!A} &lt; {!B} &amp;&amp; {!C} &gt; 1</expression>.
 - A flow and a CustomNotificationType are files, never JSON operations.
+- <status>Active</status>, always: nobody activates a flow after this build, even if the task says "ready to activate".
 """
 
 BUILD_V2_PHASE4_PROMPT = """# ⚙️ RAJ - AUTOMATION GENERATION (BUILD v2 - Phase 4)
