@@ -8,6 +8,11 @@ from typing import Dict, List, Any
 logger = logging.getLogger(__name__)
 
 
+#: Ce qu'une autre tâche peut ajouter à un ensemble d'autorisations déjà défini. Les droits sur les données, eux, ne
+#: viennent que d'un seul lot.
+COMPLEMENTS = ("tab_settings", "application_visibilities", "custom_permissions")
+
+
 class PhaseAggregator:
     """
     Agrégateur de lots pour le BUILD v2.
@@ -246,6 +251,10 @@ class PhaseAggregator:
                 normalized_path = self._normalize_path(path)
                 if normalized_path not in aggregated["files"]:
                     aggregated["files"][normalized_path] = content
+                elif normalized_path.endswith(".object-meta.xml"):
+                    # Un lot règle le partage, un autre active la page : le second était jeté (BUILD 205).
+                    from app.services.champs_metadonnees import completer
+                    aggregated["files"][normalized_path] = completer(aggregated["files"][normalized_path], content)
         
         logger.info(f"[Aggregator] Automation aggregated: {aggregated['metadata']}")
         return aggregated
@@ -289,7 +298,7 @@ class PhaseAggregator:
                         # et l'application restait invisible. Les droits, eux, ne viennent que d'un seul lot.
                         aggregated["operations"][rang] = {
                             **garde, "order": ancien["order"],
-                            **{k: self._reunir(garde.get(k), autre.get(k)) for k in ("tab_settings", "application_visibilities")
+                            **{k: self._reunir(garde.get(k), autre.get(k)) for k in COMPLEMENTS
                                if garde.get(k) or autre.get(k)}}
                         continue
                     seen_ps.add(api_name)
@@ -317,6 +326,10 @@ class PhaseAggregator:
                 normalized_path = self._normalize_path(path)
                 if normalized_path not in aggregated["files"]:
                     aggregated["files"][normalized_path] = content
+                elif normalized_path.endswith(".object-meta.xml"):
+                    # Un lot règle le partage, un autre active la page : le second était jeté (BUILD 205).
+                    from app.services.champs_metadonnees import completer
+                    aggregated["files"][normalized_path] = completer(aggregated["files"][normalized_path], content)
         
         logger.info(f"[Aggregator] Security aggregated: {aggregated['metadata']}")
         return aggregated
@@ -324,7 +337,7 @@ class PhaseAggregator:
     @staticmethod
     def _droits(op: Dict[str, Any]) -> int:
         """Droits décrits par un ensemble d'autorisations, hors onglets et applications."""
-        return sum(len(v) for k, v in op.items() if isinstance(v, list) and k not in ("tab_settings", "application_visibilities"))
+        return sum(len(v) for k, v in op.items() if isinstance(v, list) and k not in COMPLEMENTS)
 
     @staticmethod
     def _reunir(a, b) -> list:

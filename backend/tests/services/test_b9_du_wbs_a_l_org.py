@@ -376,3 +376,28 @@ def test_un_build_fini_affiche_cent_pour_cent(db_session):
     r = get_build_tasks(e.id, db_session, db_session.get(User, p.user_id))
     assert (r["build_phase"]["progress_percent"], r["build_phase"]["skipped"], r["build_phase"]["pending"]) == (100, 1, 0)
     assert {t["task_id"]: t["last_error"] for t in r["all_tasks"]}["D"] == "Documentation"
+
+
+def test_un_refus_de_salesforce_garde_ses_essais_apres_deux_remarques_d_elena():
+    ex, appels = _executeur(), []
+
+    def diego(task, previous_feedback="", **k):
+        appels.append(task["task_id"])
+        return {"success": True, "content": {"files": {f"force-app/main/default/classes/{task['name']}.cls": "x"}}}
+    refus = {"verdict": "FAIL", "feedback_for_developer": "à revoir", "issues": [{"severity": "critical", "file": "B", "description": "d"}]}
+    ex._elena_review = AsyncMock(side_effect=[refus, refus, {"verdict": "PASS"}, {"verdict": "PASS"}])
+    _echec_puis_succes(ex, {"success": False, "error": "Deploy failed", "composants_en_echec": [{"file": "B", "issue": "Missing ;"}]})
+    with patch("agents.roles.salesforce_developer_apex.generate_build", diego):
+        r = asyncio.run(ex.execute_phase({"phase": 2, "name": "business_logic", "agent": "diego"},
+                                         [_t("1", "dev_apex", "apex", "A"), _t("2", "dev_apex", "apex", "B")]))
+    assert r["success"], r
+    assert appels == ["1", "2", "2", "2", "2"], "la classe A n'est jamais refaite"
+
+
+def test_salesforce_refuse_toujours_la_phase_s_arrete():
+    ex = _executeur()
+    ex.jordan_service.deploy_phase = AsyncMock(return_value={"success": False, "error": "x", "composants_en_echec": [{"file": "A", "issue": "y"}]})
+    diego = MagicMock(return_value={"success": True, "content": {"files": {"force-app/main/default/classes/A.cls": "x"}}})
+    with patch("agents.roles.salesforce_developer_apex.generate_build", diego):
+        r = asyncio.run(ex.execute_phase({"phase": 2, "name": "business_logic", "agent": "diego"}, [_t("1", "dev_apex", "apex", "A")]))
+    assert r["success"] is False and ex.jordan_service.deploy_phase.await_count == ex.MAX_REFUS_SALESFORCE == 5

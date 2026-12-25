@@ -160,6 +160,8 @@ class PhasedBuildExecutor:
     ]
     
     MAX_RETRIES = 3
+    #: Salesforce ne signale qu'une erreur par composant à la fois, et seul le lot visé est refait : essais plus nombreux.
+    MAX_REFUS_SALESFORCE = 5
     
     def __init__(self, project_id: int, execution_id: int, db):
         self.project_id = project_id
@@ -390,6 +392,9 @@ class PhasedBuildExecutor:
         }
         
         retry_count = 0
+        # Compté à part (BUILD 205) : deux remarques d'Elena ne laissaient plus aucun essai pour corriger un refus de
+        # Salesforce, le plus précis des deux.
+        refus_salesforce = 0
         retry_feedback = ""
         self._hors_perimetre: List[Dict[str, str]] = []
         # Lots précédents (indexés comme dans l'output précédent) :
@@ -402,7 +407,7 @@ class PhasedBuildExecutor:
                 # Step 1: Generate batches
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.GENERATING)
                 
-                if retry_count == 0:
+                if retry_count == 0 and refus_salesforce == 0:
                     batches, task_batches_records = await self._generate_phase_batches_records(
                         agent, tasks, phase_num, retry_feedback
                     )
@@ -517,11 +522,11 @@ class PhasedBuildExecutor:
                 # comme un refus d'Elena. Le deploiement est tout ou rien : l'org n'a pas change. Un refus
                 # sans composant (org, droits, ecritures fermees) ne se corrige pas en reecrivant le code.
                 fautifs = deploy_result.get("composants_en_echec") or []
-                retry_count += 1
-                if not fautifs or retry_count >= self.MAX_RETRIES:
+                refus_salesforce += 1
+                if not fautifs or refus_salesforce >= self.MAX_REFUS_SALESFORCE:
                     return result
                 logger.warning(f"[PhasedBuild] Phase {phase_num} : deploiement refuse, {len(fautifs)} composant(s), "
-                               f"essai {retry_count}/{self.MAX_RETRIES}")
+                               f"essai {refus_salesforce}/{self.MAX_REFUS_SALESFORCE}")
                 retry_feedback = "Salesforce a refuse le deploiement :\n" + "\n".join(
                     f"- {c.get('file')} : {c.get('issue')}" for c in fautifs)
                 previous_batches, previous_task_batches, previous_issues = batches, task_batches_records, fautifs
@@ -607,6 +612,7 @@ class PhasedBuildExecutor:
         for i, batch_tasks in enumerate(task_batches):
             logger.debug(f"[PhasedBuild] Generating batch {i+1}/{len(task_batches)}")
 
+            self._lots_voisins = list(batches)
             batch_result = await self._lot_ou_echec(agent, batch_tasks, phase, context, retry_feedback)
             if batch_result is None:  # hors perimetre : note, rien a agreger
                 continue
@@ -722,6 +728,23 @@ class PhasedBuildExecutor:
         return noms
 
     @classmethod
+    def _nommer_dans_le_plan(cls, issues: List[Dict], lots: List[Dict]) -> List[Dict]:
+        """Elena lit les opérations de Raj dans `plan.json` et les vise sous ce nom, le composant étant dans sa phrase.
+        Non reconnu, il faisait refaire toute la phase : 13 lots au lieu d'un (BUILD 205). Le premier composant cité est
+        celui dont elle parle."""
+        import re
+        noms = {n for lot in lots or [] for n in cls._noms_des_operations(lot) if "." not in n}
+        sortie = []
+        for i in issues or []:
+            if isinstance(i, dict) and str(i.get("file") or "").strip().endswith("plan.json"):
+                texte = f"{i.get('description') or i.get('issue') or ''} {i.get('line') or ''}"
+                trouves = [(m.start(), n) for n in noms for m in [re.search(rf"(?<!\w){re.escape(n)}(?!\w)", texte)] if m]
+                if trouves:
+                    i = {**i, "file": min(trouves)[1]}
+            sortie.append(i)
+        return sortie
+
+    @classmethod
     def _remarques_du_lot(cls, retour: str, issues: List[Dict], lot: Dict) -> str:
         """Le retour sans les puces qui visent les composants d'autres lots. Une ligne qui ne nomme aucun composant,
         ou qui en nomme un de ce lot, est gardée. Répétition 205 : un lot de vues recréait l'alerte d'un autre."""
@@ -761,6 +784,35 @@ class PhasedBuildExecutor:
         return ("\n\nYOUR PREVIOUS VERSION, REFUSED — start from it, change only what the remarks require, and return your "
                 "complete answer again:\n" + "\n".join(morceaux))
 
+    @staticmethod
+    def _deja_produit(lots: List[Dict], limite: int = 20000) -> str:
+        """Ce que les autres tâches de la phase ont produit : noms exacts, partages, colonnes. Sans cela, les treize lots
+        de la phase 5 s'ignoraient (BUILD 205)."""
+        import re
+        lignes = []
+        for lot in lots:
+            for op in lot.get("operations") or []:
+                nom = f"{op.get('object') + '.' if op.get('object') else ''}{op.get('api_name') or ''}"
+                plus = {k: op[k] for k in ("application_visibilities", "tab_settings", "custom_permissions") if op.get(k)}
+                lignes.append(f"- {op.get('type')} {nom}{' ' + json.dumps(plus, ensure_ascii=False) if plus else ''}")
+            for chemin, texte in (lot.get("files") or {}).items():
+                court = str(chemin).replace("force-app/main/default/", "")
+                if court.endswith(".report-meta.xml"):
+                    champs = re.findall(r"<(?:columns|groupingsDown|groupingsAcross)>.*?<field>([^<]+)</field>", str(texte), re.DOTALL)
+                    lignes.append(f"- {court} — columns and groupings: {', '.join(champs)}")
+                elif len(str(texte)) <= 1800 and "/lwc/" not in chemin:
+                    lignes.append(f"- {court}:\n```\n{texte}\n```")
+                else:
+                    lignes.append(f"- {court}")
+        if not lignes:
+            return ""
+        texte = "\n".join(lignes)
+        if len(texte) > limite:
+            logger.warning(f"[PhasedBuild] Productions des autres lots : {len(texte)} caracteres, noms seuls transmis")
+            texte = "\n".join(l.split(":\n```")[0] for l in lignes)
+        return ("### ALREADY PRODUCED IN THIS PHASE BY OTHER TASKS — reuse these exact names, shares and columns; do not return "
+                "them again\n" + texte)
+
     async def _generate_retry_batches(
         self,
         agent: str,
@@ -778,7 +830,10 @@ class PhasedBuildExecutor:
         Fallback : issues sans fichier, ou fichier produit par aucun lot —
         on régénère tout (comportement actuel).
         """
-        cibles = self._issues_files(previous_issues)
+        previous_issues = self._nommer_dans_le_plan(previous_issues, previous_batches)
+        # Ce qui a fait refuser la phase, seulement : un avertissement ne vaut pas de refaire un lot (BUILD 205).
+        bloquants = [i for i in previous_issues or [] if str(i.get("severity") or "").lower() == "critical"]
+        cibles = self._issues_files(bloquants or previous_issues)
         if not cibles:
             for b in previous_batches:
                 self.context_registry.oublier_lot(b)
@@ -815,6 +870,7 @@ class PhasedBuildExecutor:
             if i in indices_cibles:
                 # B8 : un echec leve LotEnEchec. Reprendre la version qu'Elena vient de refuser
                 # paierait une revue de plus pour le meme refus.
+                self._lots_voisins = new_batches + list(previous_batches[i + 1:])
                 new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context,
                                                       self._remarques_du_lot(retry_feedback, previous_issues, previous_batch)
                                                       + self._version_precedente(previous_batch, previous_issues))
@@ -950,6 +1006,10 @@ class PhasedBuildExecutor:
                     "apex_context": self.context_registry.get_class_signatures(),
                     "components_context": self.context_registry.get_component_signatures(),
                 }
+                voisins = self._deja_produit(getattr(self, "_lots_voisins", None) or []) if phase in (4, 5) else ""
+                if voisins:
+                    cle = "apex_context" if phase == 4 else "components_context"
+                    registre[cle] = f"{registre[cle] or ''}\n\n{voisins}".strip()
                 
                 result = generate_build_v2(
                     phase=phase,
