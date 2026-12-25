@@ -541,3 +541,24 @@ def test_un_flow_livre_par_le_build_est_actif():
     assert cm.reparer_texte_xml(autre) == autre
     from agents.roles import salesforce_admin as sa
     assert "<status>Active</status>, always" in sa.BUILD_V2_FLOW_EXAMPLE
+
+
+def test_avis_sur_le_plan_ne_refait_que_le_lot_nomme():
+    """BUILD 205, phase 5 : Elena visait `Loan_Officer` dans `plan.json` ; les treize lots étaient refaits."""
+    import asyncio
+    officier = {"operations": [{"type": "create_permission_set", "api_name": "Loan_Officer"}], "files": {}}
+    lecteur = {"operations": [{"type": "create_permission_set", "api_name": "Loan_Viewer"}], "files": {}}
+    vue = {"operations": [{"type": "create_list_view", "object": "Loan__c", "api_name": "V"}], "files": {}}
+    ex = PhasedBuildExecutor(project_id=1, execution_id=205, db=MagicMock())
+    refaits = []
+
+    async def lot(agent, taches, phase, contexte, retour=""):
+        refaits.append(taches[0]["task_id"])
+        assert "YOUR PREVIOUS VERSION" in retour and "Loan_Officer" in retour
+        return officier
+    ex._lot_ou_echec = lot
+    avis = [{"severity": "critical", "file": "plan.json", "description": "`application_visibilities` de Loan_Officer contient `X`. Loan_Viewer ne la cite pas."},
+            {"severity": "warning", "file": "plan.json", "description": "La vue `V` exclut aujourd'hui."}]
+    taches = [[{"task_id": "T9"}], [{"task_id": "T10"}], [{"task_id": "T36"}]]
+    asyncio.run(ex._generate_retry_batches("raj", [], 5, "retour", [officier, lecteur, vue], taches, avis))
+    assert "T9" in refaits and "T36" not in refaits  # un avertissement ne fait pas refaire un lot

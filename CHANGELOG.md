@@ -5,6 +5,15 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — BUILD : une reprise vise le bon lot, Salesforce garde ses essais
+
+Branche `correctifs/build-reprise-ciblee-20261225`. BUILD 205, phase 5.
+
+- **`plan.json`** — Elena y vise une opération de Raj ; le composant est dans sa phrase. Non reconnu, il faisait refaire les
+  treize lots pour un seul nom faux. Seuls les défauts bloquants font refaire un lot, plus les avertissements.
+- **Deux compteurs** — trois essais pour Elena, trois pour Salesforce. Un compteur commun ne laissait plus d'essai pour
+  corriger un refus de Salesforce après deux remarques d'Elena.
+
 ## 2026-12-25 — BUILD de la 205, phase 5 : droits, vues, pages, tableau de bord
 
 Même branche. Phases 1 à 4 déployées pour de vrai. Phase 5 arrêtée par la limite de dépense de l'espace API ; les réponses

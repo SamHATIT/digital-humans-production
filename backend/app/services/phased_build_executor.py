@@ -390,6 +390,9 @@ class PhasedBuildExecutor:
         }
         
         retry_count = 0
+        # Compté à part (BUILD 205) : deux remarques d'Elena ne laissaient plus aucun essai pour corriger un refus de
+        # Salesforce, le plus précis des deux.
+        refus_salesforce = 0
         retry_feedback = ""
         self._hors_perimetre: List[Dict[str, str]] = []
         # Lots précédents (indexés comme dans l'output précédent) :
@@ -402,7 +405,7 @@ class PhasedBuildExecutor:
                 # Step 1: Generate batches
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.GENERATING)
                 
-                if retry_count == 0:
+                if retry_count == 0 and refus_salesforce == 0:
                     batches, task_batches_records = await self._generate_phase_batches_records(
                         agent, tasks, phase_num, retry_feedback
                     )
@@ -517,11 +520,11 @@ class PhasedBuildExecutor:
                 # comme un refus d'Elena. Le deploiement est tout ou rien : l'org n'a pas change. Un refus
                 # sans composant (org, droits, ecritures fermees) ne se corrige pas en reecrivant le code.
                 fautifs = deploy_result.get("composants_en_echec") or []
-                retry_count += 1
-                if not fautifs or retry_count >= self.MAX_RETRIES:
+                refus_salesforce += 1
+                if not fautifs or refus_salesforce >= self.MAX_RETRIES:
                     return result
                 logger.warning(f"[PhasedBuild] Phase {phase_num} : deploiement refuse, {len(fautifs)} composant(s), "
-                               f"essai {retry_count}/{self.MAX_RETRIES}")
+                               f"essai {refus_salesforce}/{self.MAX_RETRIES}")
                 retry_feedback = "Salesforce a refuse le deploiement :\n" + "\n".join(
                     f"- {c.get('file')} : {c.get('issue')}" for c in fautifs)
                 previous_batches, previous_task_batches, previous_issues = batches, task_batches_records, fautifs
@@ -722,6 +725,23 @@ class PhasedBuildExecutor:
         return noms
 
     @classmethod
+    def _nommer_dans_le_plan(cls, issues: List[Dict], lots: List[Dict]) -> List[Dict]:
+        """Elena lit les opérations de Raj dans `plan.json` et les vise sous ce nom, le composant étant dans sa phrase.
+        Non reconnu, il faisait refaire toute la phase : 13 lots au lieu d'un (BUILD 205). Le premier composant cité est
+        celui dont elle parle."""
+        import re
+        noms = {n for lot in lots or [] for n in cls._noms_des_operations(lot) if "." not in n}
+        sortie = []
+        for i in issues or []:
+            if isinstance(i, dict) and str(i.get("file") or "").strip().endswith("plan.json"):
+                texte = f"{i.get('description') or i.get('issue') or ''} {i.get('line') or ''}"
+                trouves = [(m.start(), n) for n in noms for m in [re.search(rf"(?<!\w){re.escape(n)}(?!\w)", texte)] if m]
+                if trouves:
+                    i = {**i, "file": min(trouves)[1]}
+            sortie.append(i)
+        return sortie
+
+    @classmethod
     def _remarques_du_lot(cls, retour: str, issues: List[Dict], lot: Dict) -> str:
         """Le retour sans les puces qui visent les composants d'autres lots. Une ligne qui ne nomme aucun composant,
         ou qui en nomme un de ce lot, est gardée. Répétition 205 : un lot de vues recréait l'alerte d'un autre."""
@@ -778,7 +798,10 @@ class PhasedBuildExecutor:
         Fallback : issues sans fichier, ou fichier produit par aucun lot —
         on régénère tout (comportement actuel).
         """
-        cibles = self._issues_files(previous_issues)
+        previous_issues = self._nommer_dans_le_plan(previous_issues, previous_batches)
+        # Ce qui a fait refuser la phase, seulement : un avertissement ne vaut pas de refaire un lot (BUILD 205).
+        bloquants = [i for i in previous_issues or [] if str(i.get("severity") or "").lower() == "critical"]
+        cibles = self._issues_files(bloquants or previous_issues)
         if not cibles:
             for b in previous_batches:
                 self.context_registry.oublier_lot(b)
