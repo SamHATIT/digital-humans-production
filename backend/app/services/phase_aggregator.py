@@ -251,7 +251,7 @@ class PhaseAggregator:
                 normalized_path = self._normalize_path(path)
                 if normalized_path not in aggregated["files"]:
                     aggregated["files"][normalized_path] = content
-                elif normalized_path.endswith(".object-meta.xml"):
+                elif normalized_path.endswith((".object-meta.xml", ".app-meta.xml")):
                     # Un lot règle le partage, un autre active la page : le second était jeté (BUILD 205).
                     from app.services.champs_metadonnees import completer
                     aggregated["files"][normalized_path] = completer(aggregated["files"][normalized_path], content)
@@ -326,7 +326,7 @@ class PhaseAggregator:
                 normalized_path = self._normalize_path(path)
                 if normalized_path not in aggregated["files"]:
                     aggregated["files"][normalized_path] = content
-                elif normalized_path.endswith(".object-meta.xml"):
+                elif normalized_path.endswith((".object-meta.xml", ".app-meta.xml")):
                     # Un lot règle le partage, un autre active la page : le second était jeté (BUILD 205).
                     from app.services.champs_metadonnees import completer
                     aggregated["files"][normalized_path] = completer(aggregated["files"][normalized_path], content)

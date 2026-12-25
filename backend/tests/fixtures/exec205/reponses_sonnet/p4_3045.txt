@@ -1,0 +1,98 @@
+Le flow est défini dans un seul fichier. Il est livré au statut `Draft`, prêt à activer.
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Item_Update_Piece_Availability.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Add_Current_Piece</name>
+        <label>Ajouter la pièce actuelle</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignmentItems>
+            <assignToReference>pieceIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>$Record.Exhibition_Piece__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Check_Replacement</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Add_Previous_Piece</name>
+        <label>Ajouter la pièce remplacée</label>
+        <locationX>50</locationX>
+        <locationY>350</locationY>
+        <assignmentItems>
+            <assignToReference>pieceIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>$Record__Prior.Exhibition_Piece__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Recalculate</targetReference></connector>
+    </assignments>
+    <decisions>
+        <name>Check_Replacement</name>
+        <label>Vérifier s'il s'agit d'un remplacement</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <defaultConnector><targetReference>Recalculate</targetReference></defaultConnector>
+        <defaultConnectorLabel>Ajout</defaultConnectorLabel>
+        <rules>
+            <name>Remplacement</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Add_Previous_Piece</targetReference></connector>
+            <label>Remplacement</label>
+        </rules>
+    </decisions>
+    <description>Recalcule la disponibilité de la pièce ajoutée à un prêt En cours ou En retard et, en cas de remplacement, celle de l'ancienne pièce. Aucun chemin d'erreur : un échec annule l'ajout ou le remplacement.</description>
+    <environments>Default</environments>
+    <interviewLabel>Ligne de prêt : disponibilité de la pièce {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Ligne de prêt : actualiser la pièce à l'ajout ou au remplacement</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Add_Current_Piece</targetReference></connector>
+        <filterFormula>AND(OR(ISNEW(), ISCHANGED({!$Record.Exhibition_Piece__c})), OR(ISPICKVAL({!$Record.Loan__r.Status__c}, 'En cours'), ISPICKVAL({!$Record.Loan__r.Status__c}, 'En retard')))</filterFormula>
+        <object>Loan_Item__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculer la disponibilité</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <flowName>Piece_Recalculate_Availability</flowName>
+        <inputAssignments>
+            <name>pieceIds</name>
+            <value><elementReference>pieceIds</elementReference></value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>pieceIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+**Avant l'activation**
+- Le sous-flow `Piece_Recalculate_Availability` doit être déployé et actif, avec une variable d'entrée `pieceIds` (collection de texte). Il ne figure pas dans les prérequis du WBS et n'est pas créé ici.
+- Un flow déclenché par enregistrement s'exécute en contexte système. Aucun paramètre `runInMode` n'est donc ajouté.
+
+**Tests après activation (à exécuter sur un prêt `En cours`, puis sur un prêt `En retard`)**
+
+| Action | Résultat attendu |
+|---|---|
+| Ajouter une ligne avec la pièce A | A passe à `Prêtée` |
+| Remplacer A par la pièce B | B passe à `Prêtée` et A est recalculée (`Disponible` si aucun autre prêt actif ne la retient) |
+| Modifier un autre champ de la ligne | Le flow ne se déclenche pas |
+| Ajouter une ligne sur un prêt `En préparation` | Le flow ne se déclenche pas |

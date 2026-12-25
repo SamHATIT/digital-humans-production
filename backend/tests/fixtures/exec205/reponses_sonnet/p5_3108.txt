@@ -1,0 +1,52 @@
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_permission_set",
+      "api_name": "Loan_Administrator",
+      "label": "Administrateur des prêts",
+      "description": "Reprise CSV, corrections et suppressions exceptionnelles. En complément du profil System Administrator, pour un nombre minimal de personnes.",
+      "object_permissions": [
+        {"object": "Loan__c", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": true, "view_all": true, "modify_all": true},
+        {"object": "Loan_Item__c", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": true, "view_all": true, "modify_all": true},
+        {"object": "Exhibition_Piece__c", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": true, "view_all": true, "modify_all": true},
+        {"object": "Account", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": true, "view_all": true, "modify_all": true},
+        {"object": "Contact", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": true, "view_all": true, "modify_all": true}
+      ],
+      "field_permissions": [
+        {"field": "Loan__c.Actual_Return_Date__c", "readable": true, "editable": true},
+        {"field": "Loan__c.Piece_Count__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Total_Insured_Value__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Deposit_Amount__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Is_Overdue__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Reminder_Sent_For_Date__c", "readable": true, "editable": true},
+        {"field": "Loan_Item__c.Insured_Value__c", "readable": true, "editable": true},
+        {"field": "Loan_Item__c.Reservation_Start_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Reservation_End_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Loan_Status__c", "readable": true, "editable": false},
+        {"field": "Exhibition_Piece__c.Availability__c", "readable": true, "editable": true},
+        {"field": "Exhibition_Piece__c.Description__c", "readable": true, "editable": true},
+        {"field": "Account.Type", "readable": true, "editable": true}
+      ],
+      "class_accesses": ["AvailablePiecesController"]
+    }
+  ]
+}
+```
+
+**Liste nominative des bénéficiaires, à faire valider par Maison Corvel**
+
+Aucun nom n'a été fourni. Le tableau est donc à compléter, et aucune affectation ne doit être faite avant validation.
+
+| Nom et prénom | Username Salesforce | Profil System Administrator (Oui/Non) | Justification (reprise CSV, corrections, suppressions) | Validé par (Maison Corvel) | Date de validation |
+|---|---|---|---|---|---|
+| À compléter | À compléter | À vérifier | À compléter | À compléter | À compléter |
+
+**Points à noter**
+- **Matrice des champs :** d'après le modèle de données fourni, tous les champs personnalisés non obligatoires des trois objets de prêt y figurent. Il n'y a aucun écart à signaler à Marcus.
+- **Application et onglets :** l'accès à `Loan_Management` et la visibilité des onglets sont déjà définis par une autre tâche pour `Loan_Administrator`. Ils seront fusionnés avec ce bloc.
+- **Groupe public :** le dossier de tableaux de bord est partagé en gestion avec le groupe `Loan_Administrators`. L'affectation du permission set n'ajoute pas les personnes à ce groupe ; vérifiez ses membres à partir de la même liste validée.
+- **Vérification :** après déploiement, récupérez les métadonnées `PermissionSet:Loan_Administrator`, puis contrôlez les affectations dans Setup.

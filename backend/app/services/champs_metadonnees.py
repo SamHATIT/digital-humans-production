@@ -277,13 +277,19 @@ def completer(xml_plan: str, xml_fichier: str) -> str:
     """Même champ décrit par le plan ET par un fichier (205 : la tâche « filtres de recherche » rendait le champ
     entier, non obligatoire, par-dessus celui du modèle). Le plan fait foi ; le fichier n'apporte que ce que le
     plan ne dit pas (`lookupFilter`…). Un fichier illisible lève : il serait refusé de toute façon."""
+    def cle(n):
+        return tuple(sorted((x.tag, (x.text or "").strip()) for x in n))
+
     ET.register_namespace("", NS)
     plan, fichier = ET.fromstring(xml_plan), ET.fromstring(xml_fichier)
     presents = {n.tag for n in plan}
     # `required` et `deleteConstraint` ont un défaut implicite : absents du plan, ils le sont à dessein.
     exclus = {f"{{{NS}}}{t}" for t in ("required", "deleteConstraint", "defaultValue", "trackHistory")}
     for n in fichier:
-        if n.tag not in presents and n.tag not in exclus:
+        if n.tag == f"{{{NS}}}actionOverrides":  # une activation par page : elles s'ajoutent
+            if cle(n) not in {cle(x) for x in plan.iter(n.tag)}:
+                plan.append(n)
+        elif n.tag not in presents and n.tag not in exclus:
             plan.append(n)
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(plan, encoding="unicode")
 
@@ -413,9 +419,12 @@ def _tri_des_listes(xml: str) -> str:
     def instance(m):
         if "<componentName>lst:dynamicRelatedList</componentName>" not in m[0]:
             return m[0]
+        bloc = m[0]
+        if re.search(r"<name>relatedListApiName</name>\s*<value>\w+__r</value>", bloc):
+            bloc = re.sub(r"<value>Name</value>", "<value>NAME</value>", bloc)  # objet personnalisé : la colonne du nom
         ajout = "".join(f"<componentInstanceProperties><name>{n}</name><value>{v}</value></componentInstanceProperties>"
                         for n, v in (("sortFieldAlias", "__DEFAULT__"), ("sortFieldOrder", "Default")) if f"<name>{n}</name>" not in m[0])
-        return m[0].replace("<componentInstance>", f"<componentInstance>{ajout}", 1)
+        return bloc.replace("<componentInstance>", f"<componentInstance>{ajout}", 1)
     return re.sub(r"<componentInstance>.*?</componentInstance>", instance, xml, flags=re.DOTALL)
 
 

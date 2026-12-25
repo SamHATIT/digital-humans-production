@@ -1,0 +1,298 @@
+# TASK-013 : `PieceReservationService`
+
+```apex
+// FILE: force-app/main/default/classes/PieceReservationService.cls
+/**
+ * Contrôle de la disponibilité des pièces d'exposition réservées par les prêts.
+ * Toutes les requêtes s'exécutent en mode utilisateur, avec le partage appliqué.
+ * Les erreurs de verrouillage (UNABLE_TO_LOCK_ROW) remontent à l'appelant.
+ */
+public with sharing class PieceReservationService {
+
+    private static final Set<String> BLOCKING_STATUSES = new Set<String>{
+        'En préparation', 'Confirmé', 'En cours', 'En retard'
+    };
+    private static final Set<String> NON_BLOCKING_STATUSES = new Set<String>{
+        'Retourné', 'Annulé'
+    };
+    private static final Set<String> OUT_STATUSES = new Set<String>{
+        'En cours', 'En retard'
+    };
+
+    /**
+     * Contrôle toutes les lignes des prêts indiqués.
+     * @param loanIds identifiants des prêts à contrôler
+     * @return une erreur par prêt en conflit, indexée par Id de prêt
+     */
+    public static Map<Id, String> validateLoans(Set<Id> loanIds) {
+        if (loanIds == null || loanIds.isEmpty()) {
+            return new Map<Id, String>();
+        }
+
+        List<Loan_Item__c> checkedItems = [
+            SELECT Id, Loan__c, Exhibition_Piece__c, Loan__r.Name, Loan__r.Status__c,
+                   Loan__r.Departure_Date__c, Loan__r.Expected_Return_Date__c
+            FROM Loan_Item__c
+            WHERE Loan__c IN :loanIds
+                AND Loan__r.Status__c NOT IN :NON_BLOCKING_STATUSES
+            WITH USER_MODE
+            ORDER BY Loan__c, Exhibition_Piece__c
+        ];
+
+        return validate(checkedItems, true);
+    }
+
+    /**
+     * Contrôle les lignes de prêt indiquées.
+     * @param itemIds identifiants des lignes à contrôler
+     * @return une erreur par ligne en conflit ou en double, indexée par Id de ligne
+     */
+    public static Map<Id, String> validateLoanItems(Set<Id> itemIds) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            return new Map<Id, String>();
+        }
+
+        List<Loan_Item__c> checkedItems = [
+            SELECT Id, Loan__c, Exhibition_Piece__c, Loan__r.Name, Loan__r.Status__c,
+                   Loan__r.Departure_Date__c, Loan__r.Expected_Return_Date__c
+            FROM Loan_Item__c
+            WHERE Id IN :itemIds
+                AND Loan__r.Status__c NOT IN :NON_BLOCKING_STATUSES
+            WITH USER_MODE
+        ];
+
+        return validate(checkedItems, false);
+    }
+
+    /**
+     * Retourne les pièces indisponibles à cause d'autres prêts pour la période demandée.
+     * Aucun verrou ni DML.
+     * @param loanId prêt en cours de composition (son statut est pris en compte)
+     * @param startDate début de la période demandée (incluse)
+     * @param endDate fin de la période demandée (incluse)
+     * @return identifiants des pièces indisponibles
+     */
+    public static Set<Id> findUnavailablePieceIds(Id loanId, Date startDate, Date endDate) {
+        Set<Id> unavailablePieceIds = new Set<Id>();
+        if (loanId == null || startDate == null || endDate == null) {
+            return unavailablePieceIds;
+        }
+
+        List<Loan__c> loans = [
+            SELECT Id, Status__c
+            FROM Loan__c
+            WHERE Id = :loanId
+            WITH USER_MODE
+        ];
+        if (loans.isEmpty() || NON_BLOCKING_STATUSES.contains(loans[0].Status__c)) {
+            return unavailablePieceIds;
+        }
+
+        Boolean isRequestedLoanOut = OUT_STATUSES.contains(loans[0].Status__c);
+        // Un prêt sorti est aussi bloqué par les autres prêts sortis, quelles que soient les dates.
+        Set<String> statusesBlockingAnyDate = isRequestedLoanOut ? OUT_STATUSES : new Set<String>();
+        Date today = Date.today();
+
+        // Préfiltre volontairement large : la règle exacte est appliquée par isConflict.
+        for (Loan_Item__c reservation : [
+            SELECT Id, Loan__c, Exhibition_Piece__c, Loan__r.Name, Loan__r.Status__c,
+                   Loan__r.Departure_Date__c, Loan__r.Expected_Return_Date__c
+            FROM Loan_Item__c
+            WHERE Loan__c != :loanId
+                AND Loan__r.Status__c IN :BLOCKING_STATUSES
+                AND (
+                    (Loan__r.Departure_Date__c <= :endDate
+                        AND (Loan__r.Expected_Return_Date__c >= :startDate
+                            OR Loan__r.Status__c IN :OUT_STATUSES))
+                    OR Loan__r.Status__c IN :statusesBlockingAnyDate
+                )
+            WITH USER_MODE
+        ]) {
+            if (isConflict(reservation, startDate, endDate, isRequestedLoanOut, today)) {
+                unavailablePieceIds.add(reservation.Exhibition_Piece__c);
+            }
+        }
+        return unavailablePieceIds;
+    }
+
+    /**
+     * Verrouille les pièces, puis recherche les doublons et les conflits.
+     * @param checkedItems lignes contrôlées, issues de prêts non clos
+     * @param keyByLoan true pour indexer les erreurs par prêt, false par ligne
+     */
+    private static Map<Id, String> validate(List<Loan_Item__c> checkedItems, Boolean keyByLoan) {
+        Map<Id, String> errors = new Map<Id, String>();
+        if (checkedItems.isEmpty()) {
+            return errors;
+        }
+
+        Set<Id> pieceIds = new Set<Id>();
+        for (Loan_Item__c item : checkedItems) {
+            pieceIds.add(item.Exhibition_Piece__c);
+        }
+
+        // Le verrou précède la recherche des conflits pour sérialiser les réservations concurrentes.
+        // Pas d'ORDER BY : interdit avec FOR UPDATE.
+        Map<Id, Exhibition_Piece__c> lockedPieces = new Map<Id, Exhibition_Piece__c>([
+            SELECT Id, Name, Reference__c
+            FROM Exhibition_Piece__c
+            WHERE Id IN :pieceIds
+            WITH USER_MODE
+            FOR UPDATE
+        ]);
+
+        Map<Id, List<Loan_Item__c>> reservationsByPiece = findReservationsByPiece(pieceIds);
+        Date today = Date.today();
+
+        for (Loan_Item__c item : checkedItems) {
+            Id errorKey = keyByLoan ? item.Loan__c : item.Id;
+            if (errors.containsKey(errorKey)) {
+                continue;
+            }
+
+            List<Loan_Item__c> reservations = reservationsByPiece.get(item.Exhibition_Piece__c);
+            if (reservations == null) {
+                continue;
+            }
+
+            Exhibition_Piece__c piece = lockedPieces.get(item.Exhibition_Piece__c);
+            if (isDuplicate(item, reservations)) {
+                errors.put(errorKey, buildDuplicateMessage(item.Exhibition_Piece__c, piece));
+                continue;
+            }
+
+            Loan_Item__c conflict = findConflict(item, reservations, today);
+            if (conflict != null) {
+                errors.put(errorKey, buildConflictMessage(item.Exhibition_Piece__c, piece, conflict.Loan__r));
+            }
+        }
+        return errors;
+    }
+
+    /** Charge les réservations bloquantes des pièces, regroupées par pièce. */
+    private static Map<Id, List<Loan_Item__c>> findReservationsByPiece(Set<Id> pieceIds) {
+        Map<Id, List<Loan_Item__c>> reservationsByPiece = new Map<Id, List<Loan_Item__c>>();
+
+        for (Loan_Item__c reservation : [
+            SELECT Id, Loan__c, Exhibition_Piece__c, Loan__r.Name, Loan__r.Status__c,
+                   Loan__r.Departure_Date__c, Loan__r.Expected_Return_Date__c
+            FROM Loan_Item__c
+            WHERE Exhibition_Piece__c IN :pieceIds
+                AND Loan__r.Status__c IN :BLOCKING_STATUSES
+            WITH USER_MODE
+            ORDER BY Loan__r.Departure_Date__c, Loan__c
+        ]) {
+            if (!reservationsByPiece.containsKey(reservation.Exhibition_Piece__c)) {
+                reservationsByPiece.put(reservation.Exhibition_Piece__c, new List<Loan_Item__c>());
+            }
+            reservationsByPiece.get(reservation.Exhibition_Piece__c).add(reservation);
+        }
+        return reservationsByPiece;
+    }
+
+    /** Indique si la même pièce figure sur une autre ligne du même prêt. */
+    private static Boolean isDuplicate(Loan_Item__c item, List<Loan_Item__c> reservations) {
+        for (Loan_Item__c reservation : reservations) {
+            if (reservation.Loan__c == item.Loan__c && reservation.Id != item.Id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Retourne la première réservation d'un autre prêt en conflit avec la ligne, ou null. */
+    private static Loan_Item__c findConflict(
+        Loan_Item__c item,
+        List<Loan_Item__c> reservations,
+        Date today
+    ) {
+        Boolean isRequestedLoanOut = OUT_STATUSES.contains(item.Loan__r.Status__c);
+
+        for (Loan_Item__c reservation : reservations) {
+            if (reservation.Loan__c != item.Loan__c
+                && isConflict(
+                    reservation,
+                    item.Loan__r.Departure_Date__c,
+                    item.Loan__r.Expected_Return_Date__c,
+                    isRequestedLoanOut,
+                    today
+                )) {
+                return reservation;
+            }
+        }
+        return null;
+    }
+
+    /** Applique la règle de conflit (bornes incluses) à une réservation existante. */
+    private static Boolean isConflict(
+        Loan_Item__c reservation,
+        Date requestedStart,
+        Date requestedEnd,
+        Boolean isRequestedLoanOut,
+        Date today
+    ) {
+        Boolean isExistingLoanOut = OUT_STATUSES.contains(reservation.Loan__r.Status__c);
+        if (isRequestedLoanOut && isExistingLoanOut) {
+            return true;
+        }
+
+        // Une pièce encore sortie reste occupée au moins jusqu'à aujourd'hui.
+        Date effectiveEnd = reservation.Loan__r.Expected_Return_Date__c;
+        if (isExistingLoanOut && effectiveEnd < today) {
+            effectiveEnd = today;
+        }
+
+        return reservation.Loan__r.Departure_Date__c <= requestedEnd
+            && effectiveEnd >= requestedStart;
+    }
+
+    /** Construit le message de conflit à partir de la pièce et du prêt en conflit. */
+    private static String buildConflictMessage(
+        Id pieceId,
+        Exhibition_Piece__c piece,
+        Loan__c conflictingLoan
+    ) {
+        return 'Pièce déjà réservée : ' + describePiece(pieceId, piece)
+            + ', prêt ' + conflictingLoan.Name
+            + ', du ' + conflictingLoan.Departure_Date__c.format()
+            + ' au ' + conflictingLoan.Expected_Return_Date__c.format() + '.';
+    }
+
+    /** Construit le message de doublon (libellé à valider). */
+    private static String buildDuplicateMessage(Id pieceId, Exhibition_Piece__c piece) {
+        return 'Pièce en double sur ce prêt : ' + describePiece(pieceId, piece) + '.';
+    }
+
+    /** Référence et désignation ; à défaut, l'Id si la pièce n'est pas visible par l'utilisateur. */
+    private static String describePiece(Id pieceId, Exhibition_Piece__c piece) {
+        return piece == null ? String.valueOf(pieceId) : piece.Reference__c + ' – ' + piece.Name;
+    }
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/classes/PieceReservationService.cls-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Notes de livraison
+
+**État de la vérification :** le code n'a été ni compilé ni exécuté. `PieceReservationServiceTest` relève de TASK-017 et n'est pas inclus ici. Le critère « exécution des tests » reste donc ouvert.
+
+**Points à valider :**
+- **Visibilité des prêts (important) :** en mode utilisateur avec partage, un conflit avec un prêt que l'utilisateur ne voit pas **ne sera pas détecté**, ce qui permet une double réservation. Il faut confirmer que tous les utilisateurs qui réservent ont la lecture sur tous les `Loan__c` et `Exhibition_Piece__c`. Sinon, la règle de sécurité de la spécification est à revoir.
+- **Libellé du doublon :** il est à valider par Marcus.
+
+**Choix d'implémentation :**
+- Les méthodes retournent les erreurs sans lever d'exception. L'appelant doit les appliquer, par exemple avec `addError()`.
+- Les validations exécutent 3 requêtes et `findUnavailablePieceIds` en exécute 2, quel que soit le volume.
+- `findUnavailablePieceIds` préfiltre les dates en SOQL pour limiter le nombre de lignes chargées. Elle retourne un ensemble vide si un paramètre est `null` ou si le prêt est au statut Retourné ou Annulé.
+
+**Cas à ajouter dans TASK-017 :**
+- deux prêts sortis avec des dates disjointes ;
+- un prêt en retard face à une période commençant aujourd'hui, puis demain ;
+- un lot de 200 lignes.

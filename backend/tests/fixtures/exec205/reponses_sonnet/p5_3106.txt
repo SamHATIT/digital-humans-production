@@ -1,0 +1,63 @@
+# Configuration de sécurité : notifications et groupe public (Phase 5)
+
+Les deux fichiers ci-dessous créent le type de notification et le groupe public. Les membres du groupe, l'adresse d'erreur Flow et les fuseaux horaires restent à configurer manuellement. **La tâche n'est donc pas terminée après le seul déploiement.**
+
+## Métadonnées à déployer
+
+```xml
+// FILE: force-app/main/default/notificationtypes/Loan_Return_Reminder.notiftype-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Loan_Return_Reminder</customNotifTypeName>
+    <description>Rappel de retour des prêts de matériel d'exposition</description>
+    <desktop>true</desktop>
+    <masterLabel>Rappel de retour de prêt</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>
+```
+
+```xml
+// FILE: force-app/main/default/groups/Loan_Administrators.group-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Group xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesIncludeBosses>false</doesIncludeBosses>
+    <name>Loan Administrators</name>
+</Group>
+```
+
+`doesIncludeBosses` est à `false` selon le principe du moindre privilège : les supérieurs hiérarchiques des membres ne sont pas inclus.
+
+## Étapes manuelles après le déploiement
+
+### 1. Alimenter le groupe `Loan_Administrators`
+1. Ouvrir **Setup > Public Groups > Loan Administrators > Edit**.
+2. Ajouter nominativement les utilisateurs administrateurs des prêts (prérequis de la tâche). En principe, ce sont ceux qui ont le permission set `Loan_Administrator`, à confirmer avec Maison Corvel.
+3. Enregistrer.
+
+### 2. Vérifier la diffusion de la notification
+1. Ouvrir **Setup > Notification Builder > Custom Notifications** et vérifier que `Loan_Return_Reminder` a les canaux **Desktop** et **Mobile** cochés.
+2. Ouvrir **Setup > Notification Delivery Settings > `Loan_Return_Reminder`** et vérifier que la diffusion est activée pour les applications Salesforce utilisées, sur ordinateur et sur mobile.
+
+### 3. Configurer la réception des erreurs Flow
+L'adresse doit d'abord être **confirmée avec Maison Corvel**. Aucune adresse n'est prédéfinie dans cette livraison.
+1. Ouvrir **Setup > Apex Exception Email** et ajouter l'adresse confirmée.
+2. Ouvrir **Setup > Process Automation Settings**.
+3. Dans **Send Process or Flow Error Email to**, choisir **Apex Exception Email Recipients**, puis enregistrer.
+
+Ces destinataires recevront aussi les e-mails d'exception Apex.
+
+### 4. Régler le fuseau horaire sur `Europe/Paris`
+1. **Organisation :** ouvrir **Setup > Company Information > Edit** et choisir le fuseau `(GMT+01:00/+02:00) Europe/Paris` dans **Default Time Zone**.
+2. **Utilisateurs existants :** ouvrir **Setup > Users**, puis régler **Time Zone** sur `Europe/Paris` pour chaque utilisateur. Le changement au niveau de l'organisation ne met pas à jour les utilisateurs déjà créés.
+
+## Contrôle de validation
+
+| Contrôle | Résultat attendu |
+|---|---|
+| Type `Loan_Return_Reminder` | Desktop et Mobile activés |
+| Groupe `Loan_Administrators` | Tous les administrateurs des prêts sont membres |
+| Erreurs Flow | Adresse confirmée enregistrée et option **Apex Exception Email Recipients** sélectionnée |
+| Fuseau horaire | `Europe/Paris` pour l'organisation et chaque utilisateur |
+
+Conformément aux exclusions, aucune configuration Chatter ou Slack n'est ajoutée (le canal Slack de la notification est désactivé).

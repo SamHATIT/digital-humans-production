@@ -1,0 +1,108 @@
+Le flow est fourni au statut `Draft`, prêt à être activé. Il dépend du flow `Piece_Recalculate_Availability`, qui n'est pas redéfini ici.
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Before_Delete_Availability.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Add_Piece_Id</name>
+        <label>Add_Piece_Id</label>
+        <locationX>264</locationX>
+        <locationY>432</locationY>
+        <assignmentItems>
+            <assignToReference>pieceIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Loop_Items.Exhibition_Piece__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Loop_Items</targetReference></connector>
+    </assignments>
+    <description>Avant la suppression d'un prêt En cours ou En retard, recalcule la disponibilité de ses pièces en excluant ce prêt. Sans chemin d'erreur : un échec annule la suppression.</description>
+    <environments>Default</environments>
+    <interviewLabel>Prêt : libérer les pièces à la suppression {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Prêt : libérer les pièces à la suppression</label>
+    <loops>
+        <name>Loop_Items</name>
+        <label>Loop_Items</label>
+        <locationX>176</locationX>
+        <locationY>324</locationY>
+        <collectionReference>Get_Loan_Items</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>Add_Piece_Id</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>Recalculate</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Loan_Items</name>
+        <label>Get_Loan_Items</label>
+        <locationX>176</locationX>
+        <locationY>216</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Loop_Items</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Loan__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Loan_Item__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Loan_Items</targetReference></connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>En cours</stringValue></value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>En retard</stringValue></value>
+        </filters>
+        <object>Loan__c</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculate</label>
+        <locationX>176</locationX>
+        <locationY>624</locationY>
+        <flowName>Piece_Recalculate_Availability</flowName>
+        <inputAssignments>
+            <name>pieceIds</name>
+            <value><elementReference>pieceIds</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>excludedLoanId</name>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>pieceIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+**Notes de mise en service**
+
+- **Contexte d'exécution :** un flow déclenché par enregistrement s'exécute en contexte système. Aucun paramètre `runInMode` n'est donc ajouté.
+- **Gestion des erreurs :** il n'y a aucun `faultConnector`. Une erreur dans le flow ou le subflow annule la suppression.
+- **Ordre d'activation :** déployez et activez d'abord `Piece_Recalculate_Availability`, avec les variables d'entrée `pieceIds` (collection de texte) et `excludedLoanId` (texte). Activez ensuite ce flow.
+- **Prêt sans ligne :** le subflow est appelé avec une collection vide. Vérifiez qu'il ne modifie alors aucune pièce.
+
+**Vérification (UC-002-02), à faire après activation avec un administrateur**
+
+1. Créez un prêt `En cours` avec plusieurs pièces, puis supprimez-le. Les pièces absentes de tout autre prêt actif doivent avoir `Availability__c` = `Disponible`.
+2. Refaites l'essai avec une pièce également présente sur un autre prêt actif. Elle doit rester `Prêtée`. Ce résultat dépend de la logique du subflow.
+3. Refaites l'essai avec un prêt `En retard`.

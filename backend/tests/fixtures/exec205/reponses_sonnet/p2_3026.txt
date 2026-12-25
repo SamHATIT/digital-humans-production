@@ -1,0 +1,360 @@
+# TASK-060 : non-régression de `LoanItemTrigger`
+
+**Le code n'a pas été exécuté.** Je n'ai donc ni résultat de test ni taux de couverture à fournir, et le critère « DONE WHEN » n'est pas encore validé.
+
+Je n'ai pas non plus le source de `LoanItemTriggerHandlerTest` (TASK-019), et je ne peux pas savoir quels cas y manquent. Pour ne pas écraser cette classe, je place les 7 scénarios dans une classe séparée, `LoanItemTriggerRegressionTest`. Après comparaison, vous pourrez déplacer les méthodes absentes dans la classe d'origine et supprimer les doublons.
+
+```apex
+// FILE: force-app/main/default/classes/LoanItemTriggerRegressionTest.cls
+/**
+ * TASK-060 : non-régression de LoanItemTrigger avec les Flows et Validation Rules actifs.
+ * UC-006-01, UC-010-01, UC-014-02.
+ * Les actions testées sont exécutées en user mode par un utilisateur Loan_Officer.
+ */
+@isTest
+private class LoanItemTriggerRegressionTest {
+
+    private static final String RESERVED_MESSAGE = 'Pièce déjà réservée';
+    private static final Integer BULK_SIZE = 200;
+    private static final Decimal PIECE_VALUE = 1000;
+
+    @testSetup
+    static void setupData() {
+        User officer;
+        // Le runAs isole le DML sur les objets de configuration (évite MIXED_DML_OPERATION).
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            Profile minimumAccess = [
+                SELECT Id FROM Profile
+                WHERE Name = 'Minimum Access - Salesforce'
+                WITH SYSTEM_MODE
+                LIMIT 1
+            ];
+            PermissionSet loanOfficer = [
+                SELECT Id FROM PermissionSet
+                WHERE Name = 'Loan_Officer'
+                WITH SYSTEM_MODE
+                LIMIT 1
+            ];
+            officer = new User(
+                ProfileId = minimumAccess.Id,
+                Username = officerUsername(),
+                Email = 'loan.officer@example.com',
+                LastName = 'T060 Officer',
+                Alias = 't060',
+                TimeZoneSidKey = 'Europe/Paris',
+                LocaleSidKey = 'fr_FR',
+                LanguageLocaleKey = 'fr',
+                EmailEncodingKey = 'UTF-8'
+            );
+            // SYSTEM_MODE : préparation des données, hors du périmètre testé.
+            Database.insert(officer, AccessLevel.SYSTEM_MODE);
+            Database.insert(
+                new PermissionSetAssignment(AssigneeId = officer.Id, PermissionSetId = loanOfficer.Id),
+                AccessLevel.SYSTEM_MODE
+            );
+        }
+
+        // SYSTEM_MODE : le lanceur des tests n'a pas forcément la FLS sur les champs personnalisés.
+        // Le Loan_Officer est propriétaire pour ne pas dépendre des règles de partage.
+        Account museum = new Account(Name = 'T060 Musée', Type = 'Musée', OwnerId = officer.Id);
+        Database.insert(museum, AccessLevel.SYSTEM_MODE);
+        Database.insert(
+            new Contact(LastName = 'T060 Contact', AccountId = museum.Id, OwnerId = officer.Id),
+            AccessLevel.SYSTEM_MODE
+        );
+
+        List<Exhibition_Piece__c> pieces = new List<Exhibition_Piece__c>();
+        for (Integer i = 0; i < BULK_SIZE; i++) {
+            pieces.add(new Exhibition_Piece__c(
+                Reference__c = 'T060-' + String.valueOf(i).leftPad(3, '0'),
+                Category__c = 'Vitrine',
+                Insured_Value__c = PIECE_VALUE,
+                Condition__c = 'Bon état',
+                Availability__c = 'Disponible',
+                OwnerId = officer.Id
+            ));
+        }
+        Database.insert(pieces, AccessLevel.SYSTEM_MODE);
+    }
+
+    @isTest
+    static void addFreePieceCreatesLineWithInsuredValue() {
+        System.runAs(officer()) {
+            Loan__c loan = createLoan(10, 20);
+            Loan_Item__c line = newLine(loan.Id, pieces()[0].Id);
+
+            Test.startTest();
+            insert line;
+            Test.stopTest();
+
+            Loan_Item__c saved = [
+                SELECT Insured_Value__c FROM Loan_Item__c
+                WHERE Id = :line.Id
+                WITH USER_MODE
+            ];
+            Assert.areEqual(PIECE_VALUE, saved.Insured_Value__c, 'La valeur assurée doit être reprise de la pièce');
+        }
+    }
+
+    @isTest
+    static void overlappingReservationIsRejected() {
+        System.runAs(officer()) {
+            Id pieceId = pieces()[0].Id;
+            reserve(new List<Id>{ pieceId }, 10, 20);
+            Loan__c overlapping = createLoan(15, 25);
+
+            Test.startTest();
+            DmlException failure = insertExpectingFailure(
+                new List<Loan_Item__c>{ newLine(overlapping.Id, pieceId) }
+            );
+            Test.stopTest();
+
+            Assert.isTrue(failure.getMessage().contains(RESERVED_MESSAGE), failure.getMessage());
+            Assert.areEqual(0, countLines(overlapping.Id));
+        }
+    }
+
+    @isTest
+    static void duplicateInSingleInsertIsRejected() {
+        System.runAs(officer()) {
+            Loan__c loan = createLoan(10, 20);
+            Id pieceId = pieces()[0].Id;
+
+            Test.startTest();
+            DmlException failure = insertExpectingFailure(new List<Loan_Item__c>{
+                newLine(loan.Id, pieceId),
+                newLine(loan.Id, pieceId)
+            });
+            Test.stopTest();
+
+            assertBusinessRejection(failure);
+            Assert.areEqual(0, countLines(loan.Id), 'Aucune ligne ne doit subsister');
+        }
+    }
+
+    @isTest
+    static void duplicateInSecondInsertIsRejected() {
+        System.runAs(officer()) {
+            Loan__c loan = createLoan(10, 20);
+            Id pieceId = pieces()[0].Id;
+            insert newLine(loan.Id, pieceId);
+
+            Test.startTest();
+            DmlException failure = insertExpectingFailure(
+                new List<Loan_Item__c>{ newLine(loan.Id, pieceId) }
+            );
+            Test.stopTest();
+
+            assertBusinessRejection(failure);
+            Assert.areEqual(1, countLines(loan.Id), 'Seule la première ligne doit subsister');
+        }
+    }
+
+    @isTest
+    static void cancelledLoanRejectsNewLine() {
+        System.runAs(officer()) {
+            Loan__c cancelled = createLoan(10, 20);
+            cancelled.Status__c = 'Annulé';
+            update cancelled;
+            Id pieceId = pieces()[0].Id;
+
+            Test.startTest();
+            DmlException failure = insertExpectingFailure(
+                new List<Loan_Item__c>{ newLine(cancelled.Id, pieceId) }
+            );
+            // Témoin : la même pièce reste acceptée sur un prêt ouvert.
+            Loan__c open = createLoan(10, 20);
+            insert newLine(open.Id, pieceId);
+            Test.stopTest();
+
+            Assert.areEqual(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, failure.getDmlType(0), failure.getMessage());
+            Assert.areEqual(0, countLines(cancelled.Id));
+            Assert.areEqual(1, countLines(open.Id));
+        }
+    }
+
+    @isTest
+    static void undeleteIsRolledBackWhenPieceReservedElsewhere() {
+        System.runAs(officer()) {
+            Id pieceId = pieces()[0].Id;
+            Loan__c original = createLoan(10, 20);
+            Loan_Item__c line = newLine(original.Id, pieceId);
+            insert line;
+            delete line;
+            reserve(new List<Id>{ pieceId }, 15, 25);
+
+            Test.startTest();
+            DmlException failure;
+            try {
+                undelete line;
+            } catch (DmlException e) {
+                failure = e;
+            }
+            Test.stopTest();
+
+            Assert.isNotNull(failure, 'La restauration devait être refusée');
+            Assert.isTrue(failure.getMessage().contains(RESERVED_MESSAGE), failure.getMessage());
+            Loan_Item__c deletedLine = [
+                SELECT IsDeleted FROM Loan_Item__c
+                WHERE Id = :line.Id
+                WITH USER_MODE
+                ALL ROWS
+            ];
+            Assert.isTrue(deletedLine.IsDeleted, 'La ligne doit rester dans la corbeille');
+        }
+    }
+
+    @isTest
+    static void bulkInsertOfTwoHundredLinesSucceeds() {
+        System.runAs(officer()) {
+            Loan__c loan = createLoan(10, 20);
+            List<Loan_Item__c> lines = new List<Loan_Item__c>();
+            for (Exhibition_Piece__c piece : pieces()) {
+                lines.add(newLine(loan.Id, piece.Id));
+            }
+
+            Test.startTest();
+            insert lines;
+            Test.stopTest();
+
+            Assert.areEqual(BULK_SIZE, countLines(loan.Id));
+        }
+    }
+
+    @isTest
+    static void partialInsertRejectsOnlyConflictingLines() {
+        System.runAs(officer()) {
+            List<Exhibition_Piece__c> allPieces = pieces();
+            List<Id> reservedIds = new List<Id>();
+            // Une pièce sur deux est réservée, pour entrelacer succès et refus.
+            for (Integer i = 0; i < BULK_SIZE; i += 2) {
+                reservedIds.add(allPieces[i].Id);
+            }
+            reserve(reservedIds, 10, 20);
+
+            Loan__c loan = createLoan(15, 25);
+            List<Loan_Item__c> lines = new List<Loan_Item__c>();
+            for (Exhibition_Piece__c piece : allPieces) {
+                lines.add(newLine(loan.Id, piece.Id));
+            }
+
+            Test.startTest();
+            List<Database.SaveResult> results = Database.insert(lines, false);
+            Test.stopTest();
+
+            for (Integer i = 0; i < results.size(); i++) {
+                Boolean conflicting = Math.mod(i, 2) == 0;
+                Assert.areEqual(!conflicting, results[i].isSuccess(), 'Résultat inattendu à la ligne ' + i);
+                if (conflicting) {
+                    String message = results[i].getErrors()[0].getMessage();
+                    Assert.isTrue(message.contains(RESERVED_MESSAGE), message);
+                }
+            }
+            Assert.areEqual(BULK_SIZE - reservedIds.size(), countLines(loan.Id));
+        }
+    }
+
+    private static String officerUsername() {
+        return 'loan.officer.t060@' + UserInfo.getOrganizationId() + '.test';
+    }
+
+    private static User officer() {
+        return [SELECT Id FROM User WHERE Username = :officerUsername() WITH USER_MODE];
+    }
+
+    private static List<Exhibition_Piece__c> pieces() {
+        return [
+            SELECT Id FROM Exhibition_Piece__c
+            WHERE Reference__c LIKE 'T060-%'
+            WITH USER_MODE
+            ORDER BY Reference__c
+        ];
+    }
+
+    private static Loan__c createLoan(Integer startOffset, Integer endOffset) {
+        Contact contact = [
+            SELECT Id, AccountId FROM Contact
+            WHERE LastName = 'T060 Contact'
+            WITH USER_MODE
+            LIMIT 1
+        ];
+        Loan__c loan = new Loan__c(
+            Account__c = contact.AccountId,
+            Contact__c = contact.Id,
+            Status__c = 'En préparation',
+            Departure_Date__c = Date.today().addDays(startOffset),
+            Expected_Return_Date__c = Date.today().addDays(endOffset)
+        );
+        insert loan;
+        return loan;
+    }
+
+    /** Crée un prêt, y ajoute les pièces puis le confirme. */
+    private static void reserve(List<Id> pieceIds, Integer startOffset, Integer endOffset) {
+        Loan__c loan = createLoan(startOffset, endOffset);
+        List<Loan_Item__c> lines = new List<Loan_Item__c>();
+        for (Id pieceId : pieceIds) {
+            lines.add(newLine(loan.Id, pieceId));
+        }
+        insert lines;
+        loan.Status__c = 'Confirmé';
+        update loan;
+    }
+
+    private static Loan_Item__c newLine(Id loanId, Id pieceId) {
+        return new Loan_Item__c(Loan__c = loanId, Exhibition_Piece__c = pieceId);
+    }
+
+    private static Integer countLines(Id loanId) {
+        return [SELECT COUNT() FROM Loan_Item__c WHERE Loan__c = :loanId WITH USER_MODE];
+    }
+
+    private static DmlException insertExpectingFailure(List<Loan_Item__c> lines) {
+        try {
+            insert lines;
+        } catch (DmlException e) {
+            return e;
+        }
+        Assert.fail('L\'insertion devait être refusée');
+        return null;
+    }
+
+    private static void assertBusinessRejection(DmlException failure) {
+        Set<StatusCode> accepted = new Set<StatusCode>{
+            StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION,
+            StatusCode.DUPLICATE_VALUE
+        };
+        Assert.isTrue(accepted.contains(failure.getDmlType(0)), failure.getMessage());
+    }
+}
+```
+
+```xml
+// FILE: force-app/main/default/classes/LoanItemTriggerRegressionTest.cls-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Exécution
+
+Lancez ces commandes dans l'org cible, avec les Flows et Validation Rules actifs :
+
+```bash
+sf project retrieve start --metadata ApexClass:LoanItemTriggerHandlerTest
+sf project deploy start --source-dir force-app/main/default/classes/LoanItemTriggerRegressionTest.cls
+sf apex run test --class-names LoanItemTriggerHandlerTest --class-names LoanItemTriggerRegressionTest --code-coverage --result-format human --wait 10
+```
+
+Relevez la couverture de `LoanItemTrigger` et de `LoanItemTriggerHandler` (au moins 85 %). Si vous fusionnez les deux classes, relancez la commande « VERIFIED BY » d'origine.
+
+## Hypothèses à vérifier
+
+- `Loan_Officer` est un Permission Set. Il donne les droits de création, modification, suppression et restauration nécessaires sur les prêts et les lignes.
+- Le profil `Minimum Access - Salesforce` existe, et `Musée` est une valeur active de `Account.Type`.
+- La restauration d'une ligne sur un prêt `En préparation` est soumise au contrôle de réservation, comme le prévoit le scénario.
+- Le message d'erreur de `Loan_Item_Closed_Loan` ne m'est pas connu. Le test vérifie seulement qu'il s'agit d'un refus de validation et que la même pièce passe sur un prêt ouvert. Ajoutez une assertion sur le texte exact pour identifier la règle avec certitude.
+
+En cas d'échec, vérifiez d'abord ces hypothèses, puis les Flows et Validation Rules cités dans l'erreur. N'assouplissez pas une assertion métier sans avoir identifié la cause.

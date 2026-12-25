@@ -1,0 +1,162 @@
+# Onglets et application Lightning « Prêts de matériel »
+
+Cette livraison contient les deux onglets personnalisés, la barre d'utilitaires, l'application `Loan_Management` et les accès des trois permission sets. Aucune permission d'objet ni de champ n'est modifiée.
+
+```xml
+// FILE: force-app/main/default/tabs/Loan__c.tab-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <motif>Custom14: Hands</motif>
+</CustomTab>
+```
+
+```xml
+// FILE: force-app/main/default/tabs/Exhibition_Piece__c.tab-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <motif>Custom13: Box</motif>
+</CustomTab>
+```
+
+```xml
+// FILE: force-app/main/default/flexipages/Loan_Management_UtilityBar.flexipage-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>entityNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Loan__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Exhibition_Piece__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Account</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Contact</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <type>decorator</type>
+                    <value>Recent Items</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>icon</name>
+                    <type>decorator</type>
+                    <value>clock</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>width</name>
+                    <type>decorator</type>
+                    <value>340</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>height</name>
+                    <type>decorator</type>
+                    <value>480</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:recentItems</componentName>
+                <identifier>flexipage_recentItems</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>utilityItems</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <name>backgroundComponents</name>
+        <type>Background</type>
+    </flexiPageRegions>
+    <masterLabel>Barre d'utilitaires Prêts de matériel</masterLabel>
+    <template>
+        <name>one:utilityBarTemplateDesktop</name>
+    </template>
+    <type>UtilityBar</type>
+</FlexiPage>
+```
+
+```xml
+// FILE: force-app/main/default/applications/Loan_Management.app-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Gestion des prêts de matériel d'exposition</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <label>Prêts de matériel</label>
+    <navType>Standard</navType>
+    <tabs>Loan__c</tabs>
+    <tabs>Exhibition_Piece__c</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>Loan_Management_UtilityBar</utilityBar>
+</CustomApplication>
+```
+
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_permission_set",
+      "api_name": "Loan_Officer",
+      "application_visibilities": ["Loan_Management"],
+      "tab_settings": [
+        {"tab": "Loan__c", "visibility": "Visible"},
+        {"tab": "Exhibition_Piece__c", "visibility": "Visible"},
+        {"tab": "standard-Account", "visibility": "Visible"},
+        {"tab": "standard-Contact", "visibility": "Visible"},
+        {"tab": "standard-report", "visibility": "Visible"},
+        {"tab": "standard-Dashboard", "visibility": "Visible"}
+      ]
+    },
+    {
+      "order": 2,
+      "type": "create_permission_set",
+      "api_name": "Loan_Viewer",
+      "application_visibilities": ["Loan_Management"],
+      "tab_settings": [
+        {"tab": "Loan__c", "visibility": "Visible"},
+        {"tab": "Exhibition_Piece__c", "visibility": "Visible"},
+        {"tab": "standard-Account", "visibility": "Visible"},
+        {"tab": "standard-Contact", "visibility": "Visible"},
+        {"tab": "standard-report", "visibility": "Visible"},
+        {"tab": "standard-Dashboard", "visibility": "Visible"}
+      ]
+    },
+    {
+      "order": 3,
+      "type": "create_permission_set",
+      "api_name": "Loan_Administrator",
+      "application_visibilities": ["Loan_Management"],
+      "tab_settings": [
+        {"tab": "Loan__c", "visibility": "Visible"},
+        {"tab": "Exhibition_Piece__c", "visibility": "Visible"},
+        {"tab": "standard-Account", "visibility": "Visible"},
+        {"tab": "standard-Contact", "visibility": "Visible"},
+        {"tab": "standard-report", "visibility": "Visible"},
+        {"tab": "standard-Dashboard", "visibility": "Visible"}
+      ]
+    }
+  ]
+}
+```
+
+## Points à vérifier
+
+- **Composant Recent Items :** le nom `flexipage:recentItems` et sa propriété `entityNames` n'ont pas été validés dans une org. Contrôlez-les avec un déploiement en validation seule (`--dry-run`).
+- **Barre d'utilitaires :** la FlexiPage `Loan_Management_UtilityBar` est ajoutée car l'application en a besoin pour afficher Recent Items. La barre utilise un modèle desktop, vérifiez donc son affichage sur le format `Large`.
+- **Onglets standard :** dans les métadonnées, `Account`, `Contact`, `Report` et `Dashboard` s'écrivent `standard-Account`, `standard-Contact`, `standard-report` et `standard-Dashboard`.
+- **Droits de consultation :** la visibilité d'un onglet ne donne aucun droit sur les données ni sur l'exécution des rapports. Lors du test avec `Loan_Officer` et `Loan_Viewer`, vérifiez que leur profil ou leurs permission sets accordent la lecture sur `Account` et `Contact`, ainsi que `RunReports`.

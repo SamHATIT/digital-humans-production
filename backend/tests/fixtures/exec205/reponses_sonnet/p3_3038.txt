@@ -1,0 +1,402 @@
+# TASK-037 : bundle `availablePiecesSelector`
+
+⚠️ **À vérifier avant le déploiement.** La spécification demande `AvailablePiecesController.getAvailablePieces`, mais le contexte d'architecture ne liste que `addPieces()`. J'ai suivi la spécification sans redéfinir la classe. Si la méthode est absente, le déploiement échouera.
+
+Le composant suppose ce contrat :
+
+- `@AuraEnabled(cacheable=true)`
+- Paramètres : `loanId`, `departureDate`, `expectedReturnDate`
+- Retour : une liste d'`Exhibition_Piece__c` avec `Id`, `Name`, `Reference__c`, `Category__c`, `Condition__c` et `Insured_Value__c`
+
+```html
+<!-- FILE: force-app/main/default/lwc/availablePiecesSelector/availablePiecesSelector.html -->
+<template>
+    <template lwc:if={canCreate}>
+        <lightning-card title="Pièces disponibles" icon-name="standard:product">
+            <lightning-button
+                slot="actions"
+                label="Actualiser"
+                icon-name="utility:refresh"
+                onclick={handleRefresh}
+                disabled={isRefreshDisabled}
+            ></lightning-button>
+
+            <div class="slds-var-p-horizontal_medium slds-is-relative selector-body">
+                <template lwc:if={showSpinner}>
+                    <lightning-spinner alternative-text="Traitement en cours" size="medium"></lightning-spinner>
+                </template>
+
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3 slds-var-m-bottom_small">
+                        <lightning-input
+                            type="search"
+                            label="Rechercher une pièce"
+                            placeholder="Référence ou désignation"
+                            value={searchTerm}
+                            onchange={handleSearchChange}
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-var-m-bottom_small">
+                        <lightning-combobox
+                            label="Catégorie"
+                            placeholder="Toutes les catégories"
+                            options={categoryOptions}
+                            value={categoryFilter}
+                            onchange={handleCategoryChange}
+                        ></lightning-combobox>
+                    </div>
+                </div>
+
+                <div role="alert">
+                    <template lwc:if={displayedError}>
+                        <p class="slds-text-color_error slds-var-m-bottom_small selector-error">{displayedError}</p>
+                    </template>
+                </div>
+
+                <template lwc:if={hasVisiblePieces}>
+                    <div class="selector-table">
+                        <lightning-datatable
+                            aria-label="Pièces disponibles"
+                            key-field="Id"
+                            data={filteredPieces}
+                            columns={columns}
+                            selected-rows={selectedPieceIds}
+                            onrowselection={handleRowSelection}
+                        ></lightning-datatable>
+                    </div>
+                </template>
+
+                <template lwc:if={isEmpty}>
+                    <p class="slds-text-align_center slds-var-p-around_medium">
+                        Aucune pièce disponible sur cette période.
+                    </p>
+                </template>
+
+                <template lwc:if={hasNoMatch}>
+                    <p class="slds-text-align_center slds-var-p-around_medium">
+                        Aucune pièce ne correspond à votre recherche.
+                    </p>
+                </template>
+            </div>
+
+            <div slot="footer" class="slds-grid slds-wrap slds-grid_align-spread slds-grid_vertical-align-center">
+                <span aria-live="polite">{selectionLabel}</span>
+                <lightning-button
+                    variant="brand"
+                    label="Ajouter au prêt"
+                    onclick={handleAdd}
+                    disabled={isAddDisabled}
+                ></lightning-button>
+            </div>
+        </lightning-card>
+    </template>
+</template>
+```
+
+```javascript
+// FILE: force-app/main/default/lwc/availablePiecesSelector/availablePiecesSelector.js
+import { LightningElement, api, wire } from 'lwc';
+import { getRecord, getFieldValue, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { RefreshEvent } from 'lightning/refresh';
+import { refreshApex } from '@salesforce/apex';
+import getAvailablePieces from '@salesforce/apex/AvailablePiecesController.getAvailablePieces';
+import addPieces from '@salesforce/apex/AvailablePiecesController.addPieces';
+import LOAN_ITEM_OBJECT from '@salesforce/schema/Loan_Item__c';
+import DEPARTURE_DATE_FIELD from '@salesforce/schema/Loan__c.Departure_Date__c';
+import EXPECTED_RETURN_DATE_FIELD from '@salesforce/schema/Loan__c.Expected_Return_Date__c';
+import STATUS_FIELD from '@salesforce/schema/Loan__c.Status__c';
+
+const COLUMNS = [
+    { label: 'Référence', fieldName: 'Reference__c', type: 'text' },
+    { label: 'Désignation', fieldName: 'Name', type: 'text' },
+    { label: 'Catégorie', fieldName: 'Category__c', type: 'text' },
+    { label: 'État', fieldName: 'Condition__c', type: 'text' },
+    { label: 'Valeur assurée', fieldName: 'Insured_Value__c', type: 'currency' }
+];
+
+const LOCK_MESSAGE =
+    'Ces pièces sont en cours de réservation par un autre utilisateur. Veuillez réessayer.';
+const LOAD_PIECES_MESSAGE = 'Impossible de charger les pièces disponibles. Veuillez actualiser.';
+const LOAD_LOAN_MESSAGE = 'Impossible de charger les informations du prêt.';
+
+export default class AvailablePiecesSelector extends LightningElement {
+    @api recordId;
+
+    selectedPieceIds = [];
+    searchTerm = '';
+    categoryFilter = '';
+    isSaving = false;
+    isRefreshing = false;
+    errorMessage = '';
+
+    columns = COLUMNS;
+    wiredPieces = {};
+
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [DEPARTURE_DATE_FIELD, EXPECTED_RETURN_DATE_FIELD, STATUS_FIELD]
+    })
+    loan;
+
+    @wire(getObjectInfo, { objectApiName: LOAN_ITEM_OBJECT })
+    loanItemInfo;
+
+    @wire(getAvailablePieces, {
+        loanId: '$wireLoanId',
+        departureDate: '$departureDate',
+        expectedReturnDate: '$expectedReturnDate'
+    })
+    handlePieces(result) {
+        // Le résultat complet est conservé pour refreshApex.
+        this.wiredPieces = result;
+        if (result.data) {
+            const availableIds = new Set(result.data.map((piece) => piece.Id));
+            this.selectedPieceIds = this.selectedPieceIds.filter((id) => availableIds.has(id));
+            if (!result.data.some((piece) => piece.Category__c === this.categoryFilter)) {
+                this.categoryFilter = '';
+            }
+        }
+    }
+
+    get canCreate() {
+        return this.loanItemInfo?.data?.createable === true;
+    }
+
+    get wireLoanId() {
+        return this.canCreate ? this.recordId : undefined;
+    }
+
+    get departureDate() {
+        return this.getLoanDate(DEPARTURE_DATE_FIELD);
+    }
+
+    get expectedReturnDate() {
+        return this.getLoanDate(EXPECTED_RETURN_DATE_FIELD);
+    }
+
+    get pieces() {
+        return this.wiredPieces.data ?? [];
+    }
+
+    get categoryOptions() {
+        const categories = [...new Set(this.pieces.map((piece) => piece.Category__c).filter(Boolean))];
+        return [
+            { label: 'Toutes les catégories', value: '' },
+            ...categories.sort().map((category) => ({ label: category, value: category }))
+        ];
+    }
+
+    get filteredPieces() {
+        const term = this.searchTerm.trim().toLowerCase();
+        return this.pieces.filter((piece) => {
+            const matchesCategory = !this.categoryFilter || piece.Category__c === this.categoryFilter;
+            const matchesTerm =
+                !term ||
+                [piece.Reference__c, piece.Name].some((value) =>
+                    (value ?? '').toLowerCase().includes(term)
+                );
+            return matchesCategory && matchesTerm;
+        });
+    }
+
+    get hasVisiblePieces() {
+        return this.filteredPieces.length > 0;
+    }
+
+    get isEmpty() {
+        return Boolean(this.wiredPieces.data) && this.pieces.length === 0;
+    }
+
+    get hasNoMatch() {
+        return this.pieces.length > 0 && this.filteredPieces.length === 0;
+    }
+
+    get selectionLabel() {
+        return `${this.selectedPieceIds.length} pièce(s) sélectionnée(s)`;
+    }
+
+    get isAddDisabled() {
+        return this.selectedPieceIds.length === 0 || this.isSaving;
+    }
+
+    get isRefreshDisabled() {
+        return this.isSaving || this.isRefreshing;
+    }
+
+    get isLoading() {
+        return !this.loan?.error && !this.wiredPieces.data && !this.wiredPieces.error;
+    }
+
+    get showSpinner() {
+        return this.isLoading || this.isSaving || this.isRefreshing;
+    }
+
+    get displayedError() {
+        if (this.errorMessage) {
+            return this.errorMessage;
+        }
+        if (this.loan?.error) {
+            return LOAD_LOAN_MESSAGE;
+        }
+        return this.wiredPieces.error ? LOAD_PIECES_MESSAGE : '';
+    }
+
+    handleSearchChange(event) {
+        this.searchTerm = event.target.value ?? '';
+        this.resyncSelection();
+    }
+
+    handleCategoryChange(event) {
+        this.categoryFilter = event.detail.value;
+        this.resyncSelection();
+    }
+
+    handleRowSelection(event) {
+        const visibleIds = new Set(this.filteredPieces.map((piece) => piece.Id));
+        const hiddenSelectedIds = this.selectedPieceIds.filter((id) => !visibleIds.has(id));
+        const checkedIds = event.detail.selectedRows.map((row) => row.Id);
+        this.selectedPieceIds = [...new Set([...hiddenSelectedIds, ...checkedIds])];
+    }
+
+    async handleAdd() {
+        if (this.isAddDisabled) {
+            return;
+        }
+        this.isSaving = true;
+        this.errorMessage = '';
+        const pieceIds = [...this.selectedPieceIds];
+
+        try {
+            try {
+                await addPieces({ loanId: this.recordId, pieceIds });
+            } catch (error) {
+                this.errorMessage = this.getAddErrorMessage(error);
+                await this.reloadPieces();
+                return;
+            }
+
+            this.selectedPieceIds = [];
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Succès',
+                    message: `${pieceIds.length} pièce(s) ajoutée(s) au prêt.`,
+                    variant: 'success'
+                })
+            );
+
+            // L'ajout est validé : un échec ici ne concerne que l'affichage.
+            try {
+                await refreshApex(this.wiredPieces);
+                await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+                this.dispatchEvent(new RefreshEvent());
+            } catch {
+                this.errorMessage =
+                    "Les pièces ont été ajoutées, mais l'actualisation a échoué. Rechargez la page.";
+            }
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
+    async handleRefresh() {
+        this.errorMessage = '';
+        this.isRefreshing = true;
+        try {
+            await this.reloadPieces();
+        } finally {
+            this.isRefreshing = false;
+        }
+    }
+
+    async reloadPieces() {
+        try {
+            await refreshApex(this.wiredPieces);
+        } catch {
+            // Un message de conflit déjà affiché reste prioritaire.
+            this.errorMessage = this.errorMessage || LOAD_PIECES_MESSAGE;
+        }
+    }
+
+    // Une nouvelle référence oblige le datatable à recocher les lignes réaffichées.
+    resyncSelection() {
+        this.selectedPieceIds = [...this.selectedPieceIds];
+    }
+
+    getLoanDate(field) {
+        if (!this.canCreate || !this.loan?.data) {
+            return undefined;
+        }
+        return getFieldValue(this.loan.data, field) ?? undefined;
+    }
+
+    getAddErrorMessage(error) {
+        if (JSON.stringify(error?.body ?? '').includes('UNABLE_TO_LOCK_ROW')) {
+            return LOCK_MESSAGE;
+        }
+        return error?.body?.message ?? "Impossible d'ajouter les pièces au prêt. Veuillez réessayer.";
+    }
+}
+```
+
+```css
+/* FILE: force-app/main/default/lwc/availablePiecesSelector/availablePiecesSelector.css */
+.selector-body {
+    min-height: 10rem;
+}
+
+.selector-table {
+    overflow-x: auto;
+}
+
+.selector-error {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/lwc/availablePiecesSelector/availablePiecesSelector.js-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Sélecteur de pièces disponibles</masterLabel>
+    <description>Recherche et ajoute des pièces disponibles à un prêt.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>Loan__c</object>
+            </objects>
+            <supportedFormFactors>
+                <supportedFormFactor type="Large" />
+                <supportedFormFactor type="Small" />
+            </supportedFormFactors>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
+```
+
+## Choix d'implémentation
+
+- **Sélection pendant le filtrage :** les lignes masquées restent sélectionnées et sont recochées quand elles réapparaissent.
+- **Ajouts à la spécification :** un état `isRefreshing` pour le spinner et un message distinct quand la recherche ne donne aucun résultat.
+- **Rendu conditionnel :** `lwc:if` est utilisé à la place de `if:true`, qui est obsolète.
+
+## Déploiement et vérification
+
+Le code n'a été ni déployé ni exécuté. Les tests Jest relèvent de TASK-038.
+
+```bash
+sf project deploy start --source-dir force-app/main/default/lwc/availablePiecesSelector
+```
+
+1. Ajouter le composant à la page d'enregistrement `Loan__c` avec Lightning App Builder.
+2. Vérifier que les utilisateurs ont accès à la classe `AvailablePiecesController`.
+3. Sélectionner plusieurs pièces, filtrer, puis retirer le filtre : les cases doivent rester cochées.
+4. Ajouter les pièces, puis contrôler les `Loan_Item__c`, `Piece_Count__c` et `Deposit_Amount__c` sans recharger la page.
+5. Modifier les dates du prêt : la liste doit se mettre à jour.

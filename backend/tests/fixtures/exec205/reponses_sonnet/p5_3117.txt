@@ -1,0 +1,334 @@
+**Corrections apportées après le refus du déploiement :**
+- J'ai retiré `legendPosition` de tous les graphiques. La valeur `Bottom` était refusée, et aucune position de légende n'est demandée.
+- L'erreur du tableau de bord (`Prets_En_Retard` introuvable) découle de l'échec de ce rapport. Le nom reste inchangé et le tableau de bord n'est pas renvoyé ici.
+- La réponse contient le dossier et les six rapports.
+
+**Prérequis :** « Allow Reports » doit être actif sur `Loan__c`, `Loan_Item__c` et `Exhibition_Piece__c`. Aucun fichier objet n'est renvoyé ici.
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets.reportFolder-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportFolder xmlns="http://soap.sforce.com/2006/04/metadata">
+    <folderShares>
+        <accessLevel>View</accessLevel>
+        <sharedTo>AllInternalUsers</sharedTo>
+        <sharedToType>Organization</sharedToType>
+    </folderShares>
+    <folderShares>
+        <accessLevel>Manage</accessLevel>
+        <sharedTo>Loan_Administrators</sharedTo>
+        <sharedToType>Group</sharedToType>
+    </folderShares>
+    <name>Suivi des prêts</name>
+</ReportFolder>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Prets_En_Retard.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>HorizontalBar</chartType>
+        <groupingColumn>CUST_OWNER_NAME</groupingColumn>
+        <location>CHART_TOP</location>
+        <size>Medium</size>
+    </chart>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Account__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Expected_Return_Date__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Status__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Loan__c.Is_Overdue__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>CUST_OWNER_NAME</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Prêts en retard</name>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Retours_Prevus_7_Jours.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>VerticalColumn</chartType>
+        <groupingColumn>Loan__c.Expected_Return_Date__c</groupingColumn>
+        <location>CHART_TOP</location>
+        <size>Medium</size>
+    </chart>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Account__c</field>
+    </columns>
+    <columns>
+        <field>CUST_OWNER_NAME</field>
+    </columns>
+    <filter>
+        <booleanFilter>1 AND 2 AND 3</booleanFilter>
+        <criteriaItems>
+            <column>Loan__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>En cours</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Loan__c.Expected_Return_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>greaterOrEqual</operator>
+            <value>TODAY</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Loan__c.Expected_Return_Date__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>lessOrEqual</operator>
+            <value>NEXT_N_DAYS:7</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Loan__c.Expected_Return_Date__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Retours prévus sous 7 jours</name>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Prets_Actifs_Par_Statut.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>Donut</chartType>
+        <groupingColumn>Loan__c.Status__c</groupingColumn>
+        <location>CHART_TOP</location>
+        <size>Medium</size>
+    </chart>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Account__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Departure_Date__c</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Expected_Return_Date__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Loan__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>En préparation,Confirmé,En cours,En retard</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Loan__c.Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Prêts actifs par statut</name>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Cautions_Par_Client.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <chartSummaries>
+            <aggregate>Sum</aggregate>
+            <axisBinding>y</axisBinding>
+            <column>Loan__c.Deposit_Amount__c</column>
+        </chartSummaries>
+        <chartType>HorizontalBar</chartType>
+        <groupingColumn>Loan__c.Account__c</groupingColumn>
+        <location>CHART_TOP</location>
+        <size>Medium</size>
+    </chart>
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan__c.Status__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Loan__c.Deposit_Amount__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Loan__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Confirmé,En cours,En retard</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Loan__c.Account__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Cautions par client</name>
+    <reportType>CustomEntity$Loan__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Catalogue_Par_Categorie_Et_Disponibilite.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>HorizontalBarStacked</chartType>
+        <groupingColumn>Exhibition_Piece__c.Category__c</groupingColumn>
+        <location>CHART_TOP</location>
+        <secondaryGroupingColumn>Exhibition_Piece__c.Availability__c</secondaryGroupingColumn>
+        <size>Medium</size>
+    </chart>
+    <format>Matrix</format>
+    <groupingsAcross>
+        <dateGranularity>Day</dateGranularity>
+        <field>Exhibition_Piece__c.Availability__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsAcross>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Exhibition_Piece__c.Category__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Catalogue par catégorie et dispo</name>
+    <reportType>CustomEntity$Exhibition_Piece__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```
+
+```xml
+// FILE: force-app/main/default/reports/Suivi_Des_Prets/Historique_Des_Prets_Par_Piece.report-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Loan_Item__c.Loan_Status__c</field>
+    </columns>
+    <columns>
+        <field>Loan_Item__c.Reservation_Start_Date__c</field>
+    </columns>
+    <columns>
+        <field>Loan_Item__c.Reservation_End_Date__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Loan_Item__c.Loan_Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>notEqual</operator>
+            <value>Annulé</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Loan_Item__c.Exhibition_Piece__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Historique des prêts par pièce</name>
+    <reportType>CustomEntityCustomEntity$Loan__c$Loan_Item__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
+```

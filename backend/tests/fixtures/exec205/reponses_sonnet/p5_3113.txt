@@ -1,0 +1,289 @@
+La page `Exhibition_Piece_Record_Page` est définie ci-dessous, avec son activation comme défaut de l'organisation (ordinateur et mobile). Les fichiers sont prêts à être déployés ; rien n'a été testé dans une org.
+
+- **En-tête :** panneau de mise en évidence, alimenté par une présentation compacte (`Name`, `Reference__c`, `Category__c`, `Availability__c`).
+- **Région principale (2/3) :** section de champs, puis liste associée dynamique « Historique des prêts », triée par `Reservation_Start_Date__c` décroissant, sans barre d'actions (donc sans **New**).
+- **Région latérale (1/3) :** section « Disponibilité du jour », avec `Availability__c` en lecture seule.
+
+```xml
+// FILE: force-app/main/default/flexipages/Exhibition_Piece_Record_Page.flexipage-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>force:highlightsPanel</componentName>
+                <identifier>force_highlightsPanel</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>header</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Name</fieldItem>
+                <identifier>RecordNameField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Reference__c</fieldItem>
+                <identifier>RecordReference_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Category__c</fieldItem>
+                <identifier>RecordCategory_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-details-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Insured_Value__c</fieldItem>
+                <identifier>RecordInsured_Value_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Condition__c</fieldItem>
+                <identifier>RecordCondition_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Description__c</fieldItem>
+                <identifier>RecordDescription_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-details-col2</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-details-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column_details1</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-details-col2</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column_details2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-details-columns</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Availability__c</fieldItem>
+                <identifier>RecordAvailability_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-availability-col1</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-availability-col1</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column_availability</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-availability-columns</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-details-columns</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Informations sur la pièce</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection_details</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>Exhibition_Piece__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Loan_Items__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>Loan__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Loan_Status__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Reservation_Start_Date__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Reservation_End_Date__c</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Historique des prêts</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>Reservation_Start_Date__c</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Descending</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>main</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-availability-columns</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Disponibilité du jour</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection_availability</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>sidebar</name>
+        <type>Region</type>
+    </flexiPageRegions>
+    <masterLabel>Exhibition Piece Record Page</masterLabel>
+    <sobjectType>Exhibition_Piece__c</sobjectType>
+    <template>
+        <name>flexipage:recordHomeTemplateDesktop</name>
+    </template>
+    <type>RecordPage</type>
+</FlexiPage>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Exhibition_Piece__c/compactLayouts/Exhibition_Piece_Compact_Layout.compactLayout-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Exhibition_Piece_Compact_Layout</fullName>
+    <fields>Name</fields>
+    <fields>Reference__c</fields>
+    <fields>Category__c</fields>
+    <fields>Availability__c</fields>
+    <label>Pièce d'exposition - Présentation compacte</label>
+</CompactLayout>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Exhibition_Piece__c/Exhibition_Piece__c.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Exhibition_Piece_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Exhibition_Piece_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <compactLayoutAssignment>Exhibition_Piece_Compact_Layout</compactLayoutAssignment>
+</CustomObject>
+```
+
+**Points à vérifier**
+
+- **Nom de la relation :** la liste associée suppose que le `relationshipName` de `Loan_Item__c.Exhibition_Piece__c` est `Loan_Items` (`Loan_Items__r`).
+- **Portée de la lecture seule :** elle s'applique à cette page uniquement. Pour bloquer aussi la fenêtre de modification et l'API, `Availability__c` doit être non modifiable dans les permission sets ou les profils.
+- **Vue « Afficher tout » :** `showActionBar=false` retire les actions du composant. La vue complète de la liste peut suivre la présentation de page standard ; vérifiez qu'elle ne propose pas **New**.
+- **Recette :** ouvrez une pièce ayant au moins deux prêts avec un utilisateur `Loan_Officer`, puis `Loan_Viewer`. Contrôlez le tri du plus récent au plus ancien, la lecture seule de la disponibilité et l'absence de **New**.

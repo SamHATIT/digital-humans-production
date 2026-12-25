@@ -1,0 +1,21 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer la formule Is_Overdue__c sur Loan__c",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Is_Overdue__c",
+      "label": "En retard (indicateur)",
+      "field_type": "Formula",
+      "return_type": "Checkbox",
+      "formula": "AND(OR(ISPICKVAL(Status__c, 'En cours'), ISPICKVAL(Status__c, 'En retard')), ISBLANK(Actual_Return_Date__c), Expected_Return_Date__c < TODAY())",
+      "description": "Vrai si le prêt est au statut En cours ou En retard, sans date de retour réelle, et avec une date de retour prévue antérieure à aujourd'hui. Prérequis : les champs Status__c, Actual_Return_Date__c et Expected_Return_Date__c (type Date) existent sur Loan__c.",
+      "inline_help_text": "Coché lorsque le retour du prêt est en retard. Un retour prévu aujourd'hui n'est pas considéré comme en retard."
+    }
+  ]
+}
+```

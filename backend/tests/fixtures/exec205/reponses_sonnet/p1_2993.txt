@@ -1,0 +1,132 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer l'objet Loan__c avec ses champs de saisie et le suivi d'historique",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_object",
+      "api_name": "Loan__c",
+      "label": "Prêt",
+      "plural_label": "Prêts",
+      "sharing_model": "ReadWrite",
+      "name_field_type": "AutoNumber",
+      "name_field_label": "Numéro de prêt",
+      "display_format": "PRET-{00000}",
+      "enable_history": true,
+      "enable_reports": true,
+      "enable_search": true,
+      "description": "Prêt consenti à un client. Le responsable du prêt est le propriétaire de l'enregistrement (OwnerId)."
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Account__c",
+      "label": "Client",
+      "field_type": "Lookup",
+      "reference_to": "Account",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "delete_constraint": "Restrict",
+      "required": true,
+      "description": "Client bénéficiaire du prêt."
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Contact__c",
+      "label": "Contact",
+      "field_type": "Lookup",
+      "reference_to": "Contact",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "delete_constraint": "Restrict",
+      "required": true,
+      "description": "Contact associé au prêt."
+    },
+    {
+      "order": 4,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Status__c",
+      "label": "Statut",
+      "field_type": "Picklist",
+      "values": [
+        {"api_name": "En préparation", "label": "En préparation", "default": true},
+        {"api_name": "Confirmé", "label": "Confirmé", "default": false},
+        {"api_name": "En cours", "label": "En cours", "default": false},
+        {"api_name": "En retard", "label": "En retard", "default": false},
+        {"api_name": "Retourné", "label": "Retourné", "default": false},
+        {"api_name": "Annulé", "label": "Annulé", "default": false}
+      ],
+      "restricted": true,
+      "required": true,
+      "track_history": true,
+      "description": "Statut d'avancement du prêt."
+    },
+    {
+      "order": 5,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Departure_Date__c",
+      "label": "Date de départ",
+      "field_type": "Date",
+      "required": true,
+      "track_history": true,
+      "description": "Date de départ du prêt."
+    },
+    {
+      "order": 6,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Expected_Return_Date__c",
+      "label": "Date de retour prévue",
+      "field_type": "Date",
+      "required": true,
+      "track_history": true,
+      "description": "Date à laquelle le retour du prêt est attendu."
+    },
+    {
+      "order": 7,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Actual_Return_Date__c",
+      "label": "Date de retour effective",
+      "field_type": "Date",
+      "required": false,
+      "track_history": true,
+      "description": "Date à laquelle le retour a réellement eu lieu."
+    },
+    {
+      "order": 8,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Reminder_Sent_For_Date__c",
+      "label": "Alerte envoyée pour le retour du",
+      "field_type": "Date",
+      "required": false,
+      "description": "Date de retour prévue pour laquelle une alerte a déjà été envoyée."
+    }
+  ]
+}
+```
+
+Le suivi d'historique de `OwnerId`, un champ standard, ne doit pas passer par une opération `create_field`. Il est donc fourni sous forme de fichier de métadonnées, à déployer après la création de `Loan__c` :
+
+```xml
+// FILE: force-app/main/default/objects/Loan__c/fields/OwnerId.field-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OwnerId</fullName>
+    <trackHistory>true</trackHistory>
+    <type>Lookup</type>
+</CustomField>
+```
+
+**Points à vérifier**
+- **Fichier `OwnerId` :** il sort des formats prévus par le plan JSON. Vérifiez que le pipeline le déploie, sinon activez le suivi du propriétaire dans Setup (Set History Tracking).
+- **Accès aux champs :** ce plan ne crée aucun Permission Set. Les utilisateurs de test auront besoin des droits sur l'objet et sur les champs facultatifs.
+- **Index :** aucune action n'est nécessaire, car les index de `Account__c`, `Contact__c` et `OwnerId` sont standard.

@@ -1,0 +1,201 @@
+# TASK-015 : `LoanItemTrigger` et `LoanItemTriggerHandler`
+
+⚠️ **À vérifier avant le déploiement** : la signature de `PieceReservationService.validateLoanItems` ne figure pas dans le contexte fourni. Le code suppose la suivante :
+
+```
+public static Map<Id, String> validateLoanItems(Set<Id> loanItemIds)
+// clé = Id de la ligne Loan_Item__c en erreur, valeur = message à afficher
+```
+
+Si la signature réelle diffère, la compilation peut échouer. L'appel est isolé dans la seule méthode `applyReservationRules`, qu'il suffit alors d'adapter.
+
+## Trigger
+
+```apex
+// FILE: force-app/main/default/triggers/LoanItemTrigger.trigger
+trigger LoanItemTrigger on Loan_Item__c (after insert, after update, before delete, after undelete) {
+    switch on Trigger.operationType {
+        when AFTER_INSERT {
+            LoanItemTriggerHandler.handleAfterInsert((List<Loan_Item__c>) Trigger.new);
+        }
+        when AFTER_UPDATE {
+            LoanItemTriggerHandler.handleAfterUpdate(
+                (List<Loan_Item__c>) Trigger.new,
+                (Map<Id, Loan_Item__c>) Trigger.oldMap
+            );
+        }
+        when BEFORE_DELETE {
+            LoanItemTriggerHandler.handleBeforeDelete((List<Loan_Item__c>) Trigger.old);
+        }
+        when AFTER_UNDELETE {
+            LoanItemTriggerHandler.handleAfterUndelete((List<Loan_Item__c>) Trigger.new);
+        }
+    }
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/triggers/LoanItemTrigger.trigger-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexTrigger>
+```
+
+## Classe handler
+
+```apex
+// FILE: force-app/main/default/classes/LoanItemTriggerHandler.cls
+/**
+ * Logique du trigger LoanItemTrigger :
+ * - refus des conflits et doublons à l'ajout, au remplacement et à la restauration ;
+ * - refus du retrait et de la restauration sur un prêt Retourné ou Annulé ;
+ * - recalcul de la disponibilité des pièces après restauration.
+ */
+public with sharing class LoanItemTriggerHandler {
+
+    private static final Set<String> CLOSED_STATUSES = new Set<String>{ 'Retourné', 'Annulé' };
+
+    private static final String CLOSED_LOAN_MESSAGE =
+        'Les pièces d\'un prêt retourné ou annulé ne peuvent plus être modifiées.';
+
+    private static final String RECALCULATE_FLOW_NAME = 'Piece_Recalculate_Availability';
+    private static final String RECALCULATE_FLOW_VARIABLE = 'pieceIds';
+
+    public static void handleAfterInsert(List<Loan_Item__c> newItems) {
+        applyReservationRules(newItems);
+    }
+
+    public static void handleAfterUpdate(List<Loan_Item__c> newItems, Map<Id, Loan_Item__c> oldMap) {
+        List<Loan_Item__c> replacedItems = new List<Loan_Item__c>();
+
+        for (Loan_Item__c item : newItems) {
+            if (item.Exhibition_Piece__c != oldMap.get(item.Id).Exhibition_Piece__c) {
+                replacedItems.add(item);
+            }
+        }
+
+        applyReservationRules(replacedItems);
+    }
+
+    public static void handleBeforeDelete(List<Loan_Item__c> oldItems) {
+        Set<Id> closedLoanIds = getClosedLoanIds(oldItems);
+
+        for (Loan_Item__c item : oldItems) {
+            if (closedLoanIds.contains(item.Loan__c)) {
+                item.addError(CLOSED_LOAN_MESSAGE);
+            }
+        }
+    }
+
+    public static void handleAfterUndelete(List<Loan_Item__c> restoredItems) {
+        Set<Id> closedLoanIds = getClosedLoanIds(restoredItems);
+        List<Loan_Item__c> openLoanItems = new List<Loan_Item__c>();
+        Boolean hasError = false;
+
+        for (Loan_Item__c item : restoredItems) {
+            if (closedLoanIds.contains(item.Loan__c)) {
+                item.addError(CLOSED_LOAN_MESSAGE);
+                hasError = true;
+            } else {
+                openLoanItems.add(item);
+            }
+        }
+
+        // Toujours contrôler les autres lignes, pour remonter toutes les erreurs du lot.
+        if (applyReservationRules(openLoanItems)) {
+            hasError = true;
+        }
+
+        if (!hasError) {
+            recalculateAvailability(restoredItems);
+        }
+    }
+
+    /**
+     * Appelle le service de réservation et pose les erreurs sur les lignes concernées.
+     * Retourne true si au moins une ligne est refusée.
+     */
+    private static Boolean applyReservationRules(List<Loan_Item__c> items) {
+        if (items.isEmpty()) {
+            return false;
+        }
+
+        Set<Id> itemIds = new Set<Id>();
+        for (Loan_Item__c item : items) {
+            itemIds.add(item.Id);
+        }
+
+        Map<Id, String> errorsByItemId = PieceReservationService.validateLoanItems(itemIds);
+
+        Boolean hasError = false;
+        for (Loan_Item__c item : items) {
+            if (errorsByItemId.containsKey(item.Id)) {
+                item.addError(errorsByItemId.get(item.Id));
+                hasError = true;
+            }
+        }
+        return hasError;
+    }
+
+    /** Retourne, en une seule requête, les Id des prêts Retourné ou Annulé liés aux lignes. */
+    private static Set<Id> getClosedLoanIds(List<Loan_Item__c> items) {
+        Set<Id> loanIds = new Set<Id>();
+        for (Loan_Item__c item : items) {
+            loanIds.add(item.Loan__c);
+        }
+
+        return new Map<Id, Loan__c>([
+            SELECT Id, Status__c
+            FROM Loan__c
+            WHERE Id IN :loanIds AND Status__c IN :CLOSED_STATUSES
+            WITH USER_MODE
+        ]).keySet();
+    }
+
+    /** Lance une seule interview du flow pour toutes les pièces restaurées. */
+    private static void recalculateAvailability(List<Loan_Item__c> items) {
+        Set<String> uniquePieceIds = new Set<String>();
+        for (Loan_Item__c item : items) {
+            if (item.Exhibition_Piece__c != null) {
+                uniquePieceIds.add(item.Exhibition_Piece__c);
+            }
+        }
+
+        if (uniquePieceIds.isEmpty()) {
+            return;
+        }
+
+        Flow.Interview.createInterview(
+            RECALCULATE_FLOW_NAME,
+            new Map<String, Object>{
+                RECALCULATE_FLOW_VARIABLE => new List<String>(uniquePieceIds)
+            }
+        ).start();
+    }
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/classes/LoanItemTriggerHandler.cls-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Notes
+
+**À confirmer**
+- Le flow `Piece_Recalculate_Availability` doit exposer `pieceIds` comme collection de texte disponible en entrée, avec le même nom que dans TASK-014.
+- La détection des doublons, y compris entre deux lignes d'un même lot, relève de `PieceReservationService`.
+
+**Comportements à connaître**
+- **Suppression d'un prêt** : la suppression en cascade (master-detail) ne déclenche pas le trigger `before delete` des lignes. Si la suppression d'un prêt Retourné ou Annulé doit être interdite, ce contrôle doit se trouver sur `Loan__c`.
+- **Restauration d'un prêt** : le `after undelete` des lignes n'est pas déclenché non plus. Ce cas relève de `LoanTriggerHandler.handleAfterUndelete()`.
+- **Plus de 200 lignes** : Salesforce découpe le traitement en paquets, avec une interview par paquet. Je n'ai pas ajouté de verrou statique, qui empêcherait le recalcul des paquets suivants.
+- **Exceptions** : les erreurs inattendues (requête, flow) ne sont pas interceptées, afin que la transaction soit annulée.
+
+**Tests** : `LoanItemTriggerHandlerTest` relève de TASK-019 et n'est pas inclus. Le critère de validation (lot de 200 lignes compris) reste donc à vérifier.

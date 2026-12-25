@@ -1,0 +1,129 @@
+# TASK-016 : `AvailablePiecesController`
+
+## Contrôleur Apex
+
+```apex
+// FILE: force-app/main/default/classes/AvailablePiecesController.cls
+/**
+ * Contrôleur du composant LWC availablePiecesSelector.
+ * Liste les pièces pouvant être ajoutées à un prêt et les ajoute en tout ou rien.
+ */
+public with sharing class AvailablePiecesController {
+
+    private static final Integer MAX_PIECES = 500;
+    private static final String LOCK_ERROR_CODE = 'UNABLE_TO_LOCK_ROW';
+
+    /**
+     * Retourne les pièces libres sur la période et absentes du prêt.
+     * Condition__c et Availability__c ne sont volontairement pas filtrés.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Exhibition_Piece__c> getAvailablePieces(
+        Id loanId,
+        Date departureDate,
+        Date expectedReturnDate
+    ) {
+        Set<Id> excludedIds = new Set<Id>(
+            PieceReservationService.findUnavailablePieceIds(loanId, departureDate, expectedReturnDate)
+        );
+
+        for (Loan_Item__c item : [
+            SELECT Exhibition_Piece__c
+            FROM Loan_Item__c
+            WHERE Loan__c = :loanId
+            WITH USER_MODE
+        ]) {
+            excludedIds.add(item.Exhibition_Piece__c);
+        }
+
+        return [
+            SELECT Id, Name, Reference__c, Category__c, Condition__c, Insured_Value__c
+            FROM Exhibition_Piece__c
+            WHERE Id NOT IN :excludedIds
+            WITH USER_MODE
+            ORDER BY Category__c, Reference__c
+            LIMIT :MAX_PIECES
+        ];
+    }
+
+    /**
+     * Ajoute les pièces au prêt avec une seule instruction DML (tout ou rien).
+     * Le contrôle final des conflits relève de LoanItemTrigger.
+     */
+    @AuraEnabled
+    public static void addPieces(Id loanId, List<Id> pieceIds) {
+        if (pieceIds == null || pieceIds.isEmpty()) {
+            return;
+        }
+
+        List<Loan_Item__c> items = new List<Loan_Item__c>();
+        for (Id pieceId : new Set<Id>(pieceIds)) {
+            items.add(new Loan_Item__c(Loan__c = loanId, Exhibition_Piece__c = pieceId));
+        }
+
+        try {
+            insert as user items;
+        } catch (DmlException e) {
+            throw toAuraException(e);
+        }
+    }
+
+    /**
+     * Construit l'erreur destinée au LWC à partir de la première erreur DML.
+     * En cas de verrouillage, le code UNABLE_TO_LOCK_ROW est conservé dans le message
+     * pour que le composant invite l'utilisateur à réessayer.
+     */
+    private static AuraHandledException toAuraException(DmlException e) {
+        String message = e.getDmlMessage(0);
+        Boolean isLockError = e.getDmlType(0) == StatusCode.UNABLE_TO_LOCK_ROW
+            || message.contains(LOCK_ERROR_CODE);
+
+        if (isLockError && !message.contains(LOCK_ERROR_CODE)) {
+            message = LOCK_ERROR_CODE + ' : ' + message;
+        }
+
+        AuraHandledException handled = new AuraHandledException(message);
+        handled.setMessage(message);
+        return handled;
+    }
+}
+```
+
+```xml
+// FILE: force-app/main/default/classes/AvailablePiecesController.cls-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Accès à la classe (à fusionner dans les permission sets existants)
+
+Le contenu actuel de `Loan_Officer` et `Loan_Administrator` ne m'a pas été fourni. Je ne livre donc pas de fichiers complets : un fichier partiel risquerait d'écraser des droits existants au déploiement.
+
+1. Récupérez les deux permission sets :
+
+```bash
+sf project retrieve start --metadata PermissionSet:Loan_Officer --metadata PermissionSet:Loan_Administrator
+```
+
+2. Ajoutez ce bloc dans chacun, à côté des autres `classAccesses` :
+
+```xml
+<classAccesses>
+    <apexClass>AvailablePiecesController</apexClass>
+    <enabled>true</enabled>
+</classAccesses>
+```
+
+3. N'ajoutez rien à `Loan_Viewer` et vérifiez qu'il ne contient aucune entrée pour cette classe.
+
+## Points à vérifier
+
+Le code n'a été ni compilé ni exécuté.
+
+- **`LoanItemTrigger`** : il ne figure pas parmi les triggers déployés (seul `LoanTrigger` est listé). Sans lui, ou sans une autre règle équivalente, un ajout en conflit **serait accepté** et le critère « aucune ligne créée » ne serait pas respecté. Confirmez qu'il est déployé avant de valider la tâche.
+- **`PieceReservationService`** : la signature de `findUnavailablePieceIds` n'était pas fournie. J'ai supposé les paramètres de la spécification et un retour de type `Set<Id>` ou `List<Id>`.
+- **Tests** : `AvailablePiecesControllerTest` relève de TASK-020 et n'est pas inclus ici. La validation par exécution des tests reste donc à faire.
+- **Pagination** : la liste est limitée à 500 pièces. Au-delà, les suivantes ne sont pas affichées, sans avertissement.

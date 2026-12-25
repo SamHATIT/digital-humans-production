@@ -1,0 +1,103 @@
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_permission_set",
+      "api_name": "Loan_Officer",
+      "label": "Chargé de prêt",
+      "description": "Gestion des prêts, des lignes de prêt, des pièces d'exposition, des comptes et des contacts. À attribuer en complément du profil Minimum Access - Salesforce.",
+      "object_permissions": [
+        {
+          "object": "Loan__c",
+          "allow_create": true,
+          "allow_read": true,
+          "allow_edit": true,
+          "allow_delete": false,
+          "view_all": false,
+          "modify_all": false
+        },
+        {
+          "object": "Loan_Item__c",
+          "allow_create": true,
+          "allow_read": true,
+          "allow_edit": true,
+          "allow_delete": true,
+          "view_all": false,
+          "modify_all": false
+        },
+        {
+          "object": "Exhibition_Piece__c",
+          "allow_create": true,
+          "allow_read": true,
+          "allow_edit": true,
+          "allow_delete": false,
+          "view_all": false,
+          "modify_all": false
+        },
+        {
+          "object": "Account",
+          "allow_create": true,
+          "allow_read": true,
+          "allow_edit": true,
+          "allow_delete": false,
+          "view_all": false,
+          "modify_all": false
+        },
+        {
+          "object": "Contact",
+          "allow_create": true,
+          "allow_read": true,
+          "allow_edit": true,
+          "allow_delete": false,
+          "view_all": false,
+          "modify_all": false
+        }
+      ],
+      "field_permissions": [
+        {"field": "Loan__c.Actual_Return_Date__c", "readable": true, "editable": true},
+        {"field": "Loan__c.Piece_Count__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Total_Insured_Value__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Deposit_Amount__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Is_Overdue__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Reminder_Sent_For_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Insured_Value__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Reservation_Start_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Reservation_End_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Loan_Status__c", "readable": true, "editable": false},
+        {"field": "Exhibition_Piece__c.Availability__c", "readable": true, "editable": false},
+        {"field": "Exhibition_Piece__c.Description__c", "readable": true, "editable": true},
+        {"field": "Account.Type", "readable": true, "editable": true},
+        {"field": "Contact.AccountId", "readable": true, "editable": true},
+        {"field": "Contact.Email", "readable": true, "editable": true},
+        {"field": "Contact.Phone", "readable": true, "editable": true}
+      ],
+      "class_accesses": ["AvailablePiecesController"],
+      "user_permissions": ["RunReports"]
+    }
+  ]
+}
+```
+
+## Liste des écarts entre la matrice et les champs livrés
+
+**Champs personnalisés : aucun écart.** La comparaison porte sur le modèle de données fourni. Tous les champs non obligatoires de `Loan__c`, `Loan_Item__c` et `Exhibition_Piece__c` figurent dans la matrice.
+
+Les champs suivants sont volontairement absents des permissions de champ, car ils sont obligatoires ou en Master-Detail :
+
+| Objet | Champs exclus |
+|---|---|
+| `Loan__c` | `Account__c`, `Contact__c`, `Status__c`, `Departure_Date__c`, `Expected_Return_Date__c` |
+| `Loan_Item__c` | `Loan__c` (Master-Detail), `Exhibition_Piece__c` |
+| `Exhibition_Piece__c` | `Reference__c`, `Category__c`, `Insured_Value__c`, `Condition__c` |
+
+**Points à signaler à Marcus avant activation :**
+
+1. **Onglets supplémentaires :** la partie de `Loan_Officer` déjà produite par une autre tâche rend aussi visibles `standard-report` et `standard-Dashboard`. Ces deux onglets ne figurent pas dans la matrice de cette tâche. Il faut confirmer qu'ils sont voulus.
+2. **`Contact.AccountId` :** la plateforme peut refuser une permission de champ sur ce champ standard. En cas de refus au déploiement, retirer l'entrée et consigner l'écart. Aucun refus n'est constaté à ce stade, puisque rien n'a été déployé ici.
+
+**Éléments déjà produits :** l'accès à l'application `Loan_Management` et la visibilité des onglets ne sont pas répétés dans le JSON. Ils sont fusionnés avec cette opération dans le même permission set. Le profil `Minimum Access - Salesforce` n'est pas modifié.
+
+**Vérification après déploiement :** récupérer les métadonnées `PermissionSet:Loan_Officer`, puis les comparer ligne à ligne avec la matrice, y compris l'application et les onglets.

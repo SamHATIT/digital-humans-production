@@ -1,0 +1,93 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer l'objet de jonction Loan_Item__c avec ses relations et formules",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_object",
+      "api_name": "Loan_Item__c",
+      "label": "Ligne de prêt",
+      "plural_label": "Lignes de prêt",
+      "sharing_model": "ControlledByParent",
+      "name_field_type": "AutoNumber",
+      "name_field_label": "Numéro de ligne",
+      "display_format": "LP-{00000}",
+      "enable_reports": true,
+      "description": "Objet de jonction entre un prêt (Loan__c) et une pièce d'exposition (Exhibition_Piece__c)."
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Loan__c",
+      "label": "Prêt",
+      "field_type": "MasterDetail",
+      "reference_to": "Loan__c",
+      "relationship_name": "Loan_Items",
+      "relationship_label": "Lignes de prêt",
+      "description": "Prêt parent de la ligne. Relation principal-détail sans changement de parent possible ; l'écriture sur la ligne exige un accès en modification au prêt."
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Exhibition_Piece__c",
+      "label": "Pièce d'exposition",
+      "field_type": "Lookup",
+      "reference_to": "Exhibition_Piece__c",
+      "relationship_name": "Loan_Items",
+      "relationship_label": "Lignes de prêt",
+      "required": true,
+      "delete_constraint": "Restrict",
+      "description": "Pièce prêtée. La suppression d'une pièce référencée par une ligne de prêt est refusée."
+    },
+    {
+      "order": 4,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Insured_Value__c",
+      "label": "Valeur assurée retenue",
+      "field_type": "Currency",
+      "precision": 18,
+      "scale": 2,
+      "required": false,
+      "description": "Valeur assurée retenue pour la pièce sur ce prêt. Alimentée par le flow Loan_Item_Set_Insured_Value."
+    },
+    {
+      "order": 5,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Reservation_Start_Date__c",
+      "label": "Début de réservation",
+      "field_type": "Formula",
+      "return_type": "Date",
+      "formula": "Loan__r.Departure_Date__c",
+      "description": "Date de départ du prêt parent (lecture seule)."
+    },
+    {
+      "order": 6,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Reservation_End_Date__c",
+      "label": "Fin de réservation",
+      "field_type": "Formula",
+      "return_type": "Date",
+      "formula": "Loan__r.Expected_Return_Date__c",
+      "description": "Date de retour prévue du prêt parent (lecture seule)."
+    },
+    {
+      "order": 7,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Loan_Status__c",
+      "label": "Statut du prêt",
+      "field_type": "Formula",
+      "return_type": "Text",
+      "formula": "TEXT(Loan__r.Status__c)",
+      "description": "Statut du prêt parent (lecture seule)."
+    }
+  ]
+}
+```

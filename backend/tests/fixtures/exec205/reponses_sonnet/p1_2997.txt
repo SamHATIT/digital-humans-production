@@ -1,0 +1,36 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Ajouter les valeurs Musée et Galerie à Account.Type",
+  "operations": []
+}
+```
+
+La tâche relève bien du modèle de données. La liste `operations` est vide parce qu'une valeur de picklist standard se livre en fichier XML `StandardValueSet`, et non par une opération du plan. Le fichier ne contient que les valeurs à ajouter, les valeurs existantes de l'org étant conservées au déploiement.
+
+```xml
+// FILE: force-app/main/default/standardValueSets/AccountType.standardValueSet-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Musée</fullName>
+        <default>false</default>
+        <label>Musée</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Galerie</fullName>
+        <default>false</default>
+        <label>Galerie</label>
+    </standardValue>
+</StandardValueSet>
+```
+
+**À faire autour du déploiement (non vérifié à ce stade)**
+
+1. **Avant le déploiement :** récupérer l'état actuel et en garder une copie, hors du fichier ci-dessus pour ne pas l'écraser. La commande est `sf project retrieve start --metadata StandardValueSet:AccountType`.
+2. **Encodage :** conserver le fichier en UTF-8, afin que `Musée` garde son accent pour les Validation Rules.
+3. **Record Types :** aucun Record Type Account n'est fourni dans le contexte, donc aucun fichier `recordType` n'est généré. S'il en existe d'actifs, rendre `Musée` et `Galerie` disponibles pour chacun, via Setup ou à partir des fichiers `recordType` récupérés de l'org.
+4. **Après le déploiement :** récupérer de nouveau `AccountType` et le comparer à la copie initiale. Seules les deux nouvelles valeurs doivent apparaître en plus.
+5. **Test (UC-003-01) :** créer un compte de test avec `Type = Musée` et un autre avec `Type = Galerie`, pour chaque Record Type actif le cas échéant.

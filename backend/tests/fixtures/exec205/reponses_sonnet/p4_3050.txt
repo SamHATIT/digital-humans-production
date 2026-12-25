@@ -1,0 +1,45 @@
+Les deux Validation Rules sont définies ci-dessous, actives et avec les formules et messages exacts de la spécification. Elles n'ont pas encore été déployées ni testées.
+
+```json
+{
+  "phase": 4,
+  "phase_name": "automation",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_validation_rule",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Piece_Insured_Value_Positive",
+      "active": true,
+      "formula": "Insured_Value__c <= 0",
+      "error_message": "La valeur assurée doit être supérieure à zéro."
+    },
+    {
+      "order": 2,
+      "type": "complex_validation_rule",
+      "object": "Loan_Item__c",
+      "api_name": "Loan_Item_Closed_Loan",
+      "active": true,
+      "formula": "AND(OR(ISNEW(), ISCHANGED(Exhibition_Piece__c)), OR(ISPICKVAL(Loan__r.Status__c, 'Retourné'), ISPICKVAL(Loan__r.Status__c, 'Annulé')))",
+      "error_message": "Les pièces d'un prêt retourné ou annulé ne peuvent plus être modifiées."
+    }
+  ]
+}
+```
+
+## Essais de vérification (interface et API)
+
+| # | Objet | Action | Résultat attendu |
+|---|---|---|---|
+| 1 | `Exhibition_Piece__c` | Insérer ou mettre à jour avec `Insured_Value__c` = 0 | Refus : « La valeur assurée doit être supérieure à zéro. » |
+| 2 | `Exhibition_Piece__c` | Insérer ou mettre à jour avec une valeur négative | Refus avec le même message |
+| 3 | `Exhibition_Piece__c` | Enregistrer avec une valeur positive | Accepté par cette règle |
+| 4 | `Loan_Item__c` | Ajouter une pièce à un prêt `Retourné`, puis à un prêt `Annulé` | Refus : « Les pièces d'un prêt retourné ou annulé ne peuvent plus être modifiées. » |
+| 5 | `Loan_Item__c` | Remplacer `Exhibition_Piece__c` sur un prêt `Retourné`, puis `Annulé` | Refus avec le même message |
+| 6 | `Loan_Item__c` | Modifier uniquement `Insured_Value__c` sur un prêt clos | Accepté par cette règle |
+| 7 | `Loan_Item__c` | Ajouter ou remplacer une pièce sur un prêt `En préparation` | Accepté par cette règle |
+
+## Points d'attention
+- **Données existantes :** une pièce ayant déjà une valeur nulle ou négative sera refusée à sa prochaine modification, quel que soit le champ modifié. Il est conseillé de vérifier ces enregistrements avant le déploiement.
+- **Suppression et restauration :** les Validation Rules ne s'exécutent ni à la suppression ni à la restauration (undelete). Si ces cas doivent être bloqués, vérifiez le comportement de `LoanItemTriggerHandler`.
+- **Changement de prêt :** si le champ Master-Detail `Loan__c` autorise le reparentage, déplacer une ligne vers un prêt clos sans changer la pièce n'est pas bloqué par la formule spécifiée. Pour couvrir ce cas, il faudrait ajouter `ISCHANGED(Loan__c)` à la condition, après validation de la spécification.

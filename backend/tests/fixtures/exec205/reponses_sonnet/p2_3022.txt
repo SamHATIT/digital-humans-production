@@ -1,0 +1,173 @@
+# TASK-014 : `LoanTrigger` et `LoanTriggerHandler`
+
+⚠️ **À vérifier avant le déploiement :** la signature de `PieceReservationService.validateLoans` n'a pas été fournie. Le code suppose celle-ci :
+
+```apex
+public static Map<Id, String> validateLoans(Set<Id> loanIds) // Id du prêt => message d'erreur
+```
+
+Si la signature réelle diffère, seule la méthode privée `applyReservationErrors` est à adapter.
+
+## Trigger
+
+```apex
+// FILE: force-app/main/default/triggers/LoanTrigger.trigger
+trigger LoanTrigger on Loan__c (after update, after undelete) {
+    if (Trigger.isUpdate) {
+        LoanTriggerHandler.handleAfterUpdate(
+            (Map<Id, Loan__c>) Trigger.newMap,
+            (Map<Id, Loan__c>) Trigger.oldMap
+        );
+    } else if (Trigger.isUndelete) {
+        LoanTriggerHandler.handleAfterUndelete((Map<Id, Loan__c>) Trigger.newMap);
+    }
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/triggers/LoanTrigger.trigger-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexTrigger>
+```
+
+## Classe handler
+
+```apex
+// FILE: force-app/main/default/classes/LoanTriggerHandler.cls
+/**
+ * Traitements du trigger LoanTrigger sur Loan__c.
+ * - after update : contrôle des conflits de réservation.
+ * - after undelete : contrôle des conflits puis recalcul de la disponibilité des pièces.
+ */
+public with sharing class LoanTriggerHandler {
+
+    private static final String STATUS_PREPARATION = 'En préparation';
+    private static final String STATUS_CONFIRMED = 'Confirmé';
+    private static final String STATUS_IN_PROGRESS = 'En cours';
+    private static final String STATUS_OVERDUE = 'En retard';
+
+    private static final Set<String> BLOCKING_STATUSES = new Set<String>{
+        STATUS_PREPARATION,
+        STATUS_CONFIRMED,
+        STATUS_IN_PROGRESS,
+        STATUS_OVERDUE
+    };
+
+    private static final String RECALCULATE_FLOW_NAME = 'Piece_Recalculate_Availability';
+    private static final String RECALCULATE_FLOW_INPUT = 'pieceIds';
+
+    /**
+     * Contrôle les prêts bloquants dont les dates changent
+     * et les prêts qui passent de Confirmé à En cours.
+     * Aucune requête SOQL si aucun prêt n'est concerné.
+     */
+    public static void handleAfterUpdate(Map<Id, Loan__c> newMap, Map<Id, Loan__c> oldMap) {
+        Set<Id> loanIdsToValidate = new Set<Id>();
+
+        for (Loan__c loan : newMap.values()) {
+            Loan__c oldLoan = oldMap.get(loan.Id);
+
+            Boolean blockingDatesChanged = BLOCKING_STATUSES.contains(loan.Status__c)
+                && (loan.Departure_Date__c != oldLoan.Departure_Date__c
+                    || loan.Expected_Return_Date__c != oldLoan.Expected_Return_Date__c);
+
+            Boolean startsLoan = oldLoan.Status__c == STATUS_CONFIRMED
+                && loan.Status__c == STATUS_IN_PROGRESS;
+
+            if (blockingDatesChanged || startsLoan) {
+                loanIdsToValidate.add(loan.Id);
+            }
+        }
+
+        // Sortie anticipée : passage quotidien En retard, mise à jour des rappels, etc.
+        if (loanIdsToValidate.isEmpty()) {
+            return;
+        }
+
+        applyReservationErrors(loanIdsToValidate, newMap);
+    }
+
+    /**
+     * Contrôle les prêts restaurés à statut bloquant puis, sans erreur,
+     * recalcule la disponibilité de toutes les pièces des prêts restaurés.
+     * Le trigger des lignes ne s'exécute pas lors de la restauration en cascade.
+     */
+    public static void handleAfterUndelete(Map<Id, Loan__c> newMap) {
+        Set<Id> loanIdsToValidate = new Set<Id>();
+
+        for (Loan__c loan : newMap.values()) {
+            if (BLOCKING_STATUSES.contains(loan.Status__c)) {
+                loanIdsToValidate.add(loan.Id);
+            }
+        }
+
+        if (!loanIdsToValidate.isEmpty()
+            && applyReservationErrors(loanIdsToValidate, newMap)) {
+            return;
+        }
+
+        recalculateAvailability(newMap.keySet());
+    }
+
+    /**
+     * Appelle le service une seule fois et pose les erreurs sur les prêts.
+     * Retourne true si au moins une erreur a été posée.
+     */
+    private static Boolean applyReservationErrors(Set<Id> loanIds, Map<Id, Loan__c> newMap) {
+        Map<Id, String> errorsByLoanId = PieceReservationService.validateLoans(loanIds);
+
+        if (errorsByLoanId == null || errorsByLoanId.isEmpty()) {
+            return false;
+        }
+
+        for (Id loanId : errorsByLoanId.keySet()) {
+            newMap.get(loanId).addError(errorsByLoanId.get(loanId));
+        }
+        return true;
+    }
+
+    /**
+     * Lance une seule interview de flow pour toutes les pièces concernées.
+     * L'échec du flow n'est pas intercepté afin d'annuler la transaction.
+     */
+    private static void recalculateAvailability(Set<Id> loanIds) {
+        Set<String> pieceIds = new Set<String>();
+
+        for (Loan_Item__c item : [
+            SELECT Exhibition_Piece__c
+            FROM Loan_Item__c
+            WHERE Loan__c IN :loanIds
+            WITH USER_MODE
+        ]) {
+            pieceIds.add(item.Exhibition_Piece__c);
+        }
+
+        if (pieceIds.isEmpty()) {
+            return;
+        }
+
+        Map<String, Object> inputs = new Map<String, Object>{
+            RECALCULATE_FLOW_INPUT => new List<String>(pieceIds)
+        };
+        Flow.Interview.createInterview(RECALCULATE_FLOW_NAME, inputs).start();
+    }
+}
+```
+
+```xml
+<!-- FILE: force-app/main/default/classes/LoanTriggerHandler.cls-meta.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Points à aligner
+
+- **Contrat du flow :** `Piece_Recalculate_Availability` doit être actif et exposer `pieceIds` comme variable d'entrée, de type Texte et en collection. Il doit écrire `Availability__c` en contexte système. L'appel étant dynamique, un nom erroné ne sera pas détecté à la compilation.
+- **Test :** `LoanTriggerHandlerTest` relève de TASK-018 et n'est pas inclus ici. Le critère de validation reste donc à vérifier par son exécution. Le scénario de restauration doit confirmer que les lignes sont bien lisibles dans le `after undelete` du prêt.
+- **Lacune possible de la spécification :** un prêt `Annulé` ou `Retourné` remis à un statut bloquant sans changement de dates n'est pas contrôlé. Il en va de même pour un passage direct de `En préparation` à `En cours`. Si ces transitions sont permises, il faudrait élargir la condition dans `handleAfterUpdate`.
