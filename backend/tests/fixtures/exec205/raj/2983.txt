@@ -1,0 +1,129 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer l'objet Loan__c avec ses champs de saisie et le suivi d'historique",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_object",
+      "api_name": "Loan__c",
+      "label": "Prêt",
+      "plural_label": "Prêts",
+      "sharing_model": "ReadWrite",
+      "name_field_type": "AutoNumber",
+      "name_field_label": "Numéro de prêt",
+      "display_format": "PRET-{00000}",
+      "starting_number": 1,
+      "enable_history": true,
+      "enable_reports": true,
+      "enable_search": true,
+      "deployment_status": "Deployed",
+      "history_tracked_standard_fields": ["OwnerId"],
+      "description": "Suivi des prêts consentis aux clients. Le responsable du prêt est le propriétaire de l'enregistrement (OwnerId)."
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Account__c",
+      "label": "Client",
+      "field_type": "Lookup",
+      "reference_to": "Account",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "required": true,
+      "delete_constraint": "Restrict",
+      "track_history": false,
+      "description": "Compte client bénéficiaire du prêt."
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Contact__c",
+      "label": "Contact",
+      "field_type": "Lookup",
+      "reference_to": "Contact",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "required": true,
+      "delete_constraint": "Restrict",
+      "track_history": false,
+      "description": "Contact du client pour ce prêt."
+    },
+    {
+      "order": 4,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Status__c",
+      "label": "Statut",
+      "field_type": "Picklist",
+      "values": [
+        {"api_name": "En préparation", "label": "En préparation", "default": true},
+        {"api_name": "Confirmé", "label": "Confirmé", "default": false},
+        {"api_name": "En cours", "label": "En cours", "default": false},
+        {"api_name": "En retard", "label": "En retard", "default": false},
+        {"api_name": "Retourné", "label": "Retourné", "default": false},
+        {"api_name": "Annulé", "label": "Annulé", "default": false}
+      ],
+      "restricted": true,
+      "required": true,
+      "track_history": true,
+      "description": "Statut d'avancement du prêt."
+    },
+    {
+      "order": 5,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Departure_Date__c",
+      "label": "Date de départ",
+      "field_type": "Date",
+      "required": true,
+      "track_history": true,
+      "description": "Date de départ du prêt."
+    },
+    {
+      "order": 6,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Expected_Return_Date__c",
+      "label": "Date de retour prévue",
+      "field_type": "Date",
+      "required": true,
+      "track_history": true,
+      "description": "Date à laquelle le retour du prêt est attendu."
+    },
+    {
+      "order": 7,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Actual_Return_Date__c",
+      "label": "Date de retour effective",
+      "field_type": "Date",
+      "required": false,
+      "track_history": true,
+      "description": "Date réelle du retour du prêt."
+    },
+    {
+      "order": 8,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Reminder_Sent_For_Date__c",
+      "label": "Alerte envoyée pour le retour du",
+      "field_type": "Date",
+      "required": false,
+      "track_history": false,
+      "description": "Date de retour prévue pour laquelle une alerte a déjà été envoyée."
+    }
+  ],
+  "notes": [
+    "Suivi d'historique de OwnerId : vérifier que l'exécuteur prend en charge la clé history_tracked_standard_fields. Sinon, l'activer dans Setup > Object Manager > Prêt > Fields & Relationships > Set History Tracking, en cochant le propriétaire.",
+    "Status__c : vérifier après déploiement que l'attribut required a bien été appliqué à la liste de sélection.",
+    "Accès aux champs (FLS) : ce plan n'attribue aucun droit. Prévoir un Permission Set donnant accès à Loan__c et à ses champs avant les tests utilisateurs.",
+    "Liste associée d'historique : vérifier sa présence sur la mise en page de Loan__c pour contrôler le critère d'acceptation.",
+    "Les index demandés sont les index standard des champs Lookup et de OwnerId : aucune opération n'est nécessaire.",
+    "Conformément à la spécification, aucun champ Loanable_Item__c, champ responsable, Queue ni Validation Rule n'est créé."
+  ]
+}
+```

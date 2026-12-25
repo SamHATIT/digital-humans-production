@@ -30,6 +30,19 @@ def _dossiers() -> Dict[str, List[str]]:
     return json.loads(chemin.read_text(encoding="utf-8"))["dossiers"]
 
 
+def completer_suffixe(chemin: str) -> str:
+    """`quickActions/Loan__c.Retour-meta.xml` : le dossier n'admet qu'un suffixe et il manque, on l'écrit. Un suffixe
+    présent mais faux est laissé au refus de `defauts`. Répétition 205 : une phase entière refaite pour ce nom."""
+    if not chemin.startswith(RACINE) or not chemin.endswith("-meta.xml"):
+        return chemin
+    dossier, _, reste = chemin[len(RACINE):].partition("/")
+    suffixes, base = _dossiers().get(dossier) or [], reste[:-len("-meta.xml")]
+    points = 1 if dossier == "quickActions" and "__c." in base else 0  # Objet.Action
+    if len(suffixes) != 1 or "/" in base or base.count(".") != points:
+        return chemin
+    return f"{RACINE}{dossier}/{base}.{suffixes[0]}-meta.xml"
+
+
 def defauts(files: Dict[str, str]) -> List[Dict[str, str]]:
     """Défauts `{file, severity, issue}` des chemins que Salesforce ne reconnaîtra pas."""
     sortie = []

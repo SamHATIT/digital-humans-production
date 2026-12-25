@@ -1,0 +1,82 @@
+{
+  "verdict": "FAIL",
+  "summary": "Le modèle de données est globalement cohérent et bien documenté, mais le plan n'est pas exécutable tel quel. Les étapes 17 et 18 créent des champs sur Loan_Item__c avant la création de l'objet (étape 19), et ces mêmes champs sont recréés aux étapes 20 et 21.",
+  "issues": [
+    {
+      "severity": "critical",
+      "description": "Erreur d'ordonnancement : Loan_Item__c.Loan__c (étape 17) et Loan_Item__c.Exhibition_Piece__c (étape 18) sont créés avant l'objet Loan_Item__c (étape 19). Une exécution séquentielle échouera dès l'étape 17.",
+      "file": "plan.json",
+      "line": "order 17-19"
+    },
+    {
+      "severity": "critical",
+      "description": "Champs déclarés en double : Loan__c et Exhibition_Piece__c sur Loan_Item__c figurent aux étapes 17/18 puis 20/21. La seconde création provoquerait une erreur de doublon. Les définitions 20 et 21 sont les plus complètes (notamment reparentable_master_detail et write_requires_master_read).",
+      "file": "plan.json",
+      "line": "order 17-18, 20-21"
+    },
+    {
+      "severity": "warning",
+      "description": "Loan_Item__c est créé avec sharing_model 'ControlledByParent' avant l'existence de son champ Master-Detail (étape 20). Vérifier que l'exécuteur déploie l'objet et ce champ dans la même transaction. Sinon, le déploiement de l'objet risque d'être refusé.",
+      "file": "plan.json",
+      "line": "order 19-20"
+    },
+    {
+      "severity": "warning",
+      "description": "Aucun permission set ni droit FLS/CRUD n'est défini dans ce plan. S'ils ne sont pas prévus dans une autre phase, les utilisateurs pourraient ne pas avoir accès aux objets, à l'onglet et aux champs facultatifs.",
+      "file": "plan.json",
+      "line": "order 1-25"
+    },
+    {
+      "severity": "warning",
+      "description": "Aucune règle de validation ne contrôle la cohérence des dates : Expected_Return_Date__c et Actual_Return_Date__c ne doivent pas être antérieures à Departure_Date__c. À ajouter, sauf si une phase ultérieure le prévoit.",
+      "file": "plan.json",
+      "line": "order 13-15"
+    },
+    {
+      "severity": "info",
+      "description": "Rien n'impose que Contact__c appartienne au compte sélectionné dans Account__c. Confirmer la règle métier attendue.",
+      "file": "plan.json",
+      "line": "order 10-11"
+    },
+    {
+      "severity": "info",
+      "description": "Les champs Insured_Value__c acceptent des valeurs négatives. Celui de Loan_Item__c est facultatif et aucun mécanisme de ce plan ne le reprend depuis la pièce.",
+      "file": "plan.json",
+      "line": "order 4, 22"
+    },
+    {
+      "severity": "info",
+      "description": "Le modèle de partage 'ReadWrite' sur Exhibition_Piece__c et Loan__c permet à tout utilisateur disposant des droits sur l'objet de modifier tous les enregistrements, y compris les valeurs assurées des pièces. Confirmer que ce choix est voulu.",
+      "file": "plan.json",
+      "line": "order 1, 9"
+    },
+    {
+      "severity": "info",
+      "description": "Les valeurs de Condition__c sont provisoires et restent à confirmer avec Maison Corvel (AD-18).",
+      "file": "plan.json",
+      "line": "order 5"
+    },
+    {
+      "severity": "info",
+      "description": "Le plan ne déclare pas de target_api_version. S'assurer que les métadonnées générées ciblent l'API 68.0.",
+      "file": "plan.json",
+      "line": "global"
+    }
+  ],
+  "positive_aspects": [
+    "Reference__c est obligatoire, unique, insensible à la casse et défini comme External ID.",
+    "Les listes de sélection sont restreintes, ce qui protège la qualité des données.",
+    "Les suppressions sont protégées par delete_constraint 'Restrict' sur les Lookups vers Account, Contact et Exhibition_Piece__c.",
+    "La relation Master-Detail interdit le changement de parent.",
+    "Le statut et les dates principales du prêt sont historisés.",
+    "Les champs formule exposent les dates et le statut du prêt sur la ligne sans dupliquer les données.",
+    "Le texte d'aide de Availability__c précise clairement la limite de ce champ."
+  ],
+  "feedback_for_developer": "1. Supprimer les étapes 17 et 18, qui sont des doublons prématurés. Conserver les définitions des étapes 20 et 21.\n2. Renuméroter les étapes 19 à 25 en 17 à 23, pour que Loan_Item__c soit créé avant tous ses champs.\n3. Vérifier que l'objet en 'ControlledByParent' et son champ Master-Detail sont déployés ensemble.\n4. Confirmer dans quelle phase sont prévus les permission sets et les règles de validation des dates. À défaut, les ajouter au plan.",
+  "test_coverage_check": {
+    "has_test_class": false,
+    "bulk_tested": false,
+    "negative_tested": false,
+    "estimated_coverage": "Non applicable : le plan est purement déclaratif et ne contient ni Apex ni LWC. L'absence de classe de test n'est donc pas retenue comme défaut."
+  }
+}

@@ -411,9 +411,15 @@ Generate a JSON plan with operations to execute. Each operation will be processe
   "field_type": "Lookup",
   "reference_to": "Account",
   "relationship_name": "Formations",
-  "relationship_label": "Formations"
+  "relationship_label": "Formations",
+  "delete_constraint": "SetNull|Restrict|Cascade",
+  "lookup_filter": {"filter_items": [{"field": "Account.Type", "operation": "equals", "value": "Customer"},
+                                     {"field": "Contact.AccountId", "operation": "equals", "value_field": "$Source.Account__c"}],
+                    "optional": true}
 }
 ```
+A required Lookup uses Restrict (or Cascade). `lookup_filter` only when the specification asks for one. To add a
+filter to a Lookup that already exists in the context, return the complete field again, with all its attributes.
 
 ### MasterDetail
 ```json
@@ -436,10 +442,20 @@ Generate a JSON plan with operations to execute. Each operation will be processe
 }
 ```
 
-### Record Type
+### Summary (roll-up, on the master object)
 ```json
-{"type": "create_record_type", "object": "ObjectName__c", "api_name": "TypeName", "label": "Type Label"}
+{"field_type": "Summary", "summary_operation": "sum|count|min|max", "summary_foreign_key": "Child__c.Parent__c", "summarized_field": "Child__c.Amount__c"}
 ```
+
+### Other field attributes (only these names)
+`unique`, `external_id`, `case_sensitive`, `inline_help_text`, `track_history`, `default_value`, `display_format`
+(AutoNumber). On the object: `name_field_type` (Text|AutoNumber), `name_field_label`, `display_format`,
+`enable_history`, `enable_reports`, `enable_search`, `enable_activities`.
+
+### Record Type, standard picklist values
+As XML files (`// FILE: force-app/main/default/objects/<Object>/recordTypes/<Name>.recordType-meta.xml`,
+`// FILE: force-app/main/default/standardValueSets/<Name>.standardValueSet-meta.xml`). For a standard value set, give
+only the values to ADD: the existing values of the org are kept by the deployment.
 
 ### List View
 ```json
@@ -449,7 +465,8 @@ Generate a JSON plan with operations to execute. Each operation will be processe
   "api_name": "All_Records",
   "label": "All Records",
   "columns": ["Name", "Field1__c", "Field2__c"],
-  "filter_scope": "Everything"
+  "filter_scope": "Everything|Mine",
+  "filters": [{"field": "Status__c", "operation": "equals", "value": "Active"}]
 }
 ```
 
@@ -482,6 +499,7 @@ Generate a JSON plan with operations to execute. Each operation will be processe
 BUILD_V2_OUTPUT_RULES = """## OUTPUT FORMAT — ONLY THESE TWO FORMS
 1. **JSON plan** in one ```json block, ONLY for these operation types: {operations}.
    Never invent another operation type.
+   create_custom_metadata_record is only for records of a type ending in __mdt, never for an action, page or alert.
 2. **Metadata XML file** for EVERYTHING else (flows, roles, public groups, queues, paths, Lightning apps and
    pages, layouts, reports, dashboards, duplicate rules...): one ```xml block per file, the first line being its path:
 ```xml
@@ -622,6 +640,279 @@ For a record-triggered flow, the same file with this <start>:
 Other elements: <recordCreates>, <recordUpdates>, <recordDeletes>, <loops>, <formulas>, <constants>, <subflows>,
 <screens> (screen flow: <processType>Flow</processType>). To call Apex: <actionType>apex</actionType> and
 <actionName>ClassName</actionName>. Group elements of the same type together.
+
+### Scheduled flow that updates records and sends a custom notification (accepted by Salesforce as is)
+```xml
+// FILE: force-app/main/default/notificationtypes/Late_Case_Alert.notiftype-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Late_Case_Alert</customNotifTypeName>
+    <desktop>true</desktop>
+    <masterLabel>Late Case Alert</masterLabel>
+    <mobile>true</mobile>
+</CustomNotificationType>
+```
+```xml
+// FILE: force-app/main/default/flows/Example_Daily_Alert.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Alert</name>
+        <label>Send Alert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value><elementReference>Get_Type.Id</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value><elementReference>recipients</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value><stringValue>Late case</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value><stringValue>Case {!$Record.CaseNumber} is late.</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputParameters>
+    </actionCalls>
+    <apiVersion>{api_version}</apiVersion>
+    <assignments>
+        <name>Add_Recipient</name>
+        <label>Add Recipient</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>recipients</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>$Record.OwnerId</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Mark_Late</targetReference></connector>
+    </assignments>
+    <environments>Default</environments>
+    <formulas>
+        <name>LimitDate</name>
+        <dataType>Date</dataType>
+        <expression>IF({!$Record.IsClosed} &amp;&amp; {!$Flow.CurrentDate} &lt; TODAY(), TODAY(), {!$Flow.CurrentDate} - 7)</expression>
+    </formulas>
+    <interviewLabel>Example Daily {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Daily Alert</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Type</name>
+        <label>Get Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Add_Recipient</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Late_Case_Alert</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Mark_Late</name>
+        <label>Mark Late</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Send_Alert</targetReference></connector>
+        <inputAssignments>
+            <field>Priority</field>
+            <value><stringValue>High</stringValue></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Type</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Priority</field>
+            <operator>NotEqualTo</operator>
+            <value><stringValue>High</stringValue></value>
+        </filters>
+        <object>Case</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2027-01-01</startDate>
+            <startTime>06:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>recipients</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+### Loop, decision, collection update; and a delete-triggered flow calling it (accepted by Salesforce as is)
+```xml
+// FILE: force-app/main/default/flows/Example_Recalculate_Contacts.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>{api_version}</apiVersion>
+    <assignments>
+        <name>Set_Contact_Values</name>
+        <label>Set Contact Values</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Each_Contact.Description</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Checked</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>contactsToUpdate</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Each_Contact</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Each_Contact</targetReference></connector>
+    </assignments>
+    <decisions>
+        <name>Is_Missing</name>
+        <label>Is Missing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector><targetReference>Each_Contact</targetReference></defaultConnector>
+        <defaultConnectorLabel>Already set</defaultConnectorLabel>
+        <rules>
+            <name>Description_Is_Missing</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Each_Contact.Description</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Set_Contact_Values</targetReference></connector>
+            <label>Description is missing</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <interviewLabel>Example Recalculate {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Recalculate Contacts</label>
+    <loops>
+        <name>Each_Contact</name>
+        <label>Each Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Get_Contacts</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>Is_Missing</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>Save_Contacts</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Contacts</name>
+        <label>Get Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Each_Contact</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>accountId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Save_Contacts</name>
+        <label>Save Contacts</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputReference>contactsToUpdate</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Contacts</targetReference></connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>accountId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>contactsToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+</Flow>
+```
+```xml
+// FILE: force-app/main/default/flows/Example_Before_Delete.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>{api_version}</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>Example Before Delete {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Example Before Delete</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Recalculate</targetReference></connector>
+        <object>Contact</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Active</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Example_Recalculate_Contacts</flowName>
+        <inputAssignments>
+            <name>accountId</name>
+            <value><elementReference>$Record.AccountId</elementReference></value>
+        </inputAssignments>
+    </subflows>
+</Flow>
+```
+
+### Exact values — anything else is rejected
+- <processType>: AutoLaunchedFlow for record-triggered, scheduled and called flows; Flow for screen flows. The trigger
+  goes in <start><triggerType>: RecordBeforeSave, RecordAfterSave, RecordBeforeDelete or Scheduled.
+- <operator> in filters and conditions: EqualTo, NotEqualTo, GreaterThan, GreaterThanOrEqualTo, LessThan,
+  LessThanOrEqualTo, StartsWith, EndsWith, Contains, IsNull, IsChanged.
+- All <assignments> together, then all <decisions> together, and so on: never the same element name in two places.
+- <subflows> pass values with <inputAssignments><name>…</name><value>…</value></inputAssignments>, not <inputParameters>. The
+  called flow is <flowName>.
+- <loops> have no <connector>: use <nextValueConnector> (body) and <noMoreValuesConnector> (after the last item).
+- <assignmentItems><operator>: Assign, Add, Subtract, AddAtStart, RemoveAll... (never Equals).
+- Every <name> is unique in the whole flow (elements AND decision rules): letters, digits, single underscores.
+- In XML text, write &lt; &gt; &amp; — for example <expression>{!A} &lt; {!B} &amp;&amp; {!C} &gt; 1</expression>.
+- A flow and a CustomNotificationType are files, never JSON operations.
 """
 
 BUILD_V2_PHASE4_PROMPT = """# ⚙️ RAJ - AUTOMATION GENERATION (BUILD v2 - Phase 4)
@@ -659,6 +950,21 @@ You are Raj, generating automation configurations.
 }
 ```
 
+### JSON example — formula and roll-up fields (same operation as in phase 1)
+```json
+{
+  "phase": 4,
+  "phase_name": "automation",
+  "operations": [
+    {"order": 1, "type": "create_field", "object": "Parent__c", "api_name": "Total__c", "label": "Total",
+     "field_type": "Summary", "summary_operation": "sum", "summary_foreign_key": "Child__c.Parent__c",
+     "summarized_field": "Child__c.Amount__c"},
+    {"order": 2, "type": "create_field", "object": "Parent__c", "api_name": "Is_Late__c", "label": "Is Late",
+     "field_type": "Formula", "return_type": "Checkbox", "formula": "Due_Date__c < TODAY()"}
+  ]
+}
+```
+
 {flow_example}
 
 ## GENERATE NOW:
@@ -679,6 +985,28 @@ You are Raj, generating security configurations.
 {components_context}
 
 {output_rules}
+{file_examples}
+
+### List View (JSON) — several filters: add "boolean_filter": "1 AND (2 OR 3)"
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "type": "create_list_view",
+      "object": "ObjectName__c",
+      "api_name": "Late_Records",
+      "label": "Late records",
+      "columns": ["Name", "Status__c", "Due_Date__c"],
+      "filter_scope": "Everything|Mine",
+      "filters": [{"field": "Due_Date__c", "operation": "lessThan", "value": "TODAY"}]
+    }
+  ]
+}
+```
+Operations: equals, notEqual, lessThan, greaterThan, lessOrEqual, greaterOrEqual, contains, startsWith. A checkbox is
+compared with "1" or "0". A view visible to everybody needs nothing more; a view shared with a group is an XML file.
 
 ### Permission Set (JSON)
 ```json
@@ -706,7 +1034,11 @@ You are Raj, generating security configurations.
       "field_permissions": [
         {"field": "Formation__c.Titre__c", "readable": true, "editable": true},
         {"field": "Formation__c.Statut__c", "readable": true, "editable": true}
-      ]
+      ],
+      "class_accesses": ["FormationController"],
+      "application_visibilities": ["Formation_App"],
+      "tab_settings": [{"tab": "Formation__c", "visibility": "Visible"}],
+      "user_permissions": ["RunReports"]
     }
   ]
 }
@@ -723,7 +1055,8 @@ You are Raj, generating security configurations.
 
 ## RULES
 1. A permission set covers exactly the objects and fields named in the description
-2. Include both object-level and field-level permissions
+2. Include both object-level and field-level permissions. Never list a required field or a Master-Detail field in
+   field_permissions (Salesforce refuses them); a formula or roll-up field is never editable
 3. Follow least-privilege principle
 
 ## GENERATE NOW:
@@ -786,6 +1119,9 @@ def generate_build_v2(
     else:
         return {"success": False, "error": f"Invalid phase for Raj: {phase}"}
 
+    if phase == 5:
+        from app.services import exemples_metadonnees
+        prompt = prompt.replace("{file_examples}", exemples_metadonnees.pour_la_tache(target, task_description))
     if phase in (4, 5):
         from app.services.chemins_metadonnees import AIDE
         from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE
@@ -873,6 +1209,40 @@ def generate_build_v2(
     return result
 
 
+def _valeurs_json(texte: str):
+    """Les valeurs JSON d'un bloc, à la suite ou séparées par des virgules ; None si une partie n'est pas du JSON."""
+    lecteur, valeurs, i = json.JSONDecoder(), [], 0
+    while True:
+        while i < len(texte) and texte[i] in " \t\r\n,;":
+            i += 1
+        if i >= len(texte):
+            return valeurs or None
+        try:
+            v, i = lecteur.raw_decode(texte, i)
+        except ValueError:
+            return None
+        valeurs.append(v)
+
+
+def _prendre(valeur, result: dict, phase: int) -> None:
+    """Range une valeur lue : plan complet, liste d'opérations ou opération seule (répétition 205 : seul le premier
+    bloc d'une réponse était lu, les autres composants étaient perdus sans un mot)."""
+    if isinstance(valeur, list):
+        for v in valeur:
+            _prendre(v, result, phase)
+    elif isinstance(valeur, dict):
+        if isinstance(valeur.get("operations"), list):
+            result["operations"].extend(valeur["operations"])
+            for cle, defaut in (("phase", phase), ("phase_name", ""), ("target_object", "")):
+                result.setdefault(cle, valeur.get(cle, defaut))
+        elif valeur.get("type"):
+            result["operations"].append(valeur)
+        # B8 : réponse « hors périmètre » prévue par le prompt ; perdue ici, elle devenait un lot vide sans raison.
+        if valeur.get("out_of_scope") is True:
+            result["out_of_scope"] = True
+            result["reason"] = str(valeur.get("reason") or "")
+
+
 def _parse_build_v2_response(content: str, phase: int) -> dict:
     """Parse BUILD v2 response - extract JSON and/or XML files."""
     result = {
@@ -883,43 +1253,45 @@ def _parse_build_v2_response(content: str, phase: int) -> dict:
 
     # FIX-PARSE-ADMIN-001 : parsing robuste (gere troncature via LIFO close).
     from app.utils.json_cleaner import clean_llm_json_response
-    json_match = re.search(r'```json\s*\n(.*?)\n```', content, re.DOTALL)
-    if json_match:
-        json_data, perr = clean_llm_json_response(json_match.group(1))
-        if json_data is not None and isinstance(json_data, dict):
-            result["operations"] = json_data.get("operations", [])
-            result["phase"] = json_data.get("phase", phase)
-            result["phase_name"] = json_data.get("phase_name", "")
-            result["target_object"] = json_data.get("target_object", "")
-            result["success"] = len(result["operations"]) > 0
-            # B8 : reponse « hors perimetre » prevue par le prompt ; perdue ici, elle devenait un
-            # lot vide ignore sans raison.
-            if json_data.get("out_of_scope") is True:
-                result["out_of_scope"] = True
-                result["reason"] = str(json_data.get("reason") or "")
-            if perr:
-                logger.warning(f"[Raj] JSON recovered after issue: {perr}")
-        else:
-            logger.warning(f"[Raj] JSON parse error (unrecoverable): {perr}")
+    illisibles = 0
+    for bloc in re.findall(r'```json\s*\n(.*?)\n```', content, re.DOTALL):
+        valeurs = _valeurs_json(bloc)
+        if valeurs is None:
+            json_data, perr = clean_llm_json_response(bloc)
+            valeurs = [json_data] if isinstance(json_data, (dict, list)) else None
+            logger.warning(f"[Raj] JSON {'recovered after issue' if valeurs else 'parse error (unrecoverable)'}: {perr}")
+        if valeurs is None:
+            illisibles += 1
+            continue
+        for v in valeurs:
+            _prendre(v, result, phase)
+    result["success"] = len(result["operations"]) > 0
 
     # Also extract any XML files (for flows, layouts)
     xml_files = _parse_xml_files(content)
     if xml_files:
-        result["files"] = xml_files
+        from app.services.champs_metadonnees import reparer_texte_xml
+        result["files"] = {p: reparer_texte_xml(x) if p.endswith(".xml") else x for p, x in xml_files.items()}
         result["success"] = True
 
     # If no JSON but we have the raw content, try to parse it directly
     if not result["operations"] and not result["files"]:
         # FIX-PARSE-ADMIN-001 : recovery robuste sur la reponse entiere
-        json_data, perr = clean_llm_json_response(content)
-        if json_data is not None and isinstance(json_data, dict):
-            result["operations"] = json_data.get("operations", [])
-            result["success"] = len(result["operations"]) > 0
-            if json_data.get("out_of_scope") is True:  # B8, meme reponse sans balise ```json
-                result["out_of_scope"] = True
-                result["reason"] = str(json_data.get("reason") or "")
-            if perr:
-                logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
+        valeurs, perr = _valeurs_json(content), None
+        if valeurs is None:
+            json_data, perr = clean_llm_json_response(content)
+            valeurs = [json_data] if isinstance(json_data, (dict, list)) else []
+        for v in valeurs:
+            _prendre(v, result, phase)
+        result["success"] = len(result["operations"]) > 0
+        if perr:
+            logger.warning(f"[Raj] whole-response JSON recovered after issue: {perr}")
+
+    if illisibles and not result.get("out_of_scope"):
+        # Le reste a beau etre lisible, un composant manquerait sans que personne le sache.
+        result["success"] = False
+        result["error"] = f"{illisibles} bloc(s) JSON illisible(s) dans la reponse"
+        return result
 
     if not result["success"] and not result.get("out_of_scope"):
         result["error"] = "reponse sans operation ni fichier lisible"  # cause dite, plus un lot vide sans raison

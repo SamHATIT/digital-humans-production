@@ -82,7 +82,10 @@ def test_a_diego_recu_le_feedback_au_retry():
     assert calls, "Diego jamais appelé"
     # Sur le retry au moins un appel a eu le feedback d'Elena
     feedbacks = [c.kwargs.get("previous_feedback") for c in calls]
-    assert FEEDBACK in feedbacks, f"previous_feedback attendu mais trouve {feedbacks}"
+    retour = [f for f in feedbacks if f and f.startswith(FEEDBACK)]
+    assert retour, f"previous_feedback attendu mais trouve {feedbacks}"
+    # 25/12/2026 : avec la version refusée, qu'il corrigeait sans la voir.
+    assert all("YOUR PREVIOUS VERSION" in f for f in retour)
 
 
 def test_b_tres_lots_un_fichier_cible_regenere_uniquement_le_lot_cible():

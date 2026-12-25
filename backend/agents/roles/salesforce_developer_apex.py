@@ -180,12 +180,13 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
 # ============================================================================
 
 _REQUETE_SOQL = re.compile(r"\[\s*SELECT\b[^\[\]]*\]", re.IGNORECASE)
-_SECURITE = re.compile(r"\s*\bWITH\s+SECURITY_ENFORCED\b", re.IGNORECASE)
+_SECURITE = re.compile(r"\s*\bWITH\s+(?:SECURITY_ENFORCED|USER_MODE)\b", re.IGNORECASE)
 _CLAUSE_SUIVANTE = re.compile(r"\s*\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|OFFSET|FOR\s+(?:UPDATE|VIEW|REFERENCE))\b", re.IGNORECASE)
 
 
 def _ranger_securite(m) -> str:
-    """Une requete : `WITH SECURITY_ENFORCED` une seule fois, avant GROUP BY, ORDER BY, LIMIT…"""
+    """Une requete : `WITH USER_MODE` une seule fois, avant GROUP BY, ORDER BY, LIMIT… Repetition du BUILD 205
+    (24/12/2026) : en API 68, Salesforce refuse `WITH SECURITY_ENFORCED` et nomme son remplacant."""
     requete = m.group(0)
     if not _SECURITE.search(requete):
         return requete
@@ -194,7 +195,7 @@ def _ranger_securite(m) -> str:
     depart = [f.end() for f in re.finditer(r"\bFROM\b", nue, re.IGNORECASE)]
     suivante = _CLAUSE_SUIVANTE.search(nue, depart[-1] if depart else 0)
     position = suivante.start() if suivante else len(nue[:-1].rstrip())
-    rangee = f"{nue[:position]} WITH SECURITY_ENFORCED{nue[position:]}"
+    rangee = f"{nue[:position]} WITH USER_MODE{nue[position:]}"
     return requete if "".join(rangee.split()).upper() == "".join(requete.split()).upper() else rangee
 
 

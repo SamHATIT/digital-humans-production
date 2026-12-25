@@ -1,0 +1,44 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Ajouter les valeurs Musée et Galerie à Account.Type",
+  "operations": [
+    {
+      "order": 1,
+      "type": "update_standard_value_set",
+      "api_name": "AccountType",
+      "object": "Account",
+      "field": "Type",
+      "merge_strategy": "retrieve_then_append",
+      "preserve_existing_values": true,
+      "values_to_add": [
+        {"fullName": "Musée", "label": "Musée", "default": false},
+        {"fullName": "Galerie", "label": "Galerie", "default": false}
+      ],
+      "description": "Récupérer le StandardValueSet AccountType (Tooling API, filtre MasterLabel = 'AccountType') et conserver une copie de l'état initial. Ajouter Musée et Galerie à la liste standardValue récupérée, puis renvoyer la liste complète. Ne supprimer, renommer ni réordonner aucune valeur existante et conserver le paramètre sorted ainsi que la valeur par défaut actuelle. Si une des deux valeurs existe déjà, ne pas la dupliquer ; la réactiver si elle est inactive. Encoder la requête en UTF-8 pour préserver l'accent de Musée."
+    },
+    {
+      "order": 2,
+      "type": "update_record_type_picklist",
+      "object": "Account",
+      "field": "Type",
+      "condition": "Uniquement si des Record Types sont actifs sur Account",
+      "apply_to": "all_active_record_types",
+      "merge_strategy": "retrieve_then_append",
+      "preserve_existing_values": true,
+      "values_to_add": ["Musée", "Galerie"],
+      "description": "Pour chaque Record Type actif de Account, récupérer les valeurs disponibles pour Type, ajouter Musée et Galerie, puis redéployer la liste complète sans modifier la valeur par défaut. Dans les fichiers Metadata API des Record Types, Musée peut apparaître encodé sous la forme Mus%C3%A9e."
+    }
+  ],
+  "warnings": [
+    "Les types d'opération update_standard_value_set et update_record_type_picklist ne figurent pas dans le format de sortie fourni. Vérifier que l'exécuteur les prend en charge ; sinon, appliquer ces deux étapes par Metadata API ou dans Setup. Ne pas les remplacer par create_field, car Account.Type est un champ standard existant.",
+    "Les valeurs existantes et les Record Types de l'org ne sont pas fournis dans le contexte : ils doivent être lus dans l'org au moment de l'exécution."
+  ],
+  "verification": [
+    "Comparer le StandardValueSet AccountType avant et après : les seules différences attendues concernent Musée et Galerie.",
+    "Créer un compte de test avec Type = Musée et un autre avec Type = Galerie.",
+    "Si des Record Types sont actifs, vérifier que les deux valeurs sont sélectionnables pour chacun d'eux."
+  ]
+}
+```

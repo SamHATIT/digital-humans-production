@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.config import settings
+from app.services import champs_metadonnees
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ OPERATIONS_PRISES_EN_CHARGE = frozenset({
     "create_object", "create_field", "create_validation_rule", "complex_validation_rule", "create_record_type",
     "create_list_view", "create_flow", "create_approval_process", "create_permission_set", "create_page_layout",
     "create_sharing_rule", "create_custom_metadata_record", "create_tab",
-})
+}) - frozenset(champs_metadonnees.XML_SEULEMENT)
 
 
 @dataclass
@@ -127,6 +128,10 @@ def _composants_refuses(reponse: Dict[str, Any]) -> List[Dict[str, str]]:
         echecs = [echecs]
     if not echecs:
         echecs = [f for f in resultat.get("files") or [] if f.get("state") == "Failed"]
+    if not echecs:
+        # Fichier que le CLI ne sait pas convertir : il échoue avant Salesforce, et ne le nomme que dans son message.
+        message = str(reponse.get("message") or "")
+        return [{"file": f, "issue": message[:600]} for f in dict.fromkeys(re.findall(r"force-app/[^\s,;:'\"]+", message))]
     return [{"file": str(e.get("fullName") or ""),
              "issue": f"{e.get('problem') or e.get('error') or '?'}"
                       + (f" (ligne {e['lineNumber']})" if e.get("lineNumber") else "")} for e in echecs]
@@ -187,29 +192,6 @@ class SFAdminService:
         from app.services.version_salesforce import version_de_l_execution
         return version_de_l_execution(execution_id).api_version
 
-    
-    # Mapping field_type vers Salesforce FieldType
-    FIELD_TYPE_MAPPING = {
-        "Text": "Text",
-        "TextArea": "TextArea",
-        "LongTextArea": "LongTextArea",
-        "RichTextArea": "Html",
-        "Number": "Number",
-        "Currency": "Currency",
-        "Percent": "Percent",
-        "Date": "Date",
-        "DateTime": "DateTime",
-        "Checkbox": "Checkbox",
-        "Email": "Email",
-        "Phone": "Phone",
-        "Url": "Url",
-        "Picklist": "Picklist",
-        "MultiselectPicklist": "MultiselectPicklist",
-        "Lookup": "Lookup",
-        "MasterDetail": "MasterDetail",
-        "Formula": "Text",
-        "AutoNumber": "AutoNumber",
-    }
     
     def __init__(self, target_org: str, execution_id=None, persist_dir: str = None):
         """
@@ -314,6 +296,8 @@ class SFAdminService:
                     f"    <status>Active</status>\n</{racine}>\n")
         for chemin, contenu in a_ecrire.items():
             cible = resoudre_sous_racine(temp_dir, chemin)  # SEC-03 : refus d'un chemin hors racine
+            if str(chemin).endswith(".field-meta.xml") and Path(cible).exists():
+                contenu = champs_metadonnees.completer(Path(cible).read_text(encoding="utf-8"), contenu)
             Path(cible).parent.mkdir(parents=True, exist_ok=True)
             Path(cible).write_text(contenu, encoding="utf-8")
         self.created_components += [{"type": "SourceFile", "name": c} for c in files]
@@ -403,19 +387,27 @@ class SFAdminService:
         # Générer object-meta.xml si on a la définition de l'objet
         if data.get("object"):
             obj_op = data["object"]
-            obj_xml = self._object_to_xml(obj_op)
+            obj_xml = self._object_to_xml(obj_op, self._historique(data))
             obj_file = obj_dir / f"{obj_name}.object-meta.xml"
             obj_file.write_text(obj_xml, encoding="utf-8")
             logger.info(f"[SFAdmin] Generated: {obj_file.name}")
             self.created_components.append({"type": "CustomObject", "name": obj_name})
+            for std in obj_op.get("history_tracked_standard_fields") or []:  # 205 : le proprietaire du pret
+                nom_std = "OwnerId" if str(std).lower() in ("owner", "ownerid") else str(std)
+                (fields_dir / f"{nom_std}.field-meta.xml").write_text(
+                    '<?xml version="1.0" encoding="UTF-8"?>\n<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">\n'
+                    f"    <fullName>{_x(nom_std)}</fullName>\n    <trackHistory>true</trackHistory>\n</CustomField>",
+                    encoding="utf-8")
         
-        # Générer field-meta.xml pour chaque champ
+        # Générer field-meta.xml pour chaque champ. Sans la définition de l'objet (objet déjà en place), on ne
+        # sait pas s'il suit l'historique : on ne le demande pas.
+        historique = self._historique(data)
         for field_op in data.get("fields", []):
             field_name = field_op.get("api_name", "")
             if not field_name.endswith("__c"):
                 field_name = f"{field_name}__c"
             
-            field_xml = self._field_to_xml(field_op)
+            field_xml = self._field_to_xml(field_op, historique)
             # FIX-NONEXML-001 (08/08) : _field_to_xml renvoie None quand le champ
             # ne peut pas etre genere (liste de valeurs vide, par exemple).
             # write_text(None) levait alors une exception qui remontait
@@ -433,13 +425,21 @@ class SFAdminService:
             logger.info(f"[SFAdmin] Generated: {field_file.name}")
             self.created_components.append({"type": "CustomField", "name": f"{obj_name}.{field_name}"})
     
-    def _object_to_xml(self, op: Dict) -> str:
+    @staticmethod
+    def _historique(data: Dict) -> bool:
+        objet = data.get("object") or {}
+        return objet.get("enable_history") in champs_metadonnees.VRAIS or (
+            bool(objet) and any(f.get("track_history") in champs_metadonnees.VRAIS for f in data.get("fields", [])))
+
+    def _object_to_xml(self, op: Dict, historique: bool = False) -> str:
         """Convertit une opération create_object en XML."""
         api_name = op.get("api_name", "")
         label = _x(op.get("label", api_name.replace("__c", "")))
         plural_label = _x(op.get("plural_label") or f"{op.get('label', api_name)}s")
         description = _x(op.get("description", ""))
         sharing_model = op.get("sharing_model", "ReadWrite")
+        externe = op.get("external_sharing_model")
+        externe = f"\n    <externalSharingModel>{_x(externe)}</externalSharingModel>" if externe else ""
         if api_name.endswith("__mdt"):
             # Type de metadonnees personnalisees : ni partage, ni champ Nom,
             # ni activites ; seulement libelles et visibilite.
@@ -453,13 +453,14 @@ class SFAdminService:
         
         # Name field
         name_field_type = op.get("name_field_type", "Text")
-        name_field_format = op.get("name_field_format", op.get("auto_number_format", ""))
+        name_field_format = _x(op.get("name_field_format") or op.get("auto_number_format") or op.get("display_format"))
         
+        depart = f"        <startingNumber>{op['starting_number']}</startingNumber>\n" if op.get("starting_number") is not None else ""
         if name_field_type == "AutoNumber":
             name_field_xml = f"""    <nameField>
         <displayFormat>{name_field_format or f'{api_name[:3].upper()}-{{0000}}'}</displayFormat>
         <label>{_x(op.get("name_field_label")) or f"{label} Name"}</label>
-        <type>AutoNumber</type>
+{depart}        <type>AutoNumber</type>
     </nameField>"""
         else:
             name_field_xml = f"""    <nameField>
@@ -468,144 +469,29 @@ class SFAdminService:
     </nameField>"""
         
         description_xml = f"\n    <description>{description}</description>" if description else ""
-        
+
+        def oui(cle: str) -> str:
+            return str(op.get(cle, True) in champs_metadonnees.VRAIS).lower()
+
         xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <deploymentStatus>Deployed</deploymentStatus>
     <label>{label}</label>
     <pluralLabel>{plural_label}</pluralLabel>{description_xml}
-    <sharingModel>{sharing_model}</sharingModel>
+    <sharingModel>{sharing_model}</sharingModel>{externe}
 {name_field_xml}
-    <enableActivities>true</enableActivities>
-    <enableReports>true</enableReports>
+    <enableActivities>{oui("enable_activities")}</enableActivities>
+    <enableHistory>{str(historique).lower()}</enableHistory>
+    <enableReports>{oui("enable_reports")}</enableReports>
+    <enableSearch>{oui("enable_search")}</enableSearch>
 </CustomObject>"""
         
         return xml
     
-    def _field_to_xml(self, op: Dict) -> str:
-        """Convertit une opération create_field en XML."""
-        field_name = op.get("api_name", "")
-        if not field_name.endswith("__c"):
-            field_name = f"{field_name}__c"
-        
-        label = _x(op.get("label", field_name.replace("__c", "")))
-        field_type = op.get("field_type", "Text")
-        sf_type = self.FIELD_TYPE_MAPPING.get(field_type, "Text")
-        description = _x(op.get("description", ""))
-        required = op.get("required", False)
-        
-        # Construire le XML selon le type
-        type_specific = ""
-        
-        if sf_type == "Text":
-            length = op.get("length", 255)
-            type_specific = f"\n    <length>{length}</length>"
-            
-        elif sf_type == "TextArea":
-            type_specific = ""
-            
-        elif sf_type == "LongTextArea":
-            length = op.get("length", 32768)
-            visible_lines = op.get("visible_lines", 5)
-            type_specific = f"\n    <length>{length}</length>\n    <visibleLines>{visible_lines}</visibleLines>"
-            
-        elif sf_type == "Number":
-            precision = op.get("precision", 18)
-            scale = op.get("scale", 0)
-            type_specific = f"\n    <precision>{precision}</precision>\n    <scale>{scale}</scale>"
-            
-        elif sf_type == "Currency":
-            precision = op.get("precision", 18)
-            scale = op.get("scale", 2)
-            type_specific = f"\n    <precision>{precision}</precision>\n    <scale>{scale}</scale>"
-            
-        elif sf_type == "Percent":
-            precision = op.get("precision", 18)
-            scale = op.get("scale", 2)
-            type_specific = f"\n    <precision>{precision}</precision>\n    <scale>{scale}</scale>"
-            
-        elif sf_type == "Picklist" or sf_type == "MultiselectPicklist":
-            # ── FIX-PICKLIST-001 (08/08/2026) ──────────────────────────────
-            # Raj produit `values` avec des objets {api_name, label, default} ;
-            # ce generateur ne lisait que `picklist_values` avec des chaines.
-            # Les deux ne se rencontraient jamais, donc aucun <valueSet> n'etait
-            # emis et Salesforce refusait : "You must specify either picklist,
-            # globalPicklist, or valueSet". Les deux formats sont acceptes.
-            values = op.get("values") or op.get("picklist_values") or []
-            lignes = []
-            for v in values:
-                if isinstance(v, dict):
-                    plein = v.get("api_name") or v.get("fullName") or v.get("value") or ""
-                    lib = v.get("label") or plein
-                    defaut = "true" if v.get("default") else "false"
-                else:
-                    plein = str(v); lib = plein; defaut = "false"
-                if not plein:
-                    continue
-                lignes.append(
-                    "            <value>\n"
-                    f"                <fullName>{_x(plein)}</fullName>\n"
-                    f"                <default>{defaut}</default>\n"
-                    f"                <label>{_x(lib)}</label>\n"
-                    "            </value>"
-                )
-            if lignes:
-                values_xml = "\n".join(lignes)
-                tri = "false" if sf_type == "MultiselectPicklist" else "false"
-                type_specific = f"""
-    <valueSet>
-        <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>{tri}</sorted>
-{values_xml}
-        </valueSetDefinition>
-    </valueSet>"""
-                if sf_type == "MultiselectPicklist":
-                    type_specific += "\n    <visibleLines>4</visibleLines>"
-            else:
-                # Sans valeurs, Salesforce refuse le champ. On le signale au
-                # lieu de produire un XML qui echouera au deploiement.
-                logger.warning(
-                    f"[SFAdmin] Picklist {field_name} sans valeurs — "
-                    f"champ ignore (Salesforce exige un valueSet)"
-                )
-                return None
+    def _field_to_xml(self, op: Dict, historique: bool = False) -> Optional[str]:
+        """Opération create_field → XML (`champs_metadonnees`, 24/12/2026). None : champ impossible à écrire."""
+        return champs_metadonnees.champ_xml(op, historique)
 
-        elif sf_type == "Checkbox":
-            # ── FIX-CHECKBOX-001 (08/08/2026) ──────────────────────────────
-            # Salesforce EXIGE defaultValue sur une case a cocher :
-            # "Must specify 'defaultValue' for a CustomField of type Checkbox".
-            # Aucune branche ne traitait ce type, donc rien n'etait emis.
-            defaut = op.get("default_value", op.get("defaultValue", False))
-            defaut = "true" if defaut in (True, "true", "True", 1) else "false"
-            type_specific = f"\n    <defaultValue>{defaut}</defaultValue>"
-
-        elif sf_type == "Lookup":
-            ref_to = op.get("reference_to", "")
-            relationship_name = op.get("relationship_name", field_name.replace("__c", ""))
-            type_specific = f"\n    <referenceTo>{ref_to}</referenceTo>\n    <relationshipName>{relationship_name}</relationshipName>"
-            
-        elif sf_type == "MasterDetail":
-            ref_to = op.get("reference_to", "")
-            relationship_name = op.get("relationship_name", field_name.replace("__c", ""))
-            type_specific = f"\n    <referenceTo>{ref_to}</referenceTo>\n    <relationshipName>{relationship_name}</relationshipName>\n    <reparentableMasterDetail>false</reparentableMasterDetail>\n    <writeRequiresMasterRead>false</writeRequiresMasterRead>"
-        
-        description_xml = f"\n    <description>{description}</description>" if description else ""
-        required = required in (True, "true", "True", 1)
-        required_xml = f"\n    <required>{str(required).lower()}</required>"
-        if str(op.get("object", "")).endswith("__mdt"):
-            # Un champ de type de metadonnees exige sa gestion des droits.
-            required_xml += "\n    <fieldManageability>DeveloperControlled</fieldManageability>"
-        
-        xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>{field_name}</fullName>
-    <label>{label}</label>
-    <type>{sf_type}</type>{type_specific}{description_xml}{required_xml}
-</CustomField>"""
-        
-        return xml
-    
     def _generate_validation_rule(self, op: Dict, temp_dir: str) -> None:
         """Génère un fichier validation rule."""
         obj_name = normaliser_objet(op.get("object", ""))
@@ -645,6 +531,8 @@ class SFAdminService:
         
         project_file = Path(temp_dir) / "sfdx-project.json"
         project_file.write_text(json.dumps(project_json, indent=2), encoding="utf-8")
+        # Les tests Jest restent au depot : Salesforce ne les accepte pas.
+        (Path(temp_dir) / ".forceignore").write_text("**/__tests__/**\n**/jsconfig.json\n**/.eslintrc.json\n", encoding="utf-8")
         logger.info("[SFAdmin] Created sfdx-project.json")
     
 
@@ -666,6 +554,31 @@ class SFAdminService:
         except Exception as e:
             logger.warning(f"[SFAdmin] Instance de l'org indeterminable : {e}")
         return ""
+
+    def _completer_valeurs_standard(self, temp_dir: str) -> Optional[str]:
+        """BUILD 205 : une liste de valeurs standard (`AccountType`…) se déploie en entier. Raj ne connaît que les
+        valeurs à ajouter : celles de l'org sont relues et gardées. Lecture impossible → refus dit, rien n'est déployé."""
+        for fichier in sorted(Path(temp_dir).glob("force-app/main/default/standardValueSets/*.standardValueSet-meta.xml")):
+            nom = fichier.name.split(".")[0]
+            with tempfile.TemporaryDirectory() as lecture:
+                self._create_sfdx_project(lecture)
+                (Path(lecture) / "force-app" / "main" / "default").mkdir(parents=True)
+                try:
+                    r = subprocess.run(
+                        ["sf", "project", "retrieve", "start", "--metadata", f"StandardValueSet:{nom}",
+                         "--target-org", self.target_org, "--json"],
+                        cwd=lecture, capture_output=True, text=True, timeout=300, env=self.env)
+                    lus = list(Path(lecture).rglob(fichier.name))
+                    if r.returncode != 0 or not lus:
+                        raise RuntimeError((r.stdout or r.stderr or "aucun fichier rendu")[:300])
+                    fichier.write_text(champs_metadonnees.valeurs_standard(
+                        fichier.read_text(encoding="utf-8"), lus[0].read_text(encoding="utf-8")), encoding="utf-8")
+                except Exception as e:  # noqa: BLE001 — toute panne = refus
+                    message = (f"Valeurs existantes de {nom} illisibles dans l'org : deploiement refuse, il les "
+                               f"desactiverait ({e})")
+                    logger.error(f"[SFAdmin] {message}")
+                    return message
+        return None
 
     def _deploy_via_sfdx(self, temp_dir: str) -> DeployResult:
         """Déploie les métadonnées via SFDX CLI."""
@@ -710,6 +623,9 @@ class SFAdminService:
         logger.info(
             f"[SFAdmin] Cible vérifiée non-productive : {self.target_org}"
         )
+        refus_valeurs = self._completer_valeurs_standard(temp_dir)
+        if refus_valeurs:
+            return DeployResult(success=False, errors=[refus_valeurs], components_deployed=0)
 
         # ── VALIDATION-XML-001 (08/08/2026) ────────────────────────────────
         # Angle mort identifie par Sam : Elena relit le PLAN de Raj, mais le XML
@@ -734,11 +650,8 @@ class SFAdminService:
             if v.returncode != 0:
                 detail = json.loads(v.stdout or "{}") if v.stdout else {}
                 erreurs = []
-                for e in (detail.get("result", {}).get("details", {})
-                          .get("componentFailures", []) or []):
-                    erreurs.append(
-                        f"{e.get('fullName','?')}: {e.get('problem','?')}"
-                    )
+                for e in _composants_refuses(detail):
+                    erreurs.append(f"{e['file'] or '?'}: {e['issue']}")
                 if not erreurs:
                     erreurs = [(v.stderr or v.stdout or "validation echouee")[:400]]
                 logger.error(f"[SFAdmin] Validation XML echouee : {erreurs[:5]}")
@@ -837,11 +750,19 @@ class SFAdminService:
         
         # Filtrer "Name" - pour custom objects, utiliser OBJECT_NAME au lieu de Name
         # Le champ Name standard n'est pas accessible directement dans les ListViews custom
-        filtered_columns = [col for col in columns if col.upper() != "NAME"]
+        # 205 : le nom disparaissait de la vue ; sur un objet personnalise, sa colonne s'ecrit NAME.
+        filtered_columns = ["NAME" if str(col).upper() == "NAME" else col for col in columns
+                            if str(col).upper() != "NAME" or obj_name.endswith("__c")]
         
         list_views_dir = Path(temp_dir) / "force-app" / "main" / "default" / "objects" / obj_name / "listViews"
         list_views_dir.mkdir(parents=True, exist_ok=True)
         
+        filtres_xml = "".join(
+            f"\n    <filters>\n        <field>{_x(f.get('field'))}</field>\n        "
+            f"<operation>{_x(f.get('operation') or 'equals')}</operation>\n        <value>{_x(f.get('value'))}</value>\n    </filters>"
+            for f in op.get("filters") or [])
+        if op.get("boolean_filter"):
+            filtres_xml = f"\n    <booleanFilter>{_x(op['boolean_filter'])}</booleanFilter>" + filtres_xml
         columns_xml = "\n".join([f"    <columns>{_x(col)}</columns>" for col in filtered_columns])
         
         xml_content = f'''<?xml version="1.0" encoding="UTF-8"?>
@@ -849,7 +770,7 @@ class SFAdminService:
     <fullName>{api_name}</fullName>
     <label>{_x(label)}</label>
 {columns_xml}
-    <filterScope>{filter_scope}</filterScope>
+    <filterScope>{filter_scope}</filterScope>{filtres_xml}
 </ListView>'''
         
         filepath = list_views_dir / f"{api_name}.listView-meta.xml"
@@ -974,11 +895,37 @@ class SFAdminService:
         <readable>{lisible}</readable>
     </fieldPermissions>'''
         
+        # 205 : acces aux classes, onglets, applications et droits generaux etaient perdus sans un mot.
+        autres_xml = ""
+        for c in op.get("class_accesses") or []:
+            nom = c.get("class") or c.get("apex_class") or c.get("apexClass") if isinstance(c, dict) else c
+            ouvert = c.get("enabled", True) in champs_metadonnees.VRAIS if isinstance(c, dict) else True
+            autres_xml += (f"\n    <classAccesses>\n        <apexClass>{_x(nom)}</apexClass>\n        "
+                           f"<enabled>{str(ouvert).lower()}</enabled>\n    </classAccesses>")
+        for a in op.get("application_visibilities") or []:
+            nom = a.get("application") if isinstance(a, dict) else a
+            vis = a.get("visible", True) in champs_metadonnees.VRAIS if isinstance(a, dict) else True
+            autres_xml += (f"\n    <applicationVisibilities>\n        <application>{_x(nom)}</application>\n        "
+                           f"<visible>{str(vis).lower()}</visible>\n    </applicationVisibilities>")
+        for t in op.get("tab_settings") or []:
+            nom = t.get("tab") if isinstance(t, dict) else t
+            vis = str(t.get("visibility") or "Visible") if isinstance(t, dict) else "Visible"
+            autres_xml += (f"\n    <tabSettings>\n        <tab>{_x(nom)}</tab>\n        "
+                           f"<visibility>{'None' if vis in ('None', 'Hidden') else 'Available' if vis == 'Available' else 'Visible'}"
+                           "</visibility>\n    </tabSettings>")
+        for u in op.get("user_permissions") or []:
+            nom = u.get("name") if isinstance(u, dict) else u
+            ouvert = u.get("enabled", True) in champs_metadonnees.VRAIS if isinstance(u, dict) else True
+            autres_xml += (f"\n    <userPermissions>\n        <enabled>{str(ouvert).lower()}</enabled>\n        "
+                           f"<name>{_x(nom)}</name>\n    </userPermissions>")
+        if op.get("license"):
+            autres_xml += f"\n    <license>{_x(op['license'])}</license>"
+
         xml_content = f'''<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>{_x(description)}</description>
     <hasActivationRequired>false</hasActivationRequired>
-    <label>{_x(label)}</label>{obj_perms_xml}{field_perms_xml}
+    <label>{_x(label)}</label>{obj_perms_xml}{field_perms_xml}{autres_xml}
 </PermissionSet>'''
         
         filepath = perm_sets_dir / f"{api_name}.permissionset-meta.xml"

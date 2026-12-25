@@ -1,0 +1,41 @@
+"""25/12/2026 — modèles de fichiers donnés à Raj en phase 5, chacun accepté par Salesforce à blanc (org d'essai).
+
+Répétition du BUILD 205 : sans modèle, rapports, tableaux de bord, pages, actions et groupes étaient rendus avec des
+balises inventées. Un modèle n'est joint qu'aux tâches qui en parlent : les joindre tous coûterait à chaque lot.
+"""
+import re
+from pathlib import Path
+
+DOSSIER = Path(__file__).resolve().parents[1] / "data" / "exemples_raj"
+#: dossier -> (mots de la tâche, précision). Un tableau de bord s'appuie sur des rapports : il a son propre modèle.
+MODELES = {
+    "groups": (r"public group|groupe public|\bgroups?\b", ""),
+    "sharingRules": (r"sharing rules?|r[èe]gles? de partage", ""),
+    "quickActions": (r"quick actions?|action rapide", "The file name carries the object; the action lists its fields."),
+    "flexipages": (r"record page|lightning page|flexipage|page d'enregistrement",
+                   "A record page is a flexipage, never a layout. Fields go in Facet regions."),
+    "reports": (r"\breports?\b|\brapports?\b",
+                "Custom object: reportType CustomEntity$Object__c, columns CUST_NAME, CUST_OWNER_NAME, CUST_CREATED_DATE and "
+                "Object__c.Field__c. A summary report never repeats its grouping field in <columns>."),
+    "dashboards": (r"dashboards?|tableaux? de bord",
+                   "componentType: Metric, Bar, BarStacked, Column, ColumnStacked, Line, Donut, Gauge or FlexTable. "
+                   "<report> is Folder/Report_Name of an existing report."),
+}
+
+
+def pour_la_tache(cible: str, description: str) -> str:
+    """Les modèles utiles à cette tâche, ou une chaîne vide."""
+    texte = f"{cible} {description}"
+    parties = []
+    for dossier, (mots, note) in MODELES.items():
+        if not re.search(mots, texte, re.IGNORECASE):
+            continue
+        fichiers = sorted((DOSSIER / dossier).rglob("*.xml"))
+        if not fichiers:
+            raise RuntimeError(f"modèle de métadonnées absent : {dossier}")
+        blocs = "\n".join(f"```xml\n// FILE: force-app/main/default/{f.relative_to(DOSSIER)}\n{f.read_text(encoding='utf-8').strip()}\n```"
+                          for f in fichiers)
+        parties.append(f"#### {dossier}\n{note + chr(10) if note else ''}{blocs}")
+    if not parties:
+        return ""
+    return ("\n\n### Valid files — structure to follow, with your own names (accepted by Salesforce as is)\n" + "\n".join(parties))

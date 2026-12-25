@@ -1,0 +1,102 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer l'objet de jonction Loan_Item__c avec ses relations et formules",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_object",
+      "api_name": "Loan_Item__c",
+      "label": "Ligne de prêt",
+      "plural_label": "Lignes de prêt",
+      "sharing_model": "ControlledByParent",
+      "name_field_type": "AutoNumber",
+      "name_field_label": "Numéro de ligne",
+      "display_format": "LP-{00000}",
+      "enable_reports": true,
+      "deployment_status": "Deployed",
+      "description": "Objet de jonction entre un prêt et une pièce d'exposition"
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Loan__c",
+      "label": "Prêt",
+      "field_type": "MasterDetail",
+      "reference_to": "Loan__c",
+      "relationship_name": "Loan_Items",
+      "relationship_label": "Lignes de prêt",
+      "required": true,
+      "reparentable_master_detail": false,
+      "write_requires_master_read": false,
+      "description": "Prêt parent de la ligne, non modifiable après la création"
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Exhibition_Piece__c",
+      "label": "Pièce d'exposition",
+      "field_type": "Lookup",
+      "reference_to": "Exhibition_Piece__c",
+      "relationship_name": "Loan_Items",
+      "relationship_label": "Lignes de prêt",
+      "required": true,
+      "delete_constraint": "Restrict",
+      "description": "Pièce prêtée. La suppression d'une pièce référencée par une ligne est refusée"
+    },
+    {
+      "order": 4,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Insured_Value__c",
+      "label": "Valeur assurée retenue",
+      "field_type": "Currency",
+      "precision": 18,
+      "scale": 2,
+      "required": false,
+      "description": "Valeur assurée retenue pour cette ligne de prêt"
+    },
+    {
+      "order": 5,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Reservation_Start_Date__c",
+      "label": "Début de réservation",
+      "field_type": "Formula",
+      "return_type": "Date",
+      "formula": "Loan__r.Departure_Date__c",
+      "description": "Date de départ reprise du prêt parent"
+    },
+    {
+      "order": 6,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Reservation_End_Date__c",
+      "label": "Fin de réservation",
+      "field_type": "Formula",
+      "return_type": "Date",
+      "formula": "Loan__r.Expected_Return_Date__c",
+      "description": "Date de retour prévue reprise du prêt parent"
+    },
+    {
+      "order": 7,
+      "type": "create_field",
+      "object": "Loan_Item__c",
+      "api_name": "Loan_Status__c",
+      "label": "Statut du prêt",
+      "field_type": "Formula",
+      "return_type": "Text",
+      "formula": "TEXT(Loan__r.Status__c)",
+      "description": "Statut repris du prêt parent"
+    }
+  ],
+  "notes": [
+    "Prérequis : les champs Departure_Date__c, Expected_Return_Date__c et Status__c doivent exister sur Loan__c avant la création des formules.",
+    "Le partage ControlledByParent dépend de la relation principal-détail Loan__c : si l'exécuteur refuse l'opération 1 isolément, déployer les opérations 1 et 2 ensemble.",
+    "Les index de Loan__c et Exhibition_Piece__c sont créés automatiquement avec les relations ; aucune opération dédiée n'est nécessaire."
+  ]
+}
+```
