@@ -1,0 +1,101 @@
+# Flow `Loan_Update_Piece_Availability`
+
+Le flow se déclenche **après enregistrement, sur mise à jour** de `Loan__c`. Il ne s'exécute que si le prêt entre dans l'ensemble {`En cours`, `En retard`} ou en sort.
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Update_Piece_Availability.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Add_Piece_Id</name>
+        <label>Add_Piece_Id</label>
+        <locationX>264</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>pieceIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Loop_Items.Exhibition_Piece__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Loop_Items</targetReference></connector>
+    </assignments>
+    <description>Recalcule la disponibilité des pièces lorsqu'un prêt entre dans les statuts En cours ou En retard, ou en sort. S'exécute en contexte système. Aucun chemin d'erreur : une erreur annule le changement de statut.</description>
+    <environments>Default</environments>
+    <interviewLabel>Prêt : actualiser les pièces {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Prêt : actualiser les pièces au changement de statut</label>
+    <loops>
+        <name>Loop_Items</name>
+        <label>Loop_Items</label>
+        <locationX>176</locationX>
+        <locationY>276</locationY>
+        <collectionReference>Get_Loan_Items</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>Add_Piece_Id</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>Recalculate</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Loan_Items</name>
+        <label>Get_Loan_Items</label>
+        <locationX>176</locationX>
+        <locationY>168</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Loop_Items</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Loan__c</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Loan_Item__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Loan_Items</targetReference></connector>
+        <filterFormula>IF(OR(ISPICKVAL({!$Record.Status__c}, 'En cours'), ISPICKVAL({!$Record.Status__c}, 'En retard')), 1, 0) &lt;&gt; IF(OR(ISPICKVAL({!$Record__Prior.Status__c}, 'En cours'), ISPICKVAL({!$Record__Prior.Status__c}, 'En retard')), 1, 0)</filterFormula>
+        <object>Loan__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculate</label>
+        <locationX>176</locationX>
+        <locationY>576</locationY>
+        <flowName>Piece_Recalculate_Availability</flowName>
+        <inputAssignments>
+            <name>pieceIds</name>
+            <value><elementReference>pieceIds</elementReference></value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>pieceIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+## Avant d'activer
+- **Sous-flow requis :** `Piece_Recalculate_Availability` ne figure ni dans les prérequis ni dans les composants disponibles fournis. Il n'est pas créé ici. Il doit être déployé et actif, avec une variable d'entrée `pieceIds` (collection de type Text).
+- **Liste vide :** le sous-flow doit accepter une collection `pieceIds` vide, pour le cas d'un prêt sans ligne.
+- **Statut :** le flow est livré en `Draft`, prêt à activer.
+- **Contexte système :** un flow déclenché par enregistrement s'exécute par défaut en contexte système, donc aucun `runInMode` n'est déclaré.
+
+## Recette
+Ces résultats dépendent de la logique du sous-flow. Contrôlez `Availability__c` et les journaux de debug.
+
+| Changement de `Status__c` | Résultat attendu |
+|---|---|
+| `Confirmé` → `En cours` | Les pièces passent à `Prêtée` |
+| `En cours` → `En retard` | Le flow ne se déclenche pas |
+| `En retard` → `Retourné` | Les pièces passent à `Disponible`, sauf si un autre prêt actif les utilise |
+| `En cours` → `Retourné` | Même résultat que ci-dessus |
+| `Confirmé` → `Annulé` | Le flow ne se déclenche pas |
+| Erreur dans le sous-flow | Le changement de statut est annulé |

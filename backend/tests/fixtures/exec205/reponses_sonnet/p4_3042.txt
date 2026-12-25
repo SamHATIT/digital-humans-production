@@ -1,0 +1,67 @@
+Le flow `Loan_Reopen_When_Extended` est un flow Before Save sur la mise à jour de `Loan__c`. Il repasse un prêt « En retard » à « En cours » quand la date de retour prévue est reportée à aujourd'hui ou plus tard.
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Reopen_When_Extended.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Set_In_Progress</name>
+        <label>Set_In_Progress</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>En cours</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Check_New_Return_Date</name>
+        <label>Check_New_Return_Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Défaut : fin</defaultConnectorLabel>
+        <rules>
+            <name>Retour_Reporte</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Expected_Return_Date__c</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue><elementReference>$Flow.CurrentDate</elementReference></rightValue>
+            </conditions>
+            <connector><targetReference>Set_In_Progress</targetReference></connector>
+            <label>Retour reporté</label>
+        </rules>
+    </decisions>
+    <description>Repasse un prêt En retard à En cours lorsque la date de retour prévue est reportée à aujourd'hui ou plus tard. Exécution en contexte système (Before Save). Aucun chemin d'erreur : un conflit détecté par LoanTrigger annule la date et le statut.</description>
+    <environments>Default</environments>
+    <interviewLabel>Loan Reopen When Extended {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Prêt : repasser En cours après report du retour</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Check_New_Return_Date</targetReference></connector>
+        <filterFormula>AND(ISPICKVAL({!$Record.Status__c}, 'En retard'), ISCHANGED({!$Record.Expected_Return_Date__c}))</filterFormula>
+        <object>Loan__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>
+```
+
+**Points à noter**
+- **Activation :** le flow est livré au statut `Draft`, « prêt à activer ». Activez-le avant de lancer les tests.
+- **Contexte d'exécution :** un flow Before Save s'exécute en contexte système, sans réglage supplémentaire.
+- **Conflits :** il n'y a aucun chemin d'erreur. Si `LoanTrigger` rejette l'enregistrement, toute la transaction est annulée, y compris la date et le statut.
+
+**Tests à réaliser** (à partir d'un prêt « En retard », avec `LoanTrigger` actif)
+
+| Cas | Nouvelle valeur de `Expected_Return_Date__c` | Résultat attendu |
+|---|---|---|
+| Hier (différente de la date actuelle du prêt) | hier | Le statut reste « En retard » |
+| Aujourd'hui | aujourd'hui | Le statut passe à « En cours » |
+| Demain | demain | Le statut passe à « En cours » |
+| Conflit de réservation | date qui chevauche un autre prêt sur la même pièce | L'enregistrement est refusé ; la date et le statut restent inchangés |

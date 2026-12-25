@@ -1,0 +1,55 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer Piece_Count__c, Total_Insured_Value__c et Deposit_Amount__c sur Loan__c",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Piece_Count__c",
+      "label": "Nombre de pièces",
+      "field_type": "Summary",
+      "summary_operation": "count",
+      "summary_foreign_key": "Loan_Item__c.Loan__c",
+      "description": "Nombre de lignes de prêt (Loan_Item__c) rattachées au prêt."
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Total_Insured_Value__c",
+      "label": "Valeur assurée totale",
+      "field_type": "Summary",
+      "summary_operation": "sum",
+      "summary_foreign_key": "Loan_Item__c.Loan__c",
+      "summarized_field": "Loan_Item__c.Insured_Value__c",
+      "description": "Somme des valeurs assurées (Insured_Value__c) des lignes de prêt."
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Deposit_Amount__c",
+      "label": "Montant de la caution",
+      "field_type": "Formula",
+      "formula": "Total_Insured_Value__c * 0.10",
+      "return_type": "Currency",
+      "precision": 18,
+      "scale": 2,
+      "description": "Caution égale à 10 % de la valeur assurée totale. Le taux est inscrit dans la formule (AD-10)."
+    }
+  ]
+}
+```
+
+**Prérequis à vérifier avant le déploiement** (le contexte fourni ne liste que les objets, pas leurs champs) :
+- `Loan_Item__c.Loan__c` doit être une relation **Master-Detail** vers `Loan__c`. Un Roll-Up Summary ne peut pas être créé sur un Lookup personnalisé.
+- `Loan_Item__c.Insured_Value__c` doit exister et être de type Currency, Number ou Percent. Un type Currency est attendu ici. S'il s'agit d'un champ formule, il doit remplir les conditions d'éligibilité au Roll-Up Summary.
+
+**Vérification après le déploiement**
+1. Accorder l'accès en lecture aux trois champs, et l'accès en modification à `Insured_Value__c`, aux profils ou Permission Sets des testeurs.
+2. Tant que le flow `Loan_Item_Set_Insured_Value` n'est pas livré, saisir `Insured_Value__c` manuellement.
+3. Créer deux lignes de 10 000 € et 5 000 € sur un même prêt. Résultats attendus : `Piece_Count__c` = 2, `Total_Insured_Value__c` = 15 000 € et `Deposit_Amount__c` = 1 500 €.
+4. Supprimer la ligne de 5 000 €. Résultats attendus : 1, 10 000 € et 1 000 €.

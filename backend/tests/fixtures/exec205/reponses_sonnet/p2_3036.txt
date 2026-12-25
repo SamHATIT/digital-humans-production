@@ -1,0 +1,396 @@
+# TASK-020 : `AvailablePiecesControllerTest`
+
+J'ai appliqué la remarque 2 : `getAvailablePieces` est maintenant appelée avec `loanId`, `Date.today().addDays(10)` et `Date.today().addDays(20)`, c'est-à-dire les dates du prêt cible. Le reste de la classe est inchangé.
+
+```apex
+// FILE: force-app/main/default/classes/AvailablePiecesControllerTest.cls
+/**
+ * Tests de AvailablePiecesController (UC-009-01, UC-010-01, UC-014-01, UC-015-01).
+ * SYSTEM_MODE est réservé à la préparation des données et aux vérifications :
+ * elles ne doivent pas dépendre des droits de l'utilisateur qui lance les tests.
+ * Les appels au contrôleur sont exécutés avec System.runAs.
+ */
+@isTest
+private with sharing class AvailablePiecesControllerTest {
+
+    private static final String OFFICER_ALIAS = 'loanoff';
+    private static final String VIEWER_ALIAS = 'loanview';
+    private static final String CONTROLLER_NAME = 'AvailablePiecesController';
+
+    @testSetup
+    static void setupData() {
+        User officer = buildUser(OFFICER_ALIAS);
+        User viewer = buildUser(VIEWER_ALIAS);
+
+        // runAs évite l'erreur MIXED_DML_OPERATION entre objets setup et métier
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert as system new List<User>{ officer, viewer };
+
+            Map<String, Id> permSetIds = new Map<String, Id>();
+            for (PermissionSet ps : [
+                SELECT Id, Name
+                FROM PermissionSet
+                WHERE Name IN ('Loan_Officer', 'Loan_Viewer')
+                WITH SYSTEM_MODE
+            ]) {
+                permSetIds.put(ps.Name, ps.Id);
+            }
+
+            insert as system new List<PermissionSetAssignment>{
+                new PermissionSetAssignment(
+                    AssigneeId = officer.Id,
+                    PermissionSetId = permSetIds.get('Loan_Officer')
+                ),
+                new PermissionSetAssignment(
+                    AssigneeId = viewer.Id,
+                    PermissionSetId = permSetIds.get('Loan_Viewer')
+                )
+            };
+        }
+
+        Account account = new Account(Name = 'Compte Test Prêt');
+        insert as system account;
+        Contact contact = new Contact(LastName = 'Contact Test', AccountId = account.Id);
+        insert as system contact;
+
+        // Créées volontairement dans le désordre pour vérifier le tri
+        List<Exhibition_Piece__c> pieces = new List<Exhibition_Piece__c>{
+            buildPiece('LIBRE-V2', 'Vitrine'),
+            buildPiece('LIBRE-S1', 'Socle'),
+            buildPiece('LIBRE-V1', 'Vitrine'),
+            buildPiece('LIBRE-E1', 'Éclairage'),
+            buildPiece('RESERVEE', 'Socle'),
+            buildPiece('PRESENTE', 'Vitrine')
+        };
+        insert as system pieces;
+
+        // Le prêt cible appartient à l'officier (accès au parent du Master-Detail)
+        Loan__c targetLoan = buildLoan(account.Id, contact.Id);
+        targetLoan.OwnerId = officer.Id;
+        Loan__c otherLoan = buildLoan(account.Id, contact.Id);
+        insert as system new List<Loan__c>{ targetLoan, otherLoan };
+
+        insert as system new List<Loan_Item__c>{
+            new Loan_Item__c(
+                Loan__c = otherLoan.Id,
+                Exhibition_Piece__c = pieces[4].Id,
+                Insured_Value__c = 100
+            ),
+            new Loan_Item__c(
+                Loan__c = targetLoan.Id,
+                Exhibition_Piece__c = pieces[5].Id,
+                Insured_Value__c = 100
+            )
+        };
+
+        // Le second prêt réserve sa pièce sur la même période
+        otherLoan.Status__c = 'Confirmé';
+        update as system otherLoan;
+    }
+
+    @isTest
+    static void getAvailablePiecesExcludesAndSorts() {
+        Id loanId = getTargetLoanId();
+        Map<String, Id> pieceIds = getPieceIds();
+        Set<Id> freeIds = new Set<Id>{
+            pieceIds.get('LIBRE-V1'),
+            pieceIds.get('LIBRE-V2'),
+            pieceIds.get('LIBRE-S1'),
+            pieceIds.get('LIBRE-E1')
+        };
+
+        // Ordre de référence fourni par la plateforme (Category__c puis Reference__c)
+        List<Id> expected = new List<Id>();
+        for (Exhibition_Piece__c piece : [
+            SELECT Id
+            FROM Exhibition_Piece__c
+            WHERE Id IN :freeIds
+            WITH SYSTEM_MODE
+            ORDER BY Category__c, Reference__c
+        ]) {
+            expected.add(piece.Id);
+        }
+
+        String serialized;
+        System.runAs(getUser(OFFICER_ALIAS)) {
+            Test.startTest();
+            serialized = JSON.serialize(
+                AvailablePiecesController.getAvailablePieces(
+                    loanId,
+                    Date.today().addDays(10),
+                    Date.today().addDays(20)
+                )
+            );
+            Test.stopTest();
+        }
+
+        List<Id> actual = extractIds(serialized);
+        Assert.areEqual(
+            expected,
+            actual,
+            'Seules les pièces libres doivent être retournées, triées par catégorie puis référence'
+        );
+    }
+
+    @isTest
+    static void addPiecesWithDuplicateIdsCreatesOneRowPerPiece() {
+        Id loanId = getTargetLoanId();
+        Map<String, Id> pieceIds = getPieceIds();
+        Id first = pieceIds.get('LIBRE-V1');
+        Id second = pieceIds.get('LIBRE-S1');
+
+        System.runAs(getUser(OFFICER_ALIAS)) {
+            Test.startTest();
+            AvailablePiecesController.addPieces(loanId, new List<Id>{ first, first, second, second });
+            Test.stopTest();
+        }
+
+        Map<Id, Integer> counts = countItemsByPiece(loanId);
+        Assert.areEqual(3, counts.size(), 'La pièce initiale et les deux ajouts sont attendus');
+        Assert.areEqual(1, counts.get(first), 'Une seule ligne attendue pour la première pièce');
+        Assert.areEqual(1, counts.get(second), 'Une seule ligne attendue pour la seconde pièce');
+    }
+
+    @isTest
+    static void addPiecesWithConflictThrowsFrenchMessageAndCreatesNothing() {
+        Id loanId = getTargetLoanId();
+        Map<String, Id> pieceIds = getPieceIds();
+        List<Id> selection = new List<Id>{ pieceIds.get('LIBRE-V1'), pieceIds.get('RESERVEE') };
+        String message;
+
+        System.runAs(getUser(OFFICER_ALIAS)) {
+            Test.startTest();
+            try {
+                AvailablePiecesController.addPieces(loanId, selection);
+            } catch (AuraHandledException e) {
+                message = e.getMessage();
+            }
+            Test.stopTest();
+        }
+
+        Assert.isNotNull(message, 'Une AuraHandledException était attendue');
+        Pattern frenchTerms = Pattern.compile('(?iu)(pièce|réserv|prêt|déjà)');
+        Assert.isTrue(
+            frenchTerms.matcher(message).find(),
+            'Message en français attendu, reçu : ' + message
+        );
+        Assert.areEqual(
+            1,
+            countItemsByPiece(loanId).size(),
+            'Aucune ligne ne doit être créée, même pour la pièce libre'
+        );
+    }
+
+    @isTest
+    static void loanOfficerCanAddPieces() {
+        Id loanId = getTargetLoanId();
+        Id pieceId = getPieceIds().get('LIBRE-E1');
+
+        System.runAs(getUser(OFFICER_ALIAS)) {
+            Test.startTest();
+            AvailablePiecesController.addPieces(loanId, new List<Id>{ pieceId });
+            Test.stopTest();
+        }
+
+        Assert.areEqual(1, countItemsByPiece(loanId).get(pieceId), 'La ligne doit être créée');
+    }
+
+    @isTest
+    static void loanViewerCannotAddPieces() {
+        Id loanId = getTargetLoanId();
+        Id pieceId = getPieceIds().get('LIBRE-E1');
+        Exception caught;
+
+        System.runAs(getUser(VIEWER_ALIAS)) {
+            Test.startTest();
+            try {
+                AvailablePiecesController.addPieces(loanId, new List<Id>{ pieceId });
+            } catch (Exception e) {
+                caught = e;
+            }
+            Test.stopTest();
+        }
+
+        Assert.isNotNull(caught, 'L\'ajout par Loan_Viewer doit être refusé');
+        Set<String> refusalTypes = new Set<String>{
+            'System.AuraHandledException',
+            'System.DmlException',
+            'System.QueryException',
+            'System.NoAccessException',
+            'System.SecurityException'
+        };
+        Assert.isTrue(
+            refusalTypes.contains(caught.getTypeName()),
+            'Type de refus inattendu : ' + caught.getTypeName() + ' - ' + caught.getMessage()
+        );
+        Assert.isNull(countItemsByPiece(loanId).get(pieceId), 'Aucune ligne ne doit être créée');
+    }
+
+    @isTest
+    static void loanViewerHasNoClassAccess() {
+        // Apex ne lit pas le XML source : on vérifie les accès réellement déployés
+        Id classId = [
+            SELECT Id
+            FROM ApexClass
+            WHERE Name = :CONTROLLER_NAME AND NamespacePrefix = null
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ].Id;
+
+        Test.startTest();
+        Set<String> grantedTo = new Set<String>();
+        for (SetupEntityAccess access : [
+            SELECT Parent.Name
+            FROM SetupEntityAccess
+            WHERE SetupEntityId = :classId AND Parent.Name IN ('Loan_Officer', 'Loan_Viewer')
+            WITH SYSTEM_MODE
+        ]) {
+            grantedTo.add(access.Parent.Name);
+        }
+        Test.stopTest();
+
+        Assert.isTrue(grantedTo.contains('Loan_Officer'), 'Loan_Officer doit avoir accès à la classe');
+        Assert.isFalse(grantedTo.contains('Loan_Viewer'), 'Loan_Viewer ne doit pas avoir accès à la classe');
+    }
+
+    // ---------- Méthodes utilitaires ----------
+
+    private static User buildUser(String alias) {
+        Profile profile = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'Minimum Access - Salesforce'
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        String unique = alias + '.' + UserInfo.getOrganizationId() + '.' + Crypto.getRandomInteger();
+        return new User(
+            Alias = alias,
+            LastName = alias,
+            Email = alias + '@example.com',
+            Username = unique + '@example.com',
+            ProfileId = profile.Id,
+            TimeZoneSidKey = 'Europe/Paris',
+            LocaleSidKey = 'fr_FR',
+            LanguageLocaleKey = 'fr',
+            EmailEncodingKey = 'UTF-8'
+        );
+    }
+
+    private static Exhibition_Piece__c buildPiece(String reference, String category) {
+        return new Exhibition_Piece__c(
+            Reference__c = reference,
+            Category__c = category,
+            Insured_Value__c = 100,
+            Condition__c = 'Bon état',
+            Availability__c = 'Disponible'
+        );
+    }
+
+    private static Loan__c buildLoan(Id accountId, Id contactId) {
+        return new Loan__c(
+            Account__c = accountId,
+            Contact__c = contactId,
+            Status__c = 'En préparation',
+            Departure_Date__c = Date.today().addDays(10),
+            Expected_Return_Date__c = Date.today().addDays(20)
+        );
+    }
+
+    private static User getUser(String userAlias) {
+        // Le filtre CreatedDate limite la recherche aux utilisateurs créés par ce test
+        return [
+            SELECT Id
+            FROM User
+            WHERE Alias = :userAlias AND CreatedDate = TODAY AND Username LIKE '%@example.com'
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+    }
+
+    private static Id getTargetLoanId() {
+        return [
+            SELECT Id
+            FROM Loan__c
+            WHERE Status__c = 'En préparation'
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ].Id;
+    }
+
+    private static Map<String, Id> getPieceIds() {
+        Map<String, Id> result = new Map<String, Id>();
+        for (Exhibition_Piece__c piece : [
+            SELECT Id, Reference__c
+            FROM Exhibition_Piece__c
+            WITH SYSTEM_MODE
+        ]) {
+            result.put(piece.Reference__c, piece.Id);
+        }
+        return result;
+    }
+
+    private static Map<Id, Integer> countItemsByPiece(Id loanId) {
+        Map<Id, Integer> counts = new Map<Id, Integer>();
+        for (Loan_Item__c item : [
+            SELECT Exhibition_Piece__c
+            FROM Loan_Item__c
+            WHERE Loan__c = :loanId
+            WITH SYSTEM_MODE
+        ]) {
+            Integer current = counts.get(item.Exhibition_Piece__c);
+            counts.put(item.Exhibition_Piece__c, current == null ? 1 : current + 1);
+        }
+        return counts;
+    }
+
+    private static List<Id> extractIds(String serialized) {
+        List<Id> ids = new List<Id>();
+        for (Object row : (List<Object>) JSON.deserializeUntyped(serialized)) {
+            Map<String, Object> values = (Map<String, Object>) row;
+            Object rawId = values.containsKey('Id') ? values.get('Id') : values.get('id');
+            ids.add(Id.valueOf((String) rawId));
+        }
+        return ids;
+    }
+}
+```
+
+```xml
+// FILE: force-app/main/default/classes/AvailablePiecesControllerTest.cls-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Points de la revue restant à traiter
+
+Les points suivants portent sur d'autres classes de test, dont le code source ne m'a pas été transmis. Je ne les ai pas modifiées, pour ne pas écraser des fichiers en les réécrivant à l'aveugle.
+
+| Point | Classe à corriger |
+|---|---|
+| 1 | `PieceReservationServiceTest` |
+| 3 | `LoanTriggerRegressionTest` |
+| 4 | `LoanTriggerHandlerTest` |
+| 5 | `LoanItemTriggerHandlerTest` (ou `PieceReservationService`, selon la spécification des doublons) |
+
+Pour les traiter, il me faut ces fichiers et, pour le point 5, la règle attendue sur les doublons.
+
+## Exécution et couverture
+
+**Je n'ai exécuté ni les tests ni la validation de déploiement.** Le livrable « Résultat d'exécution avec couverture » reste donc à produire, et le seuil de 85 % n'est pas vérifié.
+
+Après correction des autres classes, lancez la validation avec tous les tests et les composants des phases dépendantes :
+
+```bash
+sf project deploy validate --source-dir force-app --test-level RunLocalTests --wait 30
+```
+
+Une validation ne déploie rien. Une fois les composants déployés dans l'org de test, mesurez la couverture de cette classe :
+
+```bash
+sf apex run test --class-names AvailablePiecesControllerTest --code-coverage --result-format human --wait 10
+```

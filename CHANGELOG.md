@@ -5,6 +5,21 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — BUILD : une phase converge, une relance ne repaie plus tout, banc de rejeu
+
+Branche `correctifs/build-convergence-20261225`. BUILD 205, phase 5, arrêt de 20 h 34 sur un seul défaut.
+
+- **Relance** — les lots d'une phase refusée sont gardés : ils sont relus, et seul un lot visé est refait.
+- **Règle de Sam (20 h 37)** — une phase acceptée par Elena n'est plus relue par elle ; les corrections demandées par
+  Salesforce sont jugées par Salesforce et par nos contrôles gratuits.
+- **Reprise d'un lot** — ce qui n'était pas visé et n'est pas rendu est gardé ; un lot ne redéfinit plus le composant d'un
+  autre ; il ne reçoit que ses remarques, puces ou numéros.
+- **Contrôles gratuits** (`coherence_droits`) — permission exigée mais absente ou accordée à personne, page jamais activée,
+  application inventée, dossier non partagé. Ils n'usent pas les essais d'Elena.
+- **Application** — deux tâches qui la complètent sont réunies : l'activation d'une page par Raj était jetée.
+- **Banc de rejeu (B13)** — les 44 vraies réponses de la 205 dans les tests, et `scripts/rejeu_build_a_blanc.py` pour la
+  validation à blanc par Salesforce.
+
 ## 2026-12-25 — BUILD : une reprise vise le bon lot, Salesforce garde ses essais
 
 Branche `correctifs/build-reprise-ciblee-20261225`. BUILD 205, phase 5.

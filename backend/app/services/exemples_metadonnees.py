@@ -22,11 +22,12 @@ MODELES = {
                    "force:relatedListContainer. flexipage:recentItems has no height property. "
                    "A page is used only once ACTIVATED: return also the object file with these <actionOverrides>, and "
                    "<compactLayoutAssignment> if you create a compact layout. That file holds nothing else: it completes the "
-                   "existing object."),
+                   "existing object. When the task assigns the page to one application only, activate it in the application file "
+                   "instead (<pageOrSobjectType>), never for the whole org."),
     "reports": (r"\breports?\b|\brapports?\b",
                 "Custom object: reportType CustomEntity$Object__c, columns CUST_NAME, CUST_OWNER_NAME, CUST_CREATED_DATE and "
                 "Object__c.Field__c. For the detail side of a Master-Detail, the type is "
-                "CustomEntityCustomEntity$Master__c$Detail__c (CustomEntity$Detail__c is obsolete). A summary report never repeats its grouping field in <columns>."),
+                "CustomEntityCustomEntity$Master__c$Detail__c (CustomEntity$Detail__c is obsolete). In a report <chart>, leave legendPosition out. A summary report never repeats its grouping field in <columns>."),
     "dashboards": (r"dashboards?|tableaux? de bord",
                    "componentType: Metric, Bar, BarStacked, Column, ColumnStacked, Line, Donut, Gauge or FlexTable. "
                    "<report> is Folder/Report_Name of an existing report, with "

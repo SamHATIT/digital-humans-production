@@ -1,0 +1,63 @@
+**À vérifier avant exécution :** le contexte indique que `Loan__c` existe, mais ne donne pas la définition de `Account__c` ni de `Contact__c`. Comme l'ajout d'un filtre impose de renvoyer chaque champ au complet, les libellés, noms de relation, caractères obligatoires et comportements à la suppression ci-dessous sont des **hypothèses**. Comparez-les avec l'org, sinon le déploiement risque d'écraser la configuration existante.
+
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Configurer les filtres de recherche facultatifs de Loan__c.Account__c et Loan__c.Contact__c",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Account__c",
+      "label": "Compte",
+      "field_type": "Lookup",
+      "reference_to": "Account",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "required": false,
+      "delete_constraint": "SetNull",
+      "description": "Compte lié au prêt. Un filtre facultatif propose par défaut les comptes de type Musée ou Galerie.",
+      "lookup_filter": {
+        "filter_items": [
+          {"field": "Account.Type", "operation": "equals", "value": "Musée,Galerie"}
+        ],
+        "optional": true
+      }
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Loan__c",
+      "api_name": "Contact__c",
+      "label": "Contact",
+      "field_type": "Lookup",
+      "reference_to": "Contact",
+      "relationship_name": "Loans",
+      "relationship_label": "Prêts",
+      "required": false,
+      "delete_constraint": "SetNull",
+      "description": "Contact lié au prêt. Un filtre facultatif propose par défaut les contacts du compte sélectionné.",
+      "lookup_filter": {
+        "filter_items": [
+          {"field": "Contact.AccountId", "operation": "equals", "value_field": "$Source.Account__c"}
+        ],
+        "optional": true
+      }
+    }
+  ],
+  "assumptions": [
+    "Les champs Account__c et Contact__c sont des Lookup non obligatoires avec delete_constraint SetNull ; reprendre les valeurs réelles de l'org si elles diffèrent.",
+    "Les libellés 'Compte' et 'Contact', le relationship_name 'Loans' et le relationship_label 'Prêts' sont à aligner sur l'existant.",
+    "Les descriptions proposées remplacent les descriptions existantes, le cas échéant.",
+    "Les valeurs 'Musée' et 'Galerie' existent et sont actives dans le picklist standard Account.Type, avec exactement ces noms d'API."
+  ]
+}
+```
+
+**Recette (UC-003-01) :**
+1. Sur `Account__c`, vérifier que la recherche propose par défaut les comptes Musée et Galerie, pas un compte d'un autre type.
+2. Retirer le filtre et vérifier que l'autre compte peut être sélectionné et enregistré (sous réserve de la règle `Loan_Account_Type_Allowed`).
+3. Sélectionner un compte, puis vérifier que `Contact__c` propose uniquement ses contacts.
+4. Retirer le filtre et vérifier qu'un contact d'un autre compte apparaît (l'enregistrement relève de `Loan_Contact_Belongs_To_Account`).

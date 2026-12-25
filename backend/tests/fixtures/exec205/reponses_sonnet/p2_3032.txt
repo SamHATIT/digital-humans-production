@@ -1,0 +1,399 @@
+# TASK-059 : corrections après la revue QA
+
+**La livraison est partielle.** Seule la remarque 3 est appliquée dans un fichier complet. Je n'ai pas le code source des quatre autres classes de test citées. Les réécrire de mémoire risquerait d'écraser des tests existants, je fournis donc des modifications ciblées à reporter dans ces classes.
+
+| # | Classe | État |
+|---|--------|------|
+| 1 | `PieceReservationServiceTest` | Extraits à reporter |
+| 2 | `AvailablePiecesControllerTest` | Extrait à reporter |
+| 3 | `LoanTriggerRegressionTest` | **Corrigée, fichier complet** |
+| 4 | `LoanTriggerHandlerTest` | Extrait à reporter |
+| 5 | `LoanItemTriggerHandlerTest` | Extrait à reporter |
+
+Aucun code de production n'est modifié. Rien n'a été compilé ni exécuté.
+
+## Remarque 3 : fichier complet
+
+```apex
+// FILE: force-app/main/default/classes/LoanTriggerRegressionTest.cls
+/**
+ * TASK-059 : non-régression de LoanTrigger avec les Flows et Validation Rules actifs.
+ * Les scénarios s'exécutent avec un utilisateur doté du Permission Set Loan_Officer.
+ */
+@isTest
+private with sharing class LoanTriggerRegressionTest {
+
+    private static final String CONFLICT_MESSAGE = 'Pièce déjà réservée';
+    private static final String SETUP_REFERENCE = 'TASK059-SETUP';
+    private static final Integer BULK_SIZE = 200;
+
+    @testSetup
+    static void setupData() {
+        // Contexte séparé pour éviter l'erreur MIXED_DML_OPERATION.
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            Profile standardProfile = [
+                SELECT Id FROM Profile
+                WHERE Name IN ('Standard User', 'Utilisateur standard')
+                LIMIT 1
+            ];
+            User officer = new User(
+                Username = officerUsername(),
+                LastName = 'Officer',
+                Alias = 'offi059',
+                Email = 'officer059@example.com',
+                ProfileId = standardProfile.Id,
+                TimeZoneSidKey = 'Europe/Paris',
+                LocaleSidKey = 'fr_FR',
+                LanguageLocaleKey = 'fr',
+                EmailEncodingKey = 'UTF-8'
+            );
+            // SYSTEM_MODE : préparation technique de l'utilisateur de test.
+            Database.insert(officer, AccessLevel.SYSTEM_MODE);
+
+            PermissionSet loanOfficer = [
+                SELECT Id FROM PermissionSet WHERE Name = 'Loan_Officer' LIMIT 1
+            ];
+            Database.insert(
+                new PermissionSetAssignment(AssigneeId = officer.Id, PermissionSetId = loanOfficer.Id),
+                AccessLevel.SYSTEM_MODE
+            );
+
+            // SYSTEM_MODE : les données de référence ne relèvent pas des droits testés.
+            Account museum = new Account(Name = 'Musée TASK059', Type = 'Musée', OwnerId = officer.Id);
+            Database.insert(museum, AccessLevel.SYSTEM_MODE);
+            Database.insert(
+                new Contact(LastName = 'Regression059', AccountId = museum.Id, OwnerId = officer.Id),
+                AccessLevel.SYSTEM_MODE
+            );
+            Database.insert(newPiece(SETUP_REFERENCE, officer.Id), AccessLevel.SYSTEM_MODE);
+        }
+    }
+
+    @isTest
+    static void moveLoanToFreePeriodSucceeds() {
+        System.runAs(officer()) {
+            Id pieceId = setupPieceId();
+            createConfirmedLoan(pieceId, 10, 20);
+            Loan__c moving = createLoan(pieceId, 40, 50);
+
+            Test.startTest();
+            setPeriod(moving, 21, 30);
+            Database.SaveResult result = Database.update(moving, false);
+            Test.stopTest();
+
+            Assert.isTrue(result.isSuccess(), 'Mise à jour refusée : ' + result.getErrors());
+            assertPeriod(moving.Id, 21, 30);
+        }
+    }
+
+    @isTest
+    static void moveLoanOntoReservedPeriodIsRejected() {
+        System.runAs(officer()) {
+            Id pieceId = setupPieceId();
+            createConfirmedLoan(pieceId, 10, 20);
+            Loan__c moving = createLoan(pieceId, 40, 50);
+
+            Test.startTest();
+            setPeriod(moving, 15, 25);
+            Database.SaveResult partialOverlap = Database.update(moving, false);
+            setPeriod(moving, 20, 25);
+            Database.SaveResult boundaryOverlap = Database.update(moving, false);
+            Test.stopTest();
+
+            assertConflict(partialOverlap);
+            assertConflict(boundaryOverlap);
+            assertPeriod(moving.Id, 40, 50);
+        }
+    }
+
+    @isTest
+    static void startLoanWhilePieceIsOverdueIsRejected() {
+        System.runAs(officer()) {
+            Id pieceId = setupPieceId();
+            Loan__c overdue = createConfirmedLoan(pieceId, -20, -5);
+            // Le prêt suivant est réservé avant le départ du premier prêt.
+            Loan__c next = createConfirmedLoan(pieceId, 0, 10);
+            setStatus(overdue, 'En cours');
+            // Le passage en retard doit rester possible malgré la réservation suivante.
+            setStatus(overdue, 'En retard');
+
+            Test.startTest();
+            next.Status__c = 'En cours';
+            Database.SaveResult result = Database.update(next, false);
+            Test.stopTest();
+
+            assertConflict(result);
+            Loan__c reloaded = [SELECT Status__c FROM Loan__c WHERE Id = :next.Id WITH USER_MODE];
+            Assert.areEqual('Confirmé', reloaded.Status__c);
+        }
+    }
+
+    @isTest
+    static void undeleteLoanOnRebookedPeriodIsRejected() {
+        System.runAs(officer()) {
+            Id pieceId = setupPieceId();
+            Loan__c removed = createConfirmedLoan(pieceId, 10, 20);
+            delete removed;
+            createConfirmedLoan(pieceId, 10, 20);
+
+            Test.startTest();
+            Database.UndeleteResult result = Database.undelete(removed.Id, false);
+            Test.stopTest();
+
+            Assert.isFalse(result.isSuccess(), 'La restauration aurait dû être annulée.');
+            assertConflictMessage(result.getErrors());
+            Loan__c reloaded = [
+                SELECT IsDeleted FROM Loan__c WHERE Id = :removed.Id WITH USER_MODE ALL ROWS
+            ];
+            Assert.isTrue(reloaded.IsDeleted, 'Le prêt doit rester dans la corbeille.');
+        }
+    }
+
+    @isTest
+    static void bulkDateUpdateStaysWithinLimits() {
+        System.runAs(officer()) {
+            List<Id> pieceIds = createPieces(BULK_SIZE);
+            List<Loan__c> loans = createLoans(pieceIds, 40, 50);
+            for (Loan__c loan : loans) {
+                setPeriod(loan, 60, 70);
+            }
+
+            Test.startTest();
+            List<Database.SaveResult> results = Database.update(loans, false);
+            Test.stopTest();
+
+            for (Database.SaveResult result : results) {
+                Assert.isTrue(result.isSuccess(), 'Mise à jour refusée : ' + result.getErrors());
+            }
+            Assert.areEqual(BULK_SIZE, [
+                SELECT COUNT() FROM Loan__c
+                WHERE Departure_Date__c = :Date.today().addDays(60)
+                WITH USER_MODE
+            ]);
+        }
+    }
+
+    @isTest
+    static void bulkMixedUpdateRejectsOnlyConflicts() {
+        System.runAs(officer()) {
+            List<Id> pieceIds = createPieces(BULK_SIZE);
+            // Une pièce sur deux possède déjà une réservation de J+10 à J+20.
+            List<Id> reservedPieceIds = new List<Id>();
+            for (Integer i = 0; i < BULK_SIZE; i += 2) {
+                reservedPieceIds.add(pieceIds[i]);
+            }
+            createLoans(reservedPieceIds, 10, 20);
+            List<Loan__c> loans = createLoans(pieceIds, 40, 50);
+            for (Loan__c loan : loans) {
+                setPeriod(loan, 15, 25);
+            }
+
+            Test.startTest();
+            List<Database.SaveResult> results = Database.update(loans, false);
+            Test.stopTest();
+
+            for (Integer i = 0; i < BULK_SIZE; i++) {
+                if (Math.mod(i, 2) == 0) {
+                    assertConflict(results[i]);
+                } else {
+                    Assert.isTrue(results[i].isSuccess(), 'Rejet inattendu : ' + results[i].getErrors());
+                }
+            }
+            Assert.areEqual(BULK_SIZE / 2, [
+                SELECT COUNT() FROM Loan__c
+                WHERE Departure_Date__c = :Date.today().addDays(15)
+                WITH USER_MODE
+            ]);
+        }
+    }
+
+    // ---------- Utilitaires ----------
+
+    private static String officerUsername() {
+        return 'task059.officer@' + UserInfo.getOrganizationId() + '.test';
+    }
+
+    private static User officer() {
+        return [SELECT Id FROM User WHERE Username = :officerUsername() LIMIT 1];
+    }
+
+    private static Id setupPieceId() {
+        return [
+            SELECT Id FROM Exhibition_Piece__c
+            WHERE Reference__c = :SETUP_REFERENCE
+            WITH USER_MODE
+            LIMIT 1
+        ].Id;
+    }
+
+    private static Exhibition_Piece__c newPiece(String reference, Id ownerId) {
+        return new Exhibition_Piece__c(
+            Reference__c = reference,
+            Category__c = 'Vitrine',
+            Insured_Value__c = 1000,
+            Condition__c = 'Bon état',
+            OwnerId = ownerId
+        );
+    }
+
+    private static List<Id> createPieces(Integer quantity) {
+        List<Exhibition_Piece__c> pieces = new List<Exhibition_Piece__c>();
+        for (Integer i = 0; i < quantity; i++) {
+            pieces.add(newPiece('TASK059-' + i, UserInfo.getUserId()));
+        }
+        // SYSTEM_MODE : données de référence, hors périmètre des droits testés.
+        Database.insert(pieces, AccessLevel.SYSTEM_MODE);
+        return new List<Id>(new Map<Id, Exhibition_Piece__c>(pieces).keySet());
+    }
+
+    /** Crée un prêt En préparation par pièce, puis sa ligne. */
+    private static List<Loan__c> createLoans(List<Id> pieceIds, Integer startOffset, Integer endOffset) {
+        Contact contact = [
+            SELECT Id, AccountId FROM Contact
+            WHERE LastName = 'Regression059'
+            WITH USER_MODE
+            LIMIT 1
+        ];
+        List<Loan__c> loans = new List<Loan__c>();
+        for (Integer i = 0; i < pieceIds.size(); i++) {
+            Loan__c loan = new Loan__c(
+                Account__c = contact.AccountId,
+                Contact__c = contact.Id,
+                Status__c = 'En préparation'
+            );
+            setPeriod(loan, startOffset, endOffset);
+            loans.add(loan);
+        }
+        insert loans;
+
+        List<Loan_Item__c> items = new List<Loan_Item__c>();
+        for (Integer i = 0; i < pieceIds.size(); i++) {
+            items.add(new Loan_Item__c(
+                Loan__c = loans[i].Id,
+                Exhibition_Piece__c = pieceIds[i],
+                Insured_Value__c = 1000
+            ));
+        }
+        insert items;
+        return loans;
+    }
+
+    private static Loan__c createLoan(Id pieceId, Integer startOffset, Integer endOffset) {
+        return createLoans(new List<Id>{ pieceId }, startOffset, endOffset)[0];
+    }
+
+    private static Loan__c createConfirmedLoan(Id pieceId, Integer startOffset, Integer endOffset) {
+        Loan__c loan = createLoan(pieceId, startOffset, endOffset);
+        setStatus(loan, 'Confirmé');
+        return loan;
+    }
+
+    private static void setStatus(Loan__c loan, String status) {
+        loan.Status__c = status;
+        update loan;
+    }
+
+    private static void setPeriod(Loan__c loan, Integer startOffset, Integer endOffset) {
+        loan.Departure_Date__c = Date.today().addDays(startOffset);
+        loan.Expected_Return_Date__c = Date.today().addDays(endOffset);
+    }
+
+    private static void assertPeriod(Id loanId, Integer startOffset, Integer endOffset) {
+        Loan__c loan = [
+            SELECT Departure_Date__c, Expected_Return_Date__c
+            FROM Loan__c
+            WHERE Id = :loanId
+            WITH USER_MODE
+        ];
+        Assert.areEqual(Date.today().addDays(startOffset), loan.Departure_Date__c);
+        Assert.areEqual(Date.today().addDays(endOffset), loan.Expected_Return_Date__c);
+    }
+
+    private static void assertConflict(Database.SaveResult result) {
+        Assert.isFalse(result.isSuccess(), 'Un refus était attendu.');
+        assertConflictMessage(result.getErrors());
+    }
+
+    private static void assertConflictMessage(List<Database.Error> errors) {
+        String messages = '';
+        for (Database.Error error : errors) {
+            messages += error.getMessage() + ' | ';
+        }
+        Assert.isTrue(messages.contains(CONFLICT_MESSAGE), 'Message inattendu : ' + messages);
+    }
+}
+```
+
+```xml
+// FILE: force-app/main/default/classes/LoanTriggerRegressionTest.cls-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Modifications à reporter dans les autres classes
+
+Les noms de variables viennent de la revue ou sont supposés (`results`). Ajustez-les au code existant.
+
+**1. `PieceReservationServiceTest`** : supprimer le helper `findUnavailable`.
+
+```apex
+// findUnavailableExcludesCheckedLoan
+Set<Id> unavailable = PieceReservationService.findUnavailablePieceIds(existing.Id, march(10), march(20));
+Assert.isTrue(unavailable.isEmpty(), 'Le prêt vérifié doit être exclu.');
+
+// findUnavailableReturnsPieceOfOtherLoan
+Set<Id> unavailable = PieceReservationService.findUnavailablePieceIds(checked.Id, march(15), march(25));
+Assert.areEqual(new Set<Id>{ reservedId }, unavailable);
+
+// findUnavailableWithEmptyInputRunsNoQuery : conserver l'assertion de 0 requête existante.
+// Les dates march(10) et march(20) sont proposées ici, la revue ne les précise pas.
+PieceReservationService.findUnavailablePieceIds(null, march(10), march(20));
+```
+
+**2. `AvailablePiecesControllerTest`**
+
+```apex
+AvailablePiecesController.getAvailablePieces(loanId, Date.today().addDays(10), Date.today().addDays(20));
+```
+
+Conservez l'affectation du résultat et les assertions existantes.
+
+**4. `LoanTriggerHandlerTest.startingLoanWithPieceStillOverdueIsRejected`** : respecter cet ordre.
+
+1. Créer `lateLoan` en `STATUS_CONFIRMED` et ajouter sa ligne.
+2. Créer `nextLoan` et sa ligne, sur une période sans chevauchement.
+3. Exécuter les transitions ci-dessous, puis conserver la tentative de départ et les assertions existantes.
+
+```apex
+lateLoan.Status__c = STATUS_IN_PROGRESS;
+update lateLoan;
+lateLoan.Status__c = STATUS_OVERDUE;
+update lateLoan;
+```
+
+**5. `LoanItemTriggerHandlerTest.mixedBatchRejectsOnlyFaultyItems`**
+
+```apex
+for (Integer i = 190; i < 200; i++) {
+    Assert.isFalse(results[i].isSuccess(), 'Doublon accepté à l\'indice ' + i);
+}
+Assert.areEqual(180, [SELECT COUNT() FROM Loan_Item__c WITH USER_MODE]);
+```
+
+Conservez les assertions sur les autres lignes fautives et l'éventuel filtre de la requête de comptage. J'ai retenu le rejet des deux lignes de chaque paire. Si la spécification impose d'en conserver une, il faut modifier `PieceReservationService` à la place.
+
+## Validation à exécuter
+
+Une fois les extraits reportés, lancez la validation avec les composants de toutes les phases présents dans `force-app` :
+
+```bash
+sf project deploy validate --source-dir force-app --test-level RunLocalTests --wait 60
+
+# Après déploiement, pour la couverture demandée
+sf apex run test --class-names LoanTriggerHandlerTest --class-names LoanTriggerRegressionTest --code-coverage --result-format human --wait 10
+```
+
+Le résultat d'exécution et la couverture de `LoanTrigger` et `LoanTriggerHandler` (seuil de 85 %) restent à produire. La commande de vérification de la tâche ne cite que `LoanTriggerHandlerTest`, d'où l'ajout de `LoanTriggerRegressionTest` ci-dessus.

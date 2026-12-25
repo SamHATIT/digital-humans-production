@@ -1,0 +1,54 @@
+Le permission set `Loan_Viewer` accorde la lecture seule sur `Loan__c`, `Loan_Item__c` et `Exhibition_Piece__c`, sans aucun accès à `AvailablePiecesController`. L'accès à l'application `Loan_Management` et la visibilité des onglets, déjà produits par une autre tâche, seront fusionnés avec cette opération.
+
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_permission_set",
+      "api_name": "Loan_Viewer",
+      "label": "Commercial : consultation des prêts",
+      "description": "Consultation des prêts, des lignes de prêt et des pièces d'exposition. Création et modification des comptes et contacts. Ne pas cumuler avec Loan_Officer.",
+      "object_permissions": [
+        {"object": "Loan__c", "allow_create": false, "allow_read": true, "allow_edit": false, "allow_delete": false, "view_all": false, "modify_all": false},
+        {"object": "Loan_Item__c", "allow_create": false, "allow_read": true, "allow_edit": false, "allow_delete": false, "view_all": false, "modify_all": false},
+        {"object": "Exhibition_Piece__c", "allow_create": false, "allow_read": true, "allow_edit": false, "allow_delete": false, "view_all": false, "modify_all": false},
+        {"object": "Account", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": false, "view_all": false, "modify_all": false},
+        {"object": "Contact", "allow_create": true, "allow_read": true, "allow_edit": true, "allow_delete": false, "view_all": false, "modify_all": false}
+      ],
+      "field_permissions": [
+        {"field": "Loan__c.Actual_Return_Date__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Piece_Count__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Total_Insured_Value__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Deposit_Amount__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Is_Overdue__c", "readable": true, "editable": false},
+        {"field": "Loan__c.Reminder_Sent_For_Date__c", "readable": false, "editable": false},
+        {"field": "Loan_Item__c.Insured_Value__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Reservation_Start_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Reservation_End_Date__c", "readable": true, "editable": false},
+        {"field": "Loan_Item__c.Loan_Status__c", "readable": true, "editable": false},
+        {"field": "Exhibition_Piece__c.Availability__c", "readable": true, "editable": false},
+        {"field": "Exhibition_Piece__c.Description__c", "readable": true, "editable": false},
+        {"field": "Account.Type", "readable": true, "editable": true},
+        {"field": "Contact.AccountId", "readable": true, "editable": true},
+        {"field": "Contact.Email", "readable": true, "editable": true},
+        {"field": "Contact.Phone", "readable": true, "editable": true}
+      ],
+      "class_accesses": [],
+      "user_permissions": ["RunReports"]
+    }
+  ]
+}
+```
+
+**Points à signaler à Marcus**
+- **Champs hors matrice :** aucun champ personnalisé non obligatoire du modèle de données fourni ne manque. Les champs obligatoires et le champ Master-Detail sont volontairement exclus de `field_permissions`.
+- **Onglets supplémentaires :** l'autre tâche rend aussi visibles `standard-report` et `standard-Dashboard` pour `Loan_Viewer`. La matrice de cette tâche ne les mentionne pas, il faut donc confirmer qu'ils sont voulus.
+- **Portée sur les comptes et contacts :** le partage de `Account` est `ReadWrite` et celui de `Contact` dépend du compte. Un commercial pourra donc modifier tous les comptes et leurs contacts associés, pas seulement les siens.
+
+**Vérification après déploiement**
+- Récupérer `PermissionSet:Loan_Viewer` avec les `CustomObject` concernés, puis comparer ligne à ligne avec la matrice.
+- Vérifier que `Contact.AccountId` est bien accepté en sécurité de champ au déploiement.
+- Affecter le permission set aux utilisateurs ayant le profil `Minimum Access - Salesforce`, sans `Loan_Officer`, car les droits s'additionnent.

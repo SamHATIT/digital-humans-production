@@ -1,0 +1,315 @@
+Voici le sous-flow `Piece_Recalculate_Availability`, livré avec le statut `Active` pour être déployé avant les flows appelants.
+
+```xml
+// FILE: force-app/main/default/flows/Piece_Recalculate_Availability.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Set_Active_Statuses</name>
+        <label>Set_Active_Statuses</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>activeStatuses</assignToReference>
+            <operator>Add</operator>
+            <value><stringValue>En cours</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>activeStatuses</assignToReference>
+            <operator>Add</operator>
+            <value><stringValue>En retard</stringValue></value>
+        </assignmentItems>
+        <connector><targetReference>Get_Pieces</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Reset_And_Count</name>
+        <label>Reset_And_Count</label>
+        <locationX>264</locationX>
+        <locationY>674</locationY>
+        <assignmentItems>
+            <assignToReference>activeCount</assignToReference>
+            <operator>AssignCount</operator>
+            <value><elementReference>Filter_Items_For_Piece</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Compare_Availability</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Mark_Loaned</name>
+        <label>Mark_Loaned</label>
+        <locationX>132</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>Loop_Pieces.Availability__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Prêtée</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>piecesToUpdate</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Loop_Pieces</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Loop_Pieces</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Mark_Available</name>
+        <label>Mark_Available</label>
+        <locationX>396</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>Loop_Pieces.Availability__c</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Disponible</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>piecesToUpdate</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Loop_Pieces</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Loop_Pieces</targetReference></connector>
+    </assignments>
+    <collectionProcessors>
+        <name>Filter_Items_For_Piece</name>
+        <elementSubtype>FilterCollectionProcessor</elementSubtype>
+        <label>Filter_Items_For_Piece</label>
+        <locationX>264</locationX>
+        <locationY>566</locationY>
+        <assignNextValueToReference>currentItem_Filter_Items_For_Piece</assignNextValueToReference>
+        <collectionProcessorType>FilterCollectionProcessor</collectionProcessorType>
+        <collectionReference>Get_Active_Items</collectionReference>
+        <conditionLogic>and</conditionLogic>
+        <conditions>
+            <leftValueReference>currentItem_Filter_Items_For_Piece.Exhibition_Piece__c</leftValueReference>
+            <operator>EqualTo</operator>
+            <rightValue><elementReference>Loop_Pieces.Id</elementReference></rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>currentItem_Filter_Items_For_Piece.Loan__c</leftValueReference>
+            <operator>NotEqualTo</operator>
+            <rightValue><elementReference>excludedLoanId</elementReference></rightValue>
+        </conditions>
+        <conditions>
+            <leftValueReference>currentItem_Filter_Items_For_Piece.Id</leftValueReference>
+            <operator>NotEqualTo</operator>
+            <rightValue><elementReference>excludedLoanItemId</elementReference></rightValue>
+        </conditions>
+        <connector><targetReference>Reset_And_Count</targetReference></connector>
+    </collectionProcessors>
+    <decisions>
+        <name>Check_Input</name>
+        <label>Check_Input</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <defaultConnectorLabel>Défaut : fin</defaultConnectorLabel>
+        <rules>
+            <name>Pieces_Recues</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>pieceIds</leftValueReference>
+                <operator>IsEmpty</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Set_Active_Statuses</targetReference></connector>
+            <label>Pièces reçues</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Compare_Availability</name>
+        <label>Compare_Availability</label>
+        <locationX>264</locationX>
+        <locationY>782</locationY>
+        <defaultConnector><targetReference>Loop_Pieces</targetReference></defaultConnector>
+        <defaultConnectorLabel>Défaut : pièce suivante</defaultConnectorLabel>
+        <rules>
+            <name>Pretee</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>activeCount</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue><numberValue>0.0</numberValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Pieces.Availability__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue><stringValue>Prêtée</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Mark_Loaned</targetReference></connector>
+            <label>Prêtée</label>
+        </rules>
+        <rules>
+            <name>Disponible</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>activeCount</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><numberValue>0.0</numberValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Loop_Pieces.Availability__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue><stringValue>Disponible</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Mark_Available</targetReference></connector>
+            <label>Disponible</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Updates</name>
+        <label>Check_Updates</label>
+        <locationX>176</locationX>
+        <locationY>1082</locationY>
+        <defaultConnectorLabel>Défaut : fin</defaultConnectorLabel>
+        <rules>
+            <name>Mises_A_Jour</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>piecesToUpdate</leftValueReference>
+                <operator>IsEmpty</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Update_Pieces</targetReference></connector>
+            <label>Mises à jour</label>
+        </rules>
+    </decisions>
+    <description>Recalcule Availability__c des pièces reçues à partir des lignes de prêt actives (En cours, En retard). Les exclusions sont facultatives. Aucun chemin d'erreur : une erreur annule la transaction appelante.</description>
+    <environments>Default</environments>
+    <interviewLabel>Pièce : recalculer la disponibilité du jour {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Pièce : recalculer la disponibilité du jour</label>
+    <loops>
+        <name>Loop_Pieces</name>
+        <label>Loop_Pieces</label>
+        <locationX>176</locationX>
+        <locationY>458</locationY>
+        <collectionReference>Get_Pieces</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector><targetReference>Filter_Items_For_Piece</targetReference></nextValueConnector>
+        <noMoreValuesConnector><targetReference>Check_Updates</targetReference></noMoreValuesConnector>
+    </loops>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Pieces</name>
+        <label>Get_Pieces</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Get_Active_Items</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
+            <value><elementReference>pieceIds</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Exhibition_Piece__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Availability__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Active_Items</name>
+        <label>Get_Active_Items</label>
+        <locationX>176</locationX>
+        <locationY>404</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Loop_Pieces</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Exhibition_Piece__c</field>
+            <operator>In</operator>
+            <value><elementReference>pieceIds</elementReference></value>
+        </filters>
+        <filters>
+            <field>Loan_Status__c</field>
+            <operator>In</operator>
+            <value><elementReference>activeStatuses</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Loan_Item__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Loan__c</queriedFields>
+        <queriedFields>Exhibition_Piece__c</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Pieces</name>
+        <label>Update_Pieces</label>
+        <locationX>176</locationX>
+        <locationY>1190</locationY>
+        <inputReference>piecesToUpdate</inputReference>
+    </recordUpdates>
+    <runInMode>SystemModeWithSharing</runInMode>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Check_Input</targetReference></connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>pieceIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>excludedLoanId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>excludedLoanItemId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>activeStatuses</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>activeCount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>piecesToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Exhibition_Piece__c</objectType>
+    </variables>
+    <variables>
+        <name>currentItem_Filter_Items_For_Piece</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Loan_Item__c</objectType>
+    </variables>
+</Flow>
+```
+
+**Points à noter**
+- **Opérateurs :** `In` et `IsEmpty` ne figurent pas dans la liste d'opérateurs du gabarit. Je les ai utilisés parce que la spécification exige « In » et « Is Empty ». Ils sont à confirmer par un déploiement de validation, qui n'a pas été effectué ici.
+- **Entrée obligatoire :** les métadonnées d'une variable de flow n'ont pas d'attribut « required ». Chaque appelant doit donc renseigner `pieceIds`. Si la collection est vide, `Check_Input` met fin au flow.
+- **Ordre de déploiement :** ce sous-flow doit être déployé et actif avant les flows appelants. Vérifiez son statut dans l'org après le déploiement.
+
+**Vérification (à exécuter dans l'org)**
+1. Dans Debug, décochez l'exécution en mode rollback pour que les mises à jour soient enregistrées. Utilisez une sandbox.
+2. Passez plusieurs Id dans `pieceIds`, couvrant ces cas : une pièce avec un prêt `En cours`, une avec un prêt `En retard` et une sans prêt actif.
+3. Relancez avec les exclusions vides, puis avec `excludedLoanId`, puis avec `excludedLoanItemId`. Une pièce dont la seule ligne active est exclue doit repasser à `Disponible`.
+4. Contrôlez le résultat :
+```sql
+SELECT Id, Reference__c, Availability__c FROM Exhibition_Piece__c WHERE Id IN ('<id1>', '<id2>', '<id3>')
+```
+5. Dans le canevas, confirmez que la boucle `Loop_Pieces` ne contient ni `Get Records` ni `Update Records`. Elle ne comprend que le filtre, les affectations et la décision.

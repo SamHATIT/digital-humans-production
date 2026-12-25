@@ -1,0 +1,163 @@
+# Flow planifié `Loan_Mark_Overdue_Daily`
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Mark_Overdue_Daily.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Notify_Admin</name>
+        <label>Notify_Admin</label>
+        <locationX>440</locationX>
+        <locationY>600</locationY>
+        <actionName>customNotificationAction</actionName>
+        <actionType>customNotificationAction</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>customNotifTypeId</name>
+            <value><elementReference>Get_Notification_Type.Id</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>title</name>
+            <value><stringValue>Échec du passage en retard</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>body</name>
+            <value><stringValue>{!$Record.Name} : {!$Flow.FaultMessage}</stringValue></value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputParameters>
+        <inputParameters>
+            <name>recipientIds</name>
+            <value><elementReference>recipientIds</elementReference></value>
+        </inputParameters>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Set_Admin_Recipient</name>
+        <label>Set_Admin_Recipient</label>
+        <locationX>440</locationX>
+        <locationY>480</locationY>
+        <assignmentItems>
+            <assignToReference>recipientIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>Get_Admin_Group.Id</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Notify_Admin</targetReference></connector>
+    </assignments>
+    <description>Chaque jour à 05:00, passe au statut En retard les prêts En cours dont Is_Overdue__c est vrai. En cas d'échec, notifie le groupe Loan_Administrators ; le prêt reste sélectionnable le lendemain.</description>
+    <environments>Default</environments>
+    <interviewLabel>Prêt : passage quotidien En retard {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Prêt : passage quotidien En retard</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Admin_Group</name>
+        <label>Get_Admin_Group</label>
+        <locationX>440</locationX>
+        <locationY>240</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Get_Notification_Type</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Loan_Administrators</stringValue></value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Regular</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Notification_Type</name>
+        <label>Get_Notification_Type</label>
+        <locationX>440</locationX>
+        <locationY>360</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Set_Admin_Recipient</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Loan_Return_Reminder</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>CustomNotificationType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Set_Overdue</name>
+        <label>Set_Overdue</label>
+        <locationX>176</locationX>
+        <locationY>120</locationY>
+        <faultConnector><targetReference>Get_Admin_Group</targetReference></faultConnector>
+        <inputAssignments>
+            <field>Status__c</field>
+            <value><stringValue>En retard</stringValue></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Set_Overdue</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>En cours</stringValue></value>
+        </filters>
+        <filters>
+            <field>Is_Overdue__c</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>true</booleanValue></value>
+        </filters>
+        <object>Loan__c</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-01-01</startDate>
+            <startTime>05:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>recipientIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+## Points à contrôler avant et après le déploiement
+
+**Prérequis d'exécution** (non créés ici) :
+- Le groupe public `Loan_Administrators` existe et contient au moins un membre.
+- Le type de notification `Loan_Return_Reminder` existe.
+- Si l'un des deux manque, la notification d'échec ne peut pas partir.
+
+**Planification :**
+- L'heure `05:00` s'interprète dans le fuseau par défaut de l'org, malgré le suffixe `Z`. Ce fuseau doit être `Europe/Paris`.
+- `Is_Overdue__c` est une formule. Si elle utilise `TODAY()`, vérifiez aussi le fuseau de l'utilisateur qui exécute le flow, pour éviter un décalage d'un jour.
+- Le flow s'exécute en contexte système, avec le traitement par lots de 200 natif. Aucune classe Schedulable n'est nécessaire.
+- Si l'org déploie les flows comme inactifs (cas possible en production), activez la version après le déploiement.
+
+## Vérification (UC-012-01), en sandbox
+
+1. **Sélection :** préparez quatre prêts :
+   - `En cours` en retard ;
+   - `En cours` non en retard ;
+   - `Confirmé` avec une date de retour dépassée ;
+   - `Retourné`.
+2. Après l'exécution planifiée de 05:00, seul le premier doit être `En retard`. Contrôlez cette sélection sur une exécution réelle, et pas seulement avec Debug.
+3. **Échec provoqué :** ajoutez temporairement une validation rule sur `Loan__c` qui bloque le passage à `En retard`.
+4. Vérifiez que les membres de `Loan_Administrators` reçoivent « Échec du passage en retard » et que le prêt reste `En cours`.
+5. Supprimez la validation rule temporaire. À l'exécution suivante, le prêt doit passer `En retard`.
+6. **Planification :** dans Setup > Scheduled Jobs, contrôlez la prochaine exécution à 05:00, heure de Paris.

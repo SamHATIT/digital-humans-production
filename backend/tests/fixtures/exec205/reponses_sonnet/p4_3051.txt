@@ -1,0 +1,79 @@
+Voici le plan des cinq Validation Rules sur `Loan__c`. Les noms, formules et messages sont repris tels quels de la spécification.
+
+```json
+{
+  "phase": 4,
+  "phase_name": "automation",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Return_After_Departure",
+      "active": true,
+      "formula": "Expected_Return_Date__c < Departure_Date__c",
+      "error_message": "La date de retour prévue ne peut pas précéder la date de départ."
+    },
+    {
+      "order": 2,
+      "type": "complex_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Account_Type_Allowed",
+      "active": true,
+      "formula": "AND(OR(ISNEW(), ISCHANGED(Account__c)), NOT(ISPICKVAL(Account__r.Type, 'Musée')), NOT(ISPICKVAL(Account__r.Type, 'Galerie')))",
+      "error_message": "Le client doit être de type Musée ou Galerie."
+    },
+    {
+      "order": 3,
+      "type": "complex_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Contact_Belongs_To_Account",
+      "active": true,
+      "formula": "AND(OR(ISNEW(), ISCHANGED(Account__c), ISCHANGED(Contact__c)), CASESAFEID(Contact__r.AccountId) <> CASESAFEID(Account__c))",
+      "error_message": "Le contact doit être rattaché au client sélectionné."
+    },
+    {
+      "order": 4,
+      "type": "create_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Return_Date_Consistency",
+      "active": true,
+      "formula": "OR(AND(ISPICKVAL(Status__c, 'Retourné'), ISBLANK(Actual_Return_Date__c)), AND(NOT(ISPICKVAL(Status__c, 'Retourné')), NOT(ISBLANK(Actual_Return_Date__c))))",
+      "error_message": "La date de retour effective est obligatoire au statut Retourné et doit rester vide aux autres statuts."
+    },
+    {
+      "order": 5,
+      "type": "create_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Return_Date_Range",
+      "active": true,
+      "formula": "AND(NOT(ISBLANK(Actual_Return_Date__c)), OR(Actual_Return_Date__c < Departure_Date__c, Actual_Return_Date__c > TODAY()))",
+      "error_message": "La date de retour effective doit être comprise entre le départ et aujourd'hui."
+    }
+  ]
+}
+```
+
+## Jeu d'essais (à exécuter dans l'interface et par API)
+
+Par API, un refus doit renvoyer `FIELD_CUSTOM_VALIDATION_EXCEPTION` avec le message exact de la règle.
+
+| # | Scénario | Résultat attendu |
+|---|---|---|
+| 1 | `Expected_Return_Date__c` antérieure à `Departure_Date__c` | Refus par `Loan_Return_After_Departure` |
+| 2 | Date de retour prévue égale à la date de départ | Accepté |
+| 3 | Création avec un compte d'un autre type, ou sans type | Refus par `Loan_Account_Type_Allowed` |
+| 4 | Création avec un compte `Musée`, puis un compte `Galerie` | Accepté |
+| 5 | Contact rattaché à un autre compte | Refus par `Loan_Contact_Belongs_To_Account` |
+| 6 | Contact sans compte | Refus par `Loan_Contact_Belongs_To_Account` (à confirmer lors de l'essai) |
+| 7 | Statut `Retourné` sans `Actual_Return_Date__c` | Refus par `Loan_Return_Date_Consistency` |
+| 8 | `Actual_Return_Date__c` renseignée avec un autre statut | Refus par `Loan_Return_Date_Consistency` |
+| 9 | Retour effectif avant le départ, ou après aujourd'hui | Refus par `Loan_Return_Date_Range` |
+| 10 | Statut `Retourné`, retour effectif le jour du départ (départ aujourd'hui ou passé) | Accepté |
+| 11 | Type du compte modifié après la création, puis retour ou changement de statut | Accepté |
+| 12 | Compte du contact modifié après la création, puis retour ou changement de statut | Accepté |
+
+## Points d'attention
+
+- **Valeurs de `Account.Type` :** les valeurs API doivent être exactement `Musée` et `Galerie`, accents compris.
+- **Données existantes :** les règles 1, 4 et 5 s'appliquent à chaque enregistrement. Un prêt déjà incohérent sera donc bloqué à sa prochaine modification tant qu'il n'est pas corrigé.

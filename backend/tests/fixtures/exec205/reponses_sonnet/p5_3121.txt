@@ -1,0 +1,99 @@
+# Configuration des OWD (valeurs par défaut à l'échelle de l'organisation)
+
+La liste `Returns_Next_7_Days` de ma version précédente est retirée. Elle est déjà produite par une autre tâche, et la renvoyer créait le doublon signalé. Cette réponse ne contient donc que les OWD des cinq objets, sans plan JSON.
+
+Les fichiers de `Loan__c` et `Exhibition_Piece__c` conservent les `actionOverrides` et `compactLayoutAssignment` déjà produits dans cette phase.
+
+```xml
+// FILE: force-app/main/default/objects/Loan__c/Loan__c.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Loan_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Loan_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <compactLayoutAssignment>Loan_Compact_Layout</compactLayoutAssignment>
+    <externalSharingModel>Private</externalSharingModel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Loan_Item__c/Loan_Item__c.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <externalSharingModel>ControlledByParent</externalSharingModel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Exhibition_Piece__c/Exhibition_Piece__c.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Exhibition_Piece_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Exhibition_Piece_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <compactLayoutAssignment>Exhibition_Piece_Compact_Layout</compactLayoutAssignment>
+    <externalSharingModel>Private</externalSharingModel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Account/Account.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <externalSharingModel>Private</externalSharingModel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
+```
+
+```xml
+// FILE: force-app/main/default/objects/Contact/Contact.object-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <externalSharingModel>ControlledByParent</externalSharingModel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>
+```
+
+## Règles de partage et Queues
+Aucune règle de partage ni Queue n'est créée (AD-16). Il faut toutefois vérifier dans l'org qu'il n'en existe pas déjà pour ce projet.
+
+## Déploiement et vérification
+- Fusionnez ces fichiers avec les définitions d'objets de la Phase 1, sans remplacer celles-ci.
+- Les OWD externes nécessitent que le modèle de partage externe soit activé dans **Setup > Sharing Settings**.
+- Attendez la fin du recalcul du partage avant les tests.
+- Contrôlez les valeurs dans **Sharing Settings**, puis récupérez les métadonnées pour vérifier `sharingModel` et `externalSharingModel`. La valeur « Public Read/Write » correspond à `ReadWrite`.
+
+## Suivi des remarques de revue
+
+| Remarque | État |
+|---|---|
+| 1. Doublon `Returns_Next_7_Days` | Corrigé dans ma réponse : la liste n'est plus renvoyée. |
+| 2. FlexTable du dashboard | **Non traité**, hors périmètre des OWD. Le rapport `Retours_Prevus_7_Jours_Tableau` ne figure pas parmi les composants listés : son existence est à vérifier par la tâche du dashboard. |
+| 3. Filtres des rapports et de la liste | **Non traité**, à reprendre par les tâches propriétaires avec la définition de la spécification. |
+| 4. `visibilityRule` de `Loan_Record_Page` | **Non traité**, à reprendre par la tâche de la page. La permission `Select_Loan_Pieces` ne figure pas parmi les composants listés et doit être vérifiée. |
+| 5. Activation de `Account_Loan_Record_Page` | L'affectation est déjà présente dans `Loan_Management.app-meta.xml` (`Large` et `Small`), pour cette application. |

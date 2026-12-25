@@ -1,0 +1,337 @@
+# TASK-038 : tests Jest de `availablePiecesSelector`
+
+**Ces tests n'ont pas été exécutés, et le code source du composant ne m'a pas été fourni.** Le critère « les dix scénarios passent » reste donc à vérifier. La suite repose sur les hypothèses ci-dessous, à comparer avec le composant déployé.
+
+| Élément | Hypothèse |
+|---|---|
+| Apex | `AvailablePiecesController.getAvailablePieces` (wire) et `addPieces({ loanId, pieceIds })` (impératif) |
+| Données Apex | Liste d'enregistrements avec `Id`, `Name`, `Reference__c`, `Category__c`, `Condition__c`, `Insured_Value__c` |
+| Éléments affichés | `lightning-datatable` (`key-field="Id"`), `lightning-input` de recherche (`onchange`), `lightning-combobox`, un `lightning-button` d'ajout |
+| Textes | Compteur du type « 2 … sélectionnée(s) », état vide contenant « Aucune pièce », conflit reprenant le message serveur, verrou contenant « réessayer » |
+
+Seul le fichier de test est livré, afin de ne pas écraser le composant existant.
+
+```javascript
+// FILE: force-app/main/default/lwc/availablePiecesSelector/__tests__/availablePiecesSelector.test.js
+import { createElement } from 'lwc';
+import AvailablePiecesSelector from 'c/availablePiecesSelector';
+import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import getAvailablePieces from '@salesforce/apex/AvailablePiecesController.getAvailablePieces';
+import addPieces from '@salesforce/apex/AvailablePiecesController.addPieces';
+import { refreshApex } from '@salesforce/apex';
+
+jest.mock(
+    '@salesforce/apex/AvailablePiecesController.getAvailablePieces',
+    () => {
+        const { createApexTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return { default: createApexTestWireAdapter(jest.fn()) };
+    },
+    { virtual: true }
+);
+
+jest.mock(
+    '@salesforce/apex/AvailablePiecesController.addPieces',
+    () => ({ default: jest.fn() }),
+    { virtual: true }
+);
+
+jest.mock('@salesforce/apex', () => ({ refreshApex: jest.fn() }), { virtual: true });
+
+jest.mock(
+    'lightning/uiRecordApi',
+    () => {
+        const { createLdsTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return {
+            getRecord: createLdsTestWireAdapter(jest.fn()),
+            getFieldValue: (record, field) => {
+                const name = field.fieldApiName || field.split('.').pop();
+                return record?.fields?.[name]?.value;
+            },
+            notifyRecordUpdateAvailable: jest.fn()
+        };
+    },
+    { virtual: true }
+);
+
+jest.mock(
+    'lightning/uiObjectInfoApi',
+    () => {
+        const { createLdsTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return { getObjectInfo: createLdsTestWireAdapter(jest.fn()) };
+    },
+    { virtual: true }
+);
+
+jest.mock(
+    'lightning/refresh',
+    () => ({
+        RefreshEvent: class extends CustomEvent {
+            constructor() {
+                super('test__refresh', { bubbles: true, composed: true });
+            }
+        }
+    }),
+    { virtual: true }
+);
+
+const LOAN_ID = 'a00000000000001AAA';
+
+const PIECES = [
+    {
+        Id: 'a01000000000001AAA',
+        Name: 'Vitrine Louvre',
+        Reference__c: 'VIT-001',
+        Category__c: 'Vitrine',
+        Condition__c: 'Neuf',
+        Insured_Value__c: 1000
+    },
+    {
+        Id: 'a01000000000002AAA',
+        Name: 'Socle marbre',
+        Reference__c: 'SOC-002',
+        Category__c: 'Socle',
+        Condition__c: 'Bon état',
+        Insured_Value__c: 500
+    },
+    {
+        Id: 'a01000000000003AAA',
+        Name: 'Projecteur LED',
+        Reference__c: 'ECL-003',
+        Category__c: 'Éclairage',
+        Condition__c: 'Usagé',
+        Insured_Value__c: 200
+    }
+];
+
+const loanRecord = (departure, expectedReturn) => ({
+    apiName: 'Loan__c',
+    id: LOAN_ID,
+    fields: {
+        Departure_Date__c: { value: departure },
+        Expected_Return_Date__c: { value: expectedReturn },
+        Status__c: { value: 'En préparation' }
+    }
+});
+
+const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('c-available-pieces-selector', () => {
+    let element;
+    let toastHandler;
+    let refreshHandler;
+
+    const query = (selector) => element.shadowRoot.querySelector(selector);
+    const table = () => query('lightning-datatable');
+    const button = () => query('lightning-button');
+    const visibleIds = () => table().data.map((row) => row.Id);
+    const toasts = () => toastHandler.mock.calls.map(([event]) => event.detail);
+    const displayedText = () =>
+        [element.shadowRoot.textContent, ...toasts().map((t) => `${t.title} ${t.message}`)].join(' ');
+
+    async function mount({ createable = true, pieces = PIECES } = {}) {
+        element = createElement('c-available-pieces-selector', {
+            is: AvailablePiecesSelector
+        });
+        element.recordId = LOAN_ID;
+        toastHandler = jest.fn();
+        refreshHandler = jest.fn();
+        element.addEventListener('lightning__showtoast', toastHandler);
+        element.addEventListener('test__refresh', refreshHandler);
+        document.body.appendChild(element);
+
+        getObjectInfo.emit({ apiName: 'Loan_Item__c', createable });
+        getRecord.emit(loanRecord('2030-01-10', '2030-01-20'));
+        await flushPromises();
+        getAvailablePieces.emit(pieces);
+        await flushPromises();
+    }
+
+    async function select(...pieces) {
+        table().dispatchEvent(
+            new CustomEvent('rowselection', {
+                detail: {
+                    selectedRows: pieces,
+                    config: { action: 'rowSelect', value: pieces[pieces.length - 1]?.Id }
+                }
+            })
+        );
+        await flushPromises();
+    }
+
+    async function change(selector, value) {
+        const input = query(selector);
+        input.value = value;
+        input.dispatchEvent(new CustomEvent('change', { detail: { value } }));
+        await flushPromises();
+    }
+
+    async function clickAdd() {
+        button().click();
+        await flushPromises();
+        await flushPromises();
+    }
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        addPieces.mockReset();
+        addPieces.mockResolvedValue(undefined);
+        refreshApex.mockResolvedValue(undefined);
+        notifyRecordUpdateAvailable.mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+        while (document.body.firstChild) {
+            document.body.removeChild(document.body.firstChild);
+        }
+    });
+
+    it('ne rend rien et ne transmet aucun paramètre Apex si Loan_Item__c n’est pas createable', async () => {
+        await mount({ createable: false });
+
+        expect(query('lightning-card')).toBeNull();
+        expect(table()).toBeNull();
+        expect(button()).toBeNull();
+
+        const config = getAvailablePieces.getLastConfig();
+        expect(Object.keys(config).length).toBeGreaterThan(0);
+        Object.values(config).forEach((value) => expect(value).toBeUndefined());
+    });
+
+    it('affiche la liste chargée avec cinq colonnes', async () => {
+        await mount();
+
+        expect(table().columns).toHaveLength(5);
+        expect(table().columns.map((column) => column.fieldName)).toEqual(
+            expect.arrayContaining(['Reference__c', 'Name', 'Category__c'])
+        );
+        expect(visibleIds()).toEqual(PIECES.map((piece) => piece.Id));
+    });
+
+    it('recherche par Reference__c et par Name', async () => {
+        await mount();
+
+        await change('lightning-input', 'soc-002');
+        expect(visibleIds()).toEqual([PIECES[1].Id]);
+
+        await change('lightning-input', 'projecteur');
+        expect(visibleIds()).toEqual([PIECES[2].Id]);
+    });
+
+    it('filtre par catégorie en conservant la sélection masquée', async () => {
+        await mount();
+        await select(PIECES[0]);
+
+        await change('lightning-combobox', 'Socle');
+        expect(visibleIds()).toEqual([PIECES[1].Id]);
+
+        await select(PIECES[1]);
+        expect(element.shadowRoot.textContent).toMatch(/\b2\b[^\d]*sélectionn/i);
+
+        await clickAdd();
+        const [{ pieceIds }] = addPieces.mock.calls[0];
+        expect([...pieceIds].sort()).toEqual([PIECES[0].Id, PIECES[1].Id]);
+    });
+
+    it('met à jour le compteur et désactive le bouton sans sélection ou pendant l’enregistrement', async () => {
+        let resolveSave;
+        addPieces.mockImplementation(
+            () =>
+                new Promise((resolve) => {
+                    resolveSave = resolve;
+                })
+        );
+        await mount();
+        expect(button().disabled).toBe(true);
+
+        await select(PIECES[0], PIECES[1]);
+        expect(element.shadowRoot.textContent).toMatch(/\b2\b[^\d]*sélectionn/i);
+        expect(button().disabled).toBe(false);
+
+        await clickAdd();
+        expect(button().disabled).toBe(true);
+
+        resolveSave();
+        await flushPromises();
+    });
+
+    it('en cas de succès, enregistre, notifie et rafraîchit', async () => {
+        await mount();
+        await select(PIECES[0], PIECES[1]);
+
+        await clickAdd();
+
+        expect(addPieces).toHaveBeenCalledTimes(1);
+        expect(addPieces).toHaveBeenCalledWith({
+            loanId: LOAN_ID,
+            pieceIds: [PIECES[0].Id, PIECES[1].Id]
+        });
+        expect(toasts()).toEqual(
+            expect.arrayContaining([expect.objectContaining({ variant: 'success' })])
+        );
+        expect(table().selectedRows).toEqual([]);
+        expect(button().disabled).toBe(true);
+        expect(refreshApex).toHaveBeenCalledTimes(1);
+        expect(refreshApex.mock.calls[0][0]).toBeDefined();
+        expect(notifyRecordUpdateAvailable).toHaveBeenCalledWith([{ recordId: LOAN_ID }]);
+        expect(refreshHandler).toHaveBeenCalledTimes(1);
+    });
+
+    it('affiche le message de conflit et rafraîchit la liste', async () => {
+        const message = 'La pièce VIT-001 est déjà réservée sur cette période.';
+        addPieces.mockRejectedValue({ body: { message } });
+        await mount();
+        await select(PIECES[0]);
+
+        await clickAdd();
+
+        expect(displayedText()).toContain(message);
+        expect(refreshApex).toHaveBeenCalledTimes(1);
+    });
+
+    it('invite à réessayer en cas de UNABLE_TO_LOCK_ROW', async () => {
+        addPieces.mockRejectedValue({
+            body: { message: 'UNABLE_TO_LOCK_ROW: unable to obtain exclusive access' }
+        });
+        await mount();
+        await select(PIECES[0]);
+
+        await clickAdd();
+
+        expect(displayedText()).toMatch(/réessay/i);
+    });
+
+    it('affiche l’état vide', async () => {
+        await mount({ pieces: [] });
+
+        expect(element.shadowRoot.textContent).toMatch(/aucune pièce/i);
+    });
+
+    it('transmet les nouvelles dates au wire', async () => {
+        await mount();
+        expect(Object.values(getAvailablePieces.getLastConfig())).toEqual(
+            expect.arrayContaining(['2030-01-10', '2030-01-20'])
+        );
+
+        getRecord.emit(loanRecord('2030-02-01', '2030-02-10'));
+        await flushPromises();
+
+        const values = Object.values(getAvailablePieces.getLastConfig());
+        expect(values).toEqual(expect.arrayContaining(['2030-02-01', '2030-02-10']));
+        expect(values).not.toContain('2030-01-10');
+        expect(values).not.toContain('2030-01-20');
+    });
+});
+```
+
+## Exécution
+
+```bash
+npm run test:unit -- availablePiecesSelector
+```
+
+Le projet doit disposer de `@salesforce/sfdx-lwc-jest` et du script `test:unit`.
+
+En cas d'échec, comparez d'abord le composant avec le tableau des hypothèses. Si l'écart vient d'un nom ou d'un sélecteur, adaptez le test. Si un comportement exigé par la spécification manque, corrigez le composant sans affaiblir l'assertion.
+
+Avec `availablePiecesSelector.html` et `availablePiecesSelector.js`, je peux aligner précisément les sélecteurs, les paramètres et les textes attendus.

@@ -1,0 +1,493 @@
+# TASK-019 : correction de `LoanItemTriggerHandlerTest`
+
+**Seul le point 5 est corrigé dans le code livré.** Les points 1 à 4 portent sur quatre autres classes de test dont je n'ai pas le code source. Je ne les ai pas réécrites, pour ne pas écraser leurs tests existants. La validation de déploiement n'a pas été exécutée non plus.
+
+**Point 5 :** dans `mixedBatchRejectsOnlyFaultyItems`, les lignes 0 à 19 et 190 à 199 doivent être rejetées, et les lignes 20 à 189 acceptées. Le prêt cible contient alors 180 lignes (10 existantes et 170 nouvelles). Le code de production reste inchangé.
+
+```apex
+// FILE: force-app/main/default/classes/LoanItemTriggerHandlerTest.cls
+/**
+ * Tests de LoanItemTrigger et LoanItemTriggerHandler (TASK-019).
+ * Toutes les opérations métier sont exécutées par un utilisateur
+ * portant le permission set Loan_Officer.
+ */
+@isTest
+private with sharing class LoanItemTriggerHandlerTest {
+
+    private static final String USERNAME_PREFIX = 'loanitem.officer.';
+    private static final String REFERENCE_PREFIX = 'T019-';
+    private static final String PREPARATION = 'En préparation';
+    private static final String CONFIRMED = 'Confirmé';
+    private static final String IN_PROGRESS = 'En cours';
+    private static final String RETURNED = 'Retourné';
+    private static final String CANCELLED = 'Annulé';
+
+    @testSetup
+    static void setupData() {
+        User officer;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            Profile standardProfile = [
+                SELECT Id FROM Profile
+                WHERE Name = 'Standard User'
+                WITH USER_MODE LIMIT 1
+            ];
+            String uniqueKey = String.valueOf(System.currentTimeMillis())
+                + String.valueOf(Crypto.getRandomInteger()).remove('-');
+            officer = new User(
+                LastName = 'OfficerTest',
+                Alias = 'loffic',
+                Email = 'loan.officer@test.example.com',
+                Username = USERNAME_PREFIX + uniqueKey + '@test.example.com',
+                ProfileId = standardProfile.Id,
+                TimeZoneSidKey = 'Europe/Paris',
+                LocaleSidKey = 'fr_FR',
+                LanguageLocaleKey = 'fr',
+                EmailEncodingKey = 'UTF-8'
+            );
+            insert officer;
+
+            PermissionSet loanOfficer = [
+                SELECT Id FROM PermissionSet
+                WHERE Name = 'Loan_Officer'
+                WITH USER_MODE LIMIT 1
+            ];
+            insert new PermissionSetAssignment(
+                AssigneeId = officer.Id,
+                PermissionSetId = loanOfficer.Id
+            );
+        }
+
+        System.runAs(officer) {
+            Account account = new Account(Name = 'Musée Test TASK-019');
+            insert as user account;
+            insert as user new Contact(LastName = 'Contact TASK-019', AccountId = account.Id);
+
+            // 200 pièces pour le volume, plus 20 pour les conflits et doublons
+            List<Exhibition_Piece__c> pieces = new List<Exhibition_Piece__c>();
+            for (Integer i = 0; i < 220; i++) {
+                pieces.add(new Exhibition_Piece__c(
+                    Reference__c = REFERENCE_PREFIX + String.valueOf(i).leftPad(3, '0'),
+                    Category__c = 'Vitrine',
+                    Insured_Value__c = 1000,
+                    Condition__c = 'Bon état'
+                ));
+            }
+            insert as user pieces;
+        }
+    }
+
+    // ---------- Ajout ----------
+
+    @isTest
+    static void addingConflictingPieceIsRejected() {
+        System.runAs(getOfficer()) {
+            List<Exhibition_Piece__c> pieces = getPieces(2);
+            createConfirmedLoan(new List<Exhibition_Piece__c>{ pieces[0] });
+            Loan__c target = createLoan();
+
+            Test.startTest();
+            Database.SaveResult conflict = Database.insert(
+                newItem(target.Id, pieces[0].Id), false, AccessLevel.USER_MODE);
+            Database.SaveResult free = Database.insert(
+                newItem(target.Id, pieces[1].Id), false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            assertRejected(conflict.isSuccess(), conflict.getErrors(), 'Pièce en conflit');
+            Assert.isTrue(free.isSuccess(), 'Une pièce libre doit être acceptée');
+        }
+    }
+
+    // ---------- Remplacement ----------
+
+    @isTest
+    static void replacingPieceValidatesConflictsAndDuplicates() {
+        System.runAs(getOfficer()) {
+            List<Exhibition_Piece__c> pieces = getPieces(4);
+            createConfirmedLoan(new List<Exhibition_Piece__c>{ pieces[0] });
+            Loan__c target = createLoan();
+            List<Loan_Item__c> items = newItems(
+                target.Id, new List<Exhibition_Piece__c>{ pieces[1], pieces[2] });
+            insert as user items;
+
+            Test.startTest();
+            Database.SaveResult conflict = Database.update(
+                new Loan_Item__c(Id = items[0].Id, Exhibition_Piece__c = pieces[0].Id),
+                false, AccessLevel.USER_MODE);
+            Database.SaveResult duplicate = Database.update(
+                new Loan_Item__c(Id = items[0].Id, Exhibition_Piece__c = pieces[2].Id),
+                false, AccessLevel.USER_MODE);
+            Database.SaveResult valid = Database.update(
+                new Loan_Item__c(Id = items[0].Id, Exhibition_Piece__c = pieces[3].Id),
+                false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            assertRejected(conflict.isSuccess(), conflict.getErrors(), 'Remplacement en conflit');
+            assertRejected(duplicate.isSuccess(), duplicate.getErrors(), 'Pièce déjà sur le prêt');
+            Assert.isTrue(valid.isSuccess(), 'Le remplacement par une pièce libre doit réussir');
+        }
+    }
+
+    // ---------- Volume ----------
+
+    @isTest
+    static void insertingTwoHundredValidItemsSucceeds() {
+        System.runAs(getOfficer()) {
+            Loan__c loan = createLoan();
+            List<Loan_Item__c> items = newItems(loan.Id, getPieces(200));
+
+            Test.startTest();
+            List<Database.SaveResult> results =
+                Database.insert(items, false, AccessLevel.USER_MODE);
+            Integer queriesUsed = Limits.getQueries();
+            Integer dmlUsed = Limits.getDmlStatements();
+            Test.stopTest();
+
+            Assert.areEqual(200, results.size());
+            for (Database.SaveResult result : results) {
+                Assert.isTrue(result.isSuccess(), 'Erreurs : ' + result.getErrors());
+            }
+            Assert.isTrue(queriesUsed < Limits.getLimitQueries(), 'Limite SOQL atteinte');
+            Assert.isTrue(dmlUsed < Limits.getLimitDmlStatements(), 'Limite DML atteinte');
+            Loan__c refreshed = [
+                SELECT Piece_Count__c FROM Loan__c WHERE Id = :loan.Id WITH USER_MODE
+            ];
+            Assert.areEqual(200, refreshed.Piece_Count__c.intValue());
+        }
+    }
+
+    @isTest
+    static void mixedBatchRejectsOnlyFaultyItems() {
+        System.runAs(getOfficer()) {
+            List<Exhibition_Piece__c> pieces = getPieces(220);
+            List<Exhibition_Piece__c> reserved = new List<Exhibition_Piece__c>();
+            List<Exhibition_Piece__c> alreadyOnLoan = new List<Exhibition_Piece__c>();
+            for (Integer i = 0; i < 10; i++) {
+                reserved.add(pieces[200 + i]);
+                alreadyOnLoan.add(pieces[210 + i]);
+            }
+            createConfirmedLoan(reserved);
+            Loan__c target = createLoan();
+            insert as user newItems(target.Id, alreadyOnLoan);
+
+            // Lignes 0-9 : conflits ; 10-19 : déjà sur le prêt ;
+            // 20-189 : valides ; 190-199 : 5 paires de doublons internes au lot,
+            // dont les deux lignes sont rejetées
+            List<Loan_Item__c> batch = newItems(target.Id, reserved);
+            batch.addAll(newItems(target.Id, alreadyOnLoan));
+            for (Integer i = 0; i < 170; i++) {
+                batch.add(newItem(target.Id, pieces[i].Id));
+            }
+            for (Integer i = 170; i < 175; i++) {
+                batch.add(newItem(target.Id, pieces[i].Id));
+                batch.add(newItem(target.Id, pieces[i].Id));
+            }
+            Assert.areEqual(200, batch.size());
+
+            Test.startTest();
+            List<Database.SaveResult> results =
+                Database.insert(batch, false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            Assert.areEqual(200, results.size());
+            for (Integer i = 0; i < 20; i++) {
+                assertRejected(results[i].isSuccess(), results[i].getErrors(), 'Ligne ' + i);
+            }
+            for (Integer i = 20; i < 190; i++) {
+                Assert.isTrue(results[i].isSuccess(),
+                    'Ligne ' + i + ' : ' + results[i].getErrors());
+            }
+            for (Integer i = 190; i < 200; i++) {
+                assertRejected(results[i].isSuccess(), results[i].getErrors(),
+                    'Doublon interne au lot, ligne ' + i);
+            }
+            // 10 lignes existantes + 170 valides
+            Assert.areEqual(180, [
+                SELECT COUNT() FROM Loan_Item__c WHERE Loan__c = :target.Id WITH USER_MODE
+            ]);
+        }
+    }
+
+    // ---------- Retrait ----------
+
+    @isTest
+    static void removingItemFromReturnedLoanIsRejected() {
+        assertRemovalRejectedOnFinalLoan(RETURNED);
+    }
+
+    @isTest
+    static void removingItemFromCancelledLoanIsRejected() {
+        assertRemovalRejectedOnFinalLoan(CANCELLED);
+    }
+
+    @isTest
+    static void removingLastPieceOfConfirmedLoanIsRejected() {
+        System.runAs(getOfficer()) {
+            Loan__c loan = createConfirmedLoan(getPieces(2));
+            List<Loan_Item__c> items = getItems(loan.Id);
+
+            Test.startTest();
+            Database.DeleteResult notLast =
+                Database.delete(items[0], false, AccessLevel.USER_MODE);
+            Database.DeleteResult last =
+                Database.delete(items[1], false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            Assert.isTrue(notLast.isSuccess(), 'Erreurs : ' + notLast.getErrors());
+            assertRejected(last.isSuccess(), last.getErrors(), 'Dernière pièce');
+            Assert.areEqual(1, getItems(loan.Id).size());
+        }
+    }
+
+    // ---------- Restauration ----------
+
+    @isTest
+    static void restoringItemOnReturnedLoanIsRejected() {
+        assertRestoreRejectedOnFinalLoan(RETURNED);
+    }
+
+    @isTest
+    static void restoringItemOnCancelledLoanIsRejected() {
+        assertRestoreRejectedOnFinalLoan(CANCELLED);
+    }
+
+    @isTest
+    static void restoringConflictingItemIsRejected() {
+        System.runAs(getOfficer()) {
+            List<Exhibition_Piece__c> pieces = getPieces(2);
+            Loan__c loan = createConfirmedLoan(pieces);
+            Loan_Item__c removed = getItemForPiece(loan.Id, pieces[0].Id);
+            delete as user removed;
+            // La pièce libérée est réservée par un autre prêt aux mêmes dates
+            createConfirmedLoan(new List<Exhibition_Piece__c>{ pieces[0] });
+
+            Test.startTest();
+            Database.UndeleteResult result =
+                Database.undelete(removed.Id, false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            assertRejected(result.isSuccess(), result.getErrors(), 'Restauration en conflit');
+            assertStillDeleted(removed.Id);
+        }
+    }
+
+    @isTest
+    static void validRestoreRecalculatesAvailability() {
+        System.runAs(getOfficer()) {
+            List<Exhibition_Piece__c> pieces = getPieces(2);
+            Loan__c loan = createConfirmedLoan(pieces);
+            moveTo(loan.Id, IN_PROGRESS);
+            Assert.areEqual('Prêtée', getAvailability(pieces[0].Id));
+
+            Loan_Item__c removed = getItemForPiece(loan.Id, pieces[0].Id);
+            delete as user removed;
+            Assert.areEqual('Disponible', getAvailability(pieces[0].Id));
+
+            Test.startTest();
+            Database.UndeleteResult result =
+                Database.undelete(removed.Id, false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            Assert.isTrue(result.isSuccess(), 'Erreurs : ' + result.getErrors());
+            Assert.areEqual('Prêtée', getAvailability(pieces[0].Id));
+        }
+    }
+
+    // ---------- Scénarios partagés ----------
+
+    private static void assertRemovalRejectedOnFinalLoan(String finalStatus) {
+        System.runAs(getOfficer()) {
+            // Deux pièces : le refus ne peut pas venir de la règle « dernière pièce »
+            Loan__c loan = createConfirmedLoan(getPieces(2));
+            closeLoan(loan.Id, finalStatus);
+            Loan_Item__c item = getItems(loan.Id)[0];
+
+            Test.startTest();
+            Database.DeleteResult result =
+                Database.delete(item, false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            assertRejected(result.isSuccess(), result.getErrors(),
+                'Retrait sur prêt ' + finalStatus);
+            Assert.areEqual(2, getItems(loan.Id).size());
+        }
+    }
+
+    private static void assertRestoreRejectedOnFinalLoan(String finalStatus) {
+        System.runAs(getOfficer()) {
+            Loan__c loan = createConfirmedLoan(getPieces(2));
+            Loan_Item__c removed = getItems(loan.Id)[0];
+            delete as user removed;
+            closeLoan(loan.Id, finalStatus);
+
+            Test.startTest();
+            Database.UndeleteResult result =
+                Database.undelete(removed.Id, false, AccessLevel.USER_MODE);
+            Test.stopTest();
+
+            assertRejected(result.isSuccess(), result.getErrors(),
+                'Restauration sur prêt ' + finalStatus);
+            assertStillDeleted(removed.Id);
+        }
+    }
+
+    // ---------- Utilitaires ----------
+
+    private static User getOfficer() {
+        return [
+            SELECT Id FROM User
+            WHERE Username LIKE :(USERNAME_PREFIX + '%@test.example.com')
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC, Id DESC
+            LIMIT 1
+        ];
+    }
+
+    private static List<Exhibition_Piece__c> getPieces(Integer quantity) {
+        return [
+            SELECT Id FROM Exhibition_Piece__c
+            WHERE Reference__c LIKE :(REFERENCE_PREFIX + '%')
+            WITH USER_MODE
+            ORDER BY Reference__c
+            LIMIT :quantity
+        ];
+    }
+
+    private static Loan__c createLoan() {
+        Contact contact = [
+            SELECT Id, AccountId FROM Contact
+            WHERE LastName = 'Contact TASK-019'
+            WITH USER_MODE LIMIT 1
+        ];
+        Loan__c loan = new Loan__c(
+            Account__c = contact.AccountId,
+            Contact__c = contact.Id,
+            Status__c = PREPARATION,
+            Departure_Date__c = Date.today(),
+            Expected_Return_Date__c = Date.today().addDays(10)
+        );
+        insert as user loan;
+        return loan;
+    }
+
+    private static Loan__c createConfirmedLoan(List<Exhibition_Piece__c> pieces) {
+        Loan__c loan = createLoan();
+        insert as user newItems(loan.Id, pieces);
+        moveTo(loan.Id, CONFIRMED);
+        return loan;
+    }
+
+    private static void moveTo(Id loanId, String status) {
+        Loan__c loan = new Loan__c(Id = loanId, Status__c = status);
+        if (status == RETURNED) {
+            loan.Actual_Return_Date__c = Date.today();
+        }
+        update as user loan;
+    }
+
+    private static void closeLoan(Id loanId, String finalStatus) {
+        if (finalStatus == RETURNED) {
+            moveTo(loanId, IN_PROGRESS);
+        }
+        moveTo(loanId, finalStatus);
+    }
+
+    private static Loan_Item__c newItem(Id loanId, Id pieceId) {
+        return new Loan_Item__c(Loan__c = loanId, Exhibition_Piece__c = pieceId);
+    }
+
+    private static List<Loan_Item__c> newItems(Id loanId, List<Exhibition_Piece__c> pieces) {
+        List<Loan_Item__c> items = new List<Loan_Item__c>();
+        for (Exhibition_Piece__c piece : pieces) {
+            items.add(newItem(loanId, piece.Id));
+        }
+        return items;
+    }
+
+    private static List<Loan_Item__c> getItems(Id loanId) {
+        return [
+            SELECT Id FROM Loan_Item__c
+            WHERE Loan__c = :loanId
+            WITH USER_MODE
+            ORDER BY Id
+        ];
+    }
+
+    private static Loan_Item__c getItemForPiece(Id loanId, Id pieceId) {
+        return [
+            SELECT Id FROM Loan_Item__c
+            WHERE Loan__c = :loanId AND Exhibition_Piece__c = :pieceId
+            WITH USER_MODE
+            LIMIT 1
+        ];
+    }
+
+    private static String getAvailability(Id pieceId) {
+        return [
+            SELECT Availability__c FROM Exhibition_Piece__c
+            WHERE Id = :pieceId
+            WITH USER_MODE
+        ].Availability__c;
+    }
+
+    private static void assertStillDeleted(Id itemId) {
+        Loan_Item__c item = [
+            SELECT IsDeleted FROM Loan_Item__c
+            WHERE Id = :itemId
+            WITH USER_MODE
+            ALL ROWS
+        ];
+        Assert.isTrue(item.IsDeleted, 'La ligne doit rester dans la corbeille');
+    }
+
+    /**
+     * Exige un refus métier (addError ou règle de validation), afin qu'une
+     * erreur de droits ou de champ obligatoire ne fasse pas passer le test.
+     */
+    private static void assertRejected(
+        Boolean success, List<Database.Error> errors, String context
+    ) {
+        Assert.isFalse(success, context + ' : l’opération aurait dû être refusée');
+        Assert.areEqual(
+            StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION,
+            errors[0].getStatusCode(),
+            context + ' : ' + errors[0].getMessage()
+        );
+    }
+}
+```
+
+```xml
+// FILE: force-app/main/default/classes/LoanItemTriggerHandlerTest.cls-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <status>Active</status>
+</ApexClass>
+```
+
+## Reste à faire
+
+**1. Appliquer les points 1 à 4**, ou me transmettre le code de ces classes pour que je les corrige :
+
+| Classe | Correction demandée |
+|---|---|
+| `PieceReservationServiceTest` | Remplacer `findUnavailable` par `PieceReservationService.findUnavailablePieceIds(...)` |
+| `AvailablePiecesControllerTest` | Appeler `getAvailablePieces(loanId, Date.today().addDays(10), Date.today().addDays(20))` |
+| `LoanTriggerRegressionTest` | Créer `next` avant de passer `overdue` à `En cours` |
+| `LoanTriggerHandlerTest` | Créer les deux prêts et leurs lignes avant de passer `lateLoan` à `STATUS_IN_PROGRESS`, puis `STATUS_OVERDUE` |
+
+**2. Valider le déploiement avec tous les tests**, en incluant les composants des autres phases :
+
+```bash
+sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org <alias>
+```
+
+**3. Produire le résultat d'exécution avec couverture**, une fois les composants déployés :
+
+```bash
+sf apex run test --class-names LoanItemTriggerHandlerTest --code-coverage --result-format human --wait 10 --target-org <alias>
+```
+
+Le critère de fin (tous les scénarios réussis et au moins 85 % de couverture) reste **à vérifier**.
+
+**Règle à confirmer avec le métier :** le test considère désormais les deux lignes d'une paire de doublons comme fautives. Si une ligne par paire doit être conservée, il faudra modifier `PieceReservationService` et rétablir l'attente correspondante dans le test.

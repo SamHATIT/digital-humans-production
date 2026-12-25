@@ -1,0 +1,63 @@
+Les trois Validation Rules sur `Loan__c` sont définies ci-dessous, actives, avec les formules et les messages de la spécification repris à l'identique. Aucun `error_field` n'est précisé : l'erreur s'affiche donc au niveau de la page. Conformément à la note, aucun Path n'est créé.
+
+```json
+{
+  "phase": 4,
+  "phase_name": "automation",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Initial_Status",
+      "active": true,
+      "formula": "AND(ISNEW(), NOT(ISPICKVAL(Status__c, 'En préparation')))",
+      "error_message": "Un nouveau prêt doit être En préparation."
+    },
+    {
+      "order": 2,
+      "type": "create_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Requires_Piece",
+      "active": true,
+      "formula": "AND(Piece_Count__c = 0, NOT(ISPICKVAL(Status__c, 'En préparation')), NOT(ISPICKVAL(Status__c, 'Annulé')))",
+      "error_message": "Ajoutez au moins une pièce avant de confirmer le prêt."
+    },
+    {
+      "order": 3,
+      "type": "complex_validation_rule",
+      "object": "Loan__c",
+      "api_name": "Loan_Status_Transition",
+      "active": true,
+      "formula": "AND(NOT(ISNEW()), ISCHANGED(Status__c), NOT(OR(AND(ISPICKVAL(PRIORVALUE(Status__c), 'En préparation'), OR(ISPICKVAL(Status__c, 'Confirmé'), ISPICKVAL(Status__c, 'Annulé'))), AND(ISPICKVAL(PRIORVALUE(Status__c), 'Confirmé'), OR(ISPICKVAL(Status__c, 'En préparation'), ISPICKVAL(Status__c, 'En cours'), ISPICKVAL(Status__c, 'Annulé'))), AND(ISPICKVAL(PRIORVALUE(Status__c), 'En cours'), OR(ISPICKVAL(Status__c, 'Retourné'), AND(ISPICKVAL(Status__c, 'En retard'), Expected_Return_Date__c < TODAY()))), AND(ISPICKVAL(PRIORVALUE(Status__c), 'En retard'), OR(ISPICKVAL(Status__c, 'Retourné'), AND(ISPICKVAL(Status__c, 'En cours'), Expected_Return_Date__c >= TODAY()))))))",
+      "error_message": "Ce changement de statut n'est pas autorisé."
+    }
+  ]
+}
+```
+
+## Matrice de vérification (à exécuter par interface et par API)
+
+| Statut initial | Transitions autorisées | Transitions refusées |
+|---|---|---|
+| En préparation | Confirmé, Annulé | En cours, En retard, Retourné |
+| Confirmé | En préparation, En cours, Annulé | En retard, Retourné |
+| En cours | Retourné, En retard (si `Expected_Return_Date__c` < aujourd'hui) | En préparation, Confirmé, Annulé |
+| En retard | Retourné, En cours (si `Expected_Return_Date__c` >= aujourd'hui) | En préparation, Confirmé, Annulé |
+| Retourné | Aucune (statut final) | Les 5 autres statuts |
+| Annulé | Aucune (statut final) | Les 5 autres statuts |
+
+Cela représente 9 transitions autorisées (sous conditions) et 21 refusées.
+
+**Cas à tester en plus :**
+- Utiliser des prêts avec au moins une pièce pour la matrice, afin que `Loan_Requires_Piece` ne fausse pas les résultats.
+- Créer un prêt avec un statut autre que En préparation : refus.
+- Confirmer un prêt sans pièce : refus. L'annuler : autorisé.
+- Retirer la dernière pièce d'un prêt Confirmé : refus, car la mise à jour du roll-up `Piece_Count__c` déclenche la règle sur le prêt.
+- Tester `En cours → En retard` avec une date de retour égale à aujourd'hui : refus.
+- Tester `En retard → En cours` avec une date de retour égale à aujourd'hui : autorisé.
+
+## Points d'attention
+- **Imports et clonage :** tout prêt doit être créé En préparation, y compris lors d'une reprise de données ou du clonage d'un prêt existant.
+- **Données existantes :** un prêt sans pièce déjà dans un statut autre que En préparation ou Annulé sera bloqué à sa prochaine modification.
+- **Prolongation d'un prêt en retard :** la nouvelle date de retour doit être saisie avant le retour à En cours, ou dans la même sauvegarde.

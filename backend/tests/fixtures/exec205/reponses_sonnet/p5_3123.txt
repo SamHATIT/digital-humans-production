@@ -1,0 +1,207 @@
+Le dashboard `Suivi_Des_Prets` reprend la version précédente avec ses six composants inchangés. J'ai ajouté le dossier de tableaux de bord, qui manquait, avec la même audience que le dossier de rapports.
+
+**La remarque 2 de la revue n'est pas appliquée.** `Retours_Prevus_7_Jours_Tableau` ne figure pas parmi les rapports produits, et la spécification impose `Retours_Prevus_7_Jours`. Le FlexTable reste donc sur ce dernier.
+
+```xml
+// FILE: force-app/main/default/dashboards/Suivi_Des_Prets.dashboardFolder-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<DashboardFolder xmlns="http://soap.sforce.com/2006/04/metadata">
+    <folderShares>
+        <accessLevel>View</accessLevel>
+        <sharedTo>AllInternalUsers</sharedTo>
+        <sharedToType>Organization</sharedToType>
+    </folderShares>
+    <folderShares>
+        <accessLevel>Manage</accessLevel>
+        <sharedTo>Loan_Administrators</sharedTo>
+        <sharedToType>Group</sharedToType>
+    </folderShares>
+    <name>Suivi des prêts</name>
+</DashboardFolder>
+```
+
+```xml
+// FILE: force-app/main/default/dashboards/Suivi_Des_Prets/Suivi_Des_Prets.dashboard-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Dashboard xmlns="http://soap.sforce.com/2006/04/metadata">
+    <backgroundEndColor>#FFFFFF</backgroundEndColor>
+    <backgroundFadeDirection>Diagonal</backgroundFadeDirection>
+    <backgroundStartColor>#FFFFFF</backgroundStartColor>
+    <dashboardGridLayout>
+        <dashboardGridComponents>
+            <colSpan>3</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <componentType>Metric</componentType>
+                <displayUnits>Integer</displayUnits>
+                <header>Nombre de prêts en retard</header>
+                <indicatorHighColor>#C25454</indicatorHighColor>
+                <indicatorLowColor>#54C254</indicatorLowColor>
+                <indicatorMiddleColor>#C2C254</indicatorMiddleColor>
+                <report>Suivi_Des_Prets/Prets_En_Retard</report>
+                <showRange>false</showRange>
+            </dashboardComponent>
+            <rowIndex>0</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>9</colSpan>
+            <columnIndex>3</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <componentType>Bar</componentType>
+                <displayUnits>Integer</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>true</enableHover>
+                <expandOthers>true</expandOthers>
+                <header>Prêts en retard par responsable</header>
+                <legendPosition>Bottom</legendPosition>
+                <report>Suivi_Des_Prets/Prets_En_Retard</report>
+                <showPercentage>false</showPercentage>
+                <showValues>true</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>0</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <componentType>FlexTable</componentType>
+                <flexComponentProperties>
+                    <decimalPrecision>-1</decimalPrecision>
+                    <flexTableColumn>
+                        <reportColumn>CUST_NAME</reportColumn>
+                        <showSubTotal>false</showSubTotal>
+                        <showTotal>false</showTotal>
+                        <type>detail</type>
+                    </flexTableColumn>
+                    <flexTableColumn>
+                        <reportColumn>Loan__c.Account__c</reportColumn>
+                        <showSubTotal>false</showSubTotal>
+                        <showTotal>false</showTotal>
+                        <type>detail</type>
+                    </flexTableColumn>
+                    <flexTableColumn>
+                        <reportColumn>Loan__c.Expected_Return_Date__c</reportColumn>
+                        <showSubTotal>false</showSubTotal>
+                        <showTotal>false</showTotal>
+                        <type>detail</type>
+                    </flexTableColumn>
+                    <flexTableSortInfo>
+                        <sortColumn>Loan__c.Expected_Return_Date__c</sortColumn>
+                        <sortOrder>1</sortOrder>
+                    </flexTableSortInfo>
+                    <hideChatterPhotos>true</hideChatterPhotos>
+                </flexComponentProperties>
+                <header>Retours prévus dans les 7 prochains jours</header>
+                <report>Suivi_Des_Prets/Retours_Prevus_7_Jours</report>
+            </dashboardComponent>
+            <rowIndex>8</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>6</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <componentType>Donut</componentType>
+                <displayUnits>Integer</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>true</enableHover>
+                <expandOthers>true</expandOthers>
+                <header>Prêts actifs par statut</header>
+                <legendPosition>Bottom</legendPosition>
+                <report>Suivi_Des_Prets/Prets_Actifs_Par_Statut</report>
+                <showPercentage>false</showPercentage>
+                <showTotal>true</showTotal>
+                <showValues>true</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>8</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>0</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>true</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <componentType>BarStacked</componentType>
+                <displayUnits>Integer</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>true</enableHover>
+                <expandOthers>true</expandOthers>
+                <header>Disponibilité du catalogue par catégorie</header>
+                <legendPosition>Bottom</legendPosition>
+                <report>Suivi_Des_Prets/Catalogue_Par_Categorie_Et_Disponibilite</report>
+                <showPercentage>false</showPercentage>
+                <showValues>true</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>16</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <dashboardGridComponents>
+            <colSpan>6</colSpan>
+            <columnIndex>6</columnIndex>
+            <dashboardComponent>
+                <autoselectColumnsFromReport>false</autoselectColumnsFromReport>
+                <chartAxisRange>Auto</chartAxisRange>
+                <chartSummary>
+                    <aggregate>Sum</aggregate>
+                    <axisBinding>y</axisBinding>
+                    <column>Loan__c.Deposit_Amount__c</column>
+                </chartSummary>
+                <componentType>Bar</componentType>
+                <displayUnits>Auto</displayUnits>
+                <drillEnabled>false</drillEnabled>
+                <drillToDetailEnabled>false</drillToDetailEnabled>
+                <enableHover>true</enableHover>
+                <expandOthers>true</expandOthers>
+                <groupingColumn>Loan__c.Account__c</groupingColumn>
+                <header>Cautions des prêts confirmés ou en cours, par client</header>
+                <legendPosition>Bottom</legendPosition>
+                <report>Suivi_Des_Prets/Cautions_Par_Client</report>
+                <showPercentage>false</showPercentage>
+                <showValues>true</showValues>
+                <sortBy>RowLabelAscending</sortBy>
+                <useReportChart>false</useReportChart>
+            </dashboardComponent>
+            <rowIndex>16</rowIndex>
+            <rowSpan>8</rowSpan>
+        </dashboardGridComponents>
+        <numberOfColumns>12</numberOfColumns>
+        <rowHeight>36</rowHeight>
+    </dashboardGridLayout>
+    <dashboardType>LoggedInUser</dashboardType>
+    <isGridLayout>true</isGridLayout>
+    <textColor>#000000</textColor>
+    <title>Suivi des prêts</title>
+    <titleColor>#000000</titleColor>
+    <titleSize>12</titleSize>
+</Dashboard>
+```
+
+**Suivi des remarques de revue**
+
+| # | Statut | Détail |
+|---|---|---|
+| 1 | À traiter par la tâche propriétaire | La liste des éléments produits ne montre qu'une entrée `Loan__c.Returns_Next_7_Days`. Il faut vérifier les doublons dans `plan.json` et l'inclusion des retours du jour. |
+| 2 | Non appliquée | Si une version tabulaire est voulue, la tâche des rapports doit d'abord créer `Retours_Prevus_7_Jours_Tableau`, avec les mêmes filtres que le rapport source. La spécification devra aussi être mise à jour. |
+| 3 | À traiter par les tâches propriétaires | Les filtres des deux rapports et de la list view ne sont pas visibles ici et ne relèvent pas du dashboard. |
+| 4 | À traiter par la tâche propriétaire | La `visibilityRule` et le `booleanFilter` se trouvent dans `Loan_Record_Page`. |
+| 5 | Déjà couverte | `Loan_Management.app` affecte `Account_Loan_Record_Page` aux formats `Large` et `Small`. |
+
+**À vérifier au déploiement :** si `Retours_Prevus_7_Jours` est groupé par `Loan__c.Expected_Return_Date__c`, contrôlez que le FlexTable accepte cette colonne en `detail`. Comparez ensuite les six composants à leurs rapports avec `Loan_Officer` et `Loan_Viewer`.

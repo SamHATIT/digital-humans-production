@@ -4,6 +4,7 @@ Orchestrateur principal du BUILD par phases.
 """
 import logging
 import json
+import re
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 from enum import Enum
@@ -162,6 +163,7 @@ class PhasedBuildExecutor:
     MAX_RETRIES = 3
     #: Salesforce ne signale qu'une erreur par composant à la fois, et seul le lot visé est refait : essais plus nombreux.
     MAX_REFUS_SALESFORCE = 5
+    MAX_REFUS_STRUCTURE = 5
     
     def __init__(self, project_id: int, execution_id: int, db):
         self.project_id = project_id
@@ -281,7 +283,10 @@ class PhasedBuildExecutor:
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.GENERATING)
                 
                 # Execute phase
-                phase_result = await self.execute_phase(phase_config, phase_tasks)
+                refuses = self._charger_lots_refuses(phase_num)
+                phase_result = await (self.execute_phase(phase_config, phase_tasks, lots_refuses=refuses) if refuses
+                                      else self.execute_phase(phase_config, phase_tasks))
+                lots_refuses = phase_result.pop("lots_refuses", None)
                 self.phase_results[phase_num] = phase_result
                 result["phase_results"][phase_num] = phase_result
                 
@@ -302,6 +307,7 @@ class PhasedBuildExecutor:
                     result["success"] = False
                     await self._update_phase_status(phase_num, phase_name, PhaseStatus.FAILED, 
                                                     error=phase_result.get("error"))
+                    self._sauver_lots_refuses(phase_num, lots_refuses)
                     # Stop on failure
                     logger.error(f"[PhasedBuild] Phase {phase_num} failed, stopping BUILD")
                     break
@@ -368,7 +374,7 @@ class PhasedBuildExecutor:
             self.db.rollback()
             logger.error(f"[PhasedBuild] Taches {refs} non marquees {statut} : {e}")
 
-    async def execute_phase(self, phase_config: Dict, tasks: List[Dict]) -> Dict[str, Any]:
+    async def execute_phase(self, phase_config: Dict, tasks: List[Dict], lots_refuses: Optional[Dict] = None) -> Dict[str, Any]:
         """
         Exécute une phase complète.
         
@@ -395,19 +401,29 @@ class PhasedBuildExecutor:
         # Compté à part (BUILD 205) : deux remarques d'Elena ne laissaient plus aucun essai pour corriger un refus de
         # Salesforce, le plus précis des deux.
         refus_salesforce = 0
+        # Contrôles gratuits (format, cohérence) : ils ne consomment pas les essais d'Elena.
+        refus_structure = 0
+        # Règle de Sam (25/12/2026, 20 h 37) : une phase acceptée par Elena n'est plus relue par elle ; les corrections
+        # demandées par Salesforce sont jugées par Salesforce et par les contrôles gratuits.
+        elena_a_accepte = False
         retry_feedback = ""
         self._hors_perimetre: List[Dict[str, str]] = []
         # Lots précédents (indexés comme dans l'output précédent) :
         previous_batches: List[Dict] = []
         previous_task_batches: List[List[Dict]] = []
         previous_issues: List[Dict] = []
+        a_relire = self._lots_repris(lots_refuses, tasks, phase_num)
 
         while retry_count < self.MAX_RETRIES:
             try:
                 # Step 1: Generate batches
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.GENERATING)
                 
-                if retry_count == 0 and refus_salesforce == 0:
+                if a_relire:
+                    # Relance d'une phase refusée : ses lots sont relus tels quels, et seul un lot visé sera refait.
+                    batches, task_batches_records = a_relire
+                    a_relire = None
+                elif not previous_batches:
                     batches, task_batches_records = await self._generate_phase_batches_records(
                         agent, tasks, phase_num, retry_feedback
                     )
@@ -419,6 +435,7 @@ class PhasedBuildExecutor:
                         agent, tasks, phase_num, retry_feedback,
                         previous_batches, previous_task_batches, previous_issues,
                     )
+                result["lots_refuses"] = {"lots": batches, "taches": [[self._ref(t) for t in ts] for ts in task_batches_records]}
                 result["batches"] = batches
                 result["total_batches"] = len(batches)
                 
@@ -450,12 +467,21 @@ class PhasedBuildExecutor:
                 # Step 3: Elena review
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.REVIEWING)
                 
-                review_result = await self._elena_review(phase_num, aggregated)
+                if elena_a_accepte:
+                    review_result = self._controles_gratuits(phase_num, aggregated) or {"verdict": "PASS", "validation_type": "structural"}
+                else:
+                    review_result = await self._elena_review(phase_num, aggregated)
                 result["review"] = review_result
                 
                 if review_result.get("verdict") == "FAIL":
-                    retry_count += 1
-                    logger.warning(f"[PhasedBuild] Phase {phase_num} review FAIL, retry {retry_count}/{self.MAX_RETRIES}")
+                    gratuit = review_result.get("validation_type") == "structural"
+                    if gratuit:
+                        refus_structure += 1
+                        logger.warning(f"[PhasedBuild] Phase {phase_num} : controle refuse, essai {refus_structure}/"
+                                       f"{self.MAX_REFUS_STRUCTURE} : {review_result.get('issues')}")
+                    else:
+                        retry_count += 1
+                        logger.warning(f"[PhasedBuild] Phase {phase_num} review FAIL, retry {retry_count}/{self.MAX_RETRIES}")
                     retry_feedback = review_result.get("feedback_for_developer", "") or ""
                     result["retry_feedback"] = retry_feedback
                     result["retry_issues"] = review_result.get("issues", []) or []
@@ -463,13 +489,15 @@ class PhasedBuildExecutor:
                     previous_task_batches = task_batches_records
                     previous_issues = review_result.get("issues", []) or []
 
-                    if retry_count >= self.MAX_RETRIES:
-                        result["error"] = f"Review failed after {self.MAX_RETRIES} retries"
+                    if retry_count >= self.MAX_RETRIES or refus_structure >= self.MAX_REFUS_STRUCTURE:
+                        essais = refus_structure if gratuit else retry_count
+                        result["error"] = f"Review failed after {essais} retries"
                         return result
 
                     # Retry with feedback
                     continue
                 
+                elena_a_accepte = True
                 # Step 4: Create PR and deploy via Jordan
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.DEPLOYING)
                 
@@ -753,9 +781,57 @@ class PhasedBuildExecutor:
         siens, autres = set(), set()
         for cible in cls._issues_files(issues):
             n = cls._normaliser_chemin_cible(cible)
-            (siens if any(cls._chemin_cible_matche(x, n) for x in noms) else autres).add(cible)
+            court = cible.rsplit("/", 1)[-1].split(".")[0] if "/" in cible else cible
+            (siens if any(cls._chemin_cible_matche(x, n) for x in noms) else autres).update({cible, court})
+        autres -= siens
         return "\n".join(l for l in str(retour or "").split("\n") if not (
-            l.lstrip().startswith("-") and any(c in l for c in autres) and not any(c in l for c in siens)))
+            re.match(r"\s*(?:[-*•]|\d+[.)])", l) and any(c in l for c in autres) and not any(c in l for c in siens)))
+
+    @classmethod
+    def _lot_complete(cls, avant: Dict, neuf: Dict, issues: List[Dict]) -> Dict:
+        """Ce que le lot avait rendu, qui n'était pas visé et que la reprise n'a pas rendu, est gardé. BUILD 205 : une page
+        refaite seule avait perdu la permission créée avec elle."""
+        cibles = {cls._normaliser_chemin_cible(c) for c in cls._issues_files(issues)}
+
+        def vise(nom) -> bool:
+            return any(cls._chemin_cible_matche(cls._normaliser_chemin_cible(str(nom)), c) for c in cibles)
+
+        def cle(o):
+            return (o.get("type"), o.get("object"), o.get("api_name"))
+        rendues = {cle(o) for o in neuf.get("operations") or []}
+        fichiers = {c: t for c, t in (avant.get("files") or {}).items() if c not in (neuf.get("files") or {}) and not vise(c)}
+        ops = [o for o in avant.get("operations") or [] if cle(o) not in rendues
+               and not any(vise(n) for n in cls._noms_des_operations({"operations": [o]}))]
+        return {**neuf, "files": {**(neuf.get("files") or {}), **fichiers}, "operations": list(neuf.get("operations") or []) + ops}
+
+    @staticmethod
+    def _sans_les_voisins(lot: Dict, voisins: List[Dict]) -> Dict:
+        """Un lot refait ne redéfinit pas le composant d'un autre (BUILD 205 : deux vues du même nom). Les ensembles
+        d'autorisations et les objets, eux, sont réunis à l'agrégation."""
+        reunis = ("create_permission_set", "create_object")
+
+        def cle(o):
+            return (o.get("type"), o.get("object"), o.get("api_name"))
+        prises = {cle(o) for v in voisins or [] for o in v.get("operations") or [] if o.get("type") not in reunis}
+        chemins = {c for v in voisins or [] for c in v.get("files") or {} if not c.endswith((".object-meta.xml", ".app-meta.xml"))}
+        retires = [str(cle(o)) for o in lot.get("operations") or [] if cle(o) in prises] + [c for c in lot.get("files") or {} if c in chemins]
+        if retires:
+            logger.warning(f"[PhasedBuild] Lot refait : composants d'autres lots ignores : {retires}")
+        return {**lot, "operations": [o for o in lot.get("operations") or [] if cle(o) not in prises],
+                "files": {c: t for c, t in (lot.get("files") or {}).items() if c not in chemins}}
+
+    def _lots_repris(self, garde: Optional[Dict], tasks: List[Dict], phase: int):
+        """Les lots d'une phase refusée, s'ils couvrent exactement les tâches d'aujourd'hui ; sinon None (tout est refait)."""
+        if not garde:
+            return None
+        par_ref = {self._ref(t): t for t in tasks}
+        refs = garde.get("taches") or []
+        lots = garde.get("lots") or []
+        if len(refs) != len(lots) or sorted(x for g in refs for x in g) != sorted(par_ref):
+            logger.info(f"[PhasedBuild] Phase {phase} : lots gardes inutilisables, taches differentes")
+            return None
+        logger.info(f"[PhasedBuild] Phase {phase} : {len(lots)} lots repris de l'essai precedent, sans les refaire")
+        return lots, [[par_ref[x] for x in g] for g in refs]
 
     @classmethod
     def _version_precedente(cls, lot: Dict, issues: List[Dict], limite: int = 60000) -> str:
@@ -876,6 +952,8 @@ class PhasedBuildExecutor:
                                                       + self._version_precedente(previous_batch, previous_issues))
                 if new_batch is None:
                     continue
+                new_batch = self._lot_complete(previous_batch, new_batch, previous_issues)
+                new_batch = self._sans_les_voisins(new_batch, self._lots_voisins)
                 new_batches.append(new_batch)
                 new_tasks_records.append(batch_tasks)
             else:
@@ -1102,79 +1180,94 @@ class PhasedBuildExecutor:
                 + ", ".join(autres) + ") are out of scope here: do not fail this phase because they are absent. "
                 "FAIL only for a defect that breaks the deployment or contradicts the specification.")
 
-    async def _elena_review(self, phase: int, aggregated: Dict) -> Dict:
-        """Exécute la review Elena sur l'output agrégé."""
-        try:
-            from agents.roles.salesforce_qa_tester import structural_validation, review_phase_output
-            
-            # B9 : une operation que le deploiement ne sait pas ecrire etait ignoree, phase « reussie ».
-            from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE
-            inconnues = [op for op in aggregated.get("operations") or []
-                         if op.get("type") not in OPERATIONS_PRISES_EN_CHARGE]
-            if inconnues:
+    def _controles_gratuits(self, phase: int, aggregated: Dict) -> Optional[Dict]:
+        """Format, chemins, cohérence entre lots : refus motivé, ou None. Aucun appel payé."""
+        from agents.roles.salesforce_qa_tester import structural_validation
+        
+        # B9 : une operation que le deploiement ne sait pas ecrire etait ignoree, phase « reussie ».
+        from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE
+        inconnues = [op for op in aggregated.get("operations") or []
+                     if op.get("type") not in OPERATIONS_PRISES_EN_CHARGE]
+        if inconnues:
+            return {
+                "verdict": "FAIL",
+                "validation_type": "structural",
+                "issues": [{"severity": "critical", "file": str(op.get("api_name") or op.get("developer_name") or op.get("name")
+                                                                   or op.get("label") or ""),
+                            "issue": f"operation {op.get('type')!r} non prise en charge"} for op in inconnues],
+                "feedback_for_developer":
+                    "Operation types that cannot be deployed as JSON: "
+                    + ", ".join(sorted({str(op.get("type")) for op in inconnues}))
+                    + ". Return each of these components as a metadata XML file instead, in a ```xml block whose "
+                      "first line is // FILE: force-app/main/default/<folder>/<Name>.<type>-meta.xml. JSON "
+                      "operations accepted: " + ", ".join(sorted(OPERATIONS_PRISES_EN_CHARGE)) + ".",
+            }
+
+        # 205 : ce que la traduction JSON -> XML ne saurait pas ecrire fidelement est refuse ici, sans payer
+        # Elena, avec la forme attendue.
+        from app.services import champs_metadonnees
+        intraduisibles = champs_metadonnees.defauts(aggregated.get("operations") or [])
+        if intraduisibles:
+            return {
+                "verdict": "FAIL", "validation_type": "structural", "issues": intraduisibles,
+                "feedback_for_developer": "These operations cannot be written as Salesforce metadata:\n" + "\n".join(
+                    f"- {c['file']}: {c['issue']}" for c in intraduisibles),
+            }
+
+        # First: structural validation
+        files = aggregated.get("files", {})
+        if phase == 6:
+            from app.services import chargement_donnees
+            chargement = chargement_donnees.defauts(
+                aggregated.get("steps") or [], files,
+                {o: self.context_registry.generated_fields.get(o, []) for o in self.context_registry.generated_objects})
+            if chargement:
                 return {
                     "verdict": "FAIL",
                     "validation_type": "structural",
-                    "issues": [{"severity": "critical", "file": str(op.get("api_name") or op.get("developer_name") or op.get("name")
-                                                                       or op.get("label") or ""),
-                                "issue": f"operation {op.get('type')!r} non prise en charge"} for op in inconnues],
-                    "feedback_for_developer":
-                        "Operation types that cannot be deployed as JSON: "
-                        + ", ".join(sorted({str(op.get("type")) for op in inconnues}))
-                        + ". Return each of these components as a metadata XML file instead, in a ```xml block whose "
-                          "first line is // FILE: force-app/main/default/<folder>/<Name>.<type>-meta.xml. JSON "
-                          "operations accepted: " + ", ".join(sorted(OPERATIONS_PRISES_EN_CHARGE)) + ".",
+                    "issues": chargement,
+                    "feedback_for_developer": "The execution plan cannot run:\n" + "\n".join(
+                        f"- {c['file']}: {c['issue']}" for c in chargement),
                 }
-
-            # 205 : ce que la traduction JSON -> XML ne saurait pas ecrire fidelement est refuse ici, sans payer
-            # Elena, avec la forme attendue.
-            from app.services import champs_metadonnees
-            intraduisibles = champs_metadonnees.defauts(aggregated.get("operations") or [])
-            if intraduisibles:
+        if phase != 6:  # la phase 6 porte des scripts et des CSV, pas des metadonnees
+            from app.services import chemins_metadonnees
+            chemins = chemins_metadonnees.defauts(files)
+            if chemins:
                 return {
-                    "verdict": "FAIL", "validation_type": "structural", "issues": intraduisibles,
-                    "feedback_for_developer": "These operations cannot be written as Salesforce metadata:\n" + "\n".join(
-                        f"- {c['file']}: {c['issue']}" for c in intraduisibles),
+                    "verdict": "FAIL",
+                    "validation_type": "structural",
+                    "issues": chemins,
+                    "feedback_for_developer": "Salesforce does not recognise these files:\n" + "\n".join(
+                        f"- {c['file']}: {c['issue']}" for c in chemins)
+                    + f"\nValid folders and names: {chemins_metadonnees.AIDE}.",
                 }
+        if files:
+            struct_result = structural_validation(files, phase)
+            if not struct_result.get("valid"):
+                return {
+                    "verdict": "FAIL",
+                    "validation_type": "structural",
+                    "issues": struct_result.get("issues", []),
+                    "feedback_for_developer": "Erreurs structurelles détectées. " + 
+                        str(struct_result.get("issues", []))[:500]
+                }
+        if phase == 5:
+            from app.services import coherence_droits
+            manques = coherence_droits.defauts(aggregated.get("operations") or [], files)
+            if manques:
+                return {"verdict": "FAIL", "validation_type": "structural", "issues": manques,
+                        "feedback_for_developer": "These components do not fit together:\n" + "\n".join(
+                            f"- {c['file']}: {c['issue']}" for c in manques)}
+        return None
 
-            # First: structural validation
-            files = aggregated.get("files", {})
-            if phase == 6:
-                from app.services import chargement_donnees
-                chargement = chargement_donnees.defauts(
-                    aggregated.get("steps") or [], files,
-                    {o: self.context_registry.generated_fields.get(o, []) for o in self.context_registry.generated_objects})
-                if chargement:
-                    return {
-                        "verdict": "FAIL",
-                        "validation_type": "structural",
-                        "issues": chargement,
-                        "feedback_for_developer": "The execution plan cannot run:\n" + "\n".join(
-                            f"- {c['file']}: {c['issue']}" for c in chargement),
-                    }
-            if phase != 6:  # la phase 6 porte des scripts et des CSV, pas des metadonnees
-                from app.services import chemins_metadonnees
-                chemins = chemins_metadonnees.defauts(files)
-                if chemins:
-                    return {
-                        "verdict": "FAIL",
-                        "validation_type": "structural",
-                        "issues": chemins,
-                        "feedback_for_developer": "Salesforce does not recognise these files:\n" + "\n".join(
-                            f"- {c['file']}: {c['issue']}" for c in chemins)
-                        + f"\nValid folders and names: {chemins_metadonnees.AIDE}.",
-                    }
-            if files:
-                struct_result = structural_validation(files, phase)
-                if not struct_result.get("valid"):
-                    return {
-                        "verdict": "FAIL",
-                        "validation_type": "structural",
-                        "issues": struct_result.get("issues", []),
-                        "feedback_for_developer": "Erreurs structurelles détectées. " + 
-                            str(struct_result.get("issues", []))[:500]
-                    }
-            
+    async def _elena_review(self, phase: int, aggregated: Dict) -> Dict:
+        """Exécute la review Elena sur l'output agrégé."""
+        try:
+            from agents.roles.salesforce_qa_tester import review_phase_output
+            refus = self._controles_gratuits(phase, aggregated)
+            if refus:
+                return refus
+
             # Then: LLM review
             context = {
                 "data_model_context": self.context_registry.get_full_data_model(),
@@ -1425,6 +1518,35 @@ class PhasedBuildExecutor:
         except Exception as e:
             self.db.rollback()
             logger.warning(f"[PhasedBuild] Sauvegarde de la phase {phase} impossible (reprise indisponible) : {e}")
+
+    def _sauver_lots_refuses(self, phase: int, lots: Optional[Dict]) -> None:
+        """Lots d'une phase refusée, pour que la relance ne les repaie pas tous (BUILD 205 : 13 lots à chaque fois)."""
+        if not lots:
+            return
+        try:
+            from sqlalchemy import text
+            self.db.execute(text("""
+                UPDATE build_phase_executions
+                SET deploy_result = COALESCE(deploy_result, '{}'::jsonb) || jsonb_build_object('lots_refuses', CAST(:lots AS jsonb))
+                WHERE execution_id = :exec_id AND phase_number = :phase
+            """), {"lots": json.dumps(lots, default=str), "exec_id": self.execution_id, "phase": phase})
+            self.db.commit()
+        except Exception as e:
+            self.db.rollback()
+            logger.warning(f"[PhasedBuild] Lots de la phase {phase} non gardes, la relance les refera : {e}")
+
+    def _charger_lots_refuses(self, phase: int) -> Optional[Dict]:
+        try:
+            from sqlalchemy import text
+            ligne = self.db.execute(text("""
+                SELECT deploy_result->'lots_refuses' FROM build_phase_executions
+                WHERE execution_id = :exec_id AND phase_number = :phase
+            """), {"exec_id": self.execution_id, "phase": phase}).scalar()
+            return ligne if isinstance(ligne, dict) else None
+        except Exception as e:
+            self.db.rollback()
+            logger.warning(f"[PhasedBuild] Lots refuses de la phase {phase} illisibles, tout sera refait : {e}")
+            return None
 
     def _charger_phases_deployees(self) -> Dict[int, Dict[str, Any]]:
         """Phases deja deployees de cette execution, avec leur registre."""

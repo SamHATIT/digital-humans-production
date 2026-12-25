@@ -1,0 +1,127 @@
+Voici le plan complet des neuf vues : cinq sur `Exhibition_Piece__c` et quatre sur `Loan__c`, avec une seule définition de `Returns_Next_7_Days`. Comme la spécification ne restreint pas la visibilité, elles sont destinées à tous les utilisateurs.
+
+```json
+{
+  "phase": 5,
+  "phase_name": "security",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_list_view",
+      "object": "Exhibition_Piece__c",
+      "api_name": "All_Pieces",
+      "label": "Toutes les pièces",
+      "columns": ["Name", "Reference__c", "Category__c", "Availability__c", "Condition__c", "Insured_Value__c"],
+      "filter_scope": "Everything",
+      "filters": []
+    },
+    {
+      "order": 2,
+      "type": "create_list_view",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Display_Cases",
+      "label": "Vitrines",
+      "columns": ["Name", "Reference__c", "Category__c", "Availability__c", "Condition__c", "Insured_Value__c"],
+      "filter_scope": "Everything",
+      "filters": [{"field": "Category__c", "operation": "equals", "value": "Vitrine"}]
+    },
+    {
+      "order": 3,
+      "type": "create_list_view",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Plinths",
+      "label": "Socles",
+      "columns": ["Name", "Reference__c", "Category__c", "Availability__c", "Condition__c", "Insured_Value__c"],
+      "filter_scope": "Everything",
+      "filters": [{"field": "Category__c", "operation": "equals", "value": "Socle"}]
+    },
+    {
+      "order": 4,
+      "type": "create_list_view",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Lighting",
+      "label": "Éclairage",
+      "columns": ["Name", "Reference__c", "Category__c", "Availability__c", "Condition__c", "Insured_Value__c"],
+      "filter_scope": "Everything",
+      "filters": [{"field": "Category__c", "operation": "equals", "value": "Éclairage"}]
+    },
+    {
+      "order": 5,
+      "type": "create_list_view",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Available_Today",
+      "label": "Disponibles aujourd'hui",
+      "columns": ["Name", "Reference__c", "Category__c", "Availability__c", "Condition__c", "Insured_Value__c"],
+      "filter_scope": "Everything",
+      "filters": [{"field": "Availability__c", "operation": "equals", "value": "Disponible"}]
+    },
+    {
+      "order": 6,
+      "type": "create_list_view",
+      "object": "Loan__c",
+      "api_name": "All_Loans",
+      "label": "Tous les prêts",
+      "columns": ["Name", "Account__c", "Status__c", "Departure_Date__c", "Expected_Return_Date__c", "OwnerId", "Is_Overdue__c"],
+      "filter_scope": "Everything",
+      "filters": []
+    },
+    {
+      "order": 7,
+      "type": "create_list_view",
+      "object": "Loan__c",
+      "api_name": "My_Loans",
+      "label": "Mes prêts",
+      "columns": ["Name", "Account__c", "Status__c", "Departure_Date__c", "Expected_Return_Date__c", "OwnerId", "Is_Overdue__c"],
+      "filter_scope": "Mine",
+      "filters": []
+    },
+    {
+      "order": 8,
+      "type": "create_list_view",
+      "object": "Loan__c",
+      "api_name": "Overdue_Loans",
+      "label": "Prêts en retard",
+      "columns": ["Name", "Account__c", "Status__c", "Departure_Date__c", "Expected_Return_Date__c", "OwnerId", "Is_Overdue__c"],
+      "filter_scope": "Everything",
+      "filters": [{"field": "Is_Overdue__c", "operation": "equals", "value": "1"}]
+    },
+    {
+      "order": 9,
+      "type": "create_list_view",
+      "object": "Loan__c",
+      "api_name": "Returns_Next_7_Days",
+      "label": "Retours des 7 prochains jours",
+      "columns": ["Name", "Account__c", "Status__c", "Departure_Date__c", "Expected_Return_Date__c", "OwnerId", "Is_Overdue__c"],
+      "filter_scope": "Everything",
+      "filters": [
+        {"field": "Status__c", "operation": "equals", "value": "En cours"},
+        {"field": "Expected_Return_Date__c", "operation": "greaterOrEqual", "value": "TODAY"},
+        {"field": "Expected_Return_Date__c", "operation": "lessOrEqual", "value": "NEXT_N_DAYS:7"}
+      ],
+      "boolean_filter": "1 AND 2 AND 3"
+    }
+  ]
+}
+```
+
+**Écart à valider sur `Returns_Next_7_Days`**
+
+`NEXT_N_DAYS:7` commence demain et exclut donc les retours du jour. Pour les inclure, comme le demande la revue, le filtre couvre la période d'aujourd'hui à J+7. La recette doit utiliser la requête équivalente :
+
+```sql
+SELECT Name, Account__c, Status__c, Departure_Date__c, Expected_Return_Date__c, OwnerId, Is_Overdue__c
+FROM Loan__c
+WHERE Status__c = 'En cours'
+  AND Expected_Return_Date__c >= TODAY
+  AND Expected_Return_Date__c <= NEXT_N_DAYS:7
+```
+
+La spécification (WBS) est à mettre à jour en conséquence.
+
+**Remarques de revue à traiter par les tâches propriétaires**
+
+Ces composants ne sont pas modifiés ici :
+- **Dashboard (point 2) :** faire pointer le FlexTable vers `Suivi_Des_Prets/Retours_Prevus_7_Jours_Tableau`, après avoir vérifié que ce rapport existe. Il ne figure pas dans la liste des composants produits.
+- **Rapports (point 3) :** appliquer aux deux rapports le même filtre de statut et de dates que la requête ci-dessus. La list view est déjà alignée.
+- **`Loan_Record_Page` (point 4) :** ajouter le critère `{!$Permission.CustomPermission.Select_Loan_Pieces}` `EQUAL` `true` et passer le `booleanFilter` à `1 AND 2 AND 3`.
+- **`Account_Loan_Record_Page` (point 5) :** une version de `Loan_Management.app-meta.xml` contient déjà son affectation, l'autre non. Si la page doit être activée, conserver la version avec les `actionOverrides`.

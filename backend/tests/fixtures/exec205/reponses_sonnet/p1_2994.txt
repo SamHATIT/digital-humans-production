@@ -1,0 +1,128 @@
+```json
+{
+  "phase": 1,
+  "phase_name": "data_model",
+  "target_object": "Créer l'objet Exhibition_Piece__c avec ses champs et son onglet",
+  "operations": [
+    {
+      "order": 1,
+      "type": "create_object",
+      "api_name": "Exhibition_Piece__c",
+      "label": "Pièce d'exposition",
+      "plural_label": "Pièces d'exposition",
+      "sharing_model": "ReadWrite",
+      "name_field_type": "Text",
+      "name_field_label": "Désignation",
+      "enable_search": true,
+      "enable_reports": true,
+      "description": "Pièce d'exposition (vitrine, socle, éclairage) avec sa référence, sa valeur assurée, son état et sa disponibilité du jour."
+    },
+    {
+      "order": 2,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Reference__c",
+      "label": "Référence",
+      "field_type": "Text",
+      "length": 50,
+      "required": true,
+      "unique": true,
+      "case_sensitive": false,
+      "external_id": true,
+      "description": "Référence unique de la pièce, insensible à la casse. Sert d'identifiant externe."
+    },
+    {
+      "order": 3,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Category__c",
+      "label": "Catégorie",
+      "field_type": "Picklist",
+      "values": [
+        {"api_name": "Vitrine", "label": "Vitrine", "default": false},
+        {"api_name": "Socle", "label": "Socle", "default": false},
+        {"api_name": "Éclairage", "label": "Éclairage", "default": false}
+      ],
+      "restricted": true,
+      "required": true,
+      "description": "Catégorie de la pièce d'exposition."
+    },
+    {
+      "order": 4,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Insured_Value__c",
+      "label": "Valeur assurée",
+      "field_type": "Currency",
+      "precision": 18,
+      "scale": 2,
+      "required": true,
+      "description": "Valeur assurée de la pièce."
+    },
+    {
+      "order": 5,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Condition__c",
+      "label": "État",
+      "field_type": "Picklist",
+      "values": [
+        {"api_name": "Neuf", "label": "Neuf", "default": false},
+        {"api_name": "Bon état", "label": "Bon état", "default": false},
+        {"api_name": "Usagé", "label": "Usagé", "default": false},
+        {"api_name": "À réparer", "label": "À réparer", "default": false},
+        {"api_name": "Hors service", "label": "Hors service", "default": false}
+      ],
+      "restricted": true,
+      "required": true,
+      "description": "État matériel de la pièce. Valeurs proposées, à confirmer avec Maison Corvel (AD-18)."
+    },
+    {
+      "order": 6,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Availability__c",
+      "label": "Disponibilité du jour",
+      "field_type": "Picklist",
+      "values": [
+        {"api_name": "Disponible", "label": "Disponible", "default": true},
+        {"api_name": "Prêtée", "label": "Prêtée", "default": false}
+      ],
+      "restricted": true,
+      "required": false,
+      "inline_help_text": "Situation à la date du jour. Ce champ ne garantit pas la disponibilité de la pièce sur une période.",
+      "description": "Disponibilité de la pièce à la date du jour. Valeur par défaut : Disponible."
+    },
+    {
+      "order": 7,
+      "type": "create_field",
+      "object": "Exhibition_Piece__c",
+      "api_name": "Description__c",
+      "label": "Description",
+      "field_type": "LongTextArea",
+      "length": 2000,
+      "visible_lines": 5,
+      "required": false,
+      "description": "Description libre de la pièce."
+    }
+  ]
+}
+```
+
+Onglet personnalisé, à déployer après l'objet :
+
+```xml
+// FILE: force-app/main/default/tabs/Exhibition_Piece__c.tab-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customObject>true</customObject>
+    <motif>Custom1: Heart</motif>
+</CustomTab>
+```
+
+**Points à contrôler**
+- **Statut de déploiement :** le format des opérations n'a pas d'attribut pour `deploymentStatus`. Vérifiez que la valeur est `Deployed` dans les métadonnées récupérées.
+- **Accès :** ce plan ne contient aucun permission set. Les droits sur l'objet, la visibilité de l'onglet et l'accès aux champs facultatifs (`Availability__c`, `Description__c`) restent à attribuer avant la recette.
+- **Valeur par défaut :** `Disponible` est définie directement sur la valeur de la liste. Contrôlez-la en créant une pièce de test.
+- **Unicité :** créez une pièce avec une référence, puis une seconde avec la même référence en changeant seulement la casse. La seconde doit être refusée.
+- **Icône de l'onglet :** `Custom1: Heart` est un choix provisoire, la spécification n'en précise aucune.

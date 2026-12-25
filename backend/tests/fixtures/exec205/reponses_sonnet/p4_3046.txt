@@ -1,0 +1,80 @@
+Le flow est livré en statut `Draft`, prêt à activer. Il n'a pas été déployé ni testé.
+
+```xml
+// FILE: force-app/main/default/flows/Loan_Item_Before_Delete_Availability.flow-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Add_Piece</name>
+        <label>Add_Piece</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>pieceIds</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>$Record.Exhibition_Piece__c</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Recalculate</targetReference></connector>
+    </assignments>
+    <description>Au retrait d'une ligne d'un prêt En cours ou En retard, recalcule la disponibilité de la pièce en excluant la ligne supprimée. Aucun chemin d'erreur : une erreur annule le retrait. La pièce du catalogue n'est jamais supprimée.</description>
+    <environments>Default</environments>
+    <interviewLabel>Ligne de prêt : libérer la pièce au retrait {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Ligne de prêt : libérer la pièce au retrait</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Add_Piece</targetReference></connector>
+        <filterLogic>or</filterLogic>
+        <filters>
+            <field>Loan_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>En cours</stringValue></value>
+        </filters>
+        <filters>
+            <field>Loan_Status__c</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>En retard</stringValue></value>
+        </filters>
+        <object>Loan_Item__c</object>
+        <recordTriggerType>Delete</recordTriggerType>
+        <triggerType>RecordBeforeDelete</triggerType>
+    </start>
+    <status>Draft</status>
+    <subflows>
+        <name>Recalculate</name>
+        <label>Recalculate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>Piece_Recalculate_Availability</flowName>
+        <inputAssignments>
+            <name>pieceIds</name>
+            <value><elementReference>pieceIds</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>excludedLoanItemId</name>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>pieceIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
+```
+
+**Avant activation**
+- **Subflow requis :** `Piece_Recalculate_Availability` doit être déployé et actif. Il doit accepter en entrée `pieceIds` (collection de texte) et `excludedLoanItemId` (texte). Il ne figure pas dans les éléments fournis et n'est pas créé ici.
+- **Contexte système :** un flow déclenché par enregistrement s'exécute en contexte système. Vérifiez que le subflow ne déclare pas un mode d'exécution plus restrictif.
+- **Trigger existant :** `LoanItemTriggerHandler.handleBeforeDelete()` s'exécute aussi à la suppression. Vérifiez qu'il ne recalcule pas déjà `Availability__c` et qu'il ne bloque pas le retrait.
+
+**Vérification (UC-002-02, UC-014-02)**
+1. Supprimez une ligne d'un prêt « En cours », dont la pièce n'est dans aucun autre prêt actif. `Availability__c` doit passer à « Disponible » et la pièce doit toujours exister.
+2. Répétez avec un prêt « En retard ».
+3. Supprimez une ligne dont la pièce figure dans un autre prêt actif. La pièce doit rester « Prêtée ».
+
+**Limite à contrôler :** la suppression d'un `Loan__c` entier supprime ses lignes en cascade (master-detail) sans déclencher ce flow. Ce cas doit être couvert par une autre automatisation s'il est autorisé.

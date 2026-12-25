@@ -1,0 +1,50 @@
+La Quick Action `Loan__c.Record_Return` est prête à être déployée ; elle n'a pas été déployée ni testée ici.
+
+```xml
+// FILE: force-app/main/default/quickActions/Loan__c.Record_Return.quickAction-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Enregistre le retour du prêt entier (aucun retour partiel).</description>
+    <fieldOverrides>
+        <field>Actual_Return_Date__c</field>
+        <formula>TODAY()</formula>
+    </fieldOverrides>
+    <fieldOverrides>
+        <field>Status__c</field>
+        <literalValue>Retourné</literalValue>
+    </fieldOverrides>
+    <label>Enregistrer le retour</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <quickActionLayout>
+        <layoutSectionStyle>TwoColumnsLeftToRight</layoutSectionStyle>
+        <quickActionLayoutColumns>
+            <quickActionLayoutItems>
+                <emptySpace>false</emptySpace>
+                <field>Status__c</field>
+                <uiBehavior>Required</uiBehavior>
+            </quickActionLayoutItems>
+            <quickActionLayoutItems>
+                <emptySpace>false</emptySpace>
+                <field>Actual_Return_Date__c</field>
+                <uiBehavior>Edit</uiBehavior>
+            </quickActionLayoutItems>
+        </quickActionLayoutColumns>
+        <quickActionLayoutColumns/>
+    </quickActionLayout>
+    <type>Update</type>
+</QuickAction>
+```
+
+**Points à noter**
+- `Status__c` est proposé à `Retourné`, mais reste modifiable car le champ est obligatoire. Les transitions sont contrôlées par `Loan_Status_Transition`.
+- La visibilité de l'action sur `Loan_Record_Page` relève de TASK-040.
+
+**Vérification (UC-013-02), après déploiement et ajout de l'action à la page**
+1. Sur un prêt `En cours`, lancer l'action et vérifier que `Retourné` et la date du jour sont proposés, puis enregistrer.
+2. Répéter sur un prêt `En retard`.
+3. Contrôler les deux champs :
+   ```sql
+   SELECT Id, Name, Status__c, Actual_Return_Date__c FROM Loan__c WHERE Id = '<loanId>'
+   ```
+4. Sur un autre prêt éligible, saisir une date future : l'enregistrement doit être refusé.
+5. Saisir une date antérieure à `Departure_Date__c` : l'enregistrement doit être refusé.
