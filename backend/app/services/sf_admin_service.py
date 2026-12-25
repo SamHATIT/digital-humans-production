@@ -434,6 +434,8 @@ class SFAdminService:
         plural_label = _x(op.get("plural_label") or f"{op.get('label', api_name)}s")
         description = _x(op.get("description", ""))
         sharing_model = op.get("sharing_model", "ReadWrite")
+        externe = op.get("external_sharing_model")
+        externe = f"\n    <externalSharingModel>{_x(externe)}</externalSharingModel>" if externe else ""
         if api_name.endswith("__mdt"):
             # Type de metadonnees personnalisees : ni partage, ni champ Nom,
             # ni activites ; seulement libelles et visibilite.
@@ -472,7 +474,7 @@ class SFAdminService:
     <deploymentStatus>Deployed</deploymentStatus>
     <label>{label}</label>
     <pluralLabel>{plural_label}</pluralLabel>{description_xml}
-    <sharingModel>{sharing_model}</sharingModel>
+    <sharingModel>{sharing_model}</sharingModel>{externe}
 {name_field_xml}
     <enableActivities>{oui("enable_activities")}</enableActivities>
     <enableHistory>{str(historique).lower()}</enableHistory>

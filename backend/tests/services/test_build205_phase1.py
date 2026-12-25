@@ -7,6 +7,7 @@ import json
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -362,3 +363,54 @@ def test_version_trop_longue_n_est_pas_coupee_en_silence():
     lot = {"files": {"force-app/main/default/classes/A.cls": "x" * 90000}}
     texte = P._version_precedente(lot, [{"file": "A", "issue": "x"}])
     assert len(texte) < 2000 and "too long" in texte
+
+
+# --- phase 5 : partage d'un objet déjà créé, modèles de fichiers -------------------------------------------------
+_PRET = {"type": "create_object", "api_name": "Loan__c", "label": "Prêt", "plural_label": "Prêts", "sharing_model": "ReadWrite"}
+_SUIVI = {"type": "create_field", "object": "Loan__c", "api_name": "S__c", "field_type": "Text", "track_history": True}
+_CHEMIN = "force-app/main/default/objects/Loan__c/Loan__c.object-meta.xml"
+
+
+def _objet(corps):
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<CustomObject xmlns="{cm.NS}">{corps}</CustomObject>'
+
+
+def test_partage_d_un_objet_cree_plus_tot_garde_sa_definition():
+    """Salesforce, phase 5 : « Must specify a non-empty label for the CustomObject »."""
+    par_fichier = {"operations": [], "files": {_CHEMIN: _objet("<sharingModel>Private</sharingModel><externalSharingModel>Private</externalSharingModel>")}}
+    par_plan = {"operations": [{"type": "create_object", "object": "Loan__c", "sharingModel": "Private", "externalSharingModel": "Private"}], "files": {}}
+    for ag in (par_fichier, par_plan):
+        cm.partage_des_objets(ag, [_PRET, _SUIVI])
+        assert ag["files"] == {} and len(ag["operations"]) == 1
+        op = ag["operations"][0]
+        assert (op["api_name"], op["label"], op["sharing_model"], op["external_sharing_model"]) == ("Loan__c", "Prêt", "Private", "Private")
+        assert op["enable_history"] is True and not cm.defauts(ag["operations"])
+        assert "<externalSharingModel>Private</externalSharingModel>" in SFAdminService._object_to_xml(MagicMock(), op, True)
+
+
+def test_controle_negatif_objet_inconnu_ou_fichier_complet_inchange():
+    for corps, registre in (("<sharingModel>Private</sharingModel>", []), ("<label>L</label><sharingModel>Private</sharingModel>", [_PRET])):
+        ag = {"operations": [], "files": {_CHEMIN: _objet(corps)}}
+        cm.partage_des_objets(ag, registre)
+        assert ag == {"operations": [], "files": {_CHEMIN: _objet(corps)}}
+
+
+def test_partage_ecrit_comme_dans_l_ecran_de_salesforce():
+    chemin = "force-app/main/default/objects/Account/Account.object-meta.xml"
+    ag = {"operations": [], "files": {chemin: _objet("<sharingModel>Public Read/Write</sharingModel>")}}
+    cm.partage_des_objets(ag, [])
+    assert "<sharingModel>ReadWrite</sharingModel>" in ag["files"][chemin]
+
+
+def test_modeles_de_phase_5_donnes_aux_seules_taches_concernees():
+    from app.services import exemples_metadonnees as ex
+    from agents.roles.salesforce_admin import _parse_build_v2_response
+    rapport = ex.pour_la_tache("config_reports", "Créer les six rapports de suivi")
+    assert "ReportFolder" in rapport and "FlexiPage" not in rapport and "{api_version}" not in rapport
+    assert "<Dashboard " in ex.pour_la_tache("config_reports", "Créer le Dashboard Suivi_Des_Prets")
+    assert "FlexiPage" in ex.pour_la_tache("config_layouts", "Assembler la Record Page")
+    assert "<QuickAction " in ex.pour_la_tache("config_layouts", "Créer la Quick Action X")
+    assert ex.pour_la_tache("config_profiles", "Create the permission set Loan_Viewer") == ""
+    from app.services import chemins_metadonnees
+    fichiers = _parse_build_v2_response(rapport, 5)["files"]
+    assert len(fichiers) == 2 and not chemins_metadonnees.defauts(fichiers)

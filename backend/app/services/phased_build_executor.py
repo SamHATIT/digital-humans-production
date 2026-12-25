@@ -411,6 +411,9 @@ class PhasedBuildExecutor:
                 await self._update_phase_status(phase_num, phase_name, PhaseStatus.AGGREGATING)
                 
                 aggregated = self.aggregator.aggregate(phase_num, batches)
+                if phase_num == 5:
+                    from app.services.champs_metadonnees import partage_des_objets
+                    partage_des_objets(aggregated, self.context_registry.data_model_operations)
                 if phase_num == 6:
                     aggregated["data_model_operations"] = self.context_registry.data_model_operations
                 result["aggregated"] = {

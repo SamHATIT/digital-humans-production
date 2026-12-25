@@ -39,7 +39,7 @@ _CHAMP = _COMMUNS_OP | {
 _OBJET = _COMMUNS_OP | {
     "plural_label", "sharing_model", "name_field_type", "name_field_label", "name_field_format", "auto_number_format",
     "display_format", "deployment_status", "enable_history", "enable_reports", "enable_search", "enable_activities",
-    "visibility", "starting_number", "history_tracked_standard_fields"}
+    "visibility", "starting_number", "external_sharing_model", "history_tracked_standard_fields"}
 _REGLE = _COMMUNS_OP | {"active", "formula", "error_condition_formula", "error_message", "error_field",
                         "error_display_field", "name"}
 _VUE = _COMMUNS_OP | {"columns", "filter_scope", "filters", "boolean_filter"}
@@ -298,6 +298,51 @@ def normaliser(operations: List[Dict[str, Any]]) -> tuple:
     return [champs[(o.get("object"), o.get("api_name"))] if o.get("type") == "create_field" else o for o in sortie], fichiers
 
 
+_PARTAGES = {"publicreadwrite": "ReadWrite", "publicreadonly": "Read", "private": "Private",
+             "controlledbyparent": "ControlledByParent", "publicreadwritetransfer": "ReadWriteTransfer"}
+_OBJET_PERSO = re.compile(r"(?:^|/)objects/(\w+)/\1\.object-meta\.xml$")
+
+
+def _partage(valeur: Any) -> str:
+    """« Public Read/Write » (libellé de l'écran) -> `ReadWrite`. Une autre valeur est rendue telle quelle."""
+    return _PARTAGES.get(re.sub(r"[^a-z]", "", str(valeur).lower()), str(valeur).strip())
+
+
+def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -> None:
+    """Réglage du partage d'un objet créé par une phase précédente. Salesforce refuse un objet sans libellé : on
+    reprend sa définition complète. Un objet inconnu du registre, ou un fichier complet, n'est pas touché."""
+    connus = {o.get("api_name"): o for o in registre or [] if o.get("type") == "create_object"}
+    suivis = {o.get("object") for o in registre or [] if o.get("type") == "create_field" and _vrai(o.get("track_history"))}
+
+    def complet(nom: str, interne: Any, externe: Any) -> Dict[str, Any]:
+        op = {**connus[nom], **({"sharing_model": _partage(interne)} if interne else {}),
+              **({"external_sharing_model": _partage(externe)} if externe else {})}
+        return {**op, "enable_history": True} if nom in suivis else op
+
+    ops = []
+    for op in agrege.get("operations") or []:
+        nom = op.get("api_name") or op.get("object")
+        if op.get("type") == "create_object" and not op.get("label") and nom in connus:
+            op = {**complet(nom, op.get("sharing_model") or op.get("sharingModel"),
+                            op.get("external_sharing_model") or op.get("externalSharingModel")), "order": op.get("order")}
+        ops.append(op)
+    fichiers = {}
+    for chemin, xml in (agrege.get("files") or {}).items():
+        m = _OBJET_PERSO.search(chemin)
+        if m:
+            xml = re.sub(r"<((?:external)?[sS]haringModel)>([^<]+)</\1>", lambda x: f"<{x[1]}>{_partage(x[2])}</{x[1]}>", xml)
+            try:
+                valeurs = {n.tag.split("}")[-1]: n.text for n in ET.fromstring(xml.encode("utf-8"))}
+            except ET.ParseError:
+                valeurs = {}
+            if valeurs and m[1] in connus and set(valeurs) <= {"fullName", "sharingModel", "externalSharingModel"}:
+                ops.append({**complet(m[1], valeurs.get("sharingModel"), valeurs.get("externalSharingModel")),
+                            "order": len(ops) + 1})
+                continue
+        fichiers[chemin] = xml
+    agrege["operations"], agrege["files"] = ops, fichiers
+
+
 def decrire(op: Dict[str, Any]) -> str:
     """Champ en une ligne pour les agents suivants : nom, type, et ce qui change la façon de l'écrire. Avec les noms
     seuls, un test remplissait des champs formule (« Field is not writeable », répétition 205)."""
@@ -313,7 +358,6 @@ def decrire(op: Dict[str, Any]) -> str:
     return f"{nom} ({detail}{', required' if _vrai(op.get('required')) and t != 'MasterDetail' else ''})"
 
 
-_NS = "http://soap.sforce.com/2006/04/metadata"
 _LIGNE = re.compile(r"^(\s*)<(\w+)>(.*)</\2>\s*$")
 
 
@@ -321,7 +365,7 @@ def _regrouper_flow(xml: str) -> str:
     """Flow : Salesforce veut les éléments de même type à la suite (« Element assignments is duplicated »). L'ordre
     des étapes est porté par les connecteurs, pas par le fichier : les regrouper ne change pas le flow."""
     racine = ET.fromstring(xml.encode("utf-8"))
-    if racine.tag != f"{{{_NS}}}Flow":
+    if racine.tag != f"{{{NS}}}Flow":
         return xml
     rang: Dict[str, int] = {}
     for e in racine:
@@ -329,7 +373,7 @@ def _regrouper_flow(xml: str) -> str:
     if [e.tag for e in racine] == [e.tag for e in sorted(racine, key=lambda e: rang[e.tag])]:
         return xml
     racine[:] = sorted(racine, key=lambda e: rang[e.tag])
-    ET.register_namespace("", _NS)
+    ET.register_namespace("", NS)
     ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(racine, encoding="unicode") + "\n"
 

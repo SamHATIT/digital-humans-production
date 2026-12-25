@@ -985,6 +985,7 @@ You are Raj, generating security configurations.
 {components_context}
 
 {output_rules}
+{file_examples}
 
 ### List View (JSON) — several filters: add "boolean_filter": "1 AND (2 OR 3)"
 ```json
@@ -1118,6 +1119,9 @@ def generate_build_v2(
     else:
         return {"success": False, "error": f"Invalid phase for Raj: {phase}"}
 
+    if phase == 5:
+        from app.services import exemples_metadonnees
+        prompt = prompt.replace("{file_examples}", exemples_metadonnees.pour_la_tache(target, task_description))
     if phase in (4, 5):
         from app.services.chemins_metadonnees import AIDE
         from app.services.sf_admin_service import OPERATIONS_PRISES_EN_CHARGE

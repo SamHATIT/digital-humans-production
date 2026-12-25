@@ -25,6 +25,9 @@ Salesforce.
   tous sont lus, et un bloc illisible fait refaire le lot.
 - **Reprise d'un lot** — l'agent reçoit la version refusée, qu'il devait corriger sans la voir. Un lot refait ne reçoit plus les remarques destinées aux autres : il recréait leurs
   composants. Suffixe de fichier manquant complété quand le dossier n'en admet qu'un.
+- **Phase 5** — rapports, tableaux de bord, pages, actions, groupes et règles de partage : Raj reçoit un modèle accepté
+  par Salesforce, joint aux seules tâches concernées. Régler le partage d'un objet déjà créé reprend sa définition
+  complète (« Must specify a non-empty label »).
 - **Vues** — format documenté en phase 5 ; un attribut refusé dit les noms acceptés.
 - **Flows** — texte XML nu échappé, éléments de même type regroupés ; Raj reçoit un exemple de flow planifié avec
   notification, accepté par Salesforce à blanc, et les valeurs exactes attendues.
