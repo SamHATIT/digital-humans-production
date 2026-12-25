@@ -430,3 +430,15 @@ def test_partage_repris_meme_si_le_plan_repete_le_libelle():
     ag = {"operations": [op], "files": {}}
     cm.partage_des_objets(ag, [_PRET])
     assert (ag["operations"][0]["label"], ag["operations"][0]["sharing_model"]) == ("Prêt", "Private") and not cm.defauts(ag["operations"])
+
+
+def test_partage_d_un_objet_standard_devient_un_fichier():
+    ag = {"operations": [{"type": "create_object", "object": "Account", "api_name": "", "sharingModel": "Public Read/Write",
+                          "externalSharingModel": "Private"}], "files": {}}
+    cm.partage_des_objets(ag, [])
+    xml = ag["files"]["force-app/main/default/objects/Account/Account.object-meta.xml"]
+    assert ag["operations"] == [] and "<sharingModel>ReadWrite</sharingModel>" in xml
+    assert "<externalSharingModel>Private</externalSharingModel>" in xml and ET.fromstring(xml.encode()) is not None
+    autre = {"operations": [{"type": "create_object", "api_name": "Account", "label": "Compte"}], "files": {}}
+    cm.partage_des_objets(autre, [])
+    assert autre["files"] == {} and len(autre["operations"]) == 1  # contrôle négatif : rien à régler, refusé plus loin

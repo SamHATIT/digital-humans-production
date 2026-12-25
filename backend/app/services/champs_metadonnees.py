@@ -319,14 +319,23 @@ def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -
               **({"external_sharing_model": _partage(externe)} if externe else {})}
         return {**op, "enable_history": True} if nom in suivis else op
 
-    ops = []
+    ops: List[Dict[str, Any]] = []
+    fichiers: Dict[str, str] = {}
     for op in agrege.get("operations") or []:
         nom = op.get("api_name") or op.get("object")
         if op.get("type") == "create_object" and nom in connus:
             op = {**complet(nom, op.get("sharing_model") or op.get("sharingModel"),
                             op.get("external_sharing_model") or op.get("externalSharingModel")), "order": op.get("order")}
+        interne = op.get("sharing_model") or op.get("sharingModel")
+        externe = op.get("external_sharing_model") or op.get("externalSharingModel")
+        if op.get("type") == "create_object" and nom and "__" not in nom and (interne or externe):
+            # Objet standard : il existe déjà, seul son partage se règle, par un fichier.
+            fichiers[f"force-app/main/default/objects/{nom}/{nom}.object-meta.xml"] = (
+                f'<?xml version="1.0" encoding="UTF-8"?>\n<CustomObject xmlns="{NS}">\n'
+                + (f"    <externalSharingModel>{_x(_partage(externe))}</externalSharingModel>\n" if externe else "")
+                + (f"    <sharingModel>{_x(_partage(interne))}</sharingModel>\n" if interne else "") + "</CustomObject>\n")
+            continue
         ops.append(op)
-    fichiers = {}
     for chemin, xml in (agrege.get("files") or {}).items():
         m = _OBJET_PERSO.search(chemin)
         if m:
