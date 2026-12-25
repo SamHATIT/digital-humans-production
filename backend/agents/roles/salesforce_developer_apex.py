@@ -181,7 +181,7 @@ def generate_spec(requirements: str, project_name: str, execution_id: str, rag_c
 
 _REQUETE_SOQL = re.compile(r"\[\s*SELECT\b[^\[\]]*\]", re.IGNORECASE)
 _SECURITE = re.compile(r"\s*\bWITH\s+(?:SECURITY_ENFORCED|USER_MODE)\b", re.IGNORECASE)
-_CLAUSE_SUIVANTE = re.compile(r"\s*\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|OFFSET|FOR\s+(?:UPDATE|VIEW|REFERENCE))\b", re.IGNORECASE)
+_CLAUSE_SUIVANTE = re.compile(r"\s*\b(?:GROUP\s+BY|ORDER\s+BY|LIMIT|OFFSET|ALL\s+ROWS|FOR\s+(?:UPDATE|VIEW|REFERENCE))\b", re.IGNORECASE)
 
 
 def _ranger_securite(m) -> str:
@@ -190,6 +190,12 @@ def _ranger_securite(m) -> str:
     requete = m.group(0)
     if not _SECURITE.search(requete):
         return requete
+    presentes = list(_SECURITE.finditer(requete))
+    froms = [f.end() for f in re.finditer(r"\bFROM\b", requete, re.IGNORECASE)]
+    if len(presentes) == 1 and froms and froms[-1] < presentes[0].start() \
+            and not _CLAUSE_SUIVANTE.search(requete, froms[-1], presentes[0].start()):
+        # Deja a sa place (BUILD 205) : seul un ancien mot-cle est remplace, rien n'est deplace.
+        return re.sub(r"\bSECURITY_ENFORCED\b", "USER_MODE", requete, flags=re.IGNORECASE)
     nue = _SECURITE.sub("", requete)
     # La clause suivante est cherchee apres le dernier FROM : une sous-requete garde les siennes.
     depart = [f.end() for f in re.finditer(r"\bFROM\b", nue, re.IGNORECASE)]

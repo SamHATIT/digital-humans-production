@@ -80,7 +80,9 @@ TASK_TYPE_TO_PHASE = {
     # REGLE A TENIR : tout type ajoute au prompt de Marcus doit etre ajoute
     # ici le meme jour. Le prompt et cette table sont un seul contrat.
     "dev_lwc": 3,          # Zara — composants Lightning
-    "dev_formula": 4,      # Raj — champs formule, avec l'automatisation
+    # BUILD 205 (25/12/2026) : en phase 4, le code de la phase 2 lisait un cumul qui n'existait pas encore. Une
+    # formule ou un cumul ne dépend que de champs : il se crée avec eux.
+    "dev_formula": 1,
     "doc_training": 6,     # Lucas — supports de formation, en fin de cycle
     "setup_permissions": 5,
     "config_sharing": 5,
@@ -259,6 +261,17 @@ class PhasedBuildExecutor:
                     logger.info(f"[PhasedBuild] Phase {phase_num} ({phase_name}) deja deployee — reprise sans regeneration")
                     continue
                 
+                deja = None
+                if snapshot is not None:
+                    restantes = self._taches_restantes(phase_tasks)
+                    if 0 < len(restantes) < len(phase_tasks):
+                        # Phase déployée à laquelle des tâches se sont ajoutées (205 : les formules) : on ne fait
+                        # qu'elles, en sachant ce qui est déjà dans l'org.
+                        deja, phase_tasks = snapshot, restantes
+                        self.context_registry.register_batch_output(phase_num, snapshot)
+                        self._refs_par_phase[phase_num] = [self._ref(t) for t in restantes]
+                        logger.info(f"[PhasedBuild] Phase {phase_num} deja deployee : {len(restantes)} tache(s) a ajouter")
+
                 self.current_phase = phase_num
                 logger.info(f"[PhasedBuild] Phase {phase_num} ({phase_name}): {len(phase_tasks)} tasks")
                 
@@ -274,7 +287,12 @@ class PhasedBuildExecutor:
                     result["phases_completed"] += 1
                     result["deployed_components"].extend(phase_result.get("deployed_components", []))
                     await self._update_phase_status(phase_num, phase_name, PhaseStatus.COMPLETED)
-                    self._sauver_phase_deployee(phase_num, phase_result.pop("aggregated_snapshot", None))
+                    registre = phase_result.pop("aggregated_snapshot", None)
+                    if deja and registre:
+                        registre = {**deja, **registre,
+                                    "operations": (deja.get("operations") or []) + (registre.get("operations") or []),
+                                    "files": {**(deja.get("files") or {}), **(registre.get("files") or {})}}
+                    self._sauver_phase_deployee(phase_num, registre)
                     self._marquer([self._ref(t) for t in services
                                    if aiguillage_build.phase_deployee_par(t) == phase_num], "COMPLETED")
                 else:
@@ -662,7 +680,7 @@ class PhasedBuildExecutor:
             if isinstance(issue, dict):
                 f = issue.get("file")
                 if isinstance(f, str) and f.strip():
-                    cibles.add(f.strip())
+                    cibles.update(c.strip() for c in f.split(",") if c.strip())  # « A.cls, B.cls » (205)
         return cibles
 
     @staticmethod
@@ -1355,8 +1373,8 @@ class PhasedBuildExecutor:
             lignes = self.db.execute(text("""
                 SELECT phase_number, deploy_result->'registre'
                 FROM build_phase_executions
-                WHERE execution_id = :exec_id AND status = 'completed'
-                  AND deploy_result ? 'registre'
+                WHERE execution_id = :exec_id
+                  AND deploy_result ? 'registre' -- ecrit apres un deploiement reussi, meme si un ajout a echoue depuis
             """), {"exec_id": self.execution_id}).fetchall()
             return {int(n): r for n, r in lignes if isinstance(r, dict)}
         except Exception as e:
@@ -1381,6 +1399,22 @@ class PhasedBuildExecutor:
             self.db.rollback()
             logger.warning(f"[PhasedBuild] Verification des taches impossible : {e}")
             return False
+
+    def _taches_restantes(self, tasks: List[Dict]) -> List[Dict]:
+        """Tâches de la phase qui ne sont pas encore faites. En cas de doute, toutes."""
+        refs = [self._ref(t) for t in tasks]
+        try:
+            from sqlalchemy import text, bindparam
+            q = text("""
+                SELECT task_id FROM task_executions
+                WHERE execution_id = :exec_id AND task_id IN :refs AND status IN ('COMPLETED', 'SKIPPED')
+            """).bindparams(bindparam("refs", expanding=True))
+            faites = {l[0] for l in self.db.execute(q, {"exec_id": self.execution_id, "refs": refs}).fetchall()}
+            return [t for t, r in zip(tasks, refs) if r not in faites]
+        except Exception as e:
+            self.db.rollback()
+            logger.warning(f"[PhasedBuild] Taches restantes illisibles, phase refaite en entier : {e}")
+            return tasks
 
     def _marquer_hors_perimetre(self, ecartees: List[Dict[str, str]]) -> None:
         """B8 : les taches ecartees par l'agent passent SKIPPED, avec la raison dans `last_error`."""

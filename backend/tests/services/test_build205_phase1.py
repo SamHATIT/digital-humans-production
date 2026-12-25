@@ -442,3 +442,23 @@ def test_partage_d_un_objet_standard_devient_un_fichier():
     autre = {"operations": [{"type": "create_object", "api_name": "Account", "label": "Compte"}], "files": {}}
     cm.partage_des_objets(autre, [])
     assert autre["files"] == {} and len(autre["operations"]) == 1  # contrôle négatif : rien à régler, refusé plus loin
+
+
+@pytest.mark.parametrize("requete", [
+    "x = [SELECT Id FROM A WHERE Id = :i WITH USER_MODE ALL ROWS];",
+    "x = [\n    SELECT Id FROM A\n    WHERE Id = :i\n    WITH USER_MODE\n    ALL ROWS\n];",
+    "x = [SELECT Id FROM A WHERE Id IN (SELECT B__c FROM C__c) WITH USER_MODE ORDER BY Id LIMIT 1 ALL ROWS];",
+])
+def test_clause_bien_placee_n_est_jamais_deplacee(requete):
+    """BUILD 205, phase 2 : Diego écrivait juste, notre nettoyage mettait la clause après ALL ROWS ; trois refus."""
+    from agents.roles.salesforce_developer_apex import sanitize_apex_code
+    assert sanitize_apex_code(requete) == requete
+
+
+def test_clause_apres_all_rows_est_remise_a_sa_place():
+    from agents.roles.salesforce_developer_apex import sanitize_apex_code
+    assert sanitize_apex_code("[SELECT Id FROM A ALL ROWS WITH USER_MODE]") == "[SELECT Id FROM A WITH USER_MODE ALL ROWS]"
+
+
+def test_avis_qui_nomme_plusieurs_fichiers():
+    assert PhasedBuildExecutor._issues_files([{"file": "A.cls, B.cls"}, {"file": "Loan__c-Loan Layout"}]) == {"A.cls", "B.cls", "Loan__c-Loan Layout"}
