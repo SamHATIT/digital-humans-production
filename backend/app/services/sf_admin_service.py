@@ -296,7 +296,7 @@ class SFAdminService:
                     f"    <status>Active</status>\n</{racine}>\n")
         for chemin, contenu in a_ecrire.items():
             cible = resoudre_sous_racine(temp_dir, chemin)  # SEC-03 : refus d'un chemin hors racine
-            if str(chemin).endswith(".field-meta.xml") and Path(cible).exists():
+            if str(chemin).endswith((".field-meta.xml", ".object-meta.xml")) and Path(cible).exists():
                 contenu = champs_metadonnees.completer(Path(cible).read_text(encoding="utf-8"), contenu)
             Path(cible).parent.mkdir(parents=True, exist_ok=True)
             Path(cible).write_text(contenu, encoding="utf-8")
@@ -751,14 +751,15 @@ class SFAdminService:
         # Filtrer "Name" - pour custom objects, utiliser OBJECT_NAME au lieu de Name
         # Le champ Name standard n'est pas accessible directement dans les ListViews custom
         # 205 : le nom disparaissait de la vue ; sur un objet personnalise, sa colonne s'ecrit NAME.
-        filtered_columns = ["NAME" if str(col).upper() == "NAME" else col for col in columns
+        perso = obj_name.endswith("__c")
+        filtered_columns = [champs_metadonnees.colonne_de_vue(col) if perso else col for col in columns
                             if str(col).upper() != "NAME" or obj_name.endswith("__c")]
         
         list_views_dir = Path(temp_dir) / "force-app" / "main" / "default" / "objects" / obj_name / "listViews"
         list_views_dir.mkdir(parents=True, exist_ok=True)
         
         filtres_xml = "".join(
-            f"\n    <filters>\n        <field>{_x(f.get('field'))}</field>\n        "
+            f"\n    <filters>\n        <field>{_x(champs_metadonnees.colonne_de_vue(f.get('field')) if perso else f.get('field'))}</field>\n        "
             f"<operation>{_x(f.get('operation') or 'equals')}</operation>\n        <value>{_x(f.get('value'))}</value>\n    </filters>"
             for f in op.get("filters") or [])
         if op.get("boolean_filter"):

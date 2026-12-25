@@ -5,6 +5,18 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — BUILD de la 205, phase 5 : droits, vues, pages, tableau de bord
+
+Même branche. Phases 1 à 4 déployées pour de vrai. Phase 5 arrêtée par la limite de dépense de l'espace API ; les réponses
+réelles de Raj, reprises à blanc, sont acceptées par Salesforce avec ces correctifs.
+
+- **Objet redéfini par supposition** — pour régler le partage, Raj rendait un objet complet aux valeurs supposées : le
+  numéro automatique devenait du texte. La définition de la phase 1 fait foi, le fichier n'apporte que le reste.
+- **Onglets et application perdus** — un ensemble d'autorisations complété par une autre tâche perdait ses onglets et la
+  visibilité de l'application. Ils sont réunis ; les droits, eux, ne viennent que d'un lot.
+- **Vues** : colonnes système (`OwnerId` → `OWNER.ALIAS`). **Tableau de bord** : axe automatique. **Pages** : tri par défaut
+  des listes associées, propriétés obligatoires dites à Raj.
+
 ## 2026-12-25 — Les agents reçoivent les vraies signatures Apex
 
 Branche `correctifs/build-signatures-20261225`. Le contexte donnait `getAvailablePieces()` sans paramètre et taisait les

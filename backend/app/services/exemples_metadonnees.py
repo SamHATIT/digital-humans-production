@@ -13,7 +13,10 @@ MODELES = {
     "sharingRules": (r"sharing rules?|r[èe]gles? de partage", ""),
     "quickActions": (r"quick actions?|action rapide", "The file name carries the object; the action lists its fields."),
     "flexipages": (r"record page|lightning page|flexipage|page d'enregistrement",
-                   "A record page is a flexipage, never a layout. Fields go in Facet regions."),
+                   "A record page is a flexipage, never a layout. Fields go in Facet regions. "
+                   "lst:dynamicRelatedList requires ALL of: parentFieldApiName, relatedListApiName, relatedListLabel, "
+                   "relatedListDisplayType, relatedListFieldAliases, maxRecordsToDisplay, showActionBar, sortFieldAlias, "
+                   "sortFieldOrder; no other property except actionNames."),
     "reports": (r"\breports?\b|\brapports?\b",
                 "Custom object: reportType CustomEntity$Object__c, columns CUST_NAME, CUST_OWNER_NAME, CUST_CREATED_DATE and "
                 "Object__c.Field__c. A summary report never repeats its grouping field in <columns>."),

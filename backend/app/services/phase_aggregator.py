@@ -283,8 +283,14 @@ class PhaseAggregator:
                     if api_name in seen_ps:
                         rang = next(i for i, o in enumerate(aggregated["operations"])
                                     if o.get("type") == op_type and o.get("api_name") == api_name)
-                        if self._etendue(op) > self._etendue(aggregated["operations"][rang]):
-                            aggregated["operations"][rang] = {**op, "order": aggregated["operations"][rang]["order"]}
+                        ancien = aggregated["operations"][rang]
+                        garde, autre = (op, ancien) if self._droits(op) > self._droits(ancien) else (ancien, op)
+                        # BUILD 205 : la tâche « onglets et application » ne porte pas de droits ; elle était jetée,
+                        # et l'application restait invisible. Les droits, eux, ne viennent que d'un seul lot.
+                        aggregated["operations"][rang] = {
+                            **garde, "order": ancien["order"],
+                            **{k: self._reunir(garde.get(k), autre.get(k)) for k in ("tab_settings", "application_visibilities")
+                               if garde.get(k) or autre.get(k)}}
                         continue
                     seen_ps.add(api_name)
                     aggregated["metadata"]["permission_sets_count"] += 1
@@ -316,9 +322,17 @@ class PhaseAggregator:
         return aggregated
     
     @staticmethod
-    def _etendue(op: Dict[str, Any]) -> int:
-        """Nombre de droits decrits par un ensemble d'autorisations."""
-        return sum(len(v) for k, v in op.items() if isinstance(v, list) and k != "type")
+    def _droits(op: Dict[str, Any]) -> int:
+        """Droits décrits par un ensemble d'autorisations, hors onglets et applications."""
+        return sum(len(v) for k, v in op.items() if isinstance(v, list) and k not in ("tab_settings", "application_visibilities"))
+
+    @staticmethod
+    def _reunir(a, b) -> list:
+        def cle(x):
+            return str(x.get("tab") or x.get("application") or x.get("name") or x) if isinstance(x, dict) else str(x)
+        sortie = list(a or [])
+        vus = {cle(x) for x in sortie}
+        return sortie + [x for x in b or [] if cle(x) not in vus]
 
     def aggregate_data_migration(self, batch_results: List[Dict[str, Any]]) -> Dict[str, Any]:
         """
