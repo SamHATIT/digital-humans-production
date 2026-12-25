@@ -23,6 +23,8 @@ Salesforce.
   écrits au déploiement. Un test Jest n'est plus jugé comme un composant.
 - **Réponses de Raj** — seul le premier bloc JSON était lu, les composants des suivants disparaissaient sans un mot :
   tous sont lus, et un bloc illisible fait refaire le lot.
+- **Fichier que le CLI ne sait pas convertir** — l'erreur revient à l'agent qui l'a écrit ; la phase s'arrêtait sans
+  nouvel essai.
 - **Reprise d'un lot** — l'agent reçoit la version refusée, qu'il devait corriger sans la voir. Un lot refait ne reçoit plus les remarques destinées aux autres : il recréait leurs
   composants. Suffixe de fichier manquant complété quand le dossier n'en admet qu'un.
 - **Phase 5** — rapports, tableaux de bord, pages, actions, groupes et règles de partage : Raj reçoit un modèle accepté

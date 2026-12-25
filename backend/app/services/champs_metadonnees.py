@@ -322,7 +322,7 @@ def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -
     ops = []
     for op in agrege.get("operations") or []:
         nom = op.get("api_name") or op.get("object")
-        if op.get("type") == "create_object" and not op.get("label") and nom in connus:
+        if op.get("type") == "create_object" and nom in connus:
             op = {**complet(nom, op.get("sharing_model") or op.get("sharingModel"),
                             op.get("external_sharing_model") or op.get("externalSharingModel")), "order": op.get("order")}
         ops.append(op)

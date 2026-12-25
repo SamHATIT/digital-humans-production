@@ -128,6 +128,10 @@ def _composants_refuses(reponse: Dict[str, Any]) -> List[Dict[str, str]]:
         echecs = [echecs]
     if not echecs:
         echecs = [f for f in resultat.get("files") or [] if f.get("state") == "Failed"]
+    if not echecs:
+        # Fichier que le CLI ne sait pas convertir : il échoue avant Salesforce, et ne le nomme que dans son message.
+        message = str(reponse.get("message") or "")
+        return [{"file": f, "issue": message[:600]} for f in dict.fromkeys(re.findall(r"force-app/[^\s,;:'\"]+", message))]
     return [{"file": str(e.get("fullName") or ""),
              "issue": f"{e.get('problem') or e.get('error') or '?'}"
                       + (f" (ligne {e['lineNumber']})" if e.get("lineNumber") else "")} for e in echecs]
@@ -646,11 +650,8 @@ class SFAdminService:
             if v.returncode != 0:
                 detail = json.loads(v.stdout or "{}") if v.stdout else {}
                 erreurs = []
-                for e in (detail.get("result", {}).get("details", {})
-                          .get("componentFailures", []) or []):
-                    erreurs.append(
-                        f"{e.get('fullName','?')}: {e.get('problem','?')}"
-                    )
+                for e in _composants_refuses(detail):
+                    erreurs.append(f"{e['file'] or '?'}: {e['issue']}")
                 if not erreurs:
                     erreurs = [(v.stderr or v.stdout or "validation echouee")[:400]]
                 logger.error(f"[SFAdmin] Validation XML echouee : {erreurs[:5]}")

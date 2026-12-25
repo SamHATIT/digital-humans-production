@@ -414,3 +414,19 @@ def test_modeles_de_phase_5_donnes_aux_seules_taches_concernees():
     from app.services import chemins_metadonnees
     fichiers = _parse_build_v2_response(rapport, 5)["files"]
     assert len(fichiers) == 2 and not chemins_metadonnees.defauts(fichiers)
+
+
+def test_erreur_de_conversion_revient_a_son_auteur():
+    """Le CLI échoue avant Salesforce et ne nomme le fichier que dans son message : la phase s'arrêtait sans nouvel essai."""
+    from app.services.sf_admin_service import _composants_refuses
+    message = "Component conversion failed: Missing fullName on SharingCriteriaRule in /tmp/tmp_x/force-app/main/default/sharingRules/Account.sharingRules-meta.xml"
+    r = _composants_refuses({"name": "ConversionError", "message": message, "exitCode": 1})
+    assert [c["file"] for c in r] == ["force-app/main/default/sharingRules/Account.sharingRules-meta.xml"] and "Missing fullName" in r[0]["issue"]
+    assert _composants_refuses({"name": "NoOrgFound", "message": "No org"}) == []
+
+
+def test_partage_repris_meme_si_le_plan_repete_le_libelle():
+    op = {"type": "create_object", "object": "Loan__c", "api_name": "Loan__c", "label": "Autre", "sharingModel": "Private"}
+    ag = {"operations": [op], "files": {}}
+    cm.partage_des_objets(ag, [_PRET])
+    assert (ag["operations"][0]["label"], ag["operations"][0]["sharing_model"]) == ("Prêt", "Private") and not cm.defauts(ag["operations"])
