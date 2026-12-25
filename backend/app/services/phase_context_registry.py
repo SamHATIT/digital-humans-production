@@ -330,7 +330,8 @@ class PhaseContextRegistry:
         for class_name, methods in self.generated_classes.items():
             lines.append(f"### {class_name}")
             if methods:
-                lines.append("**Méthodes:** " + ", ".join(methods))
+                lines.append("**Méthodes** (signatures exactes) :")
+                lines += [f"- `{m}`" for m in methods]
             lines.append("")
         
         if self.generated_triggers:
@@ -420,17 +421,10 @@ class PhaseContextRegistry:
         return match.group(1) if match else ""
     
     def _extract_public_methods(self, content: str) -> List[str]:
-        """Extrait les signatures des méthodes publiques."""
-        methods = []
-        pattern = r'(?:public|global)\s+(?:static\s+)?(\w+)\s+(\w+)\s*\([^)]*\)'
-        
-        for match in re.finditer(pattern, content):
-            match.group(1)
-            method_name = match.group(2)
-            if method_name not in ('class', 'interface'):
-                methods.append(f"{method_name}()")
-        
-        return methods[:10]  # Limiter à 10 méthodes
+        """Signatures complètes des méthodes publiques. Le nom seul faisait inventer les paramètres (BUILD 205)."""
+        pattern = (r'(@AuraEnabled(?:\([^)]*\))?\s+|@InvocableMethod(?:\([^)]*\))?\s+)?(?:public|global)\s+'
+                   r'((?:(?:static|virtual|abstract|override)\s+)*[\w.]+(?:\s*<[\w.,\s<>]*>)?(?:\[\])?\s+\w+\s*\([^)]*\))')
+        return [" ".join(f"{m.group(1) or ''}{m.group(2)}".split()) for m in re.finditer(pattern, content, re.IGNORECASE)][:40]
     
     def _extract_lwc_name(self, path: str) -> str:
         """Extrait le nom du composant LWC depuis le path."""

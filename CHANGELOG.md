@@ -5,6 +5,12 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-25 — Les agents reçoivent les vraies signatures Apex
+
+Branche `correctifs/build-signatures-20261225`. Le contexte donnait `getAvailablePieces()` sans paramètre et taisait les
+méthodes qui rendent une liste : les tests appelaient des signatures inventées, une reprise de phase à chaque BUILD
+(205, deux passages). Signature complète désormais, annotation `@AuraEnabled` comprise, pour Diego, Zara et Raj.
+
 ## 2026-12-25 — BUILD de la 205, phase 2 : une clause déplacée, un cumul créé trop tard
 
 Branche `correctifs/build-phase2-20261225`. Phase 1 déployée pour de vrai ; phase 2 refusée par Salesforce.
