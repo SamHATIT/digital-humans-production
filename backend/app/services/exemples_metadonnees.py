@@ -17,16 +17,21 @@ MODELES = {
                    "lst:dynamicRelatedList requires ALL of: parentFieldApiName, relatedListApiName, relatedListLabel, "
                    "relatedListDisplayType, relatedListFieldAliases, maxRecordsToDisplay, showActionBar, sortFieldAlias, "
                    "sortFieldOrder; no other property except actionNames. "
+                   "force:relatedListSingleContainer requires parentFieldApiName and relatedListApiName. Column names of a "
+                   "standard related list are not field names (NAME, not Name): for Contacts or Opportunities, prefer "
+                   "force:relatedListContainer. flexipage:recentItems has no height property. "
                    "A page is used only once ACTIVATED: return also the object file with these <actionOverrides>, and "
                    "<compactLayoutAssignment> if you create a compact layout. That file holds nothing else: it completes the "
                    "existing object."),
     "reports": (r"\breports?\b|\brapports?\b",
                 "Custom object: reportType CustomEntity$Object__c, columns CUST_NAME, CUST_OWNER_NAME, CUST_CREATED_DATE and "
-                "Object__c.Field__c. A summary report never repeats its grouping field in <columns>."),
+                "Object__c.Field__c. For the detail side of a Master-Detail, the type is "
+                "CustomEntityCustomEntity$Master__c$Detail__c (CustomEntity$Detail__c is obsolete). A summary report never repeats its grouping field in <columns>."),
     "dashboards": (r"dashboards?|tableaux? de bord",
                    "componentType: Metric, Bar, BarStacked, Column, ColumnStacked, Line, Donut, Gauge or FlexTable. "
                    "<report> is Folder/Report_Name of an existing report, with "
-                   "its exact case; a FlexTable shows only columns of that report. The dashboard folder has the same "
+                   "its exact case; a FlexTable shows only columns of that report. "
+                   "chartSummary and groupingColumn are allowed only with autoselectColumnsFromReport=false. The dashboard folder has the same "
                    "<folderShares> as the report folder: never leave a comment instead."),
 }
 

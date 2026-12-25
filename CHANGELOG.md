@@ -15,7 +15,7 @@ Branche `correctifs/build-reprise-ciblee-20261225`. BUILD 205, phase 5.
   des rapports). Deux lots peuvent compléter le même objet ; une tâche peut ajouter à un ensemble d'autorisations un
   onglet, une application ou une permission personnalisée (nouvelle).
 - **Pages activées** — le modèle montre l'activation, sans laquelle une page déployée n'est vue de personne.
-- **Deux compteurs** — trois essais pour Elena, trois pour Salesforce. Un compteur commun ne laissait plus d'essai pour
+- **Deux compteurs** — trois essais pour Elena, cinq pour Salesforce, qui ne signale qu’une erreur par composant. Un compteur commun ne laissait plus d'essai pour
   corriger un refus de Salesforce après deux remarques d'Elena.
 
 ## 2026-12-25 — BUILD de la 205, phase 5 : droits, vues, pages, tableau de bord

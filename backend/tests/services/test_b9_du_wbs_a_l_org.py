@@ -400,4 +400,4 @@ def test_salesforce_refuse_toujours_la_phase_s_arrete():
     diego = MagicMock(return_value={"success": True, "content": {"files": {"force-app/main/default/classes/A.cls": "x"}}})
     with patch("agents.roles.salesforce_developer_apex.generate_build", diego):
         r = asyncio.run(ex.execute_phase({"phase": 2, "name": "business_logic", "agent": "diego"}, [_t("1", "dev_apex", "apex", "A")]))
-    assert r["success"] is False and ex.jordan_service.deploy_phase.await_count == ex.MAX_RETRIES
+    assert r["success"] is False and ex.jordan_service.deploy_phase.await_count == ex.MAX_REFUS_SALESFORCE == 5

@@ -160,6 +160,8 @@ class PhasedBuildExecutor:
     ]
     
     MAX_RETRIES = 3
+    #: Salesforce ne signale qu'une erreur par composant à la fois, et seul le lot visé est refait : essais plus nombreux.
+    MAX_REFUS_SALESFORCE = 5
     
     def __init__(self, project_id: int, execution_id: int, db):
         self.project_id = project_id
@@ -521,10 +523,10 @@ class PhasedBuildExecutor:
                 # sans composant (org, droits, ecritures fermees) ne se corrige pas en reecrivant le code.
                 fautifs = deploy_result.get("composants_en_echec") or []
                 refus_salesforce += 1
-                if not fautifs or refus_salesforce >= self.MAX_RETRIES:
+                if not fautifs or refus_salesforce >= self.MAX_REFUS_SALESFORCE:
                     return result
                 logger.warning(f"[PhasedBuild] Phase {phase_num} : deploiement refuse, {len(fautifs)} composant(s), "
-                               f"essai {refus_salesforce}/{self.MAX_RETRIES}")
+                               f"essai {refus_salesforce}/{self.MAX_REFUS_SALESFORCE}")
                 retry_feedback = "Salesforce a refuse le deploiement :\n" + "\n".join(
                     f"- {c.get('file')} : {c.get('issue')}" for c in fautifs)
                 previous_batches, previous_task_batches, previous_issues = batches, task_batches_records, fautifs
