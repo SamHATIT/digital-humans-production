@@ -610,6 +610,7 @@ class PhasedBuildExecutor:
         for i, batch_tasks in enumerate(task_batches):
             logger.debug(f"[PhasedBuild] Generating batch {i+1}/{len(task_batches)}")
 
+            self._lots_voisins = list(batches)
             batch_result = await self._lot_ou_echec(agent, batch_tasks, phase, context, retry_feedback)
             if batch_result is None:  # hors perimetre : note, rien a agreger
                 continue
@@ -781,6 +782,35 @@ class PhasedBuildExecutor:
         return ("\n\nYOUR PREVIOUS VERSION, REFUSED — start from it, change only what the remarks require, and return your "
                 "complete answer again:\n" + "\n".join(morceaux))
 
+    @staticmethod
+    def _deja_produit(lots: List[Dict], limite: int = 20000) -> str:
+        """Ce que les autres tâches de la phase ont produit : noms exacts, partages, colonnes. Sans cela, les treize lots
+        de la phase 5 s'ignoraient (BUILD 205)."""
+        import re
+        lignes = []
+        for lot in lots:
+            for op in lot.get("operations") or []:
+                nom = f"{op.get('object') + '.' if op.get('object') else ''}{op.get('api_name') or ''}"
+                plus = {k: op[k] for k in ("application_visibilities", "tab_settings", "custom_permissions") if op.get(k)}
+                lignes.append(f"- {op.get('type')} {nom}{' ' + json.dumps(plus, ensure_ascii=False) if plus else ''}")
+            for chemin, texte in (lot.get("files") or {}).items():
+                court = str(chemin).replace("force-app/main/default/", "")
+                if court.endswith(".report-meta.xml"):
+                    champs = re.findall(r"<(?:columns|groupingsDown|groupingsAcross)>.*?<field>([^<]+)</field>", str(texte), re.DOTALL)
+                    lignes.append(f"- {court} — columns and groupings: {', '.join(champs)}")
+                elif len(str(texte)) <= 1800 and "/lwc/" not in chemin:
+                    lignes.append(f"- {court}:\n```\n{texte}\n```")
+                else:
+                    lignes.append(f"- {court}")
+        if not lignes:
+            return ""
+        texte = "\n".join(lignes)
+        if len(texte) > limite:
+            logger.warning(f"[PhasedBuild] Productions des autres lots : {len(texte)} caracteres, noms seuls transmis")
+            texte = "\n".join(l.split(":\n```")[0] for l in lignes)
+        return ("### ALREADY PRODUCED IN THIS PHASE BY OTHER TASKS — reuse these exact names, shares and columns; do not return "
+                "them again\n" + texte)
+
     async def _generate_retry_batches(
         self,
         agent: str,
@@ -838,6 +868,7 @@ class PhasedBuildExecutor:
             if i in indices_cibles:
                 # B8 : un echec leve LotEnEchec. Reprendre la version qu'Elena vient de refuser
                 # paierait une revue de plus pour le meme refus.
+                self._lots_voisins = new_batches + list(previous_batches[i + 1:])
                 new_batch = await self._lot_ou_echec(agent, batch_tasks, phase, context,
                                                       self._remarques_du_lot(retry_feedback, previous_issues, previous_batch)
                                                       + self._version_precedente(previous_batch, previous_issues))
@@ -973,6 +1004,10 @@ class PhasedBuildExecutor:
                     "apex_context": self.context_registry.get_class_signatures(),
                     "components_context": self.context_registry.get_component_signatures(),
                 }
+                voisins = self._deja_produit(getattr(self, "_lots_voisins", None) or []) if phase in (4, 5) else ""
+                if voisins:
+                    cle = "apex_context" if phase == 4 else "components_context"
+                    registre[cle] = f"{registre[cle] or ''}\n\n{voisins}".strip()
                 
                 result = generate_build_v2(
                     phase=phase,

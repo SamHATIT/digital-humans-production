@@ -44,7 +44,7 @@ _REGLE = _COMMUNS_OP | {"active", "formula", "error_condition_formula", "error_m
                         "error_display_field", "name"}
 _VUE = _COMMUNS_OP | {"columns", "filter_scope", "filters", "boolean_filter"}
 _ENSEMBLE = _COMMUNS_OP | {"object_permissions", "field_permissions", "class_accesses", "tab_settings",
-                           "application_visibilities", "user_permissions", "license"}
+                           "application_visibilities", "user_permissions", "custom_permissions", "license"}
 ATTRIBUTS = {"create_object": _OBJET, "create_field": _CHAMP, "create_validation_rule": _REGLE,
              "complex_validation_rule": _REGLE, "create_list_view": _VUE, "create_permission_set": _ENSEMBLE}
 #: Écrits jusqu'ici comme des coquilles vides (flow sans étape, partage sans critère, approbation sans étape) ou
@@ -372,7 +372,7 @@ def partage_des_objets(agrege: Dict[str, Any], registre: List[Dict[str, Any]]) -
                                 "order": len(ops) + 1})
                 if set(valeurs) <= {"fullName", "sharingModel", "externalSharingModel"}:
                     continue
-        fichiers[chemin] = xml
+        fichiers[chemin] = completer(fichiers[chemin], xml) if chemin in fichiers else xml
     agrege["operations"], agrege["files"] = ops, fichiers
 
 

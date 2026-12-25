@@ -914,6 +914,10 @@ class SFAdminService:
             autres_xml += (f"\n    <tabSettings>\n        <tab>{_x(nom)}</tab>\n        "
                            f"<visibility>{'None' if vis in ('None', 'Hidden') else 'Available' if vis == 'Available' else 'Visible'}"
                            "</visibility>\n    </tabSettings>")
+        for c in op.get("custom_permissions") or []:
+            nom = c.get("name") if isinstance(c, dict) else c
+            autres_xml += ("\n    <customPermissions>\n        <enabled>true</enabled>\n        "
+                           f"<name>{_x(nom)}</name>\n    </customPermissions>")
         for u in op.get("user_permissions") or []:
             nom = u.get("name") if isinstance(u, dict) else u
             ouvert = u.get("enabled", True) in champs_metadonnees.VRAIS if isinstance(u, dict) else True

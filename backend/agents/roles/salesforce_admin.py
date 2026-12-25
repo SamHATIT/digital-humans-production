@@ -1059,6 +1059,9 @@ compared with "1" or "0". A view visible to everybody needs nothing more; a view
 2. Include both object-level and field-level permissions. Never list a required field or a Master-Detail field in
    field_permissions (Salesforce refuses them); a formula or roll-up field is never editable
 3. Follow least-privilege principle
+4. If your component needs something from a permission set defined by another task (custom permission, tab, application),
+   add a create_permission_set operation with ONLY its api_name and "custom_permissions", "tab_settings" or
+   "application_visibilities": it is merged. Never name an application, page or permission that nobody creates
 
 ## GENERATE NOW:
 """
