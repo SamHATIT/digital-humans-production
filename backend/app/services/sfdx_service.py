@@ -932,6 +932,18 @@ class SFDXService:
         return {"success": ok, "total": res.get("totalSize"), "records": res.get("records") or [],
                 "error": None if ok else str(r.get("message") or r.get("error") or "requete refusee")[:600]}
 
+    async def _ecrire(self, verbe: str, objet: str, valeurs: Dict[str, str], *cible: str) -> Dict[str, Any]:
+        self._refuser_ecriture(f"{verbe} {objet}")
+        ok, r = await self._run_command(["data", verbe, "record", "--sobject", objet, *cible, "--values",
+                                         " ".join(f"{k}='{v}'" for k, v in valeurs.items())], timeout=120)
+        return {"success": ok, "error": None if ok else str(r.get("message") or r.get("error") or "ecriture refusee")[:600]}
+
+    async def modifier(self, objet: str, identifiant: str, valeurs: Dict[str, str]) -> Dict[str, Any]:
+        return await self._ecrire("update", objet, valeurs, "--record-id", identifiant)
+
+    async def creer(self, objet: str, valeurs: Dict[str, str]) -> Dict[str, Any]:
+        return await self._ecrire("create", objet, valeurs)
+
     async def attribuer_ensemble(self, nom: str) -> Dict[str, Any]:
         """Attribue un ensemble d'autorisations a l'utilisateur connecte."""
         self._refuser_ecriture("attribuer_ensemble")

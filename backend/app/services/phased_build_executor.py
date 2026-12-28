@@ -183,6 +183,7 @@ class PhasedBuildExecutor:
         self.current_phase = 0
         self._refs_par_phase: Dict[int, List[str]] = {}  # B9 : taches reelles de chaque phase
         self._taches_du_build: List[Dict] = []  # B15 : l'auteur d'un test lit les regles et les droits du WBS
+        self._reglages: List[Dict[str, str]] = []  # fuseau, alertes, groupes : regles par le BUILD lui-meme
         self._registres: Dict[int, Dict] = {}  # B14 : ce que chaque phase a deploye
     
     async def initialize(self):
@@ -235,6 +236,14 @@ class PhasedBuildExecutor:
             org = await self.jordan_service.verifier_connexion()
             if not org.get("connected"):
                 raise RuntimeError(f"Org Salesforce injoignable : {org.get('error') or 'raison inconnue'}")
+            # Avant la premiere automatisation : elle garde l'heure de l'org au jour de son activation.
+            try:
+                self._reglages = await self.jordan_service.regler_l_org(wbs_tasks)
+            except Exception as e:
+                logger.exception("[PhasedBuild] Reglages de l'org impossibles")
+                self._reglages = [{"reglage": "org", "statut": "echec", "detail": f"{type(e).__name__}: {e}"}]
+            result["reglages_org"] = self._reglages
+            logger.info(f"[PhasedBuild] Reglages de l'org : {self._reglages}")
             self._marquer([self._ref(t) for t in services if aiguillage_build.phase_deployee_par(t) is None],
                           "COMPLETED")
             tasks_by_phase = self.group_tasks_by_phase(a_construire)
@@ -1201,6 +1210,10 @@ class PhasedBuildExecutor:
                        and n not in classes_de_test and not re.search(r"\b(?:interface|enum)\s+" + re.escape(n), fichiers[c], re.I)]
             if muettes:
                 ennuis.append(f"aucun test n'execute : {', '.join(sorted(muettes))}")
+        groupes = sorted({c.rsplit("/", 1)[-1].split(".group-meta")[0] for c in fichiers if c.endswith(".group-meta.xml")})
+        if groupes:
+            self._reglages.extend(await self.jordan_service.peupler_groupes(groupes))
+        ennuis += [f"reglage {r['reglage']} : {r['detail']}" for r in self._reglages if r["statut"] == "echec"]
         if flows:
             inactifs = await self.jordan_service.flows_inactifs(flows)
             if inactifs:
