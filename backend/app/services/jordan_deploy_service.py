@@ -231,6 +231,27 @@ class JordanDeployService:
         actifs = {str(x.get("ApiName")) for x in lu["records"] if x.get("IsActive")}
         return [n for n in noms if n not in actifs]
 
+    async def regler_l_org(self, taches: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+        """Fuseau et destinataire des erreurs, avant toute automatisation (`reglages_org`)."""
+        from app.models.project import Project
+        from app.models.user import User
+        from app.services import reglages_org
+        projet = self.db.query(Project).filter(Project.id == self.project_id).first()
+        compte = self.db.query(User).filter(User.id == projet.user_id).first()
+
+        async def deployer(fichiers):
+            r = await asyncio.to_thread(self.sf_admin_service.execute_plan, {"operations": [], "files": fichiers})
+            return {"success": r.success, "error": " ; ".join(map(str, r.errors))}
+        async with self._acces():
+            return await reglages_org.regler(self.sfdx_service, deployer, reglages_org.fuseau_prevu(taches),
+                                             projet.client_contact_email or (compte.email if compte else None),
+                                             org_en_service=projet.project_type != "greenfield")
+
+    async def peupler_groupes(self, noms: List[str]) -> List[Dict[str, str]]:
+        from app.services import reglages_org
+        async with self._acces():
+            return await reglages_org.peupler_groupes(self.sfdx_service, noms)
+
     async def _preparer_oauth(self, sf_username: Optional[str]) -> None:
         """B2 (23/12/2026) : une org connectee par OAuth n'est pas dans le trousseau `sf` du serveur. Avant,
         Jordan n'avait aucun service de deploiement pour elle. Meme regle que l'etat des lieux : un

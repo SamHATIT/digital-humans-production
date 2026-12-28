@@ -144,6 +144,7 @@ def test_chaque_tache_va_a_la_phase_de_l_agent_qui_sait_la_faire(tache, phase):
 
 def _ex_build(db=None, connexion=None):
     ex = _executeur()
+    ex.jordan_service.regler_l_org = AsyncMock(return_value=[])
     ex.jordan_service.verifier_connexion = AsyncMock(return_value=connexion or {"connected": True})
     ex.jordan_service.generate_final_package_xml = AsyncMock(return_value={})
     ex._charger_phases_deployees = lambda: {}

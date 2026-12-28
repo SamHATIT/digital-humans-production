@@ -5,6 +5,17 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-28 — BUILD : l'org est réglée avant d'y activer quoi que ce soit
+
+Branche `correctifs/build-reglages-org-20261228`, module `reglages_org.py`. BUILD 205 : alertes de 7 h envoyées à 16 h.
+
+- **Fuseau** — celui de la conception, sinon celui de l'administrateur connecté, posé avant la première phase : une
+  automatisation planifiée garde l'heure de l'org au jour de son activation.
+- **Erreurs d'automatisation et d'Apex** — envoyées à l'adresse fournie par le client, modifiable ensuite dans Salesforce.
+- **Groupe créé et resté vide** — reçoit l'administrateur connecté.
+- **Org déjà en service** — jamais modifiée : l'écart est noté « à faire par le client ». Un réglage en échec empêche de dire
+  le BUILD réussi.
+
 ## 2026-12-28 — BUILD : les tests Apex tournent dans l'org avant de dire « réussi » (B14, B15)
 
 Branche `correctifs/build-tests-executes-20261228`. BUILD 205 : 32 tests rouges sur 52, tâches affichées « terminées ».
