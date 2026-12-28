@@ -5,6 +5,19 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-28 — BUILD : les tests Apex tournent dans l'org avant de dire « réussi » (B14, B15)
+
+Branche `correctifs/build-tests-executes-20261228`. BUILD 205 : 32 tests rouges sur 52, tâches affichées « terminées ».
+
+- **Diego écrit ses tests en connaissant les règles** — une tâche de test reçoit les règles de validation, les ensembles
+  d'autorisations et les flows du WBS, et le code à tester. Il les écrivait en phase 2 sans savoir ce qu'ajoutent les phases 4 et 5.
+- **Contrôle de fin de BUILD** — les classes de test livrées sont lancées dans l'org, avec la couverture (75 % au moins, sur nos
+  seules classes), les classes qu'aucun test n'exécute et l'état des automatisations. Sinon, le BUILD n'est pas réussi.
+- **Un test rouge revient à Diego** — trois corrections au plus par classe. Refusées sans déploiement : un test supprimé, une
+  vérification en moins, `SeeAllData`, un code inchangé, une classe étrangère au BUILD. Un changement du code de production
+  repasse devant Elena.
+- **`scripts/controler_build.py`** — le même contrôle sur un BUILD fini, sans crédit ; `--corriger` pour les corrections.
+
 ## 2026-12-25 — BUILD : une phase converge, une relance ne repaie plus tout, banc de rejeu
 
 Branche `correctifs/build-convergence-20261225`. BUILD 205, phase 5, arrêt de 20 h 34 sur un seul défaut.

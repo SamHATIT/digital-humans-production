@@ -208,6 +208,29 @@ class JordanDeployService:
         except EtatDesLieuxOAuthRefuse as e:
             return {"connected": False, "error": str(e)}
 
+    async def lancer_tests(self, classes: List[str]) -> Dict[str, Any]:
+        """B14 : ces classes de test, dans l'org, avec la couverture. Rend la reponse de `sf` telle quelle
+        (`tests_apex.resultat` la lit) : un test rouge n'est pas une panne de commande."""
+        try:
+            async with self._acces():
+                _, reponse = await self.sfdx_service._run_command(
+                    ["apex", "run", "test", "--tests", ",".join(classes), "--code-coverage", "--wait", "25"], timeout=1600)
+                return reponse
+        except Exception as e:
+            logger.exception("[Jordan] Tests Apex impossibles a lancer")
+            return {"message": f"{type(e).__name__}: {e}"}
+
+    async def flows_inactifs(self, noms: List[str]) -> List[str]:
+        """B14 : parmi ces automatisations, celles qui ne sont pas actives (ou absentes) dans l'org."""
+        liste = ", ".join(f"'{n}'" for n in noms if n.replace("_", "").isalnum())
+        async with self._acces():
+            lu = await self.sfdx_service.requete(
+                f"SELECT ApiName, IsActive FROM FlowDefinitionView WHERE ApiName IN ({liste})")
+        if not lu["success"]:
+            raise RuntimeError(f"etat des automatisations illisible : {lu['error']}")
+        actifs = {str(x.get("ApiName")) for x in lu["records"] if x.get("IsActive")}
+        return [n for n in noms if n not in actifs]
+
     async def _preparer_oauth(self, sf_username: Optional[str]) -> None:
         """B2 (23/12/2026) : une org connectee par OAuth n'est pas dans le trousseau `sf` du serveur. Avant,
         Jordan n'avait aucun service de deploiement pour elle. Meme regle que l'etat des lieux : un
