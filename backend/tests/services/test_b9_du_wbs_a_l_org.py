@@ -156,7 +156,9 @@ def test_un_build_ne_paie_que_ce_qui_se_construit():
 
     def diego(task, **k):
         vus.append(task["task_id"])
-        return {"success": True, "content": {"files": {"classes/A.cls": "x"}}}
+        return {"success": True, "content": {"files": {"classes/A.cls": "x", "classes/ATest.cls": "@isTest class ATest {}"}}}
+    ex.jordan_service.lancer_tests = AsyncMock(return_value={"result": {"tests": [{"FullName": "ATest.a", "Outcome": "Pass"}],
+                                                                         "coverage": {"coverage": [{"name": "A", "totalLines": 1, "totalCovered": 1}]}}})
     interdit = MagicMock(side_effect=AssertionError("agent appelé pour une tâche qui ne se construit pas"))
     taches = [_t("A", "dev_apex", "apex", "A"), _t("D", "doc_user", "trainer"), _t("U", "test_uat", "qa"),
               _t("J2", "deploy_execute", "devops", "Deploy BUILD phase 2 — business_logic"),

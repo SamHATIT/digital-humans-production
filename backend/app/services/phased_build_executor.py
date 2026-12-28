@@ -9,6 +9,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from enum import Enum
 
+from app.services import tests_apex
 from app.services import aiguillage_build
 from app.services.phase_context_registry import PhaseContextRegistry
 from app.services.phase_aggregator import PhaseAggregator
@@ -164,6 +165,8 @@ class PhasedBuildExecutor:
     #: Salesforce ne signale qu'une erreur par composant à la fois, et seul le lot visé est refait : essais plus nombreux.
     MAX_REFUS_SALESFORCE = 5
     MAX_REFUS_STRUCTURE = 5
+    # B14/B15 : passages des tests Apex dans l'org en fin de BUILD (donc trois corrections au plus par classe).
+    MAX_ESSAIS_TESTS = 4
     
     def __init__(self, project_id: int, execution_id: int, db):
         self.project_id = project_id
@@ -179,6 +182,8 @@ class PhasedBuildExecutor:
         self.phase_results: Dict[int, Dict] = {}
         self.current_phase = 0
         self._refs_par_phase: Dict[int, List[str]] = {}  # B9 : taches reelles de chaque phase
+        self._taches_du_build: List[Dict] = []  # B15 : l'auteur d'un test lit les regles et les droits du WBS
+        self._registres: Dict[int, Dict] = {}  # B14 : ce que chaque phase a deploye
     
     async def initialize(self):
         """Initialise les services."""
@@ -218,6 +223,7 @@ class PhasedBuildExecutor:
         }
         
         start_time = datetime.now()
+        self._taches_du_build = wbs_tasks
         
         try:
             # Group tasks by phase
@@ -256,6 +262,7 @@ class PhasedBuildExecutor:
                 snapshot = phases_deja_deployees.get(phase_num)
                 if snapshot is not None and self._taches_toutes_terminees(phase_tasks):
                     self.context_registry.register_batch_output(phase_num, snapshot)
+                    self._registres[phase_num] = snapshot
                     self.phase_results[phase_num] = {
                         "phase": phase_num, "phase_name": phase_name,
                         "success": True, "reprise": "deja_deployee",
@@ -299,6 +306,8 @@ class PhasedBuildExecutor:
                         registre = {**deja, **registre,
                                     "operations": (deja.get("operations") or []) + (registre.get("operations") or []),
                                     "files": {**(deja.get("files") or {}), **(registre.get("files") or {})}}
+                    if registre:
+                        self._registres[phase_num] = registre
                     self._sauver_phase_deployee(phase_num, registre)
                     self._marquer([self._ref(t) for t in services
                                    if aiguillage_build.phase_deployee_par(t) == phase_num], "COMPLETED")
@@ -316,6 +325,14 @@ class PhasedBuildExecutor:
                 vides = [self._ref(t) for t in services
                          if (n := aiguillage_build.phase_deployee_par(t)) is not None and not tasks_by_phase.get(n)]
                 self._marquer(vides, "SKIPPED", "Aucune tache a deployer dans cette phase.")
+
+            # B14 : « déployé » n'est pas « ça marche ». Les tests tournent dans l'org avant de dire le BUILD réussi.
+            if result["success"] and self._registres:
+                controle = await self._controler_l_org()
+                result["controle_org"] = controle
+                if not controle["ok"]:
+                    result["success"] = False
+                    result["error"] = f"Tout est deploye, mais le controle de l'org echoue : {controle['erreur']}"
 
             # Final packaging if all phases succeeded
             if result["success"] and result["phases_completed"] > 0:
@@ -1106,6 +1123,8 @@ class PhasedBuildExecutor:
                 from agents.roles.salesforce_developer_apex import generate_build
 
                 task = self._tache_du_lot(tasks)
+                if any(tests_apex.tache_de_test(t) for t in tasks):
+                    task = self._avec_ce_que_le_test_doit_savoir(task, getattr(self, "_lots_voisins", None) or [])
                 result = generate_build(
                     task=task,
                     architecture_context=context,
@@ -1148,6 +1167,110 @@ class PhasedBuildExecutor:
         
         return None
     
+    # ═══════════════════════════════════════════════════════════════
+    # TESTS APEX DANS L'ORG (B14, B15)
+    # ═══════════════════════════════════════════════════════════════
+
+    def _avec_ce_que_le_test_doit_savoir(self, tache: Dict, lots: List[Dict]) -> Dict:
+        """La tache (copie), avec les regles, droits et flows du WBS et le code a tester."""
+        parties = [str(tache.get("description") or tache.get("name") or ""),
+                   tests_apex.regles_actives(self._taches_du_build), tests_apex.code_teste(lots)]
+        return {**tache, "description": "\n\n".join(p for p in parties if p)}
+
+    async def _controler_l_org(self) -> Dict[str, Any]:
+        """Fin de BUILD : tests Apex livres, couverture, automatisations actives. Un test rouge revient a Diego
+        (essais bornes). Ce qu'il ne peut pas corriger est rendu tel quel, jamais passe sous silence."""
+        fichiers = {c: t for reg in self._registres.values() for c, t in (reg.get("files") or {}).items()}
+        apex = {c.rsplit("/", 1)[-1].rsplit(".", 1)[0]: c for c in fichiers if c.endswith((".cls", ".trigger"))}
+        classes_de_test = sorted(n for n, c in apex.items() if tests_apex.est_un_test(fichiers[c]))
+        flows = sorted({c.rsplit("/", 1)[-1].split(".flow-meta")[0] for c in fichiers if c.endswith(".flow-meta.xml")})
+        ennuis, bilan = [], {"ok": True, "lances": 0, "echecs": [], "couverture": None, "erreur": None}
+        if apex and not classes_de_test:
+            ennuis.append("du code Apex est livre sans aucune classe de test")
+        elif classes_de_test:
+            bilan = await self._tests_jusqu_au_vert(classes_de_test, list(apex))
+            if bilan["erreur"]:
+                ennuis.append(f"les tests n'ont pas pu etre lances ({bilan['erreur']})")
+            elif bilan["echecs"]:
+                ennuis.append(f"{len(bilan['echecs'])} test(s) en echec sur {bilan['lances']} : " + " ; ".join(
+                    f"{e['classe']}.{e['methode']} ({e['message'][:150]})" for e in bilan["echecs"][:5]))
+            elif not bilan["ok"]:
+                ennuis.append(f"couverture {bilan['couverture']} %, minimum {tests_apex.COUVERTURE_MIN} %")
+            # Salesforce ne liste pas une classe qu'aucun test n'exécute : la couverture affichée l'ignore.
+            muettes = [n for n, c in apex.items() if n.lower() in bilan.get("jamais_executees", [])
+                       and n not in classes_de_test and not re.search(r"\b(?:interface|enum)\s+" + re.escape(n), fichiers[c], re.I)]
+            if muettes:
+                ennuis.append(f"aucun test n'execute : {', '.join(sorted(muettes))}")
+        if flows:
+            inactifs = await self.jordan_service.flows_inactifs(flows)
+            if inactifs:
+                ennuis.append(f"automatisations inactives : {', '.join(inactifs)}")
+        logger.info(f"[PhasedBuild] Controle de l'org : {bilan['lances']} tests, {len(bilan['echecs'])} echec(s), "
+                    f"couverture {bilan['couverture']}, {'OK' if not ennuis else ' ; '.join(ennuis)}")
+        return {**bilan, "ok": not ennuis, "erreur": " ; ".join(ennuis) or None}
+
+    async def _tests_jusqu_au_vert(self, classes_de_test: List[str], livrees: List[str]) -> Dict[str, Any]:
+        bilan = tests_apex.resultat(await self.jordan_service.lancer_tests(classes_de_test), livrees)
+        refus: Dict[str, str] = {}
+        for essai in range(1, self.MAX_ESSAIS_TESTS):
+            if not bilan["echecs"]:
+                break
+            logger.warning(f"[PhasedBuild] {len(bilan['echecs'])} test(s) Apex en echec, correction {essai}/{self.MAX_ESSAIS_TESTS - 1}")
+            deploye = False
+            for classe in sorted({e["classe"] for e in bilan["echecs"]}):
+                refus[classe] = await self._corriger_un_test(classe, [e for e in bilan["echecs"] if e["classe"] == classe],
+                                                             refus.get(classe, ""))
+                deploye = deploye or not refus[classe]
+            if deploye:
+                bilan = tests_apex.resultat(await self.jordan_service.lancer_tests(classes_de_test), livrees)
+        return bilan
+
+    async def _corriger_un_test(self, classe: str, echecs: List[Dict[str, str]], refus: str) -> str:
+        """Une correction par Diego, controlee puis deployee. Rend la raison du refus, ou une chaine vide."""
+        from agents.roles.salesforce_developer_apex import generate_build
+        phase = next((n for n, reg in self._registres.items()
+                      if any(c.endswith(f"/{classe}.cls") for c in reg.get("files") or {})), None)
+        if phase is None:
+            return f"{classe} n'a pas ete livree par ce BUILD"
+        registre = self._registres[phase]
+        fichiers = registre["files"]
+        chemin = next(c for c in fichiers if c.endswith(f"/{classe}.cls"))
+        tache = self._avec_ce_que_le_test_doit_savoir(
+            {"task_id": f"tests-{classe}", "name": f"Corriger {classe}", "task_type": "test_unit",
+             "description": f"Fix the Apex test class {classe}."}, [registre])
+        retour = tests_apex.consigne(classe, echecs, fichiers[chemin])
+        if refus:
+            retour += f"\n\nYOUR LAST CORRECTION WAS REFUSED, NOT DEPLOYED:\n{refus}"
+        try:
+            rendu = generate_build(task=tache, architecture_context=self.context_registry.get_context_for_batch(phase),
+                                   execution_id=str(self.execution_id), previous_feedback=retour)
+        except Exception as e:
+            logger.exception(f"[PhasedBuild] Correction de {classe} impossible")
+            return f"{type(e).__name__}: {e}"
+        # Seuls des fichiers deja livres par ce BUILD : jamais une classe de l'org du client.
+        connus = {c.rsplit("/", 1)[-1]: c for c in fichiers}
+        neufs = {connus[c.rsplit("/", 1)[-1]]: t for c, t in ((rendu.get("content") or {}).get("files") or {}).items()
+                 if c.rsplit("/", 1)[-1] in connus}
+        neufs = {c: t for c, t in neufs.items() if t.strip() != str(fichiers[c]).strip()}
+        if not any(c.endswith((".cls", ".trigger")) for c in neufs):
+            return str(rendu.get("error") or "no change was returned")
+        for c, t in neufs.items():
+            faiblesse = tests_apex.affaibli(fichiers[c], t) if c.endswith(".cls") and tests_apex.est_un_test(fichiers[c]) else ""
+            if faiblesse:
+                return f"{c.rsplit('/', 1)[-1]} is weaker than before: {faiblesse}"
+        lot = {"files": neufs}
+        production = [c for c in neufs if c.endswith((".cls", ".trigger")) and not tests_apex.est_un_test(fichiers[c])]
+        # Le code de production repasse devant Elena ; un test seul est juge par Salesforce (regle de Sam, 25/12).
+        avis = await self._elena_review(phase, lot) if production else self._controles_gratuits(phase, lot)
+        if avis and avis.get("verdict") != "PASS":
+            return str(avis.get("feedback_for_developer") or avis.get("issues") or "review refused")
+        deploiement = await self.jordan_service.deploy_phase(phase, lot, f"build/phase-{phase}")
+        if not deploiement.get("success"):
+            return f"Salesforce refused the deployment: {deploiement.get('composants_en_echec') or deploiement.get('error')}"
+        self._registres[phase] = {**registre, "files": {**fichiers, **neufs}}
+        self._sauver_phase_deployee(phase, self._registres[phase])
+        return ""
+
     # ═══════════════════════════════════════════════════════════════
     # ELENA REVIEW
     # ═══════════════════════════════════════════════════════════════

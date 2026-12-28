@@ -1,0 +1,354 @@
+{
+"status": 100,
+"result": {
+"summary": {
+"failing": 33,
+"passing": 25,
+"testsRan": 58,
+"outcome": "Failed"
+},
+"tests": [
+{
+"FullName": "LoanTriggerHandlerTest.bulkDateChangeOnTwoHundredLoans",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.bulkDateChangeOnTwoHundredLoans: line 241, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.dateChangeWithConflictIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.dateChangeWithConflictIsRejected: line 62, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.dateChangeWithoutConflictIsAccepted",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.dateChangeWithoutConflictIsAccepted: line 91, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.movingToOverdueConsumesNoSoql",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.movingToOverdueConsumesNoSoql: line 162, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.startingLoanWithPieceStillOverdueIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.startingLoanWithPieceStillOverdueIsRejected: line 119, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.startingLoanWithoutOverduePieceIsAccepted",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.startingLoanWithoutOverduePieceIsAccepted: line 143, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.undeleteOfConflictingLoanIsRolledBack",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.undeleteOfConflictingLoanIsRolledBack: line 212, column 1"
+},
+{
+"FullName": "LoanTriggerHandlerTest.undeleteRestoresItemsAndRecalculatesAvailability",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanTriggerHandlerTest.createLoan: line 325, column 1\nClass.LoanTriggerHandlerTest.undeleteRestoresItemsAndRecalculatesAvailability: line 181, column 1"
+},
+{
+"FullName": "PieceReservationServiceTest.cancelledLoanDoesNotBlock",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.findUnavailableExcludesCheckedLoan",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.findUnavailableReturnsPieceOfOtherLoan",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.findUnavailableWithEmptyInputRunsNoQuery",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.followingPeriodIsAccepted",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.movingLoanDatesOntoReservationIsRefused",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.overdueLoanAllowsRequestStartingTomorrow",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.overdueLoanBlocksRequestStartingToday",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.overlappingLoansInSingleInsertAreRefused",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.overlappingPeriodIsRefused",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.returnedLoanDoesNotBlock",
+"Outcome": "Fail",
+"Message": "System.DmlException: Update failed. First exception on row 0 with id a02gK00000ZcpNOQAZ; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, La date de retour effective doit être comprise entre le départ et aujourd'hui.: []",
+"StackTrace": "Class.PieceReservationServiceTest.returnedLoanDoesNotBlock: line 143, column 1"
+},
+{
+"FullName": "PieceReservationServiceTest.samePieceTwiceOnLoanIsRefused",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "PieceReservationServiceTest.sharedBoundaryDayIsRefused",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.addingConflictingPieceIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.addingConflictingPieceIsRejected: line 77, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.insertingTwoHundredValidItemsSucceeds",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.insertingTwoHundredValidItemsSucceeds: line 127, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.mixedBatchRejectsOnlyFaultyItems",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.mixedBatchRejectsOnlyFaultyItems: line 160, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.removingItemFromCancelledLoanIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.assertRemovalRejectedOnFinalLoan: line 292, column 1\nClass.LoanItemTriggerHandlerTest.removingItemFromCancelledLoanIsRejected: line 211, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.removingItemFromReturnedLoanIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.assertRemovalRejectedOnFinalLoan: line 292, column 1\nClass.LoanItemTriggerHandlerTest.removingItemFromReturnedLoanIsRejected: line 206, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.removingLastPieceOfConfirmedLoanIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.removingLastPieceOfConfirmedLoanIsRejected: line 217, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.replacingPieceValidatesConflictsAndDuplicates",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.replacingPieceValidatesConflictsAndDuplicates: line 98, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.restoringConflictingItemIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.restoringConflictingItemIsRejected: line 249, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.restoringItemOnCancelledLoanIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.assertRestoreRejectedOnFinalLoan: line 309, column 1\nClass.LoanItemTriggerHandlerTest.restoringItemOnCancelledLoanIsRejected: line 242, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.restoringItemOnReturnedLoanIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.assertRestoreRejectedOnFinalLoan: line 309, column 1\nClass.LoanItemTriggerHandlerTest.restoringItemOnReturnedLoanIsRejected: line 237, column 1"
+},
+{
+"FullName": "LoanItemTriggerHandlerTest.validRestoreRecalculatesAvailability",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.LoanItemTriggerHandlerTest.createLoan: line 360, column 1\nClass.LoanItemTriggerHandlerTest.createConfirmedLoan: line 365, column 1\nClass.LoanItemTriggerHandlerTest.validRestoreRecalculatesAvailability: line 269, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.bulkDateUpdateStaysWithinLimits",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.bulkDateUpdateStaysWithinLimits: line 138, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.bulkMixedUpdateRejectsOnlyConflicts",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.bulkMixedUpdateRejectsOnlyConflicts: line 167, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.moveLoanOntoReservedPeriodIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.createLoan: line 264, column 1\nClass.LoanTriggerRegressionTest.createConfirmedLoan: line 268, column 1\nClass.LoanTriggerRegressionTest.moveLoanOntoReservedPeriodIsRejected: line 75, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.moveLoanToFreePeriodSucceeds",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.createLoan: line 264, column 1\nClass.LoanTriggerRegressionTest.createConfirmedLoan: line 268, column 1\nClass.LoanTriggerRegressionTest.moveLoanToFreePeriodSucceeds: line 58, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.startLoanWhilePieceIsOverdueIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.createLoan: line 264, column 1\nClass.LoanTriggerRegressionTest.createConfirmedLoan: line 268, column 1\nClass.LoanTriggerRegressionTest.startLoanWhilePieceIsOverdueIsRejected: line 95, column 1"
+},
+{
+"FullName": "LoanTriggerRegressionTest.undeleteLoanOnRebookedPeriodIsRejected",
+"Outcome": "Fail",
+"Message": "System.DmlException: Operation failed due to fields being inaccessible on Sobject Loan_Item__c, check errors on Exception or Result!",
+"StackTrace": "Class.LoanTriggerRegressionTest.createLoans: line 259, column 1\nClass.LoanTriggerRegressionTest.createLoan: line 264, column 1\nClass.LoanTriggerRegressionTest.createConfirmedLoan: line 268, column 1\nClass.LoanTriggerRegressionTest.undeleteLoanOnRebookedPeriodIsRejected: line 117, column 1"
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.addFreePieceCreatesLineWithInsuredValue",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.bulkInsertOfTwoHundredLinesSucceeds",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.cancelledLoanRejectsNewLine",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.duplicateInSecondInsertIsRejected",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.duplicateInSingleInsertIsRejected",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.overlappingReservationIsRejected",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.partialInsertRejectsOnlyConflictingLines",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "LoanItemTriggerRegressionTest.undeleteIsRolledBackWhenPieceReservedElsewhere",
+"Outcome": "Pass",
+"Message": null,
+"StackTrace": null
+},
+{
+"FullName": "AvailablePiecesControllerTest.addPiecesWithConflictThrowsFrenchMessageAndCreatesNothing",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+},
+{
+"FullName": "AvailablePiecesControllerTest.addPiecesWithDuplicateIdsCreatesOneRowPerPiece",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+},
+{
+"FullName": "AvailablePiecesControllerTest.getAvailablePiecesExcludesAndSorts",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+},
+{
+"FullName": "AvailablePiecesControllerTest.loanOfficerCanAddPieces",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+},
+{
+"FullName": "AvailablePiecesControllerTest.loanViewerCannotAddPieces",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+},
+{
+"FullName": "AvailablePiecesControllerTest.loanViewerHasNoClassAccess",
+"Outcome": "Fail",
+"Message": "System.DmlException: Insert failed. First exception on row 0; first error: FIELD_CUSTOM_VALIDATION_EXCEPTION, Le client doit être de type Musée ou Galerie.: []",
+"StackTrace": "Class.AvailablePiecesControllerTest.setupData: line 65, column 1"
+}
+],
+"coverage": {
+"coverage": [
+{
+"name": "LoanItemTriggerHandler",
+"totalLines": 59,
+"totalCovered": 36
+},
+{
+"name": "PieceReservationService",
+"totalLines": 113,
+"totalCovered": 106
+},
+{
+"name": "LoanTriggerHandler",
+"totalLines": 46,
+"totalCovered": 26
+},
+{
+"name": "LoanTrigger",
+"totalLines": 6,
+"totalCovered": 4
+},
+{
+"name": "LoanItemTrigger",
+"totalLines": 11,
+"totalCovered": 8
+}
+]
+}
+}
+}
