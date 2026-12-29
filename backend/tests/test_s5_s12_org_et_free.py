@@ -117,7 +117,7 @@ def test_migration_040_free_a_300(db_session):
         assert apres["free"][0] == 300 and "300" in apres["free"][1]
         assert (apres["pro"], apres["team"]) == ((None, "pro"), (None, "team"))
         m.downgrade()
-        assert lire_()["free"][0] == 50
+        assert lire_()["free"][0] == 300  # la production y était déjà avant la migration
 
 
 def test_une_seule_tete_de_migration():

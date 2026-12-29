@@ -79,6 +79,10 @@ def ensure_feature(user, feature_name: str) -> None:
     if user is None:
         raise HTTPException(status_code=401, detail="Non authentifié")
 
+    if feature_name == "build_phase":  # une seule porte : routes, reprise, validation et worker passent ici
+        from app.utils.build_ouvert import exiger_build_ouvert
+        exiger_build_ouvert()
+
     tier = resolve_tier(user)
     if not has_feature(tier, feature_name):
         required = get_required_tier(feature_name)

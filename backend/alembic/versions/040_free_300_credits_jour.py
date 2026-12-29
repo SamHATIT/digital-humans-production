@@ -5,7 +5,7 @@ Revises: 039_modeles_5_6
 
 La migration 015 pose 50 ; la valeur a été ramenée à 300 à la main dans les bases du studio et de production
 (vérifié le 23/12/2026), jamais par une migration : une base créée de zéro resterait à 50. Aucun effet sur une
-base déjà à 300. Le retour arrière rend 50, la valeur que la chaîne donnait avant.
+base déjà à 300. Le retour arrière ne touche pas au plafond.
 """
 from alembic import op
 
@@ -27,4 +27,5 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    _poser(50)
+    """Rien : la production était à 300 avant cette migration. Rendre 50 aurait réduit le Free lors d'un simple
+    retour arrière (constaté en répétant la mise en production, 29/12/2026)."""

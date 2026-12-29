@@ -598,7 +598,8 @@ class LLMRouterService:
         return self.profile
 
     def is_build_enabled(self) -> bool:
-        return bool(self.config["profiles"][self.profile].get("build_enabled", True))
+        from app.utils.build_ouvert import build_ouvert
+        return build_ouvert() and bool(self.config["profiles"][self.profile].get("build_enabled", True))
 
     def get_tier_for_agent(self, agent_type: str) -> AgentTier:
         """Map agent_type -> tier via YAML. Un agent inconnu retombe sur WORKER.

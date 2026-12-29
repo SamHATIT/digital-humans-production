@@ -100,6 +100,11 @@ async def create_checkout(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Billing is not configured on this server",
         )
+    from app.utils.build_ouvert import build_ouvert
+    if payload.tier == "team" and not build_ouvert():
+        # Le palier Team se vend pour le BUILD : pas d'encaissement tant qu'il est fermé.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="Le palier Team n'est pas encore ouvert à la souscription.")
     try:
         result = stripe_service.create_checkout_session(
             user=current_user,

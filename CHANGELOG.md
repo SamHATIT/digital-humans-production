@@ -5,6 +5,14 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-29 — Ouvrir le SDS sans le BUILD
+
+Branche `correctifs/build-ferme-20261229`. Trouvé en répétant la mise en production sur une copie.
+
+- **`DH_BUILD_ENABLED=false`** ferme le BUILD partout : routes, traitement de fond, achat du palier Team, bouton du projet. Aucun
+  réglage ne le permettait en profil `cloud`. Absent, rien ne change ; illisible, fermé et dit.
+- **Migration 040** — son annulation aurait ramené le Free de 300 à 50 crédits par jour.
+
 ## 2026-12-29 — SDS : ce que la 206 montrait encore
 
 Branche `correctifs/sds-derniers-20261229`. SDS de la 206 : 7,3/10, une erreur bloquante, neuf majeures. Vérifié sur ses livrables,
