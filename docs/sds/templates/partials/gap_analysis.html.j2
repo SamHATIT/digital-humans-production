@@ -12,10 +12,16 @@
 </tr></thead>
 <tbody>
 <tr>
-<td>{{ _("Total effort (days)") }}</td>
+<td>{{ _("First estimate, gap by gap (days)") }}</td>
 <td><strong>{{ gap.summary.total_effort_days if 'total_effort_days' in gap.summary else '—' }}</strong></td>
 </tr>
-</tbody></table>
+{% if wbs_total %}<tr>
+<td>{{ _("Planned effort, task by task (days)") }}</td>
+<td><strong>{{ wbs_total.jours }}</strong></td>
+</tr>
+{% endif %}</tbody></table>
+{% if wbs_total %}<p>{{ _("The planned effort is the sum of the tasks in section 13") }} ({{ wbs_total.taches }}). {{ _("It includes work that no single gap carries, and it is the reference.") }}</p>
+{% endif %}
 <h3 class='sec-h3'>{{ _("Gaps by category") }}</h3>
 <table class='tbl'>
 <thead><tr>

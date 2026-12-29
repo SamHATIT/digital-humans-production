@@ -92,7 +92,14 @@ modes:
             }
           ],
           "sharing_rules": [{"name": "...", "object": "Case", "type": "Criteria-Based", "criteria": "...", "shared_with": "...", "access": "Read/Write"}],
-          "owd": [{"object": "Case", "internal": "Private", "external": "Private"}]
+          "owd": [{"object": "Case", "internal": "Private", "external": "Private"}],
+          "data_protection": {
+            "personal_data": [{"object": "Contact", "fields": ["Email", "Phone"], "purpose": "...", "retention": "...", "end_of_retention": "Anonymize|Delete, and how"}],
+            "rights_requests": "How access, correction and erasure requests are handled",
+            "source_files": "What happens to migration files that hold personal data",
+            "to_confirm": ["Retention period to be confirmed by the client"]
+          },
+          "authentication": {"mfa": "...", "notes": "..."}
         },
 
         "automation_design": {
@@ -227,6 +234,10 @@ modes:
       11. When a decision MERGES or RENAMES elements, add `"remplace": {"<old API name>": "<new API name>"}`
           to that entry of `data_model.architecture_decisions` (one key per old name). Omit `remplace` otherwise.
           The coverage check reads it: a merged element is not a gap.
+      12. `security_model.data_protection` and `security_model.authentication` are ALWAYS filled, in proportion to the project:
+          list the objects that hold personal data, or say there is none. When the brief gives no retention period, propose
+          one and list it in `to_confirm`. Do not design automation for it unless the brief asks: a documented procedure
+          is enough. Never claim legal compliance.
 
       ---
 

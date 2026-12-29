@@ -35,7 +35,7 @@
 {% endfor %}</tbody></table>
 {% endif %}
 <h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 Standard Objects in Org") }}</span> <em class='brass'>({{ as_is.standard_objects | length }})</em></h2>
-{% endif %}<table class='tbl'>
+{% endif %}{% if as_is.standard_objects %}<table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Object") }}</strong></th>
 <th><strong>{{ _("Custom fields") }}</strong></th>
@@ -47,5 +47,5 @@
 <td>{{ obj.custom_fields_count if 'custom_fields_count' in obj else '—' }}</td>
 <td>{{ obj.description if 'description' in obj else '—' }}</td>
 </tr>
-{% endfor %}</tbody></table>
+{% endfor %}</tbody></table>{% elif as_is.standard_used %}<p>{{ _("Standard objects used by the target design (section 6):") }} {{ as_is.standard_used | join(', ') }}.</p>{% else %}<p>{{ _("None listed.") }}</p>{% endif %}
 </section>

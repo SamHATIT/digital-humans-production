@@ -59,8 +59,8 @@
 </tr></thead>
 <tbody>
 {% for rel in data_model.relationships %}<tr>
+{# contrat du prompt de Marcus : from = enfant (il porte le champ), to = parent #}<td><strong>{{ rel.to }}</strong></td>
 <td><strong>{{ rel.from }}</strong></td>
-<td><strong>{{ rel.to }}</strong></td>
 <td>{{ rel.type }}</td>
 <td>{{ rel.field }}</td>
 </tr>
@@ -123,7 +123,7 @@
 </tr>
 {% endfor %}</tbody></table>
 {% endif %}<h3 class='sec-h3'>{{ _("Sharing Rules (") }}{{ security_model.sharing_rules | length }})</h3>
-<table class='tbl'>
+{% if security_model.sharing_rules %}<table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Name") }}</strong></th>
 <th><strong>{{ _("Object") }}</strong></th>
@@ -141,7 +141,7 @@
 <td>{{ sr.shared_with }}</td>
 <td>{{ sr.access }}</td>
 </tr>
-{% endfor %}</tbody></table>
+{% endfor %}</tbody></table>{% else %}<p>{{ _("None: record access follows the organization-wide defaults below.") }}</p>{% endif %}
 <h3 class='sec-h3'>{{ _("Org-Wide Defaults (") }}{{ security_model.owd | length }})</h3>
 <table class='tbl'>
 <thead><tr>
@@ -156,8 +156,33 @@
 <td>{{ owd.external }}</td>
 </tr>
 {% endfor %}</tbody></table>
-<h2 id='sub-6-6' class='sec-h2'><span>{{ _("6.6 Queues") }}</span> <em class='brass'>({{ queues | length }})</em></h2>
-<table class='tbl'>
+{% set dp = security_model.data_protection if security_model.data_protection is mapping else {} %}{% set au = security_model.authentication if security_model.authentication is mapping else {} %}<h3 class='sec-h3'>{{ _("Personal data") }}</h3>
+{% if dp.personal_data %}<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Fields") }}</strong></th>
+<th><strong>{{ _("Purpose") }}</strong></th>
+<th><strong>{{ _("Retention") }}</strong></th>
+<th><strong>{{ _("End of retention") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for d in dp.personal_data %}<tr>
+<td><strong>{{ d.object }}</strong></td>
+<td>{{ d.fields | join(', ') if d.fields is sequence and d.fields is not string else d.fields }}</td>
+<td>{{ d.purpose | etext }}</td>
+<td>{{ d.retention | etext }}</td>
+<td>{{ d.end_of_retention | etext }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% elif not dp %}<p>{{ _("Not covered by this design: to be settled with the client before the build.") }}</p>
+{% endif %}{% if dp.rights_requests %}<p><strong>{{ _("Rights requests") }}</strong> — {{ dp.rights_requests | etext }}</p>
+{% endif %}{% if dp.source_files %}<p><strong>{{ _("Migration files") }}</strong> — {{ dp.source_files | etext }}</p>
+{% endif %}{% if dp.to_confirm %}<p><strong>{{ _("To be confirmed by the client") }}</strong></p><ul>{% for x in dp.to_confirm %}<li>{{ x | etext }}</li>{% endfor %}</ul>
+{% endif %}<h3 class='sec-h3'>{{ _("Authentication") }}</h3>
+{% if au.mfa or au.notes %}<p>{% if au.mfa %}<strong>{{ _("Multi-factor authentication") }}</strong> — {{ au.mfa | etext }}{% endif %} {{ au.notes | etext if au.notes }}</p>
+{% else %}<p>{{ _("Not covered by this design: to be settled with the client before the build.") }}</p>
+{% endif %}<h2 id='sub-6-6' class='sec-h2'><span>{{ _("6.6 Queues") }}</span> <em class='brass'>({{ queues | length }})</em></h2>
+{% if queues %}<table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Queue") }}</strong></th>
 <th><strong>{{ _("Object") }}</strong></th>
@@ -171,7 +196,7 @@
 <td>{{ q.members_type }}</td>
 <td>{{ q.members | join(', ') }}</td>
 </tr>
-{% endfor %}</tbody></table>
+{% endfor %}</tbody></table>{% else %}<p>{{ _("None: no queue is needed.") }}</p>{% endif %}
 <h2 id='sub-6-7' class='sec-h2'><span>{{ _("6.7 Reporting") }}</span></h2>
 <h3 class='sec-h3'>{{ _("Reports (") }}{{ reporting.reports | length }})</h3>
 <table class='tbl'>
@@ -333,7 +358,8 @@
 {{ render_value(v, k) }}
 {% endif %}{% endfor %}{% endif %}{% endfor %}
 <h2 id='sub-6-9' class='sec-h2'><span>{{ _("6.9 Integration Points") }}</span> <em class='brass'>({{ integration_points | length }})</em></h2>
-{% for ip in integration_points %}<p><strong>{{ ip.name }}</strong></p>
+{% if not integration_points %}<p>{{ _("None: the design has no external integration.") }}</p>
+{% endif %}{% for ip in integration_points %}<p><strong>{{ ip.name }}</strong></p>
 <table class='tbl'>
 <thead><tr>
 <th>{{ _("system") }}</th>

@@ -1056,6 +1056,13 @@ def collect_devops(execution_id: int) -> dict[str, Any]:
     }
 
 
+def charge_planifiee(wbs: dict) -> dict | None:
+    """Somme des tâches de la section 13, ou None sans WBS chiffré."""
+    taches = [t for p in (wbs or {}).get("phases") or [] if isinstance(p, dict) for t in p.get("tasks") or [] if isinstance(t, dict)]
+    jours = sum(t["effort_days"] for t in taches if isinstance(t.get("effort_days"), (int, float)))
+    return {"jours": int(jours) if jours == int(jours) else round(jours, 1), "taches": len(taches)} if jours else None
+
+
 def collect_wbs(execution_id: int) -> dict[str, Any]:
     """F1.3 : le WBS en vigueur (dernier `architect_wbs`), contenu parsé, ou {}."""
     raw = _load_en_vigueur(execution_id, VERSION_EN_VIGUEUR.PREFIXE_WBS,
@@ -1127,6 +1134,8 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     as_is["greenfield"] = meta["project"]["project_type"] == "greenfield"
     as_is["cible"] = {"edition": edition_cible(besoins_bruts),
                       "produit": meta["project"]["salesforce_product"]}
+    as_is["standard_used"] = [o.get("api_name") for o in (sd["data_model"] or {}).get("standard_objects") or []
+                              if isinstance(o, dict) and o.get("api_name")]
     gap = collect_gap_analysis(execution_id)
     # sec-8 utilise 'coverage' deja collecte ci-dessus
     
@@ -1169,6 +1178,8 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
         "project": meta["project"],
         "coverage": cov,
         "incoherences": incoherences,  # sec-8.3 (S2)
+        "a_confirmer": _load_deliverable(execution_id, "research_analyst_coherence_review").get("a_confirmer") or [],
+        "wbs_total": charge_planifiee(wbs),  # sec-7.1 : rapprochement avec la section 13
         # Solution Design : sous-clés exposées au top-level pour le partial
         "data_model": sd["data_model"],
         "security_model": sd["security_model"],

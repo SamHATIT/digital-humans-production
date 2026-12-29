@@ -135,7 +135,9 @@ def _juge_sonnet():
 
 
 def attendu_sonnet(n):
-    return sum(_part(n, c) for c in REF) + _juge_sonnet()
+    # 29/12/2026 : passe de cohérence, un appel, entrée 68 000 + 2 900 par UC, sortie 21 000.
+    coherence = math.ceil(Decimal(68_000 + 2_900 * n) / 1000 + 105) + 1
+    return sum(_part(n, c) for c in REF) + _juge_sonnet() + coherence
 
 
 # ── Retirer ────────────────────────────────────────────────────────────────────

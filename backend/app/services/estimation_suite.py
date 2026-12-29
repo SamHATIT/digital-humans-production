@@ -195,6 +195,8 @@ def estimer(db: Session, palier: Optional[str], uc: int, opus: bool, router=None
                                         JETONS_MOYENS_PAR_UC[agent].a_l_echelle(n, UC_MOYENNE))
         modeles[agent] = modele
     parts["juge"], modeles["juge"] = _juge(db, router, choix)
+    from app.services.consentement_opus_service import part_coherence
+    parts["coherence"], modeles["coherence"] = part_coherence(_tarif(db, modeles["emma"]), n), modeles["emma"]
     for composante, jetons in JETONS_SUITE_PAR_UC.items():
         agent_type, tache = ROUTAGE_COMPOSANTE[composante]
         modele = _modele_servi(db, router, _modele(router, agent_type, palier, tache), CHOIX_REPLI)

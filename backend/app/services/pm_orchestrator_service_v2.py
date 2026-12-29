@@ -72,6 +72,7 @@ from app.services import parallele  # Mission parallélisme SDS (09/12) — phas
 from app.services.extraits_experts import complements_contexte  # Correctifs Vauclerc — lot B
 from app.services import lecture_org
 from app.services import noms_cas_usage
+from app.services import passe_coherence
 from app.services import relance_demande as rd
 from app.services.sds_section_writer import DIGITAL_HUMANS_AGENTS, UC_BATCH_SIZE, generate_uc_section_batched
 # VAGUE B / LOT B1 — proprietaire des credits propage depuis executions.user_id.
@@ -5133,6 +5134,10 @@ See WBS-001 artifact for details.
             except Exception as e:
                 logger.warning(f"[StateMachine] transition failed: {e}")
 
+            # 29/12 : relecture d'ensemble avant l'assemblage. Le BUILD lira les mêmes livrables corrigés.
+            await self._passe_coherence(execution, project, results)
+            self._point_d_arret(execution, "passe_coherence")
+
             wbs_artifact = results["artifacts"].get("WBS", {})
             wbs_content = wbs_artifact.get("content", {})
             if wbs_content:
@@ -5353,6 +5358,56 @@ See WBS-001 artifact for details.
             "tokens_by_agent": results["metrics"]["tokens_by_agent"],
             "sds_path": results.get("sds_path")
         }
+
+    @staticmethod
+    def _texte_du_sds(execution_id: int) -> str:
+        """Le document tel que le client le lira, assemblé depuis la base, sans modèle."""
+        outils = str(Path(__file__).resolve().parents[3] / "tools")
+        if outils not in sys.path:
+            sys.path.insert(0, outils)
+        from build_sds import build_sds
+        from app.services.porte_qualite_sds import sds_en_texte
+        return sds_en_texte(build_sds(execution_id, statut_document="WAITING_SDS_VALIDATION"))
+
+    def _coherence_deja_faite(self, execution_id: int) -> bool:
+        """Reprise après une panne d'assemblage : la passe n'est pas repayée si rien n'a changé depuis."""
+        types = {f"{agent}_{type_}" for agent, type_, _ in passe_coherence.CORRIGEABLES.values()}
+        lignes = self.db.query(AgentDeliverable.id, AgentDeliverable.deliverable_type).filter(
+            AgentDeliverable.execution_id == execution_id).all()
+        revue = max((i for i, t in lignes if t == "research_analyst_coherence_review"), default=0)
+        return bool(revue) and revue > max((i for i, t in lignes if t in types), default=0)
+
+    async def _passe_coherence(self, execution, project, results: Dict[str, Any]) -> None:
+        """Corrige ce qui contredit la conception validée (`passe_coherence`). Une panne laisse les livrables
+        intacts ; elle est tracée sur l'exécution, et le SDS part quand même."""
+        execution_id = execution.id
+        if not passe_coherence.active() or self._coherence_deja_faite(execution_id):
+            return
+        try:
+            artefacts = {nom: results["artifacts"].get(cle) for nom, (_, _, cle) in passe_coherence.CORRIGEABLES.items()}
+            contenus = {n: passe_coherence.lire(a.get("content")) for n, a in artefacts.items() if isinstance(a, dict)}
+            contenus = {n: c for n, c in contenus.items() if c is not None}
+            texte = await asyncio.to_thread(self._texte_du_sds, execution_id)
+            reponse = await asyncio.to_thread(passe_coherence.demander,
+                                              texte + passe_coherence.annexe_des_tests(contenus.get("tests")), getattr(project, "language", None) or "fr", execution_id)
+            corriges, bilan = passe_coherence.appliquer(contenus, reponse, texte)
+            propres = passe_coherence.nettoyer({**contenus, **corriges})
+        except (annulation.AppelAnnuleError, ExecutionAnnulee):
+            raise
+        except Exception as e:
+            logger.error(f"[Cohérence] passe impossible, livrables inchangés : {type(e).__name__}: {e}")
+            self._tracer_degradation(execution_id, "passe_coherence_impossible", f"{type(e).__name__}: {str(e)[:300]}")
+            return
+        for nom, contenu in {**corriges, **propres}.items():
+            agent, type_, cle = passe_coherence.CORRIGEABLES[nom]
+            neuf = {**artefacts[nom], "content": passe_coherence.ecrire(artefacts[nom]["content"], contenu)}
+            if self._save_deliverable(execution_id, agent, type_, neuf):
+                results["artifacts"][cle] = neuf
+                if agent in results.get("agent_outputs", {}) and cle.endswith("_SPECS"):
+                    results["agent_outputs"][agent] = neuf
+        self._save_deliverable(execution_id, "research_analyst", "coherence_review", {"success": True, "content": bilan})
+        logger.info(f"[Cohérence] {len(bilan['appliquees'])} correction(s), {len(bilan['refusees'])} refusée(s), "
+                    f"{len(bilan['a_confirmer'])} point(s) à confirmer")
 
     async def resume_from_architecture_validation(
         self,

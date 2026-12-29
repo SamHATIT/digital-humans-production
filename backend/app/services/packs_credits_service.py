@@ -21,6 +21,7 @@ les événements sont lus tels que le webhook les a vérifiés.
 """
 from __future__ import annotations
 
+import calendar
 import logging
 import math
 import os
@@ -120,12 +121,8 @@ def ajouter_mois(d: datetime, mois: int) -> datetime:
     annee, m = divmod(d.month - 1 + mois, 12)
     annee += d.year
     m += 1
-    for jour in range(d.day, 27, -1):
-        try:
-            return d.replace(year=annee, month=m, day=jour)
-        except ValueError:
-            continue
-    return d.replace(year=annee, month=m, day=28)
+    # 29/12/2026 : tout jour avant le 28 rendait le 28 (la boucle d'essai ne partait qu'au-dessus de 27).
+    return d.replace(year=annee, month=m, day=min(d.day, calendar.monthrange(annee, m)[1]))
 
 
 # ---------------------------------------------------------------------------

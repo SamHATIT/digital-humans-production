@@ -60,7 +60,10 @@ PREMIER_TEMPS_TEAM = {"sophie": 128, "olivia": 1_275}
 # S8, le soir (204, 60 UC, plus haut ratio ; calcul hors application) : Emma 159 947 / 35 525 jetons à
 # l'échelle de 76 UC → 202 600 / 44 999 → 855,19 → 856 + 4 appels = 860 ; Marcus 304 375 / 176 558 →
 # 385 542 / 223 641 → 3 007,49 → 3 008 + 11 = 3 019 (appels à l'échelle aussi).
-SECOND_TEMPS_199_TEAM = 3_879          # Emma + Marcus pour 76 UC, hors juge
+# 29/12/2026 : passe de cohérence, comptée à part. 76 UC : 288 400 / 21 000 jetons → 787 crédits + 1 appel = 788.
+COHERENCE_76_UC = 788
+COHERENCE_152_UC = 1_229   # 508 800 / 21 000 → 1 228 + 1 : une part fixe, pas un prorata
+SECOND_TEMPS_199_TEAM = 3_879         + COHERENCE_76_UC
 SECOND_TEMPS_199_PRO = 3_019           # Marcus seul pour 76 UC
 DEMANDE_199 = {"sophie": 110, "olivia": 1_082, "emma": 2_359, "marcus": 3_523}
 OPUS_SERVI_199 = 6_479
@@ -236,7 +239,7 @@ def test_premier_temps_team_sophie_et_olivia_seulement(db_session, bareme_032, t
     # La suite est annoncée, pas comptée : environ 51 crédits par UC (204 : 11 303 + 39 707 pour
     # 1 000 UC, calcul hors application ; 203 : 42 ; 21/12 : 58 ; avant : 99), réserve du juge prévue.
     assert est.agents_second_temps == ["emma", "marcus"]
-    assert est.credits_par_uc == 51
+    assert est.credits_par_uc == 57  # 51, plus 6,1 pour la passe de cohérence (29/12)
     assert est.reserve_juge_second_temps > 0
     assert est.texte_version == consentement.TEXTE_VERSION == "gl22-v4-20261215"
 
@@ -289,7 +292,8 @@ def test_second_temps_calcule_sur_les_uc_d_olivia(db_session, bareme_032, transp
     _ucs(db_session, e, 76, depart=76)
     st2 = consentement.proposer_second_temps(db_session, ligne, router=_routeur())
     # arrondi supérieur par agent (crédits et appels) : au plus 2 crédits d'écart par agent
-    assert st2.uc == 152 and 2 * st.credits_agents - 4 <= st2.credits_agents <= 2 * st.credits_agents
+    assert st2.uc == 152 and 2 * (st.credits_agents - COHERENCE_76_UC) - 4 <= st2.credits_agents - COHERENCE_152_UC \
+        <= 2 * (st.credits_agents - COHERENCE_76_UC)
 
 
 def test_second_temps_pro_marcus_seul(db_session, bareme_032, transport):
@@ -506,7 +510,7 @@ def test_cas_de_la_199(db_session, bareme_032, transport):
     st = consentement.proposer_second_temps(db_session, ligne, router=_routeur())
     for agent in ("sophie", "olivia"):
         assert est.parts_agents[agent] >= DEMANDE_199[agent], agent
-    assert st.parts_agents == {"emma": 860, "marcus": 3_019}    # 23/12, le soir : recalage sur la 204
+    assert st.parts_agents == {"emma": 860 + COHERENCE_76_UC, "marcus": 3_019}    # 23/12, le soir : recalage sur la 204
     assert st.parts_agents["emma"] < DEMANDE_199["emma"] and st.parts_agents["marcus"] < DEMANDE_199["marcus"]
 
 

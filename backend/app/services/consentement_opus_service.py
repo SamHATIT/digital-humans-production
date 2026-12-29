@@ -150,6 +150,12 @@ JETONS_PAR_UC = {
     "marcus": (Jetons(entree=304_375, sortie=176_558, appels=8), 60),    # 204, lignes 1028 à 1037
 }
 
+#: Passe de cohérence (29/12/2026), un appel d'Emma par SDS, à part des mesures ci-dessus qui la précèdent. Mesurée une fois,
+#: sur la 205 (23 UC) : 134 032 / 20 753 jetons, 476 crédits. Son entrée est le SDS entier plus le détail des tests ; la
+#: taille du SDS suit une droite, pas un prorata (juge : 112 382 jetons pour 23 UC, 194 810 pour 60, 245 797 pour 76).
+#: Sortie bornée par le nombre de corrections. À recaler au prochain SDS complet.
+COHERENCE_ENTREE_FIXE, COHERENCE_ENTREE_PAR_UC, COHERENCE_SORTIE = 68_000, 2_900, 21_000
+
 AGENTS_PREMIER_TEMPS = ("sophie", "olivia")
 AGENTS_SECOND_TEMPS = ("emma", "marcus")
 
@@ -286,7 +292,17 @@ def _credits_mesures(tarif, jetons: Jetons) -> int:
 def part_second_temps(tarif, agent: str, uc: int) -> int:
     """Part d'Emma ou de Marcus pour ``uc`` cas d'usage (jetons de référence à l'échelle)."""
     jetons, uc_reference = JETONS_PAR_UC[agent]
-    return _credits_mesures(tarif, jetons.a_l_echelle(max(0, int(uc)), uc_reference))
+    part = _credits_mesures(tarif, jetons.a_l_echelle(max(0, int(uc)), uc_reference))
+    return part + (part_coherence(tarif, uc) if agent == "emma" else 0)
+
+
+def part_coherence(tarif, uc: int) -> int:
+    from app.services import passe_coherence
+    n = max(0, int(uc))
+    if not n or not passe_coherence.active():
+        return 0
+    return _credits_mesures(tarif, Jetons(entree=COHERENCE_ENTREE_FIXE + COHERENCE_ENTREE_PAR_UC * n,
+                                          sortie=COHERENCE_SORTIE, appels=1))
 
 
 def _par_uc(tarif, agents: List[str]) -> int:
