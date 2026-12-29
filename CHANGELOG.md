@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-29 — SDS : cohérence finale, mise en production, données personnelles
+
+Branche `correctifs/sds-coherence-20261229`. Contrôle qualité du SDS de la 205 : 7,0/10, dix erreurs majeures.
+
+- **Passe de cohérence** (`passe_coherence.py`) — un appel relit le document assemblé et rend des corrections ponctuelles : extrait,
+  remplacement, preuve citée. Le code vérifie et applique ; il refuse sans preuve, à un endroit ambigu ou sur un identifiant. La
+  conception et les cas d'usage, validés par le client, ne changent pas : une contradiction devient une question (section 8.3).
+  Une panne laisse le SDS intact et se dit. `DH_PASSE_COHERENCE=off` la coupe.
+- **Faux fait** — le registre du projet lisait « remplacement d'une ligne » comme une fusion d'objets ; trois agents l'ont repris.
+  Nos numéros de livrables n'apparaissent plus dans le document.
+- **WBS** (`mise_en_production.py`) — recette validée, puis mise en production, puis données réelles. Le BUILD ne la dit pas faite.
+- **Données personnelles et authentification** — demandées à Marcus, affichées en 6.5 ; leur absence se dit.
+- **Rendu** — parent et enfant à l'endroit, plus de tableau vide, charge des écarts rapprochée de la charge planifiée.
+
 ## 2026-12-28 — BUILD : l'org est réglée avant d'y activer quoi que ce soit
 
 Branche `correctifs/build-reglages-org-20261228`, module `reglages_org.py`. BUILD 205 : alertes de 7 h envoyées à 16 h.

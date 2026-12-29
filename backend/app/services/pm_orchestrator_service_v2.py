@@ -5389,7 +5389,7 @@ See WBS-001 artifact for details.
             contenus = {n: c for n, c in contenus.items() if c is not None}
             texte = await asyncio.to_thread(self._texte_du_sds, execution_id)
             reponse = await asyncio.to_thread(passe_coherence.demander, texte, getattr(project, "language", None) or "fr", execution_id)
-            corriges, bilan = passe_coherence.appliquer(contenus, reponse)
+            corriges, bilan = passe_coherence.appliquer(contenus, reponse, texte)
             propres = passe_coherence.nettoyer({**contenus, **corriges})
         except (annulation.AppelAnnuleError, ExecutionAnnulee):
             raise

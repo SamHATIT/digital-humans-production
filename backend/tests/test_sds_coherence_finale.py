@@ -98,11 +98,15 @@ def _livrables():
 
 
 def _corr(**k):
-    return {"livrable": "tests", "repere": "TC-014-01-04", "ancien": "ne peut pas modifier le catalogue", "nouveau": "peut modifier le catalogue", "motif": "AD-18", **k}
+    return {"livrable": "tests", "repere": "TC-014-01-04", "ancien": "ne peut pas modifier le catalogue", "nouveau": "peut modifier le catalogue", "motif": "AD-18",
+            "preuve": "Loan_Officer tient le catalogue", **k}
+
+
+DOC = "Section 6 : Loan_Officer tient le catalogue. Section 11 : le reste."
 
 
 def test_correction_appliquee_au_bon_endroit_seulement():
-    neufs, bilan = pc.appliquer(_livrables(), {"corrections": [_corr()]})
+    neufs, bilan = pc.appliquer(_livrables(), {"corrections": [_corr()]}, DOC)
     assert neufs["tests"]["test_cases"][0]["expected"] == "Le chargé de prêt peut modifier le catalogue."
     assert neufs["tests"]["test_cases"][1] == QA["test_cases"][1] and set(neufs) == {"tests"}
     assert len(bilan["appliquees"]) == 1 and not bilan["refusees"]
@@ -112,34 +116,35 @@ def test_correction_appliquee_au_bon_endroit_seulement():
     ({"livrable": "conception"}, "valide"), ({"livrable": "cas_usage"}, "valide"), ({"livrable": "inconnu"}, "inconnu"),
     ({"ancien": "texte absent du document"}, "introuvable"), ({"repere": "TC-999"}, "repere"),
     ({"ancien": "pas"}, "court"), ({"nouveau": ""}, "vide"), ({"nouveau": "x" * 5000}, "long"),
+    ({"preuve": "phrase inventée par le modèle"}, "preuve"), ({"preuve": ""}, "preuve"), ({"ancien": "Loan_Officer tient le catalogue"}, "lui-meme"),
     ({"repere": "", "ancien": "Le "}, "court"), ({"ancien": "TC-014-01-04", "repere": ""}, "identifiant")])
 def test_corrections_refusees(c, mot):
     avant = _livrables()
-    neufs, bilan = pc.appliquer(avant, {"corrections": [_corr(**c)]})
+    neufs, bilan = pc.appliquer(avant, {"corrections": [_corr(**c)]}, DOC)
     assert neufs == {} and mot in bilan["refusees"][0]["raison"] and avant == _livrables()
 
 
 def test_extrait_ambigu_refuse():
     l = {"tests": {"a": "Le prêt est enregistré.", "b": "Le prêt est enregistré."}}
-    assert "plusieurs" in pc.appliquer(l, {"corrections": [_corr(repere="", ancien="Le prêt est enregistré.")]})[1]["refusees"][0]["raison"]
+    assert "plusieurs" in pc.appliquer(l, {"corrections": [_corr(repere="", ancien="Le prêt est enregistré.")]}, DOC)[1]["refusees"][0]["raison"]
 
 
 def test_espaces_et_apostrophes_du_rendu_toleres():
     l = {"tests": {"id": "T", "x": "L'agent  relit\nle prêt demain."}}
-    neufs, _ = pc.appliquer(l, {"corrections": [_corr(repere="", ancien="L’agent relit le prêt", nouveau="L'agent ferme le prêt")]})
+    neufs, _ = pc.appliquer(l, {"corrections": [_corr(repere="", ancien="L’agent relit le prêt", nouveau="L'agent ferme le prêt")]}, DOC)
     assert neufs["tests"]["x"] == "L'agent ferme le prêt demain."
 
 
 def test_dependances_sans_cycle():
     neufs, b = pc.appliquer(_livrables(), {"dependances": [{"tache": "TASK-004", "ajouter": ["TASK-006"], "motif": "recette"},
                                                            {"tache": "TASK-001", "ajouter": ["TASK-004"], "motif": "cycle"},
-                                                           {"tache": "TASK-004", "ajouter": ["TASK-999"], "motif": "inconnue"}]})
+                                                           {"tache": "TASK-004", "ajouter": ["TASK-999"], "motif": "inconnue"}]}, DOC)
     assert "TASK-006" in _par_id(neufs["taches"])["TASK-004"]["dependencies"] and len(b["refusees"]) == 2
 
 
 def test_questions_gardees_et_bornees():
     q = {"sujet": "Retard", "question": "Réservable ?", "hypothese": "Non"}
-    _, b = pc.appliquer({}, {"a_confirmer": [q] * 40 + [{"sujet": "sans question"}]})
+    _, b = pc.appliquer({}, {"a_confirmer": [q] * 40 + [{"sujet": "sans question"}]}, DOC)
     assert b["a_confirmer"] == [q]  # doublons et questions vides retirés
 
 
@@ -157,7 +162,7 @@ def _service():
     from app.services.pm_orchestrator_service_v2 import PMOrchestratorServiceV2
     s = PMOrchestratorServiceV2.__new__(PMOrchestratorServiceV2)
     s.db, s._save_deliverable, s._tracer_degradation = MagicMock(), MagicMock(return_value=True), MagicMock()
-    s._texte_du_sds, s._coherence_deja_faite = MagicMock(return_value="SDS"), MagicMock(return_value=False)
+    s._texte_du_sds, s._coherence_deja_faite = MagicMock(return_value=DOC), MagicMock(return_value=False)
     return s
 
 

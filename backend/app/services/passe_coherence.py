@@ -23,7 +23,7 @@ CORRIGEABLES = {
     "tests": ("qa", "qa_specifications", "QA_SPECS"), "deploiement": ("devops", "devops_specifications", "DEVOPS_SPECS"),
 }
 VALIDES_PAR_LE_CLIENT = ("besoins", "cas_usage", "conception")
-MAX_CORRECTIONS, MAX_QUESTIONS, MIN_EXTRAIT, MAX_TEXTE = 80, 15, 12, 2500
+MAX_CORRECTIONS, MAX_QUESTIONS, MIN_EXTRAIT, MAX_TEXTE = 40, 15, 12, 2500
 #: Clés dont la valeur est un nom ou une référence : les changer casserait un lien entre agents.
 _IDENTIFIANTS = {"id", "api_name", "developer_name", "task_type", "assigned_agent", "artifact_id", "dependencies", "gap_refs", "uc_refs",
                  "br_refs", "uc_ref", "uc_id", "test_id", "object", "field", "target_object", "target_field", "query"}
@@ -47,14 +47,18 @@ LOOK FOR, and correct in those sections only:
 WHEN YOU MUST NOT CORRECT: if the approved sections contradict each other, if a requirement is not covered by the design (for example an
 e-mail is required and only a notification is designed), or if a business choice is missing, add a question to "a_confirmer" with the
 hypothesis the document currently retains. Do not invent a decision. Do not report style, length or taste.
+A sentence that is only incomplete, shorter or less precise than another is NOT a contradiction: leave it. Never enrich a test.
+Correct only when keeping both sentences would make a reader do the wrong thing.
 
 OUTPUT: only this JSON object, no text around it.
-{"corrections": [{"livrable": "tests", "repere": "TC-001-01", "ancien": "exact excerpt copied from the document", "nouveau": "replacement", "motif": "short reason"}],
+{"corrections": [{"livrable": "tests", "repere": "TC-001-01", "ancien": "exact excerpt copied from the document", "nouveau": "replacement", "preuve": "exact excerpt of the sentence that settles it", "motif": "short reason"}],
  "dependances": [{"tache": "TASK-055", "ajouter": ["TASK-071"], "motif": "short reason"}],
  "a_confirmer": [{"sujet": "short title", "question": "question for the client", "hypothese": "what the document retains meanwhile"}]}
 - "repere": identifier or name of the item that holds the excerpt (test case, task, gap, class); "" if it has none.
 - "ancien": copied character for character from ONE cell or ONE sentence, long enough to be unique, never spanning two cells. "nouveau" replaces
   only that excerpt.
+- "preuve": copied character for character from another place of the document (an approved section when there is one). Code checks that it
+  exists; a correction without proof is refused.
 - Never change an identifier, an API name or a query. At most %(max_c)d corrections and %(max_q)d questions, the most important first.
 - An empty list is a good answer when there is nothing to correct.
 Write "nouveau", "motif", "sujet", "question" and "hypothese" in %(langue)s.
@@ -112,7 +116,7 @@ def _motif(extrait: str) -> re.Pattern:
     return re.compile(s.replace("'", "['’]").replace(r"\ ", r"\s+"))
 
 
-def _corriger(livrables: Dict[str, Any], c: Dict[str, Any]) -> Optional[str]:
+def _corriger(livrables: Dict[str, Any], c: Dict[str, Any], document: str) -> Optional[str]:
     """Applique une correction ; rend la raison du refus, ou None."""
     nom, ancien, nouveau, repere = (str(c.get(k) or "").strip() for k in ("livrable", "ancien", "nouveau", "repere"))
     if nom in VALIDES_PAR_LE_CLIENT:
@@ -121,6 +125,11 @@ def _corriger(livrables: Dict[str, Any], c: Dict[str, Any]) -> Optional[str]:
         return f"livrable inconnu ou absent : {nom!r}"
     if not nouveau:
         return "remplacement vide"
+    preuve = str(c.get("preuve") or "").strip()
+    if len(preuve) < MIN_EXTRAIT or not _motif(preuve).search(document):
+        return "preuve absente du document"
+    if " ".join(preuve.split()) in " ".join(ancien.split()):
+        return "la preuve est l'extrait lui-meme"
     if len(ancien) < MIN_EXTRAIT and not (repere and len(ancien) >= 5):
         return "extrait trop court pour etre sur"
     if max(len(ancien), len(nouveau)) > MAX_TEXTE:
@@ -152,12 +161,12 @@ def _dependance(wbs: Any, d: Dict[str, Any]) -> Optional[str]:
     return f"boucle avec {', '.join(refusees)}" if refusees else None
 
 
-def appliquer(livrables: Dict[str, Any], reponse: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def appliquer(livrables: Dict[str, Any], reponse: Dict[str, Any], document: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """(livrables modifiés seulement, bilan). Les livrables reçus ne sont jamais modifiés."""
     neufs = copy.deepcopy(livrables)
     bilan: Dict[str, Any] = {"appliquees": [], "refusees": [], "a_confirmer": []}
     for c in [x for x in reponse.get("corrections") or [] if isinstance(x, dict)][:MAX_CORRECTIONS]:
-        raison = _corriger(neufs, c)
+        raison = _corriger(neufs, c, document)
         (bilan["refusees"] if raison else bilan["appliquees"]).append({**c, **({"raison": raison} if raison else {})})
     for d in [x for x in reponse.get("dependances") or [] if isinstance(x, dict)][:MAX_CORRECTIONS]:
         raison = _dependance(neufs.get("taches"), d)
