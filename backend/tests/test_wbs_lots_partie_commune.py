@@ -19,6 +19,9 @@ Recapture du 24/12/2026 (essai 205) : la partie commune porte les décisions de 
 liste ses écarts à couvrir, et les écarts Apex vont au lot Apex. Changements voulus, testés dans
 `test_e2e205_wbs_ecarts.py`.
 
+Recapture du 29/12/2026 (essai 206) : seule l'empreinte du complément change (il interdit aussi les tâches de
+Jordan) ; lots et passes identiques à l'octet.
+
 Blocs d'un prompt de lot (découpés aux titres du gabarit `marcus_architect.yaml/wbs`, de
 `bloc_index` et de `bloc_lot`/`bloc_complement`) :
 - communs à tous les lots : entête, contraintes, format et règles, consigne finale, index ;

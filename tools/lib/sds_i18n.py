@@ -50,6 +50,30 @@ def langue_du_projet(langue: Optional[str]) -> str:
 
 # Textes fixes du gabarit : anglais (clé) → français.
 CATALOGUE_FR: Dict[str, str] = {
+    # 29/12/2026 : org existante
+    "5.2 What the org already contains": "5.2 Ce que l'org contient déjà",
+    "5.2 · What the org already contains": "5.2 · Ce que l'org contient déjà",
+    "Read directly from the org. These components stay in place: this project adds to them.": "Lu directement dans l'org. Ces composants restent en place : ce projet s'y ajoute.",
+    "Custom objects": "Objets personnalisés",
+    "Label": "Libellé",
+    "Internal sharing": "Partage interne",
+    "Custom fields on standard objects": "Champs ajoutés aux objets standard",
+    "Flows": "Automatisations (flows)",
+    "Active": "Actif",
+    "Yes": "Oui",
+    "No": "Non",
+    "Apex triggers": "Déclencheurs Apex",
+    "Validation rules": "Règles de validation",
+    "Message": "Message",
+    "Apex classes": "Classes Apex",
+    "Lightning components": "Composants Lightning",
+    "Permission Sets": "Ensembles d'autorisations",
+    "Lightning applications": "Applications Lightning",
+    "Public groups and queues": "Groupes publics et files d'attente",
+    "Reports": "Rapports",
+    "Not read during this analysis": "Non lu pendant cette analyse",
+    "Their absence above does not mean that there is none.": "Leur absence ci-dessus ne veut pas dire qu'il n'y en a pas.",
+    "Points of attention": "Points d'attention",
     # 29/12/2026 : cohérence finale du SDS
     "None: record access follows the organization-wide defaults below.": "Aucune : l'accès suit les paramètres de partage par défaut ci-dessous.",
     "None: no queue is needed.": "Aucune : le projet n'a pas besoin de file d'attente.",

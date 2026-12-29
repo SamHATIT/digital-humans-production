@@ -5,6 +5,22 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-29 — SDS : une org qui contient déjà quelque chose
+
+Branche `correctifs/sds-org-existante-20261229`. Trouvé au lancement de la 206, sur l'org qui porte déjà l'application de la 205.
+
+- **La conception ignorait l'état des lieux** — calculé puis jamais transmis au prompt. Marcus reçoit maintenant l'existant et ses
+  règles : préserver, réutiliser à propos, ne reprendre aucun nom, dire l'effet sur les réglages partagés.
+- **Lecture de l'org** (`inventaire_org.py`) — objets et champs, automatisations, déclencheurs, classes, règles, droits, pages,
+  rapports, partage, valeurs de listes. Avant : le nom des objets et cinq objets standard. Une lecture en échec est dite « non lue ».
+- **Type de projet** — le choix du cadrage n'était pas enregistré ; les agents lisaient toujours « aucune org existante ». Un projet
+  déclaré neuf dont l'org est déjà construite passe en « existing ». Les champs d'exemple d'une Developer Edition neuve ne comptent pas.
+- **Section 5** — vide pour une org existante ; elle liste ce qui a été lu, sans passer par le modèle.
+- **WBS arrêté à tort (206)** — un écart de Jordan qui citait un flow partait au lot des automatisations, où sa tâche était à la fois
+  exigée et refusée. Il va maintenant à la passe de Jordan. Une tâche de Jordan dans un lot est retirée par le code, dite au journal et
+  dans les métadonnées, au lieu d'être redemandée puis d'arrêter tout le SDS. Le contrôle des écarts reste le juge final.
+- Essai réel en lecture seule : 3 objets, 9 automatisations, 2 déclencheurs, 10 règles, 10 classes ; 80 secondes, rien en échec.
+
 ## 2026-12-29 — SDS : cohérence finale, mise en production, données personnelles
 
 Branche `correctifs/sds-coherence-20261229`. Contrôle qualité du SDS de la 205 : 7,0/10, dix erreurs majeures.

@@ -163,6 +163,26 @@ def cause_jordan_dans_lot(partie: Any) -> Optional[str]:
     return None
 
 
+def retirer_jordan(partie: Any) -> List[str]:
+    """Retire d'un lot les tâches de Jordan et les dépendances vers elles ; rend leurs noms. Sa passe les produit
+    de toute façon, et le contrôle des écarts dit ensuite s'il en manque une. 206 (29/12) : quatre puis une de
+    ces tâches, et tout le SDS s'arrêtait. Un lot qui n'aurait rien d'autre est laissé tel quel : il est redemandé."""
+    if wbs_decoupe.cause_illisible(partie) is not None:
+        return []
+    ts = taches(partie)
+    retirees = _taches_jordan(ts)
+    if not retirees or len(retirees) == len(ts):
+        return []
+    ids = {str(t.get("id")) for t in retirees}
+    for phase in partie["phases"]:
+        if isinstance(phase, dict) and isinstance(phase.get("tasks"), list):
+            phase["tasks"] = [t for t in phase["tasks"] if not any(t is r for r in retirees)]
+    for t in taches(partie):
+        if isinstance(t.get("dependencies"), list):
+            t["dependencies"] = [d for d in t["dependencies"] if str(d) not in ids]
+    return [str(t.get("name") or t.get("id")) for t in retirees]
+
+
 def attendus_transverse(wbs: Dict[str, Any], conception: Dict[str, Any]) -> Dict[str, Any]:
     """Ce que le contrôle transverse exige pour ce WBS et cette conception."""
     inv = wbs_decoupe.inventaire(conception)

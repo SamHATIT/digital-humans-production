@@ -1,5 +1,5 @@
 {
- "capturee_sur": "ecae56d (code applicatif identique \u00e0 c615c38)",
+ "capturee_sur": "1778f8a + correctif 206 (complement : interdiction Jordan)",
  "lots": [
   {
    "sha": "3e8c8bc08297a906815291cac9831709ed61101471089df77f204e1adfec5790",
@@ -129,8 +129,8 @@
   }
  ],
  "complement": {
-  "sha": "875ca203fd631d589453774a8720e2266b566bb32e85f5b636df183b42eb7601",
-  "longueur": 32326
+  "sha": "25b18b4bdb5673a27752a83daf8c34d994867f663ed4262ca7ba44a14376d283",
+  "longueur": 32482
  },
  "passes": [
   "794631c5538abbf4c6e3af6ba5ee341f09a7491641e4bc7ad9dcf942644a7a04",

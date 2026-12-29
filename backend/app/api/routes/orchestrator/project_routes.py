@@ -15,6 +15,7 @@ from app.models.user import User
 from app.models.project import Project, ProjectStatus
 from app.models.execution import Execution, ExecutionStatus
 from app.schemas.project import Project as ProjectSchema, ProjectCreate, ProjectUpdate
+from app.services.fiche_projet import type_de_projet
 from app.utils.dependencies import get_current_user
 
 router = APIRouter(tags=["PM Orchestrator"])
@@ -34,6 +35,7 @@ def create_project(
         description=project_data.description,
         salesforce_product=project_data.salesforce_product,
         organization_type=project_data.organization_type,
+        project_type=type_de_projet(project_data.organization_type),
         business_requirements=project_data.business_requirements,
         existing_systems=project_data.existing_systems,
         compliance_requirements=project_data.compliance_requirements,
