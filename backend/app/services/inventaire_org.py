@@ -98,6 +98,32 @@ async def lire(executer: Lire) -> Dict[str, Any]:
     return inv
 
 
+_HORS_PRODUCTION = re.compile(r"developer edition|trial|playground|scratch|partner developer", re.I)
+
+
+def hors_production(organisation: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Pourquoi cette org ne peut pas servir à l'exploitation (« developer », « sandbox »), sinon None. 206 : une Developer
+    Edition a été traitée comme l'org de production du client, sans que rien ne le dise."""
+    o = organisation or {}
+    if _HORS_PRODUCTION.search(str(o.get("edition") or "")):
+        return "developer"
+    return "sandbox" if (o.get("sandbox") is True or o.get("isSandbox") is True) else None
+
+
+AVERTISSEMENTS = {
+    "developer": {"fr": "Cette org est une {edition}, réservée au développement et aux essais : peu de licences, très peu de stockage, pas de sandbox. "
+                        "Elle convient pour préparer et essayer la solution, pas pour l'exploiter. L'org de production reste à préciser.",
+                  "en": "This org is a {edition}, meant for development and trials: few licences, very little storage, no sandbox. "
+                        "It is suitable to prepare and try the solution, not to run it. The production org remains to be specified."},
+    "sandbox": {"fr": "Cette org est une sandbox. L'analyse décrit donc une copie, qui peut différer de votre production.",
+                "en": "This org is a sandbox. The analysis therefore describes a copy, which may differ from your production."}}
+
+
+def avertissement(organisation: Optional[Dict[str, Any]], langue: str = "fr") -> Optional[str]:
+    cas = hors_production(organisation)
+    return AVERTISSEMENTS[cas]["fr" if langue == "fr" else "en"].format(edition=organisation.get("edition")) if cas else None
+
+
 CONSTRUIT = ("objets", "automatisations", "declencheurs", "classes_apex", "regles_validation")
 #: Champs d'exemple présents dans toute Developer Edition neuve (constatés le 29/12) : dits, mais ils ne prouvent rien.
 CHAMPS_D_EXEMPLE = {
@@ -162,9 +188,15 @@ def texte(inv: Dict[str, Any]) -> str:
 def section_conception(as_is: Any) -> str:
     """Ce que la conception doit savoir de l'existant ; vide pour une org neuve."""
     inv = (as_is or {}).get("inventaire") if isinstance(as_is, dict) else None
+    org = ((as_is or {}).get("organization") or {}) if isinstance(as_is, dict) else {}
+    org = org if inv else {}  # sans lecture de l'org, « organization » vient du modèle
+    limite = avertissement(org, "en")
+    identite = (f"\n## CONNECTED ORG (read from the org)\nEdition: {org['edition']}; sandbox: {org.get('sandbox')}. Do not write that the edition is unknown.\n"
+                + (f"{limite} Say it in `technical_considerations` and in the risks; never present this org as the client's production.\n" if limite else "")
+                + "---\n") if org.get("edition") else ""
     if not deja_construite(inv) and not (inv or {}).get("non_lu"):
-        return ""
-    return ("\n## EXISTING ORG OF THE CLIENT (read from the org, exact names)\n" + texte(inv) + "\n\n"
+        return identite
+    return (identite + "\n## EXISTING ORG OF THE CLIENT (read from the org, exact names)\n" + texte(inv) + "\n\n"
             "This org is in use. Rules:\n"
             "- PRESERVE everything above. Never rename, retype, redefine, deactivate or delete an existing component unless the brief asks.\n"
             "- REUSE an existing component when it truly serves a need, and say so in its `purpose` (\"existing, reused\" or \"existing, extended\"). "

@@ -1135,6 +1135,8 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     # standard décrite par Marcus n'est pas l'org du client (constat 198 : « Developer Edition »).
     as_is["existant"] = _module_pur("inventaire_org").deja_construite(as_is["inventaire"])
     as_is["greenfield"] = meta["project"]["project_type"] == "greenfield" and not as_is["existant"]
+    langue_doc = "fr" if (meta["project"].get("language") or "fr") == "fr" else "en"
+    as_is["avertissement"] = _module_pur("inventaire_org").avertissement(as_is["organization"], langue_doc) if as_is["inventaire"] else None
     as_is["cible"] = {"edition": edition_cible(besoins_bruts),
                       "produit": meta["project"]["salesforce_product"]}
     as_is["standard_used"] = [o.get("api_name") for o in (sd["data_model"] or {}).get("standard_objects") or []
@@ -1150,6 +1152,9 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     qa = collect_test_strategy(execution_id)
     devops = collect_devops(execution_id)
     wbs = collect_wbs(execution_id)  # F1.3 : section 13
+    # 206 : trois règles sur sept manquaient à l'inventaire de Jordan ; rien de nommé dans la conception ou le WBS n'y manque plus.
+    devops["metadata_inventory"] = _module_pur("inventaire_deploiement").completer(
+        devops["metadata_inventory"], sd, _load_deliverable(execution_id, "architect_wbs"), langue_doc)
     # S2 : incohérences entre conception, reprise et WBS en vigueur, constatées au rendu.
     incoherences = _module_pur("controle_coherence").controler(
         sd, data_mig, wbs, "fr" if (meta["project"].get("language") or "fr") == "fr" else "en")

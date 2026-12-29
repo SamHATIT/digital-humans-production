@@ -8,7 +8,7 @@ import { useLang } from '../contexts/LangContext';
 import { CONSIGNE_APPLICATION_OAUTH, LIBELLE_URL_MY_DOMAIN } from '../lib/connexionSalesforce';
 import { TEXTES_ORG, erreurSaisieOrg, type ChoixOrg, type SaisieOrg } from '../lib/orgCreation';
 
-export interface EtatTestOrg { enCours: boolean; ok?: boolean; message?: string }
+export interface EtatTestOrg { enCours: boolean; ok?: boolean; message?: string; avertissement?: string }
 
 export interface PropsEtapeOrg {
   lang: 'en' | 'fr';
@@ -71,6 +71,11 @@ export default function EtapeOrg({ lang, choix, onChoix, saisie, onSaisie, test,
             <p data-testid="resultat-test-org" role={test.ok ? 'status' : 'alert'}
               className={`font-mono text-[11px] leading-relaxed ${test.ok ? 'text-sage' : 'text-error'}`}>
               {test.message}
+            </p>
+          )}
+          {test.ok && test.avertissement && (
+            <p data-testid="avertissement-org" role="status" className="font-mono text-[11px] leading-relaxed text-warning">
+              {test.avertissement}
             </p>
           )}
         </div>

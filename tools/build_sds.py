@@ -127,7 +127,7 @@ def etext(s):
     """Escape minimaliste pour valeurs textuelles (& < > seulement, pas les
     apostrophes ni guillemets). Filtre l'equivalent ponctuel de dot_join pour
     les valeurs simples, necessaire car autoescape=False."""
-    return _text_escape(s)
+    return "" if s is None else _text_escape(s)
 
 
 def dot_join(items):
@@ -169,6 +169,7 @@ def build_sds(execution_id: int, statut_document: str | None = None) -> str:
         autoescape=False,  # on génère du HTML structuré, pas un site multi-utilisateurs
         trim_blocks=False,
         lstrip_blocks=False,
+        finalize=lambda v: "" if v is None else v,  # 206 : « None » écrit 24 fois dans le document du client
     )
     env.filters["humanize"] = humanize
     env.filters["dot_join"] = dot_join

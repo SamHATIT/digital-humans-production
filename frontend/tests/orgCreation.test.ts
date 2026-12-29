@@ -26,7 +26,7 @@ const CLE = '3MVG-CLE';
 const SECRET = 'SECRET-NE-DOIT-JAMAIS-ETRE-ECRIT';
 const SAISIE = { url: URL_ORG, cle: CLE, secret: SECRET };
 
-function fausses(options: { test?: { success: boolean; message?: string }; creer?: () => Promise<number> } = {}) {
+function fausses(options: { test?: { success: boolean; message?: string; avertissement?: string | null }; creer?: () => Promise<number> } = {}) {
   const appels: [string, ...unknown[]][] = [];
   const deps: DependancesOrg = {
     creerProjet: options.creer ?? (async () => { appels.push(['creer']); return 42; }),
@@ -118,4 +118,13 @@ test('brouillon du wizard : ni secret ni clé, même si on les y glissait', () =
   assert.ok(!s.includes(SECRET), s);
   assert.ok(!s.includes(CLE), s);
   assert.deepEqual(JSON.parse(s), { name: 'Projet', industry: 'retail', agreed_terms: true });
+});
+
+test('206 : une Developer Edition se connecte, et l’avertissement arrive jusqu’à l’écran', async () => {
+  const etat = { projetId: null, choix: 'avec' as const, saisie: SAISIE, orgEnregistree: false };
+  const avec = await preparerProjetEtOrg(fausses({ test: { success: true, avertissement: 'Developer Edition' } }).deps, etat);
+  assert.equal(avec.ok, true);
+  assert.equal(avec.avertissement, 'Developer Edition');
+  const sans = await preparerProjetEtOrg(fausses({ test: { success: true, avertissement: null } }).deps, etat);
+  assert.equal(sans.avertissement, undefined);
 });

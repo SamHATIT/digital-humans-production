@@ -133,7 +133,7 @@ export default function CadragePage() {
     }, { projetId, choix, saisie: saisieOrg, orgEnregistree }, l);
     setOrgEnregistree(r.orgEnregistree);
     setOrgTestee(r.testee);
-    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? (choix === 'avec' ? TEXTES_ORG.succesTest[l] : undefined) : r.message });
+    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? (choix === 'avec' ? TEXTES_ORG.succesTest[l] : undefined) : r.message, avertissement: r.avertissement });
     if (!r.ok && choix !== 'avec') setErreur(r.message ?? null);
     return r.ok;
   };

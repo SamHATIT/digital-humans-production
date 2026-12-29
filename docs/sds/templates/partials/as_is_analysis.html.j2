@@ -34,7 +34,8 @@
 {% endif %}</tr>
 {% endfor %}</tbody></table>
 {% endif %}
-{% if as_is.existant %}<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 What the org already contains") }}</span></h2>
+{% if as_is.avertissement %}<p class='note'><strong>{{ _("To be decided before the build") }}</strong> — {{ as_is.avertissement | etext }}</p>
+{% endif %}{% if as_is.existant %}<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 What the org already contains") }}</span></h2>
 <p>{{ _("Read directly from the org. These components stay in place: this project adds to them.") }}</p>
 {% set inv = as_is.inventaire %}{% if inv.objets %}<h3 class='sec-h3'>{{ _("Custom objects") }} ({{ inv.objets | length }})</h3>
 <table class='tbl'>

@@ -189,7 +189,7 @@
 {% for b in hc %}<tr>
 <td><strong>{{ b.uc_id | etext }}</strong></td>
 <td>{{ b.behaviour | etext }}</td>
-<td>{{ b.acceptance_criteria_ref | etext }}</td>
+<td>{{ (b.acceptance_criteria_ref or '—') | etext }}</td>
 <td>{{ b.reason | etext }}</td>
 </tr>
 {% endfor %}</tbody></table>
