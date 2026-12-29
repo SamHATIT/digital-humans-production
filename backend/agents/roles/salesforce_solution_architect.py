@@ -30,7 +30,7 @@ from typing import Dict, Any, Optional
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe, wbs_ecarts  # Mission F1 — F1.1(a)
 from app.services import controle_coherence  # S2
-from app.services import mise_en_production, langue_reponse
+from app.services import inventaire_org, mise_en_production, langue_reponse
 from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
 from app.services import parallele  # Mission parallélisme SDS (09/12) — lots de conception en parallèle
 from app.services import entree_bornee  # Mission F1 — F1.2
@@ -85,7 +85,7 @@ PROMPT_SERVICE = PromptService()
 # ============================================================================
 # PROMPT 1: SOLUTION DESIGN (UC -> Architecture)
 # ============================================================================
-def get_design_prompt(use_cases: list, project_summary: str, rag_context: str = "", uc_digest: dict = None, coverage_gaps: list = None, uncovered_use_cases: list = None, revision_request: str = None, previous_design: dict = None, design_focus: str = None, data_model_context: dict = None, client_brief: str = "") -> str:
+def get_design_prompt(use_cases: list, project_summary: str, rag_context: str = "", uc_digest: dict = None, coverage_gaps: list = None, uncovered_use_cases: list = None, revision_request: str = None, previous_design: dict = None, design_focus: str = None, data_model_context: dict = None, client_brief: str = "", as_is: dict = None) -> str:
     """
     Generate design prompt with UC Digest (from Emma) or raw UCs as fallback.
     UC Digest provides pre-analyzed, structured information about ALL use cases.
@@ -327,6 +327,9 @@ Set these sections to EMPTY (they are already generated):
             + client_brief.strip() + "\n---\n"
         )
 
+    # 29/12/2026 (206) : l'état des lieux était calculé puis ignoré ici ; Marcus concevait sans connaître l'org.
+    brief_section += inventaire_org.section_conception(as_is)
+
     # Try external prompt first
     return PROMPT_SERVICE.render("marcus_architect", "design", {
         "revision_context": revision_context,
@@ -344,7 +347,7 @@ Set these sections to EMPTY (they are already generated):
 LIMITE_METADONNEES_AS_IS = 60000
 
 #: Ordre de transmission : ce qui decrit l'existant d'abord, le reste ensuite.
-_ORDRE_METADONNEES = ("org_info", "objects", "object_fields", "installed_packages", "limits")
+_ORDRE_METADONNEES = ("org_info", "inventaire", "objects", "object_fields", "installed_packages", "limits")
 
 
 def preparer_metadonnees_as_is(sfdx_metadata: str) -> str:
@@ -1165,7 +1168,8 @@ class SolutionArchitectAgent(BaseAgent):
                 previous_design=previous_design,
                 design_focus=design_focus,
                 data_model_context=data_model_context,
-                client_brief=input_data.get('client_brief', '')
+                client_brief=input_data.get('client_brief', ''),
+                as_is=input_data.get('as_is')
             )
             return prompt, "solution_design", "ARCH"
 

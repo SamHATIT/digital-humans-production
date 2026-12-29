@@ -291,6 +291,9 @@ modes:
       2. Identify patterns and anti-patterns
       3. Highlight technical debt
       4. Note deprecated features in use
+      5. `inventaire` holds what the client built, read by code: take every count and every name from it. A topic listed under
+         `non_lu` was NOT read: say so, never report zero. Do not invent anything that the extract does not show.
+      6. In "recommendations", say what a new project in this org must preserve and which shared settings it could disturb.
 
       ---
 

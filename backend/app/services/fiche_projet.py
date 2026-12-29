@@ -21,7 +21,14 @@ from typing import Any, Dict, Optional
 
 ENTETE = "PROJECT SHEET IN FORCE"
 CHAMPS = ("name", "salesforce_product", "project_type", "language", "expected_users",
-          "expected_data_volume", "compliance_requirements")
+          "expected_data_volume", "compliance_requirements", "sf_connected")
+
+
+def type_de_projet(organization_type: Optional[str]) -> str:
+    """29/12/2026 : le point de départ choisi au cadrage n'arrivait pas jusqu'aux agents ; `project_type` restait à sa
+    valeur par défaut, « greenfield », même pour une org existante."""
+    texte = str(organization_type or "").lower()
+    return "existing" if "existing" in texte or "migration" in texte else "greenfield"
 
 
 def lire(db, project_id: int) -> Dict[str, Any]:
@@ -52,7 +59,10 @@ def bloc_prompt(fiche: Dict[str, Any]) -> str:
         lignes.append(f"- Project: {fiche['name']}")
     if fiche.get("salesforce_product"):
         lignes.append(f"- Salesforce product: {fiche['salesforce_product']}")
-    if est_greenfield(fiche):
+    if est_greenfield(fiche) and fiche.get("sf_connected"):
+        lignes.append("- Project type: a Salesforce org of the client is connected. What it already contains is read in the "
+                      "current state analysis and must be preserved. Do not assume that it is empty.")
+    elif est_greenfield(fiche):
         lignes.append("- Project type: greenfield — there is NO existing Salesforce org. Do not describe "
                       "a current org of the client (edition, licences, existing objects) as if it existed; "
                       "any standard baseline is a reference for a new org, not the client's org.")

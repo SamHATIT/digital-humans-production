@@ -4,7 +4,7 @@
    'humanize' (snake_case -> espaces). L'ordre des cles dans organization n'est
    pas garanti par PostgreSQL JSONB, on definit l'ordre canonique du rendu de
    reference ci-dessous. #}
-{% set ORG_ORDER = ['edition', 'api_version', 'release', 'custom_objects',
+{% set ORG_ORDER = ['edition', 'api_version', 'sandbox', 'time_zone', 'release', 'custom_objects',
                     'apex_classes', 'apex_triggers', 'flows', 'lightning_pages',
                     'permission_sets_custom', 'permission_sets_standard',
                     'profiles_standard'] %}<section id='sec-5' class='block'>
@@ -34,8 +34,79 @@
 {% endif %}</tr>
 {% endfor %}</tbody></table>
 {% endif %}
-<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 Standard Objects in Org") }}</span> <em class='brass'>({{ as_is.standard_objects | length }})</em></h2>
-{% endif %}{% if as_is.standard_objects %}<table class='tbl'>
+{% if as_is.existant %}<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 What the org already contains") }}</span></h2>
+<p>{{ _("Read directly from the org. These components stay in place: this project adds to them.") }}</p>
+{% set inv = as_is.inventaire %}{% if inv.objets %}<h3 class='sec-h3'>{{ _("Custom objects") }} ({{ inv.objets | length }})</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Label") }}</strong></th>
+<th><strong>{{ _("Custom fields") }}</strong></th>
+<th><strong>{{ _("Internal sharing") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for x in inv.objets %}<tr>
+<td><strong>{{ x.api_name }}</strong></td>
+<td>{{ x.label | etext }}</td>
+<td>{{ x.champs | length }}</td>
+<td>{{ x.partage }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% if inv.champs_ajoutes_aux_objets_standard %}<p><strong>{{ _("Custom fields on standard objects") }}</strong> — {% for o, c in inv.champs_ajoutes_aux_objets_standard.items() %}{{ o }} : {{ c | map(attribute='api_name') | join(', ') }}{% if not loop.last %} ; {% endif %}{% endfor %}</p>
+{% endif %}{% if inv.automatisations %}<h3 class='sec-h3'>{{ _("Flows") }} ({{ inv.automatisations | length }})</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Flow") }}</strong></th>
+<th><strong>{{ _("Label") }}</strong></th>
+<th><strong>{{ _("Trigger") }}</strong></th>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Active") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for x in inv.automatisations %}<tr>
+<td><strong>{{ x.api_name }}</strong></td>
+<td>{{ x.label | etext }}</td>
+<td>{{ x.declenchement }}</td>
+<td>{{ x.objet or '—' }}</td>
+<td>{{ _("Yes") if x.active else _("No") }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% if inv.declencheurs %}<h3 class='sec-h3'>{{ _("Apex triggers") }} ({{ inv.declencheurs | length }})</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Name") }}</strong></th>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Active") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for x in inv.declencheurs %}<tr>
+<td><strong>{{ x.api_name }}</strong></td>
+<td>{{ x.objet }}</td>
+<td>{{ _("Yes") if x.actif else _("No") }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% if inv.regles_validation %}<h3 class='sec-h3'>{{ _("Validation rules") }} ({{ inv.regles_validation | length }})</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Name") }}</strong></th>
+<th><strong>{{ _("Object") }}</strong></th>
+<th><strong>{{ _("Message") }}</strong></th>
+<th><strong>{{ _("Active") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for x in inv.regles_validation %}<tr>
+<td><strong>{{ x.api_name }}</strong></td>
+<td>{{ x.objet }}</td>
+<td>{{ x.message | etext }}</td>
+<td>{{ _("Yes") if x.active else _("No") }}</td>
+</tr>
+{% endfor %}</tbody></table>
+{% endif %}{% for titre, liste in [(_("Apex classes"), inv.classes_apex), (_("Lightning components"), inv.composants_lwc), (_("Permission Sets"), inv.ensembles_autorisations), (_("Lightning applications"), inv.applications), (_("Public groups and queues"), inv.groupes), (_("Reports"), inv.rapports)] %}{% if liste %}<p><strong>{{ titre }}</strong> ({{ liste | length }}) — {{ liste | join(', ') }}</p>
+{% endif %}{% endfor %}{% if inv.non_lu %}<p><strong>{{ _("Not read during this analysis") }}</strong> — {{ inv.non_lu.keys() | join(', ') }}. {{ _("Their absence above does not mean that there is none.") }}</p>
+{% endif %}{% if as_is.recommendations %}<h3 class='sec-h3'>{{ _("Points of attention") }}</h3>
+<ul>{% for r in as_is.recommendations %}<li>{{ r | etext }}</li>{% endfor %}</ul>
+{% endif %}{% else %}<h2 id='sub-5-2' class='sec-h2'><span>{{ _("5.2 Standard Objects in Org") }}</span> <em class='brass'>({{ as_is.standard_objects | length }})</em></h2>
+{% endif %}{% endif %}{% if not as_is.existant %}{% if as_is.standard_objects %}<table class='tbl'>
 <thead><tr>
 <th><strong>{{ _("Object") }}</strong></th>
 <th><strong>{{ _("Custom fields") }}</strong></th>
@@ -48,4 +119,4 @@
 <td>{{ obj.description if 'description' in obj else '—' }}</td>
 </tr>
 {% endfor %}</tbody></table>{% elif as_is.standard_used %}<p>{{ _("Standard objects used by the target design (section 6):") }} {{ as_is.standard_used | join(', ') }}.</p>{% else %}<p>{{ _("None listed.") }}</p>{% endif %}
-</section>
+{% endif %}</section>

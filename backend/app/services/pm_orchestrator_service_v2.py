@@ -1544,6 +1544,7 @@ class PMOrchestratorServiceV2:
                 if sf_metadata_result["success"]:
                     org_metadata = sf_metadata_result["full_metadata"]
                     org_summary = sf_metadata_result["summary"]
+                    self._suivre_l_org(project, org_metadata.get("inventaire"))
                     if org_metadata.get("lectures_en_echec"):
                         self._tracer_degradation(execution_id, "lecture_org_incomplete",
                                                  lecture_org.texte_echecs(org_metadata))
@@ -1607,12 +1608,18 @@ class PMOrchestratorServiceV2:
                 )
 
                 if asis_result.get("success"):
+                    if isinstance(asis_result["output"].get("content"), dict):
+                        asis_result["output"]["content"].update(self._faits_de_l_org(org_metadata))
                     results["artifacts"]["AS_IS"] = asis_result["output"]
                     architect_tokens += asis_result["output"]["metadata"].get("tokens_used", 0)
                     self._save_deliverable(execution_id, "architect", "as_is", asis_result["output"])
                     logger.info("[Phase 3.1] ✅ As-Is Analysis (ASIS-001)")
                 else:
-                    results["artifacts"]["AS_IS"] = {"artifact_id": "ASIS-001", "content": {}, "note": "Org analysis pending"}
+                    # L'analyse de Marcus manque, pas les faits lus dans l'org : la conception les reçoit quand même.
+                    results["artifacts"]["AS_IS"] = {"artifact_id": "ASIS-001", "content": self._faits_de_l_org(org_metadata),
+                                                     "note": "Org analysis pending"}
+                    self._save_deliverable(execution_id, "architect", "as_is", results["artifacts"]["AS_IS"])
+                    self._tracer_degradation(execution_id, "etat_des_lieux_incomplet", str(asis_result.get("error"))[:300])
                     logger.warning("[Phase 3.1] ⚠️ As-Is Analysis failed, using placeholder")
             
             # Gap Analysis moved to Phase 3.4 (after Emma Validate)
@@ -2511,7 +2518,9 @@ class PMOrchestratorServiceV2:
                                 "label": f.get("label"),
                                 "nillable": f.get("nillable"),
                                 "createable": f.get("createable"),
-                                "referenceTo": f.get("referenceTo", [])
+                                "referenceTo": f.get("referenceTo", []),
+                                **({"valeurs": [v.get("label") for v in f.get("picklistValues") or [] if v.get("active")][:40]}
+                                   if f.get("picklistValues") else {})
                             }
                             for f in fields
                             if f.get("createable") or f.get("name") in ["Id", "Name", "CreatedDate", "LastModifiedDate"]
@@ -2519,6 +2528,19 @@ class PMOrchestratorServiceV2:
                         logger.info(f"[Metadata] ✅ {obj_name}: {len(metadata['object_fields'][obj_name])} fields")
                 except Exception as e:
                     logger.warning(f"[Metadata] ⚠️ Could not describe {obj_name}: {e}")
+
+            # 29/12 (206) : ce que le client a déjà construit, nommément.
+            from app.services import inventaire_org
+
+            async def _requete(soql: str, outillage: bool):
+                r = await self._run_sfdx_async(["sf", "data", "query", "--query", soql, "--target-org", cible, "--json"]
+                                               + (["--use-tooling-api"] if outillage else []), timeout=60, **kw)
+                valeur, cause = lecture_org.resultat(r, dict)
+                return (None, cause) if valeur is None else (valeur.get("records") or [], None)
+            metadata["inventaire"] = await inventaire_org.lire(_requete)
+            inventaire_org.ajouter_valeurs(metadata["inventaire"], metadata["object_fields"])
+            for rubrique, cause in metadata["inventaire"]["non_lu"].items():
+                lecture_org.noter_echec(metadata, f"inventaire, {rubrique}", cause)
 
             # Create summary for Marcus
             summary = self._create_metadata_summary(metadata)
@@ -2611,6 +2633,25 @@ class PMOrchestratorServiceV2:
             logger.error(f"[Metadata] ❌ Error: {str(e)}")
             return {"success": False, "summary": {}, "full_metadata": {}, "error": str(e)}
     
+    def _suivre_l_org(self, project, inventaire: Optional[Dict]) -> None:
+        """Un projet déclaré neuf dont l'org porte déjà du travail devient « existing » : la fiche lue par les agents, le
+        document et le BUILD (qui ne règle jamais une org en service) suivent ce champ."""
+        from app.models.project import ProjectType
+        from app.services import inventaire_org
+        if inventaire_org.deja_construite(inventaire) and project.project_type != ProjectType.EXISTING.value:
+            logger.warning(f"[Phase 3.0] Projet {project.id} déclaré neuf, org déjà construite : traité comme existant")
+            project.project_type = ProjectType.EXISTING.value
+            self.db.commit()
+
+    @staticmethod
+    def _faits_de_l_org(metadata: Dict) -> Dict[str, Any]:
+        """Ce qui a été lu, sans passer par le modèle : inventaire et identité de l'org (section 5, conception)."""
+        info = metadata.get("org_info") or {}
+        inv = metadata.get("inventaire")
+        return {"inventaire": inv, "organization": {k: v for k, v in {
+            "edition": info.get("edition"), "api_version": metadata.get("api_version"), "sandbox": info.get("isSandbox"),
+            "time_zone": ((inv or {}).get("partage_standard") or {}).get("TimeZoneSidKey")}.items() if v is not None}} if inv else {}
+
     def _create_metadata_summary(self, metadata: Dict) -> Dict:
         """Create a condensed summary of metadata for Marcus prompt"""
         org_info = metadata.get("org_info", {})

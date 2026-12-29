@@ -660,6 +660,8 @@ def collect_as_is(execution_id: int) -> dict[str, Any]:
     return {
         "organization": content.get("organization", {}),
         "standard_objects": content.get("standard_objects", []),
+        "inventaire": content.get("inventaire") or {},  # 29/12 : ce que le client a construit, lu dans l'org
+        "recommendations": [r for r in content.get("recommendations") or [] if isinstance(r, str)],
     }
 
 
@@ -1131,7 +1133,8 @@ def build_render_context(execution_id: int, statut_document: str | None = None) 
     as_is = collect_as_is(execution_id)
     # Correctifs Vauclerc, lot D : en greenfield il n'y a PAS d'org existante ; la référence
     # standard décrite par Marcus n'est pas l'org du client (constat 198 : « Developer Edition »).
-    as_is["greenfield"] = meta["project"]["project_type"] == "greenfield"
+    as_is["existant"] = _module_pur("inventaire_org").deja_construite(as_is["inventaire"])
+    as_is["greenfield"] = meta["project"]["project_type"] == "greenfield" and not as_is["existant"]
     as_is["cible"] = {"edition": edition_cible(besoins_bruts),
                       "produit": meta["project"]["salesforce_product"]}
     as_is["standard_used"] = [o.get("api_name") for o in (sd["data_model"] or {}).get("standard_objects") or []
