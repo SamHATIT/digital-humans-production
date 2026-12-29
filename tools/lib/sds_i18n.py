@@ -50,6 +50,11 @@ def langue_du_projet(langue: Optional[str]) -> str:
 
 # Textes fixes du gabarit : anglais (clé) → français.
 CATALOGUE_FR: Dict[str, str] = {
+    # 29/12/2026 (206)
+    "To be decided before the build": "À trancher avant la construction",
+    "Coverage sufficient": "COUVERTURE SUFFISANTE",
+    "point(s) still to be settled, listed in 8.3": "point(s) encore à trancher, listés en 8.3",
+    "The final review raises the points below.": "La relecture finale relève les points ci-dessous.",
     # 29/12/2026 : org existante
     "5.2 What the org already contains": "5.2 Ce que l'org contient déjà",
     "5.2 · What the org already contains": "5.2 · Ce que l'org contient déjà",

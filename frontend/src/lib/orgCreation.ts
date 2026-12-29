@@ -76,7 +76,7 @@ export function ligneRecapOrg(choix: ChoixOrg, saisie: SaisieOrg, testee: boolea
 export interface DependancesOrg {
   creerProjet: () => Promise<number>;
   enregistrer: (projetId: number, corps: { sf_instance_url: string; sf_consumer_key: string; sf_consumer_secret: string }) => Promise<unknown>;
-  tester: (projetId: number) => Promise<{ success?: boolean; message?: string } | null>;
+  tester: (projetId: number) => Promise<{ success?: boolean; message?: string; avertissement?: string | null } | null>;
   effacer: (projetId: number) => Promise<unknown>;
 }
 
@@ -95,6 +95,8 @@ export interface ResultatOrg {
   orgEnregistree: boolean;
   testee: boolean;
   message?: string;
+  /** Connexion réussie, mais l’org n’est pas faite pour la production (Developer Edition, sandbox). */
+  avertissement?: string;
 }
 
 function texteErreur(e: unknown): string {
@@ -133,7 +135,7 @@ export async function preparerProjetEtOrg(deps: DependancesOrg, etat: EtatOrg, l
     });
     orgEnregistree = true;
     const r = await deps.tester(projetId);
-    if (r?.success === true) return { ok: true, projetId, orgEnregistree, testee: true };
+    if (r?.success === true) return { ok: true, projetId, orgEnregistree, testee: true, ...(r.avertissement ? { avertissement: r.avertissement } : {}) };
     const cause = (r?.message ?? '').trim() || TEXTES_ORG.causeInconnue[lang];
     return { ok: false, projetId, orgEnregistree, testee: false, message: TEXTES_ORG.echecTest[lang](/[.!?]$/.test(cause) ? cause : `${cause}.`) };
   } catch (e) {

@@ -116,7 +116,7 @@ export default function ProjectWizard() {
   const [projetCree, setProjetCree] = useState<number | null>(null);
   const [orgEnregistree, setOrgEnregistree] = useState(false);
   const [orgTestee, setOrgTestee] = useState(false);
-  const [testOrg, setTestOrg] = useState<{ enCours: boolean; ok?: boolean; message?: string }>({ enCours: false });
+  const [testOrg, setTestOrg] = useState<{ enCours: boolean; ok?: boolean; message?: string; avertissement?: string }>({ enCours: false });
   // Toute modification invalide un test réussi : « Org connectée » ne vaut que pour ce qui a été testé.
   const setSaisieOrg = (s: SaisieOrg) => { setSaisieOrgBrut(s); setOrgTestee(false); setTestOrg({ enCours: false }); };
   const choisirOrg = (c: ChoixOrg) => { setChoixOrg(c); setOrgTestee(false); setTestOrg({ enCours: false }); };
@@ -320,7 +320,7 @@ export default function ProjectWizard() {
     setTestOrg({ enCours: true });
     const r = await preparerProjetEtOrg(depsOrg, { projetId: projetCree, choix: 'avec', saisie: saisieOrg, orgEnregistree }, lang);
     appliquerResultatOrg(r);
-    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? TEXTES_ORG.succesTest[lang] : r.message });
+    setTestOrg({ enCours: false, ok: r.ok, message: r.ok ? TEXTES_ORG.succesTest[lang] : r.message, avertissement: r.avertissement });
   };
 
   const handleSubmit = async () => {

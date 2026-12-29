@@ -5,6 +5,20 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-29 — SDS : ce que la 206 montrait encore
+
+Branche `correctifs/sds-derniers-20261229`. SDS de la 206 : 7,3/10, une erreur bloquante, neuf majeures. Vérifié sur ses livrables,
+sans appel payant.
+
+- **Données réelles** — le chargement précédait la recette, qui s'appuyait dessus. Il devient l'essai, dit comme tel ; les données
+  réelles se chargent après la mise en production, dans une tâche à elles.
+- **Dépendances** (`wbs_dependances.py`) — 15 tâches de construction sur 49 n'en avaient aucune. Le code relie les prérequis nommés à la
+  tâche qui les crée, sans boucle ni attente d'une phase livrée plus tard. 206 : 89 liens ; 205 : 70.
+- **Inventaire de déploiement** (`inventaire_deploiement.py`) — complété d'après la conception et le WBS : trois règles manquaient.
+- **Org hors production** — une Developer Edition ou une sandbox est annoncée au test de connexion, dans la section 5 et à Marcus,
+  qui reçoit aussi l'édition lue.
+- **Affichage** — plus de « None » ; « COUVERTURE SUFFISANTE » au lieu de « APPROUVÉ », avec le nombre de points à trancher.
+
 ## 2026-12-29 — SDS : une org qui contient déjà quelque chose
 
 Branche `correctifs/sds-org-existante-20261229`. Trouvé au lancement de la 206, sur l'org qui porte déjà l'application de la 205.

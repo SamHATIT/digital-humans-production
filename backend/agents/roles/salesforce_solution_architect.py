@@ -30,7 +30,7 @@ from typing import Dict, Any, Optional
 from app.services.retour_client import ajouter_retour_client  # UI lot A / A3
 from app.services import troncature, wbs_decoupe, wbs_ecarts  # Mission F1 — F1.1(a)
 from app.services import controle_coherence  # S2
-from app.services import inventaire_org, mise_en_production, langue_reponse
+from app.services import inventaire_org, mise_en_production, langue_reponse, wbs_dependances
 from app.services import wbs_par_destinataire  # Mission WBS (07/12) — passes transverses
 from app.services import parallele  # Mission parallélisme SDS (09/12) — lots de conception en parallèle
 from app.services import entree_bornee  # Mission F1 — F1.2
@@ -1101,6 +1101,9 @@ class SolutionArchitectAgent(BaseAgent):
                 + wbs_par_destinataire.libelle_manque(manque_t))
         manque = wbs_decoupe.elements_manquants(wbs, inv)  # les passes n'ôtent rien : revérifié
 
+        # 206 (29/12) : les prérequis nommés par les lots deviennent des dépendances.
+        liens = wbs_dependances.completer(wbs)
+        logger.info(f"[WBS] {liens} dépendance(s) ajoutée(s) d'après les prérequis nommés")
         # 205 (29/12) : recette → mise en production → données réelles, écrit par le code.
         wbs = mise_en_production.completer(wbs, langue_reponse.detecter_langue(
             " ".join(str(t.get("name") or "") for p in wbs["phases"] for t in p["tasks"])) or "fr")

@@ -8,6 +8,20 @@ from typing import Any, Dict, List
 
 _PRODUCTION = re.compile(r"\b(?:en|in|to|vers la|into) (?:la )?prod(?:uction)?\b|\bPROD\b|mise en production|go-?live deployment", re.I)
 _AISHA = {"aisha", "data"}
+_CHARGE = re.compile(r"\b(?:charger|chargement|importer|import|upsert|insérer|load|loading|reprise réelle)\b", re.I)
+_AVANT_CHARGE = re.compile(r"\b(?:essai|essayer|tester|test|répét\w*|rehears\w*|trial|dry|prépar\w*|prepar\w*|analys\w*|nettoy\w*|clean\w*|mapping|"
+                           r"rapproch\w*|réconcil\w*|reconcil\w*|contrôl\w*|valid\w*)\b", re.I)
+
+REPRISE = {
+    "fr": ("Essai sur données fictives, avant la recette : ", "Charger les données réelles du client en production, après la mise en production",
+           ["Données réelles chargées en production", "Compte rendu de rapprochement avec la source", "Fichiers des rejets traités"],
+           ["Le chargement suit la procédure essayée avant la recette", "Les volumes et un échantillon sont rapprochés de la source",
+            "Le client valide le rapprochement"]),
+    "en": ("Trial with fictitious data, before user acceptance: ", "Load the client's real data into production, after the production release",
+           ["Real data loaded into production", "Reconciliation report against the source", "Rejected rows processed"],
+           ["The load follows the procedure tried before user acceptance", "Volumes and a sample are reconciled with the source",
+            "The client signs off the reconciliation"]),
+}
 
 TEXTES = {
     "fr": ("Mise en production", "Mettre la solution en production, après la recette validée",
@@ -35,6 +49,56 @@ def _agent(t: Dict[str, Any]) -> str:
 def est_mise_en_production(t: Dict[str, Any]) -> bool:
     """La promotion de la solution (pas un chargement de données, pas un déploiement de phase du BUILD)."""
     return _type(t) == "deploy_execute" and _agent(t) not in _AISHA and bool(_PRODUCTION.search(str(t.get("name") or "")))
+
+
+def est_chargement(t: Dict[str, Any]) -> bool:
+    """Une tâche d'Aisha qui charge des données (ni préparation, ni essai, ni contrôle), quel que soit son type : dans la 206,
+    « Charger les foyers et les participants » était typée `dev_data_model`."""
+    nom = str(t.get("name") or "")
+    return _agent(t) in _AISHA and bool(_CHARGE.search(nom)) and not _AVANT_CHARGE.search(nom)
+
+
+def ancetres(taches: List[Dict[str, Any]], depart: List[str]) -> set:
+    deps = {t["id"]: list(t.get("dependencies") or []) for t in taches if t.get("id")}
+    vus: set = set()
+    pile = list(depart)
+    while pile:
+        for d in deps.get(pile.pop(), []):
+            if d not in vus:
+                vus.add(d)
+                pile.append(d)
+    return vus
+
+
+def _suivant(taches: List[Dict[str, Any]]) -> str:
+    return f"TASK-{max([int(m.group(1)) for t in taches if (m := re.search(r'(\d+)$', str(t.get('id'))))] or [0]) + 1:03d}"
+
+
+def _ordonner_les_donnees(wbs: Dict[str, Any], taches: List[Dict[str, Any]], promotion: Dict[str, Any], langue: str) -> None:
+    """206 : le chargement précédait la recette, qui s'appuyait dessus. Ce que la recette attend devient l'essai, dit comme
+    tel ; les données réelles se chargent après la mise en production, dans une tâche à elles."""
+    prefixe, nom, livrables, criteres = REPRISE[langue]
+    avant = ancetres(taches, [promotion["id"]])
+    charges = [t for t in taches if est_chargement(t)]
+    essais = [t for t in charges if t["id"] in avant and not _PRODUCTION.search(str(t.get("name") or ""))]
+    for t in charges:
+        if t not in essais:
+            relier(taches, t, promotion["id"])
+    for t in essais:
+        t["name"] = prefixe + t["name"][:1].lower() + t["name"][1:]
+    if essais and len(essais) == len(charges):
+        tache = {"id": _suivant(taches), "name": nom, "task_type": "deploy_execute", "gap_refs": list(essais[0].get("gap_refs") or []),
+                 "uc_refs": list(essais[0].get("uc_refs") or []), "assigned_agent": "Aisha",
+                 "effort_days": round(sum(float(t.get("effort_days") or 0) for t in essais), 2) or 1,
+                 "dependencies": [promotion["id"]], "priority": "HIGH", "deliverables": livrables, "validation_criteria": criteres,
+                 "test_approach": criteres[1]}
+        phase = next(p for p in wbs["phases"] if promotion in (p.get("tasks") or []))
+        phase["tasks"].append(tache)
+        taches.append(tache)
+        part = (wbs.get("resource_allocation") or {}).get("Aisha")
+        if isinstance(part, dict):
+            part["task_count"] = (part.get("task_count") or 0) + 1
+            part["effort_days"] = (part.get("effort_days") or 0) + tache["effort_days"]
 
 
 def cycle(deps: Dict[str, List[str]]) -> bool:
@@ -91,4 +155,5 @@ def completer(wbs: Dict[str, Any], langue: str = "fr") -> Dict[str, Any]:
     for t in taches:
         if _agent(t) in _AISHA and _type(t) in ("deploy_execute", "deploy_validate") and _PRODUCTION.search(str(t.get("name") or "")):
             relier(taches, t, promotion["id"])
+    _ordonner_les_donnees(wbs, taches, promotion, "fr" if (langue or "fr").startswith("fr") else "en")
     return wbs

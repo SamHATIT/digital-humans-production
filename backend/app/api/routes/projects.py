@@ -411,6 +411,23 @@ async def _sonder_api_salesforce(client, api_url: str, access_token: str):
     return sonde.status_code == 200, sonde.status_code
 
 
+async def _avertir_sur_l_org(client, api_url: str, access_token: str, langue: str) -> str:
+    """29/12 (206) : Developer Edition ou sandbox, dit dès le test de connexion. Une lecture refusée n'annule pas la
+    connexion : elle est journalisée, et l'état des lieux relira l'édition."""
+    from app.services import inventaire_org, lecture_org
+    try:
+        entetes = {"Authorization": f"Bearer {access_token}"}
+        versions = await client.get(f"{api_url}/services/data/", headers=entetes, timeout=30.0)
+        v = max((x["version"] for x in versions.json()), key=float)
+        r = await client.get(f"{api_url}/services/data/v{v}/query/", headers=entetes, timeout=30.0,
+                             params={"q": lecture_org.REQUETE_ORGANISATION})
+        r.raise_for_status()
+        return inventaire_org.avertissement(lecture_org.decrire_organisation(r.json()), langue) or ""
+    except Exception as e:  # noqa: BLE001 — information seulement
+        logger.warning(f"[test-salesforce] édition de l'org non lue : {type(e).__name__}")
+        return ""
+
+
 @router.post("/{project_id}/test-salesforce")
 async def test_salesforce_connection(
     project_id: int,
@@ -525,7 +542,10 @@ async def test_salesforce_connection(
                             project.sf_connection_date = datetime.utcnow()
                             db.commit()
                         await asyncio.to_thread(_persist_oauth_ok)
-                        return {"success": True, "message": "Connected via OAuth!"}
+                        note = await _avertir_sur_l_org(client, api_url, access_token,
+                                                        "en" if (getattr(project, "language", None) or "fr") == "en" else "fr")
+                        return {"success": True, "message": "Connected via OAuth!" + (f" {note}" if note else ""),
+                                "avertissement": note or None}
                     else:
                         return {"success": False, "message": f"API test failed: {test_status}"}
                 else:
