@@ -5381,7 +5381,7 @@ See WBS-001 artifact for details.
         """Corrige ce qui contredit la conception validée (`passe_coherence`). Une panne laisse les livrables
         intacts ; elle est tracée sur l'exécution, et le SDS part quand même."""
         execution_id = execution.id
-        if os.environ.get("DH_PASSE_COHERENCE", "on").lower() in ("off", "0", "false", "non") or self._coherence_deja_faite(execution_id):
+        if not passe_coherence.active() or self._coherence_deja_faite(execution_id):
             return
         try:
             artefacts = {nom: results["artifacts"].get(cle) for nom, (_, _, cle) in passe_coherence.CORRIGEABLES.items()}

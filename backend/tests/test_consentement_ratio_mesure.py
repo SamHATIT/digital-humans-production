@@ -59,6 +59,7 @@ def test_le_second_temps_est_au_plus_haut_ratio_mesure_pas_au_dela(agent, ex):
     r = REEL[ex]
     appels = {"emma": 3, "marcus": 8}[agent]
     part = cos.part_second_temps(TARIF_OPUS, agent, r["uc"])
+    part -= cos.part_coherence(TARIF_OPUS, r["uc"]) if agent == "emma" else 0  # la passe n'existait pas sur la 204
     assert r[agent] <= part <= r[agent] + appels
 
 
@@ -183,7 +184,9 @@ def test_l_entete_est_a_moins_de_5_pour_cent_de_la_suite_reelle(db_session, bare
     from app.services import estimation_suite as es
     est = es.estimer(db_session, "team", REEL[ex]["uc"], opus=True)
     assert est.modeles["emma"] == OPUS and est.modeles["marcus"] == OPUS and est.modeles["juge"] == OPUS
-    ecart = (est.credits - SUITE_REELLE[ex]) / SUITE_REELLE[ex]
+    assert est.parts["coherence"] > 0 and est.modeles["coherence"] == OPUS
+    # Ces exécutions précèdent la passe de cohérence (29/12) : elle est comptée à part.
+    ecart = (est.credits - est.parts["coherence"] - SUITE_REELLE[ex]) / SUITE_REELLE[ex]
     assert abs(ecart) <= 0.05, (est.credits, est.parts)
 
 
@@ -225,3 +228,10 @@ def test_un_depassement_non_facture_previent_l_admin(db_session, socle, transpor
     _appel_marcus(u, e)
     (sujet, corps, k), = alertes
     assert "non factur" in sujet and "15" in corps and k.get("execution_id") == e.id
+
+
+def test_la_passe_de_coherence_coupee_n_est_pas_comptee(monkeypatch):
+    """205 (23 UC) : 476 crédits réels. Coupée, elle ne se paie pas ; comptée, elle couvre le réel."""
+    assert 476 <= cos.part_coherence(TARIF_OPUS, 23) <= 490 and cos.part_coherence(TARIF_OPUS, 0) == 0
+    monkeypatch.setenv("DH_PASSE_COHERENCE", "off")
+    assert cos.part_coherence(TARIF_OPUS, 23) == 0

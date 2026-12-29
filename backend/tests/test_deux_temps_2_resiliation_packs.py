@@ -54,8 +54,8 @@ def test_resiliation_effective_retire_les_packs_valides(client, socle, prix_abon
     """`customer.subscription.deleted` : chaque pack valide perd ses crédits restants, motif
     `resiliation`, une ligne `topup_retrait` par pack ; le grand livre reste cohérent."""
     u = _compte(db_session, inclus=0)
-    entame = _achat(db_session, u, 1500)
-    plein = _achat(db_session, u, 5000, achete_il_y_a_jours=1)
+    entame = _achat(db_session, u, 1500, achete_il_y_a_jours=1)
+    plein = _achat(db_session, u, 5000)
     _debiter(db_session, u, 400)                     # pris sur le premier à expirer : `entame`
     r = _poster(client, _evenement("customer.subscription.deleted", _abonnement(u, "canceled")))
     assert r.status_code == 200, r.text

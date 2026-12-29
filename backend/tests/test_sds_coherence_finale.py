@@ -143,6 +143,13 @@ def test_les_etapes_des_tests_sont_relues_et_corrigeables():
     assert pc.annexe_des_tests(None) == "" == pc.annexe_des_tests({"test_cases": []})
 
 
+def test_repere_inconnu_mais_extrait_long_et_unique():
+    long_ = "Le fait établi indique une fusion que la conception ne prévoit pas ; à confirmer."
+    c = _corr(repere="CustomObject", ancien=long_, nouveau="Le champ est porté par la pièce.")
+    assert pc.appliquer({"tests": {"notes": long_}}, {"corrections": [c]}, DOC)[0]["tests"]["notes"] == "Le champ est porté par la pièce."
+    assert not pc.appliquer({"tests": {"a": long_, "b": long_}}, {"corrections": [c]}, DOC)[0]
+
+
 def test_extrait_ambigu_refuse():
     l = {"tests": {"a": "Le prêt est enregistré.", "b": "Le prêt est enregistré."}}
     assert "plusieurs" in pc.appliquer(l, {"corrections": [_corr(repere="", ancien="Le prêt est enregistré.")]}, DOC)[1]["refusees"][0]["raison"]

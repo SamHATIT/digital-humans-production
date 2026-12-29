@@ -509,3 +509,12 @@ def test_solde_separe_inclus_et_packs(socle, db_session):
     assert b["packs_credits"] == 6500
     assert b["packs_expiration_proche"] == proche.expire_le
     assert b["available"] == 60 + 6500
+
+
+@pytest.mark.parametrize("achat, attendu", [((2026, 12, 5), (2027, 12, 5)), ((2026, 12, 28), (2027, 12, 28)), ((2028, 2, 29), (2029, 2, 28)),
+                                            ((2026, 12, 31), (2027, 12, 31))])
+def test_un_pack_expire_au_meme_jour_un_an_plus_tard(achat, attendu):
+    """29/12/2026 : acheté avant le 28, il expirait toujours le 28."""
+    from app.services.packs_credits_service import ajouter_mois
+    d = ajouter_mois(datetime(*achat, 10, 30, tzinfo=timezone.utc), 12)
+    assert (d.year, d.month, d.day, d.hour) == (*attendu, 10)

@@ -13,10 +13,13 @@ Branche `correctifs/sds-coherence-20261229`. Contrôle qualité du SDS de la 205
   remplacement, preuve citée, étapes des tests comprises. Le code vérifie et applique ; il refuse sans preuve, à un endroit ambigu ou sur un identifiant. La
   conception et les cas d'usage, validés par le client, ne changent pas : une contradiction devient une question (section 8.3).
   Une panne laisse le SDS intact et se dit. `DH_PASSE_COHERENCE=off` la coupe.
+- **Coût** — essayée sur la 205 avec Opus 5.6 : 476 crédits, 40 corrections prouvées, 9 questions. Comprise dans l'estimation et
+  dans l'accord Opus (part fixe et part par cas d'usage), à recaler au prochain SDS complet.
 - **Faux fait** — le registre du projet lisait « remplacement d'une ligne » comme une fusion d'objets ; trois agents l'ont repris.
   Nos numéros de livrables n'apparaissent plus dans le document.
 - **WBS** (`mise_en_production.py`) — recette validée, puis mise en production, puis données réelles. Le BUILD ne la dit pas faite.
 - **Données personnelles et authentification** — demandées à Marcus, affichées en 6.5 ; leur absence se dit.
+- **Packs de crédits** — un pack acheté avant le 28 expirait le 28 du mois, et non au même jour un an plus tard.
 - **Rendu** — parent et enfant à l'endroit, plus de tableau vide, charge des écarts rapprochée de la charge planifiée.
 
 ## 2026-12-28 — BUILD : l'org est réglée avant d'y activer quoi que ce soit

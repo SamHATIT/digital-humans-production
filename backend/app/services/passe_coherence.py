@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
@@ -24,6 +25,8 @@ CORRIGEABLES = {
 }
 VALIDES_PAR_LE_CLIENT = ("besoins", "cas_usage", "conception")
 MAX_CORRECTIONS, MAX_QUESTIONS, MIN_EXTRAIT, MAX_TEXTE = 60, 15, 12, 2500
+#: Longueur à partir de laquelle un extrait se passe de repère.
+EXTRAIT_SUR = 60
 #: Clés dont la valeur est un nom ou une référence : les changer casserait un lien entre agents.
 _IDENTIFIANTS = {"id", "api_name", "developer_name", "task_type", "assigned_agent", "artifact_id", "dependencies", "gap_refs", "uc_refs",
                  "br_refs", "uc_ref", "uc_id", "test_id", "object", "field", "target_object", "target_field", "query"}
@@ -44,9 +47,13 @@ LOOK FOR, and correct in those sections only:
    architect" that the design already settles): replace them with the settled fact;
 4. a stated gap or reservation that the design already answers.
 
+COMPARE ONE BY ONE, because these were missed before: each hypothesis of section 2 with the rules of section 6 (for example, when is a late
+or unreturned item available again?); each automation of section 6 with what is active when the tests of sections 11 and 12 run, including the
+deployment to production.
+
 WHEN YOU MUST NOT CORRECT: if the approved sections contradict each other, if a requirement is not covered by the design (for example an
 e-mail is required and only a notification is designed), or if a business choice is missing, add a question to "a_confirmer" with the
-hypothesis the document currently retains. Do not invent a decision. Do not report style, length or taste.
+hypothesis the document currently retains. Do not invent a decision, nor a workaround or a procedure that no section describes. Do not report style, length or taste.
 A sentence that is only incomplete, shorter or less precise than another is NOT a contradiction: leave it. Never enrich a test.
 Correct only when keeping both sentences would make a reader do the wrong thing.
 
@@ -78,6 +85,10 @@ def annexe_des_tests(tests: Any) -> str:
             lignes.append(f"{t.get('id')} | {' ; '.join(map(str, t.get('preconditions') or []))} | {' | '.join(etapes)}")
     return ("\n\nANNEX - DETAIL OF THE TESTS (id | preconditions | step -> expected). Correctable as \"tests\"; never a proof.\n"
             + "\n".join(lignes)) if lignes else ""
+
+
+def active() -> bool:
+    return os.environ.get("DH_PASSE_COHERENCE", "on").lower() not in ("off", "0", "false", "non")
 
 
 def prompt(texte_sds: str, langue: str) -> str:
@@ -156,6 +167,8 @@ def _corriger(livrables: Dict[str, Any], c: Dict[str, Any], document: str) -> Op
     if max(len(ancien), len(nouveau)) > MAX_TEXTE:
         return "texte trop long pour une correction"
     portee = _reperes(livrables[nom], repere) if repere else [livrables[nom]]
+    if not portee and len(ancien) >= EXTRAIT_SUR:  # assez long pour être retrouvé seul ; il doit rester unique
+        portee = [livrables[nom]]
     if not portee:
         return f"repere introuvable : {repere!r}"
     motif = _motif(ancien)
