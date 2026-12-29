@@ -10,7 +10,7 @@ Format: [ID] Description | Commit | Date
 Branche `correctifs/sds-coherence-20261229`. Contrôle qualité du SDS de la 205 : 7,0/10, dix erreurs majeures.
 
 - **Passe de cohérence** (`passe_coherence.py`) — un appel relit le document assemblé et rend des corrections ponctuelles : extrait,
-  remplacement, preuve citée. Le code vérifie et applique ; il refuse sans preuve, à un endroit ambigu ou sur un identifiant. La
+  remplacement, preuve citée, étapes des tests comprises. Le code vérifie et applique ; il refuse sans preuve, à un endroit ambigu ou sur un identifiant. La
   conception et les cas d'usage, validés par le client, ne changent pas : une contradiction devient une question (section 8.3).
   Une panne laisse le SDS intact et se dit. `DH_PASSE_COHERENCE=off` la coupe.
 - **Faux fait** — le registre du projet lisait « remplacement d'une ligne » comme une fusion d'objets ; trois agents l'ont repris.

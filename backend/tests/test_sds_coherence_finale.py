@@ -124,6 +124,25 @@ def test_corrections_refusees(c, mot):
     assert neufs == {} and mot in bilan["refusees"][0]["raison"] and avant == _livrables()
 
 
+def test_preuve_precedee_de_son_identifiant_acceptee():
+    assert pc.appliquer(_livrables(), {"corrections": [_corr(preuve="AD-18 : Loan_Officer tient le catalogue")]}, DOC)[0]
+    assert not pc.appliquer(_livrables(), {"corrections": [_corr(preuve="AD-18 : tient")]}, DOC)[0]
+
+
+def test_remplacement_identique_refuse():
+    b = pc.appliquer(_livrables(), {"corrections": [_corr(nouveau="ne peut pas  modifier le catalogue")]}, DOC)[1]
+    assert "identique" in b["refusees"][0]["raison"]
+
+
+def test_les_etapes_des_tests_sont_relues_et_corrigeables():
+    tests = {"test_cases": [{"id": "TC-1", "preconditions": ["Un prêt"], "steps": [{"action": "Modifier par API", "expected": "Refus attendu"}]}]}
+    annexe = pc.annexe_des_tests(tests)
+    assert "TC-1 | Un prêt | Modifier par API -> Refus attendu" in annexe and "never a proof" in annexe
+    neufs, _ = pc.appliquer({"tests": tests}, {"corrections": [_corr(repere="TC-1", ancien="Refus attendu", nouveau="Modification acceptée")]}, DOC)
+    assert neufs["tests"]["test_cases"][0]["steps"][0]["expected"] == "Modification acceptée"
+    assert pc.annexe_des_tests(None) == "" == pc.annexe_des_tests({"test_cases": []})
+
+
 def test_extrait_ambigu_refuse():
     l = {"tests": {"a": "Le prêt est enregistré.", "b": "Le prêt est enregistré."}}
     assert "plusieurs" in pc.appliquer(l, {"corrections": [_corr(repere="", ancien="Le prêt est enregistré.")]}, DOC)[1]["refusees"][0]["raison"]
@@ -174,8 +193,9 @@ def _resultats():
 
 def test_l_orchestrateur_enregistre_ce_qui_change_et_rien_d_autre():
     s, r = _service(), _resultats()
-    with patch.object(pc, "demander", return_value={"corrections": [_corr()], "a_confirmer": []}):
+    with patch.object(pc, "demander", return_value={"corrections": [_corr()], "a_confirmer": []}) as demande:
         asyncio.run(s._passe_coherence(MagicMock(id=205), MagicMock(language="fr"), r))
+    assert "ANNEX" in demande.call_args.args[0]
     types = [c.args[1:3] for c in s._save_deliverable.call_args_list]
     assert types == [("qa", "qa_specifications"), ("research_analyst", "coherence_review")]
     garde = s._save_deliverable.call_args_list[0].args[3]

@@ -23,7 +23,7 @@ CORRIGEABLES = {
     "tests": ("qa", "qa_specifications", "QA_SPECS"), "deploiement": ("devops", "devops_specifications", "DEVOPS_SPECS"),
 }
 VALIDES_PAR_LE_CLIENT = ("besoins", "cas_usage", "conception")
-MAX_CORRECTIONS, MAX_QUESTIONS, MIN_EXTRAIT, MAX_TEXTE = 40, 15, 12, 2500
+MAX_CORRECTIONS, MAX_QUESTIONS, MIN_EXTRAIT, MAX_TEXTE = 60, 15, 12, 2500
 #: Clés dont la valeur est un nom ou une référence : les changer casserait un lien entre agents.
 _IDENTIFIANTS = {"id", "api_name", "developer_name", "task_type", "assigned_agent", "artifact_id", "dependencies", "gap_refs", "uc_refs",
                  "br_refs", "uc_ref", "uc_id", "test_id", "object", "field", "target_object", "target_field", "query"}
@@ -57,6 +57,8 @@ OUTPUT: only this JSON object, no text around it.
 - "repere": identifier or name of the item that holds the excerpt (test case, task, gap, class); "" if it has none.
 - "ancien": copied character for character from ONE cell or ONE sentence, long enough to be unique, never spanning two cells. "nouveau" replaces
   only that excerpt.
+- When a test changes meaning, correct its title AND each of its preconditions and steps concerned (one correction per excerpt, same "repere"):
+  a title that contradicts its own steps is worse than the original defect.
 - "preuve": copied character for character from another place of the document (an approved section when there is one). Code checks that it
   exists; a correction without proof is refused.
 - Never change an identifier, an API name or a query. At most %(max_c)d corrections and %(max_q)d questions, the most important first.
@@ -65,6 +67,17 @@ Write "nouveau", "motif", "sujet", "question" and "hypothese" in %(langue)s.
 
 DOCUMENT:
 """
+
+
+def annexe_des_tests(tests: Any) -> str:
+    """Le détail des tests : le document n'en montre que le titre, la passe doit pouvoir corriger leurs étapes."""
+    lignes = []
+    for t in (tests or {}).get("test_cases") or [] if isinstance(tests, dict) else []:
+        if isinstance(t, dict):
+            etapes = [f"{e.get('action')} -> {e.get('expected')}" for e in t.get("steps") or [] if isinstance(e, dict)]
+            lignes.append(f"{t.get('id')} | {' ; '.join(map(str, t.get('preconditions') or []))} | {' | '.join(etapes)}")
+    return ("\n\nANNEX - DETAIL OF THE TESTS (id | preconditions | step -> expected). Correctable as \"tests\"; never a proof.\n"
+            + "\n".join(lignes)) if lignes else ""
 
 
 def prompt(texte_sds: str, langue: str) -> str:
@@ -110,6 +123,12 @@ def _reperes(o: Any, repere: str) -> List[Any]:
     return trouves
 
 
+def _prouve(preuve: str, document: str) -> bool:
+    """La phrase citée est dans le document, avec ou sans l'identifiant que le modèle met devant (« AD-11 : … »)."""
+    nue = re.sub(r"^[A-Z]{2,5}(?:-\d+)+\s*[:—-]\s*", "", preuve)
+    return len(nue) >= MIN_EXTRAIT and bool(_motif(nue).search(document))
+
+
 def _motif(extrait: str) -> re.Pattern:
     """L'extrait vient du document rendu : espaces, apostrophes et guillemets peuvent différer."""
     s = re.escape(" ".join(extrait.split()).replace("’", "'"))
@@ -125,8 +144,10 @@ def _corriger(livrables: Dict[str, Any], c: Dict[str, Any], document: str) -> Op
         return f"livrable inconnu ou absent : {nom!r}"
     if not nouveau:
         return "remplacement vide"
+    if " ".join(nouveau.split()) == " ".join(ancien.split()):
+        return "remplacement identique"
     preuve = str(c.get("preuve") or "").strip()
-    if len(preuve) < MIN_EXTRAIT or not _motif(preuve).search(document):
+    if not _prouve(preuve, document):
         return "preuve absente du document"
     if " ".join(preuve.split()) in " ".join(ancien.split()):
         return "la preuve est l'extrait lui-meme"
