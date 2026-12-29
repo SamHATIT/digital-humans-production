@@ -111,16 +111,27 @@ def noms_modelises(conception: Dict[str, Any]) -> set:
     return noms
 
 
+def champs_modelises(conception: Dict[str, Any]) -> set:
+    dm = conception.get("data_model") if isinstance(conception, dict) else None
+    objets = [o for c in ("custom_objects", "standard_objects") for o in ((dm or {}).get(c) or []) if isinstance(o, dict)]
+    return {f.get("api_name") for o in objets for c in ("fields", "custom_fields") for f in (o.get(c) or []) if isinstance(f, dict)}
+
+
 def fusions_declarees(conception: Dict[str, Any], livrable_id: int) -> List[Fusion]:
     """Décisions qui fusionnent ou remplacent des éléments : sources absentes du modèle,
     cibles présentes."""
-    presents = noms_modelises(conception)
+    presents, champs = noms_modelises(conception), champs_modelises(conception)
     fusions = []
     for ad in _decisions(conception):
         texte = _texte_ad(ad)
         if not _FUSION.search(texte):
             continue
-        noms = list(dict.fromkeys(_NOM_API.findall(texte)))
+        # 205 (29/12) : « remplacement d'une ligne » et un champ cité faisaient un faux fait (« Availability__c fusionné
+        # dans Loan__c »), repris par trois agents. Un champ du modèle n'est pas un objet disparu ; la déclaration
+        # structurée `remplace`, quand elle existe, passe avant la lecture du texte.
+        declare = ad.get("remplace") if isinstance(ad.get("remplace"), dict) else {}
+        noms = list(dict.fromkeys(_NOM_API.findall(" ".join([*map(str, declare), *map(str, declare.values())]) if declare else texte)))
+        noms = [n for n in noms if n not in champs or n in presents]
         sources = [n for n in noms if n not in presents]
         cibles = [n for n in noms if n in presents]
         if sources and cibles:
@@ -295,5 +306,7 @@ def bloc_prompt(reg: RegistreProjet, avec_retours_client: bool = False) -> Optio
         "client's — contradicts one (for example reintroducing an element you merged), either keep "
         "the fact and explain why, or revise it explicitly in an architecture decision that cites "
         "the decision it revises and says the element is reintroduced and why.",
+        "The deliverable numbers above are internal: never quote deliverable numbers, nor this list, in your output. "
+        "The client reads what you write.",
     ]
     return "\n".join(lignes)

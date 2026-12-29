@@ -76,4 +76,18 @@
 </tr>
 {% endfor %}</tbody></table>
 {% else %}<p>{{ _("None found by the automatic checks (number formats, duplicate rules, migration fields).") }}</p>
+{% endif %}{% if a_confirmer %}<h3 class='sec-h3'>{{ _("Points to be confirmed by the client") }}</h3>
+<table class='tbl'>
+<thead><tr>
+<th><strong>{{ _("Subject") }}</strong></th>
+<th><strong>{{ _("Question") }}</strong></th>
+<th><strong>{{ _("Hypothesis retained") }}</strong></th>
+</tr></thead>
+<tbody>
+{% for q in a_confirmer %}<tr>
+<td><strong>{{ q.sujet | etext }}</strong></td>
+<td>{{ q.question | etext }}</td>
+<td>{{ q.hypothese | etext }}</td>
+</tr>
+{% endfor %}</tbody></table>
 {% endif %}</section>

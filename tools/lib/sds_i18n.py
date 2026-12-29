@@ -50,6 +50,29 @@ def langue_du_projet(langue: Optional[str]) -> str:
 
 # Textes fixes du gabarit : anglais (clé) → français.
 CATALOGUE_FR: Dict[str, str] = {
+    # 29/12/2026 : cohérence finale du SDS
+    "None: record access follows the organization-wide defaults below.": "Aucune : l'accès suit les paramètres de partage par défaut ci-dessous.",
+    "None: no queue is needed.": "Aucune : le projet n'a pas besoin de file d'attente.",
+    "None: the design has no external integration.": "Aucun : la conception ne prévoit pas d'intégration externe.",
+    "Personal data": "Données personnelles",
+    "Retention": "Durée de conservation",
+    "End of retention": "À l'échéance",
+    "Not covered by this design: to be settled with the client before the build.": "Non traité dans cette conception : à définir avec le client avant la construction.",
+    "Rights requests": "Demandes d'exercice des droits",
+    "Migration files": "Fichiers de reprise",
+    "To be confirmed by the client": "À confirmer par le client",
+    "Authentication": "Authentification",
+    "Multi-factor authentication": "Authentification multifacteur",
+    "Standard objects used by the target design (section 6):": "Objets standard utilisés par la conception cible (section 6) :",
+    "None listed.": "Aucun objet recensé.",
+    "First estimate, gap by gap (days)": "Première estimation, écart par écart (jours)",
+    "Planned effort, task by task (days)": "Charge planifiée, tâche par tâche (jours)",
+    "The planned effort is the sum of the tasks in section 13": "La charge planifiée est la somme des tâches de la section 13",
+    "It includes work that no single gap carries, and it is the reference.": "Elle comprend des travaux qu'aucun écart ne porte seul, et c'est elle qui fait foi.",
+    "Points to be confirmed by the client": "Points à confirmer par le client",
+    "Subject": "Sujet",
+    "Question": "Question",
+    "Hypothesis retained": "Hypothèse retenue",
     # ── Shell : en-tête, héros, sommaire, pied ─────────────────────────────
     "Autonomous Salesforce Studio": "Studio Salesforce autonome",
     "Humans · Autonomous Salesforce Studio": "Humans · Studio Salesforce autonome",

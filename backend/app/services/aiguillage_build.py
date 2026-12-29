@@ -9,6 +9,8 @@ import json
 import re
 from typing import Any, Dict, Optional, Tuple
 
+from app.services.mise_en_production import est_mise_en_production
+
 CONSTRUCTION, SERVICE, HUMAINE = "construction", "service", "humaine"
 RAISON_AGENT = ("L'agent Agentforce n'est pas encore construit par le BUILD : publiez-le depuis Agentforce Studio "
                 "à partir de la conception.")
@@ -50,6 +52,8 @@ def nature(t: Dict[str, Any]) -> Tuple[str, str]:
         return HUMAINE, "Documentation, formation ou revue : rien à construire dans l'org."
     if type_ == "test_uat":
         return HUMAINE, "Recette à mener par une personne, une fois la solution déployée."
+    if est_mise_en_production(t):
+        return HUMAINE, "Mise en production à faire avec vous, après la recette : le BUILD livre dans l'org connectée."
     if type_ in _SERVICE and agent not in _AISHA:
         return SERVICE, "Le BUILD contrôle l'org et déploie lui-même, une fois par phase."
     if type_ in ("dev_apex", "test_integration", "test_unit") and (
