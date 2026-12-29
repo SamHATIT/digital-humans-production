@@ -281,7 +281,8 @@ def build_agent_progress(execution: Execution) -> tuple:
 
     total_agents = len(selected_agents)
     completed_agents = sum(
-        1 for a in agent_status.values() if a.get("state") == "completed"
+        1 for a in agent_status.values()  # `build_paused`, `paused_at` y sont rangés aussi : ce ne sont pas des agents
+        if isinstance(a, dict) and a.get("state") == "completed"
     )
     overall_progress = (
         int((completed_agents / total_agents) * 100) if total_agents > 0 else 0

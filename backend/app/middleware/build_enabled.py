@@ -20,6 +20,8 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
 
+from app.utils.build_ouvert import MESSAGE, build_ouvert
+
 logger = logging.getLogger(__name__)
 
 
@@ -91,6 +93,7 @@ class BuildEnabledMiddleware(BaseHTTPMiddleware):
                     "La génération de code Salesforce (BUILD) n'est pas disponible "
                     "sur le profil freemium. Passez à une formule payante pour activer "
                     "cette fonctionnalité."
+                    if build_ouvert() else MESSAGE
                 ),
                 "upgrade_url": "/pricing",
             },

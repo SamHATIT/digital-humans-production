@@ -119,6 +119,15 @@ export default function ProjectDetailPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [approvingSDS, setApprovingSDS] = useState(false);
   const [startingBuild, setStartingBuild] = useState(false);
+  // Le serveur dit si le BUILD est ouvert ; sans réponse, le bouton reste et le serveur tranche.
+  const [buildOuvert, setBuildOuvert] = useState(true);
+  useEffect(() => {
+    let actif = true;
+    api.get('/api/config/capabilities')
+      .then((c) => { if (actif && c?.build_enabled === false) setBuildOuvert(false); })
+      .catch(() => undefined);
+    return () => { actif = false; };
+  }, []);
   const [snapshotting, setSnapshotting] = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -441,7 +450,7 @@ export default function ProjectDetailPage() {
 
   const showApproveSDS = ['sds_generated', 'sds_in_review'].includes(project.status);
   const relanceBuild = peutRelancerBuild(project.status, latestExecutionStatus);
-  const showStartBuild = project.status === 'sds_approved' || relanceBuild;
+  const showStartBuild = buildOuvert && (project.status === 'sds_approved' || relanceBuild);
 
   const tabsList = [
     { id: 'overview' as TabId,     label: t('Overview',     'Vue') },
@@ -489,7 +498,9 @@ export default function ProjectDetailPage() {
             </p>
             <p className="font-serif italic text-xl text-bone">
               {showApproveSDS
-                ? t('The casting is set. Approve to move to BUILD.', 'Le casting est posé. Approuvez pour passer au BUILD.')
+                ? (buildOuvert
+                  ? t('The casting is set. Approve to move to BUILD.', 'Le casting est posé. Approuvez pour passer au BUILD.')
+                  : t('The casting is set. Approve your SDS.', 'Le casting est posé. Approuvez votre SDS.'))
                 : relanceBuild
                 ? t('What is already deployed is kept. The BUILD resumes from there.', 'Ce qui est déjà déployé est conservé. Le BUILD reprend à partir de là.')
                 : t('Curtain up. Begin the BUILD phase.', 'Lever de rideau. Démarrez la phase BUILD.')}
