@@ -11,6 +11,8 @@ Branche `correctifs/build-ferme-20261229`. Trouvé en répétant la mise en prod
 
 - **`DH_BUILD_ENABLED=false`** ferme le BUILD partout : routes, traitement de fond, achat du palier Team, bouton du projet. Aucun
   réglage ne le permettait en profil `cloud`. Absent, rien ne change ; illisible, fermé et dit.
+- **Progression** — une exécution au BUILD mis en pause répondait 500.
+- **Fichiers publiés par mégarde** — cinq SDS d'essai et un rapport de session de 2025 étaient servis par l'application.
 - **Migration 040** — son annulation aurait ramené le Free de 300 à 50 crédits par jour.
 
 ## 2026-12-29 — SDS : ce que la 206 montrait encore
