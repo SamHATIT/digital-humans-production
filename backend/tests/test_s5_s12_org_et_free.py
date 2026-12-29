@@ -63,7 +63,10 @@ def test_echec_dit_jamais_zero_objet(org_b):  # noqa: F811
     s, m = lire(SfReel(organisation=None, objets=refus), org_b.projet)
     assert s["total_objects"] is None and s["custom_object_count"] is None and m["objects"] is None
     assert s["org_edition"] == "not read"
-    assert set(m["lectures_en_echec"]) == {"objets", "édition"} and "ECONNRESET" in s["not_read"]
+    echecs = set(m["lectures_en_echec"])
+    assert {"objets", "édition"} <= echecs and "ECONNRESET" in s["not_read"]
+    # 29/12 : chaque rubrique de l'inventaire refusée est dite aussi, aucune n'est prise pour une absence.
+    assert {c for c in echecs if not c.startswith("inventaire, ")} == {"objets", "édition"} and len(m["inventaire"]["non_lu"]) > 10
     assert JETON not in json.dumps([s, m])
 
 

@@ -891,6 +891,11 @@ class SolutionArchitectAgent(BaseAgent):
             return None, (f"sortie coupée à la limite de {self._plafonds_wbs[genre]} jetons "
                           f"(stop_reason={reg[0].get('stop_reason')})")
         partie = _parse_json_content(content)
+        if lot:
+            retirees = wbs_par_destinataire.retirer_jordan(partie)
+            if retirees:
+                logger.warning(f"[WBS] lot {numero} : {len(retirees)} tâche(s) de Jordan retirée(s), sa passe les produit : {retirees}")
+                cumul.setdefault("jordan_retirees", []).append({"lot": numero, "taches": retirees})
         return partie, self._cause_partie(partie, destinataire, plafond, lot)
 
     def _appel_lot_wbs(self, numero: str, prompt: str, execution_id: int, cumul: dict,
@@ -985,7 +990,7 @@ class SolutionArchitectAgent(BaseAgent):
                 bloc = wbs_decoupe.bloc_lot(i, len(lots), lot)
                 partie = self._lot_wbs_lisible(str(i), self._prompt_lot_wbs(lot, constraints, conception, bloc),
                                                execution_id, cumul_lot, reprises_lot, lot=True)
-                return partie, cumul_lot["appels"], reprises_lot
+                return partie, cumul_lot, reprises_lot
             return tache
 
         issues = parallele.executer_fils(
@@ -996,9 +1001,10 @@ class SolutionArchitectAgent(BaseAgent):
         if erreur is not None:
             raise erreur
         for (i, lot), issue in zip(enumerate(lots, 1), issues):
-            partie, appels, reprises_lot = issue.valeur
-            for appel in appels:
+            partie, cumul_lot, reprises_lot = issue.valeur
+            for appel in cumul_lot["appels"]:
                 _cumuler(cumul, *appel)
+            cumul.setdefault("jordan_retirees", []).extend(cumul_lot.get("jordan_retirees") or [])
             reprises.extend(reprises_lot)
             parties.append(partie)
             bilan_lots.append({"lot": i, "titre": lot["titre"], "elements": len(lot["elements"]),
@@ -1124,6 +1130,7 @@ class SolutionArchitectAgent(BaseAgent):
                 "passes": bilan_passes,
                 "complements": int(complement_fait) + int(complement_t),
                 "reprises": reprises,
+                **({"taches_jordan_retirees": cumul["jordan_retirees"]} if cumul.get("jordan_retirees") else {}),
                 "controle_completude": {
                     "attendus": {c: len(v) for c, v in inv.items()},
                     "manquants": manque,

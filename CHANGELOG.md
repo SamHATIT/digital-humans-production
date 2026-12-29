@@ -16,6 +16,9 @@ Branche `correctifs/sds-org-existante-20261229`. Trouvé au lancement de la 206,
 - **Type de projet** — le choix du cadrage n'était pas enregistré ; les agents lisaient toujours « aucune org existante ». Un projet
   déclaré neuf dont l'org est déjà construite passe en « existing ». Les champs d'exemple d'une Developer Edition neuve ne comptent pas.
 - **Section 5** — vide pour une org existante ; elle liste ce qui a été lu, sans passer par le modèle.
+- **WBS arrêté à tort (206)** — un écart de Jordan qui citait un flow partait au lot des automatisations, où sa tâche était à la fois
+  exigée et refusée. Il va maintenant à la passe de Jordan. Une tâche de Jordan dans un lot est retirée par le code, dite au journal et
+  dans les métadonnées, au lieu d'être redemandée puis d'arrêter tout le SDS. Le contrôle des écarts reste le juge final.
 - Essai réel en lecture seule : 3 objets, 9 automatisations, 2 déclencheurs, 10 règles, 10 classes ; 80 secondes, rien en échec.
 
 ## 2026-12-29 — SDS : cohérence finale, mise en production, données personnelles

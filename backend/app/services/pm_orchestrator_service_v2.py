@@ -2533,8 +2533,8 @@ class PMOrchestratorServiceV2:
             from app.services import inventaire_org
 
             async def _requete(soql: str, outillage: bool):
-                r = await self._run_sfdx_async(["sf", "data", "query", "--query", soql, "--target-org", cible, "--json"]
-                                               + (["--use-tooling-api"] if outillage else []), timeout=60, **kw)
+                r = await self._run_sfdx_async(["sf", "data", "query", "--query", soql, "--target-org", cible, "--json",
+                                                *(["--use-tooling-api"] if outillage else [])], timeout=60, **kw)
                 valeur, cause = lecture_org.resultat(r, dict)
                 return (None, cause) if valeur is None else (valeur.get("records") or [], None)
             metadata["inventaire"] = await inventaire_org.lire(_requete)

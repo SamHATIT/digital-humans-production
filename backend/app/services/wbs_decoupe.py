@@ -390,7 +390,12 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
     # lot du groupe de sa catégorie ; sinon au lot transverse.
     # Correctifs Arvelle (point 5) : l'égalité ne dépend plus de l'ordre des groupes (avec
     # l'Apex placé avant les flows, 4 écarts AUTOMATION de la fixture 196 changeaient de lot).
+    # 206 (29/12) : un écart de Jordan qui cite un flow partait au lot des flows, où une tâche de Jordan
+    # est exigée par l'écart et refusée par la règle des lots. Jordan a sa passe : toujours au transverse.
     for gap, groupe in zip(gaps, replis):
+        if str(gap.get("assigned_agent") or "").strip().lower() == "jordan":
+            lots[-1]["gaps"].append(gap)
+            continue
         texte = json.dumps(gap, ensure_ascii=False)
         scores = [(sum(1 for _, n in lot["elements"] if _present(n, texte)), lot) for lot in lots]
         haut = max((s for s, _ in scores), default=0)
@@ -405,6 +410,10 @@ def decouper(conception: Dict[str, Any], gaps: Sequence[Dict[str, Any]]) -> List
 
 
 # ── Prompts ─────────────────────────────────────────────────────────────────
+
+SANS_JORDAN = ("- Do NOT create any Jordan task (org connection, deployment, environment): Jordan's tasks are "
+               "produced by a dedicated pass, one deployment per BUILD phase.")
+
 
 def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
     """Consigne ajoutée au prompt WBS pour un lot."""
@@ -423,8 +432,7 @@ def bloc_lot(numero: int, total: int, lot: Dict[str, Any]) -> str:
         "not to this lot: ignore them here. Omit `resource_allocation` (computed by code).",
         "- The COMPONENT INDEX lists the whole design for reference only: do NOT create tasks for "
         "components outside this lot.",
-        "- Do NOT create any Jordan task (org connection, deployment, environment): Jordan's tasks are "
-        "produced by a dedicated pass, one deployment per BUILD phase.",
+        SANS_JORDAN,
     ]
     if lot["groupe"] == "transverse":
         lignes.append(
@@ -482,6 +490,7 @@ def bloc_complement(lot: Dict[str, Any], wbs: Optional[Dict[str, Any]] = None) -
         "The WBS assembled from the previous calls has NO task for the elements and gaps below. Produce "
         "tasks ONLY for them, with full implementation_spec. Task ids: C-001, C-002, ... "
         "`dependencies` may only cite ids of this call; other prerequisites go in `prerequisites`.",
+        SANS_JORDAN,
         "", MARQUEUR_ELEMENTS,
     ]
     lignes += [f"- `{n}` ({LIBELLES[c]})" for c, n in lot["elements"]]

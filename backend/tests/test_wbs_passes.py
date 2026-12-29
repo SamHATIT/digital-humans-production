@@ -512,7 +512,7 @@ def test_marcus_passe_jordan_deux_fois_au_dela_arret_nomme(architecte, donnees, 
     assert len(faux.prompts) == n_lots + 2
 
 
-def test_marcus_lot_avec_tache_jordan_redemande_une_fois(architecte, donnees, monkeypatch):
+def test_marcus_lot_avec_tache_jordan_nettoye_sans_rappel(architecte, donnees, monkeypatch):
     # Le faux injecte la tâche Jordan selon le RANG d'arrivée de l'appel, défini seulement en série
     # (même raison que test_lot_coupe_puis_reussi_une_reprise_comptee) : S10, 23/12/2026.
     monkeypatch.setenv("DH_CONCURRENCE_WBS", "1")
@@ -520,10 +520,40 @@ def test_marcus_lot_avec_tache_jordan_redemande_une_fois(architecte, donnees, mo
     faux = FauxLLMPasses(jordan_dans_lot={2})
     res = _lancer(architecte, donnees, faux, monkeypatch)
     assert res["success"], res.get("error")
-    assert len(faux.prompts) == n_lots + n_passes + 1
-    assert res["metadata"]["reprises"][0]["lot"] == "2" and "Jordan" in res["metadata"]["reprises"][0]["cause"]
+    # 29/12 (206) : la tâche double celle de la passe Jordan ; le code la retire, sans appel payant de plus.
+    assert len(faux.prompts) == n_lots + n_passes and res["metadata"]["reprises"] == []
+    assert res["metadata"]["taches_jordan_retirees"] == [{"lot": "2", "taches": ["Déployer le lot"]}]
     ts = wp.taches(res["content"])
     assert all(t["name"] != "Déployer le lot" for t in ts)
+
+
+#: GAP-001-47 de la 206, tel que Marcus l'a écrit (extrait) : un déploiement, qui cite un flow.
+_ECART_JORDAN_206 = {"id": "GAP-001-47", "category": "OTHER", "assigned_agent": "Jordan",
+                     "gap_description": "Valider puis déployer le lot, activer les Flows et la planification de Send_Course_Reminders."}
+
+
+def test_206_un_ecart_de_jordan_ne_va_jamais_a_un_lot_qui_refuse_jordan(donnees):
+    """206 : le flow cité envoyait l'écart au lot des automatisations. Sa tâche y était exigée ET refusée : arrêt certain."""
+    conception = {**donnees["conception"], "automation_design": {"flows": [{"name": "Send_Course_Reminders"}]}}
+    raj = {**_ECART_JORDAN_206, "id": "GAP-001-25", "assigned_agent": "Raj"}
+    nom = next(n for v in wd.inventaire(conception).values() for n in v)
+    lots, transverse = wp.separer_transverse(wd.decouper(conception, [
+        {**_ECART_JORDAN_206, "target_state": nom}, {**raj, "target_state": nom}]))
+    assert [g["id"] for g in transverse["gaps"]] == ["GAP-001-47"]
+    assert [g["id"] for l in lots for g in l["gaps"]] == ["GAP-001-25"]  # contrôle négatif : Raj garde le sien
+
+
+def test_206_les_taches_de_jordan_sont_retirees_avec_leurs_dependances():
+    p = _wbs(_t("L-1", "deploy_execute", "Jordan", "Déployer"), _t("L-2", "dev_flow", "Raj", deps=["L-1", "L-3"]), _t("L-3", "dev_flow", "Raj"))
+    assert wp.retirer_jordan(p) == ["Déployer"]
+    assert [(t["id"], t["dependencies"]) for t in wp.taches(p)] == [("L-2", ["L-3"]), ("L-3", [])]
+    seul = _wbs(_t("L-1", "deploy_execute", "Jordan", "Déployer"))
+    assert wp.retirer_jordan(seul) == [] and wp.cause_jordan_dans_lot(seul)  # rien d'autre : redemandé, comme avant
+
+
+def test_206_le_complement_interdit_aussi_jordan(donnees):
+    lot = wd.lot_complement(donnees["conception"], donnees["gap"]["gaps"], {}, donnees["gap"]["gaps"][:1])
+    assert "Do NOT create any Jordan task" in wd.bloc_complement(lot)
 
 
 def test_marcus_plafond_depasse_en_fin_arret_sans_complement(architecte, donnees, monkeypatch):
