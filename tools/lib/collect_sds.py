@@ -311,6 +311,19 @@ def collect_agents_meta(execution_id: int) -> dict[str, Any]:
 
 
 # ─── 6. Solution Design (section 6 du SDS) ─────────────────────────────────
+_NOTE_INTERNE = re.compile(r"\s*\((?:section\s+)?(?:déjà générée?s?|already generated)(?:\s+section)?\)|"
+                           r"\s*,\s*(?:section\s+)?(?:déjà générée?s?|already generated)(?:\s+section)?(?=\s*[),;]|$)", re.I)
+
+
+def _sans_note_interne(o):
+    """« section déjà générée » : consigne donnée à Marcus quand sa conception part en deux appels, recopiée par lui (207)."""
+    if isinstance(o, dict):
+        return {k: _sans_note_interne(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_sans_note_interne(v) for v in o]
+    return _NOTE_INTERNE.sub("", o) if isinstance(o, str) else o
+
+
 def collect_solution_design(execution_id: int) -> dict[str, Any]:
     """Récupère le deliverable architect_solution_design et le retourne brut.
     
@@ -346,7 +359,7 @@ def collect_solution_design(execution_id: int) -> dict[str, Any]:
         "automation_design": content.get("automation_design", {}),
         "integration_points": content.get("integration_points", []),
         "ui_components": content.get("ui_components", {}),
-        "uc_traceability": content.get("uc_traceability", {}),
+        "uc_traceability": _sans_note_interne(content.get("uc_traceability", {})),
         "technical_considerations": content.get("technical_considerations", []),
         "risks": content.get("risks", []),
     }
@@ -406,6 +419,28 @@ def brief_de_la_fiche(projet: dict) -> str:
     ).texte
 
 
+_SOUS_BESOINS = ("besoins", "needs", "besoins métier", "business needs")
+_TITRE_OBJECTIFS = re.compile(r"^#+\s*(?:objectifs métier|business goals|business objectives)\s*$", re.I)
+
+
+def _objectifs_sans_puce(texte: str) -> str:
+    """207 (30/12/2026) : huit objectifs écrits un par ligne, sans puce ni numéro, manquaient à la section 1.2. Ils reçoivent
+    une puce, seulement si la section n'en porte aucune ; une phrase d'introduction (finie par « : ») n'est pas un besoin."""
+    lignes = texte.splitlines()
+    for i, l in enumerate(lignes):
+        if not _TITRE_OBJECTIFS.match(l.strip()):
+            continue
+        fin = next((j for j in range(i + 1, len(lignes)) if lignes[j].strip().startswith("#")), len(lignes))
+        corps = [j for j in range(i + 1, fin) if lignes[j].strip()]
+        if any(lignes[j].strip().startswith(("-", "*", "•")) or _NUMERO.match(lignes[j].strip()) or lignes[j][:1] in (" ", "\t")
+               or lignes[j].strip().rstrip(" :").lower() in _SOUS_BESOINS for j in corps):
+            continue
+        for j in corps:
+            if not lignes[j].rstrip().endswith(":"):
+                lignes[j] = "- " + lignes[j].strip()
+    return "\n".join(lignes)
+
+
 def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     """Parse le brief utilisateur (texte libre avec bullets) en liste de needs.
     
@@ -427,14 +462,14 @@ def _parse_initial_needs(business_requirements_text: str) -> list[str]:
     # première ligne était gardée (204 : 7 objectifs sur 9 coupés en pleine phrase). Une ligne en retrait
     # qui suit un besoin le prolonge ; une ligne libre sans retrait reste hors de la liste.
     sous_besoins, suite_possible = False, False
-    for brute in business_requirements_text.splitlines():
+    for brute in _objectifs_sans_puce(business_requirements_text).splitlines():
         line = brute.strip()
         en_retrait, prolonge = brute[:1] in (" ", "\t"), suite_possible
         suite_possible = False
         if line.startswith("#"):
             sous_besoins = False
             continue
-        if line.rstrip(" :").lower() in ("besoins", "needs", "besoins métier", "business needs"):
+        if line.rstrip(" :").lower() in _SOUS_BESOINS:
             sous_besoins = True
             continue
         if not line:

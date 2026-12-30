@@ -54,7 +54,7 @@
 </tbody></table>
 <h2 id='sub-10-4' class='sec-h2'><span>{{ _("10.4 Adoption Plan") }}</span></h2>
 {% set ap = training.adoption_plan %}{% if ap.champions_program %}<h3 class='sec-h3'>{{ _("Champions program") }}</h3>
-<p>{% for k, v in ap.champions_program.items() %}<strong>{{ k }}</strong>: {{ v if v is string else v | tojson }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+<p>{% for k, v in ap.champions_program.items() %}<strong>{{ k | humanize }}</strong> : {% if v is string or v is number %}{{ v | etext }}{% elif v is mapping %}{% for a, b in v.items() %}{{ a | humanize }} : {{ (b | join(' ; ') if b is iterable and b is not string else b) | etext }}{% if not loop.last %} ; {% endif %}{% endfor %}{% else %}{{ v | join(' ; ') | etext }}{% endif %}{% if not loop.last %} {% endif %}{% endfor %}</p>
 {% endif %}{% if ap.communication_plan %}<h3 class='sec-h3'>{{ _("Communication plan") }}</h3>
 {# Correctifs Arvelle (14/12/2026), point 9 : le contenu du message n'était jamais affiché et la colonne
    « Public » était un « — » en dur. Colonnes affichées selon les champs présents dans le livrable. #}

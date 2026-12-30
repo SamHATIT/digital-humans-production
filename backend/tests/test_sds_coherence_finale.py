@@ -77,9 +77,11 @@ def test_une_mise_en_production_deja_prevue_est_gardee():
 
 def test_aucun_cycle_cree():
     w = _wbs()
-    _par_id(w)["TASK-005"]["dependencies"] = ["TASK-004"]  # la recette attend l'import : l'inverse serait un cycle
+    _par_id(w)["TASK-005"]["dependencies"] = ["TASK-004"]  # la recette attendait l'import fait en production
     ts = _par_id(mep.completer(w, "fr"))
-    assert "TASK-007" not in ts["TASK-004"]["dependencies"] and mep.cycle({t: x["dependencies"] for t, x in ts.items()}) is False
+    # 30/12 (207) : l'attente impossible est retirée, la recette garde ce qui précédait l'import.
+    assert "TASK-007" in ts["TASK-004"]["dependencies"] and ts["TASK-005"]["dependencies"] == ["TASK-003"]
+    assert mep.cycle({t: x["dependencies"] for t, x in ts.items()}) is False
 
 
 def test_le_build_ne_dit_pas_la_mise_en_production_faite():

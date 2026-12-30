@@ -5,6 +5,15 @@ Format: [ID] Description | Commit | Date
 
 ---
 
+## 2026-12-30 — SDS : finitions relevées sur la 207
+
+Branche `correctifs/sds-finition-20261230`. SDS complet d'un seul trait : 7,1/10, aucune erreur bloquante, 4 804 crédits.
+
+- **Plan** — décision de mise en service, puis mise en production, puis ce qui se contrôle ou se charge en production ; rien de ce qui
+  précède n'attend ce qui suit. Une revue ne vaut plus quelques secondes (0,25 jour au moins).
+- **Section 1.2** — des objectifs écrits un par ligne, sans puce, n'y figuraient pas.
+- **Section 10.4** — plus de JSON brut. Une note interne recopiée par Marcus est retirée de la traçabilité.
+
 ## 2026-12-29 — Ouvrir le SDS sans le BUILD
 
 Branche `correctifs/build-ferme-20261229`. Trouvé en répétant la mise en production sur une copie.

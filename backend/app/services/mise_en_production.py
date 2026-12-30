@@ -101,6 +101,53 @@ def _ordonner_les_donnees(wbs: Dict[str, Any], taches: List[Dict[str, Any]], pro
             part["effort_days"] = (part.get("effort_days") or 0) + tache["effort_days"]
 
 
+_DECISION = re.compile(r"\bgo\s*(?:/|ou|or|-)?\s*no[\s-]?go\b|préparation à la mise en (?:service|production)|(?:go-?live|release) readiness", re.I)
+_CONTROLE = re.compile(r"\b(?:contrôl\w*|vérifi\w*|check\w*|verif\w*|smoke|charger|chargement|load\w*|import\w*)\b", re.I)
+_PREPARE = re.compile(r"\b(?:prépar\w*|prepar\w*|sauvegard\w*|back ?up\w*|rédig\w*|plan\w*)\b", re.I)
+#: 207 : neuf revues d'architecture à 0,001 jour, soit quelques secondes.
+JOURS_MINIMUM = 0.25
+
+
+def _decision_avant_la_production(taches: List[Dict[str, Any]], promotion: Dict[str, Any]) -> None:
+    """207 : la décision de mise en service attendait un contrôle fait en production, et la mise en production ne l'attendait
+    pas. Ordre écrit par le code : décision → mise en production → ce qui se contrôle ou se charge en production."""
+    decisions = [t for t in taches if t is not promotion and _DECISION.search(str(t.get("name") or ""))]
+    apres = [t for t in taches if t is not promotion and t not in decisions and _agent(t) in _AISHA | {"elena", "qa"}
+             and _PRODUCTION.search(str(t.get("name") or "")) and _CONTROLE.search(str(t.get("name") or ""))
+             and not _PREPARE.search(str(t.get("name") or ""))]
+    ids_apres = {t["id"] for t in apres}
+    par_id = {t["id"]: t for t in taches if t.get("id")}
+    avant = ancetres(taches, [promotion["id"], *(d["id"] for d in decisions)]) | {d["id"] for d in decisions}
+    for t in taches:  # rien de ce qui précède la mise en production n'attend ce qui s'y fait
+        if t.get("id") in avant and t["id"] not in ids_apres:
+            restes: List[str] = []
+            pile = list(t.get("dependencies") or [])
+            while pile:  # une attente retirée laisse la place à ce que la tâche retirée attendait elle-même
+                x = pile.pop(0)
+                if x in ids_apres:
+                    pile += [y for y in par_id[x].get("dependencies") or [] if y not in restes + pile]
+                elif x not in (promotion["id"], t["id"]) and x not in restes:
+                    restes.append(x)
+            t["dependencies"] = restes
+    for d in decisions:
+        relier(taches, promotion, d["id"])
+    for t in apres:
+        relier(taches, t, promotion["id"])
+
+
+def _charges_credibles(wbs: Dict[str, Any], taches: List[Dict[str, Any]]) -> None:
+    for t in taches:
+        try:
+            jours = float(t.get("effort_days"))
+        except (TypeError, ValueError):
+            continue
+        if 0 < jours < 0.05:
+            t["effort_days"] = JOURS_MINIMUM
+            for agent, part in (wbs.get("resource_allocation") or {}).items():
+                if isinstance(part, dict) and agent.lower() == _agent(t):
+                    part["effort_days"] = round(float(part.get("effort_days") or 0) - jours + JOURS_MINIMUM, 3)
+
+
 def cycle(deps: Dict[str, List[str]]) -> bool:
     etat: Dict[str, int] = {}
 
@@ -155,5 +202,7 @@ def completer(wbs: Dict[str, Any], langue: str = "fr") -> Dict[str, Any]:
     for t in taches:
         if _agent(t) in _AISHA and _type(t) in ("deploy_execute", "deploy_validate") and _PRODUCTION.search(str(t.get("name") or "")):
             relier(taches, t, promotion["id"])
+    _decision_avant_la_production(taches, promotion)
+    _charges_credibles(wbs, taches)
     _ordonner_les_donnees(wbs, taches, promotion, "fr" if (langue or "fr").startswith("fr") else "en")
     return wbs
